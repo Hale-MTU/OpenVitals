@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.model.DashboardData
+import tech.mmarca.openvitals.domain.preferences.DashboardWidgetSize
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.openvitals.features.activity.DeleteActivityConfirmationDialog
 import tech.mmarca.openvitals.ui.components.DayNavigator
@@ -40,13 +41,14 @@ internal fun dashboardVisibleWidgetIds(
     isEditingDashboard: Boolean,
     placedWidgetIds: Set<DashboardWidgetId> = emptySet(),
     sortEmptyTilesLast: Boolean = true,
+    sizes: Map<DashboardWidgetId, DashboardWidgetSize> = emptyMap(),
 ): List<DashboardWidgetId> {
     val ordered = dashboardWidgets
         .filter { it in specIds }
         // While editing, an unsupported metric the user never placed goes to the tray.
         .filterNot { isEditingDashboard && it in display.unsupportedIds && it !in placedWidgetIds }
     if (isEditingDashboard || !sortEmptyTilesLast) return ordered
-    val fixed = dashboardWidgetIdsThatFitRows(ordered, DashboardFixedWidgetRows).toSet()
+    val fixed = dashboardWidgetSections(ordered, sizes).heroItems.toSet()
     val rest = ordered.filterNot { it in fixed }
     // On first load, hold the saved order until every tile has answered once.
     // Otherwise the grid would move on every arrival.
@@ -107,6 +109,11 @@ internal fun DashboardContent(
     onToggleDashboardEdit: () -> Unit,
     /** The widgets the user placed. Only these keep an unsupported metric in the edit grid. */
     placedWidgetIds: Set<DashboardWidgetId> = emptySet(),
+    /** The sizes the user changed; the rest draw at their default. */
+    widgetSizes: Map<DashboardWidgetId, DashboardWidgetSize> = emptyMap(),
+    onResizeWidget: (DashboardWidgetId, DashboardWidgetSize) -> Unit = { _, _ -> },
+    /** The size sheet opened for a tile: time to read what its chart sizes draw. */
+    onPreviewWidgetSizes: (DashboardWidgetId) -> Unit = {},
 ) {
     val zone = ZoneId.systemDefault()
     val specWidgetIds = remember(dashboardWidgets, isEditingDashboard) {
@@ -135,7 +142,7 @@ internal fun DashboardContent(
         isEditingDashboard = isEditingDashboard,
         onOpenMetric = onOpenMetric,
         onSyncWatch = onSyncWatch,
-    )
+    ).withChartTiles(widgetDisplay, unitFormatter, isEditingDashboard, onOpenMetric)
     val specsById = remember(specs) { specs.associateBy { it.id } }
     val visibleIds = remember(
         dashboardWidgets,
@@ -144,6 +151,7 @@ internal fun DashboardContent(
         display,
         isEditingDashboard,
         sortEmptyTilesLast,
+        widgetSizes,
     ) {
         dashboardVisibleWidgetIds(
             dashboardWidgets = dashboardWidgets,
@@ -152,6 +160,7 @@ internal fun DashboardContent(
             isEditingDashboard = isEditingDashboard,
             placedWidgetIds = placedWidgetIds,
             sortEmptyTilesLast = sortEmptyTilesLast,
+            sizes = widgetSizes,
         )
     }
     val hiddenSpecs = remember(isEditingDashboard, specs, visibleIds) {
@@ -163,6 +172,7 @@ internal fun DashboardContent(
         specs.filter { it.id in trayIds }
     }
     var activityPendingDelete by remember { mutableStateOf<ExerciseData?>(null) }
+    val sizeSheet = rememberDashboardWidgetSizeSheetState(widgetSizes, onResizeWidget)
 
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -219,6 +229,13 @@ internal fun DashboardContent(
                             isEditingDashboard = isEditingDashboard,
                             onMoveWidgetToTarget = onMoveWidgetToTarget,
                             onRemoveWidget = onRemoveWidget,
+                            sizes = widgetSizes,
+                            onResizeWidget = { widgetId ->
+                                onPreviewWidgetSizes(widgetId)
+                                sizeSheet.open(widgetId)
+                            },
+                            revealWidgetId = sizeSheet.revealWidgetId,
+                            onWidgetRevealed = sizeSheet::revealed,
                             actionContent = {
                                 DashboardQuickActions(
                                     isEditingDashboard = isEditingDashboard,
@@ -263,6 +280,8 @@ internal fun DashboardContent(
                 item(key = "bottom_spacer") { Spacer(Modifier.height(10.dp)) }
             }
         }
+
+        if (isEditingDashboard) DashboardWidgetSizeSheet(state = sizeSheet, specsById = specsById)
 
         activityPendingDelete?.let { workout ->
             DeleteActivityConfirmationDialog(

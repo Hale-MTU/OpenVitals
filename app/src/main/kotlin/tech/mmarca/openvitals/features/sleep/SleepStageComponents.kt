@@ -592,7 +592,7 @@ internal fun sleepStageLabel(stageType: Int): String = stringResource(
     }
 )
 
-private data class SleepStageLane(
+internal data class SleepStageLane(
     val stageTypes: Set<Int>,
     val labelStageType: Int,
 )
@@ -621,7 +621,7 @@ private val StandardSleepStageLanes = listOf(
     SleepStageLane(stageTypes = setOf(SleepStage.STAGE_DEEP), labelStageType = SleepStage.STAGE_DEEP),
 )
 
-private fun sleepStageLanes(stages: List<SleepStage>): List<SleepStageLane> {
+internal fun sleepStageLanes(stages: List<SleepStage>): List<SleepStageLane> {
     val knownTypes = StandardSleepStageLanes.flatMap { it.stageTypes }.toSet()
     val extraLanes = stages
         .map { it.stageType }
@@ -633,7 +633,7 @@ private fun sleepStageLanes(stages: List<SleepStage>): List<SleepStageLane> {
     return StandardSleepStageLanes + extraLanes
 }
 
-private fun stageLaneIndex(stageType: Int, lanes: List<SleepStageLane>): Int =
+internal fun stageLaneIndex(stageType: Int, lanes: List<SleepStageLane>): Int =
     lanes.indexOfFirst { stageType in it.stageTypes }.coerceAtLeast(0)
 
 private fun laneDurationMs(stages: List<SleepStage>, lane: SleepStageLane): Long =

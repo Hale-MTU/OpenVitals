@@ -6,12 +6,14 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import tech.mmarca.openvitals.data.repository.CsvImportPreferencesRepository
 import tech.mmarca.openvitals.data.repository.CyclePreferencesRepository
+import tech.mmarca.openvitals.data.repository.DashboardWidgetSizePreferencesRepository
 import tech.mmarca.openvitals.data.repository.MedicalRecordsPreferencesRepository
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.repository.SessionDistancePreferencesRepository
 import tech.mmarca.openvitals.data.repository.contract.ActivitySplitPreferences
 import tech.mmarca.openvitals.data.repository.contract.CsvImportPreferences
 import tech.mmarca.openvitals.data.repository.contract.CyclePreferences
+import tech.mmarca.openvitals.data.repository.contract.DashboardWidgetSizePreferences
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsPreferences
 import tech.mmarca.openvitals.data.repository.contract.HealthConnectPreferences
 import tech.mmarca.openvitals.data.repository.contract.OnboardingPreferences
@@ -109,4 +111,10 @@ abstract class PreferencesModule {
     /** Its own store, for the same reason. */
     @Binds
     abstract fun bindCsvImportPreferences(impl: CsvImportPreferencesRepository): CsvImportPreferences
+
+    /** Its own store, for the same reason. */
+    @Binds
+    abstract fun bindDashboardWidgetSizePreferences(
+        impl: DashboardWidgetSizePreferencesRepository,
+    ): DashboardWidgetSizePreferences
 }

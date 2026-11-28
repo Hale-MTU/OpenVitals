@@ -20,7 +20,6 @@ data class DashboardDisplayState(
 @Immutable
 data class DashboardWidgetDisplayModel(
     val id: DashboardWidgetId,
-    val style: DashboardWidgetStyle = DashboardWidgetStyle.PILL,
     val value: DisplayValue? = null,
     val hasValue: Boolean = true,
     val progress: DashboardWidgetProgressModel? = null,
@@ -42,6 +41,8 @@ data class DashboardWidgetDisplayModel(
     val hasRecentHistory: Boolean = false,
     /** Health Connect refused the tile's last read, so "no data" is not an answer; the tile holds its place. */
     val degraded: Boolean = false,
+    /** What the tile's chart draws at a size that has one; null when there is nothing to chart. */
+    val detail: DashboardTileDetailDisplay? = null,
 )
 
 @Immutable

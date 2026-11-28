@@ -11,7 +11,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +28,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.shape.CircleShape
@@ -40,7 +40,6 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Bed
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeviceThermostat
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Favorite
@@ -105,6 +104,7 @@ import tech.mmarca.openvitals.core.presentation.DisplayValue
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.healthcalculations.model.CaloriesBurnedSource
 import tech.mmarca.openvitals.domain.model.DashboardData
+import tech.mmarca.openvitals.domain.preferences.DashboardWidgetSize
 import tech.mmarca.healthcalculations.model.DashboardWeeklyCardioLoad
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.openvitals.features.activity.exerciseTypeIcon
@@ -156,7 +156,7 @@ private val DashboardCompactWidgetHeight = 82.dp
 @Composable
 internal fun dashboardWidgetRowHeight(): androidx.compose.ui.unit.Dp =
     DashboardCompactWidgetHeight * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
-private val DashboardWidgetGridSpacing = 12.dp
+internal val DashboardWidgetGridSpacing = 12.dp
 private val DashboardWidgetHorizontalPadding = DashboardScreenPadding
 private val DashboardWidgetSectionPadding = 8.dp
 private val DashboardCardHeightWeight = 12.dp
@@ -198,6 +198,8 @@ internal fun DashboardWidgetGrid(
     ids: List<DashboardWidgetId>,
     rows: Int,
     specsById: Map<DashboardWidgetId, DashboardWidgetSpec>,
+    /** The sizes the user changed; the rest draw at their default. */
+    sizes: Map<DashboardWidgetId, DashboardWidgetSize>,
     isEditingDashboard: Boolean,
     widgetBounds: MutableMap<DashboardWidgetId, Rect>,
     dragOverlayWidgetId: DashboardWidgetId?,
@@ -207,6 +209,7 @@ internal fun DashboardWidgetGrid(
     onDropWidget: (DashboardWidgetId) -> Unit,
     onMoveWidgetToTarget: (DashboardWidgetId, DashboardWidgetId) -> Unit,
     onRemoveWidget: (DashboardWidgetId) -> Unit,
+    onResizeWidget: (DashboardWidgetId) -> Unit,
     modifier: Modifier = Modifier,
     topPadding: Dp = DashboardWidgetSectionPadding,
     bottomPadding: Dp = DashboardWidgetSectionPadding,
@@ -258,11 +261,20 @@ internal fun DashboardWidgetGrid(
         itemsIndexed(
             items = visibleSpecs,
             key = { _, spec -> spec.id },
+            // [ids] come in reading order, so the grid lands each tile on the cell the packer gave it.
+            span = { _, spec ->
+                if (sizes.sizeOf(spec.id).columnSpan > 1) {
+                    StaggeredGridItemSpan.FullLine
+                } else {
+                    StaggeredGridItemSpan.SingleLane
+                }
+            },
         ) { _, spec ->
             val visibleIndex = ids.indexOf(spec.id)
             val previousId = ids.getOrNull(visibleIndex - 1)
             val nextId = ids.getOrNull(visibleIndex + 1)
-            val rowSpan = spec.id.dashboardWidgetRowSpan().coerceIn(1, rows)
+            val size = sizes.sizeOf(spec.id)
+            val rowSpan = size.rowSpan.coerceIn(1, rows)
             val dragGestureDetector = remember(spec.id) {
                 DashboardDragGestureDetector { dragAmount ->
                     onDragWidgetBy(spec.id, dragAmount)
@@ -291,6 +303,7 @@ internal fun DashboardWidgetGrid(
                 ) {
                     DashboardWidgetTile(
                         spec = spec,
+                        size = size,
                         specsById = specsById,
                         isEditingDashboard = isEditingDashboard,
                         isDragging = isDragging,
@@ -305,6 +318,8 @@ internal fun DashboardWidgetGrid(
                             dragGestureDetector = dragGestureDetector,
                         ),
                         onRemove = { onRemoveWidget(spec.id) },
+                        // A tile with one size has nothing to choose.
+                        onResize = { onResizeWidget(spec.id) }.takeIf { spec.id.allowedSizes().size > 1 },
                         onMovePrevious = previousId?.let { targetId ->
                             { onMoveWidgetToTarget(spec.id, targetId) }
                         },
@@ -377,12 +392,15 @@ internal fun DashboardHiddenWidgets(
 @Composable
 internal fun DashboardWidgetTile(
     spec: DashboardWidgetSpec,
+    size: DashboardWidgetSize,
     specsById: Map<DashboardWidgetId, DashboardWidgetSpec>,
     isEditingDashboard: Boolean,
     isDragging: Boolean,
     hideContent: Boolean = false,
     dragHandleModifier: Modifier,
     onRemove: () -> Unit,
+    /** Opens the size sheet; null when the tile has a single size. */
+    onResize: (() -> Unit)? = null,
     onMovePrevious: (() -> Unit)?,
     onMoveNext: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -407,6 +425,7 @@ internal fun DashboardWidgetTile(
         0f
     }
     val removeWidgetLabel = stringResource(R.string.cd_remove_widget)
+    val resizeWidgetLabel = stringResource(R.string.cd_resize_widget)
     val movePreviousLabel = stringResource(R.string.cd_move_widget_up)
     val moveNextLabel = stringResource(R.string.cd_move_widget_down)
     val editSemanticsModifier = if (isEditingDashboard) {
@@ -424,6 +443,14 @@ internal fun DashboardWidgetTile(
                 onMoveNext?.let { action ->
                     add(
                         CustomAccessibilityAction(moveNextLabel) {
+                            action()
+                            true
+                        }
+                    )
+                }
+                onResize?.let { action ->
+                    add(
+                        CustomAccessibilityAction(resizeWidgetLabel) {
                             action()
                             true
                         }
@@ -460,31 +487,15 @@ internal fun DashboardWidgetTile(
             label = "DashboardWidgetSwap",
         ) { widgetId ->
             val displayedSpec = specsById[widgetId] ?: spec
-            displayedSpec.content(Modifier.fillMaxSize())
+            displayedSpec.content(Modifier.fillMaxSize(), size)
         }
         if (isEditingDashboard) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(6.dp)
-                    .size(48.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-                        shape = CircleShape,
-                    )
-                    .clickable(
-                        onClickLabel = removeWidgetLabel,
-                        onClick = onRemove,
-                    ),
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Close,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
+            DashboardWidgetEditControls(
+                removeLabel = removeWidgetLabel,
+                onRemove = onRemove,
+                resizeLabel = resizeWidgetLabel,
+                onResize = onResize,
+            )
         }
     }
 }

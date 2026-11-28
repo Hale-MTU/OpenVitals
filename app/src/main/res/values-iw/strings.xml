@@ -103,6 +103,7 @@
     <string name="openwatch_capability_profile">לשתף את פרופיל הגוף בשני הכיוונים</string>
     <string name="openwatch_capability_recording">להשאיר את השעון משדר בזמן הקלטה</string>
     <string name="openwatch_capability_live">להשתמש בדופק מהשעון בזמן הקלטה</string>
+    <string name="openwatch_capability_settings">לשתף את יעד השתייה היומי ואת יחידות המידה</string>
     <string name="openwatch_just_now">ממש עכשיו</string>
     <string name="body_profile_openwatch_synced">מסונכרן עם OpenWatch</string>
     <string name="body_profile_openwatch_synced_updated">מסונכרן עם OpenWatch · עודכן %1$s</string>
@@ -118,4 +119,17 @@
     <string name="activity_heart_rate_zone_5">אזור 5 · קרוב למקסימום</string>
     <string name="activity_heart_rate_zones_basis">אזורים לפי מקסימום של %1$d פעימות לדקה (דרגות העצימות של ACSM)</string>
     <string name="activity_heart_rate_zones_manual">אזורים לפי הגבולות שלך (שהוגדרו באנרגיית הגוף)</string>
+    <string name="home_start_activity_widget_description">התחלת פעילות בהקשה אחת</string>
+    <string name="cd_resize_widget">שינוי גודל הווידג׳ט</string>
+    <string name="dashboard_widget_size_title">גודל הווידג׳ט</string>
+    <string name="dashboard_widget_size_small">קטן</string>
+    <string name="dashboard_widget_size_tall">גבוה</string>
+    <string name="dashboard_widget_size_wide">רחב</string>
+    <string name="dashboard_widget_size_large">גדול</string>
+    <string name="dashboard_to_goal">%1$s עד היעד</string>
+    <string name="dashboard_goal_reached">היעד הושג</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">צעדים לאורך היום</string>
+    <string name="cd_dashboard_hydration_week_chart">משקאות ב־7 הימים האחרונים</string>
+    <string name="cd_dashboard_sleep_stages_chart">שלבי השינה לאורך הלילה</string>
 </resources>

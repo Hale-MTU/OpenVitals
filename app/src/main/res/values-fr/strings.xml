@@ -25,6 +25,7 @@
     <string name="cd_move_section_up">Déplacer la section vers le haut</string>
     <string name="cd_move_section_down">Déplacer la section vers le bas</string>
     <string name="cd_remove_widget">Supprimer le widget</string>
+    <string name="cd_resize_widget">Modifier la taille du widget</string>
     <string name="cd_decrease_recording_dashboard_widget_size">Réduire le widget</string>
     <string name="cd_increase_recording_dashboard_widget_size">Agrandir le widget</string>
     <string name="cd_exit_recording_focus_mode">Quitter le mode focus</string>
@@ -82,6 +83,7 @@
     <string name="home_metric_widget_not_configured">Sélectionnez une mesure</string>
     <string name="home_quick_beverage_widget_description">Boisson rapide</string>
     <string name="home_quick_beverage_one_tap_widget_description">Boisson rapide 1x1</string>
+    <string name="home_start_activity_widget_description">Démarrer une activité d\'un seul appui</string>
     <string name="home_quick_beverage_widget_config_title">Choisir une boisson</string>
     <string name="home_quick_beverage_widget_config_prompt">Choisissez la boisson du widget :</string>
     <string name="home_quick_beverage_widget_no_drinks">Aucune boisson disponible.</string>
@@ -1016,6 +1018,17 @@
     <string name="message_cycle_browse">Voyez et notez votre cycle, vos symptômes et les estimations.</string>
     <string name="dashboard_add_widgets">Ajouter des widgets</string>
     <string name="dashboard_all_widgets_added">Tous les widgets sont déjà dans le résumé.</string>
+    <string name="dashboard_widget_size_title">Taille du widget</string>
+    <string name="dashboard_widget_size_small">Petit</string>
+    <string name="dashboard_widget_size_tall">Haut</string>
+    <string name="dashboard_widget_size_wide">Large</string>
+    <string name="dashboard_widget_size_large">Grand</string>
+    <string name="dashboard_to_goal">%1$s avant l\'objectif</string>
+    <string name="dashboard_goal_reached">Objectif atteint</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">Pas au fil de la journée</string>
+    <string name="cd_dashboard_hydration_week_chart">Boissons des 7 derniers jours</string>
+    <string name="cd_dashboard_sleep_stages_chart">Phases de sommeil au fil de la nuit</string>
     <string name="dashboard_action_log">Enregistrer</string>
     <string name="dashboard_action_start_workout">Démarrer un entraînement</string>
     <string name="dashboard_activities_today">Activités</string>
@@ -3814,6 +3827,7 @@
     <string name="openwatch_capability_profile">Partager votre profil corporel dans les deux sens</string>
     <string name="openwatch_capability_recording">Garder votre montre en diffusion pendant l\'enregistrement</string>
     <string name="openwatch_capability_live">Utiliser la fréquence cardiaque de votre montre pendant l\'enregistrement</string>
+    <string name="openwatch_capability_settings">Partager votre objectif d\'hydratation quotidien et vos unités</string>
     <string name="openwatch_just_now">à l\'instant</string>
     <string name="body_profile_openwatch_synced">Synchronisé avec OpenWatch</string>
     <string name="body_profile_openwatch_synced_updated">Synchronisé avec OpenWatch · mis à jour %1$s</string>

@@ -111,7 +111,8 @@ itself differs from Flutter — they need a product decision, not a test:
   guard interval.
 - **Dashboard tile layout model** — Kotlin persists an authoritative saved
   list (absent = hidden); Flutter persists order + hidden-set (several
-  DIVERGED rows follow from this, not from missing tests).
+  DIVERGED rows follow from this, not from missing tests). Kotlin tiles also
+  carry a user-chosen size, which Flutter never had.
 - **Home-widget metric catalog** — Kotlin excludes CAFFEINE + CARDIO_LOAD;
   Flutter excludes caffeine + intensityMinutes.
 - **Mid-load display** — Kotlin deliberately keeps the previous display while a
