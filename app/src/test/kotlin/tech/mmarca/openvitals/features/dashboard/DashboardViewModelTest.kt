@@ -4,6 +4,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
+import tech.mmarca.openvitals.domain.preferences.DashboardWidgetSize
 import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
 import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.domain.model.BleConnectionStatus
@@ -11,9 +12,11 @@ import tech.mmarca.openvitals.domain.model.BleDeviceConnectionStatus
 import tech.mmarca.openvitals.domain.model.BleRecordingMetrics
 import tech.mmarca.openvitals.domain.model.BleSensorCapability
 import tech.mmarca.openvitals.domain.model.BleSensorDevice
+import tech.mmarca.openvitals.domain.model.DailyHydration
 import tech.mmarca.openvitals.domain.model.DashboardData
 import tech.mmarca.openvitals.domain.model.DashboardMetric
 import tech.mmarca.openvitals.domain.model.DashboardQuery
+import tech.mmarca.openvitals.domain.model.DashboardTileDetail
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.openvitals.data.repository.BleDeviceRepository
 import tech.mmarca.healthcalculations.model.DatePeriod
@@ -22,6 +25,7 @@ import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.BodyEnergyRepository
 import tech.mmarca.openvitals.data.repository.contract.BodyEnergyTimelineQuery
 import tech.mmarca.openvitals.data.repository.contract.BodyEnergyTimelineResult
+import tech.mmarca.openvitals.data.repository.contract.DashboardWidgetSizePreferences
 import tech.mmarca.healthcalculations.insights.BodyEnergyConfidence
 import tech.mmarca.healthcalculations.insights.BodyEnergyTimeline
 import tech.mmarca.openvitals.data.repository.contract.HealthRepository
@@ -112,7 +116,6 @@ class DashboardViewModelTest {
         assertEquals(data, state.data)
         assertNull(state.error)
         val stepsDisplay = state.display.widgets[DashboardWidgetId.STEPS]
-        assertEquals(DashboardWidgetStyle.CIRCLE, stepsDisplay?.style)
         assertEquals(false, stepsDisplay?.isLoading)
     }
 
@@ -1006,11 +1009,13 @@ class DashboardViewModelTest {
 
         vm.moveDashboardWidgetToTarget(DashboardWidgetId.STEPS, DashboardWidgetId.CALORIES_OUT)
 
+        // Not after both small tiles: two rows down the ring has no room in the top block,
+        // and the grid used to clip it there. It takes the column beside the first one.
         assertEquals(
             listOf(
                 DashboardWidgetId.DISTANCE,
-                DashboardWidgetId.CALORIES_OUT,
                 DashboardWidgetId.STEPS,
+                DashboardWidgetId.CALORIES_OUT,
                 DashboardWidgetId.SLEEP,
             ),
             vm.uiState.value.dashboardWidgets,
@@ -1140,6 +1145,179 @@ class DashboardViewModelTest {
 
         // A no-op must not rewrite the saved layout either.
         verify(exactly = 0) { prefs.setDashboardWidgetOrder(any()) }
+    }
+
+    // Sizes.
+
+    private class FakeWidgetSizePreferences(
+        var stored: Map<String, String> = emptyMap(),
+    ) : DashboardWidgetSizePreferences {
+        var writes = 0
+
+        override fun dashboardWidgetSizes(): Map<String, String> = stored
+
+        override fun setDashboardWidgetSizes(sizes: Map<String, String>) {
+            stored = sizes
+            writes += 1
+        }
+    }
+
+    private fun sizedViewModel(
+        sizePrefs: FakeWidgetSizePreferences,
+        prefs: PreferencesRepository = prefs(),
+    ): DashboardViewModel {
+        val loader = mockDashboardDataLoader()
+        every { prefs.dashboardWidgetOrder() } returns carouselOnlyOrder.map { it.name }
+        coEvery { loader.loadDashboard(any<DashboardQuery>()) } returns DashboardData(date = today)
+        return dashboardViewModel(loader, prefs, widgetSizePrefs = sizePrefs)
+    }
+
+    @Test fun `saved widget sizes are restored`() = runTest {
+        val vm = sizedViewModel(FakeWidgetSizePreferences(mapOf("SLEEP" to "WIDE", "GONE" to "LARGE")))
+
+        assertEquals(
+            mapOf(DashboardWidgetId.SLEEP to DashboardWidgetSize.WIDE),
+            vm.uiState.value.dashboardWidgetSizes,
+        )
+    }
+
+    @Test fun `resizing a widget saves the size and keeps it placed`() = runTest {
+        val sizePrefs = FakeWidgetSizePreferences()
+        val vm = sizedViewModel(sizePrefs)
+
+        vm.resizeDashboardWidget(DashboardWidgetId.SLEEP, DashboardWidgetSize.LARGE)
+
+        assertEquals(mapOf("SLEEP" to "LARGE"), sizePrefs.stored)
+        assertEquals(
+            mapOf(DashboardWidgetId.SLEEP to DashboardWidgetSize.LARGE),
+            vm.uiState.value.dashboardWidgetSizes,
+        )
+        assertEquals(carouselOnlyOrder, vm.uiState.value.dashboardWidgets)
+    }
+
+    @Test fun `resizing to the size a widget has saves nothing`() = runTest {
+        val sizePrefs = FakeWidgetSizePreferences()
+        val prefs = prefs()
+        val vm = sizedViewModel(sizePrefs, prefs)
+
+        vm.resizeDashboardWidget(DashboardWidgetId.STEPS, DashboardWidgetSize.TALL)
+        vm.resizeDashboardWidget(DashboardWidgetId.CARDIO_LOAD, DashboardWidgetSize.LARGE)
+
+        assertEquals(0, sizePrefs.writes)
+        verify(exactly = 0) { prefs.setDashboardWidgetOrder(any()) }
+    }
+
+    @Test fun `removing a widget forgets its size`() = runTest {
+        val sizePrefs = FakeWidgetSizePreferences(mapOf("SLEEP" to "WIDE"))
+        val vm = sizedViewModel(sizePrefs)
+
+        vm.removeDashboardWidget(DashboardWidgetId.SLEEP)
+        vm.addDashboardWidget(DashboardWidgetId.SLEEP)
+
+        assertEquals(emptyMap<String, String>(), sizePrefs.stored)
+        assertEquals(emptyMap<DashboardWidgetId, DashboardWidgetSize>(), vm.uiState.value.dashboardWidgetSizes)
+    }
+
+    @Test fun `moving a widget leaves the saved sizes alone`() = runTest {
+        val sizePrefs = FakeWidgetSizePreferences(mapOf("SLEEP" to "WIDE"))
+        val vm = sizedViewModel(sizePrefs)
+
+        vm.moveDashboardWidgetToTarget(DashboardWidgetId.HYDRATION, DashboardWidgetId.DISTANCE)
+
+        assertEquals(0, sizePrefs.writes)
+        assertEquals(
+            mapOf(DashboardWidgetId.SLEEP to DashboardWidgetSize.WIDE),
+            vm.uiState.value.dashboardWidgetSizes,
+        )
+    }
+
+    // Chart tiles.
+
+    /** The queries the loader was given, in order; each pass answers with the metrics it was asked for. */
+    private fun DashboardDataLoader.recordingQueries(
+        answer: (DashboardQuery) -> DashboardData = { DashboardData(date = today) },
+    ): List<DashboardQuery> {
+        val queries = mutableListOf<DashboardQuery>()
+        coEvery { loadDashboard(any<DashboardQuery>()) } answers {
+            val query = firstArg<DashboardQuery>()
+            queries += query
+            answer(query).copy(loadedMetrics = query.visibleMetrics)
+        }
+        return queries
+    }
+
+    private fun chartViewModel(
+        loader: DashboardDataLoader,
+        sizes: Map<String, String> = emptyMap(),
+    ): DashboardViewModel {
+        val prefs = prefs()
+        every { prefs.dashboardWidgetOrder() } returns carouselOnlyOrder.map { it.name }
+        return dashboardViewModel(loader, prefs, widgetSizePrefs = FakeWidgetSizePreferences(sizes))
+    }
+
+    @Test fun `a small tile reads no series, and a chart-sized one reads it with its own metric`() = runTest {
+        val loader = mockDashboardDataLoader()
+        val queries = loader.recordingQueries()
+
+        chartViewModel(loader, sizes = mapOf("HYDRATION" to "WIDE"))
+
+        val hydrationPass = queries.single { DashboardMetric.HYDRATION in it.visibleMetrics }
+        assertEquals(setOf(DashboardTileDetail.HYDRATION_WEEK), hydrationPass.tileDetails)
+        // Steps is on the dashboard at its default size: its pass asks for the figure alone.
+        assertEquals(
+            emptySet<DashboardTileDetail>(),
+            queries.single { DashboardMetric.STEPS in it.visibleMetrics }.tileDetails,
+        )
+    }
+
+    @Test fun `resizing a tile to a chart size reads that tile again, and only that tile`() = runTest {
+        val loader = mockDashboardDataLoader()
+        val queries = loader.recordingQueries()
+        val vm = chartViewModel(loader)
+        val before = queries.size
+
+        vm.resizeDashboardWidget(DashboardWidgetId.HYDRATION, DashboardWidgetSize.LARGE)
+
+        val reload = queries.drop(before).single()
+        assertEquals(setOf(DashboardMetric.HYDRATION), reload.visibleMetrics)
+        assertEquals(setOf(DashboardTileDetail.HYDRATION_WEEK), reload.tileDetails)
+    }
+
+    @Test fun `a resize that needs nothing new reads nothing`() = runTest {
+        val loader = mockDashboardDataLoader()
+        val week = listOf(DailyHydration(today, 1.2))
+        val queries = loader.recordingQueries { DashboardData(date = today, hydrationWeek = week) }
+        val vm = chartViewModel(loader, sizes = mapOf("HYDRATION" to "WIDE"))
+        val before = queries.size
+
+        // Wide to large: the week is already there. To tall: the ring needs no series. Sleep charts its own night.
+        vm.resizeDashboardWidget(DashboardWidgetId.HYDRATION, DashboardWidgetSize.LARGE)
+        vm.resizeDashboardWidget(DashboardWidgetId.HYDRATION, DashboardWidgetSize.TALL)
+        vm.resizeDashboardWidget(DashboardWidgetId.SLEEP, DashboardWidgetSize.LARGE)
+
+        assertEquals(before, queries.size)
+    }
+
+    @Test fun `opening the size sheet reads the tile's series for the previews, until a size is chosen`() = runTest {
+        val loader = mockDashboardDataLoader()
+        val queries = loader.recordingQueries()
+        val vm = chartViewModel(loader)
+        val before = queries.size
+
+        vm.prepareWidgetSizePreviews(DashboardWidgetId.STEPS)
+
+        val preview = queries.drop(before).single()
+        assertEquals(setOf(DashboardMetric.STEPS), preview.visibleMetrics)
+        assertEquals(setOf(DashboardTileDetail.STEPS_INTRADAY), preview.tileDetails)
+
+        // The user keeps the tile tall: the next load asks for the figure alone again.
+        vm.resizeDashboardWidget(DashboardWidgetId.STEPS, DashboardWidgetSize.TALL)
+        vm.refresh()
+
+        assertEquals(
+            emptySet<DashboardTileDetail>(),
+            queries.last { DashboardMetric.STEPS in it.visibleMetrics }.tileDetails,
+        )
     }
 
     // Edit mode.
@@ -1471,6 +1649,7 @@ class DashboardViewModelTest {
         chainSyncService: BodyEnergyChainSyncService? = null,
         foregroundGate: AppForegroundGate? = null,
         writeEpoch: HealthDataWriteEpoch? = null,
+        widgetSizePrefs: DashboardWidgetSizePreferences? = null,
     ): DashboardViewModel =
         DashboardViewModel(
             loadDashboardDayUseCase = LoadDashboardDayUseCase(loader),
@@ -1488,6 +1667,7 @@ class DashboardViewModelTest {
             chainSyncService = chainSyncService,
             foregroundGate = foregroundGate,
             writeEpoch = writeEpoch,
+            widgetSizePrefs = widgetSizePrefs,
         )
 
     private fun mockDashboardDataLoader(configure: DashboardDataLoader.() -> Unit = {}): DashboardDataLoader =

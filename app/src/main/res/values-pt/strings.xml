@@ -25,6 +25,7 @@
     <string name="cd_move_section_up">Mover secção para cima</string>
     <string name="cd_move_section_down">Mover secção para baixo</string>
     <string name="cd_remove_widget">Remover widget</string>
+    <string name="cd_resize_widget">Alterar tamanho do widget</string>
     <string name="cd_decrease_recording_dashboard_widget_size">Tornar o widget mais pequeno</string>
     <string name="cd_increase_recording_dashboard_widget_size">Tornar o widget maior</string>
     <string name="cd_exit_recording_focus_mode">Sair do modo de foco</string>
@@ -81,6 +82,7 @@
     <string name="home_metric_widget_not_configured">Selecione uma métrica</string>
     <string name="home_quick_beverage_widget_description">Bebida rápida</string>
     <string name="home_quick_beverage_one_tap_widget_description">Bebida rápida 1x1</string>
+    <string name="home_start_activity_widget_description">Iniciar uma atividade com um toque</string>
     <string name="home_quick_beverage_widget_config_title">Escolher bebida</string>
     <string name="home_quick_beverage_widget_config_prompt">Escolha a bebida para o widget:</string>
     <string name="home_quick_beverage_widget_no_drinks">Sem bebidas disponíveis.</string>
@@ -1007,6 +1009,17 @@
     <string name="message_cycle_browse">Vê e regista o teu ciclo, os sintomas e as estimativas.</string>
     <string name="dashboard_add_widgets">Adicionar widgets</string>
     <string name="dashboard_all_widgets_added">Todos os widgets já estão no resumo.</string>
+    <string name="dashboard_widget_size_title">Tamanho do widget</string>
+    <string name="dashboard_widget_size_small">Pequeno</string>
+    <string name="dashboard_widget_size_tall">Alto</string>
+    <string name="dashboard_widget_size_wide">Largo</string>
+    <string name="dashboard_widget_size_large">Grande</string>
+    <string name="dashboard_to_goal">%1$s para o objetivo</string>
+    <string name="dashboard_goal_reached">Objetivo cumprido</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">Passos ao longo do dia</string>
+    <string name="cd_dashboard_hydration_week_chart">Bebidas dos últimos 7 dias</string>
+    <string name="cd_dashboard_sleep_stages_chart">Fases do sono ao longo da noite</string>
     <string name="dashboard_action_log">Registar</string>
     <string name="dashboard_action_start_workout">Iniciar treino</string>
     <string name="dashboard_activities_today">Atividades</string>

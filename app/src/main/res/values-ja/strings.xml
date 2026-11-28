@@ -25,6 +25,7 @@
     <string name="cd_move_section_up">セクションを上に移動</string>
     <string name="cd_move_section_down">セクションを下に移動</string>
     <string name="cd_remove_widget">ウィジェットを削除</string>
+    <string name="cd_resize_widget">ウィジェットのサイズを変更</string>
     <string name="cd_decrease_recording_dashboard_widget_size">ウィジェットを小さくする</string>
     <string name="cd_increase_recording_dashboard_widget_size">ウィジェットを大きくする</string>
     <string name="cd_exit_recording_focus_mode">集中モードを終了</string>
@@ -82,6 +83,7 @@
     <string name="home_metric_widget_not_configured">計測を選択</string>
     <string name="home_quick_beverage_widget_description">飲料のクイック追加</string>
     <string name="home_quick_beverage_one_tap_widget_description">飲料のクイック追加 1x1</string>
+    <string name="home_start_activity_widget_description">ワンタップでアクティビティを開始</string>
     <string name="home_quick_beverage_widget_config_title">飲料を選択</string>
     <string name="home_quick_beverage_widget_config_prompt">ウィジェットの飲料を選択:</string>
     <string name="home_quick_beverage_widget_no_drinks">利用可能な飲料はありません。</string>
@@ -1285,6 +1287,17 @@
     <string name="message_cycle_browse">周期、症状、推定を表示して記録します。</string>
     <string name="dashboard_add_widgets">ウィジェットを追加</string>
     <string name="dashboard_all_widgets_added">すべてのウィジェットがすでにサマリーにあります。</string>
+    <string name="dashboard_widget_size_title">ウィジェットのサイズ</string>
+    <string name="dashboard_widget_size_small">小</string>
+    <string name="dashboard_widget_size_tall">縦長</string>
+    <string name="dashboard_widget_size_wide">横長</string>
+    <string name="dashboard_widget_size_large">大</string>
+    <string name="dashboard_to_goal">目標まで %1$s</string>
+    <string name="dashboard_goal_reached">目標達成</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">1 日の歩数の推移</string>
+    <string name="cd_dashboard_hydration_week_chart">過去 7 日間の飲料</string>
+    <string name="cd_dashboard_sleep_stages_chart">夜間の睡眠ステージ</string>
     <string name="dashboard_action_log">記録</string>
     <string name="dashboard_action_start_workout">ワークアウトを開始</string>
     <string name="dashboard_activities_today">アクティビティ</string>

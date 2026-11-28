@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import tech.mmarca.openlink.OpenLinkDevice
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingSetupScreen
@@ -24,6 +25,8 @@ internal fun ActivityEntryFormContent(
     onOpenWorkoutPlans: () -> Unit,
     onOpenWorkoutPlanBuilder: (String) -> Unit,
     viewModel: ActivityEntryViewModel,
+    watchDevice: OpenLinkDevice? = null,
+    onStartOnWatch: (String) -> Unit = {},
 ) {
     LazyColumn(contentPadding = PaddingValues(vertical = Spacing.sm)) {
         item {
@@ -44,6 +47,8 @@ internal fun ActivityEntryFormContent(
                     onRequestActivityRecognitionPermission = onRequestActivityRecognitionPermission,
                     onChooseSource = viewModel::showStartHub,
                     onRequestWritePermission = onRequestWritePermissions,
+                    watchDevice = watchDevice,
+                    onStartOnWatch = onStartOnWatch,
                     modifier = cardModifier,
                 )
                 ActivityEntryMode.START_HUB -> ActivityStartHub(

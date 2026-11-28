@@ -25,6 +25,7 @@
     <string name="cd_move_section_up">تحريك القسم لأعلى</string>
     <string name="cd_move_section_down">تحريك القسم للأسفل</string>
     <string name="cd_remove_widget">إزالة القطعة</string>
+    <string name="cd_resize_widget">تغيير حجم القطعة</string>
     <string name="cd_decrease_recording_dashboard_widget_size">اجعل القطعة أصغر</string>
     <string name="cd_increase_recording_dashboard_widget_size">اجعل القطعة أكبر</string>
     <string name="cd_exit_recording_focus_mode">الخروج من وضع التركيز</string>
@@ -119,4 +120,16 @@
     <string name="activity_heart_rate_zone_5">المنطقة 5 · قريب من الحد الأقصى</string>
     <string name="activity_heart_rate_zones_basis">المناطق من حد أقصى %1$d نبضة/دقيقة (فئات الشدة لـ ACSM)</string>
     <string name="activity_heart_rate_zones_manual">المناطق من حدودك الخاصة (المضبوطة في طاقة الجسم)</string>
+    <string name="home_start_activity_widget_description">ابدأ نشاطًا بنقرة واحدة</string>
+    <string name="dashboard_widget_size_title">حجم القطعة</string>
+    <string name="dashboard_widget_size_small">صغير</string>
+    <string name="dashboard_widget_size_tall">طويل</string>
+    <string name="dashboard_widget_size_wide">عريض</string>
+    <string name="dashboard_widget_size_large">كبير</string>
+    <string name="dashboard_to_goal">%1$s حتى الهدف</string>
+    <string name="dashboard_goal_reached">تم بلوغ الهدف</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">الخطوات على مدار اليوم</string>
+    <string name="cd_dashboard_hydration_week_chart">المشروبات خلال آخر 7 أيام</string>
+    <string name="cd_dashboard_sleep_stages_chart">مراحل النوم خلال الليل</string>
 </resources>

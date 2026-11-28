@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import java.time.Instant
 import java.time.LocalDate
@@ -37,6 +38,10 @@ import tech.mmarca.openvitals.features.body.bodyContent
 import tech.mmarca.openvitals.features.dashboard.DashboardContent
 import tech.mmarca.openvitals.features.dashboard.DashboardDailyGoals
 import tech.mmarca.openvitals.features.dashboard.DashboardPresentationMapper
+import tech.mmarca.openvitals.features.dashboard.DashboardWidgetId
+import tech.mmarca.openvitals.domain.preferences.DashboardWidgetSize
+import tech.mmarca.openvitals.domain.model.DashboardData
+import tech.mmarca.healthcalculations.model.ActivityProgressPoint
 import tech.mmarca.openvitals.features.heart.HeartDisplayState
 import tech.mmarca.openvitals.features.heart.HeartMetricDisplay
 import tech.mmarca.openvitals.features.heart.HeartUiState
@@ -80,9 +85,45 @@ class TextScalingSweepTest {
 
     @Test
     fun dashboardScreenSurvivesTheLargestFontScale() {
+        setScaledDashboard(dashboardFixtureData())
+
+        composeRule.assertScaledScreenFits()
+        // The tile the user opens the app for is still legible.
+        composeRule.onAllNodesWithText(string(R.string.metric_steps)).onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    fun aLargeChartTileSurvivesTheLargestFontScale() {
+        // The top block's height follows the screen, not the font: the tile drops lines, never the figure.
+        val day = dashboardFixtureData()
+        val steps = day.steps.coerceAtLeast(1L)
+        setScaledDashboard(
+            data = day.copy(
+                stepsProgress = listOf(9, 13, 18).mapIndexed { index, hour ->
+                    ActivityProgressPoint(
+                        time = day.date.atTime(hour, 0).atZone(ZoneId.systemDefault()).toInstant(),
+                        totalSteps = steps * (index + 1) / 3,
+                        totalDistanceMeters = 1_600.0 * (index + 1),
+                        totalCaloriesBurnedKcal = null,
+                        totalActiveCaloriesKcal = 110.0 * (index + 1),
+                    )
+                },
+            ),
+            sizes = mapOf(DashboardWidgetId.STEPS to DashboardWidgetSize.LARGE),
+        )
+
+        composeRule.assertScaledScreenFits()
+        composeRule.onAllNodesWithText(string(R.string.metric_steps)).onFirst().assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(string(R.string.cd_dashboard_steps_day_chart), substring = true)
+            .assertIsDisplayed()
+    }
+
+    private fun setScaledDashboard(
+        data: DashboardData,
+        sizes: Map<DashboardWidgetId, DashboardWidgetSize> = emptyMap(),
+    ) {
         val unitFormatter = testUnitFormatter()
         val provider = DateTimeFormatterProvider()
-        val data = dashboardFixtureData()
 
         setScaled {
             DashboardContent(
@@ -113,12 +154,9 @@ class TextScalingSweepTest {
                 onOpenLog = {},
                 onStartActivity = {},
                 onToggleDashboardEdit = {},
+                widgetSizes = sizes,
             )
         }
-
-        composeRule.assertScaledScreenFits()
-        // The tile the user opens the app for is still legible.
-        composeRule.onAllNodesWithText(string(R.string.metric_steps)).onFirst().assertIsDisplayed()
     }
 
     @Test

@@ -19,4 +19,6 @@ Recommended dashboard component vocabulary:
 - `DashboardActionButton`
 - `ProgressRingCard`
 
+Dashboard tiles come in four footprints on the two-column grid: small (1x1), tall (1x2), wide (2x1) and large (2x2). `MetricStatCard` is the one-row look and `DashboardSummaryCard`, the goal ring, the two-row look; both fill whatever footprint they are given.
+
 The intended direction is a quiet, scan-friendly dashboard: soft elevated cards, clear section spacing, restrained color, and card weight based on importance.

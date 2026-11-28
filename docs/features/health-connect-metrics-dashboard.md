@@ -20,6 +20,8 @@ Steps are the clearest Health Connect dashboard example. When the steps read per
 
 The steps widget stays read-only. If the user wants to write data, they use an explicit entry, import, or recording workflow instead of editing dashboard values directly.
 
+At the wide and large sizes the steps widget draws the day's running total against the goal, and lists distance and active calories when those permissions are granted. The beverages widget draws the last seven days and the sleep widget the night's stages. The steps and beverage charts cost extra Health Connect reads (two for a day of steps, one for the week of beverages), made only while a widget is shown at one of those sizes.
+
 ## Detail Screens
 
 Most Health Connect-backed metrics use the same period pattern:

@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import java.time.Instant
 import kotlinx.coroutines.delay
+import tech.mmarca.openlink.OpenLinkDevice
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.model.BleConnectionStatus
@@ -87,9 +88,13 @@ internal fun ActivityRecordingSetupScreen(
     onRequestActivityRecognitionPermission: () -> Unit,
     onChooseSource: () -> Unit,
     onRequestWritePermission: () -> Unit,
+    watchDevice: OpenLinkDevice? = null,
+    onStartOnWatch: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val selectedType = state.selectedActivityType
+    var onWatch by rememberSaveable(selectedType.id) { mutableStateOf(false) }
+    val watchMode = onWatch && watchDevice != null && state.guidedPlan == null
     var restSecondsText by rememberSaveable(selectedType.id) { mutableStateOf("") }
     var withoutGps by rememberSaveable(selectedType.id) { mutableStateOf(false) }
     var hrrTest by rememberSaveable(selectedType.id) { mutableStateOf(false) }
@@ -161,12 +166,17 @@ internal fun ActivityRecordingSetupScreen(
                 errorText = state.validationErrorText(ActivityEntryField.ACTIVITY_TYPE),
             )
 
-            RecordingGuidancePanel(
+            if (watchDevice != null && state.guidedPlan == null) {
+                RecordOnWatchSwitch(watchDevice.displayName, onWatch, onCheckedChange = { onWatch = it })
+            }
+            if (!watchMode) RecordingGuidancePanel(
                 activityType = selectedType,
                 sensorReadiness = sensorReadiness,
             )
 
-            if (selectedType.supportsGpsRoute) {
+            if (watchMode) {
+                // The watch records and OpenWatch saves it: no GPS, sensors or permissions here.
+            } else if (selectedType.supportsGpsRoute) {
                 RecordingWithoutGpsSwitch(
                     checked = withoutGps,
                     enabled = baseEnabled,
@@ -264,6 +274,10 @@ internal fun ActivityRecordingSetupScreen(
                         onStartPlan()
                         return@OpenVitalsButton
                     }
+                    if (watchMode) {
+                        onStartOnWatch(watchDevice!!.id)
+                        return@OpenVitalsButton
+                    }
                     when (
                         val action = activityRecordingStartAction(
                             supportsStepCounting = selectedType.supportsStepCounting,
@@ -289,7 +303,7 @@ internal fun ActivityRecordingSetupScreen(
                             onStartRecording(action.initialFix, action.restSeconds, action.withoutGps)
                     }
                 },
-                enabled = if (guidedPlan != null) baseEnabled else enabled,
+                enabled = if (guidedPlan != null || watchMode) baseEnabled else enabled,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Icon(
@@ -619,36 +633,6 @@ internal fun Context.isGpsProviderEnabled(): Boolean =
 
 internal const val PreRecordingGpsIntervalMillis = 1_000L
 internal const val PreRecordingGpsDistanceMeters = 0f
-
-@Composable
-private fun RecordingWithoutGpsSwitch(
-    checked: Boolean,
-    enabled: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.activity_recording_without_gps_title),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(
-                text = stringResource(R.string.activity_recording_without_gps_body),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            enabled = enabled,
-        )
-    }
-}
 
 /** Says what a GPS-less recording will cost. Barometer and steps keep running. */
 @Composable
