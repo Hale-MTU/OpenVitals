@@ -114,6 +114,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.healthcalculations.insights.SleepScoreConfidence
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.DisplayValue
+import tech.mmarca.openvitals.domain.preferences.DashboardWidgetSize
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.healthcalculations.model.CaloriesBurnedSource
 import tech.mmarca.openvitals.domain.model.DashboardData
@@ -176,14 +177,13 @@ internal fun dashboardWidgetSpecs(
                     weeklyCardioLoad = model.weeklyCardioLoad,
                     icon = meta.icon,
                     accentColor = meta.accentColor,
-                    style = model.style,
                     loadingMessage = loadingMessage.takeIf { model.isLoading },
                     onClick = openMetric(widgetId),
                 )
             }
             model.id == DashboardWidgetId.OPENWATCH -> {
                 add(
-                    DashboardWidgetSpec(widgetId, title) { modifier ->
+                    DashboardWidgetSpec(widgetId, title) { modifier, _ ->
                         val watch = model.openWatch
                         DashboardPillWidget(
                             title = title,
@@ -211,7 +211,7 @@ internal fun dashboardWidgetSpecs(
             }
             model.id == DashboardWidgetId.MEDICAL_RECORDS -> {
                 add(
-                    DashboardWidgetSpec(widgetId, title) { modifier ->
+                    DashboardWidgetSpec(widgetId, title) { modifier, _ ->
                         DashboardPillWidget(
                             title = title,
                             value = DisplayValue("", ""),
@@ -226,7 +226,7 @@ internal fun dashboardWidgetSpecs(
             }
             model.id == DashboardWidgetId.CYCLE -> {
                 add(
-                    DashboardWidgetSpec(widgetId, title) { modifier ->
+                    DashboardWidgetSpec(widgetId, title) { modifier, _ ->
                         val cycleValue = model.cycle?.toDisplayValue(unitFormatter)
                         DashboardPillWidget(
                             title = title,
@@ -257,7 +257,6 @@ internal fun dashboardWidgetSpecs(
                     icon = meta.icon,
                     accentColor = meta.accentColor,
                     progress = model.progress?.toWidgetProgress(),
-                    style = model.style,
                     loadingMessage = loadingMessage.takeIf { model.isLoading },
                     onClick = openMetric(widgetId),
                 )
@@ -487,12 +486,11 @@ internal fun MutableList<DashboardWidgetSpec>.addMetric(
     icon: ImageVector,
     accentColor: Color,
     progress: DashboardWidgetProgress? = null,
-    style: DashboardWidgetStyle = DashboardWidgetStyle.PILL,
     loadingMessage: String? = null,
     onClick: (() -> Unit)?,
 ) {
     add(
-        DashboardWidgetSpec(id = id, title = title, style = style) { modifier ->
+        DashboardWidgetSpec(id = id, title = title) { modifier, size ->
             if (loadingMessage != null) {
                 DashboardPillWidget(
                     title = title,
@@ -503,7 +501,7 @@ internal fun MutableList<DashboardWidgetSpec>.addMetric(
                     modifier = modifier,
                     onClick = onClick,
                 )
-            } else if (style == DashboardWidgetStyle.CIRCLE && progress != null) {
+            } else if (size.drawsRing() && progress != null) {
                 DashboardCircleWidget(
                     title = title,
                     value = value,
@@ -543,7 +541,7 @@ internal fun MutableList<DashboardWidgetSpec>.addOptionalMetric(
     onClick: (() -> Unit)?,
 ) {
     add(
-        DashboardWidgetSpec(id, title) { modifier ->
+        DashboardWidgetSpec(id, title) { modifier, size ->
             if (loadingMessage != null) {
                 DashboardPillWidget(
                     title = title,
@@ -552,6 +550,16 @@ internal fun MutableList<DashboardWidgetSpec>.addOptionalMetric(
                     accentColor = accentColor,
                     message = loadingMessage,
                     showTitle = showTitle,
+                    modifier = modifier,
+                    onClick = onClick,
+                )
+            } else if (value != null && progress != null && size.drawsRing()) {
+                DashboardCircleWidget(
+                    title = title,
+                    value = value,
+                    icon = icon,
+                    accentColor = accentColor,
+                    progress = progress,
                     modifier = modifier,
                     onClick = onClick,
                 )
@@ -584,16 +592,14 @@ internal fun MutableList<DashboardWidgetSpec>.addOptionalMetric(
     )
 }
 
-enum class DashboardWidgetStyle {
-    PILL,
-    CIRCLE,
-}
+/** A tile two rows tall has room for the goal ring; a one-row tile draws the pill. */
+internal fun DashboardWidgetSize.drawsRing(): Boolean = rowSpan == 2
 
 internal data class DashboardWidgetSpec(
     val id: DashboardWidgetId,
     val title: String,
-    val style: DashboardWidgetStyle = DashboardWidgetStyle.PILL,
-    val content: @Composable (Modifier) -> Unit,
+    /** Draws the tile at the size the grid, or the size sheet's preview, gives it. */
+    val content: @Composable (Modifier, DashboardWidgetSize) -> Unit,
 )
 
 internal data class DashboardWidgetProgress(
@@ -607,12 +613,11 @@ internal fun MutableList<DashboardWidgetSpec>.addWeeklyCardioLoadMetric(
     weeklyCardioLoad: DashboardWeeklyCardioLoad?,
     icon: ImageVector,
     accentColor: Color,
-    style: DashboardWidgetStyle,
     loadingMessage: String? = null,
     onClick: (() -> Unit)?,
 ) {
     add(
-        DashboardWidgetSpec(id = id, title = title, style = style) { modifier ->
+        DashboardWidgetSpec(id = id, title = title) { modifier, size ->
             if (loadingMessage != null) {
                 DashboardPillWidget(
                     title = title,
@@ -642,7 +647,7 @@ internal fun MutableList<DashboardWidgetSpec>.addWeeklyCardioLoadMetric(
                         weeklyCardioLoad.targetScore,
                     ),
                 )
-                if (style == DashboardWidgetStyle.CIRCLE) {
+                if (size.drawsRing()) {
                     DashboardCircleWidget(
                         title = title,
                         value = DisplayValue(

@@ -20,7 +20,6 @@ data class DashboardDisplayState(
 @Immutable
 data class DashboardWidgetDisplayModel(
     val id: DashboardWidgetId,
-    val style: DashboardWidgetStyle = DashboardWidgetStyle.PILL,
     val value: DisplayValue? = null,
     val hasValue: Boolean = true,
     val progress: DashboardWidgetProgressModel? = null,

@@ -1,18 +1,15 @@
 package tech.mmarca.openvitals.features.dashboard
 
-import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import tech.mmarca.openvitals.R
-import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.performance.DefaultDispatcherProvider
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
 import tech.mmarca.openvitals.core.performance.DispatcherProvider
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
-import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.core.performance.LoadCoordinator
@@ -20,8 +17,8 @@ import tech.mmarca.openvitals.data.repository.BleDeviceRepository
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
 import tech.mmarca.openvitals.domain.model.RefreshMode
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
+import tech.mmarca.openvitals.domain.preferences.DashboardWidgetSize
 import tech.mmarca.healthcalculations.preferences.SleepWindow
-import tech.mmarca.openvitals.domain.model.BleConnectionStatus
 import tech.mmarca.openvitals.domain.model.BleRecordingMetrics
 import tech.mmarca.openvitals.domain.model.DashboardData
 import tech.mmarca.openvitals.domain.model.DashboardMetric
@@ -31,6 +28,7 @@ import tech.mmarca.openvitals.domain.model.mergeLoaded
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.BodyEnergyRepository
 import tech.mmarca.openvitals.data.repository.contract.BodyEnergyTimelineQuery
+import tech.mmarca.openvitals.data.repository.contract.DashboardWidgetSizePreferences
 import tech.mmarca.openvitals.data.repository.contract.HealthRepository
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsRepository
 import tech.mmarca.openvitals.domain.usecase.LoadDashboardDayUseCase
@@ -62,84 +60,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-@Immutable
-data class DashboardUiState(
-    val selectedDate: LocalDate = LocalDate.now(),
-    val data: DashboardData? = null,
-    val isLoading: Boolean = true,
-    val isRefreshing: Boolean = false,
-    val error: ScreenError? = null,
-    val unacknowledgedWidgetPermissions: Set<String> = emptySet(),
-    val sleepWindow: SleepWindow = SleepWindow.Default,
-    val activityWeekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
-    val showOpenVitalsCalculatedCalories: Boolean = false,
-    val dashboardWidgets: List<DashboardWidgetId> = DefaultDashboardWidgetIds,
-    /**
-     * The widgets the user placed. Only these keep an unsupported metric in
-     * the edit grid; a default-layout one belongs in the add tray.
-     */
-    val placedDashboardWidgets: Set<DashboardWidgetId> = emptySet(),
-    val dailyGoals: DashboardDailyGoals = DashboardDailyGoals(),
-    val isEditingDashboard: Boolean = false,
-    val sortEmptyTilesLast: Boolean = true,
-    val healthConnectSyncEnabled: Boolean = true,
-    val healthConnectAvailability: HealthConnectAvailability = HealthConnectAvailability.AVAILABLE,
-    val minimumPermissionsGranted: Boolean = true,
-    val display: DashboardDisplayState = DashboardDisplayState(),
-    val loadingWidgets: Set<DashboardWidgetId> = emptySet(),
-    /** Tiles whose last read Health Connect refused or the backoff skipped. Reloaded alone when it ends. */
-    val degradedWidgets: Set<DashboardWidgetId> = emptySet(),
-    /** When Health Connect's refusal ends, epoch millis, or null while it is answering. */
-    val rateLimitDeadlineEpochMillis: Long? = null,
-    val sensorStatus: DashboardSensorStatus = DashboardSensorStatus(),
-    /** The OpenWatch tile, from OpenLink; null hides it. */
-    val openWatch: tech.mmarca.openvitals.openwatch.OpenWatchTileDisplay? = null,
-)
-
-@Immutable
-data class DashboardSensorStatus(
-    val devices: List<DashboardSensorDeviceStatus> = emptyList(),
-) {
-    val hasDevices: Boolean
-        get() = devices.isNotEmpty()
-
-    val enabledCount: Int
-        get() = devices.count { it.enabled }
-
-    val connectedCount: Int
-        get() = devices.count { it.connectionStatus == BleConnectionStatus.CONNECTED }
-
-    val lowestBatteryPercent: Int?
-        get() = devices.mapNotNull { it.batteryPercent }.minOrNull()
-}
-
-@Immutable
-data class DashboardSensorDeviceStatus(
-    val id: String,
-    val displayName: String,
-    val enabled: Boolean,
-    val connectionStatus: BleConnectionStatus,
-    val batteryPercent: Int?,
-)
-
-@Immutable
-data class DashboardDailyGoals(
-    val steps: Double = MetricDailyGoalKey.STEPS.defaultValue,
-    val distanceMeters: Double = MetricDailyGoalKey.DISTANCE_METERS.defaultValue,
-    val caloriesOutKcal: Double = MetricDailyGoalKey.CALORIES_OUT_KCAL.defaultValue,
-    val activeCaloriesKcal: Double = MetricDailyGoalKey.ACTIVE_CALORIES_KCAL.defaultValue,
-    val floors: Double = MetricDailyGoalKey.FLOORS.defaultValue,
-    val elevationMeters: Double = MetricDailyGoalKey.ELEVATION_METERS.defaultValue,
-    val wheelchairPushes: Double = MetricDailyGoalKey.WHEELCHAIR_PUSHES.defaultValue,
-    val sleepHours: Double = MetricDailyGoalKey.SLEEP_HOURS.defaultValue,
-    val hydrationLiters: Double = 2.0,
-    val caloriesInKcal: Double = MetricDailyGoalKey.CALORIES_IN_KCAL.defaultValue,
-    val proteinGrams: Double = MetricDailyGoalKey.PROTEIN_GRAMS.defaultValue,
-    val carbsGrams: Double = MetricDailyGoalKey.CARBS_GRAMS.defaultValue,
-    val fatGrams: Double = MetricDailyGoalKey.FAT_GRAMS.defaultValue,
-    val mindfulnessMinutes: Double = MetricDailyGoalKey.MINDFULNESS_MINUTES.defaultValue,
-)
-
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val loadDashboardDayUseCase: LoadDashboardDayUseCase,
@@ -159,6 +79,7 @@ class DashboardViewModel @Inject constructor(
     private val foregroundGate: AppForegroundGate? = null,
     private val openWatchLink: tech.mmarca.openvitals.openwatch.OpenWatchLink? = null,
     private val writeEpoch: tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch? = null,
+    private val widgetSizePrefs: DashboardWidgetSizePreferences? = null,
 ) : ViewModel() {
 
     val minimumOnboardingPermissions get() = repository.minimumOnboardingPermissions
@@ -177,6 +98,9 @@ class DashboardViewModel @Inject constructor(
             placedDashboardWidgets = prefs.dashboardWidgetOrder()
                 ?.let { stored -> dashboardWidgetIdsFromStored(stored).toSet() }
                 .orEmpty(),
+            dashboardWidgetSizes = dashboardWidgetSizesFromStored(
+                widgetSizePrefs?.dashboardWidgetSizes().orEmpty(),
+            ),
             dailyGoals = prefs.dashboardDailyGoals(),
             sleepWindow = prefs.sleepWindow,
             activityWeekMode = prefs.activityWeekMode,
@@ -690,13 +614,12 @@ class DashboardViewModel @Inject constructor(
     }
 
     fun removeDashboardWidget(widgetId: DashboardWidgetId) {
-        updateDashboardWidgets(_uiState.value.dashboardWidgets - widgetId)
+        updateDashboardLayout(dashboardLayout().removed(widgetId))
     }
 
     fun addDashboardWidget(widgetId: DashboardWidgetId) {
-        val current = _uiState.value.dashboardWidgets
-        // Recording the placement keeps an unsupported metric in the grid.
-        updateDashboardWidgets(if (widgetId in current) current else current + widgetId)
+        // Saved even when it was there: recording the placement keeps an unsupported metric in the grid.
+        updateDashboardLayout(dashboardLayout().added(widgetId))
     }
 
     fun moveDashboardWidget(widgetId: DashboardWidgetId, offset: Int) {
@@ -707,51 +630,52 @@ class DashboardViewModel @Inject constructor(
         val toIndex = (fromIndex + offset).coerceIn(current.indices)
         if (fromIndex == toIndex) return
 
-        updateDashboardWidgets(
-            current.toMutableList().apply {
-                removeAt(fromIndex)
-                add(toIndex, widgetId)
-            }
+        updateDashboardLayout(
+            dashboardLayout().copy(
+                order = current.toMutableList().apply {
+                    removeAt(fromIndex)
+                    add(toIndex, widgetId)
+                },
+            )
         )
     }
 
     fun moveDashboardWidgetToTarget(widgetId: DashboardWidgetId, targetWidgetId: DashboardWidgetId) {
-        val current = _uiState.value.dashboardWidgets
-        val fromIndex = current.indexOf(widgetId)
-        val targetIndex = current.indexOf(targetWidgetId)
-        if (fromIndex == -1 || targetIndex == -1 || fromIndex == targetIndex) return
-
-        // The same list the grid lays out: an unsupported metric the user never placed is in the
-        // tray, not the rows. Counting it here put the section boundary one tile off the screen's.
-        val state = _uiState.value
-        val fixedWidgetIds = dashboardWidgetIdsThatFitRows(
-            widgetIds = current.filterNot {
-                it == DashboardWidgetId.WORKOUT ||
-                    (it in state.display.unsupportedIds && it !in state.placedDashboardWidgets)
-            },
-            rows = DashboardFixedWidgetRows,
-        )
-        val fromFixedSection = widgetId in fixedWidgetIds
-        val targetFixedSection = targetWidgetId in fixedWidgetIds
-        val updated = current.toMutableList().apply {
-            if (fromFixedSection == targetFixedSection) {
-                removeAt(fromIndex)
-                add(targetIndex, widgetId)
-            } else {
-                this[fromIndex] = targetWidgetId
-                this[targetIndex] = widgetId
-            }
-        }
-
-        updateDashboardWidgets(updated)
+        val layout = dashboardLayout()
+        val moved = layout.movedToTarget(widgetId, targetWidgetId, ::isLaidOut)
+        // A move the grid would draw the same way is not one.
+        if (moved != layout) updateDashboardLayout(moved)
     }
 
-    private fun updateDashboardWidgets(widgets: List<DashboardWidgetId>) {
-        val customizableWidgets = customizableDashboardWidgetIds(widgets)
+    fun resizeDashboardWidget(widgetId: DashboardWidgetId, size: DashboardWidgetSize) {
+        val layout = dashboardLayout()
+        val resized = layout.resized(widgetId, size, ::isLaidOut)
+        if (resized != layout) updateDashboardLayout(resized)
+    }
+
+    private fun dashboardLayout(): DashboardLayout =
+        DashboardLayout(order = _uiState.value.dashboardWidgets, sizes = _uiState.value.dashboardWidgetSizes)
+
+    /**
+     * The same tiles the grid lays out: an unsupported metric the user never placed is in the
+     * tray, not the rows. Counting it put the section boundary one tile off the screen's.
+     */
+    private fun isLaidOut(widgetId: DashboardWidgetId): Boolean {
+        val state = _uiState.value
+        return widgetId != DashboardWidgetId.WORKOUT &&
+            !(widgetId in state.display.unsupportedIds && widgetId !in state.placedDashboardWidgets)
+    }
+
+    private fun updateDashboardLayout(layout: DashboardLayout) {
+        val customizableWidgets = customizableDashboardWidgetIds(layout.order)
         prefs.setDashboardWidgetOrder(customizableWidgets.map { it.name })
+        if (layout.sizes != _uiState.value.dashboardWidgetSizes) {
+            widgetSizePrefs?.setDashboardWidgetSizes(layout.sizes.toStoredDashboardWidgetSizes())
+        }
         _uiState.value = _uiState.value.copy(
             dashboardWidgets = customizableWidgets,
             placedDashboardWidgets = customizableWidgets.toSet(),
+            dashboardWidgetSizes = layout.sizes,
         )
     }
 

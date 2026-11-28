@@ -16,7 +16,7 @@ Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/features/dashboar
 
 | Flutter case | Status | Kotlin test | Note |
 |---|---|---|---|
-| a fully-supported day maps both rings and every tile | PORTED | DashboardPresentationMapperTest.kt: `build_fullySupportedDay_mapsBothRingsAndEveryTile` | whole-map assertion - both CIRCLE rings plus every widget id except the deliberate WORKOUT exclusion |
+| a fully-supported day maps both rings and every tile | PORTED | DashboardPresentationMapperTest.kt: `build_fullySupportedDay_mapsBothRingsAndEveryTile` | whole-map assertion - the steps ring's goal progress plus every widget id except the deliberate WORKOUT exclusion; which tile draws a ring is its size's to say (`DashboardWidgetSizesTest`) |
 | empty data still renders the rings and the empty tiles | PORTED | DashboardPresentationMapperTest.kt: `build_emptyDay_stillRendersTheRingsAndTheEmptyTiles` | rings-always-present plus empty tiles carry no progress |
 | the saved order and hidden set are already applied | DIVERGED | DashboardViewModelTest.kt: `dashboard widgets restore saved order`, `dashboard widgets ignore unknown saved ids` | order restore covered; legacy title→id migration is Flutter-only |
 | tiles with no data sink below the ones with some > empty tiles come last in the carousel, in saved order | PORTED | DashboardContentLayoutTest.kt: `empty tiles come last in the carousel in saved order` | actual partition and stable saved order now asserted |

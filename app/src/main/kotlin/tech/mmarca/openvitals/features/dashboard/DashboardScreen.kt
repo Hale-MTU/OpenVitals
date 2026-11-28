@@ -165,6 +165,8 @@ fun DashboardScreen(
                     onStartActivity = onStartActivity,
                     onToggleDashboardEdit = viewModel::toggleDashboardEdit,
                     placedWidgetIds = state.placedDashboardWidgets,
+                    widgetSizes = state.dashboardWidgetSizes,
+                    onResizeWidget = viewModel::resizeDashboardWidget,
                 )
                 else -> ErrorMessage(stringResource(R.string.message_no_dashboard_data))
             }

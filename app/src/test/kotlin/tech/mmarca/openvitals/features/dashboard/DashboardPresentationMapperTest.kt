@@ -222,11 +222,8 @@ class DashboardPresentationMapperTest {
 
         // Every known widget materialises except WORKOUT (its own section), OPENWATCH (no tile passed)
         // and MEDICAL_RECORDS (the feature is off by default).
-        assertEquals(DashboardWidgetStyle.CIRCLE, display.widgets[DashboardWidgetId.STEPS]?.style)
-        assertEquals(
-            DashboardWidgetStyle.CIRCLE,
-            display.widgets[DashboardWidgetId.WEEKLY_CARDIO_LOAD]?.style,
-        )
+        // Steps carries the goal progress its ring draws; which tile is a ring is the size's to say.
+        assertEquals(1f, display.widgets[DashboardWidgetId.STEPS]?.progress?.fraction)
         assertEquals(
             DashboardWidgetId.entries - DashboardWidgetId.WORKOUT -
                 DashboardWidgetId.MEDICAL_RECORDS - DashboardWidgetId.OPENWATCH,
