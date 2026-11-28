@@ -933,6 +933,12 @@
     <string name="dashboard_widget_size_tall">Kõrge</string>
     <string name="dashboard_widget_size_wide">Lai</string>
     <string name="dashboard_widget_size_large">Suur</string>
+    <string name="dashboard_to_goal">%1$s eesmärgini</string>
+    <string name="dashboard_goal_reached">Eesmärk täidetud</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">Sammud päeva jooksul</string>
+    <string name="cd_dashboard_hydration_week_chart">Joogid viimase 7 päeva jooksul</string>
+    <string name="cd_dashboard_sleep_stages_chart">Unefaasid öö jooksul</string>
     <string name="dashboard_action_log">Logi</string>
     <string name="dashboard_action_start_workout">Alusta treeningut</string>
     <string name="dashboard_activities_today">Treeningud</string>

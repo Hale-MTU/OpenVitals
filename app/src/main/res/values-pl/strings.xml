@@ -1362,6 +1362,12 @@
     <string name="dashboard_widget_size_tall">Wysoki</string>
     <string name="dashboard_widget_size_wide">Szeroki</string>
     <string name="dashboard_widget_size_large">Duży</string>
+    <string name="dashboard_to_goal">%1$s do celu</string>
+    <string name="dashboard_goal_reached">Cel osiągnięty</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">Kroki w ciągu dnia</string>
+    <string name="cd_dashboard_hydration_week_chart">Napoje z ostatnich 7 dni</string>
+    <string name="cd_dashboard_sleep_stages_chart">Fazy snu w ciągu nocy</string>
     <string name="dashboard_action_log">Zapisz</string>
     <string name="dashboard_action_start_workout">Rozpocznij trening</string>
     <string name="dashboard_delete_activity_title">Usunąć aktywność?</string>

@@ -1295,6 +1295,12 @@
     <string name="dashboard_widget_size_tall">Alto</string>
     <string name="dashboard_widget_size_wide">Ancho</string>
     <string name="dashboard_widget_size_large">Grande</string>
+    <string name="dashboard_to_goal">%1$s para o obxectivo</string>
+    <string name="dashboard_goal_reached">Obxectivo cumprido</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">Pasos ao longo do día</string>
+    <string name="cd_dashboard_hydration_week_chart">Bebidas dos últimos 7 días</string>
+    <string name="cd_dashboard_sleep_stages_chart">Fases do sono ao longo da noite</string>
     <string name="dashboard_action_log">Rexistrar</string>
     <string name="dashboard_action_start_workout">Comezar adestramento</string>
     <string name="dashboard_activities_today">Actividades</string>

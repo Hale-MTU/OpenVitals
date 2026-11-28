@@ -4,6 +4,7 @@ import java.time.Instant
 import java.time.LocalDate
 import tech.mmarca.healthcalculations.insights.BodyEnergyTimeline
 import tech.mmarca.healthcalculations.insights.SleepScoreEstimate
+import tech.mmarca.healthcalculations.model.ActivityProgressPoint
 import tech.mmarca.healthcalculations.model.CaloriesBurnedSource
 import tech.mmarca.healthcalculations.model.DashboardWeeklyCardioLoad
 import tech.mmarca.healthcalculations.model.DashboardWeeklyIntensityMinutes
@@ -19,6 +20,10 @@ data class DashboardData(
     val caloriesKcal: Double = 0.0,
     val activeCaloriesKcal: Double? = null,
     val hydrationLiters: Double = 0.0,
+    /** The day's running totals behind the steps chart. Null unless [DashboardTileDetail.STEPS_INTRADAY] was read. */
+    val stepsProgress: List<ActivityProgressPoint>? = null,
+    /** The seven days behind the hydration chart. Null unless [DashboardTileDetail.HYDRATION_WEEK] was read. */
+    val hydrationWeek: List<DailyHydration>? = null,
     val workout: ExerciseData? = null,
     val workouts: List<ExerciseData> = emptyList(),
     val sleep: SleepData? = null,
@@ -102,6 +107,9 @@ fun DashboardData.mergeLoaded(other: DashboardData): DashboardData =
         },
         activeCaloriesKcal = if (DashboardMetric.ACTIVE_CALORIES in other.loadedMetrics) other.activeCaloriesKcal else activeCaloriesKcal,
         hydrationLiters = if (DashboardMetric.HYDRATION in other.loadedMetrics) other.hydrationLiters else hydrationLiters,
+        // A tile's series follows its figure: a pass that did not ask for one drops the old one.
+        stepsProgress = if (DashboardMetric.STEPS in other.loadedMetrics) other.stepsProgress else stepsProgress,
+        hydrationWeek = if (DashboardMetric.HYDRATION in other.loadedMetrics) other.hydrationWeek else hydrationWeek,
         workout = if (DashboardMetric.WORKOUT in other.loadedMetrics) other.workout else workout,
         workouts = if (DashboardMetric.WORKOUT in other.loadedMetrics) other.workouts else workouts,
         sleep = if (DashboardMetric.SLEEP in other.loadedMetrics) other.sleep else sleep,

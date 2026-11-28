@@ -1292,6 +1292,12 @@
     <string name="dashboard_widget_size_tall">縦長</string>
     <string name="dashboard_widget_size_wide">横長</string>
     <string name="dashboard_widget_size_large">大</string>
+    <string name="dashboard_to_goal">目標まで %1$s</string>
+    <string name="dashboard_goal_reached">目標達成</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">1 日の歩数の推移</string>
+    <string name="cd_dashboard_hydration_week_chart">過去 7 日間の飲料</string>
+    <string name="cd_dashboard_sleep_stages_chart">夜間の睡眠ステージ</string>
     <string name="dashboard_action_log">記録</string>
     <string name="dashboard_action_start_workout">ワークアウトを開始</string>
     <string name="dashboard_activities_today">アクティビティ</string>

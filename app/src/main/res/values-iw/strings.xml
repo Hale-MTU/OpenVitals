@@ -126,4 +126,10 @@
     <string name="dashboard_widget_size_tall">גבוה</string>
     <string name="dashboard_widget_size_wide">רחב</string>
     <string name="dashboard_widget_size_large">גדול</string>
+    <string name="dashboard_to_goal">%1$s עד היעד</string>
+    <string name="dashboard_goal_reached">היעד הושג</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">צעדים לאורך היום</string>
+    <string name="cd_dashboard_hydration_week_chart">משקאות ב־7 הימים האחרונים</string>
+    <string name="cd_dashboard_sleep_stages_chart">שלבי השינה לאורך הלילה</string>
 </resources>

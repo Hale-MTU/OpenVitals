@@ -111,6 +111,8 @@ class DashboardDataLoader @Inject constructor(
     private val preferencesRepository: PreferencesRepository? = null,
     private val cycleRepository: CycleRepository? = null,
 ) {
+    private val tileDetailLoader = DashboardTileDetailLoader(hc)
+
     companion object {
         private const val TAG = "DashboardDataLoader"
         private const val DashboardCardioLoadHistoryPeriods = 4L
@@ -182,13 +184,18 @@ class DashboardDataLoader @Inject constructor(
         val granted = inputs.granted
         val loadMetrics = query.visibleMetrics
         val showOpenVitalsCalculatedCalories = inputs.showOpenVitalsCalculatedCalories
-        val data = loadDashboardFromHealthConnect(
-            query = query,
-            loadMetrics = loadMetrics,
-            granted = granted,
-            showOpenVitalsCalculatedCalories = showOpenVitalsCalculatedCalories,
-            calculateDerivedMetrics = true,
-        )
+        val data = coroutineScope {
+            // Beside the day's figures, not after them: a chart tile should not wait twice.
+            // A series that fails costs the tile its chart, not its figure.
+            val tileDetails = async { dashboardMetric("tileDetails") { tileDetailLoader.load(query, granted) } }
+            loadDashboardFromHealthConnect(
+                query = query,
+                loadMetrics = loadMetrics,
+                granted = granted,
+                showOpenVitalsCalculatedCalories = showOpenVitalsCalculatedCalories,
+                calculateDerivedMetrics = true,
+            ).withTileDetails(tileDetails.await() ?: DashboardTileDetails())
+        }
         Log.d(
             TAG,
             "loadDashboard completed metrics=${loadMetrics.size} " +
@@ -196,6 +203,9 @@ class DashboardDataLoader @Inject constructor(
         )
         return data
     }
+
+    private fun DashboardData.withTileDetails(details: DashboardTileDetails): DashboardData =
+        copy(stepsProgress = details.stepsProgress, hydrationWeek = details.hydrationWeek)
 
     private suspend fun loadDashboardFromHealthConnect(
         query: DashboardQuery,

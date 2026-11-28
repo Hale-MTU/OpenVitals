@@ -11,12 +11,15 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.DpRect
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import tech.mmarca.healthcalculations.model.ActivityProgressPoint
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
+import tech.mmarca.openvitals.domain.model.DashboardData
 import tech.mmarca.openvitals.domain.preferences.DashboardWidgetSize
 import tech.mmarca.openvitals.testing.dashboardFixtureData
 import tech.mmarca.openvitals.testing.dashboardFlowWidgetIds
@@ -186,6 +189,38 @@ class DashboardContentTest {
         composeRule.onNodeWithText(string(R.string.dashboard_widget_size_wide)).assertDoesNotExist()
     }
 
+    @Test
+    fun aWideTileDrawsItsChartOnceItHasTheSeries() {
+        val day = dashboardFixtureData()
+        val noon = day.date.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant()
+        setDashboard(
+            sizes = mapOf(DashboardWidgetId.STEPS to DashboardWidgetSize.WIDE),
+            data = day.copy(
+                stepsProgress = listOf(
+                    ActivityProgressPoint(
+                        time = noon,
+                        totalSteps = day.steps.coerceAtLeast(1L),
+                        totalDistanceMeters = null,
+                        totalCaloriesBurnedKcal = null,
+                    ),
+                ),
+            ),
+        )
+
+        composeRule.onNodeWithContentDescription(string(R.string.cd_dashboard_steps_day_chart), substring = true)
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun aWideTileWithoutItsSeriesStillShowsTheFigure() {
+        // Not read yet, or refused: the tile draws its plain look across both columns.
+        setDashboard(sizes = mapOf(DashboardWidgetId.STEPS to DashboardWidgetSize.WIDE))
+
+        composeRule.onAllNodesWithText(string(R.string.metric_steps)).onFirst().assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(string(R.string.cd_dashboard_steps_day_chart), substring = true)
+            .assertDoesNotExist()
+    }
+
     /** The tile's "change size" action: the button over it has no description to find it by. */
     private fun openSizeSheet(titleRes: Int) {
         val label = string(R.string.cd_resize_widget)
@@ -206,13 +241,13 @@ class DashboardContentTest {
         widgets: List<DashboardWidgetId> = dashboardFlowWidgetIds,
         sizes: Map<DashboardWidgetId, DashboardWidgetSize> = emptyMap(),
         onResizeWidget: (DashboardWidgetId, DashboardWidgetSize) -> Unit = { _, _ -> },
+        data: DashboardData = dashboardFixtureData(),
         onOpenMetric: (DashboardWidgetId) -> Unit = {},
     ) {
         composeRule.setContent {
             OpenVitalsTheme {
                 val unitFormatter = testUnitFormatter()
                 val provider = DateTimeFormatterProvider()
-                val data = dashboardFixtureData()
                 DashboardContent(
                     data = data,
                     display = DashboardPresentationMapper.build(

@@ -1373,6 +1373,12 @@
     <string name="dashboard_widget_size_tall">Tall</string>
     <string name="dashboard_widget_size_wide">Wide</string>
     <string name="dashboard_widget_size_large">Large</string>
+    <string name="dashboard_to_goal">%1$s to goal</string>
+    <string name="dashboard_goal_reached">Goal reached</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">Steps through the day</string>
+    <string name="cd_dashboard_hydration_week_chart">Beverages over the last 7 days</string>
+    <string name="cd_dashboard_sleep_stages_chart">Sleep stages through the night</string>
     <string name="dashboard_action_log">Log</string>
     <string name="dashboard_action_start_workout">Start workout</string>
     <string name="dashboard_activities_today">Activities</string>

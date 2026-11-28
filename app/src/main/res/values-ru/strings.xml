@@ -1312,6 +1312,12 @@
     <string name="dashboard_widget_size_tall">Высокий</string>
     <string name="dashboard_widget_size_wide">Широкий</string>
     <string name="dashboard_widget_size_large">Большой</string>
+    <string name="dashboard_to_goal">%1$s до цели</string>
+    <string name="dashboard_goal_reached">Цель достигнута</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">Шаги в течение дня</string>
+    <string name="cd_dashboard_hydration_week_chart">Напитки за последние 7 дней</string>
+    <string name="cd_dashboard_sleep_stages_chart">Фазы сна в течение ночи</string>
     <string name="dashboard_action_log">Записать</string>
     <string name="dashboard_action_start_workout">Начать тренировку</string>
     <string name="dashboard_activities_today">Активности</string>

@@ -55,7 +55,9 @@ import tech.mmarca.openvitals.domain.model.DailyNutrition
 import tech.mmarca.healthcalculations.model.DailySleepDuration
 import tech.mmarca.healthcalculations.model.DailySteps
 import tech.mmarca.openvitals.domain.model.DashboardMetric
+import tech.mmarca.healthcalculations.model.ActivityProgressPoint
 import tech.mmarca.openvitals.domain.model.DashboardQuery
+import tech.mmarca.openvitals.domain.model.DashboardTileDetail
 import tech.mmarca.openvitals.domain.model.DailyMacros
 import tech.mmarca.healthcalculations.model.DailyHrv
 import tech.mmarca.healthcalculations.model.DailyRestingHR
@@ -147,6 +149,54 @@ class DashboardDataLoaderTest {
         assertEquals(0L, data.steps)
         assertEquals(1234.0, data.distanceMeters, 0.01)
         assertNull(data.workout)
+    }
+
+    @Test fun `a chart tile's series comes back with its figure`() = runTest {
+        val date = LocalDate.of(2026, 5, 16)
+        val hc = grantingHc(granted = setOf(stepsPermission))
+        val progress = listOf(
+            ActivityProgressPoint(
+                time = Instant.parse("2026-05-16T10:00:00Z"),
+                totalSteps = 4_000,
+                totalDistanceMeters = null,
+                totalCaloriesBurnedKcal = null,
+            ),
+        )
+        coEvery { hc.readSteps(date) } returns 4_000L
+        coEvery {
+            hc.readActivityProgress(date, any(), any(), any(), any(), any(), any(), any(), any())
+        } returns progress
+
+        val data = dashboardDataLoader(hc).loadDashboard(
+            DashboardQuery(
+                date = date,
+                visibleMetrics = setOf(DashboardMetric.STEPS),
+                tileDetails = setOf(DashboardTileDetail.STEPS_INTRADAY),
+            )
+        )
+
+        assertEquals(4_000L, data.steps)
+        assertEquals(progress, data.stepsProgress)
+    }
+
+    @Test fun `a series that fails costs the tile its chart, not its figure`() = runTest {
+        val date = LocalDate.of(2026, 5, 16)
+        val hc = grantingHc(granted = setOf(stepsPermission))
+        coEvery { hc.readSteps(date) } returns 4_000L
+        coEvery {
+            hc.readActivityProgress(date, any(), any(), any(), any(), any(), any(), any(), any())
+        } throws IllegalStateException("aggregate failed")
+
+        val data = dashboardDataLoader(hc).loadDashboard(
+            DashboardQuery(
+                date = date,
+                visibleMetrics = setOf(DashboardMetric.STEPS),
+                tileDetails = setOf(DashboardTileDetail.STEPS_INTRADAY),
+            )
+        )
+
+        assertEquals(4_000L, data.steps)
+        assertNull(data.stepsProgress)
     }
 
     @Test fun `average heart rate dashboard metric uses aggregate without raw samples`() = runTest {

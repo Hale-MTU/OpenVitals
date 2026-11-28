@@ -112,6 +112,8 @@ internal fun DashboardContent(
     /** The sizes the user changed; the rest draw at their default. */
     widgetSizes: Map<DashboardWidgetId, DashboardWidgetSize> = emptyMap(),
     onResizeWidget: (DashboardWidgetId, DashboardWidgetSize) -> Unit = { _, _ -> },
+    /** The size sheet opened for a tile: time to read what its chart sizes draw. */
+    onPreviewWidgetSizes: (DashboardWidgetId) -> Unit = {},
 ) {
     val zone = ZoneId.systemDefault()
     val specWidgetIds = remember(dashboardWidgets, isEditingDashboard) {
@@ -140,7 +142,7 @@ internal fun DashboardContent(
         isEditingDashboard = isEditingDashboard,
         onOpenMetric = onOpenMetric,
         onSyncWatch = onSyncWatch,
-    )
+    ).withChartTiles(widgetDisplay, unitFormatter, isEditingDashboard, onOpenMetric)
     val specsById = remember(specs) { specs.associateBy { it.id } }
     val visibleIds = remember(
         dashboardWidgets,
@@ -228,7 +230,10 @@ internal fun DashboardContent(
                             onMoveWidgetToTarget = onMoveWidgetToTarget,
                             onRemoveWidget = onRemoveWidget,
                             sizes = widgetSizes,
-                            onResizeWidget = sizeSheet::open,
+                            onResizeWidget = { widgetId ->
+                                onPreviewWidgetSizes(widgetId)
+                                sizeSheet.open(widgetId)
+                            },
                             revealWidgetId = sizeSheet.revealWidgetId,
                             onWidgetRevealed = sizeSheet::revealed,
                             actionContent = {

@@ -58,7 +58,14 @@ object DashboardPresentationMapper {
                     openWatch = openWatch,
                 ) ?: return@forEach
                 if (!isSupported) unsupportedIds += widgetId
-                put(widgetId, if (widgetId in degradedWidgets) widget.copy(degraded = true) else widget)
+                val detail = DashboardTileDetailMapper.detailFor(
+                    widgetId = widgetId,
+                    data = data,
+                    dailyGoals = dailyGoals,
+                    unitFormatter = unitFormatter,
+                    dateTimeFormatterProvider = dateTimeFormatterProvider,
+                )
+                put(widgetId, widget.copy(degraded = widgetId in degradedWidgets, detail = detail))
             }
         }
 
