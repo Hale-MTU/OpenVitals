@@ -81,6 +81,7 @@
     <string name="home_metric_widget_not_configured">Seleziona una metrica</string>
     <string name="home_quick_beverage_widget_description">Bevanda rapida</string>
     <string name="home_quick_beverage_one_tap_widget_description">Bevanda rapida 1x1</string>
+    <string name="home_start_activity_widget_description">Avvia un\'attività con un tocco</string>
     <string name="home_quick_beverage_widget_config_title">Scegli bevanda</string>
     <string name="home_quick_beverage_widget_config_prompt">Scegli la bevanda per il widget:</string>
     <string name="home_quick_beverage_widget_no_drinks">Nessuna bevanda disponibile.</string>
@@ -3811,6 +3812,7 @@
     <string name="openwatch_capability_profile">Condividere il profilo corporeo in entrambe le direzioni</string>
     <string name="openwatch_capability_recording">Mantenere l\'orologio in trasmissione durante la registrazione</string>
     <string name="openwatch_capability_live">Usare la frequenza cardiaca dell\'orologio durante la registrazione</string>
+    <string name="openwatch_capability_settings">Condividere l\'obiettivo di idratazione giornaliero e le unità di misura</string>
     <string name="openwatch_just_now">proprio ora</string>
     <string name="body_profile_openwatch_synced">Sincronizzato con OpenWatch</string>
     <string name="body_profile_openwatch_synced_updated">Sincronizzato con OpenWatch · aggiornato %1$s</string>

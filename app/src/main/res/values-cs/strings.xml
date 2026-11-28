@@ -81,6 +81,7 @@
     <string name="home_metric_widget_not_configured">Vyberte metriku</string>
     <string name="home_quick_beverage_widget_description">Rychlý nápoj</string>
     <string name="home_quick_beverage_one_tap_widget_description">Rychlý nápoj 1x1</string>
+    <string name="home_start_activity_widget_description">Spustit aktivitu jedním klepnutím</string>
     <string name="home_quick_beverage_widget_config_title">Vyberte nápoj</string>
     <string name="home_quick_beverage_widget_config_prompt">Vyberte nápoj pro widget:</string>
     <string name="home_quick_beverage_widget_no_drinks">Žádné nápoje nejsou k dispozici.</string>
@@ -3847,6 +3848,7 @@
     <string name="openwatch_capability_profile">Sdílet tělesný profil oběma směry</string>
     <string name="openwatch_capability_recording">Nechat hodinky vysílat během záznamu</string>
     <string name="openwatch_capability_live">Používat tep z hodinek během záznamu</string>
+    <string name="openwatch_capability_settings">Sdílet denní cíl hydratace a jednotky</string>
     <string name="openwatch_just_now">právě teď</string>
     <string name="body_profile_openwatch_synced">Synchronizováno s OpenWatch</string>
     <string name="body_profile_openwatch_synced_updated">Synchronizováno s OpenWatch · aktualizováno %1$s</string>

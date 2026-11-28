@@ -82,6 +82,7 @@
     <string name="cd_toggle_session_notes">Mostrar ou agochar as notas da sesión</string>
     <string name="home_quick_beverage_widget_description">Bebida rápida</string>
     <string name="home_quick_beverage_one_tap_widget_description">Bebida rápida 1x1</string>
+    <string name="home_start_activity_widget_description">Inicia unha actividade cun toque</string>
     <string name="home_quick_beverage_widget_config_title">Escolle a bebida</string>
     <string name="home_quick_beverage_widget_config_prompt">Escolle a bebida para o widget:</string>
     <string name="home_quick_beverage_widget_no_drinks">Non hai bebidas dispoñibles.</string>
@@ -3852,6 +3853,7 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="openwatch_capability_profile">Compartir o teu perfil corporal nos dous sentidos</string>
     <string name="openwatch_capability_recording">Manter o reloxo transmitindo mentres gravas</string>
     <string name="openwatch_capability_live">Usar a frecuencia cardíaca do reloxo mentres gravas</string>
+    <string name="openwatch_capability_settings">Compartir o teu obxectivo diario de hidratación e as túas unidades</string>
     <string name="openwatch_just_now">agora mesmo</string>
     <string name="body_profile_openwatch_synced">Sincronizado con OpenWatch</string>
     <string name="body_profile_openwatch_synced_updated">Sincronizado con OpenWatch · actualizado %1$s</string>

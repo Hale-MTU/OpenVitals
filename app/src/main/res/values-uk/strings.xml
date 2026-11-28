@@ -108,6 +108,7 @@
     <string name="home_metric_widget_not_configured">Виберіть метрику</string>
     <string name="home_quick_beverage_widget_description">Швидкий напій</string>
     <string name="home_quick_beverage_one_tap_widget_description">Швидкий напій 1x1</string>
+    <string name="home_start_activity_widget_description">Почати активність одним дотиком</string>
     <string name="home_quick_beverage_widget_config_title">Виберіть напій</string>
     <string name="home_quick_beverage_widget_config_prompt">Виберіть напій для віджета:</string>
     <string name="home_quick_beverage_widget_no_drinks">Немає доступних напоїв.</string>
@@ -3846,6 +3847,7 @@
     <string name="openwatch_capability_profile">Ділитися вашим профілем тіла в обидва боки</string>
     <string name="openwatch_capability_recording">Тримати ваш годинник у потоці під час запису</string>
     <string name="openwatch_capability_live">Використовувати пульс вашого годинника під час запису</string>
+    <string name="openwatch_capability_settings">Ділитися вашою денною ціллю водного балансу та одиницями</string>
     <string name="openwatch_just_now">щойно</string>
     <string name="body_profile_openwatch_synced">Синхронізується з OpenWatch</string>
     <string name="body_profile_openwatch_synced_updated">Синхронізується з OpenWatch · оновлено %1$s</string>
