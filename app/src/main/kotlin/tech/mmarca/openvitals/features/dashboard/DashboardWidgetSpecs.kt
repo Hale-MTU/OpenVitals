@@ -322,14 +322,14 @@ private fun caloriesSubtitleFor(model: DashboardWidgetDisplayModel): String? =
     }
 
 @Composable
-private fun DashboardWidgetProgressModel.toWidgetProgress(): DashboardWidgetProgress =
+internal fun DashboardWidgetProgressModel.toWidgetProgress(): DashboardWidgetProgress =
     DashboardWidgetProgress(
         fraction = fraction,
         label = stringResource(R.string.dashboard_goal_of, dashboardDisplayValue(goalLabelValue)),
     )
 
 @Composable
-private fun SleepScoreDisplay.toSubtitle(unitFormatter: UnitFormatter): String =
+internal fun SleepScoreDisplay.toSubtitle(unitFormatter: UnitFormatter): String =
     stringResource(
         R.string.dashboard_sleep_score_subtitle,
         unitFormatter.count(score),
@@ -422,12 +422,12 @@ private fun dashboardWidgetTitle(widgetId: DashboardWidgetId): String =
         },
     )
 
-private data class DashboardWidgetMeta(
+internal data class DashboardWidgetMeta(
     val icon: ImageVector,
     val accentColor: Color,
 )
 
-private fun dashboardWidgetMeta(widgetId: DashboardWidgetId): DashboardWidgetMeta =
+internal fun dashboardWidgetMeta(widgetId: DashboardWidgetId): DashboardWidgetMeta =
     when (widgetId) {
         DashboardWidgetId.STEPS -> DashboardWidgetMeta(Icons.AutoMirrored.Outlined.DirectionsWalk, StepsColor)
         DashboardWidgetId.WEEKLY_CARDIO_LOAD,

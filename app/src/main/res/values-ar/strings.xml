@@ -126,4 +126,10 @@
     <string name="dashboard_widget_size_tall">طويل</string>
     <string name="dashboard_widget_size_wide">عريض</string>
     <string name="dashboard_widget_size_large">كبير</string>
+    <string name="dashboard_to_goal">%1$s حتى الهدف</string>
+    <string name="dashboard_goal_reached">تم بلوغ الهدف</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">الخطوات على مدار اليوم</string>
+    <string name="cd_dashboard_hydration_week_chart">المشروبات خلال آخر 7 أيام</string>
+    <string name="cd_dashboard_sleep_stages_chart">مراحل النوم خلال الليل</string>
 </resources>

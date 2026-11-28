@@ -42,7 +42,7 @@ import tech.mmarca.openvitals.domain.model.DashboardMetric
 object MetricReadPermissions {
 
     val readStepsPermission = HealthPermission.getReadPermission(StepsRecord::class)
-    private val readDistancePermission = HealthPermission.getReadPermission(DistanceRecord::class)
+    val readDistancePermission = HealthPermission.getReadPermission(DistanceRecord::class)
     private val readExercisePermission = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
     private val readSleepPermission = HealthPermission.getReadPermission(SleepSessionRecord::class)
     private val readHeartRatePermission = HealthPermission.getReadPermission(HeartRateRecord::class)
@@ -50,8 +50,8 @@ object MetricReadPermissions {
     private val readWeightPermission = HealthPermission.getReadPermission(WeightRecord::class)
     private val readBodyFatPermission = HealthPermission.getReadPermission(BodyFatRecord::class)
     private val readCaloriesPermission = HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class)
-    private val readActiveCaloriesPermission = HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class)
-    private val readHydrationPermission = HealthPermission.getReadPermission(HydrationRecord::class)
+    val readActiveCaloriesPermission = HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class)
+    val readHydrationPermission = HealthPermission.getReadPermission(HydrationRecord::class)
     val readNutritionPermission = HealthPermission.getReadPermission(NutritionRecord::class)
     private val readBloodPressurePermission = HealthPermission.getReadPermission(BloodPressureRecord::class)
     private val readSpO2Permission = HealthPermission.getReadPermission(OxygenSaturationRecord::class)

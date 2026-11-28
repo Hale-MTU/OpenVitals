@@ -405,6 +405,14 @@ Because a small tile can sit above a wide one it follows in the saved list, edit
 
 The user picks a size in edit mode: the button at a tile's start corner, or its "Change widget size" accessibility action, opens `DashboardWidgetSizeSheet`, which draws the tile itself at each size it allows.
 
+#### Chart tiles
+
+Steps, beverages and sleep draw a chart at the two-column sizes: the day's running step total against the goal, seven days of beverage bars, the night's stages on a clock. `DashboardRichWidgetSpecs.kt` swaps the look in over the plain spec, and `DashboardChartTile` lays it out: the figure and its lines on one side, the chart on the other, with lines left out from the end when the tile is short or the font large. The charts in `DashboardTileCharts.kt` and `features/sleep/SleepTileHypnogram.kt` have no axes, zoom or touch; the detail screens are where values are read.
+
+The steps and beverage charts need a series the small tile does not read, so it is asked for only when it will be drawn. `DashboardQuery.tileDetails` names the series (`DashboardTileDetail`), the ViewModel sets it for a tile placed at a chart size or open in the size sheet, and `DashboardTileDetailLoader` reads it beside the day's figures in the pass that reads the tile's metric. One pass means one loading state and one refused state: a series Health Connect refuses marks the tile like any other read, and `DashboardRateLimitRecovery` asks for the tile again. `DashboardData.stepsProgress` and `hydrationWeek` follow their metric through `mergeLoaded`, so a pass that did not ask for a series drops the old one. Sleep needs nothing extra: its tile already loads the night with its stages.
+
+`DashboardTileDetailMapper` turns a series into what the tile draws, on the dispatcher the display is built on. A tile with nothing to chart (loading, no data, a night logged without stages, a refused read) has no detail and draws its plain look at that size. Add a chart to another tile by adding its detail there and its look in `DashboardRichWidgetSpecs.kt`; do not read a series from a composable or start a second load pass for it.
+
 Dashboard metric cards route to metric-specific detail destinations. Metrics that share a repository can still reuse the same feature package and ViewModel, but navigation should call concrete metric screen entry points such as `ProteinScreen` or `RestingHeartRateScreen`, not a public screen with a metric parameter. The rendered detail view should focus on the selected metric instead of showing every related metric in one grouped screen. There is no global records browser or fixed dashboard browse action; entry and session lists belong behind the relevant metric card/detail screen.
 
 ### Manual entry

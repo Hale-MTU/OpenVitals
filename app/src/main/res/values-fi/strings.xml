@@ -1383,6 +1383,12 @@
     <string name="dashboard_widget_size_tall">Korkea</string>
     <string name="dashboard_widget_size_wide">Leveä</string>
     <string name="dashboard_widget_size_large">Suuri</string>
+    <string name="dashboard_to_goal">%1$s tavoitteeseen</string>
+    <string name="dashboard_goal_reached">Tavoite saavutettu</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">Askeleet päivän aikana</string>
+    <string name="cd_dashboard_hydration_week_chart">Juomat viimeisten 7 päivän ajalta</string>
+    <string name="cd_dashboard_sleep_stages_chart">Univaiheet yön aikana</string>
     <string name="dashboard_action_log">Kirjaa</string>
     <string name="dashboard_action_start_workout">Aloita treeni</string>
     <string name="dashboard_delete_activity_title">Poistetaanko aktiviteetti?</string>

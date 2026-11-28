@@ -1408,6 +1408,12 @@
     <string name="dashboard_widget_size_tall">Ψηλό</string>
     <string name="dashboard_widget_size_wide">Πλατύ</string>
     <string name="dashboard_widget_size_large">Μεγάλο</string>
+    <string name="dashboard_to_goal">%1$s έως τον στόχο</string>
+    <string name="dashboard_goal_reached">Ο στόχος επιτεύχθηκε</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">Βήματα κατά τη διάρκεια της ημέρας</string>
+    <string name="cd_dashboard_hydration_week_chart">Ροφήματα τις τελευταίες 7 ημέρες</string>
+    <string name="cd_dashboard_sleep_stages_chart">Στάδια ύπνου κατά τη διάρκεια της νύχτας</string>
     <string name="dashboard_action_log">Καταγραφή</string>
     <string name="dashboard_action_start_workout">Έναρξη προπόνησης</string>
     <string name="dashboard_activities_today">Δραστηριότητες</string>

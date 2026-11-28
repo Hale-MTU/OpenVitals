@@ -23,6 +23,7 @@ import tech.mmarca.openvitals.domain.model.BleRecordingMetrics
 import tech.mmarca.openvitals.domain.model.DashboardData
 import tech.mmarca.openvitals.domain.model.DashboardMetric
 import tech.mmarca.openvitals.domain.model.DashboardQuery
+import tech.mmarca.openvitals.domain.model.DashboardTileDetail
 import tech.mmarca.openvitals.domain.model.dashboardMetricLoadGroups
 import tech.mmarca.openvitals.domain.model.mergeLoaded
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
@@ -112,6 +113,9 @@ class DashboardViewModel @Inject constructor(
     private var userPinnedPastDay = false
     private var permissionPromptDismissedForLoad = false
     private var loadGeneration = 0L
+
+    /** The tile the size sheet was last opened for: its chart is read while the user compares sizes. */
+    private var sizePreviewWidget: DashboardWidgetId? = null
 
     /** Serialises publishing: each merge is a read-modify-write of the shared state. */
     private val publishMutex = Mutex()
@@ -456,6 +460,8 @@ class DashboardViewModel @Inject constructor(
             // Nothing is gated on a pass any more, so the tile can afford these reads.
             includeHistoricalBaselines = true,
             includeWeeklyTrainingSignals = DashboardMetric.WEEKLY_CARDIO_LOAD in metrics,
+            // A chart tile's series comes with its figure, so one loading state covers both.
+            tileDetails = dashboardTileDetailsFor(widgetIds, _uiState.value.dashboardWidgetSizes, sizePreviewWidget),
         )
         var failure: Throwable? = null
         var degraded = false
@@ -599,6 +605,7 @@ class DashboardViewModel @Inject constructor(
 
     fun toggleDashboardEdit() {
         val editing = !_uiState.value.isEditingDashboard
+        sizePreviewWidget = null
         _uiState.value = _uiState.value.copy(isEditingDashboard = editing)
         // Edit mode materialises unsupported metrics; rebuild the display, same data.
         rebuildDisplay()
@@ -650,7 +657,31 @@ class DashboardViewModel @Inject constructor(
     fun resizeDashboardWidget(widgetId: DashboardWidgetId, size: DashboardWidgetSize) {
         val layout = dashboardLayout()
         val resized = layout.resized(widgetId, size, ::isLaidOut)
-        if (resized != layout) updateDashboardLayout(resized)
+        sizePreviewWidget = null
+        if (resized == layout) return
+        updateDashboardLayout(resized)
+        if (size.drawsChart()) loadMissingTileDetail(widgetId)
+    }
+
+    /** The size sheet opened for [widgetId]: its chart sizes are drawn from the real series. */
+    fun prepareWidgetSizePreviews(widgetId: DashboardWidgetId) {
+        sizePreviewWidget = widgetId
+        loadMissingTileDetail(widgetId)
+    }
+
+    /** Reads [widgetId]'s tile again when its chart has no series yet; the other tiles keep what they have. */
+    private fun loadMissingTileDetail(widgetId: DashboardWidgetId) {
+        val state = _uiState.value
+        val data = state.data ?: return
+        val missing = when (widgetId.tileDetailOrNull()) {
+            DashboardTileDetail.STEPS_INTRADAY -> data.stepsProgress == null
+            DashboardTileDetail.HYDRATION_WEEK -> data.hydrationWeek == null
+            null -> false
+        }
+        if (!missing || widgetId !in state.dashboardWidgets) return
+        // A partial pass would cancel a load still running and strand its tiles; that one starts over.
+        val onlyWidgets = setOf(widgetId).takeIf { inFlightLoadDate == null }
+        forceLoad(state.selectedDate, RefreshMode.NORMAL, onlyWidgets = onlyWidgets)
     }
 
     private fun dashboardLayout(): DashboardLayout =

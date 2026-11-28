@@ -1018,6 +1018,12 @@
     <string name="dashboard_widget_size_tall">Vysoký</string>
     <string name="dashboard_widget_size_wide">Široký</string>
     <string name="dashboard_widget_size_large">Velký</string>
+    <string name="dashboard_to_goal">%1$s do cíle</string>
+    <string name="dashboard_goal_reached">Cíl splněn</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">Kroky během dne</string>
+    <string name="cd_dashboard_hydration_week_chart">Nápoje za posledních 7 dní</string>
+    <string name="cd_dashboard_sleep_stages_chart">Fáze spánku během noci</string>
     <string name="dashboard_action_log">Zaznamenat</string>
     <string name="dashboard_action_start_workout">Začít trénink</string>
     <string name="dashboard_activities_today">Aktivity</string>

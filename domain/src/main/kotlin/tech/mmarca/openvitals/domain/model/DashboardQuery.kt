@@ -11,7 +11,22 @@ data class DashboardQuery(
     val visibleMetrics: Set<DashboardMetric> = DashboardMetric.entries.toSet(),
     val includeHistoricalBaselines: Boolean = true,
     val includeWeeklyTrainingSignals: Boolean = true,
+    /**
+     * The series a tile's chart needs on top of its day's figure. Empty unless
+     * a tile is drawn at a size that shows the chart: each one costs reads the
+     * small tile does not make.
+     */
+    val tileDetails: Set<DashboardTileDetail> = emptySet(),
 )
+
+/** A series behind one dashboard tile's chart. Read with the tile's own metric. */
+enum class DashboardTileDetail(val metric: DashboardMetric) {
+    /** The day's running step total, with distance and active calories where they are readable. */
+    STEPS_INTRADAY(DashboardMetric.STEPS),
+
+    /** Hydration for the seven days ending on the day shown. */
+    HYDRATION_WEEK(DashboardMetric.HYDRATION),
+}
 
 enum class DashboardMetric {
     STEPS,

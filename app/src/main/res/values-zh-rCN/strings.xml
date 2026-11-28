@@ -1026,6 +1026,12 @@
     <string name="dashboard_widget_size_tall">高</string>
     <string name="dashboard_widget_size_wide">宽</string>
     <string name="dashboard_widget_size_large">大</string>
+    <string name="dashboard_to_goal">距目标 %1$s</string>
+    <string name="dashboard_goal_reached">已达成目标</string>
+    <string name="dashboard_time_range">%1$s – %2$s</string>
+    <string name="cd_dashboard_steps_day_chart">全天步数变化</string>
+    <string name="cd_dashboard_hydration_week_chart">过去 7 天的饮品</string>
+    <string name="cd_dashboard_sleep_stages_chart">夜间睡眠阶段</string>
     <string name="dashboard_action_log">记录</string>
     <string name="dashboard_action_start_workout">开始锻炼</string>
     <string name="dashboard_activities_today">活动</string>
