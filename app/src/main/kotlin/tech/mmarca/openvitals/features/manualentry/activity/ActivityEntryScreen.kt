@@ -16,6 +16,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import tech.mmarca.openvitals.features.manualentry.activity.recording.WatchWorkoutScreen
+import tech.mmarca.openvitals.features.manualentry.activity.recording.WatchWorkoutViewModel
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,6 +65,9 @@ fun ActivityEntryScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val recordingState by viewModel.recordingState.collectAsStateWithLifecycle()
+    val watchWorkout = hiltViewModel<WatchWorkoutViewModel>()
+    val watchState by watchWorkout.state.collectAsStateWithLifecycle()
+    val watchDevices by watchWorkout.devices.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var pendingSourceAction by remember { mutableStateOf<ActivityEntrySourceAction?>(null) }
     var isRecordingFocusMode by rememberSaveable { mutableStateOf(false) }
@@ -258,7 +264,16 @@ fun ActivityEntryScreen(
         },
     )
 
-    if (isRecordingDashboardVisible) {
+    val heldWatchWorkout = watchState
+    if (heldWatchWorkout != null) {
+        WatchWorkoutScreen(
+            state = heldWatchWorkout,
+            onPause = watchWorkout::pause,
+            onResume = watchWorkout::resume,
+            onFinish = watchWorkout::finish,
+            onDone = watchWorkout::done,
+        )
+    } else if (isRecordingDashboardVisible) {
         ActivityEntryRecordingContent(
             recordingState = recordingState,
             unitFormatter = unitFormatter,
@@ -295,6 +310,8 @@ fun ActivityEntryScreen(
             onOpenWorkoutPlans = onOpenWorkoutPlans,
             onOpenWorkoutPlanBuilder = onOpenWorkoutPlanBuilder,
             viewModel = viewModel,
+            watchDevice = watchWorkout.deviceFor(watchDevices, state.selectedActivityType.exerciseType),
+            onStartOnWatch = { deviceId -> watchWorkout.start(deviceId, state.selectedActivityType.exerciseType) },
         )
     }
 }

@@ -77,6 +77,9 @@ class OpenWatchLink @Inject constructor(
 
     val devices = client.devices
 
+    /** What OpenWatch reports for the recording sessions this app opened (version 2: also workouts a watch records). */
+    val recordingStates = client.recordingStates
+
     private val _profileSyncedAtMillis = MutableStateFlow(prefs.getLong(KEY_PROFILE_SYNCED_AT, 0L))
 
     /** When a body profile last went to OpenWatch or came from it; 0 if never. */
@@ -163,6 +166,14 @@ class OpenWatchLink @Inject constructor(
     }
 
     fun requestSync(deviceId: String) = client.requestSync(deviceId)
+
+    fun startRecording(request: OpenLinkRecordingRequest) = client.startRecording(request)
+
+    fun pauseRecording(sessionId: String) = client.pauseRecording(sessionId)
+
+    fun resumeRecording(sessionId: String) = client.resumeRecording(sessionId)
+
+    fun stopRecording(sessionId: String) = client.stopRecording(sessionId)
 
     /**
      * "Sync now" for the body profile: offers this side's profile again, and the exchange

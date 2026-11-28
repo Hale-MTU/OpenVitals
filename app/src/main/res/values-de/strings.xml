@@ -3866,4 +3866,27 @@
     <string name="data_sharing_permission_cycle_description">deine Zyklusdaten aus OpenVitals zu lesen</string>
     <string name="data_sharing_permission_sexual_activity_label">OpenVitals-Daten zur sexuellen Aktivität</string>
     <string name="data_sharing_permission_sexual_activity_description">deine Daten zur sexuellen Aktivität aus OpenVitals zu lesen</string>
+
+    <!-- Ein Training, das eine Uhr für OpenVitals über OpenWatch aufzeichnet -->
+    <string name="watch_workout_switch_title">Auf %1$s aufzeichnen</string>
+    <string name="watch_workout_switch_body">Die Uhr zeichnet dieses Training auf, mit GPS, wo sie welches hat, und OpenWatch speichert es in Health Connect. Diese App steuert es nur.</string>
+    <string name="watch_workout_running_hint">Die Uhr zeichnet weiter auf, wenn du diese App schließt. Pausiere oder beende hier oder auf der Uhr.</string>
+    <string name="watch_workout_phase_starting">Startet auf deiner Uhr …</string>
+    <string name="watch_workout_phase_recording">Aufzeichnung auf deiner Uhr</string>
+    <string name="watch_workout_phase_paused">Pausiert</string>
+    <string name="watch_workout_phase_stopped">Beendet. OpenWatch speichert es in Health Connect.</string>
+    <string name="watch_workout_stopped_on_watch">Auf deiner Uhr beendet. OpenWatch speichert es in Health Connect.</string>
+    <string name="watch_workout_stopped_by_host">OpenWatch hat dieses Training beendet.</string>
+    <string name="watch_workout_failed">Die Uhr konnte dieses Training nicht aufzeichnen.</string>
+    <string name="watch_workout_failed_busy">Die Uhr zeichnet schon ein Training auf, oder diese App hat zu viele offen.</string>
+    <string name="watch_workout_failed_not_connected">Die Uhr ist nicht verbunden. Halte sie in die Nähe und versuche es erneut.</string>
+    <string name="watch_workout_failed_no_device">OpenWatch hat keine Uhr, die dieses Training aufzeichnen kann.</string>
+    <string name="watch_workout_failed_unsupported">Diese Uhr kann diese Art Training noch nicht für eine andere App aufzeichnen.</string>
+    <string name="watch_workout_failed_no_gps">Die Uhr hat für dieses Training kein GPS.</string>
+    <string name="watch_workout_summary_title">Zusammenfassung</string>
+    <string name="watch_workout_zone">Zone %1$d: %2$s</string>
+    <string name="watch_workout_trimp">Trainingsbelastung (TRIMP): %1$s</string>
+    <string name="watch_workout_hrr_1">Herzfrequenzerholung nach 1 Minute: %1$d bpm</string>
+    <string name="watch_workout_hrr_2">Herzfrequenzerholung nach 2 Minuten: %1$d bpm</string>
+    <string name="watch_workout_done">Fertig</string>
 </resources>
