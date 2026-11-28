@@ -1965,7 +1965,7 @@
     <string name="medical_sources_intro">Κάθε πηγή περιέχει τις εγγραφές ενός παρόχου ή αρχείου. Η διαγραφή μιας πηγής την αφαιρεί, μαζί με όλες τις εγγραφές της, από το Health Connect.</string>
     <string name="medical_sources_empty">Το OpenVitals δεν έχει προσθέσει ιατρικές εγγραφές.</string>
     <string name="medical_sources_delete_action">Διαγραφή %1$s</string>
-    <string name="medical_sources_delete_title">Διαγραφή %s ;</string>
+    <string name="medical_sources_delete_title">Διαγραφή %1$s;</string>
     <string name="medical_sources_delete_body_unknown">Όλες οι εγγραφές του θα αφαιρεθούν από το Health Connect. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>
     <string name="medical_sources_delete_body_empty">Δεν περιέχει εγγραφές. Θα αφαιρεθεί από το Health Connect.</string>
     <string name="medical_sources_delete_failed">Δεν ήταν δυνατή η διαγραφή της πηγής.</string>
