@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.dashboard
 
+import tech.mmarca.openvitals.domain.dashboard.DashboardGridColumns
 import tech.mmarca.openvitals.domain.model.DashboardMetric
 
 enum class DashboardWidgetId {
@@ -50,10 +51,9 @@ enum class DashboardWidgetId {
     OPENWATCH,
 }
 
-const val DashboardWidgetGridColumns = 2
+const val DashboardWidgetGridColumns = DashboardGridColumns
 const val DashboardFixedWidgetRows = 2
 const val DashboardCarouselWidgetRows = 3
-const val DashboardFixedWidgetCount = DashboardWidgetGridColumns * DashboardFixedWidgetRows
 
 val DefaultDashboardWidgetIds: List<DashboardWidgetId> = listOf(
     DashboardWidgetId.STEPS,
@@ -170,50 +170,6 @@ fun dashboardWidgetIdsFromStored(storedIds: List<String>?): List<DashboardWidget
         .let(::customizableDashboardWidgetIds)
 
     return parsedIds.ifEmpty { DefaultDashboardWidgetIds }
-}
-
-fun DashboardWidgetId.dashboardWidgetRowSpan(): Int = when (this) {
-    DashboardWidgetId.STEPS -> 2
-    DashboardWidgetId.WEEKLY_CARDIO_LOAD -> 2
-    else -> 1
-}
-
-fun dashboardWidgetIdsThatFitRows(
-    widgetIds: List<DashboardWidgetId>,
-    rows: Int,
-    columns: Int = DashboardWidgetGridColumns,
-): List<DashboardWidgetId> {
-    val usedRows = IntArray(columns)
-    return buildList {
-        widgetIds.forEach { widgetId ->
-            val rowSpan = widgetId.dashboardWidgetRowSpan().coerceIn(1, rows)
-            val column = usedRows.indices.firstOrNull { usedRows[it] + rowSpan <= rows }
-            if (column != null) {
-                usedRows[column] += rowSpan
-                add(widgetId)
-            }
-        }
-    }
-}
-
-fun dashboardWidgetIdsInGridPages(
-    widgetIds: List<DashboardWidgetId>,
-    rows: Int,
-    columns: Int = DashboardWidgetGridColumns,
-): List<List<DashboardWidgetId>> {
-    val pages = mutableListOf<List<DashboardWidgetId>>()
-    var remaining = widgetIds
-    while (remaining.isNotEmpty()) {
-        val page = dashboardWidgetIdsThatFitRows(
-            widgetIds = remaining,
-            rows = rows,
-            columns = columns,
-        ).ifEmpty { listOf(remaining.first()) }
-        pages += page
-        val pageIds = page.toSet()
-        remaining = remaining.filterNot { it in pageIds }
-    }
-    return pages
 }
 
 /**

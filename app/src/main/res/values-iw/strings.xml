@@ -120,4 +120,10 @@
     <string name="activity_heart_rate_zones_basis">אזורים לפי מקסימום של %1$d פעימות לדקה (דרגות העצימות של ACSM)</string>
     <string name="activity_heart_rate_zones_manual">אזורים לפי הגבולות שלך (שהוגדרו באנרגיית הגוף)</string>
     <string name="home_start_activity_widget_description">התחלת פעילות בהקשה אחת</string>
+    <string name="cd_resize_widget">שינוי גודל הווידג׳ט</string>
+    <string name="dashboard_widget_size_title">גודל הווידג׳ט</string>
+    <string name="dashboard_widget_size_small">קטן</string>
+    <string name="dashboard_widget_size_tall">גבוה</string>
+    <string name="dashboard_widget_size_wide">רחב</string>
+    <string name="dashboard_widget_size_large">גדול</string>
 </resources>

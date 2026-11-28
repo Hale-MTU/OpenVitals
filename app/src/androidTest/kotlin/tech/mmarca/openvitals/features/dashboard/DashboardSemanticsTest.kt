@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.dashboard
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -7,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import tech.mmarca.openvitals.R
@@ -28,7 +30,44 @@ class DashboardSemanticsTest {
     val composeRule = createComposeRule()
 
     @Test
+    fun anEditedTileOffersItsActionsWithoutTheOverlaidButtons() {
+        setDashboard(isEditing = true)
+
+        // The buttons on the tile carry no description; these actions are how a reader reaches them.
+        val actions = composeRule.onNodeWithContentDescription(string(R.string.metric_hydration))
+            .fetchSemanticsNode()
+            .config[SemanticsActions.CustomActions]
+            .map { it.label }
+
+        assertTrue(string(R.string.cd_resize_widget) in actions)
+        assertTrue(string(R.string.cd_remove_widget) in actions)
+    }
+
+    @Test
     fun tilesAndActionsAnnounceThemselvesToTheScreenReader() {
+        val data = dashboardFixtureData()
+        setDashboard(isEditing = false)
+
+        // Metric tiles are named, not anonymous groups carrying a bare number.
+        composeRule.onAllNodesWithText(string(R.string.metric_steps)).onFirst().assertIsDisplayed()
+
+        // The day is announced, so a reader landing mid-screen knows which day these numbers belong to.
+        composeRule.onNodeWithText(localizedDaySubtitle(data.date)).assertIsDisplayed()
+
+        // Labelled and tappable through the tree.
+        composeRule.onNodeWithText(string(R.string.dashboard_action_log))
+            .assertIsDisplayed()
+            .assertHasClickAction()
+        composeRule.onNodeWithText(string(R.string.dashboard_action_start_workout))
+            .assertIsDisplayed()
+            .assertHasClickAction()
+
+        // The icon-only affordance carries a description rather than reading as "button".
+        composeRule.onNodeWithContentDescription(string(R.string.cd_edit_dashboard))
+            .assertHasClickAction()
+    }
+
+    private fun setDashboard(isEditing: Boolean) {
         val data = dashboardFixtureData()
         val unitFormatter = testUnitFormatter()
         val provider = DateTimeFormatterProvider()
@@ -48,7 +87,7 @@ class DashboardSemanticsTest {
                     canGoForward = false,
                     isRefreshing = false,
                     dashboardWidgets = dashboardFlowWidgetIds,
-                    isEditingDashboard = false,
+                    isEditingDashboard = isEditing,
                     onPreviousDay = {},
                     onNextDay = {},
                     onOpenCalendar = {},
@@ -66,23 +105,5 @@ class DashboardSemanticsTest {
                 )
             }
         }
-
-        // Metric tiles are named, not anonymous groups carrying a bare number.
-        composeRule.onAllNodesWithText(string(R.string.metric_steps)).onFirst().assertIsDisplayed()
-
-        // The day is announced, so a reader landing mid-screen knows which day these numbers belong to.
-        composeRule.onNodeWithText(localizedDaySubtitle(data.date)).assertIsDisplayed()
-
-        // Labelled and tappable through the tree.
-        composeRule.onNodeWithText(string(R.string.dashboard_action_log))
-            .assertIsDisplayed()
-            .assertHasClickAction()
-        composeRule.onNodeWithText(string(R.string.dashboard_action_start_workout))
-            .assertIsDisplayed()
-            .assertHasClickAction()
-
-        // The icon-only affordance carries a description rather than reading as "button".
-        composeRule.onNodeWithContentDescription(string(R.string.cd_edit_dashboard))
-            .assertHasClickAction()
     }
 }

@@ -25,6 +25,7 @@
     <string name="cd_move_section_up">Mover a sección arriba</string>
     <string name="cd_move_section_down">Mover a sección abaixo</string>
     <string name="cd_remove_widget">Retirar widget</string>
+    <string name="cd_resize_widget">Cambiar o tamaño do widget</string>
     <string name="cd_decrease_recording_dashboard_widget_size">Facer máis pequeno o widget</string>
     <string name="cd_increase_recording_dashboard_widget_size">Facer máis grande o widget</string>
     <string name="cd_exit_recording_focus_mode">Saír do modo de foco</string>
@@ -1289,6 +1290,11 @@
     <string name="message_cycle_browse">Ve e rexistra o teu ciclo, os síntomas e as estimacións.</string>
     <string name="dashboard_add_widgets">Engadir widgets</string>
     <string name="dashboard_all_widgets_added">Todos os widgets xa están no resumo.</string>
+    <string name="dashboard_widget_size_title">Tamaño do widget</string>
+    <string name="dashboard_widget_size_small">Pequeno</string>
+    <string name="dashboard_widget_size_tall">Alto</string>
+    <string name="dashboard_widget_size_wide">Ancho</string>
+    <string name="dashboard_widget_size_large">Grande</string>
     <string name="dashboard_action_log">Rexistrar</string>
     <string name="dashboard_action_start_workout">Comezar adestramento</string>
     <string name="dashboard_activities_today">Actividades</string>

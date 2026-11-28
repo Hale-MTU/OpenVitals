@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
+import tech.mmarca.openvitals.domain.preferences.DashboardWidgetSize
 
 @OptIn(ExperimentalFoundationApi::class)
 /** The shipped layout's section rhythm, top to bottom. */
@@ -53,18 +54,26 @@ internal fun DashboardWidgetCarousel(
     onRemoveWidget: (DashboardWidgetId) -> Unit,
     actionContent: @Composable () -> Unit,
     hiddenContent: @Composable () -> Unit,
+    /** The sizes the user changed; the rest draw at their default. */
+    sizes: Map<DashboardWidgetId, DashboardWidgetSize> = emptyMap(),
+    onResizeWidget: (DashboardWidgetId) -> Unit = {},
+    /** A tile whose page the pager should turn to, once; [onWidgetRevealed] clears it. */
+    revealWidgetId: DashboardWidgetId? = null,
+    onWidgetRevealed: () -> Unit = {},
 ) {
-    val fixedIds = dashboardWidgetIdsThatFitRows(
-        widgetIds = visibleIds,
-        rows = DashboardFixedWidgetRows,
-    )
-    val fixedIdSet = fixedIds.toSet()
-    val carouselIds = visibleIds.filterNot { it in fixedIdSet }
-    val carouselPages = dashboardWidgetIdsInGridPages(
-        widgetIds = carouselIds,
-        rows = DashboardCarouselWidgetRows,
-    )
+    // Each section's tiles in reading order: the order the grid needs to draw the packer's cells.
+    val sections = remember(visibleIds, sizes) { dashboardWidgetSections(visibleIds, sizes) }
+    val fixedIds = remember(sections) { sections.heroItems }
+    val carouselPages = remember(sections) { sections.pageItems }
+    val carouselIds = remember(carouselPages) { carouselPages.flatten() }
     val pagerState = rememberPagerState(pageCount = { carouselPages.size.coerceAtLeast(1) })
+
+    LaunchedEffect(revealWidgetId, carouselPages) {
+        val widgetId = revealWidgetId ?: return@LaunchedEffect
+        val page = carouselPages.indexOfFirst { widgetId in it }
+        if (page >= 0 && page != pagerState.currentPage) pagerState.animateScrollToPage(page)
+        onWidgetRevealed()
+    }
     val widgetBounds = remember { mutableStateMapOf<DashboardWidgetId, Rect>() }
     var contentBounds by remember { mutableStateOf<Rect?>(null) }
     var fixedSectionBounds by remember { mutableStateOf<Rect?>(null) }
@@ -205,6 +214,7 @@ internal fun DashboardWidgetCarousel(
                 ids = fixedIds,
                 rows = DashboardFixedWidgetRows,
                 specsById = specsById,
+                sizes = sizes,
                 isEditingDashboard = isEditingDashboard,
                 widgetBounds = widgetBounds,
                 dragOverlayWidgetId = draggingWidgetId,
@@ -219,6 +229,7 @@ internal fun DashboardWidgetCarousel(
                 onDropWidget = ::dropWidget,
                 onMoveWidgetToTarget = onMoveWidgetToTarget,
                 onRemoveWidget = onRemoveWidget,
+                onResizeWidget = onResizeWidget,
                 modifier = Modifier
                     .onGloballyPositioned { coordinates -> fixedSectionBounds = coordinates.boundsInRoot() }
                     .zIndex(if (draggingWidgetId in fixedIds) 2f else 0f),
@@ -260,6 +271,7 @@ internal fun DashboardWidgetCarousel(
                         ids = pageIds,
                         rows = DashboardCarouselWidgetRows,
                         specsById = specsById,
+                        sizes = sizes,
                         isEditingDashboard = isEditingDashboard,
                         widgetBounds = widgetBounds,
                         dragOverlayWidgetId = draggingWidgetId,
@@ -274,6 +286,7 @@ internal fun DashboardWidgetCarousel(
                         onDropWidget = ::dropWidget,
                         onMoveWidgetToTarget = onMoveWidgetToTarget,
                         onRemoveWidget = onRemoveWidget,
+                        onResizeWidget = onResizeWidget,
                         topPadding = DashboardCarouselTopPadding,
                         bottomPadding = DashboardHeroSectionBottomPadding,
                     )
@@ -314,6 +327,7 @@ internal fun DashboardWidgetCarousel(
             draggedBounds = draggingWidgetBounds,
             contentBounds = contentBounds,
             specsById = specsById,
+            sizes = sizes,
         )
     }
 }
@@ -324,6 +338,7 @@ private fun DashboardDraggedWidgetOverlay(
     draggedBounds: Rect?,
     contentBounds: Rect?,
     specsById: Map<DashboardWidgetId, DashboardWidgetSpec>,
+    sizes: Map<DashboardWidgetId, DashboardWidgetSize>,
 ) {
     val widgetId = widgetId ?: return
     val spec = specsById[widgetId] ?: return
@@ -343,6 +358,7 @@ private fun DashboardDraggedWidgetOverlay(
     ) {
         DashboardWidgetTile(
             spec = spec,
+            size = sizes.sizeOf(widgetId),
             specsById = specsById,
             isEditingDashboard = false,
             isDragging = true,

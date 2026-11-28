@@ -11,6 +11,7 @@ import tech.mmarca.healthcalculations.model.DashboardWeeklyCardioLoad
 import tech.mmarca.healthcalculations.model.DashboardWeeklyCardioLoadTargetSource
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.openvitals.core.presentation.DisplayValue
+import tech.mmarca.openvitals.domain.preferences.DashboardWidgetSize
 import tech.mmarca.openvitals.domain.model.DashboardData
 
 /** The dashboard body's own derivations, pure functions extracted from `DashboardContent`. */
@@ -74,6 +75,7 @@ class DashboardContentLayoutTest {
         isEditingDashboard: Boolean = false,
         placedWidgetIds: Set<DashboardWidgetId> = emptySet(),
         sortEmptyTilesLast: Boolean = true,
+        sizes: Map<DashboardWidgetId, DashboardWidgetSize> = emptyMap(),
     ) = dashboardVisibleWidgetIds(
         dashboardWidgets = widgets,
         specIds = savedOrder.toSet(),
@@ -81,6 +83,7 @@ class DashboardContentLayoutTest {
         isEditingDashboard = isEditingDashboard,
         placedWidgetIds = placedWidgetIds,
         sortEmptyTilesLast = sortEmptyTilesLast,
+        sizes = sizes,
     )
 
     // Tiles with no data sink below the ones with some.
@@ -99,6 +102,25 @@ class DashboardContentLayoutTest {
                 DashboardWidgetId.SLEEP,
                 // …then the two empties, also in saved order.
                 DashboardWidgetId.CALORIES_OUT,
+                DashboardWidgetId.HYDRATION,
+            ),
+            visible,
+        )
+    }
+
+    @Test
+    fun `the top block follows the sizes, and only the tiles outside it sink`() {
+        // A wide steps tile leaves one row: the cardio ring no longer fits and the next two small tiles do.
+        val visible = visibleIds(sizes = mapOf(DashboardWidgetId.STEPS to DashboardWidgetSize.WIDE))
+
+        assertEquals(
+            listOf(
+                DashboardWidgetId.STEPS,
+                DashboardWidgetId.DISTANCE,
+                // Empty, but in the top block now, so it holds its place.
+                DashboardWidgetId.CALORIES_OUT,
+                DashboardWidgetId.WEEKLY_CARDIO_LOAD,
+                DashboardWidgetId.SLEEP,
                 DashboardWidgetId.HYDRATION,
             ),
             visible,
