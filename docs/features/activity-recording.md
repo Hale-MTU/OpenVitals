@@ -70,3 +70,9 @@ Recording starts from the activity **start hub** (`ActivityStartHub`, the first 
 ## Guided Plan Run
 
 A repetition recording can carry a workout plan (`ActivityRecordingState.planSteps` / `planStepIndex`, built by `WorkoutPlanStepMapping.toPlanRunSteps`). Each step is an exercise with a reps or seconds goal and a rest after it; rep steps complete when the count reaches the goal (sensor or ±), timed steps on a deadline job, rests through the existing rest timer with the step's own rest seconds. Sensors are re-registered per step for the exercise being counted, and steps nothing can sense are manual. The notification carries the step and a Done / Skip rest action. Entry: `Screen.ActivityEntry.createRoute(mode = record, planId = …)`. See [Activity and training plans](activity-training-plans.md).
+
+## Recording on the watch (OpenLink `RECORD`)
+
+When OpenWatch reports a connected watch that can record the chosen exercise type (`OpenLinkDevice.supportsRecording` and `exerciseTypes`), the start screen offers *Record on <watch>*. With it on, Start does not use `ActivityRecordingController`: `OpenWatchRecordedWorkout` sends an `OpenLinkRecordingRequest` in `RECORD` mode, the watch records, and OpenWatch writes the workout to Health Connect. OpenVitals writes nothing for it: one recorder, one session.
+
+`WatchWorkoutScreen` shows where the workout stands (from `onRecordingStateChanged`, so a press on the wrist shows here), pauses, resumes and finishes it, and shows the summary OpenWatch sends with `STOPPED` (zone times, TRIMP, heart rate recovery; a fuller second `STOPPED` replaces the first). The session id is kept so the card comes back after the app restarts: a repeated start is answered with the workout's state. The workout appears in the activity list once OpenWatch has synced it to Health Connect. Needs an OpenWatch that supports `RECORD` (OpenWatch with the recorded-workout host).

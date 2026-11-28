@@ -3915,4 +3915,27 @@
     <string name="data_sharing_permission_cycle_description">read your cycle data from OpenVitals</string>
     <string name="data_sharing_permission_sexual_activity_label">OpenVitals sexual activity data</string>
     <string name="data_sharing_permission_sexual_activity_description">read your sexual activity data from OpenVitals</string>
+
+    <!-- A workout a watch records for OpenVitals through OpenWatch -->
+    <string name="watch_workout_switch_title">Record on %1$s</string>
+    <string name="watch_workout_switch_body">The watch records this workout, with GPS where it has one, and OpenWatch saves it to Health Connect. This app only controls it.</string>
+    <string name="watch_workout_running_hint">The watch keeps recording if you close this app. Pause or finish here or on the watch.</string>
+    <string name="watch_workout_phase_starting">Starting on your watch…</string>
+    <string name="watch_workout_phase_recording">Recording on your watch</string>
+    <string name="watch_workout_phase_paused">Paused</string>
+    <string name="watch_workout_phase_stopped">Finished. OpenWatch saves it to Health Connect.</string>
+    <string name="watch_workout_stopped_on_watch">Finished on your watch. OpenWatch saves it to Health Connect.</string>
+    <string name="watch_workout_stopped_by_host">OpenWatch ended this workout.</string>
+    <string name="watch_workout_failed">The watch could not record this workout.</string>
+    <string name="watch_workout_failed_busy">The watch is already recording a workout, or this app has too many open.</string>
+    <string name="watch_workout_failed_not_connected">The watch is not connected. Bring it close and try again.</string>
+    <string name="watch_workout_failed_no_device">OpenWatch has no watch to record this workout.</string>
+    <string name="watch_workout_failed_unsupported">This watch cannot record this kind of workout for another app yet.</string>
+    <string name="watch_workout_failed_no_gps">The watch has no GPS for this workout.</string>
+    <string name="watch_workout_summary_title">Summary</string>
+    <string name="watch_workout_zone">Zone %1$d: %2$s</string>
+    <string name="watch_workout_trimp">Training load (TRIMP): %1$s</string>
+    <string name="watch_workout_hrr_1">Heart rate recovery after 1 minute: %1$d bpm</string>
+    <string name="watch_workout_hrr_2">Heart rate recovery after 2 minutes: %1$d bpm</string>
+    <string name="watch_workout_done">Done</string>
 </resources>
