@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.IOException
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -47,11 +48,22 @@ class RouteFileImporter @Inject constructor(
         elevationCorrector.correct(RouteFileParser.parseFile(routeBytes, fileName = fileName))
     }
 
-    /** The nightly HRV readings a wellness FIT carries: the fallback for a non-activity FIT. */
+    /**
+     * The nightly HRV readings a wellness FIT carries: the fallback for a non-activity FIT. It runs
+     * after [import] failed, outside that failure's handling, so it never throws: a file too large,
+     * moved or unreadable holds no readings, and the caller reports the first failure.
+     */
     internal suspend fun importFitWellnessHrv(uri: Uri): List<FitHrvReading> = withContext(Dispatchers.IO) {
-        val bytes = context.contentResolver.openInputStream(uri)
-            ?.use { it.readBytesBounded(MaxRouteFileBytes, "Activity file is too large.") }
-            ?: return@withContext emptyList()
+        val bytes = try {
+            context.contentResolver.openInputStream(uri)
+                ?.use { it.readBytesBounded(MaxRouteFileBytes, "Activity file is too large.") }
+        } catch (_: IOException) {
+            null
+        } catch (_: SecurityException) {
+            null
+        } catch (_: IllegalArgumentException) {
+            null
+        } ?: return@withContext emptyList()
         if (!bytes.isFitFile()) return@withContext emptyList()
         runCatching { FitRouteParser.parseWellnessHrv(bytes) }.getOrDefault(emptyList())
     }
