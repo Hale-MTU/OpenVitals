@@ -40,7 +40,7 @@ No OpenVitals account is required, and the app has no `INTERNET` permission. Ope
 - Let an app you choose, such as [OpenBridge](https://github.com/Hale-MTU/OpenBridge), read your data, one kind at a time, while OpenVitals itself stays offline.
 - Choose metric or imperial units, and pick the app language from sixteen languages, Greek the newest, or follow the system.
 
-For the detailed feature inventory, see the [feature guide](https://docs.hale.ngo/openvitals/app/features/).
+For the detailed feature inventory, see the [feature guide](https://hale.ngo/docs/openvitals/app/features/).
 
 ## Screenshots
 
@@ -61,21 +61,21 @@ Watch and scale support (Garmin and Wear OS watches, the Xiaomi S400 scale) live
 
 ### Other apps
 
-With [Share with other apps](https://docs.hale.ngo/openvitals/features/data-sharing/) turned on, an app you choose can read OpenVitals data, never write it. Each of eleven data groups, such as sleep, heart or cycle, is its own Android permission, allowed per app in Android's dialog. An app gets the Health Connect records and the figures OpenVitals works out itself, such as Body Energy, the sleep score and a workout's FIT file. It is off until you turn it on.
+With [Share with other apps](https://hale.ngo/docs/openvitals/features/data-sharing/) turned on, an app you choose can read OpenVitals data, never write it. Each of eleven data groups, such as sleep, heart or cycle, is its own Android permission, allowed per app in Android's dialog. An app gets the Health Connect records and the figures OpenVitals works out itself, such as Body Energy, the sleep score and a workout's FIT file. It is off until you turn it on.
 
 ### Bluetooth sensors
 
-Activity recording can use [Bluetooth LE sensors](https://docs.hale.ngo/openvitals/features/ble-sensors/) for heart rate, cycling power, speed and cadence. Wheel-sensor distance can be used on rides without GPS.
+Activity recording can use [Bluetooth LE sensors](https://hale.ngo/docs/openvitals/features/ble-sensors/) for heart rate, cycling power, speed and cadence. Wheel-sensor distance can be used on rides without GPS.
 
-A connected heart-rate sensor can also be used during strength training and for the [heart-rate recovery test](https://docs.hale.ngo/openvitals/features/heart-rate-recovery/).
+A connected heart-rate sensor can also be used during strength training and for the [heart-rate recovery test](https://hale.ngo/docs/openvitals/features/heart-rate-recovery/).
 
 ### CoMaps
 
-While [CoMaps](https://docs.hale.ngo/openvitals/features/comaps-navigation-context/) is navigating, OpenVitals can show its turn guidance on the offline activity map during a recording, and optionally save the guidance with the activity on-device.
+While [CoMaps](https://hale.ngo/docs/openvitals/features/comaps-navigation-context/) is navigating, OpenVitals can show its turn guidance on the offline activity map during a recording, and optionally save the guidance with the activity on-device.
 
 ### Sync with another phone
 
-OpenVitals can [copy selected Health Connect records](https://docs.hale.ngo/openvitals/features/device-sync/) between two nearby phones over Bluetooth. If the cycle category is selected, its local journal, excluded cycles and declared cycle context are carried with it too.
+OpenVitals can [copy selected Health Connect records](https://hale.ngo/docs/openvitals/features/device-sync/) between two nearby phones over Bluetooth. If the cycle category is selected, its local journal, excluded cycles and declared cycle context are carried with it too.
 
 Both phones show the same six-digit code before anything is transferred. The records are then encrypted for that sync session.
 
@@ -114,7 +114,7 @@ OpenVitals currently has screens or data handling for:
 
 </details>
 
-A fuller breakdown of what can be viewed, entered, edited, imported or exported is in the [feature guide](https://docs.hale.ngo/openvitals/app/features/).
+A fuller breakdown of what can be viewed, entered, edited, imported or exported is in the [feature guide](https://hale.ngo/docs/openvitals/app/features/).
 
 ## Privacy
 
@@ -158,7 +158,7 @@ These are stored in app-private storage on the device. Some local data can leave
 
 </details>
 
-See the [privacy policy](https://docs.hale.ngo/openvitals/app/privacy/) for the full text.
+See the [privacy policy](https://hale.ngo/docs/openvitals/app/privacy/) for the full text.
 
 ## Platform requirements
 
@@ -179,14 +179,14 @@ Health Connect platform notes:
 
 ## Documentation
 
-The user documentation lives at [docs.hale.ngo](https://docs.hale.ngo/):
+The user documentation lives at [hale.ngo/docs](https://hale.ngo/docs/):
 
-- [Install](https://docs.hale.ngo/openvitals/app/install/), [getting started](https://docs.hale.ngo/openvitals/app/getting-started/), [Health Connect setup](https://docs.hale.ngo/openvitals/app/health-connect/), [permissions](https://docs.hale.ngo/openvitals/app/permissions/), [privacy](https://docs.hale.ngo/openvitals/app/privacy/) and [FAQ](https://docs.hale.ngo/openvitals/app/faq/)
-- [Feature guide](https://docs.hale.ngo/openvitals/features/): one page per feature, grouped by what you do with the app
-- [Feature map](https://docs.hale.ngo/openvitals/features/feature-map/): map from features to routes, widgets, and packages
-- [How-to guides](https://docs.hale.ngo/openvitals/how-to/): step-by-step workflows such as offline maps and elevation tiles
-- [Build from source](https://docs.hale.ngo/openvitals/developers/build/) and [contributing](https://docs.hale.ngo/openvitals/developers/contributing/)
-- [Support](https://docs.hale.ngo/openvitals/support/)
+- [Install](https://hale.ngo/docs/openvitals/app/install/), [getting started](https://hale.ngo/docs/openvitals/app/getting-started/), [Health Connect setup](https://hale.ngo/docs/openvitals/app/health-connect/), [permissions](https://hale.ngo/docs/openvitals/app/permissions/), [privacy](https://hale.ngo/docs/openvitals/app/privacy/) and [FAQ](https://hale.ngo/docs/openvitals/app/faq/)
+- [Feature guide](https://hale.ngo/docs/openvitals/features/): one page per feature, grouped by what you do with the app
+- [Feature map](https://hale.ngo/docs/openvitals/features/feature-map/): map from features to routes, widgets, and packages
+- [How-to guides](https://hale.ngo/docs/openvitals/how-to/): step-by-step workflows such as offline maps and elevation tiles
+- [Build from source](https://hale.ngo/docs/openvitals/developers/build/) and [contributing](https://hale.ngo/docs/openvitals/developers/contributing/)
+- [Support](https://hale.ngo/docs/openvitals/support/)
 
 Engineering docs stay in this repository:
 

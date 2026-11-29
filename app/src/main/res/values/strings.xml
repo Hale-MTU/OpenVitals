@@ -2663,7 +2663,7 @@
     <string name="settings_offline_maps_import_notification_text_with_percent">%1$s • %2$d%%.</string>
     <string name="settings_offline_maps_help_prompt">Do you want to learn how to add offline maps? Go to:</string>
     <string name="settings_offline_maps_help_link">Open offline maps guide</string>
-    <string name="settings_offline_maps_help_url" translatable="false">https://docs.hale.ngo/openvitals/how-to/offline-maps/</string>
+    <string name="settings_offline_maps_help_url" translatable="false">https://hale.ngo/docs/openvitals/how-to/offline-maps/</string>
     <string name="settings_elevation_title">Elevation correction</string>
     <string name="settings_elevation_body">Replace the altitude in imported GPX, TCX, KML and FIT files, in watch activities, and in activities recorded on this phone with values from elevation tiles stored here.</string>
     <string name="settings_elevation_toggle_title">Correct altitude from tiles</string>
@@ -2678,7 +2678,7 @@
     <string name="settings_elevation_tile_import_error">Tile import failed: %1$s</string>
     <string name="settings_elevation_help_prompt">Do you want to learn where to get elevation tiles? Go to:</string>
     <string name="settings_elevation_help_link">Open elevation tiles guide</string>
-    <string name="settings_elevation_help_url" translatable="false">https://docs.hale.ngo/openvitals/how-to/elevation-tiles/</string>
+    <string name="settings_elevation_help_url" translatable="false">https://hale.ngo/docs/openvitals/how-to/elevation-tiles/</string>
     <string name="section_support">Support</string>
     <string name="settings_support_title">Support OpenVitals</string>
     <string name="settings_support_body">Report bugs, join community support discussions, or help fund ongoing development.</string>
