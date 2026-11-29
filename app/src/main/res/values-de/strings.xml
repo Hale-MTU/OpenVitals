@@ -2376,6 +2376,8 @@
     <string name="caffeine_pref_minutes_suffix">min</string>
     <string name="caffeine_pref_milligrams_suffix">mg</string>
     <string name="caffeine_pref_effective_half_life">Effektive Halbwertszeit %1$d min</string>
+    <string name="caffeine_pref_effective_half_life_capped">Effektive Halbwertszeit %1$d min, die Obergrenze: weitere Faktoren ändern nichts</string>
+    <string name="caffeine_pref_effective_sleep_threshold">Effektive Schlafschwelle %1$d mg, mit Koffeinempfindlichkeit und Koffeingewöhnung</string>
     <string name="settings_metabolism_title">Stoffwechsel</string>
     <string name="settings_metabolism_body">Wie dein Körper Koffein abbaut. Das sind Fakten über dich, deshalb stehen sie hier und nicht bei den Koffein-Einstellungen.</string>
     <string name="settings_metabolism_sleep_sensitivity">Koffeinempfindlichkeit</string>

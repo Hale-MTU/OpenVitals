@@ -3899,6 +3899,29 @@
     <string name="data_sharing_permission_cycle_description">lea tus datos del ciclo de OpenVitals</string>
     <string name="data_sharing_permission_sexual_activity_label">Datos de actividad sexual de OpenVitals</string>
     <string name="data_sharing_permission_sexual_activity_description">lea tus datos de actividad sexual de OpenVitals</string>
+
+    <!-- A workout a watch records for OpenVitals through OpenWatch -->
+    <string name="watch_workout_switch_title">Grabar en %1$s</string>
+    <string name="watch_workout_switch_body">El reloj graba este entrenamiento, con GPS si lo tiene, y OpenWatch lo guarda en Health Connect. Esta app solo lo controla.</string>
+    <string name="watch_workout_running_hint">El reloj sigue grabando si cierras esta app. Pausa o termina aquí o en el reloj.</string>
+    <string name="watch_workout_phase_starting">Iniciando en tu reloj…</string>
+    <string name="watch_workout_phase_recording">Grabando en tu reloj</string>
+    <string name="watch_workout_phase_paused">En pausa</string>
+    <string name="watch_workout_phase_stopped">Terminado. OpenWatch lo guarda en Health Connect.</string>
+    <string name="watch_workout_stopped_on_watch">Terminado en tu reloj. OpenWatch lo guarda en Health Connect.</string>
+    <string name="watch_workout_stopped_by_host">OpenWatch ha terminado este entrenamiento.</string>
+    <string name="watch_workout_failed">El reloj no pudo grabar este entrenamiento.</string>
+    <string name="watch_workout_failed_busy">El reloj ya está grabando un entrenamiento, o esta app tiene demasiados abiertos.</string>
+    <string name="watch_workout_failed_not_connected">El reloj no está conectado. Acércalo e inténtalo de nuevo.</string>
+    <string name="watch_workout_failed_no_device">OpenWatch no tiene ningún reloj para grabar este entrenamiento.</string>
+    <string name="watch_workout_failed_unsupported">Este reloj todavía no puede grabar este tipo de entrenamiento para otra app.</string>
+    <string name="watch_workout_failed_no_gps">El reloj no tiene GPS para este entrenamiento.</string>
+    <string name="watch_workout_summary_title">Resumen</string>
+    <string name="watch_workout_zone">Zona %1$d: %2$s</string>
+    <string name="watch_workout_trimp">Carga de entrenamiento (TRIMP): %1$s</string>
+    <string name="watch_workout_hrr_1">Recuperación de la frecuencia cardiaca tras 1 minuto: %1$d lpm</string>
+    <string name="watch_workout_hrr_2">Recuperación de la frecuencia cardiaca tras 2 minutos: %1$d lpm</string>
+    <string name="watch_workout_done">Hecho</string>
     <string name="caffeine_pref_effective_half_life_capped">Vida media efectiva %1$d min, el límite superior: otros factores no cambian nada</string>
     <string name="caffeine_pref_effective_sleep_threshold">Umbral efectivo de sueño %1$d mg, con sensibilidad al sueño y habituación</string>
 </resources>

@@ -1928,6 +1928,8 @@
     <string name="caffeine_pref_minutes_suffix">分钟</string>
     <string name="caffeine_pref_milligrams_suffix">毫克</string>
     <string name="caffeine_pref_effective_half_life">有效半衰期 %1$d 分钟</string>
+    <string name="caffeine_pref_effective_half_life_capped">有效半衰期 %1$d 分钟，已达上限：更多因素不会再改变结果</string>
+    <string name="caffeine_pref_effective_sleep_threshold">有效睡眠阈值 %1$d 毫克，已计入咖啡因敏感度和咖啡因耐受</string>
     <string name="settings_metabolism_title">代谢</string>
     <string name="settings_metabolism_body">你身体清除咖啡因的方式。这些是关于你的事实，因此保存在此而非咖啡因设置中。</string>
     <string name="settings_metabolism_sleep_sensitivity">咖啡因敏感度</string>
@@ -3867,4 +3869,27 @@
     <string name="data_sharing_permission_cycle_description">读取您在 OpenVitals 中的周期数据</string>
     <string name="data_sharing_permission_sexual_activity_label">OpenVitals 性活动数据</string>
     <string name="data_sharing_permission_sexual_activity_description">读取您在 OpenVitals 中的性活动数据</string>
+
+    <!-- A workout a watch records for OpenVitals through OpenWatch -->
+    <string name="watch_workout_switch_title">在 %1$s 上记录</string>
+    <string name="watch_workout_switch_body">手表记录这次锻炼（有 GPS 时使用 GPS），OpenWatch 将其保存到 Health Connect。此应用仅负责控制。</string>
+    <string name="watch_workout_running_hint">关闭此应用后，手表会继续记录。可在此处或手表上暂停或结束。</string>
+    <string name="watch_workout_phase_starting">正在手表上开始…</string>
+    <string name="watch_workout_phase_recording">正在手表上记录</string>
+    <string name="watch_workout_phase_paused">已暂停</string>
+    <string name="watch_workout_phase_stopped">已结束。OpenWatch 会将其保存到 Health Connect。</string>
+    <string name="watch_workout_stopped_on_watch">已在手表上结束。OpenWatch 会将其保存到 Health Connect。</string>
+    <string name="watch_workout_stopped_by_host">OpenWatch 已结束这次锻炼。</string>
+    <string name="watch_workout_failed">手表无法记录这次锻炼。</string>
+    <string name="watch_workout_failed_busy">手表已在记录一次锻炼，或此应用打开的锻炼过多。</string>
+    <string name="watch_workout_failed_not_connected">手表未连接。请将其靠近后重试。</string>
+    <string name="watch_workout_failed_no_device">OpenWatch 没有可记录这次锻炼的手表。</string>
+    <string name="watch_workout_failed_unsupported">这款手表暂时无法为其他应用记录此类锻炼。</string>
+    <string name="watch_workout_failed_no_gps">手表没有可用于这次锻炼的 GPS。</string>
+    <string name="watch_workout_summary_title">摘要</string>
+    <string name="watch_workout_zone">区间 %1$d：%2$s</string>
+    <string name="watch_workout_trimp">训练负荷 (TRIMP)：%1$s</string>
+    <string name="watch_workout_hrr_1">1 分钟后的心率恢复：%1$d bpm</string>
+    <string name="watch_workout_hrr_2">2 分钟后的心率恢复：%1$d bpm</string>
+    <string name="watch_workout_done">完成</string>
 </resources>

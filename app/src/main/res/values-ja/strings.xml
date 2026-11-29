@@ -2264,6 +2264,8 @@
     <string name="caffeine_pref_minutes_suffix">分</string>
     <string name="caffeine_pref_milligrams_suffix">mg</string>
     <string name="caffeine_pref_effective_half_life">実効半減期 %1$d 分</string>
+    <string name="caffeine_pref_effective_half_life_capped">実効半減期 %1$d 分（上限）：これ以上の要因は影響しません</string>
+    <string name="caffeine_pref_effective_sleep_threshold">実効睡眠しきい値 %1$d mg（カフェイン感受性とカフェインへの慣れを反映）</string>
     <string name="settings_metabolism_title">代謝</string>
     <string name="settings_metabolism_body">体がカフェインを除去する仕組みです。あなた自身に関する事実なので、カフェイン設定ではなくここに保存されます。</string>
     <string name="settings_metabolism_sleep_sensitivity">カフェイン感受性</string>
@@ -3934,4 +3936,27 @@
     <string name="data_sharing_permission_cycle_description">OpenVitals の周期データの読み取り</string>
     <string name="data_sharing_permission_sexual_activity_label">OpenVitals の性行為データ</string>
     <string name="data_sharing_permission_sexual_activity_description">OpenVitals の性行為データの読み取り</string>
+
+    <!-- A workout a watch records for OpenVitals through OpenWatch -->
+    <string name="watch_workout_switch_title">%1$s で記録</string>
+    <string name="watch_workout_switch_body">このワークアウトはウォッチが記録し（GPS があれば使用）、OpenWatch が Health Connect に保存します。このアプリは操作のみを行います。</string>
+    <string name="watch_workout_running_hint">このアプリを閉じてもウォッチは記録を続けます。一時停止や終了はここでもウォッチでもできます。</string>
+    <string name="watch_workout_phase_starting">ウォッチで開始しています…</string>
+    <string name="watch_workout_phase_recording">ウォッチで記録中</string>
+    <string name="watch_workout_phase_paused">一時停止中</string>
+    <string name="watch_workout_phase_stopped">終了しました。OpenWatch が Health Connect に保存します。</string>
+    <string name="watch_workout_stopped_on_watch">ウォッチで終了しました。OpenWatch が Health Connect に保存します。</string>
+    <string name="watch_workout_stopped_by_host">OpenWatch がこのワークアウトを終了しました。</string>
+    <string name="watch_workout_failed">ウォッチはこのワークアウトを記録できませんでした。</string>
+    <string name="watch_workout_failed_busy">ウォッチがすでにワークアウトを記録中か、このアプリで開いているワークアウトが多すぎます。</string>
+    <string name="watch_workout_failed_not_connected">ウォッチが接続されていません。近づけてもう一度お試しください。</string>
+    <string name="watch_workout_failed_no_device">OpenWatch にこのワークアウトを記録できるウォッチがありません。</string>
+    <string name="watch_workout_failed_unsupported">このウォッチは、この種類のワークアウトを他のアプリのためにまだ記録できません。</string>
+    <string name="watch_workout_failed_no_gps">このワークアウトに使える GPS がウォッチにありません。</string>
+    <string name="watch_workout_summary_title">概要</string>
+    <string name="watch_workout_zone">ゾーン %1$d: %2$s</string>
+    <string name="watch_workout_trimp">トレーニング負荷 (TRIMP): %1$s</string>
+    <string name="watch_workout_hrr_1">1 分後の心拍回復: %1$d bpm</string>
+    <string name="watch_workout_hrr_2">2 分後の心拍回復: %1$d bpm</string>
+    <string name="watch_workout_done">完了</string>
 </resources>

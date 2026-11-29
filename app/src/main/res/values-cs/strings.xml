@@ -1935,6 +1935,8 @@
     <string name="caffeine_pref_minutes_suffix">min</string>
     <string name="caffeine_pref_milligrams_suffix">mg</string>
     <string name="caffeine_pref_effective_half_life">Efektivní poločas %1$d min</string>
+    <string name="caffeine_pref_effective_half_life_capped">Efektivní poločas %1$d min, horní mez: další faktory už nic nezmění</string>
+    <string name="caffeine_pref_effective_sleep_threshold">Efektivní práh pro spánek %1$d mg, s citlivostí na kofein a návykem na kofein</string>
     <string name="settings_metabolism_title">Metabolismus</string>
     <string name="settings_metabolism_body">Jak vaše tělo odbourává kofein. Jde o fakta o vás, proto jsou tady, a ne mezi nastaveními kofeinu.</string>
     <string name="settings_metabolism_sleep_sensitivity">Citlivost na kofein</string>
@@ -3932,4 +3934,27 @@
     <string name="data_sharing_permission_cycle_description">číst vaše data o cyklu z OpenVitals</string>
     <string name="data_sharing_permission_sexual_activity_label">Sexuální aktivita z OpenVitals</string>
     <string name="data_sharing_permission_sexual_activity_description">číst vaše data o sexuální aktivitě z OpenVitals</string>
+
+    <!-- A workout a watch records for OpenVitals through OpenWatch -->
+    <string name="watch_workout_switch_title">Zaznamenat na %1$s</string>
+    <string name="watch_workout_switch_body">Hodinky zaznamenají tento trénink, s GPS, pokud ho mají, a OpenWatch ho uloží do Health Connect. Tato aplikace ho jen ovládá.</string>
+    <string name="watch_workout_running_hint">Hodinky pokračují v záznamu, i když tuto aplikaci zavřete. Pozastavte nebo dokončete zde nebo na hodinkách.</string>
+    <string name="watch_workout_phase_starting">Spouští se na hodinkách…</string>
+    <string name="watch_workout_phase_recording">Záznam na hodinkách</string>
+    <string name="watch_workout_phase_paused">Pozastaveno</string>
+    <string name="watch_workout_phase_stopped">Dokončeno. OpenWatch ho uloží do Health Connect.</string>
+    <string name="watch_workout_stopped_on_watch">Dokončeno na hodinkách. OpenWatch ho uloží do Health Connect.</string>
+    <string name="watch_workout_stopped_by_host">OpenWatch tento trénink ukončil.</string>
+    <string name="watch_workout_failed">Hodinky nemohly tento trénink zaznamenat.</string>
+    <string name="watch_workout_failed_busy">Hodinky už zaznamenávají trénink, nebo má tato aplikace otevřeno příliš mnoho tréninků.</string>
+    <string name="watch_workout_failed_not_connected">Hodinky nejsou připojené. Přibližte je a zkuste to znovu.</string>
+    <string name="watch_workout_failed_no_device">OpenWatch nemá žádné hodinky, které by tento trénink zaznamenaly.</string>
+    <string name="watch_workout_failed_unsupported">Tyto hodinky zatím nedokážou zaznamenat tento druh tréninku pro jinou aplikaci.</string>
+    <string name="watch_workout_failed_no_gps">Hodinky nemají pro tento trénink GPS.</string>
+    <string name="watch_workout_summary_title">Souhrn</string>
+    <string name="watch_workout_zone">Zóna %1$d: %2$s</string>
+    <string name="watch_workout_trimp">Tréninková zátěž (TRIMP): %1$s</string>
+    <string name="watch_workout_hrr_1">Zotavení srdečního tepu po 1 minutě: %1$d tep/min</string>
+    <string name="watch_workout_hrr_2">Zotavení srdečního tepu po 2 minutách: %1$d tep/min</string>
+    <string name="watch_workout_done">Hotovo</string>
 </resources>

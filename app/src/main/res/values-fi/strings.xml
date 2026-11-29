@@ -2278,6 +2278,8 @@
     <string name="caffeine_pref_minutes_suffix">min</string>
     <string name="caffeine_pref_milligrams_suffix">mg</string>
     <string name="caffeine_pref_effective_half_life">Tehollinen puoliintumisaika %1$d min</string>
+    <string name="caffeine_pref_effective_half_life_capped">Tehollinen puoliintumisaika %1$d min, yläraja: muut tekijät eivät muuta mitään</string>
+    <string name="caffeine_pref_effective_sleep_threshold">Tehollinen unikynnys %1$d mg, kofeiiniherkkyys ja kofeiinitottumus huomioiden</string>
     <string name="settings_metabolism_title">Aineenvaihdunta</string>
     <string name="settings_metabolism_body">Miten kehosi poistaa kofeiinia. Nämä ovat tietoja sinusta, joten ne pidetään täällä eikä kofeiiniasetusten yhteydessä.</string>
     <string name="settings_metabolism_sleep_sensitivity">Kofeiiniherkkyys</string>
@@ -3866,4 +3868,27 @@
     <string name="data_sharing_permission_cycle_description">lukea kiertotietojasi OpenVitalsista</string>
     <string name="data_sharing_permission_sexual_activity_label">OpenVitalsin seksuaalisen aktiivisuuden tiedot</string>
     <string name="data_sharing_permission_sexual_activity_description">lukea seksuaalisen aktiivisuutesi tietoja OpenVitalsista</string>
+
+    <!-- A workout a watch records for OpenVitals through OpenWatch -->
+    <string name="watch_workout_switch_title">Tallenna laitteella %1$s</string>
+    <string name="watch_workout_switch_body">Kello tallentaa tämän treenin, GPS:n kanssa jos siinä on sellainen, ja OpenWatch tallentaa sen Health Connectiin. Tämä sovellus vain ohjaa sitä.</string>
+    <string name="watch_workout_running_hint">Kello jatkaa tallennusta, vaikka suljet tämän sovelluksen. Keskeytä tai lopeta täällä tai kellossa.</string>
+    <string name="watch_workout_phase_starting">Käynnistetään kellossa…</string>
+    <string name="watch_workout_phase_recording">Tallennetaan kellossa</string>
+    <string name="watch_workout_phase_paused">Tauolla</string>
+    <string name="watch_workout_phase_stopped">Valmis. OpenWatch tallentaa sen Health Connectiin.</string>
+    <string name="watch_workout_stopped_on_watch">Lopetettu kellossa. OpenWatch tallentaa sen Health Connectiin.</string>
+    <string name="watch_workout_stopped_by_host">OpenWatch lopetti tämän treenin.</string>
+    <string name="watch_workout_failed">Kello ei voinut tallentaa tätä treeniä.</string>
+    <string name="watch_workout_failed_busy">Kello tallentaa jo treeniä, tai tällä sovelluksella on liian monta auki.</string>
+    <string name="watch_workout_failed_not_connected">Kello ei ole yhdistettynä. Tuo se lähemmäs ja yritä uudelleen.</string>
+    <string name="watch_workout_failed_no_device">OpenWatchilla ei ole kelloa, joka tallentaisi tämän treenin.</string>
+    <string name="watch_workout_failed_unsupported">Tämä kello ei vielä voi tallentaa tämäntyyppistä treeniä toiselle sovellukselle.</string>
+    <string name="watch_workout_failed_no_gps">Kellossa ei ole GPS:ää tälle treenille.</string>
+    <string name="watch_workout_summary_title">Yhteenveto</string>
+    <string name="watch_workout_zone">Sykealue %1$d: %2$s</string>
+    <string name="watch_workout_trimp">Harjoituskuorma (TRIMP): %1$s</string>
+    <string name="watch_workout_hrr_1">Sykkeen palautuminen 1 minuutin jälkeen: %1$d bpm</string>
+    <string name="watch_workout_hrr_2">Sykkeen palautuminen 2 minuutin jälkeen: %1$d bpm</string>
+    <string name="watch_workout_done">Valmis</string>
 </resources>

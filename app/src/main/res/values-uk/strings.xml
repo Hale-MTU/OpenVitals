@@ -2300,6 +2300,8 @@
     <string name="caffeine_pref_minutes_suffix">хв</string>
     <string name="caffeine_pref_milligrams_suffix">мг</string>
     <string name="caffeine_pref_effective_half_life">Ефективний період напіввиведення %1$d хв</string>
+    <string name="caffeine_pref_effective_half_life_capped">Ефективний період напіввиведення %1$d хв — верхня межа, інші чинники нічого не змінюють</string>
+    <string name="caffeine_pref_effective_sleep_threshold">Ефективний поріг сну %1$d мг з урахуванням чутливості та звикання до кофеїну</string>
     <string name="settings_metabolism_title">Метаболізм</string>
     <string name="settings_metabolism_body">Як ваше тіло виводить кофеїн. Це факти про вас, тому вони зберігаються тут, а не у налаштуваннях кофеїну.</string>
     <string name="settings_metabolism_sleep_sensitivity">Чутливість до кофеїну</string>
@@ -3931,4 +3933,27 @@
     <string name="data_sharing_permission_cycle_description">читати ваші дані про цикл з OpenVitals</string>
     <string name="data_sharing_permission_sexual_activity_label">Дані про статеву активність OpenVitals</string>
     <string name="data_sharing_permission_sexual_activity_description">читати ваші дані про статеву активність з OpenVitals</string>
+
+    <!-- A workout a watch records for OpenVitals through OpenWatch -->
+    <string name="watch_workout_switch_title">Записувати на %1$s</string>
+    <string name="watch_workout_switch_body">Годинник записує це тренування, з GPS, якщо він є, а OpenWatch зберігає його в Health Connect. Цей застосунок лише керує ним.</string>
+    <string name="watch_workout_running_hint">Годинник продовжить запис, якщо ви закриєте цей застосунок. Призупиніть або завершіть тут чи на годиннику.</string>
+    <string name="watch_workout_phase_starting">Запуск на годиннику…</string>
+    <string name="watch_workout_phase_recording">Запис на годиннику</string>
+    <string name="watch_workout_phase_paused">Пауза</string>
+    <string name="watch_workout_phase_stopped">Завершено. OpenWatch зберігає його в Health Connect.</string>
+    <string name="watch_workout_stopped_on_watch">Завершено на годиннику. OpenWatch зберігає його в Health Connect.</string>
+    <string name="watch_workout_stopped_by_host">OpenWatch завершив це тренування.</string>
+    <string name="watch_workout_failed">Годиннику не вдалося записати це тренування.</string>
+    <string name="watch_workout_failed_busy">Годинник уже записує тренування, або в цьому застосунку відкрито забагато тренувань.</string>
+    <string name="watch_workout_failed_not_connected">Годинник не підключено. Піднесіть його ближче й спробуйте ще раз.</string>
+    <string name="watch_workout_failed_no_device">В OpenWatch немає годинника, який може записати це тренування.</string>
+    <string name="watch_workout_failed_unsupported">Цей годинник поки не може записувати такий тип тренування для іншого застосунку.</string>
+    <string name="watch_workout_failed_no_gps">Годинник не має GPS для цього тренування.</string>
+    <string name="watch_workout_summary_title">Підсумок</string>
+    <string name="watch_workout_zone">Зона %1$d: %2$s</string>
+    <string name="watch_workout_trimp">Тренувальне навантаження (TRIMP): %1$s</string>
+    <string name="watch_workout_hrr_1">Відновлення пульсу через 1 хвилину: %1$d уд/хв</string>
+    <string name="watch_workout_hrr_2">Відновлення пульсу через 2 хвилини: %1$d уд/хв</string>
+    <string name="watch_workout_done">Готово</string>
 </resources>

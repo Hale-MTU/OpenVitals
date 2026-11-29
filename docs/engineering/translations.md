@@ -35,9 +35,12 @@ community translation.
 ## Shipping Policy
 
 Shipping app languages are English, Czech, Spanish, French, Galician, German,
-Italian, Japanese, Estonian, Finnish, Polish, Portuguese, Russian, Ukrainian,
-and Simplified Chinese. Every locale file is fully translated, so new keys go to
-all of them.
+Greek, Italian, Japanese, Estonian, Finnish, Polish, Portuguese, Russian,
+Ukrainian, and Simplified Chinese. Every one of them but Greek is fully
+translated, so new keys go to all of them. Greek (84% at 2.18.0) passed the
+picker threshold while its translators were still at work in Codeberg
+Translate; its remaining keys come from there. Arabic and Hebrew are collected
+but not yet offered.
 
 New languages can be collected in Codeberg Translate before they are ready to
 ship. A new `values-<lang>/strings.xml` file can be merged once it is more than

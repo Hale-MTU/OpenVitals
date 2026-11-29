@@ -2401,6 +2401,8 @@
     <string name="caffeine_pref_minutes_suffix">min</string>
     <string name="caffeine_pref_milligrams_suffix">mg</string>
     <string name="caffeine_pref_effective_half_life">Efektiivne poolestusaeg %1$d min</string>
+    <string name="caffeine_pref_effective_half_life_capped">Efektiivne poolestusaeg %1$d min, ülempiir: muud tegurid ei muuda midagi</string>
+    <string name="caffeine_pref_effective_sleep_threshold">Efektiivne unelävi %1$d mg, kofeiinitundlikkuse ja kofeiiniharjumusega</string>
     <string name="settings_metabolism_title">Ainevahetus</string>
     <string name="settings_metabolism_body">Kuidas sinu keha kofeiini eemaldab. Need on faktid sinu kohta, seega hoitakse neid siin, mitte kofeiiniseadete juures.</string>
     <string name="settings_metabolism_sleep_sensitivity">Kofeiinitundlikkus</string>
@@ -3866,4 +3868,27 @@
     <string name="data_sharing_permission_cycle_description">lugeda sinu tsükliandmeid OpenVitalsist</string>
     <string name="data_sharing_permission_sexual_activity_label">OpenVitalsi seksuaalse aktiivsuse andmed</string>
     <string name="data_sharing_permission_sexual_activity_description">lugeda sinu seksuaalse aktiivsuse andmeid OpenVitalsist</string>
+
+    <!-- A workout a watch records for OpenVitals through OpenWatch -->
+    <string name="watch_workout_switch_title">Salvesta seadmes %1$s</string>
+    <string name="watch_workout_switch_body">Kell salvestab selle treeningu, GPS-iga, kui see on olemas, ja OpenWatch salvestab selle Health Connectisse. See rakendus ainult juhib seda.</string>
+    <string name="watch_workout_running_hint">Kell jätkab salvestamist ka siis, kui sa selle rakenduse sulged. Peata või lõpeta siin või kellas.</string>
+    <string name="watch_workout_phase_starting">Kellas käivitamine…</string>
+    <string name="watch_workout_phase_recording">Kellas salvestamine</string>
+    <string name="watch_workout_phase_paused">Peatatud</string>
+    <string name="watch_workout_phase_stopped">Lõpetatud. OpenWatch salvestab selle Health Connectisse.</string>
+    <string name="watch_workout_stopped_on_watch">Kellas lõpetatud. OpenWatch salvestab selle Health Connectisse.</string>
+    <string name="watch_workout_stopped_by_host">OpenWatch lõpetas selle treeningu.</string>
+    <string name="watch_workout_failed">Kell ei saanud seda treeningut salvestada.</string>
+    <string name="watch_workout_failed_busy">Kell salvestab juba treeningut või on selles rakenduses liiga palju avatud.</string>
+    <string name="watch_workout_failed_not_connected">Kell pole ühendatud. Too see lähemale ja proovi uuesti.</string>
+    <string name="watch_workout_failed_no_device">OpenWatchil pole kella, mis selle treeningu salvestaks.</string>
+    <string name="watch_workout_failed_unsupported">See kell ei saa seda tüüpi treeningut teise rakenduse jaoks veel salvestada.</string>
+    <string name="watch_workout_failed_no_gps">Kellal pole selle treeningu jaoks GPS-i.</string>
+    <string name="watch_workout_summary_title">Kokkuvõte</string>
+    <string name="watch_workout_zone">Tsoon %1$d: %2$s</string>
+    <string name="watch_workout_trimp">Treeningkoormus (TRIMP): %1$s</string>
+    <string name="watch_workout_hrr_1">Pulsi taastumine 1 minuti järel: %1$d bpm</string>
+    <string name="watch_workout_hrr_2">Pulsi taastumine 2 minuti järel: %1$d bpm</string>
+    <string name="watch_workout_done">Valmis</string>
 </resources>

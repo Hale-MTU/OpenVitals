@@ -2273,6 +2273,8 @@
     <string name="caffeine_pref_minutes_suffix">min</string>
     <string name="caffeine_pref_milligrams_suffix">mg</string>
     <string name="caffeine_pref_effective_half_life">Efektywny okres półtrwania %1$d min</string>
+    <string name="caffeine_pref_effective_half_life_capped">Efektywny okres półtrwania %1$d min, górna granica: kolejne czynniki niczego nie zmieniają</string>
+    <string name="caffeine_pref_effective_sleep_threshold">Efektywny próg snu %1$d mg, z uwzględnieniem wrażliwości na kofeinę i przyzwyczajenia do niej</string>
     <string name="settings_metabolism_title">Metabolizm</string>
     <string name="settings_metabolism_body">Jak Twój organizm usuwa kofeinę. To fakty o Tobie, więc są tutaj, a nie w ustawieniach kofeiny.</string>
     <string name="settings_metabolism_sleep_sensitivity">Wrażliwość na kofeinę</string>
@@ -3932,4 +3934,27 @@
     <string name="data_sharing_permission_cycle_description">odczyt Twoich danych o cyklu z OpenVitals</string>
     <string name="data_sharing_permission_sexual_activity_label">Dane o aktywności seksualnej z OpenVitals</string>
     <string name="data_sharing_permission_sexual_activity_description">odczyt Twoich danych o aktywności seksualnej z OpenVitals</string>
+
+    <!-- A workout a watch records for OpenVitals through OpenWatch -->
+    <string name="watch_workout_switch_title">Rejestruj na %1$s</string>
+    <string name="watch_workout_switch_body">Zegarek rejestruje ten trening, z GPS, jeśli go ma, a OpenWatch zapisuje go w Health Connect. Ta aplikacja tylko nim steruje.</string>
+    <string name="watch_workout_running_hint">Zegarek rejestruje dalej, jeśli zamkniesz tę aplikację. Wstrzymaj lub zakończ tutaj albo na zegarku.</string>
+    <string name="watch_workout_phase_starting">Uruchamianie na zegarku…</string>
+    <string name="watch_workout_phase_recording">Rejestrowanie na zegarku</string>
+    <string name="watch_workout_phase_paused">Wstrzymany</string>
+    <string name="watch_workout_phase_stopped">Zakończono. OpenWatch zapisuje go w Health Connect.</string>
+    <string name="watch_workout_stopped_on_watch">Zakończono na zegarku. OpenWatch zapisuje go w Health Connect.</string>
+    <string name="watch_workout_stopped_by_host">OpenWatch zakończył ten trening.</string>
+    <string name="watch_workout_failed">Zegarek nie mógł zarejestrować tego treningu.</string>
+    <string name="watch_workout_failed_busy">Zegarek już rejestruje trening albo ta aplikacja ma otwartych zbyt wiele.</string>
+    <string name="watch_workout_failed_not_connected">Zegarek nie jest połączony. Zbliż go i spróbuj ponownie.</string>
+    <string name="watch_workout_failed_no_device">OpenWatch nie ma zegarka, który zarejestrowałby ten trening.</string>
+    <string name="watch_workout_failed_unsupported">Ten zegarek nie może jeszcze rejestrować tego rodzaju treningu dla innej aplikacji.</string>
+    <string name="watch_workout_failed_no_gps">Zegarek nie ma GPS dla tego treningu.</string>
+    <string name="watch_workout_summary_title">Podsumowanie</string>
+    <string name="watch_workout_zone">Strefa %1$d: %2$s</string>
+    <string name="watch_workout_trimp">Obciążenie treningowe (TRIMP): %1$s</string>
+    <string name="watch_workout_hrr_1">Regeneracja tętna po 1 minucie: %1$d bpm</string>
+    <string name="watch_workout_hrr_2">Regeneracja tętna po 2 minutach: %1$d bpm</string>
+    <string name="watch_workout_done">Gotowe</string>
 </resources>
