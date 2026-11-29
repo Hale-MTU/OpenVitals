@@ -2583,6 +2583,7 @@
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>
     <string name="settings_csv_import_reason_missing_timestamp">日時なし</string>
     <string name="settings_csv_import_reason_unparsable_timestamp">日付を解釈できない</string>
+    <string name="settings_csv_import_reason_timestamp_in_future">時刻が現在より後です。日付形式を確認してください</string>
     <string name="settings_csv_import_reason_wrong_field_count">列が少なすぎる</string>
     <string name="settings_csv_import_reason_unparsable_number">値が数値でない</string>
     <string name="settings_csv_import_reason_out_of_range">値が妥当な範囲外</string>

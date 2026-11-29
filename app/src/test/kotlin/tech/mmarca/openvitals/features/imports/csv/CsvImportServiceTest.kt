@@ -147,12 +147,12 @@ class CsvImportServiceTest {
     private fun sourceOf(content: String): CsvInputSource =
         CsvInputSource { ByteArrayInputStream(content.toByteArray(Charsets.UTF_8)) }
 
-    /** [days] daily weigh-ins starting 2026-07-01. */
+    /** [days] daily weigh-ins starting 2020-07-01: even 2000 of them end in the past, as Health Connect requires. */
     private fun csvOf(days: Int): String = buildString {
         append("Date,Weight\n")
         val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneOffset.UTC)
         repeat(days) { day ->
-            val date = Instant.parse("2026-07-01T00:00:00Z").plusSeconds(day * 86_400L)
+            val date = Instant.parse("2020-07-01T00:00:00Z").plusSeconds(day * 86_400L)
             append("${formatter.format(date)} 08:12:00,${78 + day % 5}.0\n")
         }
     }
@@ -452,7 +452,7 @@ class CsvImportServiceTest {
         val harness = RepositoryHarness(
             failEveryBatch = true,
             rejectRecordWhere = { record ->
-                record is WeightRecord && record.time == Instant.parse("2026-07-03T08:12:00Z")
+                record is WeightRecord && record.time == Instant.parse("2020-07-03T08:12:00Z")
             },
         )
 

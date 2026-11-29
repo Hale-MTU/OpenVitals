@@ -366,4 +366,5 @@ private fun reasonLabel(reason: CsvImportDiagnosticReason): String = when (reaso
     CsvImportDiagnosticReason.MISSING_END -> "no end time or duration"
     CsvImportDiagnosticReason.UNSUPPORTED_FOR_ACTIVITY_TYPE -> "not kept for this activity type"
     CsvImportDiagnosticReason.ACTIVE_ABOVE_TOTAL_CALORIES -> "active calories above total calories"
+    CsvImportDiagnosticReason.TIMESTAMP_IN_FUTURE -> "time later than now"
 }

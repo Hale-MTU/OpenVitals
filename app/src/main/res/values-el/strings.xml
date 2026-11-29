@@ -2934,6 +2934,7 @@
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>
     <string name="settings_csv_import_reason_missing_timestamp">Χωρίς ημερομηνία και ώρα</string>
     <string name="settings_csv_import_reason_unparsable_timestamp">Δεν ήταν δυνατή η αναγνώριση της ημερομηνίας</string>
+    <string name="settings_csv_import_reason_timestamp_in_future">Η ώρα είναι μεταγενέστερη από τώρα· ελέγξτε τη μορφή ημερομηνίας</string>
     <string name="settings_csv_import_reason_wrong_field_count">Πολύ λίγες στήλες</string>
     <string name="settings_csv_import_reason_unparsable_number">Η τιμή δεν είναι αριθμός</string>
     <string name="settings_csv_import_reason_out_of_range">Η τιμή είναι εκτός εύλογου εύρους</string>

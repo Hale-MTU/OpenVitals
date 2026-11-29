@@ -2550,6 +2550,7 @@
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>
     <string name="settings_csv_import_reason_missing_timestamp">Нет даты и времени</string>
     <string name="settings_csv_import_reason_unparsable_timestamp">Не удалось распознать дату</string>
+    <string name="settings_csv_import_reason_timestamp_in_future">Время позже текущего; проверьте формат даты</string>
     <string name="settings_csv_import_reason_wrong_field_count">Слишком мало столбцов</string>
     <string name="settings_csv_import_reason_unparsable_number">Значение не является числом</string>
     <string name="settings_csv_import_reason_out_of_range">Значение выходит за правдоподобный диапазон</string>

@@ -2633,6 +2633,7 @@
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>
     <string name="settings_csv_import_reason_missing_timestamp">Kuupäev ja kellaaeg puuduvad</string>
     <string name="settings_csv_import_reason_unparsable_timestamp">Kuupäevast ei saadud aru</string>
+    <string name="settings_csv_import_reason_timestamp_in_future">Aeg on hilisem kui praegu; kontrolli kuupäevavormingut</string>
     <string name="settings_csv_import_reason_wrong_field_count">Liiga vähe veerge</string>
     <string name="settings_csv_import_reason_unparsable_number">Väärtus ei ole arv</string>
     <string name="settings_csv_import_reason_out_of_range">Väärtus väljaspool usutavat vahemikku</string>

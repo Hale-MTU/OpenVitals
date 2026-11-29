@@ -2646,6 +2646,7 @@
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>
     <string name="settings_csv_import_reason_missing_timestamp">Nessuna data e ora</string>
     <string name="settings_csv_import_reason_unparsable_timestamp">Data non riconosciuta</string>
+    <string name="settings_csv_import_reason_timestamp_in_future">L\'ora è successiva ad adesso; controlla il formato di data</string>
     <string name="settings_csv_import_reason_wrong_field_count">Troppe poche colonne</string>
     <string name="settings_csv_import_reason_unparsable_number">Valore non numerico</string>
     <string name="settings_csv_import_reason_out_of_range">Valore fuori da un intervallo plausibile</string>

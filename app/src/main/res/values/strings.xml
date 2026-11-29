@@ -2618,6 +2618,7 @@
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>
     <string name="settings_csv_import_reason_missing_timestamp">No date and time</string>
     <string name="settings_csv_import_reason_unparsable_timestamp">Date not understood</string>
+    <string name="settings_csv_import_reason_timestamp_in_future">The time is later than now; check the date format</string>
     <string name="settings_csv_import_reason_wrong_field_count">Too few columns</string>
     <string name="settings_csv_import_reason_unparsable_number">Value not a number</string>
     <string name="settings_csv_import_reason_out_of_range">Value outside a plausible range</string>

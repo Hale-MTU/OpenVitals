@@ -217,6 +217,28 @@ class CsvRowConverterTest {
     }
 
     @Test
+    fun `a row later than now is turned away whole, against its timestamp column`() {
+        // Health Connect refuses it, and the record constructor threw while the preview drew it.
+        val now = Instant.parse("2026-11-29T12:00:00Z")
+
+        val future = convertCsvRow(row = row(listOf("2026-11-29 12:00:01", "78.4")), mapping = weightMapping(), now = now)
+        val past = convertCsvRow(row = row(listOf("2026-11-29 11:59:59", "78.4")), mapping = weightMapping(), now = now)
+
+        assertTrue(future.records.isEmpty())
+        assertEquals(
+            listOf(
+                CsvImportDiagnostic(
+                    rowNumber = 2,
+                    reason = CsvImportDiagnosticReason.TIMESTAMP_IN_FUTURE,
+                    columnIndex = 0,
+                ),
+            ),
+            future.diagnostics,
+        )
+        assertEquals(1, past.records.size)
+    }
+
+    @Test
     fun `an implausible weight is rejected while the rest of the row still lands`() {
         val conversion = convertCsvRow(
             row = row(listOf("2026-07-01 08:12:00", "900", "15.2", "3.1", "55.0", "42.3", "")),

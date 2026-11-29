@@ -2256,6 +2256,7 @@
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>
     <string name="settings_csv_import_reason_missing_timestamp">Chybí datum a čas</string>
     <string name="settings_csv_import_reason_unparsable_timestamp">Datum nebylo rozpoznáno</string>
+    <string name="settings_csv_import_reason_timestamp_in_future">Čas je pozdější než teď; zkontrolujte formát data</string>
     <string name="settings_csv_import_reason_wrong_field_count">Příliš málo sloupců</string>
     <string name="settings_csv_import_reason_unparsable_number">Hodnota není číslo</string>
     <string name="settings_csv_import_reason_out_of_range">Hodnota mimo věrohodné rozmezí</string>

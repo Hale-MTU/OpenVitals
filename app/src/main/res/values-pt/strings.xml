@@ -2133,6 +2133,7 @@
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>
     <string name="settings_csv_import_reason_missing_timestamp">Sem data e hora</string>
     <string name="settings_csv_import_reason_unparsable_timestamp">Data não compreendida</string>
+    <string name="settings_csv_import_reason_timestamp_in_future">A hora é posterior a agora; verifique o formato de data</string>
     <string name="settings_csv_import_reason_wrong_field_count">Colunas insuficientes</string>
     <string name="settings_csv_import_reason_unparsable_number">O valor não é um número</string>
     <string name="settings_csv_import_reason_out_of_range">Valor fora de um intervalo plausível</string>

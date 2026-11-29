@@ -51,6 +51,12 @@ enum class CsvImportDiagnosticReason {
 
     /** Active calories above the total, which Health Connect refuses. The active value only; the total is kept. */
     ACTIVE_ABOVE_TOTAL_CALORIES,
+
+    /**
+     * The row's time is later than now, which Health Connect refuses. Usually the day and month were
+     * read the wrong way round. Whole row.
+     */
+    TIMESTAMP_IN_FUTURE,
 }
 
 /** One rejected row or metric, named well enough for the user to go find it. */

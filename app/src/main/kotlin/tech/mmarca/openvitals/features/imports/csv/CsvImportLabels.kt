@@ -164,5 +164,6 @@ internal fun csvDiagnosticReasonLabel(reason: CsvImportDiagnosticReason): String
         CsvImportDiagnosticReason.MISSING_END -> R.string.settings_csv_import_reason_missing_end
         CsvImportDiagnosticReason.UNSUPPORTED_FOR_ACTIVITY_TYPE -> R.string.settings_csv_import_reason_unsupported_for_activity_type
         CsvImportDiagnosticReason.ACTIVE_ABOVE_TOTAL_CALORIES -> R.string.settings_csv_import_reason_active_above_total_calories
+        CsvImportDiagnosticReason.TIMESTAMP_IN_FUTURE -> R.string.settings_csv_import_reason_timestamp_in_future
     },
 )

@@ -2633,6 +2633,7 @@
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>
     <string name="settings_csv_import_reason_missing_timestamp">Немає дати й часу</string>
     <string name="settings_csv_import_reason_unparsable_timestamp">Дату не зрозуміло</string>
+    <string name="settings_csv_import_reason_timestamp_in_future">Час пізніший за поточний; перевірте формат дати</string>
     <string name="settings_csv_import_reason_wrong_field_count">Замало стовпців</string>
     <string name="settings_csv_import_reason_unparsable_number">Значення не є числом</string>
     <string name="settings_csv_import_reason_out_of_range">Значення поза правдоподібним діапазоном</string>

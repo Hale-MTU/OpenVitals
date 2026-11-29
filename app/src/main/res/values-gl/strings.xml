@@ -2586,6 +2586,7 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>
     <string name="settings_csv_import_reason_missing_timestamp">Sen data e hora</string>
     <string name="settings_csv_import_reason_unparsable_timestamp">Data non recoñecida</string>
+    <string name="settings_csv_import_reason_timestamp_in_future">A hora é posterior a agora; revisa o formato de data</string>
     <string name="settings_csv_import_reason_wrong_field_count">Moi poucas columnas</string>
     <string name="settings_csv_import_reason_unparsable_number">O valor non é un número</string>
     <string name="settings_csv_import_reason_out_of_range">Valor fóra dun rango plausible</string>

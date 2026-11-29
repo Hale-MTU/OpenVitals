@@ -37,7 +37,7 @@ import tech.mmarca.openvitals.domain.model.ActivityWriteRequest
 import tech.mmarca.healthcalculations.model.CycleJournalEntry
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 
-/** One CSV row to the Health Connect records it represents. Pure: no I/O, no clock. */
+/** One CSV row to the Health Connect records it represents. Pure: no I/O, and the clock only through `now`. */
 
 /** The `clientRecordId` namespace for CSV imports. Distinct from the Apple importer's. */
 const val CSV_CLIENT_RECORD_ID_NAMESPACE = "csv"
@@ -82,6 +82,7 @@ fun convertCsvRow(
     row: CsvRow,
     mapping: CsvImportMapping,
     nutritionOccurrences: CsvNutritionOccurrences = CsvNutritionOccurrences(),
+    now: Instant = Instant.now(),
 ): CsvRowConversion {
     val timestampColumn = mapping.timestampColumn ?: return CsvRowConversion()
 
@@ -134,6 +135,20 @@ fun convertCsvRow(
                 ),
             ),
         )
+
+    // Health Connect refuses a record that starts later than now, and every record of the row
+    // starts at its time. Usually the day and month were read the wrong way round.
+    if (instant.utc.isAfter(now)) {
+        return CsvRowConversion(
+            diagnostics = listOf(
+                CsvImportDiagnostic(
+                    rowNumber = row.rowNumber,
+                    reason = CsvImportDiagnosticReason.TIMESTAMP_IN_FUTURE,
+                    columnIndex = timestampColumn.columnIndex,
+                ),
+            ),
+        )
+    }
 
     // Resolved once per row: several mass-share metrics may need it.
     val rowWeightKg = resolveRowWeightKg(row, mapping)
@@ -222,9 +237,10 @@ fun convertCsvRow(
 
 /**
  * Runs [build], a Jetpack record constructor or a converter that calls one. On Android 14 and
- * later those validate through the platform record and throw for what Health Connect refuses: a
- * time later than now above all, which a file read in the wrong day and month order gives. That
- * costs the record, not the import or the confirm step drawing its preview: null, with
+ * later those validate through the platform record and throw for what Health Connect refuses.
+ * [convertCsvRow] turns a row later than now away first, with its own reason; this catches the
+ * rest, such as a drip day log's noon for today while it is still morning. It costs the record,
+ * not the import or the confirm step drawing its preview: null, with
  * [CsvImportDiagnosticReason.WRITE_FAILED] added to [diagnostics].
  */
 internal inline fun <T> refusedByHealthConnectOrRecord(
