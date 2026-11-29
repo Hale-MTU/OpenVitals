@@ -1,5 +1,73 @@
 # Changelog
 
+## 2.18.0 - 2026-11-29
+
+### English
+
+- **Share with other apps.** An app you choose, such as OpenBridge, can read OpenVitals data, never write it. Settings, Share with other apps turns it on, off by default, and each of eleven data groups is its own Android permission. An app gets the Health Connect records and what OpenVitals works out itself, such as Body Energy, the sleep score and a workout's FIT file. OpenVitals stays offline; the privacy policy says how, and is offered again once.
+- **Tile sizes on the dashboard.** Small, tall, wide or large, from a size sheet in edit mode; at wide and large, steps, beverages and sleep draw a chart. A layout you never touched looks as before.
+- **Start workout widget.** A 1x1 home-screen widget that opens the recording setup in one tap.
+- **More with OpenWatch.** The daily water goal goes both ways and metric or imperial goes to OpenWatch, from OpenWatch's next release. The start screen is ready to let the watch record a workout once OpenWatch offers it.
+- **Greek.** OpenVitals is offered in Greek, 84 % translated.
+- **Body Energy and caffeine on newer studies.** Body Energy drains by TRIMP on the heart rate reserve and charges by each night's HRV against your own baseline, and past days are worked out again; a night's HRV joins a split night and leaves out naps. The caffeine half-life takes measured factors for the pill and pregnancy and no longer moves with age or weight, and sensitivity and habituation now move the sleep threshold, which the caffeine settings show.
+- **A quicker dashboard.** Coming back from another screen keeps a fresh day instead of reloading every tile, and a long heart rate read no longer holds the other tiles back.
+- **Fixes:** a workout saved by OpenVitals shows its own calories, not a watch's; the sleep score details open on the day the sleep screen shows; TalkBack reads a permission's status once; a ring after two small tiles in the dashboard's top block is no longer cut off; the Ukrainian translation was reviewed throughout.
+
+### Espanol
+
+- **Compartir con otras apps.** Una app que elijas, como OpenBridge, puede leer los datos de OpenVitals, nunca escribirlos. Ajustes, Compartir con otras apps lo activa, desactivado por defecto, y cada uno de los once grupos de datos es su propio permiso de Android. Una app recibe los registros de Health Connect y lo que OpenVitals calcula por si mismo, como la Energia corporal, la puntuacion de sueno y el archivo FIT de un entrenamiento. OpenVitals sigue sin conexion; la politica de privacidad explica como, y se vuelve a ofrecer una vez.
+- **Tamanos de tarjeta en el panel.** Pequeno, alto, ancho o grande, desde una hoja de tamano en el modo de edicion; en ancho y grande, pasos, bebidas y sueno dibujan un grafico. Un diseno que nunca tocaste se ve como antes.
+- **Widget Iniciar actividad.** Un widget de 1x1 en la pantalla de inicio que abre la configuracion de grabacion con un toque.
+- **Mas con OpenWatch.** El objetivo diario de agua va en los dos sentidos y el sistema metrico o imperial va a OpenWatch, desde la proxima version de OpenWatch. La pantalla de inicio esta lista para que el reloj grabe un entrenamiento en cuanto OpenWatch lo ofrezca.
+- **Griego.** OpenVitals se ofrece en griego, traducido al 84 %.
+- **Energia corporal y cafeina con estudios mas recientes.** La Energia corporal se gasta segun el TRIMP sobre la reserva de frecuencia cardiaca y se carga segun la VFC de cada noche frente a tu propia linea base, y los dias pasados se vuelven a calcular; la VFC de una noche une una noche partida y deja fuera las siestas. La semivida de la cafeina usa factores medidos para la pildora y el embarazo y ya no cambia con la edad ni el peso, y la sensibilidad y la habituacion mueven ahora el umbral de sueno, que muestran los ajustes de cafeina.
+- **Un panel mas rapido.** Al volver de otra pantalla se conserva un dia reciente en lugar de recargar todas las tarjetas, y una lectura larga de frecuencia cardiaca ya no retiene a las demas.
+- **Correcciones:** un entrenamiento guardado por OpenVitals muestra sus propias calorias, no las de un reloj; los detalles de la puntuacion de sueno se abren en el dia que muestra la pantalla de sueno; TalkBack lee una sola vez el estado de un permiso; un anillo tras dos tarjetas pequenas en el bloque superior del panel ya no se corta; la traduccion al ucraniano se ha revisado entera.
+
+### Deutsch
+
+- **Mit anderen Apps teilen.** Eine App deiner Wahl, etwa OpenBridge, kann OpenVitals-Daten lesen, nie schreiben. Einstellungen, Mit anderen Apps teilen schaltet es ein, standardmaessig aus, und jede der elf Datengruppen ist eine eigene Android-Berechtigung. Eine App erhaelt die Health-Connect-Eintraege und was OpenVitals selbst berechnet, etwa Koerperenergie, den Schlafwert und die FIT-Datei eines Trainings. OpenVitals bleibt offline; die Datenschutzerklaerung sagt wie und wird einmal erneut angeboten.
+- **Kachelgroessen auf dem Dashboard.** Klein, hoch, breit oder gross, ueber ein Groessenblatt im Bearbeitungsmodus; breit und gross zeigen Schritte, Getraenke und Schlaf ein Diagramm. Ein nie veraendertes Layout sieht aus wie vorher.
+- **Widget Training starten.** Ein 1x1-Widget auf dem Startbildschirm, das mit einem Tippen die Aufzeichnung vorbereitet.
+- **Mehr mit OpenWatch.** Das taegliche Trinkziel geht in beide Richtungen, und metrisch oder imperial geht an OpenWatch, ab der naechsten Version von OpenWatch. Der Startbildschirm ist bereit, die Uhr ein Training aufzeichnen zu lassen, sobald OpenWatch es anbietet.
+- **Griechisch.** OpenVitals gibt es auf Griechisch, zu 84 % uebersetzt.
+- **Koerperenergie und Koffein nach neueren Studien.** Koerperenergie sinkt nach TRIMP auf der Herzfrequenzreserve und laedt nach der HRV jeder Nacht gegen deine eigene Basislinie, und vergangene Tage werden neu berechnet; die HRV einer Nacht fuegt eine geteilte Nacht zusammen und laesst Nickerchen aus. Die Halbwertszeit von Koffein nimmt gemessene Faktoren fuer die Pille und die Schwangerschaft und aendert sich nicht mehr mit Alter oder Gewicht, und Empfindlichkeit und Gewoehnung verschieben jetzt die Schlafschwelle, die die Koffein-Einstellungen zeigen.
+- **Ein schnelleres Dashboard.** Die Rueckkehr von einem anderen Bildschirm behaelt einen frischen Tag, statt jede Kachel neu zu laden, und ein langes Lesen der Herzfrequenz haelt die anderen Kacheln nicht mehr auf.
+- **Korrekturen:** ein von OpenVitals gespeichertes Training zeigt seine eigenen Kalorien, nicht die einer Uhr; die Details zum Schlafwert oeffnen sich am Tag, den der Schlafbildschirm zeigt; TalkBack liest den Status einer Berechtigung nur einmal; ein Ring nach zwei kleinen Kacheln im oberen Block des Dashboards wird nicht mehr abgeschnitten; die ukrainische Uebersetzung wurde ganz ueberarbeitet.
+
+### Italiano
+
+- **Condividi con altre app.** Un'app che scegli, come OpenBridge, puo leggere i dati di OpenVitals, mai scriverli. Impostazioni, Condividi con altre app lo attiva, spento per impostazione predefinita, e ciascuno degli undici gruppi di dati e un permesso Android a se. Un'app riceve i record di Health Connect e cio che OpenVitals calcola da se, come Energia corporea, il punteggio del sonno e il file FIT di un allenamento. OpenVitals resta offline; l'informativa sulla privacy spiega come, e viene riproposta una volta.
+- **Dimensioni dei riquadri nella dashboard.** Piccolo, alto, largo o grande, da un foglio delle dimensioni in modalita modifica; in largo e grande, passi, bevande e sonno disegnano un grafico. Un layout che non hai mai toccato resta com'era.
+- **Widget Inizia allenamento.** Un widget 1x1 nella schermata Home che apre la preparazione della registrazione con un tocco.
+- **Di piu con OpenWatch.** L'obiettivo giornaliero d'acqua va nei due sensi e il sistema metrico o imperiale va a OpenWatch, dalla prossima versione di OpenWatch. La schermata di avvio e pronta a far registrare un allenamento all'orologio appena OpenWatch lo offre.
+- **Greco.** OpenVitals e disponibile in greco, tradotto all'84 %.
+- **Energia corporea e caffeina su studi piu recenti.** Energia corporea cala secondo il TRIMP sulla riserva di frequenza cardiaca e si ricarica secondo l'HRV di ogni notte rispetto alla tua linea di base, e i giorni passati vengono ricalcolati; l'HRV di una notte unisce una notte spezzata e lascia fuori i sonnellini. L'emivita della caffeina usa fattori misurati per la pillola e la gravidanza e non cambia piu con eta o peso, e sensibilita e abitudine spostano ora la soglia del sonno, mostrata nelle impostazioni della caffeina.
+- **Una dashboard piu rapida.** Tornando da un'altra schermata resta un giorno recente invece di ricaricare ogni riquadro, e una lunga lettura della frequenza cardiaca non trattiene piu gli altri riquadri.
+- **Correzioni:** un allenamento salvato da OpenVitals mostra le sue calorie, non quelle di un orologio; i dettagli del punteggio del sonno si aprono sul giorno mostrato dalla schermata del sonno; TalkBack legge una sola volta lo stato di un permesso; un anello dopo due riquadri piccoli nel blocco superiore della dashboard non viene piu tagliato; la traduzione ucraina e stata rivista per intero.
+
+### Eesti
+
+- **Jagamine teiste rakendustega.** Sinu valitud rakendus, naiteks OpenBridge, saab OpenVitalsi andmeid lugeda, mitte kunagi kirjutada. Seaded, Jagamine teiste rakendustega lulitab selle sisse, vaikimisi valjas, ja iga uksteistkumnest andmeruhmast on eraldi Androidi luba. Rakendus saab Health Connecti kirjed ja selle, mida OpenVitals ise arvutab, naiteks Kehaenergia, uneskoori ja treeningu FIT-faili. OpenVitals jaab vorguuhenduseta; privaatsuspoliitika utleb, kuidas, ja seda pakutakse uhe korra uuesti.
+- **Paani suurused armatuurlaual.** Vaike, korge, lai voi suur, muutmisreziimi suuruselehelt; laia ja suure puhul joonistavad sammud, joogid ja uni graafiku. Paigutus, mida sa pole puudutanud, naeb valja nagu enne.
+- **Vidin Alusta treeningut.** 1x1 avakuva vidin, mis avab salvestamise seadistuse uhe puudutusega.
+- **Rohkem OpenWatchiga.** Paevane vee-eesmark liigub molemas suunas ning meetermoodustik voi imperiaalne susteem laheb OpenWatchi, alates OpenWatchi jargmisest versioonist. Alguskuva on valmis laskma kellal treeningut salvestada, kui OpenWatch seda pakub.
+- **Kreeka keel.** OpenVitals on saadaval kreeka keeles, 84 % tolgitud.
+- **Kehaenergia ja kofeiin uuemate uuringute jargi.** Kehaenergia kulub TRIMP-i jargi pulsireservil ja laeb iga oo HRV jargi sinu enda baastaseme suhtes ning moodunud paevad arvutatakse uuesti; oo HRV uhendab katkenud oo ja jatab uinakud valja. Kofeiini poolestusaeg votab pilli ja raseduse jaoks mootetud tegurid ega muutu enam vanuse ega kaaluga, ning tundlikkus ja harjumus nihutavad nuud unelave, mida kofeiiniseaded naitavad.
+- **Kiirem armatuurlaud.** Teiselt kuvalt tagasi tulles jaab varske paev alles, selle asemel et iga paani uuesti laadida, ja pikk pulsilugemine ei hoia enam teisi paane kinni.
+- **Parandused:** OpenVitalsi salvestatud treening naitab oma kaloreid, mitte kella omi; uneskoori uksikasjad avanevad paeval, mida unekuva naitab; TalkBack loeb loa oleku uhe korra; rongas kahe vaikese paani jarel armatuurlaua ulemises plokis ei loigata enam ara; ukraina tolge vaadati tervenisti ule.
+
+### Portugues
+
+- **Partilhar com outras apps.** Uma app que escolher, como o OpenBridge, pode ler os dados do OpenVitals, nunca escreve-los. Definicoes, Partilhar com outras apps ativa-o, desligado por predefinicao, e cada um dos onze grupos de dados e uma permissao Android propria. Uma app recebe os registos do Health Connect e o que o OpenVitals calcula por si, como a Energia corporal, a pontuacao do sono e o ficheiro FIT de um treino. O OpenVitals continua offline; a politica de privacidade explica como, e e oferecida de novo uma vez.
+- **Tamanhos de mosaico no painel.** Pequeno, alto, largo ou grande, a partir de uma folha de tamanho no modo de edicao; em largo e grande, passos, bebidas e sono desenham um grafico. Um esquema que nunca alterou fica como antes.
+- **Widget Iniciar treino.** Um widget 1x1 no ecra inicial que abre a preparacao da gravacao com um toque.
+- **Mais com o OpenWatch.** O objetivo diario de agua vai nos dois sentidos e o sistema metrico ou imperial vai para o OpenWatch, a partir da proxima versao do OpenWatch. O ecra de inicio esta pronto para deixar o relogio gravar um treino assim que o OpenWatch o oferecer.
+- **Grego.** O OpenVitals esta disponivel em grego, traduzido a 84 %.
+- **Energia corporal e cafeina com estudos mais recentes.** A Energia corporal gasta-se segundo o TRIMP sobre a reserva de frequencia cardiaca e carrega segundo a VFC de cada noite face a sua propria linha de base, e os dias passados sao calculados de novo; a VFC de uma noite junta uma noite partida e deixa de fora as sestas. A semivida da cafeina usa fatores medidos para a pilula e a gravidez e ja nao muda com a idade nem o peso, e a sensibilidade e a habituacao movem agora o limiar de sono, que as definicoes de cafeina mostram.
+- **Um painel mais rapido.** Ao voltar de outro ecra, um dia recente fica no ecra em vez de recarregar todos os mosaicos, e uma leitura longa da frequencia cardiaca ja nao atrasa os outros.
+- **Correcoes:** um treino guardado pelo OpenVitals mostra as suas proprias calorias, nao as de um relogio; os detalhes da pontuacao do sono abrem no dia que o ecra de sono mostra; o TalkBack le uma so vez o estado de uma permissao; um anel depois de dois mosaicos pequenos no bloco superior do painel ja nao e cortado; a traducao ucraniana foi revista por inteiro.
+
 ## 2.17.0 - 2026-11-15
 
 ### English

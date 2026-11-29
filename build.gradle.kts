@@ -14,7 +14,7 @@ val openVitalsGroup = providers.gradleProperty("openVitalsGroup")
     .orElse("tech.mmarca.openvitals")
 val openVitalsArtifactVersion = providers.gradleProperty("openVitalsArtifactVersion")
     .orElse(providers.environmentVariable("OPENVITALS_ARTIFACT_VERSION"))
-    .orElse("2.17.0-SNAPSHOT")
+    .orElse("2.18.0-SNAPSHOT")
 
 allprojects {
     group = openVitalsGroup.get()

@@ -35,8 +35,10 @@ No OpenVitals account is required, and the app has no `INTERNET` permission. Ope
 - Bring in Apple Health exports, CSV files of measurements, blood pressure readings, a sleep app's nights, meals or the app's own workout exports, a cycle history exported by drip, route and workout files, and medical records as FHIR files, alone or in a zip, the older DSTU2 format included.
 - Generate PDF health reports fully on-device, with charts, statistics and sections for supported health data.
 - Track your cycle with a local day journal, estimates that count from a recorded LH test, temperature rise or mucus peak, reminders, pill tracking, a declared hormonal method, backup and a home-screen widget alongside the records kept in Health Connect. The night skin temperature and the overnight pulse, HRV and breathing a watch or ring records are drawn by cycle day, with the studies behind them, as information only.
-- Put widgets on the home screen for readiness, Body Energy, vitals, selected metrics and quick beverage logging.
-- Choose metric or imperial units, and pick the app language from fifteen languages, Ukrainian the newest, or follow the system.
+- Arrange the dashboard: reorder, hide and size its tiles, small, tall, wide or large, with charts for steps, beverages and sleep at the wider sizes.
+- Put widgets on the home screen for readiness, Body Energy, vitals, selected metrics, quick beverage logging and starting a workout in one tap.
+- Let an app you choose, such as [OpenBridge](https://github.com/Hale-MTU/OpenBridge), read your data, one kind at a time, while OpenVitals itself stays offline.
+- Choose metric or imperial units, and pick the app language from sixteen languages, Greek the newest, or follow the system.
 
 For the detailed feature inventory, see the [feature guide](https://docs.hale.ngo/openvitals/app/features/).
 
@@ -55,7 +57,11 @@ For the detailed feature inventory, see the [feature guide](https://docs.hale.ng
 
 ## Devices and integrations
 
-Watch and scale support (Garmin and Wear OS watches, the Xiaomi S400 scale) lives in the separate [OpenWatch](https://github.com/Hale-MTU/OpenWatch) app, which writes what those devices record to Health Connect for OpenVitals to read. With both installed, the two apps talk on the phone over [OpenLink](https://github.com/Hale-MTU/OpenLink): they keep one body profile, the dashboard shows your watch with its battery, last sync and a sync button, and an activity recording can use the watch's heart rate. Settings, OpenWatch says where the connection stands.
+Watch and scale support (Garmin and Wear OS watches, the Xiaomi S400 scale) lives in the separate [OpenWatch](https://github.com/Hale-MTU/OpenWatch) app, which writes what those devices record to Health Connect for OpenVitals to read. With both installed, the two apps talk on the phone over [OpenLink](https://github.com/Hale-MTU/OpenLink): they keep one body profile and the daily water goal, OpenWatch shows its screens in the units OpenVitals uses, the dashboard shows your watch with its battery, last sync and a sync button, and an activity recording can use the watch's heart rate. Settings, OpenWatch says where the connection stands.
+
+### Other apps
+
+With [Share with other apps](https://docs.hale.ngo/openvitals/features/data-sharing/) turned on, an app you choose can read OpenVitals data, never write it. Each of eleven data groups, such as sleep, heart or cycle, is its own Android permission, allowed per app in Android's dialog. An app gets the Health Connect records and the figures OpenVitals works out itself, such as Body Energy, the sleep score and a workout's FIT file. It is off until you turn it on.
 
 ### Bluetooth sensors
 
@@ -121,6 +127,7 @@ A fuller breakdown of what can be viewed, entered, edited, imported or exported 
 - The dashboard is read-only by default; writes happen only through actions you explicitly start or enable.
 - Bluetooth is used for sensors and phone-to-phone sync. Data sent over Bluetooth goes only to devices or phones you pair or use with those features.
 - Files are exported or shared only when you choose to do so.
+- Other apps read OpenVitals data only after you turn on Share with other apps and allow each kind of data to each app in Android's dialog. OpenVitals still sends nothing over the internet, but an app you allow can.
 
 Health Connect access is split into categories rather than requested as one block:
 
