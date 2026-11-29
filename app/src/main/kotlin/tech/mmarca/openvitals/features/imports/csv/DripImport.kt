@@ -141,22 +141,31 @@ fun convertDripRow(row: CsvRow, plan: DripImportPlan): CsvRowConversion {
     val noon = date.atTime(LocalTime.NOON).atZone(plan.zone).toInstant()
     val offset = plan.zone.rules.getOffset(noon)
 
+    // Today's noon, or today's temperature time, can still be ahead: Health Connect refuses those.
     if (DripImportOption.BLEEDING in plan.enabled) {
-        dripBleedingRecord(cells, row.rowNumber, noon, offset, diagnostics)?.let { records += it }
+        refusedByHealthConnectOrRecord(row, columnIndex = null, diagnostics) {
+            dripBleedingRecord(cells, row.rowNumber, noon, offset, diagnostics)
+        }?.let { records += it }
     }
     if (DripImportOption.TEMPERATURE in plan.enabled) {
-        dripTemperatureRecord(cells, row.rowNumber, date, plan.zone, diagnostics)?.let { records += it }
+        refusedByHealthConnectOrRecord(row, columnIndex = null, diagnostics) {
+            dripTemperatureRecord(cells, row.rowNumber, date, plan.zone, diagnostics)
+        }?.let { records += it }
     }
     val mucusExcluded = cells.flag("mucus.exclude")
     if (DripImportOption.CERVICAL_MUCUS in plan.enabled) {
         if (mucusExcluded) {
             cells.excludedDiagnostic(row.rowNumber, "mucus.exclude", "mucus.feeling", "mucus.texture")?.let { diagnostics += it }
         } else {
-            dripMucusRecord(cells, noon, offset)?.let { records += it }
+            refusedByHealthConnectOrRecord(row, columnIndex = null, diagnostics) {
+                dripMucusRecord(cells, noon, offset)
+            }?.let { records += it }
         }
     }
     if (DripImportOption.SEXUAL_ACTIVITY in plan.enabled) {
-        dripSexRecord(cells, noon, offset)?.let { records += it }
+        refusedByHealthConnectOrRecord(row, columnIndex = null, diagnostics) {
+            dripSexRecord(cells, noon, offset)
+        }?.let { records += it }
     }
     val journal = if (DripImportOption.JOURNAL in plan.enabled) {
         if (cells.flag("cervix.exclude")) {
