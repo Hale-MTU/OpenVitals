@@ -1771,6 +1771,7 @@
     <string name="crash_report_fallback_copy">Kopeeri raport</string>
     <string name="crash_report_fallback_save">Salvesta tekstifail</string>
     <string name="crash_report_fallback_copied">Raport kopeeritud.</string>
+    <string name="report_copy_failed">Raportit ei õnnestunud kopeerida. Salvesta või jaga seda hoopis.</string>
     <string name="crash_report_fallback_saved">Raport salvestatud.</string>
     <string name="crash_report_fallback_save_failed">Raportit ei õnnestunud salvestada.</string>
     <string name="crash_report_fallback_save_unavailable">Failisalvestajat ei leitud. Raport kopeeritud.</string>

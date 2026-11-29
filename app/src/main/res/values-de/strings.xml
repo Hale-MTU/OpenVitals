@@ -1757,6 +1757,7 @@
     <string name="crash_report_fallback_copy">Bericht kopieren</string>
     <string name="crash_report_fallback_save">Textdatei speichern</string>
     <string name="crash_report_fallback_copied">Bericht kopiert.</string>
+    <string name="report_copy_failed">Der Bericht konnte nicht kopiert werden. Speichere oder teile ihn stattdessen.</string>
     <string name="crash_report_fallback_saved">Bericht gespeichert.</string>
     <string name="crash_report_fallback_save_failed">Bericht konnte nicht gespeichert werden.</string>
     <string name="crash_report_fallback_save_unavailable">Keine App zum Speichern gefunden. Bericht kopiert.</string>

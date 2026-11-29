@@ -3004,6 +3004,7 @@
     <string name="crash_report_fallback_copy">Αντιγραφή αναφοράς</string>
     <string name="crash_report_fallback_save">Αποθήκευση σε αρχείο</string>
     <string name="crash_report_fallback_copied">Η αναφορά αντιγράφηκε</string>
+    <string name="report_copy_failed">Δεν ήταν δυνατή η αντιγραφή της αναφοράς. Αποθηκεύστε ή κοινοποιήστε την.</string>
     <string name="crash_report_fallback_saved">Η αναφορά αποθηκεύτηκε</string>
     <string name="crash_report_fallback_save_failed">Δεν ήταν δυνατή η αποθήκευση της αναφοράς</string>
     <string name="crash_report_fallback_save_unavailable">Δεν βρέθηκε εφαρμογή αποθήκευσης αρχείων. Η αναφορά αντιγράφηκε.</string>

@@ -336,6 +336,7 @@ internal fun MedicalImportReportActions(note: String, report: () -> String?, mod
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val copied = stringResource(R.string.medical_import_report_copied)
+    val copyFailed = stringResource(R.string.report_copy_failed)
     val saved = stringResource(R.string.medical_import_report_saved)
     val saveFailed = stringResource(R.string.medical_import_report_save_failed)
     val saver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
@@ -358,8 +359,8 @@ internal fun MedicalImportReportActions(note: String, report: () -> String?, mod
                 onClick = {
                     val text = report() ?: return@OpenVitalsOutlinedButton
                     scope.launch {
-                        clipboard.setSensitiveText("OpenVitals", text)
-                        Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+                        val accepted = clipboard.setSensitiveText("OpenVitals", text)
+                        Toast.makeText(context, if (accepted) copied else copyFailed, Toast.LENGTH_SHORT).show()
                     }
                 },
                 modifier = Modifier.weight(1f),

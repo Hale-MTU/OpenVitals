@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.PersistableBundle
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.toClipEntry
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * A plain-text clip marked sensitive, so Android 13 and later keep it out of the
@@ -25,8 +26,26 @@ fun sensitiveTextClip(label: CharSequence, text: CharSequence): ClipData =
         }
     }
 
-suspend fun Clipboard.setSensitiveText(label: String, text: String) =
-    setClipEntry(sensitiveTextClip(label, text).toClipEntry())
+/**
+ * Copies [text] as a sensitive clip, and says whether Android took it. A copy never crashes: a
+ * clip past Binder's transaction limit, such as a long import report with its log, comes back
+ * from the clipboard service as a RuntimeException, and some devices refuse a clip outright.
+ * On false the caller says the copy failed; the report can still be saved or shared.
+ */
+suspend fun Clipboard.setSensitiveText(label: String, text: String): Boolean =
+    clipboardAccepted { setClipEntry(sensitiveTextClip(label, text).toClipEntry()) }
 
-fun ClipboardManager.setSensitiveText(label: CharSequence, text: CharSequence) =
-    setPrimaryClip(sensitiveTextClip(label, text))
+/** As the [Clipboard] overload, for code outside composition. */
+fun ClipboardManager.setSensitiveText(label: CharSequence, text: CharSequence): Boolean =
+    clipboardAccepted { setPrimaryClip(sensitiveTextClip(label, text)) }
+
+/** Runs [copy]; false when the platform threw. A cancelled coroutine still cancels. */
+internal inline fun clipboardAccepted(copy: () -> Unit): Boolean =
+    try {
+        copy()
+        true
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: RuntimeException) {
+        false
+    }

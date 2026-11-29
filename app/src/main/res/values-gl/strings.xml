@@ -2656,6 +2656,7 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="crash_report_fallback_copy">Copiar informe</string>
     <string name="crash_report_fallback_save">Gardar ficheiro de texto</string>
     <string name="crash_report_fallback_copied">Informe copiado.</string>
+    <string name="report_copy_failed">Non se puido copiar o informe. Gárdao ou compárteo.</string>
     <string name="crash_report_fallback_saved">Informe gardado.</string>
     <string name="crash_report_fallback_save_failed">Non se puido gardar o informe.</string>
     <string name="crash_report_fallback_save_unavailable">Non se atopou ningún gardador de ficheiros. Informe copiado.</string>

@@ -1782,6 +1782,7 @@
     <string name="crash_report_fallback_copy">Copia report</string>
     <string name="crash_report_fallback_save">Salva file di testo</string>
     <string name="crash_report_fallback_copied">Report copiato.</string>
+    <string name="report_copy_failed">Impossibile copiare il report. Salvalo o condividilo.</string>
     <string name="crash_report_fallback_saved">Report salvato.</string>
     <string name="crash_report_fallback_save_failed">Impossibile salvare il report.</string>
     <string name="crash_report_fallback_save_unavailable">Nessuna app per salvare file trovata. Report copiato.</string>

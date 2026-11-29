@@ -2667,6 +2667,7 @@
     <string name="crash_report_fallback_copy">Kopioi raportti</string>
     <string name="crash_report_fallback_save">Tallenna tekstitiedosto</string>
     <string name="crash_report_fallback_copied">Raportti kopioitu.</string>
+    <string name="report_copy_failed">Raporttia ei voitu kopioida. Tallenna tai jaa se sen sijaan.</string>
     <string name="crash_report_fallback_saved">Raportti tallennettu.</string>
     <string name="crash_report_fallback_save_failed">Raporttia ei voitu tallentaa.</string>
     <string name="crash_report_fallback_save_unavailable">Tiedostojen tallennussovellusta ei löytynyt. Raportti kopioitu.</string>

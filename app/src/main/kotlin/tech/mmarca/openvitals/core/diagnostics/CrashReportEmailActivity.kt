@@ -120,8 +120,12 @@ class CrashReportEmailActivity : AppCompatActivity() {
 
     private fun copyReportToClipboard(draft: CrashReportEmailDraft) {
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setSensitiveText(getString(R.string.crash_report_clipboard_label), CrashReportEmail.buildShareText(draft))
-        Toast.makeText(this, R.string.crash_report_fallback_copied, Toast.LENGTH_SHORT).show()
+        val copied = clipboard.setSensitiveText(
+            getString(R.string.crash_report_clipboard_label),
+            CrashReportEmail.buildShareText(draft),
+        )
+        val message = if (copied) R.string.crash_report_fallback_copied else R.string.report_copy_failed
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 
     private fun saveReport(draft: CrashReportEmailDraft) {

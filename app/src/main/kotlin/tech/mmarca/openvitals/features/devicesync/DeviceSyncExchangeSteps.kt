@@ -2,6 +2,7 @@ package tech.mmarca.openvitals.features.devicesync
 
 import tech.mmarca.openvitals.core.privacy.PrivacyRedactor
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -425,6 +426,7 @@ private fun LazyListScope.medicalReportItems(report: SyncReport, heldBack: Medic
 @Composable
 internal fun DeviceSyncReportActions(reportText: String) {
     val context = LocalContext.current
+    val copyFailed = stringResource(R.string.report_copy_failed)
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     Row(
@@ -435,7 +437,9 @@ internal fun DeviceSyncReportActions(reportText: String) {
         OpenVitalsOutlinedButton(
             onClick = {
                 scope.launch {
-                    clipboard.setSensitiveText("OpenVitals", reportText)
+                    if (!clipboard.setSensitiveText("OpenVitals", reportText)) {
+                        Toast.makeText(context, copyFailed, Toast.LENGTH_SHORT).show()
+                    }
                 }
             },
             modifier = Modifier.weight(1f),

@@ -2703,6 +2703,7 @@
     <string name="crash_report_fallback_copy">Копіювати звіт</string>
     <string name="crash_report_fallback_save">Зберегти текстовий файл</string>
     <string name="crash_report_fallback_copied">Звіт скопійовано.</string>
+    <string name="report_copy_failed">Не вдалося скопіювати звіт. Збережіть його або поділіться ним.</string>
     <string name="crash_report_fallback_saved">Звіт збережено.</string>
     <string name="crash_report_fallback_save_failed">Не вдалося зберегти звіт.</string>
     <string name="crash_report_fallback_save_unavailable">Засобу збереження файлів не знайдено. Звіт скопійовано.</string>

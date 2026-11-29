@@ -2203,6 +2203,7 @@
     <string name="crash_report_fallback_copy">Copiar relatório</string>
     <string name="crash_report_fallback_save">Guardar ficheiro de texto</string>
     <string name="crash_report_fallback_copied">Relatório copiado.</string>
+    <string name="report_copy_failed">Não foi possível copiar o relatório. Guarde-o ou partilhe-o.</string>
     <string name="crash_report_fallback_saved">Relatório guardado.</string>
     <string name="crash_report_fallback_save_failed">Não foi possível guardar o relatório.</string>
     <string name="crash_report_fallback_save_unavailable">Nenhuma aplicação para guardar ficheiros encontrada. Relatório copiado.</string>

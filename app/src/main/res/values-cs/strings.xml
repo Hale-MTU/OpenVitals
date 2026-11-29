@@ -2326,6 +2326,7 @@
     <string name="crash_report_fallback_copy">Kopírovat zprávu</string>
     <string name="crash_report_fallback_save">Uložit textový soubor</string>
     <string name="crash_report_fallback_copied">Zpráva zkopírována.</string>
+    <string name="report_copy_failed">Zprávu se nepodařilo zkopírovat. Uložte ji nebo ji sdílejte.</string>
     <string name="crash_report_fallback_saved">Zpráva uložena.</string>
     <string name="crash_report_fallback_save_failed">Zprávu se nepodařilo uložit.</string>
     <string name="crash_report_fallback_save_unavailable">Nebyl nalezen žádný nástroj pro uložení souboru. Zpráva byla zkopírována.</string>

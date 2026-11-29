@@ -2620,6 +2620,7 @@
     <string name="crash_report_fallback_copy">Копировать отчёт</string>
     <string name="crash_report_fallback_save">Сохранить текстовый файл</string>
     <string name="crash_report_fallback_copied">Отчёт скопирован.</string>
+    <string name="report_copy_failed">Не удалось скопировать отчёт. Сохраните его или поделитесь им.</string>
     <string name="crash_report_fallback_saved">Отчёт сохранён.</string>
     <string name="crash_report_fallback_save_failed">Не удалось сохранить отчёт.</string>
     <string name="crash_report_fallback_save_unavailable">Приложение для сохранения файлов не найдено. Отчёт скопирован.</string>

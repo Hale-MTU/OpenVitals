@@ -2322,6 +2322,7 @@
     <string name="crash_report_fallback_copy">Copier le rapport</string>
     <string name="crash_report_fallback_save">Enregistrer en fichier texte</string>
     <string name="crash_report_fallback_copied">Rapport copié.</string>
+    <string name="report_copy_failed">Impossible de copier le rapport. Enregistrez-le ou partagez-le plutôt.</string>
     <string name="crash_report_fallback_saved">Rapport enregistré.</string>
     <string name="crash_report_fallback_save_failed">Impossible d\'enregistrer le rapport.</string>
     <string name="crash_report_fallback_save_unavailable">Aucun outil d\'enregistrement de fichiers trouvé. Rapport copié.</string>

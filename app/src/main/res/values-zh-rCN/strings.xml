@@ -2317,6 +2317,7 @@
     <string name="crash_report_fallback_copy">复制报告</string>
     <string name="crash_report_fallback_save">保存文本文件</string>
     <string name="crash_report_fallback_copied">报告已复制。</string>
+    <string name="report_copy_failed">无法复制报告。请改为保存或分享。</string>
     <string name="crash_report_fallback_saved">报告已保存。</string>
     <string name="crash_report_fallback_save_failed">无法保存报告。</string>
     <string name="crash_report_fallback_save_unavailable">未找到文件保存器。报告已复制。</string>

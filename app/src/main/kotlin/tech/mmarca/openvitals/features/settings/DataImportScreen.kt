@@ -58,14 +58,15 @@ fun DataImportScreen(
     val errorCopied = stringResource(R.string.settings_apple_health_import_error_copied)
     val reportSaved = stringResource(R.string.settings_apple_health_import_report_saved)
     val reportSaveFailed = stringResource(R.string.settings_apple_health_import_report_save_failed)
+    val copyFailed = stringResource(R.string.report_copy_failed)
 
     // A bulk import that is still running must not be walked away from by accident.
     ConfirmLeaveWhileImporting(importing = state.isImportingRouteFiles || state.isScanningFitFolder)
 
     fun copyImportText(text: String, message: String) {
         coroutineScope.launch {
-            clipboard.setSensitiveText("OpenVitals", text)
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            val copied = clipboard.setSensitiveText("OpenVitals", text)
+            Toast.makeText(context, if (copied) message else copyFailed, Toast.LENGTH_SHORT).show()
         }
     }
 

@@ -496,6 +496,7 @@ private fun CsvDoneStep(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val reportCopied = stringResource(R.string.settings_csv_import_report_copied)
+    val copyFailed = stringResource(R.string.report_copy_failed)
     val reportSaved = stringResource(R.string.settings_csv_import_report_saved)
     val reportSaveFailed = stringResource(R.string.settings_csv_import_report_save_failed)
 
@@ -527,8 +528,8 @@ private fun CsvDoneStep(
         onCopyReport = {
             val text = viewModel.reportText() ?: return@CsvImportResultView
             scope.launch {
-                clipboard.setSensitiveText("OpenVitals", text)
-                Toast.makeText(context, reportCopied, Toast.LENGTH_SHORT).show()
+                val copied = clipboard.setSensitiveText("OpenVitals", text)
+                Toast.makeText(context, if (copied) reportCopied else copyFailed, Toast.LENGTH_SHORT).show()
             }
         },
         onSaveReport = { reportSaver.launch(CSV_IMPORT_REPORT_FILE_NAME) },

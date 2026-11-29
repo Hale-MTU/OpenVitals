@@ -1755,6 +1755,7 @@
     <string name="crash_report_fallback_copy">Copiar informe</string>
     <string name="crash_report_fallback_save">Guardar archivo de texto</string>
     <string name="crash_report_fallback_copied">Informe copiado.</string>
+    <string name="report_copy_failed">No se pudo copiar el informe. Guárdalo o compártelo.</string>
     <string name="crash_report_fallback_saved">Informe guardado.</string>
     <string name="crash_report_fallback_save_failed">No se pudo guardar el informe.</string>
     <string name="crash_report_fallback_save_unavailable">No se encontró app para guardar archivos. Informe copiado.</string>

@@ -2653,6 +2653,7 @@
     <string name="crash_report_fallback_copy">レポートをコピー</string>
     <string name="crash_report_fallback_save">テキストファイルを保存</string>
     <string name="crash_report_fallback_copied">レポートをコピーしました。</string>
+    <string name="report_copy_failed">レポートをコピーできませんでした。保存するか共有してください。</string>
     <string name="crash_report_fallback_saved">レポートを保存しました。</string>
     <string name="crash_report_fallback_save_failed">レポートを保存できませんでした。</string>
     <string name="crash_report_fallback_save_unavailable">ファイル保存先が見つかりません。レポートをコピーしました。</string>

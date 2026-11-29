@@ -2691,6 +2691,7 @@
     <string name="crash_report_fallback_copy">Kopiuj raport</string>
     <string name="crash_report_fallback_save">Zapisz plik tekstowy</string>
     <string name="crash_report_fallback_copied">Raport skopiowany.</string>
+    <string name="report_copy_failed">Nie można skopiować raportu. Zapisz go lub udostępnij.</string>
     <string name="crash_report_fallback_saved">Raport zapisany.</string>
     <string name="crash_report_fallback_save_failed">Nie udało się zapisać raportu.</string>
     <string name="crash_report_fallback_save_unavailable">Nie znaleziono aplikacji do zapisu plików. Raport skopiowany.</string>
