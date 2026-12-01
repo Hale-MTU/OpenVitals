@@ -2559,6 +2559,7 @@
     <string name="settings_csv_import_cancel">Anuluj</string>
     <string name="settings_csv_import_progress">Wiersz %1$d · zapisane rekordy %2$d, odrzucone %3$d</string>
     <string name="settings_csv_import_quota_pause">Health Connect ogranicza teraz zapisy. Import będzie kontynuowany za %1$d s.</string>
+    <string name="settings_apple_health_import_quota_pause">Health Connect ogranicza teraz zapisy. Import będzie kontynuowany za %1$d s.</string>
     <string name="settings_csv_import_drip_title">Wykryto eksport z drip</string>
     <string name="settings_csv_import_drip_body">%1$s to historia cyklu wyeksportowana z drip. Wybierz, co przenieść do OpenVitals. Każdy dzień jest odczytywany w strefie czasowej tego telefonu i nic nie zostanie zapisane, dopóki nie potwierdzisz.</string>
     <string name="settings_csv_import_drip_bleeding">Krwawienie</string>

@@ -15,6 +15,8 @@ internal fun buildAppleHealthReportText(
     diagnostics: List<AppleHealthImportDiagnostic>,
     diagnosticSummaries: List<AppleHealthImportDiagnosticSummary>,
     importLogs: List<String>,
+    quotaPauses: Int = 0,
+    quotaWaitMillis: Long = 0L,
 ): String = buildString {
     appendAppleHealthReportHeader()
     appendLine()
@@ -32,6 +34,9 @@ internal fun buildAppleHealthReportText(
     appendLine("Skipped: ${totals.skipped}")
     appendLine("Failed: ${totals.failed}")
     appendLine("Workout routes incomplete: ${parsed.workoutRouteArchiveFailure != null}")
+    if (quotaPauses > 0) {
+        appendLine("Quota pauses: $quotaPauses (${quotaWaitLabel(quotaWaitMillis)})")
+    }
     if (selectedCategories != null) {
         appendLine("Selected categories: ${selectedCategories.joinToString { it.reportName }}")
     }
@@ -65,6 +70,18 @@ internal fun buildAppleHealthReportText(
     }
     appendDiagnosticSummary(diagnosticSummaries)
     appendRawDiagnostics(diagnostics)
+}
+
+/** "waited 12 min 30 s", so a slow import explains its own duration. */
+private fun quotaWaitLabel(waitMillis: Long): String {
+    val totalSeconds = waitMillis / 1_000L
+    val minutes = totalSeconds / 60L
+    val seconds = totalSeconds % 60L
+    return when {
+        minutes == 0L -> "waited $seconds s"
+        seconds == 0L -> "waited $minutes min"
+        else -> "waited $minutes min $seconds s"
+    }
 }
 
 private fun StringBuilder.appendWorkoutsWithoutRoute(diagnosticSummaries: List<AppleHealthImportDiagnosticSummary>) {

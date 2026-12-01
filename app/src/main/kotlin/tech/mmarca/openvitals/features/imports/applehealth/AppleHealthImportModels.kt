@@ -25,6 +25,10 @@ data class AppleHealthImportResult(
     val typeSummaries: List<AppleHealthImportTypeSummary>,
     val diagnostics: List<AppleHealthImportDiagnostic>,
     val shareableReportText: String,
+    /** Times Health Connect refused a batch write for quota and the import paused. */
+    val quotaPauses: Int = 0,
+    /** Time spent in those pauses. */
+    val quotaWaitMillis: Long = 0,
 ) {
     val unsupportedRecords: Int get() = unsupportedElements
 }
@@ -44,6 +48,12 @@ data class AppleHealthImportProgress(
     val failedRecords: Int = 0,
     val expectedSelectedRecords: Int = 0,
     val expectedParsedElements: Int = 0,
+    /** Times the import paused because Health Connect refused a write for quota. */
+    val quotaPauses: Int = 0,
+    /** Time spent in those pauses. */
+    val quotaWaitMillis: Long = 0,
+    /** Seconds until the next write attempt while a pause runs; null otherwise. */
+    val resumingInSeconds: Int? = null,
 ) {
     val parsedElements: Int
         get() = parsedRecords + parsedWorkouts + parsedCorrelations + parsedActivitySummaries

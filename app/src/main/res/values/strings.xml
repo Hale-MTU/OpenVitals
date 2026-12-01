@@ -2556,6 +2556,7 @@
     <string name="settings_csv_import_cancel">Cancel</string>
     <string name="settings_csv_import_progress">Row %1$d · records written %2$d, rejected %3$d</string>
     <string name="settings_csv_import_quota_pause">Health Connect is limiting writes for now. The import continues in %1$d s.</string>
+    <string name="settings_apple_health_import_quota_pause">Health Connect is limiting writes for now. The import resumes in %1$d s.</string>
     <string name="settings_csv_import_drip_title">drip export detected</string>
     <string name="settings_csv_import_drip_body">%1$s is a cycle history exported by drip. Choose what to bring into OpenVitals. Each day is read in this phone\'s time zone, and nothing is written until you confirm.</string>
     <string name="settings_csv_import_drip_bleeding">Bleeding</string>

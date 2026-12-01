@@ -2194,6 +2194,7 @@
     <string name="settings_csv_import_cancel">Zrušit</string>
     <string name="settings_csv_import_progress">Řádek %1$d · zapsáno záznamů %2$d, odmítnuto %3$d</string>
     <string name="settings_csv_import_quota_pause">Health Connect teď omezuje zápisy. Import bude pokračovat za %1$d s.</string>
+    <string name="settings_apple_health_import_quota_pause">Health Connect teď omezuje zápisy. Import bude pokračovat za %1$d s.</string>
     <string name="settings_csv_import_drip_title">Rozpoznán export z aplikace drip</string>
     <string name="settings_csv_import_drip_body">%1$s je historie cyklu exportovaná z aplikace drip. Vyberte, co přenést do OpenVitals. Každý den se čte v časovém pásmu tohoto telefonu a nic se nezapíše, dokud nepotvrdíte.</string>
     <string name="settings_csv_import_drip_bleeding">Krvácení</string>

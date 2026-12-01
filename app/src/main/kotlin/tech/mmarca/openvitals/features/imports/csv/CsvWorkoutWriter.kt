@@ -7,6 +7,8 @@ import tech.mmarca.openvitals.data.repository.AppleHealthImportRepository
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.domain.model.ActivityWriteRequest
 import tech.mmarca.openvitals.domain.model.importSessionClientRecordId
+import tech.mmarca.openvitals.features.imports.ImportQuotaPauses
+import tech.mmarca.openvitals.features.imports.writeUntilAccepted
 import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
 
 /** Workouts per `writeActivityEntries` call, as the route and FIT bulk import batches files. */
@@ -24,7 +26,7 @@ internal class CsvWorkoutWriter(
     private val activityRepository: ActivityRepository,
     /** The presence lookup only; the write goes through the activity repository. */
     private val importRepository: AppleHealthImportRepository,
-    private val pauses: QuotaPauses,
+    private val pauses: ImportQuotaPauses,
     private val record: (CsvImportDiagnostic) -> Unit,
 ) {
     private class Pending(val rowNumber: Int, val request: ActivityWriteRequest)

@@ -2584,6 +2584,7 @@
     <string name="settings_csv_import_cancel">Annulla</string>
     <string name="settings_csv_import_progress">Riga %1$d · record scritti %2$d, rifiutati %3$d</string>
     <string name="settings_csv_import_quota_pause">Health Connect sta limitando le scritture per ora. L\'importazione riprende tra %1$d s.</string>
+    <string name="settings_apple_health_import_quota_pause">Health Connect sta limitando le scritture per ora. L\'importazione riprende tra %1$d s.</string>
     <string name="settings_csv_import_drip_title">Esportazione drip rilevata</string>
     <string name="settings_csv_import_drip_body">%1$s è una cronologia del ciclo esportata da drip. Scegli cosa portare in OpenVitals. Ogni giorno viene letto nel fuso orario di questo telefono e nulla viene scritto finché non confermi.</string>
     <string name="settings_csv_import_drip_bleeding">Sanguinamento</string>

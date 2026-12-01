@@ -2535,6 +2535,7 @@
     <string name="settings_csv_import_cancel">Peruuta</string>
     <string name="settings_csv_import_progress">Rivi %1$d · kirjoitettuja tietueita %2$d, hylättyjä %3$d</string>
     <string name="settings_csv_import_quota_pause">Health Connect rajoittaa kirjoituksia toistaiseksi. Tuonti jatkuu %1$d s kuluttua.</string>
+    <string name="settings_apple_health_import_quota_pause">Health Connect rajoittaa kirjoituksia toistaiseksi. Tuonti jatkuu %1$d s kuluttua.</string>
     <string name="settings_csv_import_drip_title">drip-vienti tunnistettu</string>
     <string name="settings_csv_import_drip_body">%1$s on dripistä viety kiertohistoria. Valitse, mitä tuodaan OpenVitalsiin. Jokainen päivä luetaan tämän puhelimen aikavyöhykkeellä, eikä mitään kirjoiteta ennen vahvistusta.</string>
     <string name="settings_csv_import_drip_bleeding">Vuoto</string>
