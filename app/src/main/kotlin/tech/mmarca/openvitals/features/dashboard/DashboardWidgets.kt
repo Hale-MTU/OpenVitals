@@ -61,6 +61,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -80,6 +82,7 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
@@ -203,6 +206,8 @@ internal fun DashboardWidgetGrid(
     isEditingDashboard: Boolean,
     widgetBounds: MutableMap<DashboardWidgetId, Rect>,
     dragOverlayWidgetId: DashboardWidgetId?,
+    /** The tile in another grid a drop would trade with or land on; null while the drag stays in its own. */
+    dropTargetId: DashboardWidgetId?,
     onDraggingWidgetChanged: (DashboardWidgetId?) -> Unit,
     onDraggingWidgetBoundsChanged: (DashboardWidgetId, Rect) -> Unit,
     onDragWidgetBy: (DashboardWidgetId, Offset) -> Unit,
@@ -215,11 +220,23 @@ internal fun DashboardWidgetGrid(
     bottomPadding: Dp = DashboardWidgetSectionPadding,
     /** Sizes the section so a full-span widget is square, as the shipped design draws the hero rings. */
     squareRowSpan: Boolean = false,
+    /** The entry of [ids] drawn as the empty slot a tile dragged from another grid lands in. */
+    landingSlotId: DashboardWidgetId? = null,
+    /** Hands out the grid's slot finder while the grid is on screen, and null when it leaves. */
+    onSlotsChanged: (DashboardGridSlots?) -> Unit = {},
 ) {
     val visibleSpecs = remember(ids, specsById) { ids.mapNotNull { specsById[it] } }
     if (visibleSpecs.isEmpty()) return
 
     val lazyGridState = rememberLazyStaggeredGridState()
+    val gridSlots = remember(lazyGridState) { DashboardGridSlots(lazyGridState) }
+    DisposableEffect(gridSlots) {
+        onSlotsChanged(gridSlots)
+        onDispose { onSlotsChanged(null) }
+    }
+    SideEffect { gridSlots.showsPreview = landingSlotId != null }
+    val landingSlotModifier =
+        Modifier.dashboardLandingSlotOutline(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium)
     val reorderableState = rememberReorderableLazyStaggeredGridState(lazyGridState) { from, to ->
         val fromId = from.key as? DashboardWidgetId
         val toId = to.key as? DashboardWidgetId
@@ -227,17 +244,7 @@ internal fun DashboardWidgetGrid(
             onMoveWidgetToTarget(fromId, toId)
         }
     }
-    val configuration = LocalConfiguration.current
-    val rowHeight = if (squareRowSpan) {
-        // Half the content width minus the gap's share, so a full-span widget is
-        // square. Derived from the screen so the height is stable before layout.
-        val contentWidth = configuration.screenWidthDp.dp.coerceAtMost(1080.dp) -
-            DashboardWidgetHorizontalPadding * 2
-        val columnWidth = (contentWidth - DashboardWidgetGridSpacing) / DashboardWidgetGridColumns
-        (columnWidth - DashboardWidgetGridSpacing * (rows - 1)) / rows
-    } else {
-        dashboardWidgetRowHeight()
-    }
+    val rowHeight = if (squareRowSpan) dashboardSquareSpanRowHeight(rows) else dashboardWidgetRowHeight()
     val gridHeight = rowHeight * rows +
         DashboardWidgetGridSpacing * (rows - 1).coerceAtLeast(0)
 
@@ -254,6 +261,7 @@ internal fun DashboardWidgetGrid(
                 bottom = bottomPadding,
             )
             .height(gridHeight)
+            .onGloballyPositioned { coordinates -> gridSlots.originInRoot = coordinates.positionInRoot() }
             .animateContentSize(),
         horizontalArrangement = Arrangement.spacedBy(DashboardWidgetGridSpacing),
         verticalItemSpacing = DashboardWidgetGridSpacing,
@@ -270,11 +278,17 @@ internal fun DashboardWidgetGrid(
                 }
             },
         ) { _, spec ->
+            val size = sizes.sizeOf(spec.id)
+            val rowSpan = size.rowSpan.coerceIn(1, rows)
+            val itemHeight = rowHeight * rowSpan + DashboardWidgetGridSpacing * (rowSpan - 1).coerceAtLeast(0)
+            if (spec.id == landingSlotId) {
+                // The tile is still drawn by the grid it came from; this is only where it lands.
+                Box(modifier = Modifier.animateItem().height(itemHeight).then(landingSlotModifier))
+                return@itemsIndexed
+            }
             val visibleIndex = ids.indexOf(spec.id)
             val previousId = ids.getOrNull(visibleIndex - 1)
             val nextId = ids.getOrNull(visibleIndex + 1)
-            val size = sizes.sizeOf(spec.id)
-            val rowSpan = size.rowSpan.coerceIn(1, rows)
             val dragGestureDetector = remember(spec.id) {
                 DashboardDragGestureDetector { dragAmount ->
                     onDragWidgetBy(spec.id, dragAmount)
@@ -285,14 +299,16 @@ internal fun DashboardWidgetGrid(
                 key = spec.id,
                 enabled = isEditingDashboard,
                 // Animate reshuffles outside edit mode; the reorderable library owns editing.
-                modifier = if (isEditingDashboard) Modifier else Modifier.animateItem(),
+                // Outside the drag's own offset, so the outline stays on the slot the tile lands in.
+                modifier = when {
+                    !isEditingDashboard -> Modifier.animateItem()
+                    dragOverlayWidgetId == spec.id && dropTargetId == null -> landingSlotModifier
+                    else -> Modifier
+                },
             ) { isDragging ->
                 Box(
                     modifier = Modifier
-                        .height(
-                            rowHeight * rowSpan +
-                                DashboardWidgetGridSpacing * (rowSpan - 1).coerceAtLeast(0)
-                        )
+                        .height(itemHeight)
                         .onGloballyPositioned { coordinates ->
                             val bounds = coordinates.boundsInRoot()
                             widgetBounds[spec.id] = bounds
@@ -328,10 +344,25 @@ internal fun DashboardWidgetGrid(
                         },
                         modifier = Modifier.fillMaxSize(),
                     )
+                    // A grid that shows the landing slot has already moved the target out of it.
+                    if (dropTargetId == spec.id && landingSlotId == null) DashboardDropTargetHighlight()
                 }
             }
         }
     }
+}
+
+/**
+ * The row height that makes a full-span widget square: half the content
+ * width minus the gap's share. Derived from the screen so the height is
+ * stable before layout.
+ */
+@Composable
+private fun dashboardSquareSpanRowHeight(rows: Int): Dp {
+    val contentWidth = LocalConfiguration.current.screenWidthDp.dp.coerceAtMost(1080.dp) -
+        DashboardWidgetHorizontalPadding * 2
+    val columnWidth = (contentWidth - DashboardWidgetGridSpacing) / DashboardWidgetGridColumns
+    return (columnWidth - DashboardWidgetGridSpacing * (rows - 1)) / rows
 }
 
 private class DashboardDragGestureDetector(

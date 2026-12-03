@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.ui.components.OpenVitalsButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsIconButton
+import tech.mmarca.openvitals.ui.components.OpenVitalsIconSurfaceButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsTonalButton
 
 @Composable
@@ -78,21 +81,32 @@ internal fun DashboardQuickActions(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        OpenVitalsIconButton(
-            onClick = onToggleDashboardEdit,
-            modifier = Modifier.size(44.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Edit,
-                contentDescription = stringResource(
-                    if (isEditingDashboard) {
-                        R.string.cd_finish_dashboard_editing
-                    } else {
-                        R.string.cd_edit_dashboard
-                    }
-                ),
-                modifier = Modifier.size(18.dp),
-            )
+        if (isEditingDashboard) {
+            // Edits save as they happen, so this only leaves edit mode: a filled
+            // check in the pencil's slot reads as the way out.
+            OpenVitalsIconSurfaceButton(
+                onClick = onToggleDashboardEdit,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(44.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Check,
+                    contentDescription = stringResource(R.string.cd_finish_dashboard_editing),
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        } else {
+            OpenVitalsIconButton(
+                onClick = onToggleDashboardEdit,
+                modifier = Modifier.size(44.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Edit,
+                    contentDescription = stringResource(R.string.cd_edit_dashboard),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
     }
 }

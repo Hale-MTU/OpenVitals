@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.features.dashboard
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -117,6 +118,8 @@ fun DashboardScreen(
     ) { hcUx ->
         // One reload, one indicator: the spinner answers the pull only.
         var pullRefreshRequested by remember { mutableStateOf(false) }
+        // Back leaves edit mode before it leaves the screen.
+        BackHandler(enabled = state.isEditingDashboard, onBack = viewModel::toggleDashboardEdit)
         androidx.compose.runtime.LaunchedEffect(state.isRefreshing) {
             if (!state.isRefreshing) pullRefreshRequested = false
         }
