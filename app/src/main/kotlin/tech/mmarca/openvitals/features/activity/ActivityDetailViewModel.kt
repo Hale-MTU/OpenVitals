@@ -13,6 +13,7 @@ import tech.mmarca.openvitals.core.performance.DispatcherProvider
 import tech.mmarca.openvitals.core.performance.LoadCoordinator
 import tech.mmarca.openvitals.core.performance.runCatchingCancellable
 import tech.mmarca.openvitals.data.repository.ActivityMarkerRepository
+import tech.mmarca.openvitals.data.repository.contract.RunDynamicsRepository
 import tech.mmarca.openvitals.data.repository.contract.ActivitySplitPreferences
 import tech.mmarca.openvitals.data.repository.contract.BodyEnergyCalibrationPreferences
 import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
@@ -89,6 +90,9 @@ internal data class ActivityDetailUiState(
     /** The plan this session was logged against, when it still exists and can be read. */
     val linkedPlan: PlannedExerciseData? = null,
 
+    /** The run's dynamics from a watch's motion sensors (OpenWatch); null for most sessions. */
+    val runDynamics: ActivityRunDynamics? = null,
+
     val error: ScreenError? = null,
 )
 
@@ -101,6 +105,7 @@ internal class ActivityDetailViewModel @Inject constructor(
     private val calibrationPreferences: BodyEnergyCalibrationPreferences,
     private val splitPreferences: ActivitySplitPreferences,
     private val coMapsNavigationRepository: CoMapsNavigationRepository? = null,
+    private val runDynamicsRepository: RunDynamicsRepository? = null,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -180,6 +185,11 @@ internal class ActivityDetailViewModel @Inject constructor(
                     loadHeartRateRecovery(workout, zoneHeartRates.await().observedMaxBpm)
                 }.getOrNull()
             }
+            val runDynamics = async(dispatchers.io) {
+                runDynamicsRepository?.let { repo ->
+                    runCatchingCancellable { loadActivityRunDynamics(repo, workout.startTime) }.getOrNull()
+                }
+            }
             val linkedPlan = async {
                 workout.plannedExerciseSessionId?.let { planId ->
                     runCatchingCancellable { repository.loadPlannedWorkout(planId) }.getOrNull()
@@ -213,6 +223,7 @@ internal class ActivityDetailViewModel @Inject constructor(
                     heartRateRecovery = recovery,
                     heartRateZones = heartRateZoneTime(heartRate, profile, calibration, zoneHeartRates.await()),
                     linkedPlan = plan,
+                    runDynamics = runDynamics.await(),
                 ).withSplitsCutAt(splitDistanceMeters)
             }
         }

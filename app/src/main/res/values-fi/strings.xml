@@ -3799,6 +3799,7 @@
     <string name="openwatch_capability_recording">Pitää kellon lähettämässä tallennuksen ajan</string>
     <string name="openwatch_capability_live">Käyttää kellon sykettä tallennuksen aikana</string>
     <string name="openwatch_capability_settings">Jakaa päivittäisen nesteytystavoitteesi ja yksikkösi</string>
+    <string name="openwatch_capability_dynamics">Lue juoksujesi dynamiikka kellosta</string>
     <string name="openwatch_just_now">juuri nyt</string>
     <string name="body_profile_openwatch_synced">Pidetään synkronoituna OpenWatchin kanssa</string>
     <string name="body_profile_openwatch_synced_updated">Pidetään synkronoituna OpenWatchin kanssa · päivitetty %1$s</string>
@@ -3893,4 +3894,17 @@
     <string name="watch_workout_hrr_1">Sykkeen palautuminen 1 minuutin jälkeen: %1$d bpm</string>
     <string name="watch_workout_hrr_2">Sykkeen palautuminen 2 minuutin jälkeen: %1$d bpm</string>
     <string name="watch_workout_done">Valmis</string>
+    <string name="activity_run_dynamics_title">Juoksun dynamiikka</string>
+    <string name="activity_run_dynamics_usual">Ø: aiempien juoksujesi keskiarvo viimeisten 90 päivän ajalta (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø näkyy kolmen juoksudynamiikalla tallennetun juoksun jälkeen.</string>
+    <string name="activity_run_dynamics_cadence">Askeltiheys</string>
+    <string name="activity_run_dynamics_contact">Maakontakti (arvio)</string>
+    <string name="activity_run_dynamics_flight">Lentoaika (arvio)</string>
+    <string name="activity_run_dynamics_step_variability">Askelajan vaihtelu</string>
+    <string name="activity_run_dynamics_impact">Isku ranteessa</string>
+    <string name="activity_run_dynamics_swing">Käsivarren heilahdus</string>
+    <string name="activity_run_dynamics_forearm">Kyynärvarren kulma</string>
+    <string name="activity_run_dynamics_impact_balance">Iskun tasapaino vasen/oikea</string>
+    <string name="activity_run_dynamics_contact_balance">Kontaktin tasapaino vasen/oikea</string>
+    <string name="activity_run_dynamics_note">OpenWatch laski tämän kellon liikeantureista. Maakontakti ja lentoaika on arvioitu ranteesta; tasapaino heijastaa myös kättä, jossa kelloa pidät.</string>
 </resources>

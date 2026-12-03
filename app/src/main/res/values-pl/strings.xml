@@ -3865,6 +3865,7 @@
     <string name="openwatch_capability_recording">Utrzymywać nadawanie zegarka podczas nagrywania</string>
     <string name="openwatch_capability_live">Używać tętna z zegarka podczas nagrywania</string>
     <string name="openwatch_capability_settings">Udostępniać dzienny cel nawodnienia i jednostki</string>
+    <string name="openwatch_capability_dynamics">Odczytuj dynamikę biegów z zegarka</string>
     <string name="openwatch_just_now">przed chwilą</string>
     <string name="body_profile_openwatch_synced">Synchronizowane z OpenWatch</string>
     <string name="body_profile_openwatch_synced_updated">Synchronizowane z OpenWatch · zaktualizowano %1$s</string>
@@ -3959,4 +3960,17 @@
     <string name="watch_workout_hrr_1">Regeneracja tętna po 1 minucie: %1$d bpm</string>
     <string name="watch_workout_hrr_2">Regeneracja tętna po 2 minutach: %1$d bpm</string>
     <string name="watch_workout_done">Gotowe</string>
+    <string name="activity_run_dynamics_title">Dynamika biegu</string>
+    <string name="activity_run_dynamics_usual">Ø: średnia twoich wcześniejszych biegów z ostatnich 90 dni (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø pojawi się po trzech biegach z dynamiką biegu.</string>
+    <string name="activity_run_dynamics_cadence">Kadencja</string>
+    <string name="activity_run_dynamics_contact">Kontakt z podłożem (szacunek)</string>
+    <string name="activity_run_dynamics_flight">Czas lotu (szacunek)</string>
+    <string name="activity_run_dynamics_step_variability">Zmienność czasu kroku</string>
+    <string name="activity_run_dynamics_impact">Uderzenie na nadgarstku</string>
+    <string name="activity_run_dynamics_swing">Wymach ręki</string>
+    <string name="activity_run_dynamics_forearm">Kąt przedramienia</string>
+    <string name="activity_run_dynamics_impact_balance">Balans uderzenia lewa/prawa</string>
+    <string name="activity_run_dynamics_contact_balance">Balans kontaktu lewa/prawa</string>
+    <string name="activity_run_dynamics_note">Obliczone przez OpenWatch z czujników ruchu zegarka. Kontakt z podłożem i czas lotu są szacowane na nadgarstku; balans odzwierciedla też rękę, na której nosisz zegarek.</string>
 </resources>

@@ -3829,6 +3829,7 @@
     <string name="openwatch_capability_recording">Mantenere l\'orologio in trasmissione durante la registrazione</string>
     <string name="openwatch_capability_live">Usare la frequenza cardiaca dell\'orologio durante la registrazione</string>
     <string name="openwatch_capability_settings">Condividere l\'obiettivo di idratazione giornaliero e le unità di misura</string>
+    <string name="openwatch_capability_dynamics">Leggere la dinamica delle tue corse dall\'orologio</string>
     <string name="openwatch_just_now">proprio ora</string>
     <string name="body_profile_openwatch_synced">Sincronizzato con OpenWatch</string>
     <string name="body_profile_openwatch_synced_updated">Sincronizzato con OpenWatch · aggiornato %1$s</string>
@@ -3923,4 +3924,17 @@
     <string name="watch_workout_hrr_1">Recupero della frequenza cardiaca dopo 1 minuto: %1$d bpm</string>
     <string name="watch_workout_hrr_2">Recupero della frequenza cardiaca dopo 2 minuti: %1$d bpm</string>
     <string name="watch_workout_done">Fatto</string>
+    <string name="activity_run_dynamics_title">Dinamica di corsa</string>
+    <string name="activity_run_dynamics_usual">Ø: media delle tue corse precedenti negli ultimi 90 giorni (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø compare dopo tre corse con dinamica di corsa.</string>
+    <string name="activity_run_dynamics_cadence">Cadenza</string>
+    <string name="activity_run_dynamics_contact">Contatto al suolo (stima)</string>
+    <string name="activity_run_dynamics_flight">Tempo di volo (stima)</string>
+    <string name="activity_run_dynamics_step_variability">Variabilità del tempo del passo</string>
+    <string name="activity_run_dynamics_impact">Impatto al polso</string>
+    <string name="activity_run_dynamics_swing">Oscillazione del braccio</string>
+    <string name="activity_run_dynamics_forearm">Angolo dell\'avambraccio</string>
+    <string name="activity_run_dynamics_impact_balance">Equilibrio d\'impatto sx/dx</string>
+    <string name="activity_run_dynamics_contact_balance">Equilibrio di contatto sx/dx</string>
+    <string name="activity_run_dynamics_note">Calcolato da OpenWatch dai sensori di movimento dell\'orologio. Contatto al suolo e volo sono stimati al polso; l\'equilibrio riflette anche il braccio su cui porti l\'orologio.</string>
 </resources>

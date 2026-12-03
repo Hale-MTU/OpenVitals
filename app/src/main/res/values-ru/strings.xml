@@ -3866,6 +3866,7 @@
     <string name="openwatch_capability_recording">Поддерживать передачу с часов во время записи</string>
     <string name="openwatch_capability_live">Использовать пульс с часов во время записи</string>
     <string name="openwatch_capability_settings">Обмениваться дневной целью по гидратации и единицами измерения</string>
+    <string name="openwatch_capability_dynamics">Читать динамику пробежек с часов</string>
     <string name="openwatch_just_now">только что</string>
     <string name="body_profile_openwatch_synced">Синхронизируется с OpenWatch</string>
     <string name="body_profile_openwatch_synced_updated">Синхронизируется с OpenWatch · обновлено %1$s</string>
@@ -3960,4 +3961,17 @@
     <string name="watch_workout_hrr_1">Восстановление пульса через 1 минуту: %1$d уд/мин</string>
     <string name="watch_workout_hrr_2">Восстановление пульса через 2 минуты: %1$d уд/мин</string>
     <string name="watch_workout_done">Готово</string>
+    <string name="activity_run_dynamics_title">Динамика бега</string>
+    <string name="activity_run_dynamics_usual">Ø: среднее по прошлым пробежкам за 90 дней (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø появится после трёх пробежек с динамикой бега.</string>
+    <string name="activity_run_dynamics_cadence">Каденс</string>
+    <string name="activity_run_dynamics_contact">Контакт с землёй (оценка)</string>
+    <string name="activity_run_dynamics_flight">Время полёта (оценка)</string>
+    <string name="activity_run_dynamics_step_variability">Вариабельность времени шага</string>
+    <string name="activity_run_dynamics_impact">Удар на запястье</string>
+    <string name="activity_run_dynamics_swing">Мах рукой</string>
+    <string name="activity_run_dynamics_forearm">Угол предплечья</string>
+    <string name="activity_run_dynamics_impact_balance">Баланс удара лево/право</string>
+    <string name="activity_run_dynamics_contact_balance">Баланс контакта лево/право</string>
+    <string name="activity_run_dynamics_note">Рассчитано OpenWatch по датчикам движения часов. Контакт с землёй и время полёта оцениваются по запястью; баланс отражает и руку, на которой надеты часы.</string>
 </resources>

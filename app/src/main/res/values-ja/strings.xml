@@ -3867,6 +3867,7 @@
     <string name="openwatch_capability_recording">記録中にウォッチのストリーミングを維持する</string>
     <string name="openwatch_capability_live">記録中にウォッチの心拍数を使う</string>
     <string name="openwatch_capability_settings">1日の水分目標と単位を共有する</string>
+    <string name="openwatch_capability_dynamics">ウォッチからランニングダイナミクスを読み取る</string>
     <string name="openwatch_just_now">たった今</string>
     <string name="body_profile_openwatch_synced">OpenWatch と同期</string>
     <string name="body_profile_openwatch_synced_updated">OpenWatch と同期 · %1$sに更新</string>
@@ -3961,4 +3962,17 @@
     <string name="watch_workout_hrr_1">1 分後の心拍回復: %1$d bpm</string>
     <string name="watch_workout_hrr_2">2 分後の心拍回復: %1$d bpm</string>
     <string name="watch_workout_done">完了</string>
+    <string name="activity_run_dynamics_title">ランニングダイナミクス</string>
+    <string name="activity_run_dynamics_usual">Ø: 過去90日間の以前のランの平均 (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø はランニングダイナミクス付きのランが3回たまると表示されます。</string>
+    <string name="activity_run_dynamics_cadence">ピッチ</string>
+    <string name="activity_run_dynamics_contact">接地時間（推定）</string>
+    <string name="activity_run_dynamics_flight">滞空時間（推定）</string>
+    <string name="activity_run_dynamics_step_variability">ステップ時間のばらつき</string>
+    <string name="activity_run_dynamics_impact">手首での衝撃</string>
+    <string name="activity_run_dynamics_swing">腕振り</string>
+    <string name="activity_run_dynamics_forearm">前腕の角度</string>
+    <string name="activity_run_dynamics_impact_balance">衝撃の左右バランス</string>
+    <string name="activity_run_dynamics_contact_balance">接地の左右バランス</string>
+    <string name="activity_run_dynamics_note">OpenWatch がウォッチのモーションセンサーから算出しました。接地時間と滞空時間は手首での推定値です。左右バランスにはウォッチを着けている腕の影響も含まれます。</string>
 </resources>

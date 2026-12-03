@@ -231,4 +231,24 @@ class OpenVitalsDatabaseMigrationTest {
         // Nothing else: Health Connect holds what the devices wrote, and the dashboard tables stay.
         verify(exactly = 3) { db.execSQL(any()) }
     }
+
+    @Test
+    fun `version eighteen adds the run dynamics table and copies nothing`() {
+        val db = mockk<SupportSQLiteDatabase>(relaxed = true)
+
+        OpenVitalsDatabase.MIGRATION_18_19.migrate(db)
+
+        assertEquals(18, OpenVitalsDatabase.MIGRATION_18_19.startVersion)
+        assertEquals(19, OpenVitalsDatabase.MIGRATION_18_19.endVersion)
+        verify {
+            db.execSQL(
+                match {
+                    it.contains("CREATE TABLE IF NOT EXISTS `run_dynamics_minutes`") &&
+                        it.contains("PRIMARY KEY(`device_id`, `minute_millis`)")
+                },
+            )
+        }
+        verify { db.execSQL(match { it.contains("index_run_dynamics_minutes_workout_start_millis") }) }
+        verify(exactly = 2) { db.execSQL(any()) }
+    }
 }

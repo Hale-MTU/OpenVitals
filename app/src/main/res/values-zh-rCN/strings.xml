@@ -3800,6 +3800,7 @@
     <string name="openwatch_capability_recording">记录时保持手表持续传输</string>
     <string name="openwatch_capability_live">记录时使用手表的心率</string>
     <string name="openwatch_capability_settings">共享你的每日饮水目标和单位</string>
+    <string name="openwatch_capability_dynamics">从手表读取跑步动态</string>
     <string name="openwatch_just_now">刚刚</string>
     <string name="body_profile_openwatch_synced">与 OpenWatch 保持同步</string>
     <string name="body_profile_openwatch_synced_updated">与 OpenWatch 保持同步 · 更新于%1$s</string>
@@ -3894,4 +3895,17 @@
     <string name="watch_workout_hrr_1">1 分钟后的心率恢复：%1$d bpm</string>
     <string name="watch_workout_hrr_2">2 分钟后的心率恢复：%1$d bpm</string>
     <string name="watch_workout_done">完成</string>
+    <string name="activity_run_dynamics_title">跑步动态</string>
+    <string name="activity_run_dynamics_usual">Ø：过去 90 天内此前跑步的平均值 (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">记录三次带跑步动态的跑步后显示 Ø。</string>
+    <string name="activity_run_dynamics_cadence">步频</string>
+    <string name="activity_run_dynamics_contact">触地时间（估算）</string>
+    <string name="activity_run_dynamics_flight">腾空时间（估算）</string>
+    <string name="activity_run_dynamics_step_variability">步时变异</string>
+    <string name="activity_run_dynamics_impact">手腕冲击</string>
+    <string name="activity_run_dynamics_swing">摆臂幅度</string>
+    <string name="activity_run_dynamics_forearm">前臂角度</string>
+    <string name="activity_run_dynamics_impact_balance">冲击左右平衡</string>
+    <string name="activity_run_dynamics_contact_balance">触地左右平衡</string>
+    <string name="activity_run_dynamics_note">由 OpenWatch 根据手表的运动传感器计算。触地与腾空时间为手腕估算值；左右平衡也受佩戴手表的手臂影响。</string>
 </resources>

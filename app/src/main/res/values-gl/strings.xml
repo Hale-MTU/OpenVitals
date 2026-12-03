@@ -3870,6 +3870,7 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="openwatch_capability_recording">Manter o reloxo transmitindo mentres gravas</string>
     <string name="openwatch_capability_live">Usar a frecuencia cardíaca do reloxo mentres gravas</string>
     <string name="openwatch_capability_settings">Compartir o teu obxectivo diario de hidratación e as túas unidades</string>
+    <string name="openwatch_capability_dynamics">Ler a dinámica das túas carreiras desde o reloxo</string>
     <string name="openwatch_just_now">agora mesmo</string>
     <string name="body_profile_openwatch_synced">Sincronizado con OpenWatch</string>
     <string name="body_profile_openwatch_synced_updated">Sincronizado con OpenWatch · actualizado %1$s</string>
@@ -3964,4 +3965,17 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="watch_workout_hrr_1">Recuperación da frecuencia cardíaca tras 1 minuto: %1$d ppm</string>
     <string name="watch_workout_hrr_2">Recuperación da frecuencia cardíaca tras 2 minutos: %1$d ppm</string>
     <string name="watch_workout_done">Feito</string>
+    <string name="activity_run_dynamics_title">Dinámica de carreira</string>
+    <string name="activity_run_dynamics_usual">Ø: media das túas carreiras anteriores nos últimos 90 días (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø aparece tras tres carreiras con dinámica de carreira.</string>
+    <string name="activity_run_dynamics_cadence">Cadencia</string>
+    <string name="activity_run_dynamics_contact">Contacto co chan (estimación)</string>
+    <string name="activity_run_dynamics_flight">Tempo de voo (estimación)</string>
+    <string name="activity_run_dynamics_step_variability">Variabilidade do tempo de paso</string>
+    <string name="activity_run_dynamics_impact">Impacto no pulso</string>
+    <string name="activity_run_dynamics_swing">Balanceo do brazo</string>
+    <string name="activity_run_dynamics_forearm">Ángulo do antebrazo</string>
+    <string name="activity_run_dynamics_impact_balance">Equilibrio de impacto esq./dta.</string>
+    <string name="activity_run_dynamics_contact_balance">Equilibrio de contacto esq./dta.</string>
+    <string name="activity_run_dynamics_note">Calculado por OpenWatch cos sensores de movemento do reloxo. O contacto e o voo estímanse no pulso; o equilibrio tamén reflicte o brazo no que levas o reloxo.</string>
 </resources>
