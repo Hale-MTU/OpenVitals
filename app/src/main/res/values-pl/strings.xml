@@ -4099,4 +4099,7 @@
         <item quantity="many">W ciągu ostatnich 7 dni %d przypomnień dotarło z opóźnieniem lub wcale.</item>
         <item quantity="other">W ciągu ostatnich 7 dni %d przypomnienia dotarło z opóźnieniem lub wcale.</item>
     </plurals>
+    <string name="medications_catalog_register">Rejestr leków</string>
+    <string name="medications_catalog_hint">Nazwy są podpowiadane z publicznego rejestru leków dopuszczonych do obrotu. To tylko nazwy: nic o leku nie jest sprawdzane.</string>
+    <string name="medications_catalog_source">Nazwy z: %1$s. Dane z dnia %2$s.</string>
 </resources>

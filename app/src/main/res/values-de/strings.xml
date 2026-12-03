@@ -4021,4 +4021,7 @@
         <item quantity="one">In den letzten 7 Tagen kam %d Erinnerung verspätet oder gar nicht an.</item>
         <item quantity="other">In den letzten 7 Tagen kamen %d Erinnerungen verspätet oder gar nicht an.</item>
     </plurals>
+    <string name="medications_catalog_register">Arzneimittelregister</string>
+    <string name="medications_catalog_hint">Die Namen stammen aus einem öffentlichen Register zugelassener Arzneimittel. Es sind nur Namen: Über das Medikament wird nichts geprüft.</string>
+    <string name="medications_catalog_source">Namen von: %1$s. Datenstand %2$s.</string>
 </resources>

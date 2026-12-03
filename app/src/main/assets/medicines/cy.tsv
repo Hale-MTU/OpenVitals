@@ -1,0 +1,2253 @@
+# source: European Medicines Agency, Article 57 database
+# licence: reuse allowed when EMA is acknowledged as the source
+# data: 2026-11-05
+# revision: EMA/518502/2018, Rev.91
+# columns: name	substance	route	form	strength	atc	code
+7,5 Mg Stada	Lenalidomide	Oral Use
+[18f] Fdg	Fludeoxyglucose (18f)	Intravenous Use
+Abator	Atorvastatin	Oral Use
+Abernil	Naltrexone Hydrochloride	Oral Use
+Abidalo	Apixaban	Oral Use
+Abiraterone Farmoz	Abiraterone Acetate	Oral Use
+Abiraterone Pharmazac	Abiraterone Acetate	Oral Use
+Abiraterone Sandoz	Abiraterone Acetate	Oral Use
+Abiraterone Sapiens	Abiraterone Acetate	Oral Use
+Abiraterone Tecnigen	Abiraterone Acetate	Oral Use
+Absken	Prucalopride	Oral Use
+Abstral	Fentanyl	Sublingual Use
+Acapril	Ramipril	Oral Use
+Acarilbial	Benzyl Benzoate	Cutaneous Use
+Accu-Thyrox	Levothyroxine Sodium	Oral Use
+Aceclonac	Aceclofenac	Oral Use
+Aceprotin	Captopril	Oral Use
+Acetazolamide Remedica	Acetazolamide	Oral Use
+Aciclovir Accord	Aciclovir	Intravenous Use
+Aciclovir Noridem	Aciclovir	Intravenous Use
+Acmotren	Isotretinoin	Oral Use
+Acnatac	Clindamycin, Tretinoin	Cutaneous Use
+Actibon	Alendronic Acid, Cholecalciferol	Oral Use
+Actilyse	Alteplase	Intravenous Use
+Actilyse Cathflo	Alteplase	Intravenous Use
+Actonel Oaw/«μία Φορά Την Εβδομάδα»	Risedronate Sodium	Oral Use
+Actonel «2 Συνεχόμενεσ Ημέρεσ Το Μήνα»	Risedronate Sodium	Oral Use
+Adacel	Aluminium Phosphate, Diphtheria Toxoid, Tetanus Toxoid, Pertussis Toxoid, Pertussis Filamentous Haemagglutinin, Pertussis Pertactin, Pertussis Fimbrial Agglutinogens (Fim) 2 And 3	Intramuscular Use, Subcutaneous Use
+Adaferin	Adapalene	Cutaneous Use
+Adagrel	Clopidogrel	Oral Use
+Addamel N	Sodium Molybdate Dihydrate, Zinc Chloride, Ferric Chloride Hexahydrate, Potassium Iodide, Sodium Fluoride, Sodium Selenite, Chromium Chloride Hexahydrate, Copper Chloride Dihydrate, Manganese Chloride Tetrahydrate	Intravenous Use
+Addamel-N ® New	Sodium Molybdate Dihydrate, Zinc Chloride, Ferric Chloride Hexahydrate, Potassium Iodide, Sodium Fluoride, Chromium Chloride Hexahydrate, Copper Chloride Dihydrate, Manganese Chloride Tetrahydrate, Sodium Selenite Anhydrous	Intravenous Use
+Adelone	Prednisolone Sodium Phosphate	Ocular Use
+Adrenaline Demo Abee	Adrenaline Hydrogen Tartrate	Intracardiac Use, Intramuscular Use, Intraosseous Use, Intrathecal Use, Intravenous Use, Subcutaneous Use
+Adriblastina	Doxorubicin Hydrochloride	Intravenous Use, Intravesical Use
+Advantan	Methylprednisolone Aceponate	Cutaneous Use
+Advecit	Temozolomide	Oral Use
+Afatinib Afatinib	Afatinib	Oral Use
+Afatinib Sapiens	Afatinib	Oral Use
+Afentral	Paroxetine	Oral Use
+Afiten	Amlodipine	Oral Use
+Agelmin	Cetirizine Dihydrochloride	Oral Use
+Aggrastat	Tirofiban Hydrochloride Monohydrate	Intravenous Use
+Aglimon	Vildagliptin	Oral Use
+Agregex	Clopidogrel Hydrogen Sulfate	Oral Use
+Aidol	Mefenamic Acid	Oral Use
+Airtal	Aceclofenac	Oral Use
+Akamon	Bromazepam	Oral Use
+Akilen	Verapamil Hydrochloride	Oral Use
+Akineton Retard	Biperiden Hydrochloride	Oral Use
+Aklonil	Clonazepam	Oral Use
+Aktiprol	Amisulpride	Oral Use
+Albigone	Lisinopril Anhydrous	Oral Use
+Albiomin	Human Serum Albumin	Intravenous Use
+Albuman	Human Serum Albumin	Intravenous Use
+Albumeon	Human Plasma Protein	Intravenous Use
+Albunorm	Human Serum Albumin	Intravenous Use
+Alburex	Human Plasma Protein	Intravenous Use
+Alcaine	Proxymetacaine Hydrochloride	Ocular Use
+Aldocumar	Warfarin Sodium	Oral Use
+Aldosomnil	Lormetazepam	Oral Use
+Alendronic Acid Aurobindo	Sodium Alendronate Trihydrate	Oral Use
+Alertan	Donepezil Hydrochloride Monohydrate	Oral Use
+Alfagem	Ceftazidime	Intramuscular Use, Intravenous Use
+Alfinor	Betahistine Dihydrochloride	Oral Use
+Alfoxan	Mefenamic Acid	Oral Use
+Alfural	Alfuzosin Hydrochloride	Oral Use
+Alfuzosin Aurobindo	Alfuzosin Hydrochloride	Oral Use
+Algofen	Paracetamol	Oral Use, Rectal Use
+Algofen Duofast	Paracetamol, Caffeine	Oral Use
+Algofrenelle	Ibuprofen Lysine	Vaginal Use
+Algovil	Ibuprofen	Oral Use
+Algovil Rapid	Ibuprofen	Oral
+Alivixa	Bilastine	Oral Use
+Alivixa-D	Bilastine	Oral Use
+Allegra Hives	Fexofenadine Hydrochloride	Oral Use
+Allopurinol Accord	Allopurinol	Oral Use
+Alluzience	Clostridium Botulinum A, Strain Hall, Neurotoxin Heavy Chain Complex With Hemagglutinin, And With Neurotoxin, And With Non-Toxin Non-Hemagglutinin	Intramuscular Use
+Almiral	Diclofenac Sodium	Cutaneous Use, Intramuscular Use, Intravenous Use, Oral Use, Rectal Use
+Almiral Forte	Diclofenac Diethylamine	Cutaneous Use
+Alopatan	Olopatadine	Ocular Use
+Alopron	Allopurinol	Oral Use
+Alprazolam Sapiens	Alprazolam	Oral Use
+Alprazolam Tad	Alprazolam	Oral Use
+Alsamod	Olmesartan Medoxomil, Amlodipine	Oral Use
+Alutril Forte	Aluminium Oxide, Hydrated, Magnesium Trisilicate	Oral Use
+Alverix	Amiloride Hydrochloride Dihydrate	Oral Use
+Alvesco	Ciclesonide	Inhalation Use
+Alzedem	Memantine Hydrochloride	Oral Use
+Alzkar	Memantine Hydrochloride, Donepezil Hydrochloride	Oral Use
+Amant	Bromazepam	Oral Use
+Amaryl	Glimepiride	Oral Use
+Ambisome Liposomal	Amphotericin B	Intravenous Use
+Ambrisentan Delorbis	Ambrisentan	Oral Use
+Ambrisentan Msn	Ambrisentan	Oral Use
+Ambrisentan Sapiens	Ambrisentan	Oral Use
+Amesol	Levofloxacin Hemihydrate	Oral Use
+Amicor	Atorvastatin	Oral Use
+Amicor Plus	Atorvastatin, Ezetimibe	Oral Use
+Amika-Synto	Amikacin	Intramuscular Use, Intraperitoneal Use, Intravenous Use
+Amikacin Vioser	Amikacin Sulfate	Intravenous Use
+Amiloride Accord Healthcare	Amiloride Hydrochloride Dihydrate	Oral Use
+Aminoplasmal E	Valine, Alanine, Arginine, Histidine, Isoleucine, Leucine, Methionine, Phenylalanine, Proline, Serine, Threonine, Tyrosine, Aspartic Acid, Disodium Phosphate Dodecahydrate, Glutamic Acid, Glycine, Tryptophan, Sodium Hydroxide, Lysine Hydrochloride, Potassium Acetate, Sodium Acetate Trihydrate, Magnesium Chloride	Intravenous Use
+Amiodarone Aurobindo	Amiodarone Hydrochloride	Oral Use
+Amiodarone Medochemie	Amiodarone Hydrochloride	Oral Use
+Amirol	Amitriptyline Hydrochloride	Oral Use
+Amiβusin	Bupivacaine Hydrochloride, Anhydrous	Epidural Use, Infiltration, Intraarticular Use, Perineural Use
+Amlobe	Amlodipine	Oral Use
+Amlodipin Accord	Amlodipine	Oral Use
+Amlodipine Iasis	Amlodipine	Oral Use
+Amlodipine+valsartan+hydrochlorothiazide Genepharm	Valsartan, Amlodipine, Hydrochlorothiazide	Oral Use
+Amlodipine/Valsartan/Hydrochlorothiazide Elpen	Valsartan, Amlodipine, Hydrochlorothiazide	Oral Use
+Amlorine	Amlodipine	Oral Use
+Amodiaquine Remedica	Amodiaquine	Oral Use
+Amoduo	Bisoprolol Fumarate, Amlodipine	Oral Use
+Amoxapen	Amoxicillin	Oral Use
+Amoxicillin Medochemie	Amoxicillin	Intramuscular Use, Intravenous Use
+Amoxil	Amoxicillin	Oral Use
+Amphotericin B Liposomal Tillomed	Amphotericin B	Intravenous Use
+Ampicillin/Sulbactam Aptapharma	Ampicillin, Sulbactam	Intramuscular Use, Intravenous Use
+Anabact	Metronidazole Ph. Eur.	Cutaneous Use
+Anafranil	Clomipramine Hydrochloride	Oral Use
+Anafranil® Sr	Clomipramine Hydrochloride	Oral Use
+Anagrelide Aop	Anagrelide	Oral Use
+Analgiser	Paracetamol	Oral Use
+Anapen	Adrenaline	Intramuscular Use
+Anapen Junior	Adrenaline	Intramuscular Use
+Anargil	Danazol	Oral Use
+Andropecia	Finasteride	Oral Use
+Androxil	Minoxidil	Cutaneous Use
+Angiopent Retard	Pentoxifylline	Oral Use
+Angusta	Misoprostol	Oral Use
+Anticold	Echinacea Purpurea L. Moench Dry Extract	Oral Use
+Antivom	Betahistine Dihydrochloride	Oral Use
+Apel	Linezolid	Oral Use
+Apixaban	Apixaban	Oral Use
+Apixaban Farmaprojects	Apixaban	Oral Use
+Apixaban Iasis	Apixaban	Oral
+Apixaban Mylan	Apixaban	Oral Use
+Apixaban Sandoz	Apixaban	Oral Use
+Apixaban Sapiens	Apixaban	Oral, Oral Use
+Apixaban Stada	Apixaban	Oral Use
+Apixaban Viatris	Apixaban	Oral Use
+Apleria	Eplerenone	Oral Use
+Apo-Go Pfs	Apomorphine Hydrochloride Hemihydrate	Subcutaneous Use
+Apo-Go Συσκευή Τύπου Πένασ	Apomorphine Hydrochloride Hemihydrate	Subcutaneous Use
+Aponil	Nimesulide	Oral Use
+Apotel	Paracetamol	Intravenous Use
+Apotel Cold & Flu Day & Night	Chlorphenamine Maleate, Paracetamol | Pseudoephedrine Hydrochloride, Acetylcysteine, Paracetamol	Oral Use
+Apotel Hot Lemon & Honey	Paracetamol	Oral Use
+Apotel Max	Paracetamol	Intravenous Use
+Apotel Plus	Paracetamol, Lidocaine Hydrochloride	Intramuscular Use
+Apredonav	Ivabradine Hydrochloride	Oral Use
+Apremilast Ebewe	Apremilast	Oral Use
+Apremilast Sandoz	Apremilast	Oral Use
+Apremilast Stada	Apremilast	Oral Use
+Aquetia	Quetiapine	Oral Use
+Archifar	Meropenem Anhydrous	Intravenous Use
+Arcoxia	Etoricoxib	Oral Use
+Aregalu	Teriflunomide	Oral Use
+Aremed	Anastrozole	Oral Use
+Areston	Diclofenac Potassium	Oral Use
+Arfarel	Clindamycin	Cutaneous Use
+Aricept	Donepezil Hydrochloride	Oral Use
+Arimidex	Anastrozole	Oral Use
+Aripiprazole Aurobindo	Aripiprazole	Oral Use
+Aripiprazole Krka	Aripiprazole	Oral Use
+Aripiprazole Stada	Aripiprazole	Intramuscular Use
+Arketis	Paroxetine	Oral Use
+Arlevert	Cinnarizine, Dimenhydrinate	Oral Use
+Arogio	Teriflunomide	Oral Use
+Arotan	Leflunomide	Oral Use
+Arsenic Trioxide Tillomed	Arsenic Trioxide	Intravenous Use
+Artepro	Rosuvastatin	Oral Use
+Arthrinal	Tenoxicam	Oral Use
+Arthryal	Sodium Hyaluronate	Intraarticular Use
+Articlox	Hydroxocobalamin	Intramuscular Use
+Arvekap	Triptorelin	Intramuscular Use, Subcutaneous Use
+Asacol	Mesalazine	Oral Use, Rectal Use
+Aspendos	Modafinil	Oral Use
+Aspirem	Acetylsalicylic Acid	Oral Use
+Aspirin	Acetylsalicylic Acid	Oral Use
+Aspirin Ec	Acetylsalicylic Acid	Oral Use
+Aspirin-C	Ascorbic Acid, Acetylsalicylic Acid	Oral Use
+Aspro Clear	Acetylsalicylic Acid	Oral Use
+Astizia	Apremilast	Oral Use
+Atacand	Candesartan Cilexetil	Oral Use
+Atacand Plus	Hydrochlorothiazide, Candesartan Cilexetil	Oral Use
+Ataline	Terbutaline Sulfate	Oral Use
+Atanto	Aprepitant	Oral Use
+Atarax	Hydroxyzine Hydrochloride	Oral Use
+Atazanavir Remedica	Atazanavir	Oral Use
+Atodel	Prazosin	Oral Use
+Atoritimb	Atorvastatin, Ezetimibe	Oral Use
+Atorstan	Atorvastatin	Oral Use
+atorvastatin Aurobindo	Atorvastatin	Oral Use
+Atorvastatin Aurobindo	Atorvastatin	Oral Use
+Atorvastatin Krka	Atorvastatin	Oral Use
+Atorvastatin Sandoz	Atorvastatin	Oral Use
+Atronate	Risedronate Sodium 2.5-Hydrate	Oral Use
+Atronate Once A Week	Risedronate Sodium	Oral Use
+Atropine Sulfate	Atropine Sulfate	Ocular Use
+Atropine Αρητη	Atropine Sulfate	Intramuscular Use, Intravenous Use, Subcutaneous Use
+Atrovent	Ipratropium Bromide	Inhalation Use
+Atrovent	Ipratropium Bromide Anhydrous	Inhalation Use
+Audax	Choline Salicylate Solution Bp	Auricular Use
+Augmentin	Amoxicillin, Clavulanic Acid	Oral Use
+Augmentin Es	Amoxicillin, Clavulanic Acid	Oral Use
+Augmentin Mixed Fruit	Amoxicillin, Clavulanic Acid	Oral Use
+Autnami	Metformin Hydrochloride, Linagliptin	Oral Use
+Avassos	Ceftizoxime Sodium	Intramuscular Use, Intravenous Use
+Avaxim	Algeldrate, Inactivated Hepatitis A Virus (Gbm Strain)	Intramuscular Use, Subcutaneous Use
+Avelox	Moxifloxacin	Intravenous Use, Oral Use
+Avernol	Carvedilol	Oral Use
+Avodart	Dutasteride	Oral Use
+Avotrin	Hyoscine Butylbromide	Intramuscular Use, Intravenous Use, Subcutaneous Use
+Axelovert	Budesonide	Nasal Use
+Axetine	Cefuroxime	Intramuscular Use, Intravenous Use, Oral Use
+Axitinib Sandoz	Axitinib	Oral Use
+Axitinib Stada	Axitinib	Oral Use
+Axium-Opto	Dexamethasone Phosphate	Ocular Use
+Azacitidine Koanaa 25 Mg/Ml	Azacitidine	Subcutaneous Use
+Azacitidine Sandoz	Azacitidine	Subcutaneous Use
+Azacitidine Stada	Azacitidine	Subcutaneous Use
+Azalonum	Cinnarizine, Dimenhydrinate	Oral Use
+Azemista	Azelastine Hydrochloride, Fluticasone Propionate	Nasal Use
+Azepium	Diazepam	Intramuscular Use, Intravenous Use, Rectal Use
+Azeptil	Tranexamic Acid	Intravenous Use, Oral Use
+Azipron	Rasagiline Tartrate	Oral Use
+Azithran	Azithromycin	Oral Use
+Azithromycin Altan Pharmaceuticals, S.A.	Azithromycin	Intravenous Use
+Azithromycin Jubilant	Azithromycin	Oral Use
+Azyter	Azithromycin Dihydrate	Ocular Use
+Azzalure	Clostridium Botulinum A, Strain Hall, Neurotoxin Heavy Chain Complex With Hemagglutinin, And With Neurotoxin, And With Non-Toxin Non-Hemagglutinin	Intramuscular Use
+Bacteriostatic Water For Injection	Benzyl Alcohol	Intramuscular Use, Intravenous Use
+Bactoced	Bosentan	Oral Use
+Bactrimel Forte	Sulfamethoxazole, Trimethoprim	Oral Use
+Bactroban	Mupirocin Calcium	Cutaneous Use
+Balance	Magnesium Chloride Hexahydrate, Sodium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate, Sodium (S)-Lactate Solution	Intraperitoneal Use
+Beclometasone Formoterol Genetic	Beclometasone Dipropionate, Formoterol Fumarate Dihydrate	Inhalation Use
+Begalin-P	Ampicillin, Sulbactam	Intramuscular Use, Intravenous Use
+Bencet Mouth Spray	Benzydamine Hydrochloride, Cetylpyridinium Chloride Monohydrate	Oromucosal Use
+Bendamustin Ledpharm	Bendamustine Hydrochloride	Intravenous Use
+Bendamustine Accord	Bendamustine Hydrochloride	Intravenous Use
+Bent	Procyclidine Hydrochloride	Oral Use
+Benylin Children’s Night Coughs	Diphenhydramine Hydrochloride, Levomenthol	Oral Use
+Benylin Mucus Cough Warm Honey & Lemon Flavour	Guaifenesin	Oral Use
+Benzhexol	Trihexyphenidyl Hydrochloride	Oral Use
+Benzylpenicillin Cooper	Benzylpenicillin Sodium	Intramuscular Use, Intravenous Use
+Berinert	Human C1-Esterase Inhibitor	Intravenous Use, Subcutaneous Use
+Beriplex P/N	Human Coagulation Factor Ix, Protein C, Human Coagulation Factor Vii, Protein S, Human Coagulation Factor Ii, Human Coagulation Factor X	Intravenous Use
+Bermoxel	Praziquantel	Oral Use
+Berovent	Salbutamol Sulfate, Ipratropium Bromide	Inhalation Use
+Berozol	Pantoprazole	Intravenous Use
+Berozol	Pantoprazole Sodium Sesquihydrate	Oral
+Beta-Synto	Betahistine Dihydrochloride	Oral Use
+Betac	Betaxolol Hydrochloride	Oral Use
+Betacort	Fusidic Acid, Betamethasone	Cutaneous Use
+Betafusin	Betamethasone Valerate, Fusidic Acid	Cutaneous Use
+Betahistine Aurobindo	Betahistine Dihydrochloride	Oral Use
+Betaisodona	Povidone, Iodinated Ph. Eur.	Cutaneous Use, Oromucosal Use, Vaginal Use
+Betaisodona Standardised	Povidone, Iodinated Ph. Eur.	Cutaneous Use
+Betaisodona Throat	Povidone, Iodinated Ph. Eur.	Cutaneous Use
+Betaloc Zok	Metoprolol Tartrate	Oral Use
+Betaserc	Betahistine Dihydrochloride	Oral Use
+Betnovate	Betamethasone Valerate	Cutaneous Use
+Betrimine	Thiamine Hydrochloride, Cyanocobalamin, Pyridoxine Hydrochloride	Intramuscular Use
+Bezanin	Azithromycin	Oral Use
+Bi-Prenessa	Bisoprolol Fumarate, Perindopril Arginine	Oral Use
+Bicalutamide Rafarm	Bicalutamide	Oral Use
+Bicavera	Sodium Hydrogen Carbonate, Magnesium Chloride Hexahydrate, Sodium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate	Intraperitoneal Use
+Bicol	Carvedilol	Oral Use
+Bifized	Apixaban	Oral Use
+Bikalen	Bicalutamide	Oral Use
+Bilaz	Bilastine	Ocular Use, Oral Use
+Bileni	Azelastine Hydrochloride, Fluticasone Propionate	Nasal Use
+Bimatoprost Pharmathen	Bimatoprost	Ocular Use
+Binosto	Sodium Alendronate Trihydrate	Oral Use
+Bioflor	Saccharomyces Boulardii	Oral Use
+Bioflor	Saccharomyces Boulardii cncm I-745 Lyophilized	Oral Use
+Biorphen	Phenylephrine Hydrochloride	Intramuscular Use, Intravenous Use, Subcutaneous Use
+Biosonide	Budesonide	Inhalation Use
+Biphozyl	Magnesium, Sodium Ion, Chloride Ion, Hydrogen Phosphate, Hydrogen Carbonate, Potassium Ion	Haemodialysis, Intravenous Use
+Birmost	Bimatoprost	Ocular Use
+Birmost-Co	Timolol Maleate, Bimatoprost	Ocular Use
+Bischeme	Bismuth Oxide	Oral Use
+Bismuth Subcitrate Win Medica	Bismuth Oxide	Oral Use
+Bisolphyto	Althaea Extract, Thyme Dry Extract	Oral Use
+Bisoprolol Sapiens	Bisoprolol Fumarate	Oral Use
+Bivelen	Ivabradine	Oral Use
+Blissel	Estriol	Vaginal Use
+Blomensy	Rivaroxaban	Oral Use
+Bloonis	Olanzapine	Oral Use
+Bloxazoc	Metoprolol Succinate	Oral Use
+Bocapril	Captopril	Oral Use
+Bocouture	Clostridium Botulinum Neurotoxin Type A (150kd), Free Of Complexing Proteins	Intramuscular Use
+Body-Calcin D3	Cholecalciferol, Calcium	Oral Use
+Body-Calcin D3 Forte	Cholecalciferol, Calcium	Oral Use
+Bonamens	Teriparatide	Subcutaneous Use
+Bondapen® Oaw/«μία Φορά Την Εβδομάδα»	Risedronate Sodium	Oral Use
+Boostrix	Aluminium Phosphate, Pertussis Filamentous Haemagglutinin Adsorbed On Aluminium Hydroxide, Hydrated, Pertussis Toxoid Adsorbed On Aluminium Hydroxide, Hydrated, Tetanus Toxoid Adsorbed On Aluminium Hydroxide, Hydrated, Pertussis Pertactin Adsorbed On Aluminium Hydroxide, Hydrated, Diphtheria Toxoid Adsorbed On Aluminium Hydroxide, Hydrated, Algeldrate	Intramuscular Use
+Bortezomib Pharmazac	Bortezomib	Intravenous Use, Subcutaneous Use
+Bortezomib Stada	Bortezomib	Intravenous Use, Subcutaneous Use
+Bortezomib Teva	Bortezomib D-Mannitol	Intravenous Use
+Bortezomib Venus Pharma	Bortezomib	Intravenous Use, Subcutaneous Use
+Bosentan Accord	Bosentan	Oral Use
+Bosentan Aurobindo	Bosentan Monohydrate	Oral Use
+Botafex	Minoxidil	Cutaneous Use
+Botox	Botulinum Toxin, Type A, Purified Neurotoxin Component	Intradermal Use, Intramuscular Use
+Bradirem	Ivabradine	Oral Use
+Bralix	Chlordiazepoxide, Clidinium Bromide	Oral Use
+Bramitob	Tobramycin	Inhalation Use
+Brelung	Beclometasone Dipropionate, Formoterol Fumarate Dihydrate	Inhalation Use
+Brevibloc	Esmolol Hydrochloride	Intravenous Use
+Brexin	Piroxicam Betadex	Oral Use
+Brimonidine Tartrate / Timolol Kleva	Timolol Maleate, Brimonidine Tartrate	Ocular Use
+Brimontal	Brimonidine Tartrate	Ocular Use
+Brirem	Ticagrelor	Oral Use
+Brivaracetam Accord	Brivaracetam	Oral Use
+Brodilaten Noridem Enterprises	Salbutamol	Inhalation Use
+Bronchovent	Formoterol Fumarate Dihydrate	Inhalation Use
+Broncoteril	Formoterol Fumarate	Inhalation Use
+Brot	Metformin Hydrochloride	Oral Use
+Broxivan	Ambroxol Hydrochloride	Oral Use
+Brufedol	Ibuprofen	Oral Use
+Brufen	Ibuprofen	Oral Use
+Budenofalk	Budesonide	Oral Use
+Budesonide Kleva	Budesonide	Nasal Use
+Budosan	Budesonide	Rectal Use
+Bufar Easyhaler	Budesonide, Formoterol Fumarate Dihydrate	Inhalation Use
+Buscopan	Hyoscine Butylbromide	Oral Use
+Buscopan Plus	Paracetamol, Hyoscine Butylbromide	Oral Use
+Butamed	Butamirate Citrate	Oral Use
+Butolir	Budesonide	Inhalation Use
+Buvera	Buprenorphine	Transdermal Use
+Bysimin	Hyoscine Butylbromide	Intramuscular Use, Intravenous Use, Subcutaneous Use
+C E C L O R Mr	Cefaclor	Oral Use
+Caden	Adenosine	Intravenous Use
+Calcium Folinate Aviral	Calcium Folinate Hydrate	Intramuscular Use, Intravenous Use
+Calcium Folinate Normon	Calcium Folinate	Intramuscular Use, Intravenous Use
+Calcium Lactate Remedica	Calcium Lactate Pentahydrate	Oral Use
+Calpol Infant	Paracetamol	Oral Use
+Calpol Six Plus	Paracetamol	Oral Use
+Calpol Sugar Free Infant	Paracetamol	Oral Use
+Calrecia	Calcium Chloride Dihydrate	Intravenous Use
+Calsource	Calcium Carbonate, Calcium Lactate Gluconate	Oral Use
+Candepress	Candesartan Cilexetil	Oral Use
+Candepress Comp	Hydrochlorothiazide, Candesartan Cilexetil	Oral Use
+Candesartan Krka	Candesartan Cilexetil	Oral Use
+Candesartan Tad	Candesartan Cilexetil	Oral Use
+Candesartan/Hydrochlorothiazide Krka	Hydrochlorothiazide, Candesartan Cilexetil	Oral Use
+Candexin	Indapamide, Candesartan Cilexetil	Oral Use
+Candiplas	Miconazole Nitrate	Cutaneous Use
+Candiplas H	Miconazole Nitrate, Hydrocortisone	Cutaneous Use
+Canesten	Clotrimazole	Cutaneous Use, Vaginal Use
+Capecitabine Koanaa 150mg	Capecitabine	Oral
+Capecitabine Koanaa 500mg	Capecitabine	Oral Use
+Carbimazole Remedica	Carbimazole	Oral Use
+Carbomix	Charcoal, Activated	Oral Use
+Carbon Dioxide Linde	Carbon Dioxide	Inhalation Use
+Carboplatin Accord	Carboplatin	Intravenous Use
+Carboplatin Accord Healthcare	Carboplatin	Intravenous Use
+Carboplatin Hospira	Carboplatin	Intravenous Use
+Cardamlo	Amlodipine	Oral Use
+Cardilor	Amiodarone Hydrochloride	Oral Use
+Cardura	Doxazosin Mesilate	Oral Use
+Carmustine Accord	Carmustine	Intravenous Use
+Carmustine Msn	Carmustine	Intravenous Use
+Carvidex	Carvedilol	Oral Use
+Casodex	Bicalutamide	Oral Use
+Caspofungin Demo	Caspofungin	Intravenous Use
+Caspofungin Sapiens	Caspofungin	Intravenous Use
+Caspofungin Win Medica	Caspofungin	Intravenous Use
+Cataflam	Diclofenac Potassium	Oral Use
+Caveril	Verapamil Hydrochloride	Oral Use
+Caverject	Alprostadil	Intracavernous Use
+Ceclor	Cefaclor Monohydrate	Oral Use
+Cefazolin Codal-Synto	Cefazolin Sodium	Intramuscular Use, Intravenous Use
+Cefazolin Noridem	Cefazolin	Intramuscular Use, Intravenous Use
+Cefepim Noridem	Cefepime Dihydrochloride Monohydrate	Intravenous Use
+Cefepime Aptapharma	Cefepime Dihydrochloride Monohydrate	Intramuscular Use, Intravenous Use
+Cefepime Noridem	Cefepime	Intravenous Use
+Cefimed	Cefixime Trihydrate	Oral Use
+Cefixime Viatris	Cefixime Trihydrate	Oral Use
+Cefixime-Synto	Cefixime	Oral Use
+Cefizol	Cefazolin	Intramuscular Use, Intravenous Use
+Ceftriaxone Sapiens	Ceftriaxone Disodium Salt Hemiheptahydrate	Intravenous Use
+Ceftrix	Ceftriaxone	Intramuscular Use, Intravenous Use
+Ceftrix	Ceftriaxone, Lidocaine Hydrochloride	Intramuscular Use
+Cefurax	Cefuroxime Sodium	Intramuscular Use, Intravenous Use
+Cefuroxime Synto	Cefuroxime	Intramuscular Use, Intravenous Use, Oral Use
+Celebrex	Celecoxib	Oral Use
+Celecoxib Accord	Celecoxib	Oral Use
+Celmantin	Rosuvastatin	Oral Use
+Celmantin Plus	Ezetimibe, Rosuvastatin Calcium	Oral Use
+Cernevit	Retinol Palmitate, Ascorbic Acid, Biotin, Cholecalciferol, Cyanocobalamin, Dexpanthenol, Folic Acid, Nicotinamide, Pyridoxine Hydrochloride, Riboflavin Sodium Phosphate Dihydrate, All-Rac-Alfa-Tocopherol, Cocarboxylase Tetrahydrate	Intravenous Use
+Certican	Everolimus	Oral Use
+Cezid	Ceftazidime	Intramuscular Use, Intravenous Use
+Chemiderm	Terbinafine	Oral Use
+Chemiderm Τοπικό Αντιμυκnτιασικό Φάρμακο	Terbinafine Hydrochloride	Cutaneous Use
+Chloroquine Phosphate Remedica	Chloroquine Phosphate	Oral Use
+Chlorpromazine Remedica	Chlorpromazine Hydrochloride	Oral Use
+Cholecalciferol Aviral	Cholecalciferol	Oral Use
+Cholzet	Atorvastatin, Ezetimibe	Oral Use
+Choriomon	Chorionic Gonadotrophin, Human	Intramuscular Use, Subcutaneous Use
+Cifloxacin	Ciprofloxacin Hydrochloride	Auricular Use
+Cifoban	Sodium Citrate	Extracorporeal Use
+Cilodral	Citalopram	Oral Use
+Cilox	Ofloxacin	Oral Use
+Ciloxan	Ciprofloxacin	Ocular Use
+Cinacalcet (Ωσ Hydrochloride) Pharmazac	Cinacalcet	Oral Use
+Cinacalcet Rafarm	Cinacalcet	Oral Use
+Cinacalcet/Pharmazac	Cinacalcet	Oral Use
+Cinnaron	Cinnarizine	Oral Use
+Cipocal	Calcipotriol, Anhydrous	Cutaneous Use
+Cipralex	Escitalopram Oxalate	Oral Use
+Ciproflox	Ciprofloxacin Hydrochloride	Oral Use
+Ciproflox Iv	Ciprofloxacin	Intravenous Use
+Ciprofloxacin Remedica	Ciprofloxacin	Oral Use
+Ciprofloxacin Vioser	Ciprofloxacin	Intravenous Injection
+Ciprofloxacin/Dexamethasone Rafarm	Dexamethasone, Ciprofloxacin	Auricular Use
+Ciproxin	Ciprofloxacin	Oral Use
+Cisatracurium Accordpharma	Cisatracurium Besilate	Intravenous Use
+Cisatral	Cisatracurium	Intravenous Use
+Cisplatin Accord Healthcare	Cisplatin	Intravenous Use
+Cisplatin Pfizer Hellas	Cisplatin	Intravenous Use
+Citrafleet	Sodium Picosulfate, Magnesium Oxide, Light, Citric Acid	Oral Use
+Clarantin	Naftidrofuryl Hydrogen Oxalate	Oral Use
+Clarem	Clarithromycin	Oral Use
+Claripen	Clarithromycin	Oral Use
+Clariscan	Gadoteric Acid	Intravenous Use
+Clarithromycin Aurobindo	Clarithromycin	Oral Use
+Clarityne	Loratadine	Oral Use
+Clarityne-D	Loratadine, Pseudoephedrine Sulphate	Oral Use
+Clasteon	Clodronate Disodium	Oral Use
+Clavomid	Amoxicillin, Clavulanic Acid	Oral Use
+Cleenema	Disodium Phosphate Dodecahydrate, Sodium Dihydrogen Phosphate Dihydrate	Rectal Use
+Clenil Forte Spray	Beclometasone Dipropionate Anhydrous	Inhalation Use
+Clexane	Enoxaparin Sodium	Haemodialysis, Intravenous Use, Subcutaneous Use
+Clindamycin Abr	Clindamycin	Oral Use
+Clindamycin Noridem Noridem	Clindamycin	Intramuscular Use, Intravenous Use
+Clindamycin Normon	Clindamycin	Intramuscular Use, Intravenous Use
+Clinimix N14g30e	Dipotassium Phosphate, Glycine, Magnesium Chloride Hexahydrate, Sodium Chloride, Calcium Chloride Dihydrate, L-Lysine Hydrochloride, Glucose Monohydrate, Sodium Acetate Trihydrate, L-Tryptophan, L-Arginine, L-Histidine, L-Isoleucine, L-Leucine, L-Methionine, L-Proline, L-Serine, L-Threonine, L-Tyrosine, L-Valine, L-Phenylalanine, L-Alanine	Intravenous Use
+Clomentin	Escitalopram	Oral Use
+Clomipramine Remedica	Clomipramine Hydrochloride	Oral Use
+Clonazepam Remedica	Clonazepam	Oral Use
+Clonotril	Clonazepam	Oral Use
+Cloperan	Metoclopramide Hydrochloride	Oral Use
+Clopidogrel Accord	Clopidogrel	Oral Use
+Clopixol Depot	Zuclopenthixol Decanoate	Intramuscular Use
+Clovelen	Clopidogrel	Oral Use
+Cloxacillin Remedica	Cloxacillin	Oral Use
+Cloxacillin Remedica	Cloxacillin Sodium	Oral Use
+Clozarem	Clozapine	Oral Use
+Co-Aperneva	Amlodipine, Indapamide, Perindopril Arginine	Oral Use
+Co-Diovan	Valsartan, Hydrochlorothiazide	Oral Use
+Codalis	Tadalafil	Oral Use
+Codanol	Dihydrocodeine Hydrogen Tartrate, Paracetamol	Oral Use
+Codaval	Valsartan	Oral Use
+Codaxol	Naloxone Hydrochloride	Intramuscular Use, Intravenous Use
+Codeine Phosphate Bristol Laboratories	Codeine Phosphate Ph.Eur.	Oral Use
+Colchicina Acarpia	Colchicine	Oral Use
+Colchicine Iasis	Colchicine	Oral Use
+Colchicine Renata	Colchicine	Oral Use
+Colchicine Tiofarma	Colchicine	Oral Use
+Colistimethate Sodium Accord	Colistimethate Sodium	Intravenous Use
+Colmifen	Baclofen	Oral Use
+Colpocin-T	Metronidazole	Intravenous Use
+Combipress	Amlodipine, Irbesartan	Oral Use
+Comprelan	Olmesartan Medoxomil, Amlodipine	Oral Use
+Comtrex Cold	Chlorphenamine Maleate, Pseudoephedrine Hydrochloride, Paracetamol	Oral Use
+Comycin	Lincomycin	Intramuscular Use, Intravenous Use
+Concerta	Methylphenidate Hydrochloride	Oral Use
+Concor	Bisoprolol Fumarate	Oral Use
+Contractubex	Heparin Sodium, Methyl Parahydroxybenzoate, Allantoin, Sorbic Acid, Liquid Extract From Allium Cepa Bulb (0.16:1), Extraction Solvent: Water	Cutaneous Use
+Contro- Cap	Pantoprazole	Oral Use
+Controloc	Pantoprazole	Oral Use
+Controloc I.V.	Pantoprazole	Intravenous Use
+Converide	Hydrochlorothiazide, Irbesartan	Oral Use
+Converium	Irbesartan	Oral Use
+Copaxone	Glatiramer Acetate	Epidural Use, Intraarticular Use, Intrabursal Use, Intracoronary Use, Intradiscal Use, Intramuscular Use, Intravenous Use, Periarticular Use, Perineural Use, Retrobulbar Use, Subcutaneous Use, Transdermal Use
+Corneax	Brimonidine Tartrate	Ocular Use
+Corotrope	Prednisolone	Oral Use
+Cortiment	Budesonide	Oral Use
+Cortizi® Preservative Free	Hydrocortisone Sodium Phosphate	Ocular Use
+Cortopin	Hydrocortisone	Cutaneous Use
+Corycardon	Hydrochlorothiazide, Irbesartan	Oral Use
+Cosopt	Dorzolamide Hydrochloride, Timolol Maleate	Ocular Use
+Cosopt Imulti	Dorzolamide Hydrochloride, Timolol Maleate	Ocular Use
+Costi	Domperidone	Oral Use
+Cosyrel	Bisoprolol Fumarate, Perindopril Arginine	Oral Use
+Cotrim	Sulfamethoxazole, Trimethoprim	Oral Use
+Cotrim Ds	Sulfamethoxazole, Trimethoprim	Oral Use
+Cotroval	Valsartan, Hydrochlorothiazide	Oral Use
+Coveram	Amlodipine Besilate, Perindopril Arginine	Oral Use
+Coversyl	Perindopril Arginine	Oral Use
+Coversyl Plus Arginine	Indapamide, Perindopril Arginine	Oral Use
+Cozaar	Losartan Potassium	Oral Use
+Credanil	Carbidopa, Levodopa	Oral Use
+Creon	Pancreas Powder	Oral Use
+Crestor	Rosuvastatin	Oral Use
+Cromodal	Sodium Cromoglicate	Ocular Use
+Curilen	Bisoprolol Fumarate, Acetylsalicylic Acid	Oral Use
+Curosurf	Phospholipid Fraction, Porcine Lung	Endotracheopulmonary Use
+Curosurf	Poractant Alfa	Endotracheopulmonary Use
+Cutivate	Fluticasone Propionate	Cutaneous Use
+Cyclacur	Estradiol Valerate | Estradiol Valerate, Norgestrel	Oral Use
+Cyclogest	Progesterone	Vaginal Use
+Cyclogyl	Cyclopentolate Hydrochloride	Ocular Use
+Cyclolux	Gadoteric Acid	Intravenous Use
+Cyclophosphamide Accord	Cyclophosphamide	Intravenous Use
+Cyclovax	Aciclovir	Cutaneous Use, Oral Use
+Cytarabine Accord	Cytarabine	Intravenous Use, Subcutaneous Use
+Cytisinicline Uni-Pharma	Cytisinicline	Oral
+Dabigatran Etexilate Gedeon Richter	Dabigatran Etexilate	Oral Use
+Dabigatran Etexilate Viatris	Dabigatran Etexilate	Oral Use
+Dabigatran Extexilate Viatris	Dabigatran Etexilate	Oral Use
+Dacarbazine Accord	Dacarbazine	Intravenous Use
+Dacarbazine Lipomed	Dacarbazine	Intravenous Use
+Daflon	Micronised Purified Flavonoic Fraction	Oral Use
+Daforbis	Dapagliflozin	Oral Use
+Daktarin	Miconazole	Oral Use
+Daktarin	Miconazole Nitrate	Cutaneous Use
+Daktodor	Miconazole Nitrate, Hydrocortisone	Cutaneous Use
+Dalacin C	Clindamycin Hydrochloride	Oral Use
+Dalacin C	Clindamycin Phosphate	Intramuscular Use, Intravenous Use, Vaginal Use
+Dalmevin	Vildagliptin	Oral Use
+Daltex	Metformin Hydrochloride, Vildagliptin	Oral Use
+Damirast	Roflumilast	Oral Use
+Dapagliflozin Farmoz	Dapagliflozin	Oral Use
+Dapagliflozin Sandoz	Dapagliflozin	Oral Use
+Dapagliflozin Stada	Dapagliflozin	Oral Use
+Dapagliflozin Tad	Dapagliflozin	Oral Use
+Dapril	Lisinopril Anhydrous	Oral Use
+Daptomycin Cooper 350mg	Daptomycin	Intravenous Use
+Daptomycin Cooper 500mg	Daptomycin	Intravenous Use
+Daptomycin Noridem	Daptomycin	Intravenous Use
+Daptomycin Sapiens	Daptomycin	Intravenous Use
+Dareq	Desloratadine	Oral Use
+Darunavir Accord	Darunavir	Oral Use
+Dasatinib Teva	Dasatinib	Oral Use
+Davarino	Darunavir	Oral Use
+Daxanlo	Dabigatran Etexilate	Oral Use
+Deanxit	Flupentixol Hydrochloride, Melitracen Hydrochloride	Oral Use
+Decadron	Dexamethasone	Oral Use
+Decitabine Accord	Decitabine	Intravenous Use
+Decitabine Teva	Decitabine	Intravenous Use
+Deferasirox Msn	Deferasirox	Oral Use
+Deferiprone Sapiens	Deferiprone	Oral Use
+Deferoxamine Noridem	Deferoxamine Mesilate	Intramuscular Use, Intraperitoneal Use, Intravenous Use, Subcutaneous Use
+Dehydrocortison	Prednisone	Oral Use
+Delipost	Atorvastatin	Oral Use
+Deltacef	Cefepime	Intramuscular Use, Intravenous Use
+Deltius	Cholecalciferol	Oral Use
+Demolox	Esomeprazole	Intravenous Use
+Demolox	Esomeprazole Sodium	Intravenous Use
+Denazox	Diltiazem Hydrochloride	Oral Use
+Denex	Metoprolol Tartrate	Oral Use
+Dentocaine	Articaine Hydrochloride, Adrenaline	Oromucosal Use
+Dentocaine	Articaine Hydrochloride, Adrenaline Hydrogen Tartrate	Oromucosal Use
+Depakine	Sodium Valproate	Oral Use
+Depakine Chrono	Valproic Acid, Sodium Valproate	Oral Use
+Deprim	Sulfamethoxazole, Trimethoprim	Oral Use
+Dermaid	Hydrocortisone	Cutaneous Use
+Dermovate	Clobetasol Propionate	Cutaneous Use
+Desvenlafaxine Adelco	Desvenlafaxine	Oral Use
+Detrusitol	Tolterodine Tartrate	Oral Use
+Devodil	Sulpiride	Oral Use
+Dexa-Rhinaspray-N	Dexamethasone Isonicotinate, Tramazoline Hydrochloride	Nasal Use
+Dexa-Synto Elixir	Dexamethasone Ph. Eur.	Oral Use
+Dexafree	Dexamethasone Phosphate	Ocular Use
+Dexaleau	Dexamethasone	Oral Use
+Dexamed	Dexamethasone	Oral Use
+Dexamed	Dexamethasone Sodium Phosphate	Intraarticular Use, Intralesional Use, Intramuscular Use, Intravenous Use
+Dexamed Elixir	Dexamethasone Ph. Eur.	Oral Use
+Dexamethasone [pf] Rafarm	Dexamethasone Sodium Phosphate	Ocular Use
+Dexamethasone Aviral	Dexamethasone	Oral Use
+Dexamethasone Kleva	Dexamethasone	Oral Use
+Dexamethasone Phosphate Noridem	Dexamethasone Sodium Phosphate	Intraarticular Use, Intralesional Use, Intramuscular Use, Intravenous Use, Subcutaneous Use
+Dexamezone	Dexamethasone	Oral Use
+Dexamytrex	Dexamethasone Sodium Phosphate, Gentamicin Sulfate	Ocular Use
+Dexaton	Dexamethasone	Oral Use
+Dexeta	Dexamethasone Sodium Phosphate	Ocular Use
+Dexmedetomidine Baxter	Dexmedetomidine Hydrochloride	Intravenous Use
+Dexmedetomidine Ever Valinject	Dexmedetomidine	Intravenous Use
+Dexmedetomidine Noridem	Dexmedetomidine	Intravenous Use
+Dextrose /Demo 20%	Glucose	Intravenous Use
+Dextrose Demo	Glucose	Intravenous Use
+Dia-Ban	Glimepiride	Oral Use
+Diabremet	Metformin Hydrochloride, Sitagliptin Hydrochloride	Oral Use
+Diacol	Dextromethorphan Hydrobromide	Oral Use
+Diamicron	Gliclazide	Oral Use
+Diaspil	Amlodipine, Ramipril	Oral Use
+Diazem	Diltiazem Hydrochloride	Oral Use
+Dicetel	Pinaverium Bromide	Oral Use
+Diclac Id	Diclofenac Sodium	Oral Use
+Dicloduo Combi	Diclofenac Sodium, Omeprazole	Oral Use
+Didralin	Hydrochlorothiazide	Oral Use
+Dienogest	Dienogest	Oral Use
+Difflam	Benzydamine Hydrochloride	Oromucosal Use, Oropharyngeal Use
+Dilapan	Fluconazole	Oral Use
+Dimethyl Fumarate Ebewe	Dimethyl Fumarate	Oral Use
+Dimethyl Fumarate Hemopharm	Dimethyl Fumarate	Oral Use
+Dimethyl Fumarate Msn	Dimethyl Fumarate	Oral Use
+Dimethyl Fumarate Sandoz	Dimethyl Fumarate	Oral Use
+Dimethyl Fumarate Stada	Dimethyl Fumarate	Oral Use
+Dimethyl Fumarate Teva	Dimethyl Fumarate	Oral Use
+Dimethyl Fumarate/Stada 120 Mg Γαστροανθεκτικά Σκληρά Καψάκια Stada	Dimethyl Fumarate	Oral Use
+Dimethyl Fumarate/Stada Stada	Dimethyl Fumarate	Oral Use
+Dinaplex	Tamsulosin Hydrochloride, Dutasteride	Oral Use
+Dinoxil	Minoxidil	Cutaneous Use
+Diovan	Valsartan	Oral Use
+Diptivil	Vildagliptin	Oral Use
+Distem	Methocarbamol, Paracetamol	Oral Use
+Distraneurin	Clomethiazole	Oral Use
+Distraneurin Capsules	Clomethiazole	Oral Use
+Divamenstral	Raspberry Leaf Dry Extract	Oral Use
+Dividol	Hyoscine Butylbromide	Oral Use
+Dmsa Institute Of Isotopes	Technetium (99mtc) Succimer, Dimercaptosuccinic Acid	Intravenous Use
+Dobutamine Tzf	Dobutamine	Cutaneous Use
+Dofliga	Dapagliflozin	Oral Use
+Dogrivio	Dolutegravir	Oral Use
+Dolenio	Glucosamine Sulfate Sodium Chloride	Oral Use
+Dolgit	Ibuprofen	Cutaneous Use
+Dolten	Tapentadol Hydrochloride	Oral Use
+Dolten Retard	Tapentadol Hydrochloride	Oral Use
+Donarthril	Glucosamine Sulfate	Oral Use
+Donepezil Accord	Donepezil Hydrochloride	Oral Use
+Donepezil Jubilant	Donepezil Hydrochloride	Oral Use
+Donepezil Krka	Donepezil Hydrochloride	Oral Use
+Dopamet	Anhydrous Methyldopa	Oral Use
+Doralin	Otilonium Bromide	Oral Use
+Dorolad	Dorzolamide Hydrochloride	Ocular Use
+Dorzon	Dorzolamide Hydrochloride	Ocular Use
+Dorzon Comp	Dorzolamide Hydrochloride, Timolol Maleate	Ocular Use
+Dostinex	Cabergoline	Oral Use
+Dotagraf	Gadoteric Acid	Intravenous Use
+Dotarem	Gadoteric Acid	Intravenous Use
+Dotiz	Dorzolamide Hydrochloride, Timolol Maleate	Ocular Use
+Doxat	Doxycycline	Oral Use
+Doxi-Om	Calcium Dobesilate Monohydrate	Oral Use
+Doxiproct	Calcium Dobesilate, Lidocaine Hydrochloride	Rectal Use
+Doxiproct Plus	Dexamethasone Acetate, Calcium Dobesilate, Lidocaine Hydrochloride	Rectal Use
+Droll	Ciprofloxacin	Auricular Use
+Dtpa	Pentetic Acid, Technetium-99mtc-Dtpa	Intracisternal Use, Intravenous Bolus Use, Oral Use
+Duelym	Timolol Maleate, Bimatoprost	Ocular Use
+Duinum	Clomifene Citrate	Oral Use
+Dulcolax	Bisacodyl	Oral Use
+Dulox	Duloxetine	Oral Use
+Duloxetine Accord	Duloxetine	Oral Use
+Dulsana With Codeine	Carbinoxamine Maleate, Ammonium Chloride, Codeine Phosphate, Ephedrine Hydrochloride	Oral Use
+Dulsevia	Duloxetine	Oral Use
+Duodart	Tamsulosin Hydrochloride, Dutasteride	Oral Use
+Duodopa	Levodopa, Carbidopa Monohydrate	Intestinal Use
+Duokopt	Dorzolamide Hydrochloride, Timolol Maleate	Ocular Use
+Duomax	Ibuprofen, Paracetamol	Oral Use
+Duphalac	Lactulose	Oral Use
+Duphaston	Dydrogesterone	Oral Use
+Dymista	Azelastine Hydrochloride, Fluticasone Propionate	Nasal Use
+Dysport	Clostridium Botulinum A, Strain Hall, Neurotoxin Heavy Chain Complex With Hemagglutinin, And With Neurotoxin, And With Non-Toxin Non-Hemagglutinin	Intradermal Use, Intramuscular Use, Subcutaneous Use
+Dysport ®	Clostridium Botulinum A, Strain Hall, Neurotoxin Heavy Chain Complex With Hemagglutinin, And With Neurotoxin, And With Non-Toxin Non-Hemagglutinin	Intradermal Use, Intramuscular Use, Subcutaneous Use
+Dοvobet	Betamethasone Dipropionate, Calcipotriol Monohydrate	Cutaneous Use
+Ebastel	Ebastine	Oral Use
+Ebrilon	Levocetirizine Dihydrochloride	Oral Use
+Edolfen Dual Action	Ibuprofen, Paracetamol	Oral Use
+Efavirenz Aurobindo	Efavirenz	Oral Use
+Efaxine	Venlafaxine	Oral Use
+Efexor Xr	Venlafaxine Hydrochloride	Oral Use
+Efluelda Tetra	B/Phuket/3073/2013-Like Virus (B/Phuket/3073/2013, Wild Type), Influenza Virus B/Michigan/01/2021, Influenza A/Victoria/4897/2022 Ivr-238 (H1n1), Inactivated, Influenza A Virus, A/Croatia/10136rv/2023 (H3n2) Like Strain X-425a, Inactivated	Intramuscular Use, Subcutaneous Use
+Efluelda Tiv	Influenza A Virus, Subtype H1n1, Strain A/Switzerland/6849/2025 Ivr-278, Inactivated, Influenza A Virus, Subtype H3n2, Strain A/Michigan/105/2025 San-049a, Inactivated, Influenza B Virus, Strain B/Tokyo/Eis13-175/2025 (Wild Type), Inactivated	Intramuscular Use, Subcutaneous Use
+Elidel	Pimecrolimus	Cutaneous Use
+Eligard	Leuprorelin Acetate	Subcutaneous Use
+Elinap	Nimesulide	Oral Use
+Elitan	Metoclopramide Hydrochloride	Intramuscular Use, Intravenous Use, Oral Use
+Elmigrain	Eletriptan	Oral Use
+Elocon	Mometasone Furoate	Cutaneous Use
+Elomen	Ibuprofen, Paracetamol	Intravenous Use
+Eloquine	Mefloquine	Oral Use
+Eltrombopag Msn	Eltrombopag	Oral Use
+Eltrombopag Sandoz	Eltrombopag	Oral Use
+Eltrombopag Stada	Eltrombopag	Oral Use
+Eltrombopag Teva	Eltrombopag Olamine	Oral Use
+Elxeda	Aripiprazole	Oral Use
+Elymbus	Bimatoprost	Ocular Use
+Emarfen	Alfacalcidol	Oral Use
+Emconcor	Bisoprolol Fumarate	Oral Use
+Emforal	Propranolol Hydrochloride	Oral Use
+Emla	Lidocaine, Prilocaine	Cutaneous Use
+Empagliflozin Krka	Empagliflozin	Oral Use
+Empagliflozin/Metformin Tad	Metformin Hydrochloride, Empagliflozin	Oral Use
+Encapia	Entacapone	Oral Use
+Endoxan® 1000 Mg	Cyclophosphamide Monohydrate	Intramuscular Use, Intraperitoneal Use, Intravenous Use
+Endoxan® 500 Mg	Cyclophosphamide Monohydrate	Intravenous Use
+Endrem	Aprepitant	Oral Use
+Enema	Sodium Phosphate Dibasic Heptahydrate, Sodium Dihydrogen Phosphate Monohydrate	Rectal Use
+Enema Flex Phosphates	Disodium Phosphate Dodecahydrate, Sodium Dihydrogen Phosphate Dihydrate	Rectal Use
+Engerix B	Hepatitis B Surface Antigen (Rdna), Algeldrate	Intramuscular Use, Subcutaneous Use
+Engerix B Paediatric	Hepatitis B Surface Antigen (Rdna), Algeldrate	Intramuscular Use, Subcutaneous Use
+Enidap	Sertraline	Oral Use
+Enkia	Rivaroxaban	Oral Use
+Enstilar	Betamethasone Dipropionate, Calcipotriol Monohydrate	Cutaneous Use
+Entevirem	Entecavir	Oral Use
+Entonox	Nitrous Oxide, Oxygen	Inhalation Use
+Enzalutamide Accord	Enzalutamide	Oral Use
+Enzalutamide Ebewe	Enzalutamide	Oral Use
+Enzalutamide Sandoz	Enzalutamide	Oral Use
+Enzalutamide Stada	Enzalutamide	Oral Use
+Epalon	Maprotiline Hydrochloride	Oral Use
+Epanutin	Phenytoin	Oral Use
+Epanutin	Phenytoin Sodium	Intramuscular Use, Intravenous Use, Oral Use
+Eperon	Risperidone	Oral Use
+Ephedrine Sintetica	Ephedrine Hydrochloride	Intravenous Use
+Epibal	Pregabalin	Oral Use
+Epiduo	Adapalene, Benzoyl Peroxide	Cutaneous Use
+Epiduo Forte	Adapalene, Benzoyl Peroxide	Cutaneous Use
+Eping	Hydrocortisone Sodium Phosphate	Ocular Use
+Epipen Jr. Twist	Adrenaline	Intramuscular Use
+Epipen Junior	Adrenaline	Intramuscular Use
+Epipen Twist	Adrenaline	Intramuscular Use
+Epirubicin Aqvida	Epirubicin Hydrochloride	Intravenous Use, Intravesical Use
+Epixival	Sodium Valproate	Intravenous Use
+Eplerenone Accord	Eplerenone	Oral Use
+Epsitron	Captopril	Oral Use
+Erelan	Moxifloxacin	Oral Use
+Erezel	Ezetimibe	Oral
+Eritox	Etoricoxib	Oral Use
+Erlotinib Remedica	Erlotinib	Oral Use
+Ermyced	Erythromycin	Oral Use
+Ermycin	Erythromycin	Oral Use
+Erozol	Pantoprazole	Intravenous Use
+Errkes	Ketorolac Trometamol	Ocular Use, Oral Use
+Ertapenem Aptapharma	Ertapenem	Intravenous Use
+Erybenz	Erythromycin, Benzoyl Peroxide	Cutaneous Use
+Erythromycin I.V. Inresa	Erythromycin Lactobionate	Intravenous Use
+Esmeron	Rocuronium Bromide	Intravenous Use
+Esmobeta	Esmolol Hydrochloride	Intravenous Use
+Esomeprazole Delorbis	Esomeprazole Magnesium Trihydrate	Oral Use
+Esomeprazole Krka	Esomeprazole	Oral Use
+Esomeprazole Sapiens	Esomeprazole	Intravenous Use
+Esomeprazole Tad	Esomeprazole	Oral Use
+Esran	Eslicarbazepine Acetate	Oral Use
+Etiena	Vortioxetine	Oral Use
+Etoposide Accord	Etoposide	Intravenous Use
+Eucarbon	Rhubarb Root Extract, Sennae Folium, Sulfur, Carbo Vegetabilis	Oral Use
+Euthyrox	Levothyroxine Sodium	Oral Use
+Everolimus Pharmazac	Everolimus	Oral Use
+Exatron	Emtricitabine, Tenofovir Disoproxil Succinate	Oral Use
+Exedral	Exemestane	Oral Use
+Extraneal Icodextrin	Calcium Chloride, Icodextrin, Sodium Chloride, Magnesium Chloride, Sodium-L-Lactate	Intraperitoneal Use
+Eyebrom	Bromfenac	Ocular Use
+Ezetimibe Accord	Ezetimibe	Oral Use
+Ezetimibe Msn	Ezetimibe	Oral Use
+Ezetimibe/Simvastatin Accord	Simvastatin, Ezetimibe	Oral Use
+Ezetrol	Ezetimibe	Oral Use
+Ezipol	Omeprazole	Oral Use
+Fairlim	Levofloxacin	Oral Use
+Falcistat	Pyrimethamine, Sulfadoxine	Oral Use
+Famopsin	Famotidine	Oral Use
+Fampridine Sandoz	Fampridine	Oral Use
+Fampridine Viatris	Fampridine	Oral Use
+Famvir	Famciclovir	Oral Use
+Farmorubicin	Epirubicin Hydrochloride	Intravenous Use, Intravesical Use
+Fastum	Ketoprofen	Cutaneous Use
+Faverin	Fluvoxamine Maleate	Oral Use
+Febuxostat Genepharm	Febuxostat	Oral Use
+Feiba	Factor Viii Inhibitor Bypassing Fraction	Intravenous Use
+Feldene	Piroxicam	Oral Use
+Felexin	Cefalexin	Oral Use
+Femara	Letrozole	Oral Use
+Femoston	Dydrogesterone, Estradiol | Estradiol	Oral Use
+Fenamon	Nifedipine	Oral Use
+Fenedim	Dimetindene Maleate	Cutaneous Use
+Fenistil	Dimetindene Maleate	Cutaneous Use, Oral Use
+Fenitoína Rubió	Phenytoin Sodium	Intravenous Use
+Fenivir Tinted	Penciclovir	Cutaneous Use
+Fenodex	Dexketoprofen	Oral Use
+Feple	Teriflunomide	Oral Use
+Ferant	Palonosetron	Intravenous Use
+Feremazol	Letrozole	Oral Use
+Ferinject	Ferric Carboxymaltose	Intravenous Use
+Ferrous Fumarate Mercury Pharmaceuticals	Ferrous Fumarate Bp	Oral Use
+Ferrous Fumarate Remedica	Ferrous Fumarate	Oral Use
+Ferrous Gluconate Remedica	Ferrous Gluconate	Oral Use
+Ferrovin	Iron Sucrose	Intravenous Use
+Fersamal	Ferrous Fumarate Bp	Oral Use
+Fertilan	Clomifene Citrate	Oral Use
+Fesoterodine Accord	Fesoterodine Fumarate	Oral Use
+Fesoterodine Ariti	Fesoterodine Fumarate	Oral Use
+Fibryga	Human Fibrinogen	Intravenous Use
+Filicine	Folic Acid	Oral Use
+Fimecef	Cefixime	Oral Use
+Finasterid Aurobindo	Finasteride	Oral Use
+Finasteride Accord	Finasteride	Oral Use
+Fingolimod Adelco	Fingolimod	Oral Use
+Fingolimod Remedica	Fingolimod	Oral Use
+Fingolimod Sandoz	Fingolimod	Oral Use
+Fingolimod Sapiens	Fingolimod	Oral Use
+Fingolimod Stada	Fingolimod	Oral Use
+Fingolimod Tecnigen	Fingolimod	Oral Use
+Finrina	Fingolimod	Oral Use
+Fixaprost	Latanoprost, Timolol	Ocular Use
+Flagymet	Metronidazole	Oral Use
+Flamatan	Diclofenac Potassium	Oral Use
+Flecardia	Flecainide	Oral Use
+Flecoxin	Bromhexine Hydrochloride	Oral Use
+Flector Tissugel	Diclofenac Epolamine	Cutaneous Use
+Fleelaxaτ	Disodium Phosphate Dodecahydrate, Sodium Dihydrogen Phosphate Dihydrate	Oral Use
+Flexbumin	Human Serum Albumin	Intravenous Use
+Fliven	Eplerenone	Oral Use
+Flixonase Aqueous	Fluticasone Propionate	Nasal Use
+Flixotide Diskus	Fluticasone Propionate	Inhalation Use
+Flixotide Evohaler	Fluticasone Propionate	Inhalation Use
+Floxasynt	Levofloxacin Hemihydrate	Oral Use
+Floxaval	Levofloxacin	Oral Use
+Fluarix Tetra	B/Phuket/3073/2013-Like Virus (B/Phuket/3073/2013, Wild Type), Influenza A Virus, Subtype H1n1, Strain A/Missouri/11/2025 Pdm09-Like Strain (A/Switzerland/6849/2025, Ivr-278), Inactivated, Influenza B Virus, Strain B/Tokyo/Eis13-175/2025-Like Strain (B/Tokyo/Eis13-175/2025, Wild Type), Inactivated, Influenza A Virus, Subtype H3n2, Strain A/Darwin/1454/2025-Like Strain (A/Michigan/105/2025, San-049a), Inactivated	Intramuscular Use
+Fluconazole Noridem	Fluconazole	Intravenous Use
+Flucozal	Fluconazole	Oral Use
+Fludara	Fludarabine Phosphate	Intravenous Use, Oral Use
+Fludarabine Accord	Fludarabine Phosphate	Intravenous Use
+Fludeoxyglucose (18f) Ge Healthcare	Fludeoxyglucose (18f)	Intravenous Use
+Fludex	Indapamide	Oral Use
+Fluibron	Ambroxol Hydrochloride	Oral Use
+Flumazenil Cooper	Flumazenil	Intravenous Use
+Flunol	Itraconazole	Oral Use
+Fluorouracil Accord	Fluorouracil	Intravenous Use
+Fluoxetine Aurobindo	Fluoxetine Hydrochloride	Oral Use
+Fluoxetine Aviral	Fluoxetine Hydrochloride	Oral Use
+Fluoxetine Kleva	Fluoxetine Hydrochloride	Oral Use
+Flurbiprofen Stada	Flurbiprofen	Oropharyngeal Use
+Flurbiprofen Stada 8,75 Mg/Δόση Στοματικό Εκνέφωμα, Διάλυμα Stada	Flurbiprofen	Oromucosal Use
+Flusterix	Fusidic Acid	Cutaneous Use
+Flutan	Flutamide	Oral Use
+Fluticapen	Fluticasone Propionate	Inhalation Use
+Flutiform	Fluticasone Propionate, Formoterol Fumarate Dihydrate	Inhalation Use
+Flutinasal	Fluticasone Propionate	Nasal Use
+Fluxil	Fluoxetine Hydrochloride	Oral Use
+Fodier	Methylprednisolone Aceponate	Cutaneous Use
+Folic Acid Remedica	Folic Acid	Oral Use
+Folicil	Folic Acid	Oral Use
+Folifer	Folic Acid, Iron	Oral Use
+Foliron	Folic Acid, Iron	Oral Use
+Fordapa	Dapagliflozin	Oral, Oral Use
+Formopen	Formoterol Fumarate Dihydrate	Inhalation Use
+Fortrans	Sodium Hydrogen Carbonate, Potassium Chloride, Sodium Chloride, Sodium Sulfate, Anhydrous, Macrogol 4000	Oral Use
+Forvel	Naloxone Hydrochloride	Intramuscular Use, Intravenous Use
+Fosrenol	Lanthanum	Oral Use
+Foster	Beclometasone Dipropionate, Formoterol Fumarate Dihydrate	Inhalation Use
+Foster Nexthaler	Beclometasone Dipropionate, Formoterol Fumarate Dihydrate	Inhalation Use
+Foster Nexthaler	Formoterol Fumarate Dihydrate, Beclometasone Dipropionate Anhydrous	Inhalation Use
+Fostimon	Urofollitropin	Intramuscular Use, Subcutaneous Use
+Fostimon Pfs	Urofollitropin	Intramuscular Use, Subcutaneous Use
+Fouch	Clindamycin	Vaginal Use
+Frenolyn	Budesonide	Inhalation Use
+Frisium	Clobazam	Oral Use
+Frumil	Furosemide, Anhydrous Amiloride Hydrochloride	Oral Use
+Frutenor	Levocarnitine	Intravenous Use
+Fucicort®	Fusidic Acid, Betamethasone	Cutaneous Use
+Fucidin	Sodium Fusidate	Cutaneous Use
+Fucidin®	Fusidic Acid	Cutaneous Use
+Fucithalmic	Fusidic Acid	Ocular Use
+Fugentin	Amoxicillin, Clavulanic Acid	Oral Use
+Fulvestrant Accord	Fulvestrant	Intramuscular Use
+Fulvestrant Rompharm	Fulvestrant	Intramuscular Use
+Fungifex	Terbinafine	Oral Use
+Fungustatin	Fluconazole	Intravenous Use, Oral Use
+Furolin	Nitrofurantoin	Oral Use
+Furosemide Accord	Furosemide	Intramuscular Use, Intravenous Use
+Furosemide Waymade	Furosemide	Oral Use
+Fusidic Acid / Betamethasone Valerate Pharmascience International	Betamethasone Valerate, Fusidic Acid	Cutaneous Use
+Fylepsia	Perampanel	Oral Use
+Fysiofol	Iron Protein Succinylate, Calcium Folinate Pentahydrate	Oral Use
+Fyton	Sodium Phytate, Technetium (99mtc) Phytate	Intravenous Use
+Gabantin	Gabapentin	Oral Use
+Gabapentin Accord	Gabapentin	Oral Use
+Gabenil	Gabapentin	Oral Use
+Gadovist	Gadobutrol	Intravenous Use
+Galli Ad	Germanium (68ge) Chloride	Route Of Administration Not Applicable
+Gamunex	Human Normal Immunoglobulin	Intravenous Use
+Gaviscon	Sodium Hydrogen Carbonate, Calcium Carbonate, Sodium Alginate	Oral Use
+Gaviscon Double Action	Sodium Hydrogen Carbonate, Calcium Carbonate, Sodium Alginate	Oral Use
+Gaviscon Double Action Γεύση Μέντα	Sodium Hydrogen Carbonate, Calcium Carbonate, Sodium Alginate	Oral Use
+Gaviscon Peppermint	Sodium Hydrogen Carbonate, Calcium Carbonate, Sodium Alginate	Oral Use
+Gaviscon Peppermint Liquid	Sodium Hydrogen Carbonate, Calcium Carbonate, Sodium Alginate	Oral Use
+Gaviscon Strawberry	Sodium Hydrogen Carbonate, Calcium Carbonate, Sodium Alginate	Oral Use
+Gemcitabine Accord	Gemcitabine	Intravenous Use
+Gemnil	Gemcitabine	Intravenous Use
+Genement	Tadalafil	Oral Use
+Gentamed	Gentamicin	Intramuscular Use, Intravenous Use
+Gentamicin Medochemie	Gentamicin	Intramuscular Use, Intravenous Use
+Geodon	Ziprasidone	Intramuscular Use, Oral Use
+Gisolom	Latanoprost	Ocular Use
+Glatiramer Mylan	Glatiramer Acetate	Subcutaneous Use
+Glibesyn	Glibenclamide	Oral Use
+Glicron	Gliclazide	Oral Use
+Glitact	Pioglitazone	Oral Use
+Glitisol	Glibenclamide	Oral Use
+Glizorem	Gliclazide	Oral Use
+Glucagen Hypokit	Glucagon	Intramuscular Use, Subcutaneous Use
+Glucophage	Metformin Hydrochloride	Oral Use
+Glucophage Sr	Metformin Hydrochloride	Oral Use
+Glucose, Viaflo Baxter	Glucose	Intravenous Use
+Gludapsi	Sitagliptin, Dapagliflozin	Oral Use
+Glunava	Linagliptin	Oral Use
+Glusod	Empagliflozin	Oral Use
+Glyceryl Trinitrate Bristol Laboratories	Glyceryl Trinitrate	Sublingual Use
+Glycophos	Sodium Glycerophosphate Pentahydrate	Intravenous Use
+Glycopyrronium Bromide Accord	Glycopyrronium Bromide	Intramuscular Use, Intravenous Use
+Glyformin	Metformin Hydrochloride	Oral Use
+Golden Eye	Dibrompropamidine Diisetionate	Cutaneous Use, Ocular Use
+Grabilen	Pregabalin	Oral Use
+Gracial	Desogestrel, Ethinylestradiol	Oral Use
+Grafalon	Anti-T Lymphocyte Immunoglobulin For Human Use, Rabbit	Intravenous Use
+Griseofulvin Remedica	Griseofulvin	Oral Use
+Guperul	Torasemide	Oral Use
+Gynalven	Progesterone, Micronised	Oral Use
+Gynofloran	Fluconazole	Oral Use
+Gyrablock	Norfloxacin	Oral Use
+Haemate P	Human Coagulation Factor Viii, Human Von Willebrand Factor	Intravenous Use
+Haldol	Haloperidol	Oral Use
+Haldol Decanoas	Haloperidol Decanoate	Intramuscular Use
+Haloxen	Haloperidol	Oral Use
+Haloxen 20	Haloperidol	Oral Use
+Havrix 1440	Hepatitis A Virus (Inactivated), Algeldrate	Intramuscular Use
+Havrix Junior 720	Hepatitis A Virus (Inactivated), Algeldrate	Intramuscular Use
+Hemafer	Iron(Iii) Ion	Oral Use
+Hemafer Fol	Folic Acid, Ferric Hydroxide Polymaltose Complex	Oral Use
+Hemafer-S	Iron Sucrose	Intravenous Use
+Hemosol B0	Calcium, Lactic Acid, Magnesium, Sodium, Chloride Ion, Hydrogen Carbonate	Haemodialysis, Intravenous Use
+Heparin Gilvasan	Heparin Sodium	Intravenous Use
+Heparin Sodium Pinewood Laboratories	Heparin Sodium	Intravenous Use
+Hevascol	Ethiodized Oil	Intraarterial Use, Intralymphatic Use
+Hexaflu Day & Night	Diphenhydramine Hydrochloride, Paracetamol | Pseudoephedrine Hydrochloride, Paracetamol	Oral Use
+Hexalen	Hexetidine	Oromucosal Use
+Hexarhinal	Xylometazoline Hydrochloride	Nasal Use
+Hexarhinal Plus	Xylometazoline Hydrochloride, Dexpanthenol	Nasal Use
+Hexarhinal Plus Kids	Xylometazoline Hydrochloride, Dexpanthenol	Nasal Use
+Hipnosedon	Flunitrazepam	Oral Use
+Hiremon	Propofol	Intravenous Use
+Hivotex	Ambroxol Hydrochloride	Oral Use
+Hoggar Night	Doxylamine Hydrogen Succinate	Oral Use
+Holestatin	Rosuvastatin Calcium	Oral Use
+Human Albumin Baxalta	Human Serum Albumin	Intravenous Use
+Humulin M3	Insulin Human (Rdna)	Subcutaneous Use
+Humulin Nph	Insulin, Human	Subcutaneous Use
+Humulin Regular	Insulin, Human	Subcutaneous Use
+Hurmat	Captopril	Oral Use
+Hyalgan	Sodium Hyaluronate	Intraarticular Use
+Hydralazine Remedica	Hydralazine	Oral Use
+Hydreasyn	Hydroxycarbamide	Oral Use
+Hydrochlorothiazide Remedica	Hydrochlorothiazide	Oral Use
+Hydrocortison Vuab	Hydrocortisone	Intramuscular Use, Intravenous Use
+Hydrocortisone Activase	Hydrocortisone	Oral Use
+Hydrocortisone Medo	Hydrocortisone	Intramuscular Use, Intravenous Use
+Hydrocortisone Renata	Hydrocortisone	Oral Use
+Hydrocortisonum-Sf	Hydrocortisone	Oral Use
+Iberogast N	Extract Of Iberis Amara (1 : 1.5 - 2.5), Extracting Agent: Ethanol 50 % (V/V), Liquid Extract Of Caraway Fruit (1 : 2.5 - 3.5), Extracting Agent: Ethanol 30 % (V/V), Liquid Extract Of Matricaria Flower (1 : 2 - 4), Extracting Agent: Ethanol 30 % (V/V), Liquid Extract Of Peppermint Leaf (1 : 2.5 - 3.5), Extracting Agent: Ethanol 30 % (V/V), Liquid Extract From Liquorice Root (1:2,5-3,5), Extraction Solvent: Ethanol 30% V/V, Liquid Extract From Melissa Leaf (1:2,5-3,5), Extraction Solvent: Ethanol 30% V/V	Oral Use
+Ibutomol	Ibuprofen, Paracetamol	Oral Use
+Icalziss	Calcium Chloride Dihydrate	Extracorporeal Use
+Ikelan	Atenolol	Oral Use
+Ikobel	Tobramycin	Ocular Use
+Ilgem Med	Ketoconazole	Cutaneous Use
+Illuccix	Gozetotide	Intravenous Use
+Imarem	Imatinib	Oral Use
+Imatinib Koanaa 100 Mg	Imatinib Mesilate	Oral Use
+Imatinib Koanaa 400 Mg	Imatinib Mesilate	Oral Use
+Imatinib Remedica	Imatinib	Oral Use
+Imatinib Tad	Imatinib	Oral Use
+Imdur	Isosorbide 5 Mononitrate	Oral Use
+Imeros	Mepivacaine Hydrochloride	Infiltration, Perineural Use
+Imicilast	Cilastatin, Imipenem Anhydrate	Intravenous Use
+Imigran	Sumatriptan	Oral Use
+Imipenem + Cilastatina Venus Pharma	Cilastatin, Imipenem	Intravenous Use
+Imipenem/Cilastatin Aptapharma	Cilastatin, Imipenem	Intravenous Use
+Imipenem/Cilastatin Noridem	Cilastatin, Imipenem	Intravenous Use
+Imipramine Remedica	Imipramine Hydrochloride	Oral Use
+Immunate	Human Coagulation Factor Viii, Human Von Willebrand Factor	Intravenous Use
+Imodium Original	Loperamide Hydrochloride	Oral Use
+Imodium Plus	Dimeticone, Loperamide Hydrochloride	Oral Use
+Imuprin	Azathioprine	Oral Use
+Imuran	Azathioprine	Oral Use
+Indorem	Indometacin	Oral Use
+Indoxyl	Clindamycin, Benzoyl Peroxide	Cutaneous Use
+Indylon	Indometacin	Oral Use
+Inegy	Simvastatin, Ezetimibe	Oral Use
+Infacol	Simeticone	Oral Use
+Infanrix Tetra	Poliovirus (Inactivated) Type 3 (Saukett Strain), Pertussis Filamentous Haemagglutinin Adsorbed On Aluminium Hydroxide, Hydrated, Poliovirus (Inactivated) Type 2 (Mef-1 Strain), Pertussis Toxoid Adsorbed On Aluminium Hydroxide, Hydrated, Tetanus Toxoid Adsorbed On Aluminium Hydroxide, Hydrated, Poliovirus (Inactivated) Type 1 (Mahoney Strain), Pertussis Pertactin Adsorbed On Aluminium Hydroxide, Hydrated, Diphtheria Toxoid Adsorbed On Aluminium Hydroxide, Hydrated, Algeldrate	Intramuscular Use
+Infirem	Dapoxetine	Oral Use
+Influvac Sub-Unit	Influenza A Virus, Subtype H1n1, Strain A/Missouri/11/2025 Ivr-279 (A/Missouri/11/2025 Pdm09-Like Virus), Inactivated, Influenza B Virus, Strain B/Tokyo/Eis13-175/2025-Like Strain (B/Tokyo/Eis13-175/2025, Wild Type), Inactivated, Influenza A Virus, Subtype H3n2, Strain A/Darwin/1454/2025-Like Strain (A/Michigan/105/2025, San-049a), Inactivated	Intramuscular Use, Subcutaneous Use
+Influvac Sub-Unit Tetra	B/Phuket/3073/2013-Like Virus (B/Phuket/3073/2013, Wild Type), Influenza A Virus, Subtype H1n1, Strain A/Missouri/11/2025 Ivr-279 (A/Missouri/11/2025 Pdm09-Like Virus), Inactivated, Influenza B Virus, Strain B/Tokyo/Eis13-175/2025-Like Strain (B/Tokyo/Eis13-175/2025, Wild Type), Inactivated, Influenza A Virus, Subtype H3n2, Strain A/Darwin/1454/2025-Like Strain (A/Michigan/105/2025, San-049a), Inactivated	Intramuscular Use, Subcutaneous Use
+Injexate	Methotrexate	Intramuscular Use, Intravenous Use, Subcutaneous Use
+Injosetron	Palonosetron	Intravenous Use
+Innohep	Tinzaparin Sodium	Haemodialysis, Intravenous Use, Subcutaneous Use
+Inspra	Eplerenone	Oral Use
+Instillagel	Chlorhexidine Digluconate Solution, Methyl Parahydroxybenzoate, Propyl Parahydroxybenzoate, Lidocaine Hydrochloride	Urethral Use
+Intelecta	Levocarnitine	Intravenous Use, Oral Use
+Intestil	Pinaverium Bromide	Oral Use
+Intralipid	Soya Oil, Purified	Intravenous Use
+Intratect	Human Normal Immunoglobulin	Intravenous Use
+Iodopol	Sodium Iodide (131i)	Oral Use
+Ionolyte	Magnesium Chloride Hexahydrate, Potassium Chloride, Sodium Chloride, Sodium Acetate Trihydrate	Intravenous Use
+Ipolipid	Gemfibrozil	Oral Use
+Irbesartan Vocate	Irbesartan	Oral Use
+Irinotecan Accord	Irinotecan Hydrochloride Trihydrate	Intravenous Use
+Iritec	Irinotecan Hydrochloride Trihydrate	Intravenous Use
+Isoflurane Piramal Critical Care	Isoflurane	Inhalation Use
+Isoplex	Succinylated Gelatin	Intravenous Use
+Isoprotrace	Gozetotide	Intravenous Use
+Isoptin	Verapamil Hydrochloride	Oral Use
+Isopto Maxitrol	Neomycin Sulfate, Polymyxin B Sulfate, Dexamethasone	Ocular Use
+Isorem	Isosorbide Dinitrate	Oral Use, Sublingual Use
+Isotroin	Isotretinoin	Oral Use
+Issoferrol	Deferasirox	Oral Use
+Istopril	Enalapril Maleate	Oral Use
+Jidinum	Sitagliptin Hydrochloride	Oral Use
+Jimandin	Sitagliptin	Oral Use
+Jivolar	Metformin Hydrochloride, Sitagliptin	Oral Use
+Joxelni	Cladribine	Oral Use
+Kabimol	Paracetamol	Intravenous Use
+Kabivit	Cholecalciferol	Oral Use
+Kadderum	Eltrombopag	Oral, Oral Use
+Kanavit	Phytomenadione	Intramuscular Use, Intravenous Injection, Oral Use
+Kanilad	Lacosamide	Oral Use
+Kapetral	Capecitabine	Oral Use
+Kastia	Rosuvastatin	Oral Use
+Keflex	Cefalexin	Oral Use
+Ketipine	Quetiapine	Oral Use
+Kidtrayze	Zinc Chloride, Potassium Iodide, Sodium Selenite, Copper Chloride Dihydrate, Manganese Chloride Tetrahydrate	Intravenous Use
+Kirin	Spectinomycin	Intramuscular Use
+Kitonail	Ciclopirox	Cutaneous Use
+Kivala	Abacavir, Lamivudine	Oral Use
+Kivizidiale	Timolol, Travoprost	Ocular Use
+Klerimed	Clarithromycin	Oral Use
+Klysmol	Sodium Phosphate Dibasic Heptahydrate, Sodium Dihydrogen Phosphate Monohydrate	Rectal Use
+Korandil	Enalapril Maleate	Oral Use
+Kratium	Diazepam	Intramuscular Use, Intravenous Use, Rectal Use, Oral Use
+Kymazol	Simvastatin	Oral Use
+Labrycor	Isoprenaline Hydrochloride	Intravenous Use
+Lacosadel	Lacosamide	Oral Use
+Lacosamide Genepharm	Lacosamide	Oral Use
+Lacrat	Ticagrelor	Oral Use
+Lacromid	Bezafibrate	Oral Use
+Lactated Ringer's Βιοσερ	Potassium Chloride, Sodium Chloride, Calcium Chloride Dihydrate, Sodium Lactate (As 50% Solution)	Intravenous Use
+Lactated Ringer’s Demo	Potassium Chloride, Sodium Chloride, Calcium Chloride Dihydrate, Sodium Lactate	Intravenous Use
+Lactated Ringer’s Injection Βιοσερ	Potassium Chloride, Sodium Chloride, Calcium Chloride Dihydrate, Sodium Lactate (As 50% Solution)	Intravenous Use
+Lafadera	Dimethyl Fumarate	Oral Use
+Lakafin	Tioconazole	Cutaneous Use
+Lamictal	Lamotrigine	Oral Use
+Lamivudine Normon	Lamivudine	Oral Use
+Lamivudine/Zidovudine Aurobindo	Zidovudine, Lamivudine	Oral Use
+Lamosynt	Lamotrigine	Oral Use
+Lamotrix	Lamotrigine	Oral Use
+Lanoxin Pg	Digoxin Ph. Eur.	Oral Use
+Lanso	Lansoprazole	Oral Use
+Lapozan	Olanzapine	Oral Use
+Laprem	Lapatinib	Oral Use
+Larvin	Clopidogrel	Oral Use
+Lasix	Furosemide	Oral Use
+Lasix	Furosemide Sodium	Intramuscular Use, Intravenous Use
+Latanoprost Demo	Latanoprost	Ocular Use
+Latanoprost Pharmabide	Latanoprost	Ocular Use
+Lataz	Latanoprost	Ocular Use
+Lataz-Co	Timolol Maleate, Latanoprost	Ocular Use
+Lavifent	Fentanyl	Transdermal Use
+Lax-Tab	Bisacodyl	Oral Use
+Lecalcif	Cholecalciferol	Oral Use
+Ledraxen	Enoxaparin Sodium	Haemodialysis, Intravenous Use, Subcutaneous Use
+Ledronin	Sodium Alendronate Trihydrate	Oral Use
+Legofer	Iron Protein Succinylate	Oral Use
+Lekap	Sildenafil	Oral Use
+Lemoxol	Ceftazidime	Intramuscular Use, Intravenous Use
+Lenalidomide Grindeks	Lenalidomide	Oral Use
+Lenalidomide Norameda	Lenalidomide	Oral Use
+Lenalidomide Stada	Lenalidomide	Oral Use
+Lenvatinib Remedica	Lenvatinib	Oral Use
+Leponex	Clozapine	Oral Use
+Letrozole Accord	Letrozole	Oral Use
+Letrozole Teva	Letrozole	Oral Use
+Letybo	Botulinum Toxin, Type A, Purified Neurotoxin Component	Intramuscular Use
+Levetiracetam Noridem	Levetiracetam	Intravenous Use
+Levide	Levosulpiride	Oral Use
+Levodopa/Carbidopa Remedica	Carbidopa, Levodopa	Oral Use
+Levofloxacin Aptapharma	Levofloxacin	Intravenous Use
+Levofloxacin Noridem	Levofloxacin	Intravenous Use
+Levofloxacin Noridem	Levofloxacin Hemihydrate	Intravenous Use
+Levofloxacin Vioser	Levofloxacin	Intravenous Use
+Levofloxacin/Rafarm (Pf)	Levofloxacin Hemihydrate	Ocular Use
+Levomed	Carbidopa, Levodopa	Oral Use
+Levonic	Levofloxacin	Intravenous Use
+Levonic-Opto	Levofloxacin	Ocular Use
+Levosert	Levonorgestrel	Intrauterine Use
+Levosert One	Levonorgestrel	Intrauterine Use
+Levosimendan Win Medica	Levosimendan	Intravenous Use
+Levosynt	Carbidopa, Levodopa	Oral Use
+Levoxa	Levofloxacin Hemihydrate	Oral Use
+Levoxacin	Levofloxacin	Intravenous Use, Oral Use
+Lexacin	Levofloxacin Hemihydrate	Ocular Use
+Lexavon	Levofloxacin Hemihydrate	Ocular Use
+Lexilium	Bromazepam	Oral Use
+Lexotanil	Bromazepam	Oral Use
+Libair	Glycopyrronium Bromide, Indacaterol Maleate	Inhalation Use
+Librax	Chlordiazepoxide, Clidinium Bromide	Oral Use
+Libroxar	Buprenorphine, Naloxone	Sublingual Use
+Lidocaine & Fluorescein Bausch + Lomb	Fluorescein Sodium, Lidocaine Hydrochloride	Ocular Use
+Lidocaine Apta	Lidocaine Hydrochloride Monohydrate	Epidural Use, Intramuscular Use, Intravenous Use, Subcutaneous Use
+Lidocaine Hydrochloride Noridem	Lidocaine Hydrochloride Monohydrate	Epidural Use, Infiltration, Intradermal Use, Intramuscular Use, Intrathecal Use, Intravenous Use, Perineural Use, Subcutaneous Use, Submucosal Use
+Linagliptin Accord	Linagliptin	Oral Use
+Linagliptin Krka	Linagliptin	Oral Use
+Linagliptin Pharmazac	Linagliptin	Oral Use
+Linagliptin/Metformin Tad	Metformin Hydrochloride, Linagliptin	Oral Use
+Lincomed	Lincomycin	Intramuscular Use, Intravenous Use
+Linezid	Linezolid	Intravenous Use
+Linezolid Accord	Linezolid	Oral Use
+Linezolid Vioser	Linezolid	Intravenous Use
+Lioton	Heparin Sodium	Cutaneous Use
+Lipidil Nt	Fenofibrate	Oral Use
+Lipitor	Atorvastatin	Oral Use
+Lipocat	Atorvastatin, Ezetimibe	Oral Use
+Lipocomb	Ezetimibe, Rosuvastatin Zinc	Oral Use
+Lipofor	Gemfibrozil	Oral Use
+Lipopen	Ezetimibe, Rosuvastatin	Oral Use
+Lipren	Pravastatin Sodium	Oral Use
+Liptruzet	Atorvastatin Calcium, Ezetimibe	Oral Use
+Lithimole	Timolol Maleate	Ocular Use
+Livial	Tibolone	Oral Use
+Lobivon	Nebivolol	Oral Use
+Lobivon-Plus	Hydrochlorothiazide, Nebivolol	Oral Use
+Loceryl	Amorolfine	Cutaneous Use
+Lofoto	Dexamethasone, Tobramycin	Ocular Use
+Logimax	Metoprolol Tartrate, Felodipine	Oral Use
+Lognif	Fingolimod Hydrochloride	Oral Use
+Lomexin	Fenticonazole Nitrate	Vaginal Use
+Lomotil	Atropine Sulfate, Diphenoxylate Hydrochloride	Oral Use
+Lonarid N	Paracetamol, Caffeine, Codeine Phosphate Hemihydrate	Oral Use
+Loperium	Loperamide Hydrochloride	Oral Use
+Lorans	Lorazepam	Oral Use
+Lorivan	Lorazepam	Oral Use
+Lorytec	Loratadine	Oral Use
+Losadrac	Losartan Potassium	Oral Use
+Losar	Losartan Potassium	Oral Use
+Losar Plus	Losartan Potassium, Hydrochlorothiazide	Oral Use
+Losartan Aurobindo	Losartan Potassium	Oral Use
+Losartan Krka	Losartan Potassium	Oral Use
+Losartan Potassium Jubilant	Losartan Potassium	Oral Use
+Losartan/Hydrochlorothiazide Krka	Losartan Potassium, Hydrochlorothiazide	Oral Use
+Lotemax	Loteprednol Etabonate	Ocular Use
+Lovarem	Lovastatin	Oral Use
+Lovasynt	Lovastatin	Oral Use
+Lucidel	Irbesartan	Oral Use
+Lucidel Plus	Hydrochlorothiazide, Irbesartan	Oral Use
+Lumaren	Ranitidine	Intramuscular Use, Intravenous Use
+Lumaren	Ranitidine Hydrochloride	Oral Use
+Lumify	Brimonidine Tartrate	Ocular Use
+Lunast	Apixaban	Oral Use
+Lunidoc	Nintedanib	Oral Use
+Lunidoc	Nintedanib Esylate	Oral Use
+Lyberen	Levetiracetam	Oral Use
+Maalox	Aluminium Oxide, Magnesium Hydroxide	Oral Use
+Maalox Plus	Dimeticone, Aluminium Oxide, Magnesium Hydroxide	Oral Use
+Maalox Plus	Dimeticone, Magnesium Hydroxide, Aluminium Hydroxide	Oral Use
+Mabron	Tramadol Hydrochloride	Intramuscular Use, Intravenous Use, Subcutaneous Use, Oral Use
+Mabron Retard	Tramadol Hydrochloride	Oral Use
+Macitentan	Mirabegron	Oral Use
+Macitentan Sandoz	Macitentan	Oral Use
+Macrodantin	Nitrofurantoin	Oral Use
+Macrogol 4000 Casen Recordati	Macrogol 4000	Oral Use
+Magnesia San Pellegrino	Magnesium Hydroxide Ph. Eur.	Oral Use
+Magnesium Sulfuricum Bbp	Magnesium Sulfate Heptahydrate	Intramuscular Use, Intravenous Use, Subcutaneous Use
+Magrilan	Fluoxetine	Oral Use
+Magurol	Doxazosin	Oral Use
+Maintelyte	Magnesium Chloride Hexahydrate, Potassium Chloride, Sodium Chloride, Glucose, Sodium Acetate Trihydrate	Intravenous Use
+Mannitol Demo	Mannitol	Intravenous Use
+Mannitol Βιοσερ	Mannitol	Intravenous Use
+Mantomed	Memantine Hydrochloride	Oral Use
+Maxidex	Dexamethasone	Ocular Use
+Maymetsi	Metformin Hydrochloride, Sitagliptin	Oral Use
+Mecolzine	Mesalazine	Oral Use, Rectal Use
+Medaxonum	Ceftriaxone	Intramuscular Use, Intravenous Use
+Medaxonum Lido	Ceftriaxone, Lidocaine Hydrochloride	Intramuscular Use
+Medica Throat Spray Menthol	Chlorhexidine Gluconate, Lidocaine Hydrochloride	Oromucosal Use
+Medicinal Nitrous Oxide Linde- Hadjikyriakos Gas Ltd	Nitrous Oxide	Inhalation Use
+Medicort	Dexamethasone	Oral Use
+Medimibi	Tetrafluoroborate	Intravenous Use
+Medobeta	Betamethasone	Cutaneous Use
+Medocaine	Lidocaine Hydrochloride	Epidural Use, Infiltration, Intraarticular Use, Periarticular Use, Perineural Use
+Medocef	Cefoperazone	Intramuscular Use, Intravenous Use
+Medociprin	Ciprofloxacin	Oral Use
+Medoclazide	Gliclazide	Oral Use
+Medoclor	Cefaclor	Oral Use
+Medocriptine	Bromocriptine	Oral Use
+Medocycline	Tetracycline Hydrochloride	Oral Use
+Medodermone	Clobetasol Propionate	Cutaneous Use
+Medodexan	Dexamethasone Phosphate	Intraarticular Use, Intralesional Use, Intramuscular Use, Intravenous Use, Subcutaneous Use
+Medofed	Pseudoephedrine Hydrochloride, Triprolidine Hydrochloride	Oral Use
+Medofed Compound	Dextromethorphan Hydrobromide, Pseudoephedrine Hydrochloride, Triprolidine Hydrochloride, Guaifenesin	Oral Use
+Medofloran	Terbinafine	Oral Use
+Medofloxine	Ofloxacin	Oral Use
+Medoflucon	Fluconazole	Oral Use
+Medofulvin	Griseofulvin	Oral Use
+Medolexin	Cefalexin	Oral Use
+Medolin	Salbutamol	Oral Use
+Medomycin	Doxycycline	Oral Use
+Medopexol	Pramipexole Dihydrochloride Monohydrate	Oral Use
+Medoprazole	Omeprazole	Oral Use
+Medopred	Prednisolone	Oral Use
+Medopred	Prednisolone Phosphate	Intraarticular Use, Intramuscular Use, Intravenous Use, Periarticular Use, Rectal Use, Subcutaneous Use
+Medoril	Calcium Dobesilate	Oral Use
+Medorphan	Dextromethorphan Hydrobromide	Oral Use
+Medorphan	Dextromethorphan Hydrobromide Ph. Eur.	Oral Use
+Medostatin	Lovastatin	Oral Use
+Medotramol	Tramadol Hydrochloride, Paracetamol	Oral Use
+Medovent Elixir	Ambroxol Hydrochloride	Oral Use
+Medoverine	Mebeverine Hydrochloride	Oral Use
+Medovir	Aciclovir	Cutaneous Use, Intravenous Use, Oral Use
+Medovyne	Aciclovir	Intravenous Use
+Medrol	Methylprednisolone	Oral Use
+Medsamic	Tranexamic Acid	Intravenous Use, Oral Use
+Megace	Megestrol Acetate	Oral Use
+Melatonin Medicair	Melatonin	Oral Use
+Melfalan Tillomed	Melphalan	Intravenous Use
+Melgesic	Meloxicam	Oral Use
+Meliglix 100 Mg	Sitagliptin	Oral Use
+Meliglix 25 Mg	Sitagliptin	Oral Use
+Meliglix 50 Mg	Sitagliptin	Oral Use
+Melorem	Meloxicam	Oral Use
+Melox	Meloxicam	Intramuscular Use, Oral Use
+Memantine Demo	Memantine Hydrochloride	Oral Use
+Memini	Memantine Hydrochloride	Oral Use
+Menaderm	Beclometasone Dipropionate, Neomycin Sulfate	Cutaneous Use
+Meni-Drops	Ketotifen Hydrogen Fumarate	Ocular Use
+Menopur	Human Menopausal Gonadotropin	Intramuscular Use, Subcutaneous Use
+Mentholatum Deep Heat	Menthol, Racemic, Eucalyptus Oil, Methyl Salicylate, Turpentine Oil	Cutaneous Use
+Mentholatum Deep Heat Spray	Ethyl Salicylate, Hydroxyethyl Salicylate, Methyl Nicotinate, Methyl Salicylate	Cutaneous Use
+Mentifar	Memantine Hydrochloride	Oral Use
+Mepidental	Mepivacaine Hydrochloride	Infiltration, Perineural Use
+Meriofert	Luteinising Hormone (Human), Follitropin	Intramuscular Use, Subcutaneous Use
+Meriofert Pfs	Follitropin, Luteinising Hormone	Subcutaneous Use
+Meriofert Pfs	Luteinising Hormone (Human), Follitropin	Intramuscular Use, Subcutaneous Use
+Meropan	Fluoxetine	Oral Use
+Meropenem Aptapharma	Meropenem Trihydrate	Intravenous Use
+Meropenem Steriscience	Meropenem	Intravenous Use
+Meropenem Venus	Meropenem Anhydrous	Intravenous Use
+Merosap	Meropenem Anhydrous	Intravenous Use
+Merozan	Meropenem Trihydrate	Intravenous Use
+Mersinol	Escitalopram	Oral Use
+Metformin Accord	Metformin Hydrochloride	Oral Use
+Metformin Medochemie	Metformin Hydrochloride	Oral Use
+Metformin Synto	Metformin Hydrochloride	Oral Use
+Methotrexate Accord	Methotrexate	Intraarterial Use, Intramuscular Use, Intrathecal Use, Intravenous Use
+Methotrexate Pfizer	Methotrexate	Oral Use
+Methotrexate Remedica	Methotrexate	Oral Use
+Methycobal Medilink Pharmaceuticals	Methylcobalamin	Intramuscular Use, Intravenous Use, Oral Use
+Methyldopa Remedica	Anhydrous Methyldopa	Oral Use
+Methylprednisolone Kent Pharma Uk	Methylprednisolone	Intramuscular Use, Intravenous Use
+Metoclopramide Accord	Metoclopramide Hydrochloride	Oral Use
+Metoclopramide Accord	Metoclopramide Hydrochloride Anhydrous	Oral Use
+Metronidazole	Metronidazole	Intravenous Use
+Metronidazole B. Braun	Metronidazole	Intravenous Use
+Metronidazole Remedica	Metronidazole	Oral Use
+Metronidazole Vioser	Metronidazole	Intravenous Use
+Mexdagry	Metformin Hydrochloride, Dapagliflozin	Oral Use
+Mezavant	Mesalazine	Oral Use
+Mianserin Remedica	Mianserin Hydrochloride	Oral Use
+Micafungin Accord	Micafungin	Intravenous Use
+Micafungin Pharmazac	Micafungin	Intravenous Use
+Micolette	Glycerol, Sodium Citrate, Sodium Lauryl Sulfoacetate	Rectal Use
+Micrazym	Amylase, Pancrelipase, Protease	Oral Use
+Microlax	Sorbitol, Liquid (Crystallising), Sodium Citrate, Sodium Lauryl Sulfoacetate 70%	Rectal Use
+Midazolam Accord	Midazolam	Intramuscular Use, Intravenous Use, Rectal Use
+Midazolam B. Braun	Midazolam Hydrochloride	Intramuscular Use, Intravenous Use, Rectal Use
+Midese	Desmopressin Acetate	Oral Use
+Midodrine Tillomed	Midodrine Hydrochloride	Oral Use
+Mifegyne	Mifepristone	Oral Use
+Miglustat Accord	Miglustat	Oral Use
+Mildronate	Meldonium Dihydrate	Intravenous Use, Oral Use
+Milorex	Hydrochlorothiazide, Anhydrous Amiloride Hydrochloride	Oral Use
+Minaxen	Minocycline	Oral Use
+Minims Fluorescein	Fluorescein Sodium	Ocular Use
+Minirin	Desmopressin Acetate	Oral Use
+Minirin Melt	Desmopressin	Sublingual Use
+Miochol-E	Acetylcholine Chloride	Intraocular Use
+Mirabegron	Mirabegron	Oral Use
+Miraton	Loperamide Hydrochloride	Oral Use
+Mirena	Levonorgestrel	Intrauterine Use
+Miron	Cilastatin, Imipenem Anhydrate	Intravenous Use
+Mirtazapin Aurobindo	Mirtazapine	Oral Use
+Misoone	Misoprostol	Oral Use
+Mitomycin Accord	Mitomycin	Intravenous Use, Intravesical Use
+Mitomycine Substipharm	Mitomycin	Intraarterial Use, Intravenous Use, Intravesical Use
+Modiodal	Modafinil	Oral Use
+Modiwart	Imiquimod	Cutaneous Use
+Modulair	Montelukast	Oral Use
+Molaxole	Sodium Hydrogen Carbonate, Potassium Chloride, Sodium Chloride, Macrogol 3350	Oral Use
+Monoclox	Cloxacillin	Intramuscular Use, Intravenous Use, Oral Use
+Monoprost	Latanoprost	Ocular Use
+Monorem	Isosorbide Mononitrate	Oral Use
+Monorem R	Isosorbide Mononitrate	Oral Use
+Monosordil	Isosorbide 5 Mononitrate	Oral Use
+Montelukast Krka	Montelukast	Oral Use
+Montol	Montelukast	Oral Use
+Motilium	Domperidone	Oral Use
+Movatec	Meloxicam	Oral Use
+Movesan	Mometasone Furoate	Cutaneous Use
+Movithiol	Betamethasone Valerate	Cutaneous Use
+Moxarin	Amoxicillin	Intramuscular Use, Intravenous Use, Oral Use
+Moxiclav	Amoxicillin Trihydrate, Clavulanic Acid	Oral Use
+Moxiclav	Amoxicillin, Clavulanic Acid	Intravenous Use, Oral Use
+Moxiclav Bis	Amoxicillin, Clavulanic Acid	Oral Use
+Moxifalon T	Moxifloxacin	Oral Use
+Moxifloxacin Noridem	Moxifloxacin	Intravenous Use
+Moxilen	Amoxicillin	Intramuscular Use, Intravenous Use, Oral Use
+Moxilen Forte	Amoxicillin	Oral Use
+Mst Continus	Morphine Sulfate	Oral Use
+Mucobroxol	Ambroxol Hydrochloride Ph. Eur.	Oral Use
+Mucofalk Orange	Ispaghula Husk	Oral Use
+Mucosolvan	Ambroxol Hydrochloride	Oral Use
+Multibic	Sodium Hydrogen Carbonate, Magnesium Chloride Hexahydrate, Potassium Chloride, Sodium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate	Haemodialysis, Intravenous Use
+Multibic	Sodium Hydrogen Carbonate, Magnesium Chloride Hexahydrate, Sodium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate	Haemodialysis, Intravenous Use
+Mundisal	Choline Salicylate	Cutaneous Use
+Mupiderm	Mupirocin	Cutaneous Use
+Mupiderm	Mupirocin Calcium	Cutaneous Use
+Mycomycen	Ciclopirox	Cutaneous Use
+Mycomycen	Ciclopirox Olamine	Vaginal Use
+Mycoril	Clotrimazole	Cutaneous Use, Vaginal Use
+Mycozal	Fluconazole	Intravenous Use, Oral Use
+Mydoflex	Tolperisone Hydrochloride	Oral Use
+Mydrane	Phenylephrine Hydrochloride, Tropicamide, Lidocaine Hydrochloride	Intracameral Use
+Myelomide	Lenalidomide	Oral Use
+Myfortic	Mycophenolic Acid	Oral Use
+Myocholine	Bethanechol Chloride	Oral Use
+Myoview	Tetrofosmin	Intravenous Use
+Nafloxin	Ciprofloxacin Hydrochloride	Ocular Use
+Nairem	Tadalafil	Oral Use
+Nalion	Alprazolam	Oral Use
+Nanogam	Human Normal Immunoglobulin	Intravenous Use
+Naprorex	Naproxen	Oral Use
+Narox	Etoricoxib	Oral Use
+Nasireo	Bilastine	Oral Use
+Nasoflu	Fluticasone Propionate	Nasal Use
+Nasoxyl	Xylometazoline Hydrochloride	Nasal Use
+Nasoxyl Paediatric	Xylometazoline Hydrochloride	Nasal Use
+Nautisol	Prochlorperazine Maleate	Oral Use
+Navirel	Vinorelbine	Intravenous Use
+Naxat	Rivaroxaban	Oral Use
+Nebido	Testosterone Undecanoate	Intramuscular Use
+Nebivolol Accord	Nebivolol	Oral Use
+Nebivolol Accord	Nebivolol Hydrochloride	Oral Use
+Nefilin	Tamsulosin Hydrochloride, Solifenacin Succinate	Oral Use
+Nemotan	Nimodipine	Oral Use
+Neo-Candimyk®	Itraconazole	Oral Use
+Neophyr	Nitric Oxide	Inhalation Use
+Neostigmine Cooper	Neostigmine Metilsulfate	Intramuscular Use, Intravenous Use, Subcutaneous Use
+Neovalen	Benzylpenicillin	Intramuscular Use, Intravenous Use
+Neovalen	Benzylpenicillin Sodium	Intramuscular Use, Intravenous Use
+Nesyrgy	Amlodipine Besilate, Nebivolol Hydrochloride	Oral Use
+Neurontin	Gabapentin	Oral Use
+Nexium	Esomeprazole	Intravenous Use
+Nexium	Esomeprazole Magnesium Trihydrate	Oral Use
+Nexium Φακελίσκοσ	Esomeprazole	Oral Use
+Nezefib	Dexamethasone Sodium Phosphate, Chloramphenicol	Ocular Use
+Nicorette	Nicotine	Oromucosal Use
+Nicorette Clear Patch	Nicotine	Transdermal Use
+Nicorette Freshfruit	Nicotine	Oromucosal Use
+Nicorette Icemint	Nicotine	Oromucosal Use
+Nicorette Quickspray	Nicotine	Oromucosal Use
+Nicorette Quickspray Berry	Nicotine	Oromucosal Use
+Nidagyl	Metronidazole	Oral Use
+Nifelat	Nifedipine	Oral Use
+Nifelat La	Nifedipine	Oral Use
+Nifelat R	Nifedipine	Oral Use
+Nilotinib Bioars	Nilotinib	Oral Use
+Nilotinib Olpha	Nilotinib	Oral Use
+Nilotinib Stada	Nilotinib	Oral Use
+Nimm	Nimesulide	Oral Use
+Nintedanib Teva	Nintedanib Esylate	Oral Use
+Nitredon	Nitrazepam	Oral Use
+Nitrong	Glyceryl Trinitrate	Transdermal Use
+Nizoral	Ketoconazole	Cutaneous Use
+Nocdurna	Desmopressin	Sublingual Use
+Nolvadex	Tamoxifen Citrate	Oral Use
+Nolvadex D	Tamoxifen Citrate	Oral Use
+Nootropil	Piracetam	Oral Use
+Noprilam	Amoxicillin, Clavulanic Acid	Oral Use
+Noprilam Dt	Amoxicillin, Clavulanic Acid	Oral Use
+Noradrenaline Altan	Noradrenaline Tartrate	Intravenous Use
+Noradrenaline Kabi	Noradrenaline Tartrate	Intravenous Use
+Nordeloz	Zoledronic Acid	Intravenous Use
+Nordeloz	Zoledronic Acid Monohydrate	Intravenous Use
+Norditropin Flexpro	Somatropin	Subcutaneous Use
+Norethisterone Remedica	Norethisterone	Oral Use
+Norlevo	Levonorgestrel	Oral Use
+Norvasc	Amlodipine	Oral Use
+Nosatel	Dexketoprofen	Intramuscular Use, Intravenous Use, Oral Use
+Notecor	Icodextrin, Magnesium Chloride Hexahydrate, Sodium Chloride, Calcium Chloride Dihydrate, Sodium (S)-Lactate Solution	Intraperitoneal Use
+Novofen	Tamoxifen	Oral Use
+Nu-Seals	Acetylsalicylic Acid	Oral Use
+Nuperal	Doxylamine Hydrogen Succinate, Pyridoxine Hydrochloride	Oral Use
+Nurofen	Ibuprofen	Oral Use
+Nurofen ??a ?a?d?? F?????a	Ibuprofen	Oral Use
+Nurofen Cold & Flu	Pseudoephedrine Hydrochloride, Ibuprofen	Oral Use
+Nurofen Durance	Ibuprofen	Cutaneous Use
+Nurofen Express	Ibuprofen Sodium	Oral Use
+Nurofen Express®	Ibuprofen	Oral Use
+Nurofen For Children	Ibuprofen	Oral Use
+Nurofen ® Express	Ibuprofen	Oral Use
+Nurofen Για Παιδιά (Πορτοκάλι)	Ibuprofen	Oral Use
+Nurofen Για Παιδιά (Φράουλα)	Ibuprofen	Oral Use
+Nurofen Για Παιδιά Πορτοκάλι	Ibuprofen	Oral Use
+Nutriflex Omega Peri	Valine, Alanine, Arginine, Isoleucine, Leucine, Methionine, Phenylalanine, Proline, Serine, Threonine, Aspartic Acid, Glutamic Acid, Glycine, Histidine Hydrochloride Monohydrate, Omega-3-Acid Triglycerides, Sodium Dihydrogen Phosphate Dihydrate, Soya-Bean Oil Refined, Triglycerides, Medium Chain, Tryptophan, Zinc Acetate Dihydrate, Sodium Chloride, Sodium Hydroxide, Calcium Chloride Dihydrate, Glucose Monohydrate, Lysine Hydrochloride, Magnesium Acetate Tetrahydrate, Potassium Acetate, Sodium Acetate Trihydrate	Intravenous Use
+Nystalocal	Chlorhexidine Dihydrochloride, Nystatin, Dexamethasone	Cutaneous Use
+Nystamysyn	Nystatin	Oral Use
+Octagam	Human Normal Immunoglobulin	Intravenous Use
+Octanate	Human Coagulation Factor Viii	Intravenous Use
+Octanate Lv	Human Coagulation Factor Viii	Intravenous Use
+Octanine	Human Coagulation Factor Ix	Intravenous Use
+Octaplex	Human Coagulation Factor Ix, Protein C, Human Coagulation Factor Vii, Protein S, Human Coagulation Factor Ii, Human Coagulation Factor X	Intravenous Use
+Octiset	Octenidine Dihydrochloride, Phenoxyethanol	Cutaneous Use, Vaginal Use
+Octoret	Gentamicin	Intramuscular Use, Intravenous Use
+Octreotide Rompharm	Octreotide	Intravenous Use, Subcutaneous Use
+Odelo	Rivaroxaban	Oral Use
+Odyral Pf	Dorzolamide	Ocular Use
+Ofloxin	Ofloxacin	Oral Use
+Olanzapine Accord	Olanzapine	Oral Use
+Olanzapine Aurobindo	Olanzapine	Oral Use
+Olartan-Plus	Olmesartan Medoxomil, Hydrochlorothiazide	Oral Use
+Olimel N12e	Valine, Alanine, Arginine, Histidine, Isoleucine, Leucine, Methionine, Phenylalanine, Proline, Serine, Threonine, Tyrosine, Aspartic Acid, Glutamic Acid, Glycine, Olive Oil, Refined, Soya-Bean Oil Refined, Tryptophan, Magnesium Chloride Hexahydrate, Potassium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate, Sodium Acetate Trihydrate, Lysine Acetate, Sodium Glycerophosphate Hydrate	Intravenous Use
+Olimel N7e	Valine, Alanine, Arginine, Histidine, Isoleucine, Leucine, Methionine, Phenylalanine, Proline, Serine, Threonine, Tyrosine, Aspartic Acid, Glutamic Acid, Glycine, Olive Oil, Refined, Soya-Bean Oil Refined, Tryptophan, Magnesium Chloride Hexahydrate, Potassium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate, Sodium Acetate Trihydrate, Lysine Acetate, Sodium Glycerophosphate Hydrate	Intravenous Use
+Olimel N9	Valine, Alanine, Arginine, Histidine, Isoleucine, Leucine, Methionine, Phenylalanine, Proline, Serine, Threonine, Tyrosine, Aspartic Acid, Glutamic Acid, Glycine, Olive Oil, Refined, Soya-Bean Oil Refined, Tryptophan, Glucose Monohydrate, Lysine Acetate	Intravenous Use
+Olimel N9e	Valine, Alanine, Arginine, Histidine, Isoleucine, Leucine, Methionine, Phenylalanine, Proline, Serine, Threonine, Tyrosine, Aspartic Acid, Glutamic Acid, Glycine, Olive Oil, Refined, Soya-Bean Oil Refined, Tryptophan, Magnesium Chloride Hexahydrate, Potassium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate, Sodium Acetate Trihydrate, Lysine Acetate, Sodium Glycerophosphate Hydrate	Intravenous Use
+Olimel Peri N4e	Valine, Alanine, Arginine, Histidine, Isoleucine, Leucine, Methionine, Phenylalanine, Proline, Serine, Threonine, Tyrosine, Aspartic Acid, Glutamic Acid, Glycine, Olive Oil, Refined, Soya-Bean Oil Refined, Tryptophan, Magnesium Chloride Hexahydrate, Potassium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate, Sodium Acetate Trihydrate, Lysine Acetate, Sodium Glycerophosphate Hydrate	Intravenous Use
+Olmedipin Plus	Olmesartan Medoxomil, Amlodipine, Hydrochlorothiazide	Oral Use
+Olmesartan Medoxomil Jubilant	Olmesartan Medoxomil	Oral Use
+Olmesartan Tad	Olmesartan Medoxomil	Oral Use
+Olmesartan/Hydrochlorothiazide Tad	Olmesartan Medoxomil, Hydrochlorothiazide	Oral Use
+Olopatadine Rafarm	Olopatadine	Ocular Use
+Oloxicam	Meloxicam	Intramuscular Use, Oral Use
+Olpam	Carbidopa, Levodopa	Oral Use
+Olvion	Sildenafil	Oral Use
+Omacor	Omega-3-Acid Ethyl Esters 90	Oral Use
+Omalin	Iron(Iii) Ion	Oral Use
+Omnipaque	Iohexol	Intraarterial Use, Intrathecal Use, Intravenous Use, Oral Use, Rectal Use
+Omniscan	Gadodiamide	Intravenous Use
+Ompranyt	Omeprazole	Oral Use
+Oncotice	Bacillus Calmette-Guérin (Bcg), Tice	Intravesical Use
+Ondansetron Accord	Ondansetron	Intramuscular Use, Intravenous Use
+Ondansetron Noridem	Ondansetron	Intramuscular Use, Intravenous Use
+One-Alpha	Alfacalcidol	Oral Use
+Onelar	Duloxetine	Oral Use
+Ophtha-Cur	Timolol Maleate, Latanoprost	Ocular Use
+Optodrop	Dorzolamide Hydrochloride	Ocular Use
+Optodrop-Co	Dorzolamide Hydrochloride, Timolol Maleate	Ocular Use
+Oriens Vom	Dimenhydrinate	Sublingual Use
+Orizal	Olmesartan Medoxomil, Amlodipine	Oral Use
+Orizal	Olmesartan Medoxomil, Amlodipine Besilate	Oral Use
+Orizal Plus	Olmesartan Medoxomil, Amlodipine, Hydrochlorothiazide	Oral Use
+Orvago	Safinamide	Oral Use
+Osmoran	Betamethasone Valerate	Cutaneous Use
+Ostiral	Raloxifene Hydrochloride	Oral Use
+Otrivin	Xylometazoline Hydrochloride	Nasal Use
+Otrivin Advance	Xylometazoline Hydrochloride, Ipratropium Bromide	Nasal Use
+Ova-Mit	Clomifene Citrate	Oral Use
+Oxaliplatin	Oxaliplatin	Intravenous Use
+Oxatrex	Ofloxacin	Ocular Use
+Oxcarbazepine Jubilant	Oxcarbazepine	Oral Use
+Oximezin	Cefotaxime	Intramuscular Use, Intravenous Use
+Oxis Turbuhaler	Formoterol Fumarate Dihydrate	Inhalation Use
+Oxycontin	Oxycodone Hydrochloride	Oral Use
+Oxynorm	Oxycodone Hydrochloride	Intravenous Use, Subcutaneous Use, Oral Use
+Ozapram	Olanzapine	Oral Use
+Paclitaxel Accord	Paclitaxel	Intravenous Use
+Paclitaxel Hospira	Paclitaxel	Intravenous Use
+Pageltra	Eltrombopag	Oral Use
+Palexia	Tapentadol Hydrochloride	Oral Use
+Palexia Retard	Tapentadol Hydrochloride	Oral Use
+Paliperidon Tad	Paliperidone	Oral Use
+Paliperidone Palmitate Stada	Paliperidone	Intravenous Use
+Paliperidone Teva Pharma	Paliperidone Palmitate	Intramuscular Use, Intravenous Use, Subcutaneous Use
+Palonan	Palonosetron	Intravenous Use
+Pamecil	Ampicillin	Intramuscular Use, Intravenous Use, Oral Use
+Panadol	Paracetamol	Oral Use
+Panadol Actifast	Paracetamol	Oral Use
+Panadol Advance	Paracetamol	Oral Use
+Panadol Cold & Flu	Pseudoephedrine Hydrochloride, Paracetamol	Oral Use
+Panadol Cold & Flu & Cough	Phenylephrine Hydrochloride, Guaifenesin, Paracetamol	Oral Use
+Panadol Duo	Ibuprofen, Paracetamol	Oral Use
+Panadol Extra	Paracetamol, Caffeine	Oral Use
+Panadol Extra Advance	Paracetamol, Caffeine	Oral Use
+Panagesic	Nefopam Hydrochloride	Intramuscular Use, Intravenous Use, Oral Use
+Panmigran	Paracetamol, Acetylsalicylic Acid, Caffeine	Oral Use
+Pantarol	Pantoprazole	Intravenous Use
+Pantoflux	Pantoprazole Sodium	Gastroenteral Use
+Pantogar	Thiamine Nitrate, Calcium D-Pantothenate, Keratin, Saccharomyces Boulardii, 4-Aminobenzoic Acid, L-Cystine	Oral Use
+Pantoprazole Accord	Pantoprazole	Intravenous Use
+Pantoprazole Aptapharma	Pantoprazole	Intravenous Use
+Pantoprazole Aurobindo	Pantoprazole	Oral Use
+Pantoprazole Delorbis	Pantoprazole	Oral Use
+Pantoprazole Noridem	Pantoprazole	Intravenous Use
+Pantoprazole Normon	Pantoprazole	Intravenous Use
+Pantoprazole Tad	Pantoprazole	Oral Use
+Paracetamol /Fresenius	Paracetamol	Intravenous Use
+Paracetamol Accord	Paracetamol	Oral Use
+Paracetamol Kabi	Paracetamol	Intravenous Use
+Paracetamol Remedica	Paracetamol	Oral Use
+Paracetamol Sapiens	Paracetamol	Intravenous Use
+Paradis	Lactobacillus Gasseri Dsm 14869, Lactobacillus Rhamnosus Dsm 14870	Vaginal Use
+Parcoten	Paracetamol, Codeine Phosphate	Oral Use
+Parcoten Cold & Flu	Dextromethorphan Hydrobromide, Pseudoephedrine Hydrochloride, Ascorbic Acid, Paracetamol	Oral Use
+Pariet	Rabeprazole Sodium	Oral Use
+Parmenol	Butamirate Citrate	Oral Use
+Paroticin	Fludrocortisone Acetate, Polymyxin B Sulfate, Lidocaine Hydrochloride	Auricular Use
+Paroxetine Aurobindo	Paroxetine	Oral Use
+Pazoctam	Piperacillin, Tazobactam	Intravenous Use
+Pazopanib Sapiens	Pazopanib	Oral Use
+Pazorem	Pazopanib	Oral Use
+Peditrace	Zinc Chloride, Potassium Iodide, Sodium Fluoride, Copper Chloride Dihydrate, Manganese Chloride Tetrahydrate, Sodium Selenite Anhydrous	Intravenous Use
+Pemetrexed Koanaa 100 Mg	Pemetrexed Disodium	Intravenous Use
+Pemetrexed Koanaa 500 Mg	Pemetrexed Disodium	Intravenous Use
+Pemetrexed Sandoz	Pemetrexed	Intravenous Use
+Pemetrexed Seacross	Pemetrexed	Intravenous Use
+Penemer	Meropenem Anhydrous	Intravenous Use
+Penopen	Phenoxymethylpenicillin	Oral Use
+Penopen	Phenoxymethylpenicillin Potassium	Oral Use
+Penrazol	Omeprazole	Oral Use
+Pentasa	Mesalazine	Oral Use
+Pentavac	Haemophilus Influenzae Type B Polysaccharide (Polyribosylribitol Phosphate), Diphtheria Toxoid, Tetanus Toxoid, Pertussis Toxoid, Pertussis Filamentous Haemagglutinin, Poliovirus (Inactivated) Type 3 (Saukett Strain), Poliovirus (Inactivated) Type 2 (Mef-1 Strain), Poliovirus (Inactivated) Type 1 (Mahoney Strain), Algeldrate	Intramuscular Use
+Peptomet	Domperidone	Oral Use
+Peramos	Perindopril Tert-Butylamine, Rosuvastatin	Oral Use
+Perazodin	Dipyridamole	Oral Use
+Perazone	Dexamethasone	Oral Use
+Permethrin Lmp	Permethrin	Cutaneous Use
+Perofen	Ibuprofen	Oral Use
+Persantin	Dipyridamole	Oral Use
+Pharmecort	Mometasone Furoate	Cutaneous Use
+Pharmexin	Brimonidine Tartrate	Ocular Use
+Phenylephrine Kent Pharma Uk	Phenylephrine Hydrochloride Ph. Eur.	Intramuscular Use, Intravenous Use, Subcutaneous Use
+Phoxilium	Calcium, Magnesium, Potassium, Sodium, Chloride Ion, Hydrogen Phosphate, Hydrogen Carbonate	Haemodialysis, Intravenous Use
+Phoxilium Φωσφορικού Άλατοσ	Calcium, Magnesium, Potassium, Sodium, Chloride Ion, Hydrogen Phosphate, Hydrogen Carbonate	Haemodialysis, Intravenous Use
+Physioneal 35 Glucose	Sodium Hydrogen Carbonate, Magnesium Chloride Hexahydrate, Sodium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate, Sodium (S)-Lactate Solution	Intraperitoneal Use
+Physioneal 35 Glucose	Sodium Hydrogen Carbonate, Magnesium Chloride Hexahydrate, Sodium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate, Sodium-L-Lactate	Intraperitoneal Use
+Physioneal 35 Glucose Clear-Flex	Sodium Hydrogen Carbonate, Magnesium Chloride Hexahydrate, Sodium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate, Sodium-L-Lactate	Intraperitoneal Use
+Physioneal 40	Sodium Hydrogen Carbonate, Magnesium Chloride Hexahydrate, Sodium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate, Sodium (S)-Lactate Solution	Intraperitoneal Use
+Physioneal 40 Glucose	Sodium Hydrogen Carbonate, Magnesium Chloride Hexahydrate, Sodium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate, Sodium (S)-Lactate Solution	Intraperitoneal Use
+Physioneal 40 Glucose	Sodium Hydrogen Carbonate, Magnesium Chloride Hexahydrate, Sodium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate, Sodium-L-Lactate	Intraperitoneal Use
+Physioneal 40 Glucose Clear-Flex	Sodium Hydrogen Carbonate, Magnesium Chloride Hexahydrate, Sodium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate, Sodium-L-Lactate	Intraperitoneal Use
+Physiotens	Moxonidine	Oral Use
+Picoprep	Sodium Picosulfate, Magnesium Oxide, Light, Citric Acid	Oral Use
+Pidolen	Amlodipine	Oral Use
+Pimaxef	Cefepime	Intramuscular Use, Intravenous Use
+Piperacillin + Tazobactam Viatris	Piperacillin, Tazobactam	Intravenous Use
+Piperacillin/Tazobactam Accord	Piperacillin, Tazobactam	Intravenous Use
+Piperacillin/Tazobactam Aptapharma	Piperacillin, Tazobactam	Intravenous Use
+Piperacillin/Tazobactam Kabi	Piperacillin Sodium, Tazobactam Sodium	Intravenous Use
+Pirazol	Aripiprazole	Oral Use
+Pirfenidone Accord	Pirfenidone	Oral Use
+Pirfenidone Msn	Pirfenidone	Oral Use
+Pirfenidone Tecnigen	Pirfenidone	Oral Use
+Pirodal	Bromocriptine	Oral Use
+Pitavastatin/Ezetimibe Tad	Ezetimibe, Pitavastatin	Oral Use
+Pitaz	Piperacillin, Tazobactam	Intravenous Use
+Pizogran	Pizotifen	Oral Use
+Plasma-Lyte 148	Magnesium Chloride Hexahydrate, Potassium Chloride, Sodium Chloride, Sodium Acetate Trihydrate, Sodium Gluconate	Intravenous Use
+Plasmalyte + Glucose 5%	Magnesium Chloride Hexahydrate, Potassium Chloride, Sodium Chloride, Glucose Monohydrate, Sodium Acetate Trihydrate, Sodium Gluconate	Intravenous Use
+Platel	Clopidogrel Hydrogen Sulfate	Oral Use
+Platorel	Rosuvastatin Calcium	Oral Use
+Plazeron	Fluoxetine	Oral Use
+Plendil	Felodipine	Oral Use
+Plenur	Lithium Carbonate	Oral Use
+Plotis	Dapoxetine	Oral Use
+Pn-Lemos	Flurbiprofen	Oral Use
+Pneumovax 23	Pneumococcal Polysaccharide Serotype 4, Pneumococcal Polysaccharide Serotype 6b, Pneumococcal Polysaccharide Serotype 9v, Pneumococcal Polysaccharide Serotype 14, Pneumococcal Polysaccharide Serotype 18c, Pneumococcal Polysaccharide Serotype 19f, Pneumococcal Polysaccharide Serotype 23f, Pneumococcal Polysaccharide Serotype 33f, Pneumococcal Polysaccharide Serotype 8, Pneumococcal Polysaccharide Serotype 22f, Pneumococcal Polysaccharide Serotype 20, Pneumococcal Polysaccharide Serotype 19a, Pneumococcal Polysaccharide Serotype 17f, Pneumococcal Polysaccharide Serotype 15b, Pneumococcal Polysaccharide Serotype 12f, Pneumococcal Polysaccharide Serotype 11a, Pneumococcal Polysaccharide Serotype 9n, Pneumococcal Polysaccharide Serotype 7f, Pneumococcal Polysaccharide Serotype 5, Pneumococcal Polysaccharide Serotype 3, Pneumococcal Polysaccharide Serotype 2, Pneumococcal Polysaccharide Serotype 1, Pneumococcal Polysaccharide Serotype 10a	Intramuscular Use, Subcutaneous Use
+Poliomyelitis Vaccine Bilthoven Biologicals B.V.	Poliovirus (Inactivated) Type 1 (Mahoney Strain) Produced On Vero Cells, Poliovirus (Inactivated) Type 2 (Mef-1 Strain) Produced On Vero Cells, Poliovirus (Inactivated) Type 3 (Saukett Strain) Produced On Vero Cells	Intramuscular Use, Subcutaneous Use
+Poltechdtpa	Sodium Diethylenetriaminepentaacetate Monohydrate	Intravenous Use
+Poltechrbc	Sodium Pyrophosphate Decahydrate	Intravenous Use
+Polygynax	Neomycin Sulfate, Nystatin, Polymyxin B Sulfate	Vaginal Use
+Pomalidomide	Pomalidomide	Oral Use
+Pomalidomide Adalvo	Pomalidomide	Oral Use
+Pomalidomide Ariti	Pomalidomide	Oral Use
+Pomalidomide Sandoz	Pomalidomide	Oral Use
+Pomalidomide Stada	Pomalidomide	Oral Use
+Pomalidomide Tecnigen	Pomalidomide	Oral Use
+Ponstan Forte	Mefenamic Acid	Oral Use
+Positon	Neomycin, Nystatin, Triamcinolone Acetonide	Cutaneous Use
+Potassium Iodide G.L. Pharma	Potassium Iodide	Oral Use
+Pragiola	Pregabalin	Oral Use
+Prednisolone Bausch+lomb	Prednisolone Sodium Phosphate	Ocular Use
+Pregabalin Adalvo	Pregabalin	Oral Use
+Pregabalin Remedica	Pregabalin	Oral Use
+Preparation H	Shark-Liver Oil, Yeast Extract	Rectal Use
+Preterax	Indapamide, Perindopril Arginine	Oral Use
+Priacin	Simvastatin	Oral Use
+Priaxen	Naproxen	Oral Use
+Pribekinet	Metoclopramide Hydrochloride Monohydrate	Intramuscular Use, Intravenous Use
+Pridaton	Itopride Hydrochloride	Oral Use
+Priligy	Dapoxetine	Oral Use
+Primaquine Remedica	Primaquine	Oral Use
+Primovist Pfs	Gadoxetic Acid, Disodium	Intravenous Use
+Priorix	Measles Virus Schwarz Strain (Live, Attenuated), Mumps Virus Rit 4385 Strain (Live, Attenuated) Derived From From The Jeryl Lynn Produced In Chick Embryo Cells, Rubella Virus Wistar Ra 27/3 Strain (Live, Attenuated) Produced In Human Diploid (Mrc-5) Cells	Intramuscular Use, Subcutaneous Use
+Priorix-Tetra	Varicella Virus Oka Strain, (Live, Attenuated) Produced In Human Diploid (Mrc-5) Cells, Measles Virus Schwarz Strain (Live, Attenuated), Mumps Virus Rit 4385 Strain (Live, Attenuated) Derived From From The Jeryl Lynn Produced In Chick Embryo Cells, Rubella Virus Wistar Ra 27/3 Strain (Live, Attenuated) Produced In Human Diploid (Mrc-5) Cells	Intramuscular Use, Subcutaneous Use
+Prismasol Καλίου	Calcium, Glucose, Lactic Acid, Magnesium, Potassium, Sodium, Chloride Ion, Hydrogen Carbonate	Haemodialysis, Intravenous Use
+Prismasol Καλιου	Calcium, Glucose, Lactic Acid, Magnesium, Potassium, Sodium, Chloride Ion, Hydrogen Carbonate	Haemodialysis, Intravenous Use
+Procardin	Dipyridamole	Oral Use
+Procto Synalar -N	Fluocinolone Acetonide, Lidocaine Hydrochloride	Rectal Use
+Procto-Glyvenol	Lidocaine, Tribenoside	Rectal Use
+Procto-Glyvenol	Tribenoside, Lidocaine Hydrochloride	Rectal Use
+Produodopa	Foscarbidopa, Foslevodopa	Subcutaneous Use
+Prograf	Tacrolimus	Oral Use
+Prokam	Cefuroxime	Intracameral Use
+Prolastina	Human Alfa-1-Proteinase Inhibitor	Intravenous Use
+Prolutex	Progesterone	Intramuscular Use, Subcutaneous Use
+Promethazine Remedica	Promethazine Hydrochloride	Oral Use
+Propafenone Hydrochloride Accord Healthcare	Propafenone Hydrochloride	Oral Use
+Propecia	Finasteride	Oral Use
+Propess	Dinoprostone	Vaginal Use
+Propofol Mct/Lct Fresenius	Propofol	Intravenous Use
+Propofol-Lipuro B. Braun Melsungen	Propofol	Intravenous Use
+Proramace	Bisoprolol Fumarate, Ramipril	Oral Use
+Prospan	Dry Extract Of Hederae Folium (5-7.5:1), Extraction Solvent: Ethanol 30% (M/M)	Oral Use
+Prostazocin	Doxazosin	Oral Use
+Prostin E2	Dinoprostone	Vaginal Use
+Prothenol	Pilocarpine Hydrochloride	Oral Use
+Prothuril	Propylthiouracil	Oral Use
+Protzelen	Ibuprofen	Intravenous Use
+Provist-Οpto	Prednisolone Sodium Phosphate	Ocular Use
+Psokadron	Paliperidone Palmitate	Intramuscular Use
+Pulmicort	Budesonide	Inhalation Use
+Pulmicort Turbuhaler	Budesonide	Inhalation Use
+Pulmoclase “χωρίσ Ζάχαρη”	Carbocisteine	Oral Use
+Pulmoton	Budesonide, Formoterol Fumarate Dihydrate	Inhalation Use
+Pulmozyme	Dornase Alfa	Inhalation Use
+Qlaira	Dienogest, Estradiol Valerate | Estradiol Valerate | Lactose Monohydrate	Oral Use
+Quadrixam	Bisoprolol Fumarate, Amlodipine, Indapamide, Perindopril Arginine	Oral Use
+Quadrixam	Bisoprolol Fumarate, Indapamide, Amlodipine Besilate, Perindopril Arginine	Oral Use
+Quetiapine Accord	Quetiapine	Oral Use
+Quetiapine Viatris	Quetiapine	Oral Use
+Quetiapine Viatris Healthcare	Quetiapine	Oral Use
+Quetra	Levetiracetam	Oral Use
+Quinine Sulphate Remedica	Quinine Sulfate	Oral Use
+Rabeprazole Krka	Rabeprazole Sodium	Oral Use
+Radicut	Metformin Hydrochloride, Vildagliptin	Oral Use
+Rafazil	Donepezil Hydrochloride	Oral Use
+Rafuster	Dutasteride	Oral Use
+Raltegravir Viatris	Raltegravir	Oral Use
+Rami-Amlo	Amlodipine, Ramipril	Oral Use
+Ramimed	Ramipril	Oral Use
+Ramimed Hct	Hydrochlorothiazide, Ramipril	Oral Use
+Ranolazine Accord	Ranolazine	Oral Use
+Ranolazine Remedica	Ranolazine	Oral Use
+Rapexole	Pramipexole Dihydrochloride Monohydrate	Oral Use
+Rapibloc	Landiolol Hydrochloride	Intravenous Use
+Rasagiline Krka	Rasagiline	Oral Use
+Razimax	Azithromycin	Oral Use
+Rectogesic	Glyceryl Trinitrate	Rectal Use
+Refenta	Remifentanil	Intravenous Infusion, Intravenous Injection, Intravenous Use
+Refenta	Remifentanil Hydrochloride	Intravenous Infusion, Intravenous Injection
+Refetib	Gefitinib	Oral Use
+Regaine	Minoxidil	Cutaneous Use
+Regaine Men’s Foam	Minoxidil	Cutaneous Use
+Regaine Women’s Foam	Minoxidil	Cutaneous Use
+Regiocit	Sodium Chloride, Sodium Citrate	Intravenous Use
+Relfydess	Botulinum Toxin, Type A, Purified Neurotoxin Component	Intramuscular Use
+Relief	Thiocolchicoside	Cutaneous Use, Intramuscular Use, Oral Use
+Remabirat	Abiraterone Acetate	Oral Use
+Remedium	Diazepam	Oral Use
+Remedol	Paracetamol	Oral Use, Rectal Use
+Remedol 6+	Paracetamol	Oral Use
+Remedol Fc	Paracetamol	Oral Use
+Remeron	Mirtazapine	Oral Use
+Remethan	Diclofenac Diethylamine	Cutaneous Use
+Remethan	Diclofenac Sodium	Oral Use
+Remevia	Sitagliptin	Oral Use
+Remidine	Loratadine	Oral Use
+Remodulin	Treprostinil	Intravenous Use, Subcutaneous Use
+Remycin	Doxycycline	Oral Use
+Reprat	Pantoprazole	Oral Use
+Resincolestiramina	Colestyramine	Oral Use
+Resinsodio	Sodium Polystyrene Sulfonate	Oral Use
+Restatin	Nystatin	Oral Use
+Retaform	Metformin Hydrochloride	Oral Use
+Rexanib	Sorafenib	Oral Use
+Rextol	Paricalcitol	Oral Use
+Rezavir	Darunavir	Oral Use
+Rheostop®	Loperamide Hydrochloride	Oral Use
+Rhesonativ	Human Anti-D Immunoglobulin	Intramuscular Use, Subcutaneous Use
+Rhinact	Tramazoline Hydrochloride Monohydrate	Nasal Use
+Rhophylac	Human Anti-D Immunoglobulin	Intramuscular Use, Intravenous Use
+Riastap	Human Fibrinogen	Intravenous Use
+Ribavirin Aurobindo	Ribavirin	Oral Use
+Ridecia	Riociguat	Oral Use
+Ridoca	Temozolomide	Oral Use
+Rifamazid	Isoniazid, Rifampicin	Oral Use
+Rifasynt	Rifampicin	Oral Use
+Ringer Lαcτατe (Viaflo) Baxter	Potassium Chloride, Sodium Chloride, Calcium Chloride Dihydrate, Sodium Lactate	Intravenous Use
+Risperdal	Risperidone	Oral Use
+Risperdal Consta	Risperidone	Intramuscular Use
+Risperidone Aurobindo	Risperidone	Oral Use
+Risperidone Remedica	Risperidone	Oral Use
+Risperidone Synto	Risperidone	Oral Use
+Rithroclad	Clarithromycin	Oral Use
+Ritonavir Accord	Ritonavir	Oral Use
+Rivarolto	Rivaroxaban	Oral Use
+Rivaroxaban Farmoz Genéricos	Rivaroxaban	Oral Use
+Rivaroxaban Pharmazac	Rivaroxaban	Oral Use
+Rivaroxaban Rafarm	Rivaroxaban	Oral Use
+Rivaroxaban Sandoz	Rivaroxaban	Oral Use
+Robicaine	Ropivacaine Hydrochloride	Epidural Use
+Robinul	Glycopyrronium Bromide	Intramuscular Use, Intravenous Use
+Rocudem	Rocuronium Bromide	Intravenous Use
+Rocuronium B.Braun	Rocuronium Bromide	Intravenous Use
+Rocuronium Inresa	Rocuronium	Intravenous Use
+Rofy	Tramadol Hydrochloride	Intramuscular Use, Intravenous Use, Subcutaneous Use, Oral Use
+Rofy Retard	Tramadol Hydrochloride	Oral Use
+Rolenium	Fluticasone Propionate, Salmeterol	Inhalation Use
+Ropivacaine Kabi	Ropivacaine Hydrochloride	Epidural Use, Perineural Use
+Ropramin	Citalopram	Oral Use
+Rosazimib	Ezetimibe, Rosuvastatin	Oral Use
+Rosu-Asa	Acetylsalicylic Acid, Rosuvastatin	Oral Use
+Rosuvador	Rosuvastatin	Oral Use
+Rosuvastatin Aurobindo	Rosuvastatin	Oral Use
+Rosuvastatin Calcium Sandoz	Rosuvastatin	Oral Use
+Rosuvastatin Mylan	Rosuvastatin	Oral Use
+Rosuvastatin/Ezetimibe Medicair	Ezetimibe, Rosuvastatin	Oral Use
+Rosuvastatin/Ezetimibe Medicair	Ezetimibe, Rosuvastatin Calcium	Oral Use
+Rosuzedem	Ezetimibe, Rosuvastatin	Oral Use
+Rovasyn	Rosuvastatin	Oral Use
+Rowachol	Menthol, Borneol, Camphene, Menthone, Cineole, Beta Pinene, Alpha Pinene	Oral Use
+Rowatinex	Anethole, Borneol, Camphene, Fenchone, Cineole, Alpha And Beta Pinene	Oral Use
+Roxaza	Ranolazine	Oral Use
+Roxitan	Piroxicam	Oral Use
+Rozor	Ezetimibe, Rosuvastatin	Oral Use
+Rubocord	Clobetasol Propionate	Transdermal Use
+Rufan	Ibuprofen	Oral Use
+Rupafin	Rupatadine Fumarate	Oral Use
+Ruvominox	Diclofenac Diethylamine	Cutaneous Use
+Ruxolitinib Sandoz	Ruxolitinib	Oral Use
+Ryaltris	Mometasone Furoate, Olopatadine	Nasal Use
+Rycardon	Irbesartan	Oral Use
+Sacubitril+valsartan Hemopharm	Valsartan, Sacubitril	Oral Use
+Sacubitril/Valsartan Accord	Valsartan, Sacubitril	Oral Use
+Sacubitril/Valsartan Tad	Valsartan, Sacubitril	Oral Use
+Sacubitril/Valsartan Winmedica	Valsartan, Sacubitril	Oral Use
+Saderon	Letrozole	Oral Use
+Saflutan	Tafluprost	Ocular Use
+Sagilia	Rasagiline	Oral Use
+Salazidin Gr	Sulfasalazine	Oral Use
+Salmeterol/Fluticasone Genetic	Fluticasone Propionate, Salmeterol	Inhalation Use
+Salofalk	Mesalazine	Oral Use, Rectal Use
+Salofalk Granu-Stix	Mesalazine	Oral Use
+Salospir	Acetylsalicylic Acid	Oral Use
+Salurex	Furosemide	Oral Use
+Sandimmun Neoral	Ciclosporin	Oral Use
+Sandostatin	Octreotide	Intravenous Use, Subcutaneous Use
+Sandostatin Lar	Octreotide	Intramuscular Use
+Saocin-D	Dexamethasone Sodium Phosphate, Neomycin Sulfate	Ocular Use
+Saprax	Solifenacin Succinate	Oral Use
+Scaball	Ivermectin	Oral Use
+Scleryda	Dimethyl Fumarate	Oral Use
+Sedalor	Lormetazepam	Intravenous Use
+Sedistress	Dry Extract From Passion Flower (Der 3.5-5:1), Extraction Solvent: 60% (V/V)	Oral Use
+Sedistress	Dry Extract Of Passionflower Herb (Der 4 -6: 1), Extraction Solvent: Ethanol 70% V/V	Oral Use
+Sedistress Sleep	Dry Extract Of Valerian Root, Extraction Solvent: Ethanol 60% V/V	Oral Use
+Sehcat	Tauroselcholic Acid Se-75	Oral Use
+Selegos	Selegiline Hydrochloride	Oral Use
+Selemycin	Amikacin	Intramuscular Use, Intraperitoneal Use, Intravenous Use, Intrathecal Use
+Selex	Selegiline Hydrochloride	Oral Use
+Selexipag Accord	Selexipag	Oral Use
+Selgamis	Trifarotene	Cutaneous Use
+Senna Remedica	Sennosides	Oral Use
+Sensibio	Fusidic Acid, Betamethasone	Cutaneous Use
+Sentoba	Bosentan	Oral Use
+Septobore	Naphazoline Nitrate, Boric Acid	Ocular Use
+Seretide Diskus	Fluticasone Propionate, Salmeterol	Inhalation Use
+Seretide Evohaler	Fluticasone Propionate, Salmeterol	Inhalation Use
+Serevent Diskus	Salmeterol	Inhalation Use
+Serevent Evohaler	Salmeterol	Inhalation Use
+Seropram	Citalopram Hydrobromide	Oral Use
+Seroquel	Quetiapine Fumarate	Oral Use
+Seroquel Xr	Quetiapine Fumarate	Oral Use
+Seroxat	Paroxetine	Oral Use
+Sertraline Accord	Sertraline	Oral Use
+Sevelamer Ledpharm	Sevelamer Carbonate	Oral Use
+Sevoflurane Piramal	Sevoflurane	Inhalation Use
+Sevorane Για Γενική Αναισθησία	Sevoflurane	Inhalation Use
+Sevredol	Morphine Sulfate	Oral Use
+Sidipast	Deferasirox	Oral Use
+Silvederma	Sulfadiazine Silver	Cutaneous Use
+Simdax	Levosimendan	Intravenous Use
+Simevin	Metformin Hydrochloride, Sitagliptin	Oral Use
+Sinecod	Butamirate Citrate	Oral Use
+Singodem	Montelukast	Oral Use
+Singulair	Montelukast	Oral Use
+Singulair	Montelukast Sodium	Oral Use
+Sinvia	Sitagliptin	Oral Use
+Siranalen	Pregabalin	Oral Use
+Sirodrol	Prednisolone	Oral Use
+Sitagliptin Iasis	Sitagliptin	Oral Use
+Sitagliptin Msn	Sitagliptin	Oral Use
+Sitagliptin/Dapagliflozin Tad	Sitagliptin, Dapagliflozin	Oral Use
+Sitalom	Escitalopram	Oral Use
+Sivolix	Pomalidomide	Oral Use
+Skinoren	Azelaic Acid	Cutaneous Use
+Skudexa	Tramadol Hydrochloride, Dexketoprofen	Oral Use
+Smofkabiven	Valine, Alanine, Arginine, Histidine, Isoleucine, Leucine, Methionine, Phenylalanine, Proline, Serine, Taurine, Threonine, Tyrosine, Glycine, Olive Oil, Refined, Soya-Bean Oil Refined, Triglycerides, Medium Chain, Tryptophan, Potassium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate, Magnesium Sulfate Heptahydrate, Sodium Acetate Trihydrate, Lysine Acetate, Zinc Sulfate Heptahydrate, Sodium Glycerophosphate Hydrate, Fish Oil, Rich In Omega-3-Acids	Intravenous Use
+Smofkabiven Extra Nitrogen	Valine, Alanine, Arginine, Histidine, Isoleucine, Leucine, Methionine, Phenylalanine, Proline, Serine, Taurine, Threonine, Tyrosine, Glycine, Olive Oil, Refined, Soya-Bean Oil Refined, Triglycerides, Medium Chain, Tryptophan, Potassium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate, Magnesium Sulfate Heptahydrate, Sodium Acetate Trihydrate, Lysine Acetate, Zinc Sulfate Heptahydrate, Sodium Glycerophosphate Hydrate, Fish Oil, Rich In Omega-3-Acids	Intravenous Use
+Smofkabiven Extra Nitrogen Electrolyte Free	Valine, Alanine, Arginine, Histidine, Isoleucine, Leucine, Methionine, Phenylalanine, Proline, Serine, Taurine, Threonine, Tyrosine, Glycine, Olive Oil, Refined, Soya-Bean Oil Refined, Triglycerides, Medium Chain, Tryptophan, Glucose Monohydrate, Lysine Acetate, Fish Oil, Rich In Omega-3-Acids	Intravenous Use
+Smofkabiven Low Osmo Peripheral	Valine, Alanine, Arginine, Histidine, Isoleucine, Leucine, Methionine, Phenylalanine, Proline, Serine, Taurine, Threonine, Tyrosine, Glycine, Olive Oil, Refined, Soya-Bean Oil Refined, Triglycerides, Medium Chain, Tryptophan, Potassium Chloride, Calcium Chloride Dihydrate, Glucose Monohydrate, Magnesium Sulfate Heptahydrate, Sodium Acetate Trihydrate, Lysine Acetate, Zinc Sulfate Heptahydrate, Sodium Glycerophosphate Hydrate, Fish Oil, Rich In Omega-3-Acids	Intravenous Use
+Smoflipid	Olive Oil, Refined, Soya-Bean Oil Refined, Triglycerides, Medium Chain, Fish Oil, Rich In Omega-3-Acids	Intravenous Use
+Snip	Chlorphenamine Maleate, Pseudoephedrine Hydrochloride, Paracetamol	Oral Use
+Sodium Chloride (Viaflo) Baxter	Sodium Chloride	Intravenous Use
+Sodium Chloride + Dextrose Βιοσερ	Sodium Chloride, Glucose Monohydrate	Intravenous Use
+Sodium Chloride + Dextrose Βιοσερ	Sodium Chloride, Glucose, Glucose Monohydrate	Intravenous Use
+Sodium Chloride + Glucose Baxter	Sodium Chloride, Glucose	Intravenous Use
+Sodium Chloride And Dextrose Demo	Sodium Chloride, Glucose Monohydrate	Intravenous Use
+Sodium Chloride And Dextrose Βιοσερ	Sodium Chloride, Glucose, Glucose Monohydrate	Intravenous Use
+Sodium Chloride Demo	Sodium Chloride	Intravenous Use
+Sodium Chloride Noridem Noridem	Sodium Chloride	Intravenous Use
+Sodium Chloride Βιοσερ	Sodium Chloride	Intravenous Use
+Sofentil	Sufentanil	Epidural Use, Intravenous Use
+Softacort	Hydrocortisone Sodium Phosphate	Ocular Use
+Softigyn	Lactobacillus Plantarum P 17630	Vaginal Use
+Solian	Amisulpride	Oral Use
+Solifenacin Accord	Solifenacin Succinate	Oral Use
+Solmucol	Acetylcysteine	Oral Use
+Solpadeine	Paracetamol, Caffeine, Codeine Phosphate Hemihydrate	Oral Use
+Solpadeine Cold & Flu	Phenylephrine Hydrochloride, Guaifenesin, Paracetamol	Oral Use
+Solpadeine Headache	Paracetamol, Caffeine	Oral Use
+Solu-Medrone	Methylprednisolone	Intramuscular Use, Intravenous Use
+Soludamin	Levocarnitine	Oral Use
+Soluvit	Pantothenate Sodium, Riboflavin Sodium Phosphate Hydrate, Biotin, Cyanocobalamin, Folic Acid, Nicotinamide, Sodium Ascorbate, Thiamine Nitrate, Pyridoxine Hydrochloride	Intravenous Use
+Somatostatine Eumedica	Somatostatin	Intravenous Use
+Somatuline Autogel	Lanreotide	Subcutaneous Use
+Soolantra	Ivermectin	Cutaneous Use
+Sopa-K	Potassium Gluconate	Oral Use
+Sorifen Loz Orange	Flurbiprofen	Oromucosal Use
+Soril Throat Spray	Benzydamine Hydrochloride	Oromucosal Use
+Soril-Med Honey & Lemon	Amylmetacresol, 2,4-Dichlorobenzyl Alcohol	Buccal Use
+Soril-Med Lemon	Benzydamine Hydrochloride	Oral Use
+Soril-Med Orange	Amylmetacresol, 2,4-Dichlorobenzyl Alcohol, Lidocaine Hydrochloride	Oral Use
+Sotalol Mc	Sotalol Hydrochloride	Oral Use
+Sotax	Sotalol Hydrochloride	Oral Use
+Sotilen	Piroxicam	Oral Use
+Spasverin	Mebeverine Hydrochloride	Oral Use
+Specenib	Dasatinib	Oral Use
+Spersadex Comp	Dexamethasone Sodium Phosphate, Chloramphenicol	Ocular Use
+Spiolto Respimat	Tiotropium, Olodaterol	Inhalation Use
+Spiriva	Tiotropium	Inhalation Use
+Spiriva Respimat	Tiotropium Bromide Monohydrate	Inhalation Use
+Spiro	Spironolactone	Oral Use
+Spirolon	Spironolactone	Oral Use
+Spironolactone Accord	Spironolactone	Oral Use
+Spironolactone Medochemie	Spironolactone	Oral Use
+Spironolactone Remedica	Spironolactone	Oral Use
+Sporal	Itraconazole	Oral Use
+Stamaril	Yellow Fever Virus Strain 17d-204 (Live, Attenuated)	Intramuscular Use, Subcutaneous Use
+Statezol	Ezetimibe, Rosuvastatin Calcium	Oral Use
+Statol	Rosuvastatin	Oral Use
+Stelazine	Trifluoperazine	Oral Use
+Stercore	Prucalopride	Oral Use
+Sterofundin Iso	Magnesium Chloride Hexahydrate, Potassium Chloride, Sodium Chloride, Calcium Chloride Dihydrate, Sodium Acetate Trihydrate, L-Malic Acid	Intravenous Use
+Stilnox	Zolpidem Tartrate	Oral Use
+Storilat	Carbamazepine	Oral Use
+Storilat R	Carbamazepine	Oral Use
+Straben	Flurbiprofen	Oral Use
+Strattera	Atomoxetine	Oral Use
+Strazolan	Anastrozole	Oral Use
+Strepfen	Flurbiprofen	Oromucosal Use
+Strepfen Direct Cherry & Mint	Flurbiprofen	Oral Use
+Strepfen Direct Honey And Lemon	Flurbiprofen	Oromucosal Use
+Strepfen Orange Sugar Free	Flurbiprofen	Oral Use
+Strepsils Honey & Lemon	Amylmetacresol, 2,4-Dichlorobenzyl Alcohol	Oral Use
+Strepsils Lemon Sugar Free	Amylmetacresol, 2,4-Dichlorobenzyl Alcohol	Oral Use
+Strepsils Orange Με Vitamin C	Amylmetacresol, Ascorbic Acid, 2,4-Dichlorobenzyl Alcohol	Oral Use
+Strepsils Original	Amylmetacresol, 2,4-Dichlorobenzyl Alcohol	Oral Use
+Strepsils Strawberry Sugar Free	Amylmetacresol, 2,4-Dichlorobenzyl Alcohol	Oromucosal Use
+Strepsils® Cool	Amylmetacresol, 2,4-Dichlorobenzyl Alcohol	Oral Use
+Striverdi Respimat	Olodaterol	Inhalation Use
+Sucryl	Glimepiride	Oral Use
+Sugammadex Accord	Sugammadex	Intravenous Use
+Sugammadex Anabiosis	Sugammadex	Intravenous Use
+Sugammadex Msn	Sugammadex	Intravenous Use
+Sugammadex Pharmazac	Sugammadex	Intravenous Use
+Sugammadex Sapiens	Sugammadex	Intravenous Use
+Sugammadex Stada	Sugammadex	Intravenous Use
+Sulamid	Amisulpride	Oral Use
+Sulbazon	Cefoperazone, Sulbactam	Intramuscular Use, Intravenous Use
+Sulcef	Cefoperazone, Sulbactam	Intramuscular Use, Intravenous Use
+Sulpiren	Sulpiride	Oral Use
+Sulvorid	Levosulpiride	Oral Use
+Sunitinib Msn	Sunitinib	Oral Use
+Sunitinib Sapiens	Sunitinib	Oral Use
+Suprane	Desflurane	Inhalation Use
+Sutirem	Sunitinib	Oral Use
+Suxamethonium Chlorid Vuab	Suxamethonium Chloride Dihydrate	Intramuscular Use, Intravenous Use
+Sylfio	Sulfadiazine Silver	Cutaneous Use
+Symbicort	Budesonide, Formoterol Fumarate Dihydrate	Inhalation Use
+Symbicort Turbuhaler	Budesonide, Formoterol Fumarate Dihydrate	Inhalation Use
+Synthetic Air Medicinal Linde Hadjikyriakos	Oxygen	Inhalation Use
+Syntocef	Cefoperazone	Intramuscular Use, Intravenous Use
+Syntocil	Ampicillin	Intramuscular Use, Intravenous Use, Oral Use
+Syntocinon	Oxytocin	Intravenous Use
+Syntoclav	Amoxicillin, Clavulanic Acid	Intravenous Use, Oral Use
+Syntoclav Bis	Amoxicillin, Clavulanic Acid	Oral Use
+Syntoclav Forte	Amoxicillin, Clavulanic Acid	Oral Use
+Syntoclor	Cefaclor	Oral Use
+Syntoflox	Ciprofloxacin	Oral Use
+Syntofulvin	Griseofulvin	Oral Use
+Syntolexin	Cefalexin	Oral Use
+Syntopar	Paroxetine	Oral Use
+Syntopine	Carbamazepine	Oral Use
+Syntoprim	Sulfamethoxazole, Trimethoprim	Oral Use
+Syntoren	Rifampicin	Oral Use
+Syntosartin	Irbesartan	Oral Use
+Syntosartin Plus	Hydrochlorothiazide, Irbesartan	Oral Use
+Syntovir	Aciclovir	Intravenous Use, Oral Use
+Syntoxime	Cefotaxime	Intramuscular Use, Intravenous Use
+T R A V O G E N	Isoconazole Nitrate	Cutaneous Use
+T4	Levothyroxine Sodium	Oral Use
+Tacrolimus Accord	Tacrolimus	Cutaneous Use
+Tadalafil Accord	Tadalafil	Oral Use
+Taflotan	Tafluprost	Ocular Use
+Tagrol	Ticagrelor	Oral Use
+Taks	Diclofenac Sodium	Intramuscular Use, Intravenous Use, Oral Use
+Talinac	Teicoplanin	Intramuscular Use, Intravenous Use
+Tamifen	Tamoxifen	Oral Use
+Tamifen Ds	Tamoxifen	Oral Use
+Tamoxifen Synto	Tamoxifen	Oral Use
+Tamsulijn	Tamsulosin Hydrochloride	Oral Use
+Tamsulosin Aurobindo	Tamsulosin Hydrochloride	Oral Use
+Taptiqom	Timolol, Tafluprost	Ocular Use
+Targinact	Naloxone Hydrochloride, Oxycodone Hydrochloride	Oral Use
+Targinact	Oxycodone Hydrochloride, Naloxone Hydrochloride Dihydrate	Oral Use
+Taromentin	Amoxicillin, Clavulanic Acid	Intravenous Use
+Tarwoxin	Moxonidine	Oral Use
+Tarοntal	Pentoxifylline	Oral Use
+Tavanic	Levofloxacin	Oral Use
+Taver	Carbamazepine	Oral Use
+Tazorex	Piperacillin, Tazobactam	Intravenous Use
+Tearprol	Dextran 70, Hypromellose	Ocular Use
+Techida	Lidofenin, Technetium (99mtc) Pertechnetate	Intravenous Use
+Technescan Sestamibi	Copper Tetramibi Tetrafluoroborate	Intravenous Use
+Teglutik	Riluzole	Oral Use
+Tegretol	Carbamazepine	Oral Use
+Tegretol Retard	Carbamazepine	Oral Use
+Teicoplanin Aptapharma	Teicoplanin	Intramuscular Use, Intravenous Use, Oral Use
+Tektrotyd	Hydrazinonicotinyl-Tyr3-Octreotide Trifluoroacetate	Intravenous Use
+Telirem	Teriflunomide	Oral Use
+Telmisartan Jubilant	Telmisartan	Oral Use
+Temelin	Cetirizine Dihydrochloride	Oral Use
+Temelor	Lorazepam	Intramuscular Use, Intravenous Use, Oral Use
+Tenerel	Ketotifen	Oral Use
+Tenomet	Cimetidine	Oral Use
+Tenoretic	Atenolol Ph. Eur., Chlortalidone Ph. Eur.	Oral Use
+Tenormin	Atenolol Ph. Eur.	Oral Use
+Tenoviral	Tenofovir Disoproxil	Oral Use
+Tergio	Teriflunomide	Oral Use
+Teriflunomide Msn	Teriflunomide	Oral Use
+Teriflunomide Sapiens	Teriflunomide	Oral Use
+Teriflunomide Stada	Teriflunomide	Oral Use
+Teriflunomide Teva	Teriflunomide	Oral Use
+Testogel	Testosterone	Transdermal Use
+Testosterone Enanthate Norma	Testosterone Enantate	Intramuscular Use
+Tetravac	Diphtheria Toxoid, Tetanus Toxoid, Pertussis Toxoid, Pertussis Filamentous Haemagglutinin, Poliovirus (Inactivated) Type 3 (Saukett Strain), Poliovirus (Inactivated) Type 2 (Mef-1 Strain), Poliovirus (Inactivated) Type 1 (Mahoney Strain), Algeldrate	Intramuscular Use
+Thalidomide Accord	Thalidomide	Oral Use
+Thelmox	Mebendazole	Oral Use
+Theo-Dur	Theophylline Anhydrous	Oral Use
+Theroflan	Repaglinide	Oral Use
+Thiamine Hcl /Kabi	Thiamine Hydrochloride	Intramuscular Use, Intravenous Use, Subcutaneous Use
+Thiamine Hcl Kabi	Thiamine Hydrochloride	Intramuscular Use, Intravenous Use, Subcutaneous Use
+Thilocof	Azidamfenicol	Ocular Use
+Thiopental Vuab	Thiopental Sodium And Sodium Carbonate	Intravenous Use
+Thyrofix	Levothyroxine Sodium	Oral Use
+Ticabril	Ticagrelor	Oral Use
+Ticagrelor Accord	Ticagrelor	Oral Use
+Ticagrelor Farmoz	Ticagrelor	Oral Use
+Ticagrelor Msn	Ticagrelor	Oral Use
+Ticagrelor Pharmazac	Ticagrelor	Oral Use
+Ticagrelor Velka	Ticagrelor	Oral Use
+Ticevis	Loratadine	Oral Use
+Tigecycline Aptapharma	Tigecycline	Intravenous Use
+Tigecycline Sapiens	Tigecycline	Intravenous Use
+Tingapla	Linagliptin	Oral Use
+Tinirem	Tinidazole	Oral Use
+Tinoprost	Timolol Maleate, Latanoprost	Ocular Use
+Tioresp	Tiotropium	Inhalation Use
+Tirabicin	Roxithromycin	Oral Use
+Tirtox	Vortioxetine	Oral Use
+Tisseel	Aprotinin, Human Fibrinogen, Calcium Chloride Dihydrate, Thrombin, Human	Epilesional Use
+Tivel	Rasagiline	Oral Use
+Tobi	Tobramycin	Inhalation Use
+Tobradex	Dexamethasone, Tobramycin	Ocular Use
+Tobrex	Tobramycin	Ocular Use
+Tolmiduo	Indapamide, Telmisartan	Oral Use
+Tolterana	Tolterodine Tartrate	Oral Use
+Tolterodine Accord	Tolterodine Tartrate	Oral Use
+Tomel	Quetiapine	Oral Use
+Topamax	Topiramate	Oral Use
+Topicainol	Articaine Hydrochloride, Adrenaline	Infiltration, Perineural Use
+Topicainol Forte	Articaine Hydrochloride, Adrenaline	Infiltration, Perineural Use
+Topiramate Aurobindo	Topiramate	Oral Use
+Topistin	Ciprofloxacin	Intravenous Use
+Topotecan Accord	Topotecan	Intravenous Use
+Topotecan Venus	Topotecan	Intravenous Use
+Toprisan	Itopride Hydrochloride	Oral Use
+Tormis	Torasemide	Oral Use
+Torvacard	Atorvastatin	Oral Use
+Torvacard	Atorvastatin Calcium	Oral Use
+Torvacard Neo	Atorvastatin	Oral Use
+Torvacard Neo	Atorvastatin Calcium	Oral Use
+Tostran	Testosterone	Transdermal Use
+Touram	Solifenacin Succinate	Oral Use
+Tovetol	Atorvastatin, Ezetimibe	Oral Use
+Trachilid	Lidocaine Hydrochloride	Oropharyngeal Use
+Tramadex	Tramadol Hydrochloride	Oral Use
+Tramadol Chelonia Healthcare	Tramadol Hydrochloride	Oral Use
+Tramadol/Dexketoprofen Tad	Tramadol Hydrochloride, Dexketoprofen	Oral Use
+Trandate	Labetalol Hydrochloride	Oral Use
+Tranexamic Acid Kabi	Tranexamic Acid	Intravenous Use
+Tranexamic Acid Remedica	Tranexamic Acid	Oral Use
+Tratim	Timolol Maleate, Travoprost	Ocular Use
+Trav-Iop (Preservative Free)	Travoprost	Ocular Use
+Travelgum 20mg	Dimenhydrinate	Oral Use
+Travocort	Diflucortolone Valerate, Isoconazole Nitrate	Cutaneous Use
+Travoprost Rafarm	Travoprost	Ocular Use
+Trazodone Mc	Trazodone Hydrochloride	Oral Use
+Trazodone Synto	Trazodone Hydrochloride	Oral Use
+Trebon-N	Acetylcysteine	Oral Use
+Trebon-N Honey And Lemon	Acetylcysteine	Oral Use
+Trenel	Sertraline Hydrochloride	Oral Use
+Trevicopto	Travoprost	Ocular Use
+Trevicopto Duo	Timolol, Travoprost	Ocular Use
+Triacor	Ramipril, Felodipine	Oral Use
+Triacort	Triamcinolone Acetonide	Intraarticular Use, Intramuscular Use
+Triatec	Ramipril	Oral Use
+Triatec Plus	Hydrochlorothiazide, Ramipril	Oral Use
+Tricef	Cefixime	Oral Use
+Trifluoperazine Remedica	Trifluoperazine	Oral Use
+Trileptal	Oxcarbazepine	Oral Use
+Trinistem	Emtricitabine, Efavirenz, Tenofovir Disoproxil	Oral Use
+Triofan For Adults	Xylometazoline Hydrochloride, Carbocisteine	Nasal Use
+Triofan For Children	Xylometazoline Hydrochloride, Carbocisteine	Nasal Use
+Tripan	Tadalafil	Oral Use
+Triplixam	Indapamide, Amlodipine Besilate, Perindopril Arginine	Oral Use
+Trisequens	Estradiol | Norethisterone Acetate, Estradiol	Oral Use
+Triveram	Amlodipine Besilate, Perindopril Arginine, Atorvastatin Calcium Trihydrate	Oral Use
+Trizolin	Norfloxacin	Oral Use
+Trofocard	Magnesium Aspartate Hydrochloride	Oral Use
+Trofocard	Magnesium L-Aspartate Hydrochloride Trihydrate	Oral Use
+Tropicamide Bausch+lomb	Tropicamide	Ocular Use
+Troval	Valsartan	Oral Use
+Tutecvi Combi	Metformin Hydrochloride, Vildagliptin	Oral Use
+Tybeta	Sitagliptin	Oral Use
+Typofen	Atenolol, Chlortalidone	Oral Use
+Ufexil	Ciprofloxacin Hydrochloride Monohydrate	Oral Use
+Ufexil	Ciprofloxacin Lactate	Intravenous Use
+Ulcedine	Famotidine	Oral Use
+Ulceran	Famotidine	Oral Use
+Ulcomet	Cimetidine	Oral Use
+Ultimax Alter	Ibuprofen Lysine	Oral Use
+Ultimax Classic	Ibuprofen	Oral Use
+Ultra-Technekow Fm	Technetium (99mtc)	Intravenous Use
+Ultravist 300	Iopromide	Intraarterial Use, Intravascular Use, Intravenous Use
+Ultravist 370	Iopromide	Intraarterial Use, Intravascular Use, Intravenous Use
+Unidrops	Dorzolamide	Ocular Use
+Uniflu With Gregovite C	Diphenhydramine Hydrochloride, Phenylephrine Hydrochloride, Paracetamol, Caffeine, Codeine Phosphate | Sodium Ascorbate Sa99, Ascorbic Acid C97	Oral Use
+Unigesic	Orphenadrine Citrate, Paracetamol	Oral Use
+Unimazole	Thiamazole	Oral Use
+Unixam	Tranexamic Acid	Intravenous Use
+Uractonum	Spironolactone	Oral Use
+Urichofeb	Febuxostat	Oral Use
+Urpem	Ketotifen Hydrogen Fumarate	Ocular Use
+Ursobil	Ursodeoxycholic Acid	Oral Use
+Ursofalk	Ursodeoxycholic Acid	Oral Use
+Utrogestan	Progesterone	Oral Use, Vaginal Use
+Vacontil	Loperamide Hydrochloride	Oral Use
+Vaftor	Ivacaftor	Oral Use
+Vagifem	Estradiol	Vaginal Use
+Valcyte	Valganciclovir Hydrochloride	Oral Use
+Valganciclovir Accord	Valganciclovir Hydrochloride	Oral Use
+Valganciclovir Aurobindo	Valganciclovir	Oral Use
+Valomindo	Valsartan, Indapamide	Oral Use
+Valoran	Cefotaxime	Intramuscular Use, Intravenous Use
+Valsartan Jubilant	Valsartan	Oral Use
+Valsartan Krka	Valsartan	Oral Use
+Valsartan/Hydrochlorothiazide Jubilant	Valsartan, Hydrochlorothiazide	Oral Use
+Valsimia	Valsartan, Amlodipine	Oral Use
+Valtrex	Valaciclovir	Oral Use
+Vamin 18 Electrolyte Free	Valine, Alanine, Arginine, Cysteine, Histidine, Isoleucine, Leucine, Methionine, Phenylalanine, Proline, Serine, Threonine, Tyrosine, Aspartic Acid, Glutamic Acid, Glycine, Tryptophan, Lysine Acetate	Intravenous Use
+Vanco	Vancomycin	Intravenous Use, Oral Use
+Vanco Sapiens	Vancomycin	Intravenous Use
+Vanco Sapiens 500 Mg/Vial	Vancomycin Hydrochloride	Intravenous Use
+Vancomycin Noridem	Vancomycin	Intravenous Use, Oral Use
+Vancomycin Viatris	Vancomycin	Intravenous Use, Oral Use
+Vanovan	Vancomycin	Intravenous Use, Oral Use
+Vapress	Valsartan	Oral Use
+Varilrix	Varicella Virus Oka Strain, (Live, Attenuated) Produced In Human Diploid (Mrc-5) Cells	Intramuscular Use, Subcutaneous Use
+Varivax	Varicella Virus Oka/Merck Strain, (Live, Attenuated) Produced In Human Diploid (Mrc-5) Cells	Intramuscular Use, Subcutaneous Use
+Vasclor	Progesterone	Vaginal Use
+Vascoten	Atenolol	Oral Use
+Vaspit	Pitavastatin	Oral Use
+Vastarel	Trimetazidine Dihydrochloride	Oral Use
+Vaxigrip Tiv	Influenza A Virus, Subtype H1n1, Strain A/Switzerland/6849/2025 Ivr-278, Inactivated, Influenza A Virus, Subtype H3n2, Strain A/Michigan/105/2025 San-049a, Inactivated, Influenza B Virus, Strain B/Tokyo/Eis13-175/2025 (Wild Type), Inactivated	Intramuscular Use, Subcutaneous Use
+Vaxigriptetra	B/Phuket/3073/2013-Like Virus (B/Phuket/3073/2013, Wild Type), Influenza Virus B/Michigan/01/2021, Influenza A/Victoria/4897/2022 Ivr-238 (H1n1), Inactivated, Influenza A Virus, A/Croatia/10136rv/2023 (H3n2) Like Strain X-425a, Inactivated	Intramuscular Use, Subcutaneous Use
+Vedida	Voriconazole	Intravenous Use
+Veinofytol	Dry Extract From Horse Chestnut Corresponding To 21 Mg Triterpene Glycosides Calculated Protoescigenin, Extraction Solvent: Ethanol 50% (V/V)	Oral Use
+Velorin	Atenolol	Oral Use
+Veltifer	Iron(Iii) Ion	Oral Use
+Venixan	Apixaban	Oral Use
+Venlafaxin Tad	Venlafaxine	Oral Use
+Venlaxin	Venlafaxine	Oral Use
+Ventolin	Salbutamol	Inhalation Use, Oral Use
+Ventolin Diskus	Salbutamol	Inhalation Use
+Ventolin Evohaler	Salbutamol	Inhalation Use
+Veracol	Ceftriaxone Disodium Salt Hemiheptahydrate	Intramuscular Use, Intravenous Use
+Veregreen	Green Tea	Cutaneous Use
+Veriligo	Metoclopramide Hydrochloride Monohydrate	Nasal Use
+Verlost	Ranitidine	Oral Use
+Vermox	Mebendazole	Oral Use
+Verpir	Aciclovir	Cutaneous Use
+Versatis	Lidocaine	Cutaneous Use
+Vertigo - Vomex	Dimenhydrinate, Nicotinic Acid, Pyridoxine Hydrochloride	Oral Use
+Vertigo-N	Cinnarizine, Dimenhydrinate	Oral Use
+Vertimed	Betahistine Dihydrochloride	Oral Use
+Vesicare	Solifenacin Succinate	Oral Use
+Vezimed	Solifenacin Succinate	Oral Use
+Viacoram	Amlodipine Besilate, Perindopril Arginine	Oral Use
+Vianib	Imatinib	Oral Use
+Vibramycin	Doxycycline	Oral Use
+Videl	Vildagliptin	Oral Use
+Videlmet	Metformin Hydrochloride, Vildagliptin	Oral Use
+Vigamox	Moxifloxacin Hydrochloride	Ocular Use
+Vildagliptin Accord	Vildagliptin	Oral Use
+Vildagliptin Vildagliptin Pharmathen	Vildagliptin	Oral Use
+Vildagliptin/Metformin Msn	Metformin Hydrochloride, Vildagliptin	Oral Use
+Villamos®	Olanzapine	Oral Use
+Villamos® Od	Olanzapine	Oral Use
+Viltimet	Metformin Hydrochloride, Vildagliptin	Oral Use
+Vimetso	Metformin Hydrochloride, Vildagliptin	Oral Use
+Vinorelbine Accord	Vinorelbine	Intravenous Use
+Vioticer	Ciprofloxacin, Hydrocortisone	Auricular Use
+Viprolox	Ciprofloxacin	Oral Use
+Virucid	Aciclovir	Oral Use
+Visiolatan	Latanoprost	Ocular Use
+Visipaque	Iodixanol	Intraarterial Use, Intrathecal Use, Intravenous Use, Oral Use, Rectal Use
+Vispring Advance	Tetryzoline Hydrochloride	Ocular Use
+Vistabel	Botulinum Toxin, Type A, Purified Neurotoxin Component	Intramuscular Use
+Vitalipid Infant	Retinol Palmitate, Ergocalciferol, Phytomenadione, All-Rac-Alfa-Tocopherol	Intravenous Use
+Vitaros	Alprostadil	Cutaneous Use
+Vividrin	Sodium Cromoglicate	Ocular Use
+Vizidor Duo	Dorzolamide, Timolol	Ocular Use
+Vofenac	Diclofenac Diethylamine	Cutaneous Use
+Voltadol 24-Hours	Diclofenac Sodium	Cutaneous Use
+Voltaren	Diclofenac Sodium	Oral Use, Rectal Use
+Voltaren Emulgel	Diclofenac Diethylamine	Cutaneous Use
+Voltaren For Children	Diclofenac Sodium	Rectal Use
+Voltaren Ophtha	Diclofenac Sodium	Ocular Use
+Voriconazole Accord	Voriconazole	Intravenous Use
+Voriconazole Demo	Voriconazole	Oral Use
+Voriconazole Elpen	Voriconazole	Intravenous Use
+Voriconazole Sapiens	Voriconazole	Intravenous Use
+Vortioxetine Tad	Vortioxetine	Oral Use
+Votrace	Calcitriol	Cutaneous Use
+Warfant	Warfarin Sodium	Oral Use
+Warimazol	Clotrimazole	Vaginal Use
+Water For Injection Demo	Water For Injections	Route Of Administration Not Applicable
+Water For Injection Medochemie	Water For Injections	Parenteral Use
+Wellbutrin Xr	Bupropion Hydrochloride	Oral Use
+Wilate	Human Coagulation Factor Viii, Human Von Willebrand Factor	Intravenous Use
+X-Iop	Latanoprost	Ocular Use
+X-Prep	Sennoside A+b	Oral Use
+Xabarem	Rivaroxaban	Oral Use
+Xalatan	Latanoprost	Ocular Use
+Xalpebon	Apixaban	Oral Use
+Xanax	Alprazolam	Oral Use
+Xatral	Alfuzosin Hydrochloride	Oral Use
+Xatral Od	Alfuzosin Hydrochloride	Oral Use
+Xeomin	Clostridium Botulinum Neurotoxin Type A (150kd), Free Of Complexing Proteins	Intraglandular Use, Intramuscular Use
+Xorox	Aciclovir	Ocular Use
+Xylocream	Lidocaine, Prilocaine	Cutaneous Use
+Xylojell	Lidocaine	Dental Use, Endotracheopulmonary Use, Laryngopharyngeal Use, Nasal Use, Oromucosal Use, Oropharyngeal Use, Vaginal Use
+Xyzal	Levocetirizine Dihydrochloride	Oral Use
+Yanimo Respimat	Tiotropium, Olodaterol	Inhalation Use
+Yasmin	Drospirenone, Ethinylestradiol	Oral Use
+Yasminelle	Drospirenone, Ethinylestradiol	Oral Use
+Yenlip	Clindamycin	Vaginal Use
+Yodafar	Potassium Iodide	Oral Use
+Zaditen	Ketotifen Hydrogen Fumarate	Ocular Use
+Zafibral	Bezafibrate	Oral Use
+Zalepin Rapid	Olanzapine	Oral Use
+Zanedip	Lercanidipine Hydrochloride	Oral Use
+Zaneril	Enalapril Maleate, Lercanidipine Hydrochloride	Oral Use
+Zaolin	Vinorelbine Tartrate	Intravenous Use
+Zarator	Atorvastatin	Oral Use
+Zateven	Atorvastatin, Ezetimibe	Oral Use
+Zavedos	Idarubicin Hydrochloride	Intravenous Use
+Zenavil	Tadalafil	Oral Use
+Zepilen	Cefazolin	Intramuscular Use, Intravenous Use
+Zepilen Forte	Cefazolin Sodium	Intramuscular Use, Intravenous Use
+Zestaval	Albendazole	Oral Use
+Zestoretic	Hydrochlorothiazide, Lisinopril Anhydrous	Oral Use
+Zestril	Lisinopril Anhydrous	Oral Use
+Zetalid	Linezolid	Intravenous Use
+Zetiraf	Ezetimibe	Oral Use
+Zilisten	Cefuroxime Sodium	Intramuscular Use, Intravenous Use
+Zinacef	Cefuroxime Sodium	Intramuscular Use, Intravenous Use
+Zindolin	Ciprofloxacin	Oral Use
+Zinfect	Azithromycin	Oral Use
+Zinnat	Cefuroxime	Oral Use
+Zinnat	Cefuroxime Axetil	Oral Use
+Zipion	Pioglitazone Hydrochloride	Oral Use
+Zircos	Rosuvastatin	Oral Use
+Zirex	Cetirizine Dihydrochloride	Oral Use
+Zitamin	Ropivacaine Hydrochloride Monohydrate	Epidural Use, Perineural Use, Intrathecal Use
+Zithromax	Azithromycin	Oral Use
+Zithromax	Azithromycin Dihydrate	Intravenous Use, Oral Use
+Zithrotel	Azithromycin	Intravenous Use
+Zobral	Levocetirizine Dihydrochloride	Oral Use
+Zocor	Simvastatin	Oral Use
+Zoladex	Goserelin	Intradermal Use
+Zolaram	Alprazolam	Oral Use
+Zoledronic Acid Altan	Zoledronic Acid Monohydrate	Intravenous Use
+Zoledronic Acid Rompharm	Zoledronic Acid Monohydrate	Intravenous Use
+Zoloft	Sertraline Hydrochloride	Oral Use
+Zomig	Zolmitriptan	Oral Use
+Zotron	Ondansetron	Oral Use
+Zotron	Ondansetron Hydrochloride Dihydrate	Intramuscular Use, Intravenous Use
+Zovar	Simvastatin	Oral Use
+Zoviduo	Aciclovir, Hydrocortisone	Cutaneous Use
+Zovirax	Aciclovir	Cutaneous Use, Oral Use
+Zykalor	Aripiprazole	Intramuscular Use, Oral Use
+Zylapour	Allopurinol	Oral Use
+Zyloric	Allopurinol	Oral Use
+Zyrtec	Cetirizine Dihydrochloride	Oral Use
+Zyvoxid	Linezolid	Intravenous Use, Oral Use
+Αggrafiban	Tirofiban Hydrochloride Monohydrate	Intravenous Use
+Ατροπινη Θειικη Demo	Atropine Sulfate	Intramuscular Use, Intravenous Use, Subcutaneous Use
+Βρεφικα / Ζαρμπη	Glycerol	Rectal Use
+Βρεφικα/ Ζαρμπη	Glycerol	Rectal Use
+Γλυκερινησ Παιδικα Supp Ζαρμπη	Glycerol	Rectal Use
+Δεξτροζη Βιοσερ	Glucose, Glucose Monohydrate	Intravenous Use
+Ενηλικων / Ζαρμπη	Glycerol	Rectal Use
+Ιατρικό Οξυγόνο Linde Hadjikyriakos Gas Ltd	Oxygen	Inhalation Use
+Ιατρικό Οξυγόνο Linde-Hadjikyriakos Gas Ltd	Oxygen	Inhalation Use
+Καλίου Χλωριούχου Βιοσερ	Potassium Chloride	Intravenous Use
+Καλιο Χλωριουχο Demo	Potassium Chloride	Intravenous Use
+Οlartan	Olmesartan Medoxomil	Oral Use
+Παιδικα / Ζαρμπη	Glycerol	Rectal Use
+Ρυθμονόρμ	Propafenone Hydrochloride	Oral Use
+Τopotecan Accord	Topotecan	Intravenous Use
+Υδωρ Ενεσιμο Βιοσερ	Water For Injections	Parenteral Use
+Ύδωρ Για Ενέσιμα Csl Behring	Water For Injections	Route Of Administration Not Applicable

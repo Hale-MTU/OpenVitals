@@ -4100,4 +4100,7 @@
         <item quantity="many">За последние 7 дней %d напоминаний пришли с опозданием или не пришли вовсе.</item>
         <item quantity="other">За последние 7 дней %d напоминания пришли с опозданием или не пришли вовсе.</item>
     </plurals>
+    <string name="medications_catalog_register">Реестр лекарств</string>
+    <string name="medications_catalog_hint">Названия предлагаются из открытого реестра зарегистрированных лекарств. Это только названия: о самом лекарстве ничего не проверяется.</string>
+    <string name="medications_catalog_source">Названия из: %1$s. Данные на %2$s.</string>
 </resources>

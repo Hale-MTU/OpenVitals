@@ -8,4 +8,5 @@ class FakeMedicationPreferences(
     override var remindersEnabled: Boolean = false,
     override var remindersSince: Instant? = null,
     override var followUpEnabled: Boolean = true,
+    override var catalogCountry: String? = null,
 ) : MedicationPreferences

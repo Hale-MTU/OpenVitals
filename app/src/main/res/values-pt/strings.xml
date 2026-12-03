@@ -4054,4 +4054,7 @@
         <item quantity="many">Nos últimos 7 dias, %d de lembretes chegaram atrasados ou não chegaram.</item>
         <item quantity="other">Nos últimos 7 dias, %d lembretes chegaram atrasados ou não chegaram.</item>
     </plurals>
+    <string name="medications_catalog_register">Registo de medicamentos</string>
+    <string name="medications_catalog_hint">Os nomes são sugeridos a partir de um registo público de medicamentos autorizados. São apenas nomes: nada é verificado sobre o medicamento.</string>
+    <string name="medications_catalog_source">Nomes de: %1$s. Dados de %2$s.</string>
 </resources>

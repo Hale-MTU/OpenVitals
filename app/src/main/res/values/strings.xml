@@ -4082,4 +4082,7 @@
         <item quantity="one">In the last 7 days, %d reminder arrived late or not at all.</item>
         <item quantity="other">In the last 7 days, %d reminders arrived late or not at all.</item>
     </plurals>
+    <string name="medications_catalog_register">Medicine register</string>
+    <string name="medications_catalog_hint">Names are offered from a public register of authorised medicines. They are only names: nothing about the medicine is checked.</string>
+    <string name="medications_catalog_source">Names from: %1$s. Data of %2$s.</string>
 </resources>

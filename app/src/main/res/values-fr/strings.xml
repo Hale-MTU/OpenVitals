@@ -4060,4 +4060,7 @@
         <item quantity="many">Ces 7 derniers jours, %d de rappels sont arrivés en retard ou ne sont pas arrivés.</item>
         <item quantity="other">Ces 7 derniers jours, %d rappels sont arrivés en retard ou ne sont pas arrivés.</item>
     </plurals>
+    <string name="medications_catalog_register">Registre des médicaments</string>
+    <string name="medications_catalog_hint">Les noms proviennent d\'un registre public des médicaments autorisés. Ce ne sont que des noms : rien n\'est vérifié à propos du médicament.</string>
+    <string name="medications_catalog_source">Noms issus de : %1$s. Données du %2$s.</string>
 </resources>

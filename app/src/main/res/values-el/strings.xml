@@ -3382,4 +3382,7 @@
         <item quantity="one">Τις τελευταίες 7 ημέρες, %d υπενθύμιση έφτασε καθυστερημένα ή καθόλου.</item>
         <item quantity="other">Τις τελευταίες 7 ημέρες, %d υπενθυμίσεις έφτασαν καθυστερημένα ή καθόλου.</item>
     </plurals>
+    <string name="medications_catalog_register">Μητρώο φαρμάκων</string>
+    <string name="medications_catalog_hint">Τα ονόματα προτείνονται από ένα δημόσιο μητρώο εγκεκριμένων φαρμάκων. Είναι μόνο ονόματα: δεν ελέγχεται τίποτα για το φάρμακο.</string>
+    <string name="medications_catalog_source">Ονόματα από: %1$s. Δεδομένα της %2$s.</string>
 </resources>

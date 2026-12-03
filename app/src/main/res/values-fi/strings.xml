@@ -4021,4 +4021,7 @@
         <item quantity="one">Viimeisten 7 päivän aikana %d muistutus saapui myöhässä tai jäi tulematta.</item>
         <item quantity="other">Viimeisten 7 päivän aikana %d muistutusta saapui myöhässä tai jäi tulematta.</item>
     </plurals>
+    <string name="medications_catalog_register">Lääkerekisteri</string>
+    <string name="medications_catalog_hint">Nimiä ehdotetaan myyntiluvallisten lääkkeiden julkisesta rekisteristä. Ne ovat vain nimiä: lääkkeestä ei tarkisteta mitään.</string>
+    <string name="medications_catalog_source">Nimien lähde: %1$s. Tiedot päivältä %2$s.</string>
 </resources>

@@ -42,7 +42,7 @@ fun MedicationEditorScreen(viewModel: MedicationEditorViewModel, dateTimeFormatt
                 contentPadding = PaddingValues(LayoutMetrics.screenGutter),
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                item { MedicationIdentitySection(state, viewModel::update) }
+                item { MedicationIdentitySection(state, viewModel::update, viewModel::onNameChange, viewModel::pick, viewModel::setCatalogCountry) }
                 item { MedicationScheduleSection(state, dateTimeFormatterProvider, viewModel::update, viewModel::addTime, viewModel::removeTime) }
                 state.error?.let { error ->
                     item { Text(text = error.resolve().orEmpty(), color = MaterialTheme.colorScheme.error) }

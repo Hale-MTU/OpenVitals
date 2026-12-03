@@ -284,4 +284,7 @@
         <item quantity="many">خلال آخر 7 أيام، وصل %d من التذكيرات متأخرًا أو لم يصل إطلاقًا.</item>
         <item quantity="other">خلال آخر 7 أيام، وصل %d من التذكيرات متأخرًا أو لم يصل إطلاقًا.</item>
     </plurals>
+    <string name="medications_catalog_register">سجل الأدوية</string>
+    <string name="medications_catalog_hint">تُقترح الأسماء من سجل عام للأدوية المرخّصة. هي أسماء فقط: لا يُتحقق من أي شيء عن الدواء.</string>
+    <string name="medications_catalog_source">الأسماء من: %1$s. بيانات %2$s.</string>
 </resources>

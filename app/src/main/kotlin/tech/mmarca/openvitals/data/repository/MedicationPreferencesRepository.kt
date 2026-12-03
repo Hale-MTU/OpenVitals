@@ -31,8 +31,13 @@ class MedicationPreferencesRepository @Inject constructor(
         get() = prefs.getBoolean(KEY_FOLLOW_UP_ENABLED, true)
         set(value) = prefs.edit { putBoolean(KEY_FOLLOW_UP_ENABLED, value) }
 
+    override var catalogCountry: String?
+        get() = prefs.getString(KEY_CATALOG_COUNTRY, null)
+        set(value) = prefs.edit { if (value == null) remove(KEY_CATALOG_COUNTRY) else putString(KEY_CATALOG_COUNTRY, value) }
+
     private companion object {
         const val PREFS_FILE = "openvitals_medication_preferences"
+        const val KEY_CATALOG_COUNTRY = "catalog_country"
         const val KEY_BETA_NOTICE_SEEN = "beta_notice_seen"
         const val KEY_REMINDERS_ENABLED = "reminders_enabled"
         const val KEY_REMINDERS_SINCE = "reminders_since_millis"

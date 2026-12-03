@@ -4083,4 +4083,7 @@
     <plurals name="medications_reminders_late">
         <item quantity="other">過去7日間で、%d件のリマインダーが遅れたか届きませんでした。</item>
     </plurals>
+    <string name="medications_catalog_register">医薬品登録簿</string>
+    <string name="medications_catalog_hint">名前は、承認済み医薬品の公開登録簿から候補として表示されます。名前だけであり、薬について何かを確認するものではありません。</string>
+    <string name="medications_catalog_source">名前の出典: %1$s。データの日付: %2$s。</string>
 </resources>

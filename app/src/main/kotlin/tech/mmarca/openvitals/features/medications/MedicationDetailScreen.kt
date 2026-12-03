@@ -103,6 +103,7 @@ private fun MedicationDetailContent(
             DetailSectionCard(title = state.name, modifier = section) {
                 DetailRow(label = stringResource(R.string.medications_field_form), value = stringResource(state.form.labelRes))
                 state.strength?.let { DetailRow(label = stringResource(R.string.medications_field_strength), value = strengthText(it, locale)) }
+                state.activeIngredient?.takeIf { it.isNotBlank() }?.let { DetailRow(label = stringResource(SummaryField.INGREDIENT.labelRes), value = it) }
                 state.startDate?.let { DetailRow(label = stringResource(R.string.medical_entry_date_started), value = formatters.mediumDate().format(it)) }
                 state.endDate?.let { DetailRow(label = stringResource(R.string.medical_entry_date_ended), value = formatters.mediumDate().format(it)) }
                 if (state.note.isNotBlank()) {

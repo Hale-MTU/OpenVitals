@@ -1,6 +1,6 @@
 # Medication Tracking: Design and Status
 
-> **Status:** Plan, 2026-12-03, for [issue #410](https://github.com/Hale-MTU/OpenVitals/issues/410). Steps 1 to 3, the first part of step 4 and step 5 are built; the rest are queued in the order given.
+> **Status:** Plan, 2026-12-03, for [issue #410](https://github.com/Hale-MTU/OpenVitals/issues/410). Steps 1 to 3, the first part of step 4, step 5 and the first part of step 9 are built; the rest are queued in the order given.
 > **Related:** [Medical records](../features/medical-records.md) (current behavior), [Reminders](../features/reminders.md), [Feature playbook](../engineering/feature-playbook.md), [Architecture](../engineering/architecture.md).
 
 ## Why
@@ -96,7 +96,7 @@ Each step is its own pull request and leaves `./gradlew verifyCi` green.
 6. **Release:** the dashboard tile, the add-entry tile, the feature page. The feature is unhidden here, after the reminder checks. The tile waits for this step because a new tile is added to every saved dashboard layout the moment it exists, which a hidden feature should not do.
 7. **The mirror** to medical records, and "Track this medication" on a record.
 8. **Phone-to-phone sync.**
-9. **The bundled registers** and the reader.
+9. **The bundled registers** and the reader. *The EMA list is built in.* `scripts/medicine-catalog/build_ema.py` turns the EMA's Article 57 spreadsheet into one small file per country under `assets/medicines` (31 countries and the EU-wide list, about 2 MB in the APK), keeping the name, the active substance and the route and leaving out the companies' contact details. The editor offers names as they are typed, from the phone's country until another is picked, and a pick fills the name, the substance, and a strength the register gives plainly. `THIRD_PARTY_NOTICES.md` credits the EMA, and the editor shows the source and the day the data is of. *Still to come:* the French, Finnish and Swedish national registers in place of the EMA rows for those countries, each after its licence text is read and recorded.
 10. **Register import** for Spain and Estonia.
 11. **And later:** the home-screen widget, the report section and list export, the Do Not Disturb channel, import from Apple Health.
 

@@ -12,7 +12,9 @@ import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 import javax.inject.Inject
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,13 +22,19 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
+import tech.mmarca.openvitals.data.repository.contract.MedicationPreferences
 import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
 import tech.mmarca.openvitals.domain.medication.DoseTime
+import tech.mmarca.openvitals.domain.medication.EmptyMedicineCatalog
 import tech.mmarca.openvitals.domain.medication.Medication
+import tech.mmarca.openvitals.domain.medication.MedicationCoding
 import tech.mmarca.openvitals.domain.medication.MedicationForm
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.MedicationProblem
 import tech.mmarca.openvitals.domain.medication.MedicationStrength
+import tech.mmarca.openvitals.domain.medication.MedicineCatalog
+import tech.mmarca.openvitals.domain.medication.MedicineCatalogSource
+import tech.mmarca.openvitals.domain.medication.MedicineSuggestion
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.ScheduleVersion
 import tech.mmarca.openvitals.domain.medication.firstSchedule
@@ -68,6 +76,14 @@ data class MedicationEditorUiState(
     val times: List<EditorDoseTime> = listOf(EditorDoseTime(LocalTime.of(8, 0))),
     val asNeededQuantity: String = "1",
     val scheduleLocked: Boolean = false,
+    /** What a pick from the register brought, or the stored medication had. Not shown as fields; saved with the name. */
+    val activeIngredient: String = "",
+    val codings: List<MedicationCoding> = emptyList(),
+    /** The countries with a register, the one in use (null for none), where its list came from, and what it offers for the name typed. */
+    val catalogCountries: List<String> = emptyList(),
+    val catalogCountry: String? = null,
+    val catalogSource: MedicineCatalogSource? = null,
+    val suggestions: List<MedicineSuggestion> = emptyList(),
     val problems: Set<MedicationProblem> = emptySet(),
     val isSaving: Boolean = false,
     val saved: Boolean = false,
@@ -83,21 +99,34 @@ data class MedicationEditorUiState(
 class MedicationEditorViewModel(
     private val repository: MedicationRepository,
     private val editId: String?,
+    private val catalog: MedicineCatalog = EmptyMedicineCatalog,
+    private val preferences: MedicationPreferences? = null,
+    /** The phone's country, as a lowercase ISO code: the register offered until the user picks another. */
+    private val deviceCountry: () -> String = { Locale.getDefault().country.lowercase() },
     private val clock: () -> ZonedDateTime = ZonedDateTime::now,
     private val newId: () -> String = { UUID.randomUUID().toString() },
 ) : ViewModel() {
 
     @Inject
-    constructor(repository: MedicationRepository, savedStateHandle: SavedStateHandle) :
-        this(repository, savedStateHandle.get<String>(MEDICATION_ID_ARG)?.takeIf { it.isNotBlank() })
+    constructor(
+        repository: MedicationRepository,
+        catalog: MedicineCatalog,
+        preferences: MedicationPreferences,
+        savedStateHandle: SavedStateHandle,
+    ) : this(repository, savedStateHandle.get<String>(MEDICATION_ID_ARG)?.takeIf { it.isNotBlank() }, catalog, preferences)
 
     private var stored: MedicationPlan? = null
+    private var search: Job? = null
+
+    /** True while the ingredient and the codes in the form are those of a pick made here, which a retyped name no longer matches. */
+    private var pickedHere = false
     private val _uiState = MutableStateFlow(
         MedicationEditorUiState(isEdit = editId != null, startDate = clock().toLocalDate(), anchor = clock().toLocalDate()),
     )
     val uiState: StateFlow<MedicationEditorUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch { loadCatalog() }
         viewModelScope.launch {
             val id = editId
             if (id == null) {
@@ -114,6 +143,69 @@ class MedicationEditorViewModel(
                     _uiState.update { it.copy(isLoading = false, error = failure.toScreenError(logTag = TAG)) }
                 }
         }
+    }
+
+    /**
+     * The name as typed. The register is asked for what matches. An ingredient and codes that came
+     * from a pick belonged to the name picked, so typing another name drops them.
+     */
+    fun onNameChange(name: String) {
+        val dropPick = pickedHere
+        pickedHere = false
+        update { if (dropPick) it.copy(name = name, activeIngredient = "", codings = emptyList()) else it.copy(name = name) }
+        search?.cancel()
+        val country = _uiState.value.catalogCountry
+        if (country == null) {
+            _uiState.update { it.copy(suggestions = emptyList()) }
+            return
+        }
+        search = viewModelScope.launch {
+            val found = runCatching { catalog.suggest(country, name) }.getOrElse { if (it is CancellationException) throw it else emptyList() }
+            _uiState.update { it.copy(suggestions = found) }
+        }
+    }
+
+    /** Takes the register's name, its active substance and its codes. A strength it gives as a number and a unit fills those fields. */
+    fun pick(suggestion: MedicineSuggestion) {
+        search?.cancel()
+        pickedHere = true
+        val strength = suggestion.strength?.let(StrengthPattern::matchEntire)
+        update { state ->
+            state.copy(
+                name = suggestion.name,
+                activeIngredient = suggestion.activeIngredient.orEmpty(),
+                codings = listOfNotNull(
+                    suggestion.atcCode?.let { MedicationCoding(AtcSystem, it) },
+                    suggestion.nationalCode?.let { MedicationCoding(null, it) },
+                ),
+                strength = strength?.groupValues?.get(1) ?: state.strength,
+                strengthUnit = strength?.groupValues?.get(2) ?: state.strengthUnit,
+                suggestions = emptyList(),
+            )
+        }
+    }
+
+    /** [country] is a code from the list, or null to turn the suggestions off. The choice is remembered. */
+    fun setCatalogCountry(country: String?) {
+        preferences?.catalogCountry = country ?: MedicationPreferences.NoCatalog
+        viewModelScope.launch {
+            val source = country?.let { runCatching { catalog.source(it) }.getOrNull() }
+            _uiState.update { it.copy(catalogCountry = country, catalogSource = source, suggestions = emptyList()) }
+        }
+    }
+
+    private suspend fun loadCatalog() {
+        val countries = runCatching { catalog.countries() }.getOrElse { if (it is CancellationException) throw it else emptyList() }
+        val stored = preferences?.catalogCountry
+        // Northern Ireland has its own list and no country code of its own; a phone set to the United Kingdom gets it.
+        val device = deviceCountry().let { if (it == "gb") NorthernIreland else it }
+        val country = when (stored) {
+            MedicationPreferences.NoCatalog -> null
+            null -> device.takeIf { it in countries }
+            else -> stored.takeIf { it in countries }
+        }
+        val source = country?.let { runCatching { catalog.source(it) }.getOrNull() }
+        _uiState.update { it.copy(catalogCountries = countries, catalogCountry = country, catalogSource = source) }
     }
 
     /** A change to a field. What an earlier save was refused for is cleared: the form has moved on. */
@@ -152,6 +244,8 @@ class MedicationEditorViewModel(
             form = state.form,
             strength = strength?.let { MedicationStrength(it, state.strengthUnit.trim()) },
             note = state.note.trim(),
+            activeIngredient = state.activeIngredient.trim().takeIf { it.isNotEmpty() },
+            codings = state.codings,
             startDate = state.startDate,
             endDate = state.endDate,
             updatedAt = now.toInstant(),
@@ -185,6 +279,8 @@ class MedicationEditorViewModel(
             strength = medication.strength?.value?.asTyped().orEmpty(),
             strengthUnit = medication.strength?.unit.orEmpty(),
             note = medication.note,
+            activeIngredient = medication.activeIngredient.orEmpty(),
+            codings = medication.codings,
             startDate = medication.startDate,
             endDate = medication.endDate,
             kind = when (rule) {
@@ -219,6 +315,11 @@ class MedicationEditorViewModel(
 
     private companion object {
         const val TAG = "MedicationEditor"
+        const val AtcSystem = "http://www.whocc.no/atc"
+        const val NorthernIreland = "xi"
+
+        /** "500 mg": a number, then a unit. Anything else, such as "500 mg/5 ml", is left for the user to type. */
+        val StrengthPattern = Regex("""(\d+(?:[.,]\d+)?)\s*([\p{L}%µ]+)""")
     }
 }
 

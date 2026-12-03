@@ -17,3 +17,13 @@ Bundled mindfulness timer background sounds are included for offline timer playb
 - `ambient_meditation.ogg`: 20-second excerpt from `MindRapMeditation.mp3` by mellowarrior, Freesound, Creative Commons 0. Source: https://freesound.org/people/mellowarrior/sounds/169530/
 - `ambient_chimes.ogg`: 20-second excerpt from `wind chimes birds squirrel.wav` by nixonvote, Freesound, Creative Commons 0. Source: https://freesound.org/people/nixonvote/sounds/516561/
 - `ambient_dreamscape.ogg`: 1-minute excerpt from `DreamScape` by Bigvegie, Freesound, Creative Commons 0. Source: https://freesound.org/people/Bigvegie/sounds/591378/
+
+## Bundled Medicine Names
+
+The lists the medication editor offers names from, under `app/src/main/assets/medicines`, are built by `scripts/medicine-catalog/build_ema.py`.
+
+- Source: European Medicines Agency, public data from the Article 57 database. https://www.ema.europa.eu/en/human-regulatory-overview/post-authorisation/data-medicines-iso-idmp-standards-post-authorisation/public-data-article-57-database
+- Terms: the EMA's legal notice allows reuse, for commercial and non-commercial purposes, provided EMA is always acknowledged as the source. https://www.ema.europa.eu/en/about-us/about-website/legal-notice
+- What is kept: each product's name, its active substance, its route of administration and the country it is authorised in. The licence holders and their contact details, which the same file lists, are left out.
+- The day the data is of is written at the top of each file and shown in the editor.
+- The lists are a convenience for typing a name. OpenVitals changes none of the names and concludes nothing from them, and the EMA does not endorse OpenVitals.
