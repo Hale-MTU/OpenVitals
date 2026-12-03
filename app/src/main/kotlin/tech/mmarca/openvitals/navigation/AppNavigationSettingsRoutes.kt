@@ -166,6 +166,7 @@ private fun settingsSectionRoute(section: SettingsSection): String =
         SettingsSection.DATA_SHARING -> Screen.SettingsDataSharing.route
         SettingsSection.HEALTH_CONNECT -> Screen.SettingsHealthConnect.route
         SettingsSection.DEBUG_DIAGNOSTICS -> Screen.SettingsDebugDiagnostics.route
+        SettingsSection.MEDICATIONS -> Screen.Medications.route
     }
 
 /** The sections that still share the root's ViewModel. */

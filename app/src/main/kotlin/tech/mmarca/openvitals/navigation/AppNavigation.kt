@@ -787,6 +787,7 @@ fun AppNavigation(
                 onRouteFilesImported = ::markDashboardDirty,
             )
             medicalRecordsRoutes(navController, dateTimeFormatterProvider)
+            medicationRoutes(navController, dateTimeFormatterProvider)
         }
     }
     HealthConnectNewPermissionsPrompt()

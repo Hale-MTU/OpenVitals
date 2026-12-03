@@ -45,6 +45,7 @@ const val MEDICAL_ID_ARG = "resourceId"
 const val MEDICAL_ENTRY_KIND_ARG = "kind"
 const val MEDICAL_ENTRY_ID_ARG = "id"
 const val MEDICAL_IMPORT_URI_ARG = "uri"
+const val MEDICATION_ID_ARG = "medicationId"
 const val METRIC_ID_ARG = "metricId"
 const val BODY_MEASUREMENT_TYPE_ARG = "bodyMeasurementType"
 const val BODY_ENTRY_ID_ARG = "bodyEntryId"
@@ -248,6 +249,21 @@ sealed class Screen(
         fun createRoute(kind: ManualRecordKind, id: String? = null): String =
             "medical_records/entry/${kind.name}" + (id?.let { "?$MEDICAL_ENTRY_ID_ARG=${Uri.encode(it)}" } ?: "")
     }
+
+    /** A day's doses and the way to log them, or a longer period's counts, and the list of medications. */
+    data object Medications : Screen("medications", R.string.medications_title)
+
+    /** One medication. The screen titles itself with its name. */
+    data object MedicationDetail : Screen("medications/medication/{$MEDICATION_ID_ARG}", R.string.medications_title) {
+        fun createRoute(id: String): String = "medications/medication/${Uri.encode(id)}"
+    }
+
+    /** Adds a medication, or edits the one [MEDICATION_ID_ARG] names. The screen titles itself. */
+    data object MedicationEditor : Screen("medications/edit", R.string.medications_add) {
+        val routePattern: String = "$route?$MEDICATION_ID_ARG={$MEDICATION_ID_ARG}"
+
+        fun createRoute(id: String? = null): String = route + (id?.let { "?$MEDICATION_ID_ARG=${Uri.encode(it)}" } ?: "")
+    }
     data object Achievements : Screen("achievements", R.string.screen_achievements)
 
     companion object {
@@ -316,6 +332,9 @@ sealed class Screen(
                 MedicalDocuments,
                 MedicalRecordEntry,
                 SettingsMedicalImport,
+                Medications,
+                MedicationDetail,
+                MedicationEditor,
                 Achievements,
             )
         }

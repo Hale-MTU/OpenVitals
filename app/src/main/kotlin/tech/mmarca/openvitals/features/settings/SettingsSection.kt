@@ -61,6 +61,11 @@ enum class SettingsSection(
         titleRes = R.string.settings_health_connect_group_title,
         summaryRes = R.string.settings_health_connect_group_body,
     ),
+    /** Shown only in a diagnostics build until medication reminders have passed their checks on phones. */
+    MEDICATIONS(
+        titleRes = R.string.medications_title,
+        summaryRes = R.string.settings_medications_group_body,
+    ),
     DEBUG_DIAGNOSTICS(
         titleRes = R.string.settings_debug_diagnostics_group_title,
         summaryRes = R.string.settings_debug_diagnostics_group_body,

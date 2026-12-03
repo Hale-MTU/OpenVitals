@@ -1,0 +1,229 @@
+package tech.mmarca.openvitals.features.medications
+
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
+import java.util.UUID
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import tech.mmarca.openvitals.core.presentation.ScreenError
+import tech.mmarca.openvitals.core.presentation.toScreenError
+import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
+import tech.mmarca.openvitals.domain.medication.DoseTime
+import tech.mmarca.openvitals.domain.medication.Medication
+import tech.mmarca.openvitals.domain.medication.MedicationForm
+import tech.mmarca.openvitals.domain.medication.MedicationPlan
+import tech.mmarca.openvitals.domain.medication.MedicationProblem
+import tech.mmarca.openvitals.domain.medication.MedicationStrength
+import tech.mmarca.openvitals.domain.medication.ScheduleRule
+import tech.mmarca.openvitals.domain.medication.ScheduleVersion
+import tech.mmarca.openvitals.domain.medication.firstSchedule
+import tech.mmarca.openvitals.domain.medication.medicationProblems
+import tech.mmarca.openvitals.domain.medication.scheduleProblems
+import tech.mmarca.openvitals.domain.medication.withSchedule
+import tech.mmarca.openvitals.navigation.MEDICATION_ID_ARG
+
+/** The five ways a medication can be scheduled, as the editor offers them. */
+enum class ScheduleKind { DAILY, WEEKDAYS, EVERY_N_DAYS, CYCLIC, AS_NEEDED }
+
+/** One time of day in the editor, with its amount as typed. */
+@Immutable
+data class EditorDoseTime(val time: LocalTime, val quantity: String = "1")
+
+/**
+ * What the editor holds. Numbers are kept as typed and read when saving. [scheduleLocked] is true
+ * for an archived medication: it has no schedule in force to change. [problems] are what the last
+ * save was refused for.
+ */
+@Immutable
+data class MedicationEditorUiState(
+    val isLoading: Boolean = true,
+    val isEdit: Boolean = false,
+    val name: String = "",
+    val nickname: String = "",
+    val form: MedicationForm = MedicationForm.TABLET,
+    val strength: String = "",
+    val strengthUnit: String = "",
+    val note: String = "",
+    val startDate: LocalDate = LocalDate.now(),
+    val endDate: LocalDate? = null,
+    val kind: ScheduleKind = ScheduleKind.DAILY,
+    val days: Set<DayOfWeek> = emptySet(),
+    val interval: String = "2",
+    val daysOn: String = "21",
+    val daysOff: String = "7",
+    val anchor: LocalDate = LocalDate.now(),
+    val times: List<EditorDoseTime> = listOf(EditorDoseTime(LocalTime.of(8, 0))),
+    val asNeededQuantity: String = "1",
+    val scheduleLocked: Boolean = false,
+    val problems: Set<MedicationProblem> = emptySet(),
+    val isSaving: Boolean = false,
+    val saved: Boolean = false,
+    val error: ScreenError? = null,
+)
+
+/**
+ * Adds a medication, or edits one. A new one is due from the minute after it is saved. An edit
+ * that changes the schedule starts a new version from that minute and leaves the past as it was;
+ * one that does not touches no schedule.
+ */
+@HiltViewModel
+class MedicationEditorViewModel(
+    private val repository: MedicationRepository,
+    private val editId: String?,
+    private val clock: () -> ZonedDateTime = ZonedDateTime::now,
+    private val newId: () -> String = { UUID.randomUUID().toString() },
+) : ViewModel() {
+
+    @Inject
+    constructor(repository: MedicationRepository, savedStateHandle: SavedStateHandle) :
+        this(repository, savedStateHandle.get<String>(MEDICATION_ID_ARG)?.takeIf { it.isNotBlank() })
+
+    private var stored: MedicationPlan? = null
+    private val _uiState = MutableStateFlow(
+        MedicationEditorUiState(isEdit = editId != null, startDate = clock().toLocalDate(), anchor = clock().toLocalDate()),
+    )
+    val uiState: StateFlow<MedicationEditorUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val id = editId
+            if (id == null) {
+                _uiState.update { it.copy(isLoading = false) }
+                return@launch
+            }
+            runCatching { repository.plan(id) }
+                .onSuccess { plan ->
+                    stored = plan
+                    _uiState.update { state -> plan?.let { state.filledFrom(it) } ?: state.copy(isLoading = false, error = ScreenError.NotFound) }
+                }
+                .onFailure { failure ->
+                    if (failure is CancellationException) throw failure
+                    _uiState.update { it.copy(isLoading = false, error = failure.toScreenError(logTag = TAG)) }
+                }
+        }
+    }
+
+    /** A change to a field. What an earlier save was refused for is cleared: the form has moved on. */
+    fun update(change: (MedicationEditorUiState) -> MedicationEditorUiState) {
+        _uiState.update { change(it).copy(problems = emptySet(), error = null) }
+    }
+
+    fun addTime() = update { state ->
+        val last = state.times.maxOfOrNull { it.time } ?: LocalTime.of(7, 0)
+        state.copy(times = state.times + EditorDoseTime(last.plusHours(1).truncatedTo(ChronoUnit.HOURS), state.times.lastOrNull()?.quantity ?: "1"))
+    }
+
+    fun removeTime(index: Int) = update { state -> state.copy(times = state.times.filterIndexed { at, _ -> at != index }) }
+
+    fun save() {
+        val state = _uiState.value
+        if (state.isSaving || state.isLoading) return
+        val now = clock()
+        val rule = state.rule()
+        val times = if (rule == ScheduleRule.AsNeeded) emptyList() else state.times.map { DoseTime(it.time.truncatedTo(ChronoUnit.MINUTES), it.quantity.toAmount()) }
+        val asNeededQuantity = state.asNeededQuantity.takeIf { rule == ScheduleRule.AsNeeded && it.isNotBlank() }?.toAmount()
+        val strength = state.strength.takeIf { it.isNotBlank() }?.toAmount()
+        val problems = medicationProblems(state.name, state.startDate, state.endDate) +
+            (if (state.scheduleLocked) emptySet() else scheduleProblems(rule, times, asNeededQuantity)) +
+            setOfNotNull(MedicationProblem.QUANTITY_NOT_POSITIVE.takeIf { strength != null && !(strength > 0.0) })
+        if (problems.isNotEmpty()) {
+            _uiState.update { it.copy(problems = problems) }
+            return
+        }
+        val before = stored
+        val base = before?.medication
+            ?: Medication(id = newId(), name = "", startDate = state.startDate, createdAt = now.toInstant(), updatedAt = now.toInstant())
+        val medication = base.copy(
+            name = state.name.trim(),
+            nickname = state.nickname.trim().takeIf { it.isNotEmpty() },
+            form = state.form,
+            strength = strength?.let { MedicationStrength(it, state.strengthUnit.trim()) },
+            note = state.note.trim(),
+            startDate = state.startDate,
+            endDate = state.endDate,
+            updatedAt = now.toInstant(),
+        )
+        val plan = when {
+            before == null -> MedicationPlan(medication, listOf(firstSchedule(state.startDate, rule, times, now.toLocalDateTime(), asNeededQuantity)))
+            state.scheduleLocked || before.current.says(rule, times, asNeededQuantity) -> before.copy(medication = medication)
+            else -> before.copy(medication = medication).withSchedule(rule, times, now.toLocalDateTime(), now.toInstant(), asNeededQuantity)
+        }
+        _uiState.update { it.copy(isSaving = true) }
+        viewModelScope.launch {
+            runCatching { repository.save(plan) }
+                .onSuccess { _uiState.update { it.copy(isSaving = false, saved = true) } }
+                .onFailure { failure ->
+                    if (failure is CancellationException) throw failure
+                    _uiState.update { it.copy(isSaving = false, error = failure.toScreenError(logTag = TAG)) }
+                }
+        }
+    }
+
+    private fun MedicationEditorUiState.filledFrom(plan: MedicationPlan): MedicationEditorUiState {
+        val medication = plan.medication
+        // An archived medication shows the schedule it last had, which taking it up again brings back.
+        val version = plan.current ?: plan.versions.maxByOrNull { it.effectiveFrom }
+        val rule = version?.rule
+        return copy(
+            isLoading = false,
+            name = medication.name,
+            nickname = medication.nickname.orEmpty(),
+            form = medication.form,
+            strength = medication.strength?.value?.asTyped().orEmpty(),
+            strengthUnit = medication.strength?.unit.orEmpty(),
+            note = medication.note,
+            startDate = medication.startDate,
+            endDate = medication.endDate,
+            kind = when (rule) {
+                is ScheduleRule.Weekdays -> ScheduleKind.WEEKDAYS
+                is ScheduleRule.EveryNDays -> ScheduleKind.EVERY_N_DAYS
+                is ScheduleRule.Cyclic -> ScheduleKind.CYCLIC
+                ScheduleRule.AsNeeded -> ScheduleKind.AS_NEEDED
+                ScheduleRule.Daily, null -> ScheduleKind.DAILY
+            },
+            days = (rule as? ScheduleRule.Weekdays)?.days ?: days,
+            interval = (rule as? ScheduleRule.EveryNDays)?.interval?.toString() ?: interval,
+            daysOn = (rule as? ScheduleRule.Cyclic)?.daysOn?.toString() ?: daysOn,
+            daysOff = (rule as? ScheduleRule.Cyclic)?.daysOff?.toString() ?: daysOff,
+            anchor = (rule as? ScheduleRule.EveryNDays)?.anchor ?: (rule as? ScheduleRule.Cyclic)?.anchor ?: anchor,
+            times = version?.times?.takeIf { it.isNotEmpty() }?.map { EditorDoseTime(it.time, it.quantity.asTyped()) } ?: times,
+            asNeededQuantity = version?.asNeededQuantity?.asTyped() ?: asNeededQuantity,
+            scheduleLocked = plan.current == null,
+        )
+    }
+
+    private fun MedicationEditorUiState.rule(): ScheduleRule = when (kind) {
+        ScheduleKind.DAILY -> ScheduleRule.Daily
+        ScheduleKind.WEEKDAYS -> ScheduleRule.Weekdays(days)
+        ScheduleKind.EVERY_N_DAYS -> ScheduleRule.EveryNDays(interval.trim().toIntOrNull() ?: 0, anchor)
+        ScheduleKind.CYCLIC -> ScheduleRule.Cyclic(daysOn.trim().toIntOrNull() ?: 0, daysOff.trim().toIntOrNull() ?: 0, anchor)
+        ScheduleKind.AS_NEEDED -> ScheduleRule.AsNeeded
+    }
+
+    /** Whether the schedule in force already says this, so a save of other fields starts no new version. */
+    private fun ScheduleVersion?.says(rule: ScheduleRule, times: List<DoseTime>, asNeededQuantity: Double?): Boolean =
+        this != null && this.rule == rule && this.times == times.sortedBy { it.time } && this.asNeededQuantity == asNeededQuantity
+
+    private companion object {
+        const val TAG = "MedicationEditor"
+    }
+}
+
+/** A number as typed, with a comma or a point. What is not a number reads as one no amount can be. */
+internal fun String.toAmount(): Double = trim().replace(',', '.').toDoubleOrNull() ?: Double.NaN
+
+/** A stored number as a person would type it: 2, not 2.0. */
+internal fun Double.asTyped(): String = if (this == Math.rint(this) && !isInfinite()) toLong().toString() else toString()
