@@ -82,8 +82,21 @@ internal fun DashboardWidgetCarousel(
     var draggingWidgetStartBounds by remember { mutableStateOf<Rect?>(null) }
     var draggingWidgetDragOffset by remember { mutableStateOf(Offset.Zero) }
     var draggingWidgetBounds by remember { mutableStateOf<Rect?>(null) }
+    // The tile in another grid the drag would land on if the finger lifted now; null inside its own grid.
+    var dropTargetId by remember { mutableStateOf<DashboardWidgetId?>(null) }
+    // The slot finders of the top block (under null) and of each composed page.
+    // Read from drag events only, so a plain map.
+    val gridSlots = remember { mutableMapOf<Int?, DashboardGridSlots>() }
     val density = LocalDensity.current
     val edgeScrollThresholdPx = with(density) { DashboardCarouselEdgeScrollThreshold.toPx() }
+
+    fun clearDraggingWidget() {
+        draggingWidgetId = null
+        draggingWidgetStartBounds = null
+        draggingWidgetDragOffset = Offset.Zero
+        draggingWidgetBounds = null
+        dropTargetId = null
+    }
 
     LaunchedEffect(visibleIds) {
         val visibleSet = visibleIds.toSet()
@@ -92,26 +105,51 @@ internal fun DashboardWidgetCarousel(
                 widgetBounds.remove(widgetId)
             }
         }
-        if (draggingWidgetId !in visibleSet) {
-            draggingWidgetId = null
-            draggingWidgetStartBounds = null
-            draggingWidgetDragOffset = Offset.Zero
-            draggingWidgetBounds = null
-        }
+        if (draggingWidgetId !in visibleSet) clearDraggingWidget()
     }
 
     LaunchedEffect(isEditingDashboard) {
-        if (!isEditingDashboard) {
-            draggingWidgetId = null
-            draggingWidgetStartBounds = null
-            draggingWidgetDragOffset = Offset.Zero
-            draggingWidgetBounds = null
-        }
+        if (!isEditingDashboard) clearDraggingWidget()
     }
 
     fun projectedDraggingBounds(widgetId: DashboardWidgetId): Rect? {
         val startBounds = draggingWidgetStartBounds ?: widgetBounds[widgetId] ?: return null
         return startBounds.translateBy(draggingWidgetDragOffset)
+    }
+
+    /**
+     * The tile a drop at [draggedBounds] trades with or lands on, or null when
+     * the drag is still inside its own grid, which reorders as it goes.
+     */
+    fun dropTargetFor(widgetId: DashboardWidgetId, draggedBounds: Rect): DashboardWidgetId? {
+        val currentPage = pagerState.currentPage
+        val currentPageIds = carouselPages.getOrNull(currentPage).orEmpty()
+        val dropCenter = draggedBounds.center
+        val fromFixed = widgetId in fixedIds
+        val overFixed = if (fromFixed) {
+            carouselSectionBounds?.containsPoint(dropCenter) != true
+        } else {
+            fixedSectionBounds?.containsPoint(dropCenter) == true
+        }
+        val targetIds = if (overFixed) fixedIds else currentPageIds
+        if (widgetId in targetIds) return null
+        // The grid under the drag draws the drop before it happens, so the answer is the
+        // tile whose slot is there, not whichever tile the preview has slid into it.
+        gridSlots[currentPage.takeUnless { overFixed }]?.slotIndexAt(dropCenter)?.let { slot ->
+            return targetIds.getOrNull(slot) ?: targetIds.lastOrNull()
+        }
+        return closestDashboardWidgetId(
+            draggedId = widgetId,
+            dropCenter = dropCenter,
+            targetIds = targetIds,
+            widgetBounds = widgetBounds,
+        )
+    }
+
+    fun refreshDropTarget() {
+        val widgetId = draggingWidgetId
+        val bounds = draggingWidgetBounds
+        dropTargetId = if (widgetId == null || bounds == null) null else dropTargetFor(widgetId, bounds)
     }
 
     LaunchedEffect(draggingWidgetId, carouselPages.size, carouselSectionBounds, edgeScrollThresholdPx) {
@@ -137,6 +175,8 @@ internal fun DashboardWidgetCarousel(
 
                 if (targetPage != currentPage) {
                     pagerState.animateScrollToPage(targetPage)
+                    // The finger may not have moved, but another page is under it now.
+                    refreshDropTarget()
                 }
             }
             delay(DashboardCarouselEdgeScrollDelayMillis)
@@ -152,48 +192,14 @@ internal fun DashboardWidgetCarousel(
         }
         draggingWidgetId = widgetId
         draggingWidgetBounds = projectedDraggingBounds(widgetId)
+        refreshDropTarget()
     }
 
     fun dragWidgetBy(widgetId: DashboardWidgetId, dragAmount: Offset) {
         if (draggingWidgetId != widgetId) return
         draggingWidgetDragOffset += dragAmount
         draggingWidgetBounds = projectedDraggingBounds(widgetId)
-    }
-
-    fun clearDraggingWidget() {
-        draggingWidgetId = null
-        draggingWidgetStartBounds = null
-        draggingWidgetDragOffset = Offset.Zero
-        draggingWidgetBounds = null
-    }
-
-    fun dropTargetIdsFor(draggedId: DashboardWidgetId, draggedBounds: Rect): List<DashboardWidgetId> {
-        val currentPageIds = carouselPages.getOrNull(pagerState.currentPage).orEmpty()
-        val dropCenter = draggedBounds.center
-        val isOverFixedSection = fixedSectionBounds?.containsPoint(dropCenter) == true
-        val isOverCarouselSection = carouselSectionBounds?.containsPoint(dropCenter) == true
-
-        return when {
-            draggedId in fixedIds && isOverCarouselSection -> currentPageIds
-            draggedId in fixedIds -> fixedIds
-            isOverFixedSection -> fixedIds
-            else -> currentPageIds
-        }
-    }
-
-    /**
-     * The tile a drop at [draggedBounds] trades with or moves to, or null when
-     * the drag is still inside its own grid, which reorders as it goes.
-     */
-    fun dropTargetFor(widgetId: DashboardWidgetId, draggedBounds: Rect): DashboardWidgetId? {
-        val targetIds = dropTargetIdsFor(widgetId, draggedBounds)
-        if (widgetId in targetIds) return null
-        return closestDashboardWidgetId(
-            draggedId = widgetId,
-            dropCenter = draggedBounds.center,
-            targetIds = targetIds,
-            widgetBounds = widgetBounds,
-        )
+        refreshDropTarget()
     }
 
     fun dropWidget(widgetId: DashboardWidgetId) {
@@ -203,9 +209,15 @@ internal fun DashboardWidgetCarousel(
         }
     }
 
-    // Where the drag would land if the finger lifted now, so the grid can show it.
-    val dropTargetId = draggingWidgetId?.let { widgetId ->
-        draggingWidgetBounds?.let { bounds -> dropTargetFor(widgetId, bounds) }
+    // The grid under a drag from another grid draws the drop before it happens.
+    val landingPreview = remember(draggingWidgetId, dropTargetId, visibleIds, sizes) {
+        val draggedId = draggingWidgetId
+        val targetId = dropTargetId
+        if (draggedId == null || targetId == null) {
+            null
+        } else {
+            dashboardLandingPreview(draggedId, targetId, visibleIds, sizes)
+        }
     }
 
     val onGridDraggingWidgetChanged: (DashboardWidgetId?) -> Unit = { widgetId ->
@@ -215,6 +227,13 @@ internal fun DashboardWidgetCarousel(
             beginDraggingWidget(widgetId)
         }
     }
+    val onGridDraggingWidgetBoundsChanged: (DashboardWidgetId, Rect) -> Unit = { widgetId, bounds ->
+        if (draggingWidgetId == widgetId && draggingWidgetStartBounds == null) {
+            draggingWidgetStartBounds = bounds
+            draggingWidgetBounds = bounds
+            refreshDropTarget()
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -222,8 +241,9 @@ internal fun DashboardWidgetCarousel(
             .onGloballyPositioned { coordinates -> contentBounds = coordinates.boundsInRoot() },
     ) {
         Column {
+            val fixedPreview = landingPreview?.takeIf { it.page == null }
             DashboardWidgetGrid(
-                ids = fixedIds,
+                ids = fixedPreview?.ids ?: fixedIds,
                 rows = DashboardFixedWidgetRows,
                 specsById = specsById,
                 sizes = sizes,
@@ -232,12 +252,7 @@ internal fun DashboardWidgetCarousel(
                 dragOverlayWidgetId = draggingWidgetId,
                 dropTargetId = dropTargetId,
                 onDraggingWidgetChanged = onGridDraggingWidgetChanged,
-                onDraggingWidgetBoundsChanged = { widgetId, bounds ->
-                    if (draggingWidgetId == widgetId && draggingWidgetStartBounds == null) {
-                        draggingWidgetStartBounds = bounds
-                        draggingWidgetBounds = bounds
-                    }
-                },
+                onDraggingWidgetBoundsChanged = onGridDraggingWidgetBoundsChanged,
                 onDragWidgetBy = ::dragWidgetBy,
                 onDropWidget = ::dropWidget,
                 onMoveWidgetToTarget = onMoveWidgetToTarget,
@@ -250,6 +265,8 @@ internal fun DashboardWidgetCarousel(
                 topPadding = DashboardHeroSectionTopPadding,
                 bottomPadding = DashboardHeroSectionBottomPadding,
                 squareRowSpan = true,
+                landingSlotId = fixedPreview?.draggedId,
+                onSlotsChanged = { slots -> gridSlots.setOrRemove(null, slots) },
             )
 
             actionContent()
@@ -280,8 +297,9 @@ internal fun DashboardWidgetCarousel(
                     userScrollEnabled = draggingWidgetId == null,
                 ) { page ->
                     val pageIds = carouselPages.getOrNull(page).orEmpty()
+                    val pagePreview = landingPreview?.takeIf { it.page == page }
                     DashboardWidgetGrid(
-                        ids = pageIds,
+                        ids = pagePreview?.ids ?: pageIds,
                         rows = DashboardCarouselWidgetRows,
                         specsById = specsById,
                         sizes = sizes,
@@ -290,12 +308,7 @@ internal fun DashboardWidgetCarousel(
                         dragOverlayWidgetId = draggingWidgetId,
                         dropTargetId = dropTargetId,
                         onDraggingWidgetChanged = onGridDraggingWidgetChanged,
-                        onDraggingWidgetBoundsChanged = { widgetId, bounds ->
-                            if (draggingWidgetId == widgetId && draggingWidgetStartBounds == null) {
-                                draggingWidgetStartBounds = bounds
-                                draggingWidgetBounds = bounds
-                            }
-                        },
+                        onDraggingWidgetBoundsChanged = onGridDraggingWidgetBoundsChanged,
                         onDragWidgetBy = ::dragWidgetBy,
                         onDropWidget = ::dropWidget,
                         onMoveWidgetToTarget = onMoveWidgetToTarget,
@@ -303,6 +316,8 @@ internal fun DashboardWidgetCarousel(
                         onResizeWidget = onResizeWidget,
                         topPadding = DashboardCarouselTopPadding,
                         bottomPadding = DashboardHeroSectionBottomPadding,
+                        landingSlotId = pagePreview?.draggedId,
+                        onSlotsChanged = { slots -> gridSlots.setOrRemove(page, slots) },
                     )
                 }
 
@@ -399,6 +414,10 @@ private fun closestDashboardWidgetId(
             val delta = dropCenter - center
             delta.x * delta.x + delta.y * delta.y
         }
+
+private fun MutableMap<Int?, DashboardGridSlots>.setOrRemove(page: Int?, slots: DashboardGridSlots?) {
+    if (slots == null) remove(page) else put(page, slots)
+}
 
 private fun Rect.containsPoint(point: Offset): Boolean =
     point.x >= left && point.x <= right && point.y >= top && point.y <= bottom
