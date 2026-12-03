@@ -1,6 +1,6 @@
 # Medication Tracking: Design and Status
 
-> **Status:** Plan, 2026-12-03, for [issue #410](https://github.com/Hale-MTU/OpenVitals/issues/410). Steps 1 and 2 are built; the rest are queued in the order given.
+> **Status:** Plan, 2026-12-03, for [issue #410](https://github.com/Hale-MTU/OpenVitals/issues/410). Steps 1 to 3 are built; the rest are queued in the order given.
 > **Related:** [Medical records](../features/medical-records.md) (current behavior), [Reminders](../features/reminders.md), [Feature playbook](../engineering/feature-playbook.md), [Architecture](../engineering/architecture.md).
 
 ## Why
@@ -90,7 +90,7 @@ Each step is its own pull request and leaves `./gradlew verifyCi` green.
 
 1. **Medical records say how a medication is taken.** *Done.* A structured dosage, a reason and an end date in the manual form and the writer; an edit merges into the stored dosage instead of replacing it; the record screen shows the dose, how often, the route, the period, the note and a drug's ingredients; the report carries the dosage.
 2. **Schedule math** in `domain/medication`. *Done.* What is due between two days, what is due next, how an edit, an archive and a return cut a schedule, what a day shows, and the counts of a period. Tracking starts when a medication is added: with a start date today or earlier, nothing is due before the minute it was added, so a morning dose is not reported as missed by the afternoon it was typed in. A dose from before can still be logged by hand.
-3. **The database:** the five tables, the repository, the migration.
+3. **The database.** *Done.* The five tables, the migration to version 19, the repository. Nothing reads them yet: no screen and no reminder exists until the next steps.
 4. **The screens:** today's doses, the period view, a medication's detail, the editor, the first-open notice.
 5. **Reminders.**
 6. **Release:** the dashboard tile, the add-entry tile, the feature page. The feature is unhidden here, after the reminder checks.

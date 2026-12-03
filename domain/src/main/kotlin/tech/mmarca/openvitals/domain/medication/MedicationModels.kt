@@ -23,7 +23,8 @@ data class MedicationOrigin(val sourceUri: String, val resourceType: String, val
 /**
  * A medication the user tracks. Health Connect cannot hold its schedule or a log of its doses, so
  * it lives in the app. [startDate] and [endDate] are when the person takes it; no dose is due
- * outside them. [updatedAt] is the last edit: across phones the newer one wins. A deleted
+ * outside them. [color] names the colour that tells it from the others in a list or a chart; null
+ * leaves the choice to the screen. [updatedAt] is the last edit: across phones the newer one wins. A deleted
  * medication stays as a mark, with [deletedAt] set, so a sync does not bring it back.
  */
 data class Medication(
@@ -38,6 +39,7 @@ data class Medication(
     val activeIngredient: String? = null,
     val codings: List<MedicationCoding> = emptyList(),
     val note: String = "",
+    val color: String? = null,
     val endDate: LocalDate? = null,
     val archivedAt: Instant? = null,
     val origin: MedicationOrigin? = null,
