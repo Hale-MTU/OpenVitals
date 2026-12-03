@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
+import java.util.Locale
 import org.junit.Test
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.domain.medical.FhirDate
@@ -12,6 +13,25 @@ import tech.mmarca.openvitals.domain.medical.SummaryField
 class MedicalRecordsLabelsTest {
 
     private val formatters = DateTimeFormatterProvider()
+
+    @Test
+    fun `days and times of a dosage read in the locale, and what is not a day or a time shows as written`() {
+        val spanish = DateTimeFormatterProvider { Locale.forLanguageTag("es-ES") }
+
+        assertThat(dayNames(listOf("mon", "thu", "someday"), Locale.ENGLISH)).isEqualTo("Mon, Thu, someday")
+        assertThat(dayNames(listOf("sat"), Locale.forLanguageTag("es-ES"))).isEqualTo("sáb")
+        assertThat(dayNames(emptyList(), Locale.ENGLISH)).isNull()
+        assertThat(clockTimes(listOf("08:00:00", "20:30:00", "morning"), spanish.shortTime())).isEqualTo("8:00, 20:30, morning")
+        assertThat(clockTimes(emptyList(), spanish.shortTime())).isNull()
+    }
+
+    @Test
+    fun `a timing's parts make one line that starts with a capital`() {
+        assertThat(timingPhrase(listOf("2 times every day", "Mon, Thu", "As needed"), Locale.ENGLISH)).isEqualTo("2 times every day · Mon, Thu · As needed")
+        assertThat(timingPhrase(listOf("every 8 hours"), Locale.ENGLISH)).isEqualTo("Every 8 hours")
+        assertThat(timingPhrase(listOf("каждый день"), Locale.forLanguageTag("ru"))).isEqualTo("Каждый день")
+        assertThat(timingPhrase(listOf("毎日2回"), Locale.JAPANESE)).isEqualTo("毎日2回")
+    }
 
     @Test
     fun `a code system shows its short name`() {

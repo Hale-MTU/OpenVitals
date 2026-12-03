@@ -1466,6 +1466,40 @@
     <string name="medical_field_specialty">Spécialité</string>
     <string name="medical_field_type">Type</string>
     <string name="medical_field_contact">Contact</string>
+    <string name="medical_field_dose">Dose</string>
+    <string name="medical_field_timing">Fréquence</string>
+    <string name="medical_field_ingredient">Ingrédient</string>
+    <string name="medical_timing_as_needed">Si besoin</string>
+    <string name="medical_timing_frequency">%1$s %2$s</string>
+    <plurals name="medical_timing_times">
+        <item quantity="one">%d fois</item>
+        <item quantity="many">%d de fois</item>
+        <item quantity="other">%d fois</item>
+    </plurals>
+    <string name="medical_timing_every_hour">toutes les heures</string>
+    <string name="medical_timing_every_day">tous les jours</string>
+    <string name="medical_timing_every_week">toutes les semaines</string>
+    <string name="medical_timing_every_month">tous les mois</string>
+    <plurals name="medical_timing_every_hours">
+        <item quantity="one">toutes les %d heure</item>
+        <item quantity="many">toutes les %d d\'heures</item>
+        <item quantity="other">toutes les %d heures</item>
+    </plurals>
+    <plurals name="medical_timing_every_days">
+        <item quantity="one">tous les %d jour</item>
+        <item quantity="many">tous les %d de jours</item>
+        <item quantity="other">tous les %d jours</item>
+    </plurals>
+    <plurals name="medical_timing_every_weeks">
+        <item quantity="one">toutes les %d semaine</item>
+        <item quantity="many">toutes les %d de semaines</item>
+        <item quantity="other">toutes les %d semaines</item>
+    </plurals>
+    <plurals name="medical_timing_every_months">
+        <item quantity="one">tous les %d mois</item>
+        <item quantity="many">tous les %d de mois</item>
+        <item quantity="other">tous les %d mois</item>
+    </plurals>
     <string name="medical_status_active">Actif</string>
     <string name="medical_status_inactive">Inactif</string>
     <string name="medical_status_resolved">Résolu</string>
@@ -1616,6 +1650,15 @@
     <string name="medical_entry_status">Statut</string>
     <string name="medical_entry_date_given">Date d\'administration</string>
     <string name="medical_entry_date_started">Pris depuis</string>
+    <string name="medical_entry_date_ended">Pris jusqu\'au</string>
+    <string name="medical_entry_end_before_start">Un médicament ne peut pas se terminer avant d\'avoir commencé.</string>
+    <string name="medical_entry_dosage_invalid">La dose, le nombre de fois et l\'intervalle doivent être des nombres supérieurs à zéro.</string>
+    <string name="medical_entry_frequency_times">Fois</string>
+    <string name="medical_entry_frequency_every">Intervalle</string>
+    <string name="medical_period_unit_hours">Heures</string>
+    <string name="medical_period_unit_days">Jours</string>
+    <string name="medical_period_unit_weeks">Semaines</string>
+    <string name="medical_period_unit_months">Mois</string>
     <string name="medical_entry_date_not_set">Non renseignée</string>
     <string name="medical_entry_clear_date">Effacer la date</string>
     <string name="medical_entry_code_system">Système de codes</string>

@@ -1819,6 +1819,45 @@
     <string name="medical_field_specialty">Спеціальність</string>
     <string name="medical_field_type">Тип</string>
     <string name="medical_field_contact">Контакт</string>
+    <string name="medical_field_dose">Доза</string>
+    <string name="medical_field_timing">Як часто</string>
+    <string name="medical_field_ingredient">Складник</string>
+    <string name="medical_timing_as_needed">За потреби</string>
+    <string name="medical_timing_frequency">%1$s %2$s</string>
+    <plurals name="medical_timing_times">
+        <item quantity="one">%d раз</item>
+        <item quantity="few">%d рази</item>
+        <item quantity="many">%d разів</item>
+        <item quantity="other">%d раза</item>
+    </plurals>
+    <string name="medical_timing_every_hour">щогодини</string>
+    <string name="medical_timing_every_day">щодня</string>
+    <string name="medical_timing_every_week">щотижня</string>
+    <string name="medical_timing_every_month">щомісяця</string>
+    <plurals name="medical_timing_every_hours">
+        <item quantity="one">кожну %d годину</item>
+        <item quantity="few">кожні %d години</item>
+        <item quantity="many">кожні %d годин</item>
+        <item quantity="other">кожні %d години</item>
+    </plurals>
+    <plurals name="medical_timing_every_days">
+        <item quantity="one">кожен %d день</item>
+        <item quantity="few">кожні %d дні</item>
+        <item quantity="many">кожні %d днів</item>
+        <item quantity="other">кожні %d дня</item>
+    </plurals>
+    <plurals name="medical_timing_every_weeks">
+        <item quantity="one">кожен %d тиждень</item>
+        <item quantity="few">кожні %d тижні</item>
+        <item quantity="many">кожні %d тижнів</item>
+        <item quantity="other">кожні %d тижня</item>
+    </plurals>
+    <plurals name="medical_timing_every_months">
+        <item quantity="one">кожен %d місяць</item>
+        <item quantity="few">кожні %d місяці</item>
+        <item quantity="many">кожні %d місяців</item>
+        <item quantity="other">кожні %d місяця</item>
+    </plurals>
     <string name="medical_status_active">Активний</string>
     <string name="medical_status_inactive">Неактивний</string>
     <string name="medical_status_resolved">Знято</string>
@@ -1970,6 +2009,15 @@
     <string name="medical_entry_status">Стан</string>
     <string name="medical_entry_date_given">Дата введення</string>
     <string name="medical_entry_date_started">Приймає з</string>
+    <string name="medical_entry_date_ended">Приймає до</string>
+    <string name="medical_entry_end_before_start">Приймання ліків не може закінчитися раніше, ніж почалося.</string>
+    <string name="medical_entry_dosage_invalid">Доза, кількість разів та інтервал мають бути числами, більшими за нуль.</string>
+    <string name="medical_entry_frequency_times">Скільки разів</string>
+    <string name="medical_entry_frequency_every">Інтервал</string>
+    <string name="medical_period_unit_hours">Години</string>
+    <string name="medical_period_unit_days">Дні</string>
+    <string name="medical_period_unit_weeks">Тижні</string>
+    <string name="medical_period_unit_months">Місяці</string>
     <string name="medical_entry_date_not_set">Не встановлено</string>
     <string name="medical_entry_clear_date">Очистити дату</string>
     <string name="medical_entry_code_system">Система кодів</string>

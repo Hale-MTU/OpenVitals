@@ -16,6 +16,16 @@ class ReportMedicalSectionTest {
         add("clinic", "Condition", "c1", """{"resourceType":"Condition","id":"c1","code":{"text":"Asthma"},"clinicalStatus":{"coding":[{"code":"remission"}]},"onsetDateTime":"1998"}""")
         add("clinic", "MedicationStatement", "m1", """{"resourceType":"MedicationStatement","id":"m1","status":"stopped","medicationReference":{"reference":"Medication/med1"}}""")
         add("clinic", "Medication", "med1", """{"resourceType":"Medication","id":"med1","code":{"text":"Metformin"}}""")
+        add(
+            "clinic", "MedicationRequest", "m2",
+            """{"resourceType":"MedicationRequest","id":"m2","status":"active","intent":"order","medicationCodeableConcept":{"text":"Amoxicillin"},""" +
+                """"authoredOn":"2026-09-20","dosageInstruction":[{"text":"One capsule every 8 hours","doseAndRate":[{"doseQuantity":{"value":1,"unit":"capsule"}}]}]}""",
+        )
+        add(
+            "clinic", "MedicationStatement", "m3",
+            """{"resourceType":"MedicationStatement","id":"m3","status":"active","medicationCodeableConcept":{"text":"Ibuprofen"},""" +
+                """"effectivePeriod":{"start":"2026-01-05"},"dosage":[{"asNeededBoolean":true,"doseAndRate":[{"doseQuantity":{"value":400,"unit":"mg"}}]}]}""",
+        )
         add("clinic", "Immunization", "i-old", """{"resourceType":"Immunization","id":"i-old","status":"completed","vaccineCode":{"text":"Tetanus"},"occurrenceDateTime":"2019-03-14"}""")
         add("clinic", "Immunization", "i-new", """{"resourceType":"Immunization","id":"i-new","status":"completed","vaccineCode":{"text":"Influenza"},"occurrenceDateTime":"2026-09-02"}""")
         add("clinic", "Immunization", "i-undated", """{"resourceType":"Immunization","id":"i-undated","status":"completed","vaccineCode":{"text":"Measles"}}""")
@@ -37,8 +47,17 @@ class ReportMedicalSectionTest {
         assertThat(section.allergies.map { it.title to it.status }).containsExactly("Peanut" to "active")
         assertThat(section.conditions.map { it.title to it.date }).containsExactly("Asthma" to "1998")
         // A statement names its drug through a reference, and the row takes the drug's name.
-        assertThat(section.medications.map { it.title to it.status }).containsExactly("Metformin" to "stopped")
+        assertThat(section.medications.map { it.title to it.status })
+            .containsExactly("Amoxicillin" to "active", "Ibuprofen" to "active", "Metformin" to "stopped").inOrder()
         assertThat(section.allergies.single().source).isEqualTo("City Clinic")
+    }
+
+    @Test
+    fun `a medication carries its dosage as written, else the amount each time, and nothing where the record says neither`() = runTest {
+        val section = ReportMedicalLoader(repository).load(start, end)
+
+        assertThat(section.medications.map { it.dosage }).containsExactly("One capsule every 8 hours", "400 mg", null).inOrder()
+        assertThat(section.allergies.single().dosage).isNull()
     }
 
     @Test

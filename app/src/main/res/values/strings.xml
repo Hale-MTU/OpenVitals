@@ -1819,6 +1819,35 @@
     <string name="medical_field_specialty">Specialty</string>
     <string name="medical_field_type">Type</string>
     <string name="medical_field_contact">Contact</string>
+    <string name="medical_field_dose">Dose</string>
+    <string name="medical_field_timing">How often</string>
+    <string name="medical_field_ingredient">Ingredient</string>
+    <string name="medical_timing_as_needed">As needed</string>
+    <string name="medical_timing_frequency">%1$s %2$s</string>
+    <plurals name="medical_timing_times">
+        <item quantity="one">%d time</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+    <string name="medical_timing_every_hour">every hour</string>
+    <string name="medical_timing_every_day">every day</string>
+    <string name="medical_timing_every_week">every week</string>
+    <string name="medical_timing_every_month">every month</string>
+    <plurals name="medical_timing_every_hours">
+        <item quantity="one">every %d hour</item>
+        <item quantity="other">every %d hours</item>
+    </plurals>
+    <plurals name="medical_timing_every_days">
+        <item quantity="one">every %d day</item>
+        <item quantity="other">every %d days</item>
+    </plurals>
+    <plurals name="medical_timing_every_weeks">
+        <item quantity="one">every %d week</item>
+        <item quantity="other">every %d weeks</item>
+    </plurals>
+    <plurals name="medical_timing_every_months">
+        <item quantity="one">every %d month</item>
+        <item quantity="other">every %d months</item>
+    </plurals>
     <string name="medical_status_active">Active</string>
     <string name="medical_status_inactive">Inactive</string>
     <string name="medical_status_resolved">Resolved</string>
@@ -1968,6 +1997,15 @@
     <string name="medical_entry_status">Status</string>
     <string name="medical_entry_date_given">Date given</string>
     <string name="medical_entry_date_started">Taking since</string>
+    <string name="medical_entry_date_ended">Taking until</string>
+    <string name="medical_entry_end_before_start">A medication cannot end before it starts.</string>
+    <string name="medical_entry_dosage_invalid">The dose, the times and the interval must be numbers above zero.</string>
+    <string name="medical_entry_frequency_times">Times</string>
+    <string name="medical_entry_frequency_every">Every</string>
+    <string name="medical_period_unit_hours">Hours</string>
+    <string name="medical_period_unit_days">Days</string>
+    <string name="medical_period_unit_weeks">Weeks</string>
+    <string name="medical_period_unit_months">Months</string>
     <string name="medical_entry_date_not_set">Not set</string>
     <string name="medical_entry_clear_date">Clear date</string>
     <string name="medical_entry_code_system">Code system</string>

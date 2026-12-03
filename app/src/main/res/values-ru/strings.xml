@@ -1755,6 +1755,45 @@
     <string name="medical_field_specialty">Специальность</string>
     <string name="medical_field_type">Тип</string>
     <string name="medical_field_contact">Контакт</string>
+    <string name="medical_field_dose">Доза</string>
+    <string name="medical_field_timing">Как часто</string>
+    <string name="medical_field_ingredient">Компонент</string>
+    <string name="medical_timing_as_needed">По необходимости</string>
+    <string name="medical_timing_frequency">%1$s %2$s</string>
+    <plurals name="medical_timing_times">
+        <item quantity="one">%d раз</item>
+        <item quantity="few">%d раза</item>
+        <item quantity="many">%d раз</item>
+        <item quantity="other">%d раза</item>
+    </plurals>
+    <string name="medical_timing_every_hour">каждый час</string>
+    <string name="medical_timing_every_day">каждый день</string>
+    <string name="medical_timing_every_week">каждую неделю</string>
+    <string name="medical_timing_every_month">каждый месяц</string>
+    <plurals name="medical_timing_every_hours">
+        <item quantity="one">каждый %d час</item>
+        <item quantity="few">каждые %d часа</item>
+        <item quantity="many">каждые %d часов</item>
+        <item quantity="other">каждые %d часа</item>
+    </plurals>
+    <plurals name="medical_timing_every_days">
+        <item quantity="one">каждый %d день</item>
+        <item quantity="few">каждые %d дня</item>
+        <item quantity="many">каждые %d дней</item>
+        <item quantity="other">каждые %d дня</item>
+    </plurals>
+    <plurals name="medical_timing_every_weeks">
+        <item quantity="one">каждую %d неделю</item>
+        <item quantity="few">каждые %d недели</item>
+        <item quantity="many">каждые %d недель</item>
+        <item quantity="other">каждые %d недели</item>
+    </plurals>
+    <plurals name="medical_timing_every_months">
+        <item quantity="one">каждый %d месяц</item>
+        <item quantity="few">каждые %d месяца</item>
+        <item quantity="many">каждые %d месяцев</item>
+        <item quantity="other">каждые %d месяца</item>
+    </plurals>
     <string name="medical_status_active">Активно</string>
     <string name="medical_status_inactive">Неактивно</string>
     <string name="medical_status_resolved">Разрешилось</string>
@@ -1906,6 +1945,15 @@
     <string name="medical_entry_status">Статус</string>
     <string name="medical_entry_date_given">Дата введения</string>
     <string name="medical_entry_date_started">Принимаю с</string>
+    <string name="medical_entry_date_ended">Принимаю до</string>
+    <string name="medical_entry_end_before_start">Приём лекарства не может закончиться раньше, чем начался.</string>
+    <string name="medical_entry_dosage_invalid">Доза, число раз и интервал должны быть числами больше нуля.</string>
+    <string name="medical_entry_frequency_times">Сколько раз</string>
+    <string name="medical_entry_frequency_every">Интервал</string>
+    <string name="medical_period_unit_hours">Часы</string>
+    <string name="medical_period_unit_days">Дни</string>
+    <string name="medical_period_unit_weeks">Недели</string>
+    <string name="medical_period_unit_months">Месяцы</string>
     <string name="medical_entry_date_not_set">Не указана</string>
     <string name="medical_entry_clear_date">Очистить дату</string>
     <string name="medical_entry_code_system">Система кодов</string>

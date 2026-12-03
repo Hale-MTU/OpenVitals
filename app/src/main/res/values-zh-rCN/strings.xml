@@ -1470,6 +1470,30 @@
     <string name="medical_field_specialty">专科</string>
     <string name="medical_field_type">类型</string>
     <string name="medical_field_contact">联系方式</string>
+    <string name="medical_field_dose">单次剂量</string>
+    <string name="medical_field_timing">用药频率</string>
+    <string name="medical_field_ingredient">成分</string>
+    <string name="medical_timing_as_needed">按需</string>
+    <string name="medical_timing_frequency">%2$s%1$s</string>
+    <plurals name="medical_timing_times">
+        <item quantity="other">%d次</item>
+    </plurals>
+    <string name="medical_timing_every_hour">每小时</string>
+    <string name="medical_timing_every_day">每天</string>
+    <string name="medical_timing_every_week">每周</string>
+    <string name="medical_timing_every_month">每月</string>
+    <plurals name="medical_timing_every_hours">
+        <item quantity="other">每%d小时</item>
+    </plurals>
+    <plurals name="medical_timing_every_days">
+        <item quantity="other">每%d天</item>
+    </plurals>
+    <plurals name="medical_timing_every_weeks">
+        <item quantity="other">每%d周</item>
+    </plurals>
+    <plurals name="medical_timing_every_months">
+        <item quantity="other">每%d个月</item>
+    </plurals>
     <string name="medical_status_active">活动</string>
     <string name="medical_status_inactive">非活动</string>
     <string name="medical_status_resolved">已痊愈</string>
@@ -1619,6 +1643,15 @@
     <string name="medical_entry_status">状态</string>
     <string name="medical_entry_date_given">接种日期</string>
     <string name="medical_entry_date_started">开始服用日期</string>
+    <string name="medical_entry_date_ended">结束服用日期</string>
+    <string name="medical_entry_end_before_start">结束服用日期不能早于开始日期。</string>
+    <string name="medical_entry_dosage_invalid">单次剂量、次数和间隔必须是大于零的数字。</string>
+    <string name="medical_entry_frequency_times">次数</string>
+    <string name="medical_entry_frequency_every">间隔</string>
+    <string name="medical_period_unit_hours">小时</string>
+    <string name="medical_period_unit_days">天</string>
+    <string name="medical_period_unit_weeks">周</string>
+    <string name="medical_period_unit_months">月</string>
     <string name="medical_entry_date_not_set">未设置</string>
     <string name="medical_entry_clear_date">清除日期</string>
     <string name="medical_entry_code_system">编码系统</string>

@@ -64,6 +64,23 @@ class ReportPdfMedicalItemsTest {
     }
 
     @Test
+    fun `a medication's dosage stands beside its name`() {
+        val section = empty.copy(
+            medications = listOf(
+                ReportMedicalRow("Metformin", "MedicationStatement", null, "active", "Clinic", dosage = "500 mg twice a day"),
+                ReportMedicalRow(null, "MedicationRequest", null, null, null, dosage = "1 tablet"),
+            ),
+        )
+
+        val rows = items(section).filterIsInstance<ReportBlock.TableRow>().map { it.cells }
+
+        assertThat(rows).containsExactly(
+            listOf("Metformin · 500 mg twice a day", "–", "ACTIVE", "Clinic"),
+            listOf("MedicationRequest · 1 tablet", "–", "–", "–"),
+        )
+    }
+
+    @Test
     fun `what access kept out is named at the end`() {
         val blocks = items(empty.copy(ownOnly = setOf(MedicalCategory.ALLERGIES), leftOut = setOf(MedicalCategory.LAB_RESULTS)))
 

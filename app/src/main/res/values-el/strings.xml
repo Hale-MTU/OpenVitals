@@ -1745,6 +1745,35 @@
     <string name="medical_field_specialty">Ειδικότητα</string>
     <string name="medical_field_type">Τύπος</string>
     <string name="medical_field_contact">Επαφή</string>
+    <string name="medical_field_dose">Ποσότητα δόσης</string>
+    <string name="medical_field_timing">Συχνότητα</string>
+    <string name="medical_field_ingredient">Συστατικό</string>
+    <string name="medical_timing_as_needed">Όταν χρειάζεται</string>
+    <string name="medical_timing_frequency">%1$s %2$s</string>
+    <plurals name="medical_timing_times">
+        <item quantity="one">%d φορά</item>
+        <item quantity="other">%d φορές</item>
+    </plurals>
+    <string name="medical_timing_every_hour">κάθε ώρα</string>
+    <string name="medical_timing_every_day">κάθε μέρα</string>
+    <string name="medical_timing_every_week">κάθε εβδομάδα</string>
+    <string name="medical_timing_every_month">κάθε μήνα</string>
+    <plurals name="medical_timing_every_hours">
+        <item quantity="one">κάθε %d ώρα</item>
+        <item quantity="other">κάθε %d ώρες</item>
+    </plurals>
+    <plurals name="medical_timing_every_days">
+        <item quantity="one">κάθε %d μέρα</item>
+        <item quantity="other">κάθε %d μέρες</item>
+    </plurals>
+    <plurals name="medical_timing_every_weeks">
+        <item quantity="one">κάθε %d εβδομάδα</item>
+        <item quantity="other">κάθε %d εβδομάδες</item>
+    </plurals>
+    <plurals name="medical_timing_every_months">
+        <item quantity="one">κάθε %d μήνα</item>
+        <item quantity="other">κάθε %d μήνες</item>
+    </plurals>
     <string name="medical_status_active">Ενεργό</string>
     <string name="report_metrics_select_all">Επιλογή όλων</string>
     <string name="report_metrics_clear">Καθαρισμός</string>
@@ -1999,6 +2028,15 @@
     <string name="medical_entry_status">Κατάσταση</string>
     <string name="medical_entry_date_given">Ημερομηνία χορήγησης</string>
     <string name="medical_entry_date_started">Λήψη από</string>
+    <string name="medical_entry_date_ended">Λήψη έως</string>
+    <string name="medical_entry_end_before_start">Ένα φάρμακο δεν μπορεί να τελειώσει πριν ξεκινήσει.</string>
+    <string name="medical_entry_dosage_invalid">Η δόση, οι φορές και το διάστημα πρέπει να είναι αριθμοί μεγαλύτεροι του μηδενός.</string>
+    <string name="medical_entry_frequency_times">Φορές</string>
+    <string name="medical_entry_frequency_every">Κάθε</string>
+    <string name="medical_period_unit_hours">Ώρες</string>
+    <string name="medical_period_unit_days">Ημέρες</string>
+    <string name="medical_period_unit_weeks">Εβδομάδες</string>
+    <string name="medical_period_unit_months">Μήνες</string>
     <string name="medical_entry_date_not_set">Δεν έχει οριστεί</string>
     <string name="medical_entry_clear_date">Εκκαθάριση ημερομηνίας</string>
     <string name="medical_entry_code_system">Σύστημα κωδικοποίησης</string>

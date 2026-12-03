@@ -254,6 +254,7 @@ private fun DeleteRecordDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
 @Composable
 private fun valueText(field: SummaryField, value: MedicalValue, formatters: DateTimeFormatterProvider): String {
     value.needsAccess?.let { return stringResource(R.string.medical_record_needs_access, stringResource(it.titleRes)) }
+    value.timing?.let { return timingText(it, formatters) }
     val text = value.text.orEmpty()
     // A code with a word of its own needs no code system beside it.
     fhirCodeLabelRes(field, text)?.let { return stringResource(it) }

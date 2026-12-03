@@ -132,4 +132,62 @@
     <string name="cd_dashboard_steps_day_chart">الخطوات على مدار اليوم</string>
     <string name="cd_dashboard_hydration_week_chart">المشروبات خلال آخر 7 أيام</string>
     <string name="cd_dashboard_sleep_stages_chart">مراحل النوم خلال الليل</string>
+    <string name="medical_field_dose">الجرعة</string>
+    <string name="medical_field_timing">التكرار</string>
+    <string name="medical_field_ingredient">المكوّن</string>
+    <string name="medical_timing_as_needed">عند الحاجة</string>
+    <string name="medical_timing_frequency">%1$s %2$s</string>
+    <plurals name="medical_timing_times">
+        <item quantity="zero">%d مرة</item>
+        <item quantity="one">%d مرة</item>
+        <item quantity="two">%d مرة</item>
+        <item quantity="few">%d مرات</item>
+        <item quantity="many">%d مرة</item>
+        <item quantity="other">%d مرة</item>
+    </plurals>
+    <string name="medical_timing_every_hour">كل ساعة</string>
+    <string name="medical_timing_every_day">كل يوم</string>
+    <string name="medical_timing_every_week">كل أسبوع</string>
+    <string name="medical_timing_every_month">كل شهر</string>
+    <plurals name="medical_timing_every_hours">
+        <item quantity="zero">كل %d ساعة</item>
+        <item quantity="one">كل %d ساعة</item>
+        <item quantity="two">كل %d ساعة</item>
+        <item quantity="few">كل %d ساعات</item>
+        <item quantity="many">كل %d ساعة</item>
+        <item quantity="other">كل %d ساعة</item>
+    </plurals>
+    <plurals name="medical_timing_every_days">
+        <item quantity="zero">كل %d يوم</item>
+        <item quantity="one">كل %d يوم</item>
+        <item quantity="two">كل %d يوم</item>
+        <item quantity="few">كل %d أيام</item>
+        <item quantity="many">كل %d يوم</item>
+        <item quantity="other">كل %d يوم</item>
+    </plurals>
+    <plurals name="medical_timing_every_weeks">
+        <item quantity="zero">كل %d أسبوع</item>
+        <item quantity="one">كل %d أسبوع</item>
+        <item quantity="two">كل %d أسبوع</item>
+        <item quantity="few">كل %d أسابيع</item>
+        <item quantity="many">كل %d أسبوع</item>
+        <item quantity="other">كل %d أسبوع</item>
+    </plurals>
+    <plurals name="medical_timing_every_months">
+        <item quantity="zero">كل %d شهر</item>
+        <item quantity="one">كل %d شهر</item>
+        <item quantity="two">كل %d شهر</item>
+        <item quantity="few">كل %d أشهر</item>
+        <item quantity="many">كل %d شهر</item>
+        <item quantity="other">كل %d شهر</item>
+    </plurals>
+    <string name="medical_entry_date_ended">أتناوله حتى</string>
+    <string name="medical_entry_end_before_start">لا يمكن أن ينتهي الدواء قبل أن يبدأ.</string>
+    <string name="medical_entry_dosage_invalid">يجب أن تكون الجرعة وعدد المرات والفاصل أرقامًا أكبر من صفر.</string>
+    <string name="medical_entry_frequency_times">عدد المرات</string>
+    <string name="medical_entry_frequency_every">كل</string>
+    <string name="medical_period_unit_hours">ساعات</string>
+    <string name="medical_period_unit_days">أيام</string>
+    <string name="medical_period_unit_weeks">أسابيع</string>
+    <string name="medical_period_unit_months">أشهر</string>
 </resources>

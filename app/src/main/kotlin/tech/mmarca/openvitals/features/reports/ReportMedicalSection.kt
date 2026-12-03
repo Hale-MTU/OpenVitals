@@ -10,6 +10,9 @@ import tech.mmarca.openvitals.core.presentation.isPermissionFailure
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsRepository
 import tech.mmarca.openvitals.domain.medical.FhirDate
 import tech.mmarca.openvitals.domain.medical.FhirSummaries
+import tech.mmarca.openvitals.domain.medical.MedicalRecordSummary
+import tech.mmarca.openvitals.domain.medical.SummaryField
+import tech.mmarca.openvitals.domain.medical.SummaryValue
 import tech.mmarca.openvitals.domain.model.MedicalCategory
 import tech.mmarca.openvitals.domain.model.MedicalRecord
 import tech.mmarca.openvitals.domain.model.ReportMedicalRow
@@ -85,6 +88,7 @@ internal fun medicalReportSection(
                     source = row.sourceName,
                     value = summary?.value,
                     flag = summary?.flag,
+                    dosage = summary?.dosageLine(),
                 )
             }
     }
@@ -96,6 +100,12 @@ internal fun medicalReportSection(
         labResults = rows(MedicalCategory.LAB_RESULTS, inRange = true),
     )
 }
+
+/** How the record says the medication is taken: its words, else the amount each time. Nothing is put into words here. */
+private fun MedicalRecordSummary.dosageLine(): String? =
+    listOf(SummaryField.DOSAGE, SummaryField.DOSE).firstNotNullOfOrNull { field ->
+        details.firstNotNullOfOrNull { detail -> (detail.value as? SummaryValue.Text)?.text?.takeIf { detail.field == field } }
+    }
 
 /** The day a FHIR date names. A year alone counts as its first day, as the list sorts it. */
 private fun FhirDate.localDate(): LocalDate? = runCatching { LocalDate.parse(sortKey.take(10)) }.getOrNull()

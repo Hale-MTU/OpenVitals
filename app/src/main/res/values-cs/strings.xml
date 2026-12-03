@@ -1461,6 +1461,45 @@
     <string name="medical_field_specialty">Odbornost</string>
     <string name="medical_field_type">Typ</string>
     <string name="medical_field_contact">Kontakt</string>
+    <string name="medical_field_dose">Dávka</string>
+    <string name="medical_field_timing">Jak často</string>
+    <string name="medical_field_ingredient">Složka</string>
+    <string name="medical_timing_as_needed">Podle potřeby</string>
+    <string name="medical_timing_frequency">%1$s %2$s</string>
+    <plurals name="medical_timing_times">
+        <item quantity="one">%dkrát</item>
+        <item quantity="few">%dkrát</item>
+        <item quantity="many">%dkrát</item>
+        <item quantity="other">%dkrát</item>
+    </plurals>
+    <string name="medical_timing_every_hour">každou hodinu</string>
+    <string name="medical_timing_every_day">každý den</string>
+    <string name="medical_timing_every_week">každý týden</string>
+    <string name="medical_timing_every_month">každý měsíc</string>
+    <plurals name="medical_timing_every_hours">
+        <item quantity="one">každou %d hodinu</item>
+        <item quantity="few">každé %d hodiny</item>
+        <item quantity="many">každé %d hodiny</item>
+        <item quantity="other">každých %d hodin</item>
+    </plurals>
+    <plurals name="medical_timing_every_days">
+        <item quantity="one">každý %d den</item>
+        <item quantity="few">každé %d dny</item>
+        <item quantity="many">každého %d dne</item>
+        <item quantity="other">každých %d dní</item>
+    </plurals>
+    <plurals name="medical_timing_every_weeks">
+        <item quantity="one">každý %d týden</item>
+        <item quantity="few">každé %d týdny</item>
+        <item quantity="many">každého %d týdne</item>
+        <item quantity="other">každých %d týdnů</item>
+    </plurals>
+    <plurals name="medical_timing_every_months">
+        <item quantity="one">každý %d měsíc</item>
+        <item quantity="few">každé %d měsíce</item>
+        <item quantity="many">každého %d měsíce</item>
+        <item quantity="other">každých %d měsíců</item>
+    </plurals>
     <string name="medical_status_active">Aktivní</string>
     <string name="medical_status_inactive">Neaktivní</string>
     <string name="medical_status_resolved">Vyřešeno</string>
@@ -1612,6 +1651,15 @@
     <string name="medical_entry_status">Stav</string>
     <string name="medical_entry_date_given">Datum podání</string>
     <string name="medical_entry_date_started">Užívám od</string>
+    <string name="medical_entry_date_ended">Užívám do</string>
+    <string name="medical_entry_end_before_start">Lék nemůže skončit dřív, než začne.</string>
+    <string name="medical_entry_dosage_invalid">Dávka, počet a interval musí být čísla větší než nula.</string>
+    <string name="medical_entry_frequency_times">Kolikrát</string>
+    <string name="medical_entry_frequency_every">Interval</string>
+    <string name="medical_period_unit_hours">Hodiny</string>
+    <string name="medical_period_unit_days">Dny</string>
+    <string name="medical_period_unit_weeks">Týdny</string>
+    <string name="medical_period_unit_months">Měsíce</string>
     <string name="medical_entry_date_not_set">Nezadáno</string>
     <string name="medical_entry_clear_date">Vymazat datum</string>
     <string name="medical_entry_code_system">Systém kódu</string>

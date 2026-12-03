@@ -394,7 +394,8 @@ data class ReportCycleDetail(
 
 /**
  * One medical record in the report, as received. [date] is the FHIR date as written. [status]
- * is the FHIR code. [value] and [flag] are a lab result's, as the lab set them.
+ * is the FHIR code. [value] and [flag] are a lab result's, as the lab set them. [dosage] is a
+ * medication's, as written, or its dose where the record gives only that.
  */
 data class ReportMedicalRow(
     val title: String?,
@@ -404,6 +405,7 @@ data class ReportMedicalRow(
     val source: String?,
     val value: String? = null,
     val flag: String? = null,
+    val dosage: String? = null,
 )
 
 /**

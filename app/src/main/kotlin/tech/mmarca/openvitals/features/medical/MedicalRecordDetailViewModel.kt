@@ -40,12 +40,14 @@ import tech.mmarca.openvitals.navigation.MEDICAL_TYPE_ARG
 
 /**
  * A value to show. [text] is null when it names a record this app may not read: the
- * screen then says access to [needsAccess] is needed. [caption] names a code system.
+ * screen then says access to [needsAccess] is needed. [caption] names a code system. [timing]
+ * is how often a medication is taken, which the screen puts into words.
  */
 data class MedicalValue(
     val text: String?,
     val caption: String? = null,
     val needsAccess: MedicalCategory? = null,
+    val timing: SummaryValue.Timing? = null,
 )
 
 /** A detail row. [label] replaces the field's own label, as each part of a blood pressure reading does. */
@@ -227,6 +229,7 @@ internal fun medicalValue(
     readable: Set<MedicalCategory>,
 ): MedicalValue = when (value) {
     is SummaryValue.Text -> MedicalValue(value.text, value.caption)
+    is SummaryValue.Timing -> MedicalValue(text = null, timing = value)
     is SummaryValue.Reference -> {
         val target = MedicalRecordRows.refOf(dataSourceId, value.reference)
         val name = target?.let { names[it] } ?: value.display

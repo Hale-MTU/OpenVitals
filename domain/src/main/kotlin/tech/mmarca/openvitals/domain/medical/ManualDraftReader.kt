@@ -36,6 +36,8 @@ internal object ManualDraftReader {
             .copy(
                 detail = json.objects("dosageInstruction").firstOrNull()?.string("text").orEmpty(),
                 doctor = json.obj("requester").toReference(ManualReference.Practitioner),
+                dosage = FhirDosageReader.dosageOf(json.objects("dosageInstruction").firstOrNull()),
+                reason = json.objects("reasonCode").firstOrNull()?.codeableLabel().orEmpty(),
             )
 
     private fun clinicalDraftOf(kind: ManualRecordKind, json: JsonObject): ManualRecordDraft {
@@ -59,9 +61,15 @@ internal object ManualDraftReader {
             ManualRecordKind.MEDICATION -> json.objects("dosage").firstOrNull()?.string("text")
             else -> null
         }
-        return baseDraft(kind, json, concept, status, dateText).copy(
+        val draft = baseDraft(kind, json, concept, status, dateText).copy(
             detail = detail.orEmpty(),
             criticality = json.string("criticality").takeIf { kind == ManualRecordKind.ALLERGY },
+        )
+        if (kind != ManualRecordKind.MEDICATION) return draft
+        return draft.copy(
+            dosage = FhirDosageReader.dosageOf(json.objects("dosage").firstOrNull()),
+            endDate = json.obj("effectivePeriod")?.string("end").toDay(),
+            reason = json.objects("reasonCode").firstOrNull()?.codeableLabel().orEmpty(),
         )
     }
 
@@ -202,11 +210,14 @@ internal object ManualDraftReader {
             kind = kind,
             name = concept?.codeableLabel().orEmpty(),
             status = status?.takeIf { it in kind.statuses } ?: kind.statuses.firstOrNull().orEmpty(),
-            date = dateText?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
+            date = dateText.toDay(),
             code = coding?.string("code")?.let { ManualCode(coding.string("system"), it) },
             note = json.objects("note").firstOrNull()?.string("text").orEmpty(),
         )
     }
+
+    /** The day a FHIR date or dateTime names. A partial date, such as a year alone, names none. */
+    private fun String?.toDay(): LocalDate? = this?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
     /** A reference read back. The type comes from `Type/id` when there is one, else [fallbackType]. */
     private fun JsonObject?.toReference(fallbackType: String): ManualReference? {

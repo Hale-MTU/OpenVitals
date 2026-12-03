@@ -1809,6 +1809,35 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medical_field_specialty">Especialidade</string>
     <string name="medical_field_type">Tipo</string>
     <string name="medical_field_contact">Contacto</string>
+    <string name="medical_field_dose">Dose</string>
+    <string name="medical_field_timing">Frecuencia</string>
+    <string name="medical_field_ingredient">Ingrediente</string>
+    <string name="medical_timing_as_needed">Cando sexa necesario</string>
+    <string name="medical_timing_frequency">%1$s %2$s</string>
+    <plurals name="medical_timing_times">
+        <item quantity="one">%d vez</item>
+        <item quantity="other">%d veces</item>
+    </plurals>
+    <string name="medical_timing_every_hour">cada hora</string>
+    <string name="medical_timing_every_day">cada día</string>
+    <string name="medical_timing_every_week">cada semana</string>
+    <string name="medical_timing_every_month">cada mes</string>
+    <plurals name="medical_timing_every_hours">
+        <item quantity="one">cada %d hora</item>
+        <item quantity="other">cada %d horas</item>
+    </plurals>
+    <plurals name="medical_timing_every_days">
+        <item quantity="one">cada %d día</item>
+        <item quantity="other">cada %d días</item>
+    </plurals>
+    <plurals name="medical_timing_every_weeks">
+        <item quantity="one">cada %d semana</item>
+        <item quantity="other">cada %d semanas</item>
+    </plurals>
+    <plurals name="medical_timing_every_months">
+        <item quantity="one">cada %d mes</item>
+        <item quantity="other">cada %d meses</item>
+    </plurals>
     <string name="medical_status_active">Activo</string>
     <string name="medical_status_inactive">Inactivo</string>
     <string name="medical_status_resolved">Resolto</string>
@@ -1958,6 +1987,15 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medical_entry_status">Estado</string>
     <string name="medical_entry_date_given">Data de administración</string>
     <string name="medical_entry_date_started">Tómoo desde</string>
+    <string name="medical_entry_date_ended">Tómoo ata</string>
+    <string name="medical_entry_end_before_start">Un medicamento non pode rematar antes de comezar.</string>
+    <string name="medical_entry_dosage_invalid">A dose, as veces e o intervalo deben ser números maiores ca cero.</string>
+    <string name="medical_entry_frequency_times">Veces</string>
+    <string name="medical_entry_frequency_every">Cada</string>
+    <string name="medical_period_unit_hours">Horas</string>
+    <string name="medical_period_unit_days">Días</string>
+    <string name="medical_period_unit_weeks">Semanas</string>
+    <string name="medical_period_unit_months">Meses</string>
     <string name="medical_entry_date_not_set">Sen indicar</string>
     <string name="medical_entry_clear_date">Borrar data</string>
     <string name="medical_entry_code_system">Sistema de códigos</string>

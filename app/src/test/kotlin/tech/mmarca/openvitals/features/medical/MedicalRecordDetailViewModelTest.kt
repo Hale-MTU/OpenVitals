@@ -7,6 +7,7 @@ import org.junit.Test
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicalRecordsRepository
 import tech.mmarca.openvitals.domain.medical.SummaryField
+import tech.mmarca.openvitals.domain.medical.SummaryValue
 import tech.mmarca.openvitals.domain.model.MedicalCategory
 import tech.mmarca.openvitals.domain.model.MedicalRecordRef
 import tech.mmarca.openvitals.util.MainDispatcherRule
@@ -47,6 +48,23 @@ class MedicalRecordDetailViewModelTest {
         assertThat(state.sourceUri).isEqualTo("https://clinic.example/fhir")
         assertThat(state.writtenByThisApp).isTrue()
         assertThat(state.rawJson).contains("\n")
+    }
+
+    @Test
+    fun `how often a medication is taken reaches the screen as a timing, for it to put into words`() = runTest {
+        repository.add(
+            "clinic", "MedicationStatement", "m1",
+            """{"resourceType":"MedicationStatement","id":"m1","status":"active","medicationCodeableConcept":{"text":"Metformin"},""" +
+                """"dosage":[{"text":"With meals","timing":{"repeat":{"frequency":2,"period":1,"periodUnit":"d"}}}],"note":[{"text":"Since the check-up"}]}""",
+        )
+
+        val details = viewModel(MedicalRecordRef("clinic", "MedicationStatement", "m1")).uiState.value.details
+
+        assertThat(details).containsExactly(
+            MedicalDetailRow(SummaryField.DOSAGE, MedicalValue("With meals")),
+            MedicalDetailRow(SummaryField.TIMING, MedicalValue(text = null, timing = SummaryValue.Timing(frequency = 2, period = 1, periodUnit = "d"))),
+            MedicalDetailRow(SummaryField.NOTE, MedicalValue("Since the check-up")),
+        ).inOrder()
     }
 
     @Test

@@ -1227,6 +1227,40 @@
     <string name="medical_field_specialty">Specialità</string>
     <string name="medical_field_type">Tipo</string>
     <string name="medical_field_contact">Contatto</string>
+    <string name="medical_field_dose">Dose</string>
+    <string name="medical_field_timing">Frequenza</string>
+    <string name="medical_field_ingredient">Ingrediente</string>
+    <string name="medical_timing_as_needed">Al bisogno</string>
+    <string name="medical_timing_frequency">%1$s %2$s</string>
+    <plurals name="medical_timing_times">
+        <item quantity="one">%d volta</item>
+        <item quantity="many">%d di volte</item>
+        <item quantity="other">%d volte</item>
+    </plurals>
+    <string name="medical_timing_every_hour">ogni ora</string>
+    <string name="medical_timing_every_day">ogni giorno</string>
+    <string name="medical_timing_every_week">ogni settimana</string>
+    <string name="medical_timing_every_month">ogni mese</string>
+    <plurals name="medical_timing_every_hours">
+        <item quantity="one">ogni %d ora</item>
+        <item quantity="many">ogni %d di ore</item>
+        <item quantity="other">ogni %d ore</item>
+    </plurals>
+    <plurals name="medical_timing_every_days">
+        <item quantity="one">ogni %d giorno</item>
+        <item quantity="many">ogni %d di giorni</item>
+        <item quantity="other">ogni %d giorni</item>
+    </plurals>
+    <plurals name="medical_timing_every_weeks">
+        <item quantity="one">ogni %d settimana</item>
+        <item quantity="many">ogni %d di settimane</item>
+        <item quantity="other">ogni %d settimane</item>
+    </plurals>
+    <plurals name="medical_timing_every_months">
+        <item quantity="one">ogni %d mese</item>
+        <item quantity="many">ogni %d di mesi</item>
+        <item quantity="other">ogni %d mesi</item>
+    </plurals>
     <string name="medical_status_active">Attivo</string>
     <string name="medical_status_inactive">Inattivo</string>
     <string name="medical_status_resolved">Risolto</string>
@@ -1377,6 +1411,15 @@
     <string name="medical_entry_status">Stato</string>
     <string name="medical_entry_date_given">Data di somministrazione</string>
     <string name="medical_entry_date_started">Lo prendo dal</string>
+    <string name="medical_entry_date_ended">Lo prendo fino al</string>
+    <string name="medical_entry_end_before_start">Un farmaco non può finire prima di iniziare.</string>
+    <string name="medical_entry_dosage_invalid">La dose, le volte e l\'intervallo devono essere numeri maggiori di zero.</string>
+    <string name="medical_entry_frequency_times">Volte</string>
+    <string name="medical_entry_frequency_every">Ogni</string>
+    <string name="medical_period_unit_hours">Ore</string>
+    <string name="medical_period_unit_days">Giorni</string>
+    <string name="medical_period_unit_weeks">Settimane</string>
+    <string name="medical_period_unit_months">Mesi</string>
     <string name="medical_entry_date_not_set">Non impostata</string>
     <string name="medical_entry_clear_date">Cancella data</string>
     <string name="medical_entry_code_system">Sistema di codifica</string>

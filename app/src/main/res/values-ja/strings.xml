@@ -1806,6 +1806,30 @@
     <string name="medical_field_specialty">専門分野</string>
     <string name="medical_field_type">種類</string>
     <string name="medical_field_contact">連絡先</string>
+    <string name="medical_field_dose">1回量</string>
+    <string name="medical_field_timing">服用頻度</string>
+    <string name="medical_field_ingredient">成分</string>
+    <string name="medical_timing_as_needed">必要時</string>
+    <string name="medical_timing_frequency">%2$s%1$s</string>
+    <plurals name="medical_timing_times">
+        <item quantity="other">%d回</item>
+    </plurals>
+    <string name="medical_timing_every_hour">1時間ごと</string>
+    <string name="medical_timing_every_day">毎日</string>
+    <string name="medical_timing_every_week">毎週</string>
+    <string name="medical_timing_every_month">毎月</string>
+    <plurals name="medical_timing_every_hours">
+        <item quantity="other">%d時間ごと</item>
+    </plurals>
+    <plurals name="medical_timing_every_days">
+        <item quantity="other">%d日ごと</item>
+    </plurals>
+    <plurals name="medical_timing_every_weeks">
+        <item quantity="other">%d週間ごと</item>
+    </plurals>
+    <plurals name="medical_timing_every_months">
+        <item quantity="other">%dか月ごと</item>
+    </plurals>
     <string name="medical_status_active">有効</string>
     <string name="medical_status_inactive">無効</string>
     <string name="medical_status_resolved">解決済み</string>
@@ -1955,6 +1979,15 @@
     <string name="medical_entry_status">ステータス</string>
     <string name="medical_entry_date_given">接種日</string>
     <string name="medical_entry_date_started">服用開始日</string>
+    <string name="medical_entry_date_ended">服用終了日</string>
+    <string name="medical_entry_end_before_start">服用終了日を開始日より前にすることはできません。</string>
+    <string name="medical_entry_dosage_invalid">1回量、回数、間隔には 0 より大きい数値を入力してください。</string>
+    <string name="medical_entry_frequency_times">回数</string>
+    <string name="medical_entry_frequency_every">間隔</string>
+    <string name="medical_period_unit_hours">時間</string>
+    <string name="medical_period_unit_days">日</string>
+    <string name="medical_period_unit_weeks">週間</string>
+    <string name="medical_period_unit_months">か月</string>
     <string name="medical_entry_date_not_set">未設定</string>
     <string name="medical_entry_clear_date">日付をクリア</string>
     <string name="medical_entry_code_system">コード体系</string>

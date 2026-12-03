@@ -1,0 +1,107 @@
+# Medication Tracking: Design and Status
+
+> **Status:** Plan, 2026-12-03, for [issue #410](https://github.com/Hale-MTU/OpenVitals/issues/410). Step 1 is built; the rest are queued in the order given.
+> **Related:** [Medical records](../features/medical-records.md) (current behavior), [Reminders](../features/reminders.md), [Feature playbook](../engineering/feature-playbook.md), [Architecture](../engineering/architecture.md).
+
+## Why
+
+A medication in OpenVitals is a medical record: a name, a status, a start date and a line of dosage. That says what a person takes. It does not say when the next dose is due, remind them, or remember whether they took it. Issue #410 asks for that, as Apple Health's Medications does: schedules, reminders, a log of taken and skipped doses, history, and medications taken only when needed.
+
+## Ground rules
+
+- **A late or missing reminder is the worst failure.** The feature stays hidden from release builds until the reminder path has passed its checks on real phones, and it opens with a notice that Android can delay or drop a reminder.
+- **It works on every phone the app supports.** Health Connect's medical records exist from Android 14; the app runs from Android 8. So the medication, its schedule and its dose log live in the app's own database.
+- **One medication, not two lists.** Where medical records are available, a tracked medication is also written there as a FHIR MedicationStatement with a structured dosage, and a medication already in the records can be tracked with one tap.
+- **Health Connect cannot hold a dose log.** It refuses FHIR MedicationAdministration, so taken and skipped doses stay in Room.
+- **What was due is never rewritten.** Editing a schedule starts a new version from that minute. Past days keep the doses that were due on them.
+- **"Missed" is derived.** A dose that was due and has no log is "not logged". Nothing stores a miss.
+- **Counts, not a score.** History shows taken, skipped and not logged. No adherence percentage, no streak.
+- **No drug knowledge is invented.** No interaction warnings, no side-effect texts, no label scan. A name can be picked from a public medicine register; nothing is concluded from it.
+- **No network, no new permission.** Reminders use the same inexact alarms as the others. A medicine register reaches the phone inside the app or as a file the user imports.
+- **Names stay on the phone.** A log line carries a count, never a medication's name. The lock screen shows a neutral line.
+- **The contraceptive pill stays where it is.** The cycle feature's pill plan, its taken days and its reminder are not migrated.
+
+## Decisions
+
+| Question | Decision |
+|---|---|
+| Where a tracked medication lives | Room, mirrored to medical records where they exist |
+| Alarm precision | Inexact only: no `SCHEDULE_EXACT_ALARM`, no `USE_EXACT_ALARM`. The next event is armed twice, with `setAndAllowWhileIdle` for Doze and `setWindow` for the awake case |
+| The cycle feature's pill | Left as it is |
+| Medicine names | The EMA Article 57 list bundled for every EU country; the national registers with a declared open licence (France, Finland, Sweden) bundled in its place; the user's own import of a national register file where the licence does not allow bundling (Spain, Estonia) |
+| How late a reminder may still show | Four hours, never past half the gap to the same medication's next dose |
+| When a schedule edit applies | From now |
+| Time zones | Dose times follow the phone's clock. A keep-or-shift choice on a zone change comes later |
+| Reminder switches | Per phone, not synced. A medication that arrives by phone sync has reminders on |
+| The data sharing API | Medications stay out, as medical records do |
+
+## Apple Health parity
+
+| Apple Health Medications | OpenVitals | Step |
+|---|---|---|
+| Name, form, strength, nickname, notes, icon | Same fields | 3, 4 |
+| Every day, days of the week, every N days, N days on and M off, as needed | Same five schedules | 2 |
+| Several times a day, each with its own amount | Same | 2 |
+| Start and end date | Same | 2 |
+| Reminder at each dose time, with Taken and Skipped | One notification per dose time, with Taken, Skip and Remind in 10 min | 5 |
+| Follow-up reminder after 30 minutes | Same, as a setting | 5 |
+| Critical alerts | A separate channel the user may let through Do Not Disturb; Android gives an app no stronger tool | 11+ |
+| Log all as taken | Same, on the screen and in the notification | 4, 5 |
+| Log with a time, and fix a past day | Same | 4 |
+| As-needed log with an amount | Same | 4 |
+| Logs chart by day, week, month, year | Taken, skipped and not logged, by period | 4 |
+| Archive a medication | Same | 4 |
+| Export the list as a PDF | In the health report, and as its own list | 11+ |
+| Time zone change prompt | Later; times follow the phone's clock until then | later |
+| Home-screen widget | Today's doses | 11+ |
+| Log from the watch | The notification's actions, through OpenWatch's notification relay | 5 |
+| Medicine search | A register's names, offline | 9, 10 |
+| Label scan, interactions, side effects, pregnancy and lactation notes | Not built: they need licensed drug knowledge | none |
+| Health Sharing | Phone-to-phone sync of the user's own phones | 8 |
+
+## Data model
+
+Room, version 19, one migration that only creates tables.
+
+| Table | Key | Holds |
+|---|---|---|
+| `medications` | `id`, a UUID that is also the mirrored record's FHIR id | name, nickname, form, strength, active ingredient, codes, note, icon, start and end date, archive time, the record it was tracked from, edit time, and a deletion mark kept for sync |
+| `medication_schedules` | medication, effective from | effective to, kind, days of the week, interval, days on and off, anchor date |
+| `medication_schedule_times` | medication, effective from, time | the amount at that time |
+| `medication_doses` | medication, slot | the day it counts on, taken, skipped or cleared, amount, when it was taken, edit time |
+| `medication_reminder_slots` | medication, slot | this phone's delivery state: due, notified, followed up, snoozed. Never synced |
+
+A slot is the scheduled local date and time of a dose, or a random id for one taken as needed. The notification's button, the screen and a sync from another phone all write the same row, so a dose cannot be logged twice.
+
+## Reminders
+
+One alarm stands for the next thing due across every medication: a dose, a follow-up or a snooze. When it fires, a planner works out what to show from the schedule, the dose log and the delivery state, and arms the next one. The planner is plain Kotlin that takes the time as a parameter, so its rules are tested without a phone:
+
+- A medication never has two prompts open at once.
+- A dose that was announced is not announced again after a clock or time zone change.
+- An alarm that fires late handles every dose that came due in the meantime.
+- The notification is posted before its state is saved. A crash between the two means a second alert, never none.
+
+The plan is rebuilt on boot, after an app update, after a clock or zone change, each time the app comes to the foreground, and after every change to a medication or a dose. The settings show how many reminders in the last seven days arrived more than fifteen minutes late or not at all, which is the only way the app can tell the user that this phone delays them.
+
+## Steps
+
+Each step is its own pull request and leaves `./gradlew verifyCi` green.
+
+1. **Medical records say how a medication is taken.** *Done.* A structured dosage, a reason and an end date in the manual form and the writer; an edit merges into the stored dosage instead of replacing it; the record screen shows the dose, how often, the route, the period, the note and a drug's ingredients; the report carries the dosage.
+2. **Schedule math** in `domain/medication`: what is due between two days, what is due next, and how an edit cuts a schedule.
+3. **The database:** the five tables, the repository, the migration.
+4. **The screens:** today's doses, the period view, a medication's detail, the editor, the first-open notice.
+5. **Reminders.**
+6. **Release:** the dashboard tile, the add-entry tile, the feature page. The feature is unhidden here, after the reminder checks.
+7. **The mirror** to medical records, and "Track this medication" on a record.
+8. **Phone-to-phone sync.**
+9. **The bundled registers** and the reader.
+10. **Register import** for Spain and Estonia.
+11. **And later:** the home-screen widget, the report section and list export, the Do Not Disturb channel, import from Apple Health.
+
+## Open
+
+- Whether Apple's `export.xml` carries the Medications list and its dose log at all is not confirmed. Step 11 starts by reading the structure of a real export.
+- The licence texts of the French, Finnish and Swedish registers are recorded before each is bundled, and the Estonian export's fields are unknown until a file is in hand.
+- Everything about Doze, reboot and battery managers is a check on a phone, listed with step 5.

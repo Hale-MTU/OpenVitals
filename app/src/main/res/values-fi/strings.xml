@@ -1819,6 +1819,35 @@
     <string name="medical_field_specialty">Erikoisala</string>
     <string name="medical_field_type">Tyyppi</string>
     <string name="medical_field_contact">Yhteystieto</string>
+    <string name="medical_field_dose">Annos</string>
+    <string name="medical_field_timing">Kuinka usein</string>
+    <string name="medical_field_ingredient">Ainesosa</string>
+    <string name="medical_timing_as_needed">Tarvittaessa</string>
+    <string name="medical_timing_frequency">%1$s %2$s</string>
+    <plurals name="medical_timing_times">
+        <item quantity="one">%d kerran</item>
+        <item quantity="other">%d kertaa</item>
+    </plurals>
+    <string name="medical_timing_every_hour">joka tunti</string>
+    <string name="medical_timing_every_day">joka päivä</string>
+    <string name="medical_timing_every_week">joka viikko</string>
+    <string name="medical_timing_every_month">joka kuukausi</string>
+    <plurals name="medical_timing_every_hours">
+        <item quantity="one">%d tunnin välein</item>
+        <item quantity="other">%d tunnin välein</item>
+    </plurals>
+    <plurals name="medical_timing_every_days">
+        <item quantity="one">%d päivän välein</item>
+        <item quantity="other">%d päivän välein</item>
+    </plurals>
+    <plurals name="medical_timing_every_weeks">
+        <item quantity="one">%d viikon välein</item>
+        <item quantity="other">%d viikon välein</item>
+    </plurals>
+    <plurals name="medical_timing_every_months">
+        <item quantity="one">%d kuukauden välein</item>
+        <item quantity="other">%d kuukauden välein</item>
+    </plurals>
     <string name="medical_status_active">Aktiivinen</string>
     <string name="medical_status_inactive">Ei aktiivinen</string>
     <string name="medical_status_resolved">Parantunut</string>
@@ -1968,6 +1997,15 @@
     <string name="medical_entry_status">Tila</string>
     <string name="medical_entry_date_given">Antopäivä</string>
     <string name="medical_entry_date_started">Käytössä alkaen</string>
+    <string name="medical_entry_date_ended">Käytössä asti</string>
+    <string name="medical_entry_end_before_start">Lääkitys ei voi päättyä ennen alkamistaan.</string>
+    <string name="medical_entry_dosage_invalid">Annoksen, kertojen ja välin on oltava nollaa suurempia lukuja.</string>
+    <string name="medical_entry_frequency_times">Kertaa</string>
+    <string name="medical_entry_frequency_every">Väli</string>
+    <string name="medical_period_unit_hours">Tunnit</string>
+    <string name="medical_period_unit_days">Päivät</string>
+    <string name="medical_period_unit_weeks">Viikot</string>
+    <string name="medical_period_unit_months">Kuukaudet</string>
     <string name="medical_entry_date_not_set">Ei asetettu</string>
     <string name="medical_entry_clear_date">Tyhjennä päivämäärä</string>
     <string name="medical_entry_code_system">Koodisto</string>
