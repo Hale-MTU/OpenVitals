@@ -1,6 +1,6 @@
 # Medication Tracking: Design and Status
 
-> **Status:** Plan, 2026-12-03, for [issue #410](https://github.com/Hale-MTU/OpenVitals/issues/410). Step 1 is built; the rest are queued in the order given.
+> **Status:** Plan, 2026-12-03, for [issue #410](https://github.com/Hale-MTU/OpenVitals/issues/410). Steps 1 and 2 are built; the rest are queued in the order given.
 > **Related:** [Medical records](../features/medical-records.md) (current behavior), [Reminders](../features/reminders.md), [Feature playbook](../engineering/feature-playbook.md), [Architecture](../engineering/architecture.md).
 
 ## Why
@@ -30,7 +30,7 @@ A medication in OpenVitals is a medical record: a name, a status, a start date a
 | The cycle feature's pill | Left as it is |
 | Medicine names | The EMA Article 57 list bundled for every EU country; the national registers with a declared open licence (France, Finland, Sweden) bundled in its place; the user's own import of a national register file where the licence does not allow bundling (Spain, Estonia) |
 | How late a reminder may still show | Four hours, never past half the gap to the same medication's next dose |
-| When a schedule edit applies | From now |
+| When a schedule edit applies | From the minute after now, so a dose due in the minute of the edit stays with the schedule it came due under |
 | Time zones | Dose times follow the phone's clock. A keep-or-shift choice on a zone change comes later |
 | Reminder switches | Per phone, not synced. A medication that arrives by phone sync has reminders on |
 | The data sharing API | Medications stay out, as medical records do |
@@ -89,7 +89,7 @@ The plan is rebuilt on boot, after an app update, after a clock or zone change, 
 Each step is its own pull request and leaves `./gradlew verifyCi` green.
 
 1. **Medical records say how a medication is taken.** *Done.* A structured dosage, a reason and an end date in the manual form and the writer; an edit merges into the stored dosage instead of replacing it; the record screen shows the dose, how often, the route, the period, the note and a drug's ingredients; the report carries the dosage.
-2. **Schedule math** in `domain/medication`: what is due between two days, what is due next, and how an edit cuts a schedule.
+2. **Schedule math** in `domain/medication`. *Done.* What is due between two days, what is due next, how an edit, an archive and a return cut a schedule, what a day shows, and the counts of a period. Tracking starts when a medication is added: with a start date today or earlier, nothing is due before the minute it was added, so a morning dose is not reported as missed by the afternoon it was typed in. A dose from before can still be logged by hand.
 3. **The database:** the five tables, the repository, the migration.
 4. **The screens:** today's doses, the period view, a medication's detail, the editor, the first-open notice.
 5. **Reminders.**
