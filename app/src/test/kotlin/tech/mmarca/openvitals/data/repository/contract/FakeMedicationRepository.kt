@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.DoseStatus
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
+import tech.mmarca.openvitals.domain.medication.ReminderSlotState
 
 /** Medications and dose logs in memory. Every write is announced, as Room announces a changed table. */
 class FakeMedicationRepository : MedicationRepository {
@@ -61,6 +62,18 @@ class FakeMedicationRepository : MedicationRepository {
         failIfAsked()
         logs[dose.medicationId to dose.slot] = dose
         announced.tryEmit(Unit)
+    }
+
+    val reminderStates = linkedMapOf<Pair<String, String>, ReminderSlotState>()
+
+    override suspend fun reminderStates(since: Instant): List<ReminderSlotState> = reminderStates.values.filter { !it.dueAt.isBefore(since) }
+
+    override suspend fun saveReminderStates(states: List<ReminderSlotState>) {
+        states.forEach { reminderStates[it.medicationId to it.slot] = it }
+    }
+
+    override suspend fun pruneReminderStates(before: Instant) {
+        reminderStates.values.removeAll { it.dueAt.isBefore(before) }
     }
 
     override suspend fun logIfUnlogged(dose: DoseLog): Boolean {

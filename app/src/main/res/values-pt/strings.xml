@@ -4034,4 +4034,24 @@
     <string name="medications_problem_cycle">Os dias de toma e os de pausa vão de 1 a 365.</string>
     <string name="medications_schedule_locked">Um medicamento arquivado não tem esquema para alterar. Retome-o primeiro.</string>
     <string name="settings_medications_group_body">Esquemas, lembretes e registo de tomas</string>
+    <string name="medication_reminder_channel">Lembretes de medicamentos</string>
+    <string name="medication_reminder_channel_desc">Avisa quando é hora de uma toma</string>
+    <string name="medication_reminder_public_title">Lembrete de medicamento</string>
+    <string name="medication_reminder_title_many">Medicamentos por tomar</string>
+    <string name="medication_reminder_scheduled_for">Previsto para as %1$s</string>
+    <string name="medication_reminder_snooze">Daqui a 10 minutos</string>
+    <string name="medication_reminder_all_taken">Todas tomadas</string>
+    <string name="medication_reminder_skip_all">Ignorar todas</string>
+    <string name="medications_reminders_title">Lembretes</string>
+    <string name="medications_reminders_off_body">Os lembretes estão desativados. Ative-os para ser avisado quando for hora de uma toma.</string>
+    <string name="medications_reminders_turn_on">Ativar lembretes</string>
+    <string name="medications_reminders_turn_off">Desativar lembretes</string>
+    <string name="medications_reminders_on_body">É avisado quando for hora de uma toma. O Android pode entregar um lembrete com alguns minutos de atraso.</string>
+    <string name="medications_reminders_follow_up">Lembrar de novo após 30 minutos</string>
+    <string name="medications_reminders_permission">O OpenVitals não tem permissão para mostrar notificações, por isso não é possível mostrar lembretes.</string>
+    <plurals name="medications_reminders_late">
+        <item quantity="one">Nos últimos 7 dias, %d lembrete chegou atrasado ou não chegou.</item>
+        <item quantity="many">Nos últimos 7 dias, %d de lembretes chegaram atrasados ou não chegaram.</item>
+        <item quantity="other">Nos últimos 7 dias, %d lembretes chegaram atrasados ou não chegaram.</item>
+    </plurals>
 </resources>

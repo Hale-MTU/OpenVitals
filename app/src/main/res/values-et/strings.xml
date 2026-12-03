@@ -4002,4 +4002,23 @@
     <string name="medications_problem_cycle">Võtmise ja pausi päevi on kumbagi 1 kuni 365.</string>
     <string name="medications_schedule_locked">Arhiivitud ravimil pole ajakava, mida muuta. Jätka esmalt selle võtmist.</string>
     <string name="settings_medications_group_body">Ajakavad, meeldetuletused ja annuste logi</string>
+    <string name="medication_reminder_channel">Ravimite meeldetuletused</string>
+    <string name="medication_reminder_channel_desc">Annab teada, kui annus on ette nähtud</string>
+    <string name="medication_reminder_public_title">Ravimi meeldetuletus</string>
+    <string name="medication_reminder_title_many">Ravimid on võtmiseks</string>
+    <string name="medication_reminder_scheduled_for">Ette nähtud kell %1$s</string>
+    <string name="medication_reminder_snooze">10 minuti pärast</string>
+    <string name="medication_reminder_all_taken">Kõik võetud</string>
+    <string name="medication_reminder_skip_all">Jäta kõik vahele</string>
+    <string name="medications_reminders_title">Meeldetuletused</string>
+    <string name="medications_reminders_off_body">Meeldetuletused on välja lülitatud. Lülita need sisse, et saaksid teada, kui annus on ette nähtud.</string>
+    <string name="medications_reminders_turn_on">Lülita meeldetuletused sisse</string>
+    <string name="medications_reminders_turn_off">Lülita meeldetuletused välja</string>
+    <string name="medications_reminders_on_body">Saad teada, kui annus on ette nähtud. Android võib meeldetuletuse kohale toimetada mõneminutilise hilinemisega.</string>
+    <string name="medications_reminders_follow_up">Tuleta 30 minuti pärast uuesti meelde</string>
+    <string name="medications_reminders_permission">OpenVitalsil pole luba teavitusi näidata, seega ei saa ühtegi meeldetuletust näidata.</string>
+    <plurals name="medications_reminders_late">
+        <item quantity="one">Viimase 7 päeva jooksul jõudis %d meeldetuletus kohale hilinemisega või ei jõudnud üldse.</item>
+        <item quantity="other">Viimase 7 päeva jooksul jõudis %d meeldetuletust kohale hilinemisega või ei jõudnud üldse.</item>
+    </plurals>
 </resources>

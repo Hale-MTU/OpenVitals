@@ -4002,4 +4002,23 @@
     <string name="medications_problem_cycle">Ottopäiviä ja taukopäiviä on kumpiakin 1–365.</string>
     <string name="medications_schedule_locked">Arkistoidulla lääkkeellä ei ole aikataulua muutettavaksi. Ota se ensin uudelleen käyttöön.</string>
     <string name="settings_medications_group_body">Aikataulut, muistutukset ja annosten kirjaukset</string>
+    <string name="medication_reminder_channel">Lääkemuistutukset</string>
+    <string name="medication_reminder_channel_desc">Kertoo, kun annos on määrä ottaa</string>
+    <string name="medication_reminder_public_title">Lääkemuistutus</string>
+    <string name="medication_reminder_title_many">Lääkkeitä otettavana</string>
+    <string name="medication_reminder_scheduled_for">Ajoitettu kello %1$s</string>
+    <string name="medication_reminder_snooze">10 minuutin päästä</string>
+    <string name="medication_reminder_all_taken">Kaikki otettu</string>
+    <string name="medication_reminder_skip_all">Ohita kaikki</string>
+    <string name="medications_reminders_title">Muistutukset</string>
+    <string name="medications_reminders_off_body">Muistutukset ovat pois päältä. Ota ne käyttöön, niin saat tiedon, kun annos on määrä ottaa.</string>
+    <string name="medications_reminders_turn_on">Ota muistutukset käyttöön</string>
+    <string name="medications_reminders_turn_off">Poista muistutukset käytöstä</string>
+    <string name="medications_reminders_on_body">Saat tiedon, kun annos on määrä ottaa. Android voi toimittaa muistutuksen muutaman minuutin myöhässä.</string>
+    <string name="medications_reminders_follow_up">Muistuta uudelleen 30 minuutin kuluttua</string>
+    <string name="medications_reminders_permission">OpenVitalsilla ei ole lupaa näyttää ilmoituksia, joten muistutuksia ei voi näyttää.</string>
+    <plurals name="medications_reminders_late">
+        <item quantity="one">Viimeisten 7 päivän aikana %d muistutus saapui myöhässä tai jäi tulematta.</item>
+        <item quantity="other">Viimeisten 7 päivän aikana %d muistutusta saapui myöhässä tai jäi tulematta.</item>
+    </plurals>
 </resources>

@@ -4063,4 +4063,23 @@
     <string name="medications_problem_cycle">Days on and days off are each between 1 and 365.</string>
     <string name="medications_schedule_locked">An archived medication has no schedule to change. Take it up again first.</string>
     <string name="settings_medications_group_body">Schedules, reminders and a log of doses</string>
+    <string name="medication_reminder_channel">Medication reminders</string>
+    <string name="medication_reminder_channel_desc">Tells you when a dose is due</string>
+    <string name="medication_reminder_public_title">Medication reminder</string>
+    <string name="medication_reminder_title_many">Medications due</string>
+    <string name="medication_reminder_scheduled_for">Scheduled for %1$s</string>
+    <string name="medication_reminder_snooze">In 10 minutes</string>
+    <string name="medication_reminder_all_taken">All taken</string>
+    <string name="medication_reminder_skip_all">Skip all</string>
+    <string name="medications_reminders_title">Reminders</string>
+    <string name="medications_reminders_off_body">Reminders are off. Turn them on to be told when a dose is due.</string>
+    <string name="medications_reminders_turn_on">Turn on reminders</string>
+    <string name="medications_reminders_turn_off">Turn off reminders</string>
+    <string name="medications_reminders_on_body">You are told when a dose is due. Android may deliver a reminder some minutes late.</string>
+    <string name="medications_reminders_follow_up">Remind again after 30 minutes</string>
+    <string name="medications_reminders_permission">Notifications are not allowed for OpenVitals, so no reminder can be shown.</string>
+    <plurals name="medications_reminders_late">
+        <item quantity="one">In the last 7 days, %d reminder arrived late or not at all.</item>
+        <item quantity="other">In the last 7 days, %d reminders arrived late or not at all.</item>
+    </plurals>
 </resources>

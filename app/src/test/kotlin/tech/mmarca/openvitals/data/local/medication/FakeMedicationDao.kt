@@ -79,6 +79,18 @@ class FakeMedicationDao : MedicationDao {
         wrote()
     }
 
+    override suspend fun reminderSlotsSince(sinceMillis: Long): List<MedicationReminderSlotEntity> = reminderRows.filter { it.dueAtMillis >= sinceMillis }
+
+    /** Not a write the screens are told of: reminder state is this phone's own bookkeeping. */
+    override suspend fun upsertReminderSlots(slots: List<MedicationReminderSlotEntity>) {
+        slots.forEach { row -> reminderRows.removeAll { it.medicationId == row.medicationId && it.slot == row.slot } }
+        reminderRows += slots
+    }
+
+    override suspend fun deleteReminderSlotsBefore(beforeMillis: Long) {
+        reminderRows.removeAll { it.dueAtMillis < beforeMillis }
+    }
+
     override fun observeMedications(): Flow<Int> = writes
 
     override fun observeSchedules(): Flow<Int> = writes

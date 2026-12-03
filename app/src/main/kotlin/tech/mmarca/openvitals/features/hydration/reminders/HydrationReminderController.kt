@@ -1,11 +1,7 @@
 package tech.mmarca.openvitals.features.hydration.reminders
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
 import android.util.Log
-import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -231,11 +227,8 @@ class HydrationReminderController @Inject constructor(
     companion object {
         private const val TAG = "HydrationReminderController"
 
+        /** Kept here for the callers that name this controller; the rule itself is shared. */
         fun hasNotificationPermission(context: Context): Boolean =
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.POST_NOTIFICATIONS,
-                ) == PackageManager.PERMISSION_GRANTED
+            tech.mmarca.openvitals.core.reminders.hasNotificationPermission(context)
     }
 }

@@ -4040,4 +4040,24 @@
     <string name="medications_problem_cycle">Les jours de prise et les jours de pause sont chacun compris entre 1 et 365.</string>
     <string name="medications_schedule_locked">Un médicament archivé n\'a pas de calendrier à modifier. Reprenez-le d\'abord.</string>
     <string name="settings_medications_group_body">Calendriers, rappels et journal des prises</string>
+    <string name="medication_reminder_channel">Rappels de médicaments</string>
+    <string name="medication_reminder_channel_desc">Vous prévient quand une prise est prévue</string>
+    <string name="medication_reminder_public_title">Rappel de médicament</string>
+    <string name="medication_reminder_title_many">Médicaments à prendre</string>
+    <string name="medication_reminder_scheduled_for">Prévu à %1$s</string>
+    <string name="medication_reminder_snooze">Dans 10 minutes</string>
+    <string name="medication_reminder_all_taken">Tout pris</string>
+    <string name="medication_reminder_skip_all">Tout ignorer</string>
+    <string name="medications_reminders_title">Rappels</string>
+    <string name="medications_reminders_off_body">Les rappels sont désactivés. Activez-les pour être prévenu quand une prise est prévue.</string>
+    <string name="medications_reminders_turn_on">Activer les rappels</string>
+    <string name="medications_reminders_turn_off">Désactiver les rappels</string>
+    <string name="medications_reminders_on_body">Vous êtes prévenu quand une prise est prévue. Android peut délivrer un rappel avec quelques minutes de retard.</string>
+    <string name="medications_reminders_follow_up">Rappeler de nouveau après 30 minutes</string>
+    <string name="medications_reminders_permission">OpenVitals n\'est pas autorisé à afficher des notifications ; aucun rappel ne peut donc être affiché.</string>
+    <plurals name="medications_reminders_late">
+        <item quantity="one">Ces 7 derniers jours, %d rappel est arrivé en retard ou n\'est pas arrivé.</item>
+        <item quantity="many">Ces 7 derniers jours, %d de rappels sont arrivés en retard ou ne sont pas arrivés.</item>
+        <item quantity="other">Ces 7 derniers jours, %d rappels sont arrivés en retard ou ne sont pas arrivés.</item>
+    </plurals>
 </resources>

@@ -4078,4 +4078,25 @@
     <string name="medications_problem_cycle">Dni przyjmowania i dni przerwy mieszczą się w zakresie od 1 do 365.</string>
     <string name="medications_schedule_locked">Zarchiwizowany lek nie ma harmonogramu, który można zmienić. Najpierw wznów jego przyjmowanie.</string>
     <string name="settings_medications_group_body">Harmonogramy, przypomnienia i dziennik dawek</string>
+    <string name="medication_reminder_channel">Przypomnienia o lekach</string>
+    <string name="medication_reminder_channel_desc">Informuje, gdy przypada dawka</string>
+    <string name="medication_reminder_public_title">Przypomnienie o leku</string>
+    <string name="medication_reminder_title_many">Leki do przyjęcia</string>
+    <string name="medication_reminder_scheduled_for">Zaplanowano na %1$s</string>
+    <string name="medication_reminder_snooze">Za 10 minut</string>
+    <string name="medication_reminder_all_taken">Wszystkie przyjęte</string>
+    <string name="medication_reminder_skip_all">Pomiń wszystkie</string>
+    <string name="medications_reminders_title">Przypomnienia</string>
+    <string name="medications_reminders_off_body">Przypomnienia są wyłączone. Włącz je, aby wiedzieć, kiedy przypada dawka.</string>
+    <string name="medications_reminders_turn_on">Włącz przypomnienia</string>
+    <string name="medications_reminders_turn_off">Wyłącz przypomnienia</string>
+    <string name="medications_reminders_on_body">Dowiesz się, kiedy przypada dawka. Android może dostarczyć przypomnienie z kilkuminutowym opóźnieniem.</string>
+    <string name="medications_reminders_follow_up">Przypomnij ponownie po 30 minutach</string>
+    <string name="medications_reminders_permission">OpenVitals nie ma uprawnienia do wyświetlania powiadomień, więc nie można pokazać żadnego przypomnienia.</string>
+    <plurals name="medications_reminders_late">
+        <item quantity="one">W ciągu ostatnich 7 dni %d przypomnienie dotarło z opóźnieniem lub wcale.</item>
+        <item quantity="few">W ciągu ostatnich 7 dni %d przypomnienia dotarły z opóźnieniem lub wcale.</item>
+        <item quantity="many">W ciągu ostatnich 7 dni %d przypomnień dotarło z opóźnieniem lub wcale.</item>
+        <item quantity="other">W ciągu ostatnich 7 dni %d przypomnienia dotarło z opóźnieniem lub wcale.</item>
+    </plurals>
 </resources>

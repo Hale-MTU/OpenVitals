@@ -30,7 +30,7 @@ Most importantly, body and entry/session browsing now live in metric-owned detai
 | Package | Owns |
 |---|---|
 | `comaps/` | the CoMaps navigation provider: the `ContentResolver` source and the guidance feed |
-| `core/` | app-wide primitives: `presentation`, `performance`, `diagnostics` in `:app`; `period`, `geo` (the offline elevation tiles), `fit`, `export` (share staging), `privacy` (masking text that leaves the app) in `:domain` |
+| `core/` | app-wide primitives: `presentation`, `performance`, `diagnostics`, `reminders` (what every reminder shares: the broadcasts that plan its alarms again, and the notification-permission check) in `:app`; `period`, `geo` (the offline elevation tiles), `fit`, `export` (share staging), `privacy` (masking text that leaves the app) in `:domain` |
 | `data/` | `local` (Room), `repository` (feature-facing repositories + `contract` interfaces), `sync` (history/backfill services), `migration` (one-time Flutter import) |
 | `di/` | `AppModule`, `RepositoryModule`, `PreferencesModule`, `RemindersModule` |
 | `domain/` | pure code: `model`, `insights` (the drink catalogs), `preferences`, `dashboard` (the aggregator), `report` (report roll-ups), `medical` (FHIR parsing, id repair, source grouping, the patient check, record summaries, the export bundle) in `:domain`; `query` and `usecase`, which reach into the repositories, in `:app` |

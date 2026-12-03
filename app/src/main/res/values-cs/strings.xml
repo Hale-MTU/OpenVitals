@@ -4078,4 +4078,25 @@
     <string name="medications_problem_cycle">Dny užívání i dny pauzy jsou každé v rozmezí 1 až 365.</string>
     <string name="medications_schedule_locked">Archivovaný lék nemá rozvrh, který by šlo změnit. Nejdřív ho začněte znovu užívat.</string>
     <string name="settings_medications_group_body">Rozvrhy, připomenutí a záznam dávek</string>
+    <string name="medication_reminder_channel">Připomenutí léků</string>
+    <string name="medication_reminder_channel_desc">Upozorní, když má být dávka</string>
+    <string name="medication_reminder_public_title">Připomenutí léku</string>
+    <string name="medication_reminder_title_many">Léky k užití</string>
+    <string name="medication_reminder_scheduled_for">Naplánováno na %1$s</string>
+    <string name="medication_reminder_snooze">Za 10 minut</string>
+    <string name="medication_reminder_all_taken">Vše užito</string>
+    <string name="medication_reminder_skip_all">Vynechat vše</string>
+    <string name="medications_reminders_title">Připomenutí</string>
+    <string name="medications_reminders_off_body">Připomenutí jsou vypnutá. Zapněte je a dozvíte se, kdy má být dávka.</string>
+    <string name="medications_reminders_turn_on">Zapnout připomenutí</string>
+    <string name="medications_reminders_turn_off">Vypnout připomenutí</string>
+    <string name="medications_reminders_on_body">Dozvíte se, kdy má být dávka. Android může připomenutí doručit o několik minut později.</string>
+    <string name="medications_reminders_follow_up">Připomenout znovu po 30 minutách</string>
+    <string name="medications_reminders_permission">OpenVitals nemá povolení zobrazovat oznámení, takže žádné připomenutí nelze zobrazit.</string>
+    <plurals name="medications_reminders_late">
+        <item quantity="one">Za posledních 7 dní dorazilo %d připomenutí pozdě nebo vůbec.</item>
+        <item quantity="few">Za posledních 7 dní dorazila %d připomenutí pozdě nebo vůbec.</item>
+        <item quantity="many">Za posledních 7 dní dorazilo %d připomenutí pozdě nebo vůbec.</item>
+        <item quantity="other">Za posledních 7 dní dorazilo %d připomenutí pozdě nebo vůbec.</item>
+    </plurals>
 </resources>

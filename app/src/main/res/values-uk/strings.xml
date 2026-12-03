@@ -4077,4 +4077,25 @@
     <string name="medications_problem_cycle">Днів прийому і днів перерви — від 1 до 365 кожного.</string>
     <string name="medications_schedule_locked">У ліків в архіві немає розкладу, який можна змінити. Спершу відновіть прийом.</string>
     <string name="settings_medications_group_body">Розклади, нагадування та журнал прийомів</string>
+    <string name="medication_reminder_channel">Нагадування про ліки</string>
+    <string name="medication_reminder_channel_desc">Повідомляє, коли час прийняти ліки</string>
+    <string name="medication_reminder_public_title">Нагадування про ліки</string>
+    <string name="medication_reminder_title_many">Час прийняти ліки</string>
+    <string name="medication_reminder_scheduled_for">Заплановано на %1$s</string>
+    <string name="medication_reminder_snooze">Через 10 хвилин</string>
+    <string name="medication_reminder_all_taken">Усі прийнято</string>
+    <string name="medication_reminder_skip_all">Пропустити всі</string>
+    <string name="medications_reminders_title">Нагадування</string>
+    <string name="medications_reminders_off_body">Нагадування вимкнено. Увімкніть їх, щоб дізнаватися, коли час прийняти ліки.</string>
+    <string name="medications_reminders_turn_on">Увімкнути нагадування</string>
+    <string name="medications_reminders_turn_off">Вимкнути нагадування</string>
+    <string name="medications_reminders_on_body">Ви дізнаєтеся, коли час прийняти ліки. Android може доставити нагадування із запізненням на кілька хвилин.</string>
+    <string name="medications_reminders_follow_up">Нагадати ще раз через 30 хвилин</string>
+    <string name="medications_reminders_permission">OpenVitals не має дозволу показувати сповіщення, тому жодне нагадування показати не можна.</string>
+    <plurals name="medications_reminders_late">
+        <item quantity="one">За останні 7 днів %d нагадування надійшло із запізненням або не надійшло взагалі.</item>
+        <item quantity="few">За останні 7 днів %d нагадування надійшли із запізненням або не надійшли взагалі.</item>
+        <item quantity="many">За останні 7 днів %d нагадувань надійшли із запізненням або не надійшли взагалі.</item>
+        <item quantity="other">За останні 7 днів %d нагадування надійшли із запізненням або не надійшли взагалі.</item>
+    </plurals>
 </resources>

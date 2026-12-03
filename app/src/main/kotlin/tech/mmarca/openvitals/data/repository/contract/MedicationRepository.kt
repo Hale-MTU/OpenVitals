@@ -5,6 +5,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
+import tech.mmarca.openvitals.domain.medication.ReminderSlotState
 
 /** The medications the user tracks, their schedules, and what was said of each dose. */
 interface MedicationRepository {
@@ -31,4 +32,15 @@ interface MedicationRepository {
 
     /** Writes [dose] only where nothing stands for its slot, as a tap on a reminder does. True when it wrote. */
     suspend fun logIfUnlogged(dose: DoseLog): Boolean
+
+    /**
+     * What this phone did about the reminders of the doses due since [since]. It is this phone's
+     * own: it travels in no sync, and writing it is not a change [changes] announces.
+     */
+    suspend fun reminderStates(since: Instant): List<ReminderSlotState>
+
+    suspend fun saveReminderStates(states: List<ReminderSlotState>)
+
+    /** Forgets the states of the doses that came due before [before]. */
+    suspend fun pruneReminderStates(before: Instant)
 }

@@ -20,6 +20,7 @@ import tech.mmarca.openvitals.data.local.medication.tombstone
 import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
+import tech.mmarca.openvitals.domain.medication.ReminderSlotState
 
 /**
  * Tracked medications live in Room because Health Connect cannot own them. It has no record for
@@ -65,5 +66,17 @@ class MedicationRepositoryImpl @Inject constructor(
 
     override suspend fun logIfUnlogged(dose: DoseLog): Boolean = withContext(dispatchers.io) {
         dao.logIfUnlogged(dose.toEntity())
+    }
+
+    override suspend fun reminderStates(since: Instant): List<ReminderSlotState> = withContext(dispatchers.io) {
+        dao.reminderSlotsSince(since.toEpochMilli()).map { it.toDomain() }
+    }
+
+    override suspend fun saveReminderStates(states: List<ReminderSlotState>) = withContext(dispatchers.io) {
+        if (states.isNotEmpty()) dao.upsertReminderSlots(states.map { it.toEntity() })
+    }
+
+    override suspend fun pruneReminderStates(before: Instant) = withContext(dispatchers.io) {
+        dao.deleteReminderSlotsBefore(before.toEpochMilli())
     }
 }

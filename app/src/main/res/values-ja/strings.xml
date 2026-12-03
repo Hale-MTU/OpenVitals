@@ -4065,4 +4065,22 @@
     <string name="medications_problem_cycle">服用する日数と休む日数は、それぞれ1〜365です。</string>
     <string name="medications_schedule_locked">アーカイブ済みの薬には変更できるスケジュールがありません。先に服用を再開してください。</string>
     <string name="settings_medications_group_body">スケジュール、リマインダー、服用の記録</string>
+    <string name="medication_reminder_channel">服薬リマインダー</string>
+    <string name="medication_reminder_channel_desc">服用の時刻になるとお知らせします</string>
+    <string name="medication_reminder_public_title">服薬リマインダー</string>
+    <string name="medication_reminder_title_many">服用する薬があります</string>
+    <string name="medication_reminder_scheduled_for">予定時刻: %1$s</string>
+    <string name="medication_reminder_snooze">10分後</string>
+    <string name="medication_reminder_all_taken">すべて服用済み</string>
+    <string name="medication_reminder_skip_all">すべてスキップ</string>
+    <string name="medications_reminders_title">リマインダー</string>
+    <string name="medications_reminders_off_body">リマインダーはオフです。オンにすると、服用の時刻にお知らせします。</string>
+    <string name="medications_reminders_turn_on">リマインダーをオンにする</string>
+    <string name="medications_reminders_turn_off">リマインダーをオフにする</string>
+    <string name="medications_reminders_on_body">服用の時刻にお知らせします。Android によってリマインダーが数分遅れることがあります。</string>
+    <string name="medications_reminders_follow_up">30分後にもう一度通知する</string>
+    <string name="medications_reminders_permission">OpenVitals には通知を表示する権限がないため、リマインダーを表示できません。</string>
+    <plurals name="medications_reminders_late">
+        <item quantity="other">過去7日間で、%d件のリマインダーが遅れたか届きませんでした。</item>
+    </plurals>
 </resources>

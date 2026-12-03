@@ -3363,4 +3363,23 @@
     <string name="medications_problem_cycle">Οι ημέρες λήψης και οι ημέρες διακοπής είναι από 1 έως 365 η καθεμία.</string>
     <string name="medications_schedule_locked">Ένα αρχειοθετημένο φάρμακο δεν έχει πρόγραμμα προς αλλαγή. Συνεχίστε πρώτα τη λήψη του.</string>
     <string name="settings_medications_group_body">Προγράμματα, υπενθυμίσεις και καταγραφή δόσεων</string>
+    <string name="medication_reminder_channel">Υπενθυμίσεις φαρμάκων</string>
+    <string name="medication_reminder_channel_desc">Σας ειδοποιεί όταν είναι ώρα για μια δόση</string>
+    <string name="medication_reminder_public_title">Υπενθύμιση φαρμάκου</string>
+    <string name="medication_reminder_title_many">Φάρμακα προς λήψη</string>
+    <string name="medication_reminder_scheduled_for">Προγραμματισμένο για τις %1$s</string>
+    <string name="medication_reminder_snooze">Σε 10 λεπτά</string>
+    <string name="medication_reminder_all_taken">Ελήφθησαν όλα</string>
+    <string name="medication_reminder_skip_all">Παράλειψη όλων</string>
+    <string name="medications_reminders_title">Υπενθυμίσεις</string>
+    <string name="medications_reminders_off_body">Οι υπενθυμίσεις είναι απενεργοποιημένες. Ενεργοποιήστε τες για να ειδοποιείστε όταν είναι ώρα για μια δόση.</string>
+    <string name="medications_reminders_turn_on">Ενεργοποίηση υπενθυμίσεων</string>
+    <string name="medications_reminders_turn_off">Απενεργοποίηση υπενθυμίσεων</string>
+    <string name="medications_reminders_on_body">Ειδοποιείστε όταν είναι ώρα για μια δόση. Το Android μπορεί να παραδώσει μια υπενθύμιση με καθυστέρηση λίγων λεπτών.</string>
+    <string name="medications_reminders_follow_up">Νέα υπενθύμιση μετά από 30 λεπτά</string>
+    <string name="medications_reminders_permission">Το OpenVitals δεν έχει άδεια εμφάνισης ειδοποιήσεων, οπότε δεν μπορεί να εμφανιστεί καμία υπενθύμιση.</string>
+    <plurals name="medications_reminders_late">
+        <item quantity="one">Τις τελευταίες 7 ημέρες, %d υπενθύμιση έφτασε καθυστερημένα ή καθόλου.</item>
+        <item quantity="other">Τις τελευταίες 7 ημέρες, %d υπενθυμίσεις έφτασαν καθυστερημένα ή καθόλου.</item>
+    </plurals>
 </resources>

@@ -4002,4 +4002,23 @@
     <string name="medications_problem_cycle">Einnahmetage und Pausentage liegen jeweils zwischen 1 und 365.</string>
     <string name="medications_schedule_locked">Ein archiviertes Medikament hat keinen Zeitplan, der sich ändern ließe. Nimm es zuerst wieder auf.</string>
     <string name="settings_medications_group_body">Zeitpläne, Erinnerungen und ein Protokoll der Dosen</string>
+    <string name="medication_reminder_channel">Medikamentenerinnerungen</string>
+    <string name="medication_reminder_channel_desc">Meldet sich, wenn eine Dosis fällig ist</string>
+    <string name="medication_reminder_public_title">Medikamentenerinnerung</string>
+    <string name="medication_reminder_title_many">Medikamente fällig</string>
+    <string name="medication_reminder_scheduled_for">Geplant für %1$s</string>
+    <string name="medication_reminder_snooze">In 10 Minuten</string>
+    <string name="medication_reminder_all_taken">Alle genommen</string>
+    <string name="medication_reminder_skip_all">Alle auslassen</string>
+    <string name="medications_reminders_title">Erinnerungen</string>
+    <string name="medications_reminders_off_body">Erinnerungen sind aus. Schalte sie ein, damit du erfährst, wann eine Dosis fällig ist.</string>
+    <string name="medications_reminders_turn_on">Erinnerungen einschalten</string>
+    <string name="medications_reminders_turn_off">Erinnerungen ausschalten</string>
+    <string name="medications_reminders_on_body">Du erfährst, wann eine Dosis fällig ist. Android kann eine Erinnerung einige Minuten verspätet zustellen.</string>
+    <string name="medications_reminders_follow_up">Nach 30 Minuten noch einmal erinnern</string>
+    <string name="medications_reminders_permission">OpenVitals darf keine Benachrichtigungen anzeigen, daher kann keine Erinnerung erscheinen.</string>
+    <plurals name="medications_reminders_late">
+        <item quantity="one">In den letzten 7 Tagen kam %d Erinnerung verspätet oder gar nicht an.</item>
+        <item quantity="other">In den letzten 7 Tagen kamen %d Erinnerungen verspätet oder gar nicht an.</item>
+    </plurals>
 </resources>

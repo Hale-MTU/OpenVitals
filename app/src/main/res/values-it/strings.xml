@@ -4037,4 +4037,24 @@
     <string name="medications_problem_cycle">I giorni di assunzione e quelli di pausa vanno ciascuno da 1 a 365.</string>
     <string name="medications_schedule_locked">Un farmaco archiviato non ha un programma da modificare. Prima riprendilo.</string>
     <string name="settings_medications_group_body">Programmi, promemoria e registro delle dosi</string>
+    <string name="medication_reminder_channel">Promemoria dei farmaci</string>
+    <string name="medication_reminder_channel_desc">Ti avvisa quando è prevista una dose</string>
+    <string name="medication_reminder_public_title">Promemoria farmaco</string>
+    <string name="medication_reminder_title_many">Farmaci da assumere</string>
+    <string name="medication_reminder_scheduled_for">Prevista per le %1$s</string>
+    <string name="medication_reminder_snooze">Tra 10 minuti</string>
+    <string name="medication_reminder_all_taken">Tutte assunte</string>
+    <string name="medication_reminder_skip_all">Salta tutte</string>
+    <string name="medications_reminders_title">Promemoria</string>
+    <string name="medications_reminders_off_body">I promemoria sono disattivati. Attivali per essere avvisato quando è prevista una dose.</string>
+    <string name="medications_reminders_turn_on">Attiva i promemoria</string>
+    <string name="medications_reminders_turn_off">Disattiva i promemoria</string>
+    <string name="medications_reminders_on_body">Vieni avvisato quando è prevista una dose. Android può consegnare un promemoria con qualche minuto di ritardo.</string>
+    <string name="medications_reminders_follow_up">Ricorda di nuovo dopo 30 minuti</string>
+    <string name="medications_reminders_permission">OpenVitals non ha il permesso di mostrare notifiche, quindi non è possibile mostrare alcun promemoria.</string>
+    <plurals name="medications_reminders_late">
+        <item quantity="one">Negli ultimi 7 giorni, %d promemoria è arrivato in ritardo o non è arrivato.</item>
+        <item quantity="many">Negli ultimi 7 giorni, %d di promemoria sono arrivati in ritardo o non sono arrivati.</item>
+        <item quantity="other">Negli ultimi 7 giorni, %d promemoria sono arrivati in ritardo o non sono arrivati.</item>
+    </plurals>
 </resources>

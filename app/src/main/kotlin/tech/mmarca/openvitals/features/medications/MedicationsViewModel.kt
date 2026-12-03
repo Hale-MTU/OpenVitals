@@ -33,6 +33,7 @@ import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.DoseSlot
 import tech.mmarca.openvitals.domain.medication.DoseStatus
+import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderSettings
 import tech.mmarca.openvitals.navigation.selectedDayOrNull
 
 @Immutable
@@ -43,6 +44,10 @@ data class MedicationsUiState(
     val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     val display: MedicationsDisplayState = MedicationsDisplayState(),
     val betaNoticeSeen: Boolean = true,
+    val remindersEnabled: Boolean = false,
+    val followUpEnabled: Boolean = true,
+    /** Reminders of the last seven days that arrived late or not at all, as far as this phone can tell. */
+    val lateReminders: Int = 0,
     val error: ScreenError? = null,
 )
 
@@ -56,6 +61,7 @@ class MedicationsViewModel(
     private val repository: MedicationRepository,
     private val periodPreferences: PeriodPreferences,
     private val preferences: MedicationPreferences,
+    private val reminders: MedicationReminderSettings,
     private val dispatchers: DispatcherProvider,
     initialDate: LocalDate?,
     private val clock: () -> ZonedDateTime = ZonedDateTime::now,
@@ -67,9 +73,10 @@ class MedicationsViewModel(
         repository: MedicationRepository,
         periodPreferences: PeriodPreferences,
         preferences: MedicationPreferences,
+        reminders: MedicationReminderSettings,
         dispatchers: DispatcherProvider,
         savedStateHandle: SavedStateHandle,
-    ) : this(repository, periodPreferences, preferences, dispatchers, savedStateHandle.selectedDayOrNull())
+    ) : this(repository, periodPreferences, preferences, reminders, dispatchers, savedStateHandle.selectedDayOrNull())
 
     private val initialRange = periodPreferences.timeRangeFor(PeriodRangePreferenceKey.MEDICATIONS)
     private val periodDriver = PeriodSelectionDriver(
@@ -84,6 +91,8 @@ class MedicationsViewModel(
             selectedDate = periodDriver.selection.selectedDate,
             weekPeriodMode = periodPreferences.weekPeriodMode,
             betaNoticeSeen = preferences.betaNoticeSeen,
+            remindersEnabled = reminders.enabled(),
+            followUpEnabled = reminders.followUp(),
         ),
     )
     val uiState: StateFlow<MedicationsUiState> = _uiState.asStateFlow()
@@ -122,6 +131,17 @@ class MedicationsViewModel(
     fun onBetaNoticeDismissed() {
         preferences.betaNoticeSeen = true
         _uiState.update { it.copy(betaNoticeSeen = true) }
+    }
+
+    /** Called once the notification permission is there: reminders that cannot show are not turned on. */
+    fun setRemindersEnabled(enabled: Boolean) {
+        reminders.setEnabled(enabled)
+        _uiState.update { it.copy(remindersEnabled = enabled, lateReminders = if (enabled) it.lateReminders else 0) }
+    }
+
+    fun setFollowUpEnabled(enabled: Boolean) {
+        reminders.setFollowUp(enabled)
+        _uiState.update { it.copy(followUpEnabled = enabled) }
     }
 
     fun take(dose: MedicationDoseRow) = say(dose, DoseStatus.TAKEN)
@@ -172,11 +192,12 @@ class MedicationsViewModel(
             runCatching {
                 val plans = repository.plans()
                 val logs = repository.doses(period.start, period.end)
-                withContext(dispatchers.default) {
+                val display = withContext(dispatchers.default) {
                     MedicationsPresentationMapper.build(plans, logs, period, query.range, now.toLocalDateTime())
                 }
-            }.onSuccess { display ->
-                if (isCurrent) _uiState.update { it.copy(isLoading = false, display = display, error = null) }
+                display to reminders.lateOrMissedLastWeek()
+            }.onSuccess { (display, late) ->
+                if (isCurrent) _uiState.update { it.copy(isLoading = false, display = display, lateReminders = late, error = null) }
             }.onFailure { failure ->
                 if (failure is CancellationException) throw failure
                 if (isCurrent) _uiState.update { it.copy(isLoading = false, error = failure.toScreenError(logTag = TAG)) }

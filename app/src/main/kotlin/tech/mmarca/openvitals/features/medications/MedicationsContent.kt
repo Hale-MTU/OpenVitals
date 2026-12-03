@@ -43,6 +43,10 @@ internal fun LazyListScope.medicationsContent(
     onTakeAll: (MedicationTimeGroup) -> Unit,
     onLogAsNeeded: (AsNeededRow) -> Unit,
     onOpenMedication: (String) -> Unit,
+    canNotify: Boolean,
+    onTurnOnReminders: () -> Unit,
+    onTurnOffReminders: () -> Unit,
+    onFollowUpChange: (Boolean) -> Unit,
 ) {
     val display = state.display
     if (!display.hasMedications) {
@@ -54,6 +58,9 @@ internal fun LazyListScope.medicationsContent(
             )
         }
         return
+    }
+    item(key = "reminders") {
+        MedicationRemindersCard(state, canNotify, onTurnOnReminders, onTurnOffReminders, onFollowUpChange)
     }
     if (state.selectedRange == TimeRange.DAY) {
         dayContent(display, formatters, onTake, onSkip, onUndo, onTakeAll, onLogAsNeeded)

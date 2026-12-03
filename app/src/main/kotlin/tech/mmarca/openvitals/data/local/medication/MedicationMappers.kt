@@ -23,6 +23,7 @@ import tech.mmarca.openvitals.domain.medication.MedicationForm
 import tech.mmarca.openvitals.domain.medication.MedicationOrigin
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.MedicationStrength
+import tech.mmarca.openvitals.domain.medication.ReminderSlotState
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.ScheduleVersion
 
@@ -193,6 +194,24 @@ internal fun MedicationDoseEntity.toDomain(): DoseLog? {
         zoneOffsetSeconds = zoneOffsetSeconds,
     )
 }
+
+internal fun ReminderSlotState.toEntity(): MedicationReminderSlotEntity = MedicationReminderSlotEntity(
+    medicationId = medicationId,
+    slot = slot,
+    dueAtMillis = dueAt.toEpochMilli(),
+    notifiedAtMillis = notifiedAt?.toEpochMilli(),
+    followUpAtMillis = followUpAt?.toEpochMilli(),
+    snoozedUntilMillis = snoozedUntil?.toEpochMilli(),
+)
+
+internal fun MedicationReminderSlotEntity.toDomain(): ReminderSlotState = ReminderSlotState(
+    medicationId = medicationId,
+    slot = slot,
+    dueAt = Instant.ofEpochMilli(dueAtMillis),
+    notifiedAt = notifiedAtMillis?.let(Instant::ofEpochMilli),
+    followUpAt = followUpAtMillis?.let(Instant::ofEpochMilli),
+    snoozedUntil = snoozedUntilMillis?.let(Instant::ofEpochMilli),
+)
 
 private fun LocalDateTime.stamp(): String = truncatedTo(ChronoUnit.MINUTES).format(MinuteStamp)
 

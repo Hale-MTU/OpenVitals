@@ -4079,4 +4079,25 @@
     <string name="medications_problem_cycle">Дней приёма и дней перерыва — от 1 до 365 каждого.</string>
     <string name="medications_schedule_locked">У лекарства в архиве нет расписания, которое можно изменить. Сначала возобновите приём.</string>
     <string name="settings_medications_group_body">Расписания, напоминания и журнал приёмов</string>
+    <string name="medication_reminder_channel">Напоминания о лекарствах</string>
+    <string name="medication_reminder_channel_desc">Сообщает, когда пора принять лекарство</string>
+    <string name="medication_reminder_public_title">Напоминание о лекарстве</string>
+    <string name="medication_reminder_title_many">Пора принять лекарства</string>
+    <string name="medication_reminder_scheduled_for">Запланировано на %1$s</string>
+    <string name="medication_reminder_snooze">Через 10 минут</string>
+    <string name="medication_reminder_all_taken">Все приняты</string>
+    <string name="medication_reminder_skip_all">Пропустить все</string>
+    <string name="medications_reminders_title">Напоминания</string>
+    <string name="medications_reminders_off_body">Напоминания выключены. Включите их, чтобы узнавать, когда пора принять лекарство.</string>
+    <string name="medications_reminders_turn_on">Включить напоминания</string>
+    <string name="medications_reminders_turn_off">Выключить напоминания</string>
+    <string name="medications_reminders_on_body">Вы узнаёте, когда пора принять лекарство. Android может доставить напоминание с опозданием на несколько минут.</string>
+    <string name="medications_reminders_follow_up">Напомнить ещё раз через 30 минут</string>
+    <string name="medications_reminders_permission">У OpenVitals нет разрешения показывать уведомления, поэтому напоминания показать нельзя.</string>
+    <plurals name="medications_reminders_late">
+        <item quantity="one">За последние 7 дней %d напоминание пришло с опозданием или не пришло вовсе.</item>
+        <item quantity="few">За последние 7 дней %d напоминания пришли с опозданием или не пришли вовсе.</item>
+        <item quantity="many">За последние 7 дней %d напоминаний пришли с опозданием или не пришли вовсе.</item>
+        <item quantity="other">За последние 7 дней %d напоминания пришли с опозданием или не пришли вовсе.</item>
+    </plurals>
 </resources>

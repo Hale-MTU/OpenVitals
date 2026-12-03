@@ -246,4 +246,24 @@
     <string name="medications_problem_cycle">ימי הנטילה וימי ההפסקה הם בין 1 ל-365 כל אחד.</string>
     <string name="medications_schedule_locked">לתרופה בארכיון אין לוח זמנים לשנות. קודם חדשו את הנטילה.</string>
     <string name="settings_medications_group_body">לוחות זמנים, תזכורות ויומן מנות</string>
+    <string name="medication_reminder_channel">תזכורות לתרופות</string>
+    <string name="medication_reminder_channel_desc">מודיעה כשמגיע זמן של מנה</string>
+    <string name="medication_reminder_public_title">תזכורת לתרופה</string>
+    <string name="medication_reminder_title_many">תרופות שהגיע זמנן</string>
+    <string name="medication_reminder_scheduled_for">נקבע לשעה %1$s</string>
+    <string name="medication_reminder_snooze">בעוד 10 דקות</string>
+    <string name="medication_reminder_all_taken">הכול נלקח</string>
+    <string name="medication_reminder_skip_all">דילוג על הכול</string>
+    <string name="medications_reminders_title">תזכורות</string>
+    <string name="medications_reminders_off_body">התזכורות כבויות. הפעילו אותן כדי לדעת מתי מגיע זמן של מנה.</string>
+    <string name="medications_reminders_turn_on">הפעלת תזכורות</string>
+    <string name="medications_reminders_turn_off">כיבוי תזכורות</string>
+    <string name="medications_reminders_on_body">תקבלו הודעה כשמגיע זמן של מנה. Android עשויה למסור תזכורת באיחור של כמה דקות.</string>
+    <string name="medications_reminders_follow_up">תזכורת נוספת אחרי 30 דקות</string>
+    <string name="medications_reminders_permission">ל-OpenVitals אין הרשאה להציג התראות, ולכן אי אפשר להציג תזכורות.</string>
+    <plurals name="medications_reminders_late">
+        <item quantity="one">ב-7 הימים האחרונים, תזכורת %d הגיעה באיחור או לא הגיעה כלל.</item>
+        <item quantity="two">ב-7 הימים האחרונים, %d תזכורות הגיעו באיחור או לא הגיעו כלל.</item>
+        <item quantity="other">ב-7 הימים האחרונים, %d תזכורות הגיעו באיחור או לא הגיעו כלל.</item>
+    </plurals>
 </resources>

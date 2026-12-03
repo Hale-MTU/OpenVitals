@@ -63,6 +63,16 @@ interface MedicationDao {
     @Query("DELETE FROM medication_reminder_slots WHERE medication_id = :medicationId")
     suspend fun deleteReminderSlots(medicationId: String)
 
+    /** What this phone did about the doses due since [sinceMillis]. */
+    @Query("SELECT * FROM medication_reminder_slots WHERE due_at_millis >= :sinceMillis")
+    suspend fun reminderSlotsSince(sinceMillis: Long): List<MedicationReminderSlotEntity>
+
+    @Upsert
+    suspend fun upsertReminderSlots(slots: List<MedicationReminderSlotEntity>)
+
+    @Query("DELETE FROM medication_reminder_slots WHERE due_at_millis < :beforeMillis")
+    suspend fun deleteReminderSlotsBefore(beforeMillis: Long)
+
     /** Emits on every change to the table. The number itself means nothing to the caller. */
     @Query("SELECT COUNT(*) FROM medications")
     fun observeMedications(): Flow<Int>

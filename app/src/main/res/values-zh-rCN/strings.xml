@@ -3998,4 +3998,22 @@
     <string name="medications_problem_cycle">服药天数和停药天数均为 1 到 365。</string>
     <string name="medications_schedule_locked">已归档的药物没有可更改的服药计划。请先恢复服用。</string>
     <string name="settings_medications_group_body">服药计划、提醒和服药记录</string>
+    <string name="medication_reminder_channel">用药提醒</string>
+    <string name="medication_reminder_channel_desc">到服药时间时提醒你</string>
+    <string name="medication_reminder_public_title">用药提醒</string>
+    <string name="medication_reminder_title_many">有药物待服用</string>
+    <string name="medication_reminder_scheduled_for">计划时间：%1$s</string>
+    <string name="medication_reminder_snooze">10 分钟后</string>
+    <string name="medication_reminder_all_taken">全部已服用</string>
+    <string name="medication_reminder_skip_all">全部跳过</string>
+    <string name="medications_reminders_title">提醒</string>
+    <string name="medications_reminders_off_body">提醒已关闭。开启后，到服药时间时会提醒你。</string>
+    <string name="medications_reminders_turn_on">开启提醒</string>
+    <string name="medications_reminders_turn_off">关闭提醒</string>
+    <string name="medications_reminders_on_body">到服药时间时会提醒你。Android 可能会晚几分钟送达提醒。</string>
+    <string name="medications_reminders_follow_up">30 分钟后再次提醒</string>
+    <string name="medications_reminders_permission">OpenVitals 没有显示通知的权限，因此无法显示任何提醒。</string>
+    <plurals name="medications_reminders_late">
+        <item quantity="other">最近 7 天内，有 %d 条提醒迟到或未送达。</item>
+    </plurals>
 </resources>

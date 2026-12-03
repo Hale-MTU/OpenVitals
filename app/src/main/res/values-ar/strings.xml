@@ -261,4 +261,27 @@
     <string name="medications_problem_cycle">أيام الأخذ وأيام التوقف بين 1 و365 لكل منهما.</string>
     <string name="medications_schedule_locked">الدواء المؤرشف ليس له جدول يمكن تغييره. استأنف أخذه أولًا.</string>
     <string name="settings_medications_group_body">الجداول والتذكيرات وسجل الجرعات</string>
+    <string name="medication_reminder_channel">تذكيرات الأدوية</string>
+    <string name="medication_reminder_channel_desc">ينبّهك عند حلول موعد جرعة</string>
+    <string name="medication_reminder_public_title">تذكير بالدواء</string>
+    <string name="medication_reminder_title_many">أدوية حان موعدها</string>
+    <string name="medication_reminder_scheduled_for">الموعد المحدد: %1$s</string>
+    <string name="medication_reminder_snooze">بعد 10 دقائق</string>
+    <string name="medication_reminder_all_taken">تم أخذ الكل</string>
+    <string name="medication_reminder_skip_all">تخطي الكل</string>
+    <string name="medications_reminders_title">التذكيرات</string>
+    <string name="medications_reminders_off_body">التذكيرات متوقفة. شغّلها ليصلك تنبيه عند حلول موعد جرعة.</string>
+    <string name="medications_reminders_turn_on">تشغيل التذكيرات</string>
+    <string name="medications_reminders_turn_off">إيقاف التذكيرات</string>
+    <string name="medications_reminders_on_body">يصلك تنبيه عند حلول موعد جرعة. قد يسلّم Android التذكير متأخرًا بضع دقائق.</string>
+    <string name="medications_reminders_follow_up">التذكير مرة أخرى بعد 30 دقيقة</string>
+    <string name="medications_reminders_permission">لا يملك OpenVitals إذن عرض الإشعارات، لذا لا يمكن عرض أي تذكير.</string>
+    <plurals name="medications_reminders_late">
+        <item quantity="zero">خلال آخر 7 أيام، وصل %d من التذكيرات متأخرًا أو لم يصل إطلاقًا.</item>
+        <item quantity="one">خلال آخر 7 أيام، وصل %d من التذكيرات متأخرًا أو لم يصل إطلاقًا.</item>
+        <item quantity="two">خلال آخر 7 أيام، وصل %d من التذكيرات متأخرًا أو لم يصل إطلاقًا.</item>
+        <item quantity="few">خلال آخر 7 أيام، وصل %d من التذكيرات متأخرًا أو لم يصل إطلاقًا.</item>
+        <item quantity="many">خلال آخر 7 أيام، وصل %d من التذكيرات متأخرًا أو لم يصل إطلاقًا.</item>
+        <item quantity="other">خلال آخر 7 أيام، وصل %d من التذكيرات متأخرًا أو لم يصل إطلاقًا.</item>
+    </plurals>
 </resources>
