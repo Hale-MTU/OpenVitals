@@ -181,19 +181,31 @@ internal fun DashboardWidgetCarousel(
         }
     }
 
-    fun dropWidget(widgetId: DashboardWidgetId) {
-        val draggedBounds = projectedDraggingBounds(widgetId) ?: draggingWidgetBounds ?: widgetBounds[widgetId] ?: return
+    /**
+     * The tile a drop at [draggedBounds] trades with or moves to, or null when
+     * the drag is still inside its own grid, which reorders as it goes.
+     */
+    fun dropTargetFor(widgetId: DashboardWidgetId, draggedBounds: Rect): DashboardWidgetId? {
         val targetIds = dropTargetIdsFor(widgetId, draggedBounds)
-        if (widgetId in targetIds) return
-
-        closestDashboardWidgetId(
+        if (widgetId in targetIds) return null
+        return closestDashboardWidgetId(
             draggedId = widgetId,
             dropCenter = draggedBounds.center,
             targetIds = targetIds,
             widgetBounds = widgetBounds,
-        )?.let { targetId ->
+        )
+    }
+
+    fun dropWidget(widgetId: DashboardWidgetId) {
+        val draggedBounds = projectedDraggingBounds(widgetId) ?: draggingWidgetBounds ?: widgetBounds[widgetId] ?: return
+        dropTargetFor(widgetId, draggedBounds)?.let { targetId ->
             onMoveWidgetToTarget(widgetId, targetId)
         }
+    }
+
+    // Where the drag would land if the finger lifted now, so the grid can show it.
+    val dropTargetId = draggingWidgetId?.let { widgetId ->
+        draggingWidgetBounds?.let { bounds -> dropTargetFor(widgetId, bounds) }
     }
 
     val onGridDraggingWidgetChanged: (DashboardWidgetId?) -> Unit = { widgetId ->
@@ -218,6 +230,7 @@ internal fun DashboardWidgetCarousel(
                 isEditingDashboard = isEditingDashboard,
                 widgetBounds = widgetBounds,
                 dragOverlayWidgetId = draggingWidgetId,
+                dropTargetId = dropTargetId,
                 onDraggingWidgetChanged = onGridDraggingWidgetChanged,
                 onDraggingWidgetBoundsChanged = { widgetId, bounds ->
                     if (draggingWidgetId == widgetId && draggingWidgetStartBounds == null) {
@@ -275,6 +288,7 @@ internal fun DashboardWidgetCarousel(
                         isEditingDashboard = isEditingDashboard,
                         widgetBounds = widgetBounds,
                         dragOverlayWidgetId = draggingWidgetId,
+                        dropTargetId = dropTargetId,
                         onDraggingWidgetChanged = onGridDraggingWidgetChanged,
                         onDraggingWidgetBoundsChanged = { widgetId, bounds ->
                             if (draggingWidgetId == widgetId && draggingWidgetStartBounds == null) {

@@ -203,6 +203,8 @@ internal fun DashboardWidgetGrid(
     isEditingDashboard: Boolean,
     widgetBounds: MutableMap<DashboardWidgetId, Rect>,
     dragOverlayWidgetId: DashboardWidgetId?,
+    /** The tile in another grid a drop would trade with or move to; null while the drag stays in its own. */
+    dropTargetId: DashboardWidgetId?,
     onDraggingWidgetChanged: (DashboardWidgetId?) -> Unit,
     onDraggingWidgetBoundsChanged: (DashboardWidgetId, Rect) -> Unit,
     onDragWidgetBy: (DashboardWidgetId, Offset) -> Unit,
@@ -220,6 +222,8 @@ internal fun DashboardWidgetGrid(
     if (visibleSpecs.isEmpty()) return
 
     val lazyGridState = rememberLazyStaggeredGridState()
+    val landingSlotModifier =
+        Modifier.dashboardLandingSlotOutline(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium)
     val reorderableState = rememberReorderableLazyStaggeredGridState(lazyGridState) { from, to ->
         val fromId = from.key as? DashboardWidgetId
         val toId = to.key as? DashboardWidgetId
@@ -285,7 +289,12 @@ internal fun DashboardWidgetGrid(
                 key = spec.id,
                 enabled = isEditingDashboard,
                 // Animate reshuffles outside edit mode; the reorderable library owns editing.
-                modifier = if (isEditingDashboard) Modifier else Modifier.animateItem(),
+                // Outside the drag's own offset, so the outline stays on the slot the tile lands in.
+                modifier = when {
+                    !isEditingDashboard -> Modifier.animateItem()
+                    dragOverlayWidgetId == spec.id && dropTargetId == null -> landingSlotModifier
+                    else -> Modifier
+                },
             ) { isDragging ->
                 Box(
                     modifier = Modifier
@@ -328,6 +337,7 @@ internal fun DashboardWidgetGrid(
                         },
                         modifier = Modifier.fillMaxSize(),
                     )
+                    if (dropTargetId == spec.id) DashboardDropTargetHighlight()
                 }
             }
         }
