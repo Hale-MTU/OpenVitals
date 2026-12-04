@@ -4024,4 +4024,11 @@
     <string name="medications_catalog_register">Lääkerekisteri</string>
     <string name="medications_catalog_hint">Nimiä ehdotetaan myyntiluvallisten lääkkeiden julkisesta rekisteristä. Ne ovat vain nimiä: lääkkeestä ei tarkisteta mitään.</string>
     <string name="medications_catalog_source">Nimien lähde: %1$s. Tiedot päivältä %2$s.</string>
+    <string name="medications_record_mirrored">Tämä lääke on myös terveystiedoissasi annoksineen ja aikatauluineen.</string>
+    <string name="medications_record_open">Avaa merkintä</string>
+    <string name="medications_record_needs_access">Tämä lääke ei ole terveystiedoissasi: OpenVitals ei saa kirjoittaa niihin.</string>
+    <string name="medications_record_needs_name">Tämä lääke ei ole vielä terveystiedoissasi. Niihin tarvitaan ensin nimesi: lisää sinne mikä tahansa merkintä, niin tämä lisätään sen jälkeen.</string>
+    <string name="medications_record_failed">Tätä lääkettä ei voitu kirjoittaa terveystietoihisi.</string>
+    <string name="medications_record_retry">Yritä uudelleen</string>
+    <string name="medications_delete_record_too">Myös sen merkintä terveystiedoissa poistetaan.</string>
 </resources>

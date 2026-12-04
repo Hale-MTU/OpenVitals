@@ -32,6 +32,8 @@ import tech.mmarca.openvitals.data.repository.contract.BodyRepository
 import tech.mmarca.openvitals.data.repository.contract.CaffeineRepository
 import tech.mmarca.openvitals.data.repository.contract.CycleJournalRepository
 import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
+import tech.mmarca.openvitals.features.medications.HealthConnectMedicationRecordMirror
+import tech.mmarca.openvitals.features.medications.MedicationRecordMirror
 import tech.mmarca.openvitals.domain.medication.MedicineCatalog
 import tech.mmarca.openvitals.data.repository.contract.PillIntakeRepository
 import tech.mmarca.openvitals.data.repository.contract.CycleRepository
@@ -122,6 +124,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindMedicationRepository(impl: MedicationRepositoryImpl): MedicationRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindMedicationRecordMirror(impl: HealthConnectMedicationRecordMirror): MedicationRecordMirror
 
     @Binds
     @Singleton

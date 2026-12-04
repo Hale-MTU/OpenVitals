@@ -4102,4 +4102,11 @@
     <string name="medications_catalog_register">Registr léků</string>
     <string name="medications_catalog_hint">Názvy se nabízejí z veřejného registru registrovaných léků. Jsou to jen názvy: o léku se nic neověřuje.</string>
     <string name="medications_catalog_source">Názvy z: %1$s. Data ke dni %2$s.</string>
+    <string name="medications_record_mirrored">Tento lék je také ve vašich zdravotních záznamech, s dávkou a rozvrhem.</string>
+    <string name="medications_record_open">Otevřít záznam</string>
+    <string name="medications_record_needs_access">Tento lék není ve vašich zdravotních záznamech: OpenVitals tam nemá povoleno zapisovat.</string>
+    <string name="medications_record_needs_name">Tento lék zatím není ve vašich zdravotních záznamech. Nejprve je tam potřeba vaše jméno: přidejte tam jakýkoli záznam a tento bude následovat.</string>
+    <string name="medications_record_failed">Tento lék se nepodařilo zapsat do vašich zdravotních záznamů.</string>
+    <string name="medications_record_retry">Zkusit znovu</string>
+    <string name="medications_delete_record_too">Smaže se i jeho záznam ve zdravotních záznamech.</string>
 </resources>

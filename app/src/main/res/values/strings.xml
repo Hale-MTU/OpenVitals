@@ -4085,4 +4085,11 @@
     <string name="medications_catalog_register">Medicine register</string>
     <string name="medications_catalog_hint">Names are offered from a public register of authorised medicines. They are only names: nothing about the medicine is checked.</string>
     <string name="medications_catalog_source">Names from: %1$s. Data of %2$s.</string>
+    <string name="medications_record_mirrored">This medication is also in your medical records, with its dose and schedule.</string>
+    <string name="medications_record_open">Open the record</string>
+    <string name="medications_record_needs_access">This medication is not in your medical records: OpenVitals is not allowed to write there.</string>
+    <string name="medications_record_needs_name">This medication is not in your medical records yet. They need your name first: add any record there, and this one follows.</string>
+    <string name="medications_record_failed">This medication could not be written to your medical records.</string>
+    <string name="medications_record_retry">Try again</string>
+    <string name="medications_delete_record_too">Its record in medical records is deleted too.</string>
 </resources>

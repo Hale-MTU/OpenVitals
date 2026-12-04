@@ -6,6 +6,9 @@ import org.junit.Rule
 import org.junit.Test
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
+import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsPreferences
+import tech.mmarca.openvitals.domain.model.MedicalRecordRef
+import tech.mmarca.openvitals.domain.usecase.MedicationRecordState
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.DoseStatus
 import tech.mmarca.openvitals.domain.medication.PeriodCounts
@@ -30,6 +33,78 @@ class MedicationDetailViewModelTest {
     }
 
     private fun detail(id: String? = "met") = MedicationDetailViewModel(repository, id, clock = { Now })
+
+    /** Medical records that hold what they are told to, and remember what was asked of them. */
+    private class RecordingMirror(var state: MedicationRecordState) : MedicationRecordMirror {
+        val synced = mutableListOf<String>()
+        val removed = mutableListOf<String>()
+        override val writePermissions: Set<String> = setOf("write-medical")
+
+        override fun request(medicationId: String) = Unit
+
+        override suspend fun sync(medicationId: String): MedicationRecordState = state.also { synced += medicationId }
+
+        override fun requestRemoval(medicationId: String) {
+            removed += medicationId
+        }
+    }
+
+    private val record = MedicalRecordRef("s1", "MedicationStatement", "met")
+
+    @Test
+    fun `opening the page looks at the record once, and a dose logged meanwhile does not look again`() = runTest {
+        val mirror = RecordingMirror(MedicationRecordState.Mirrored(record))
+        val detail = MedicationDetailViewModel(repository, "met", clock = { Now }, recordMirror = mirror)
+
+        repository.log(DoseLog("met", "2026-03-10T08:00", Today, DoseStatus.TAKEN, updatedAt = Now.toInstant()))
+
+        assertThat(detail.uiState.value.record).isEqualTo(MedicationRecordState.Mirrored(record))
+        assertThat(detail.uiState.value.recordPermissions).containsExactly("write-medical")
+        assertThat(detail.uiState.value.recent.taken).isEqualTo(2)
+        assertThat(mirror.synced).containsExactly("met")
+    }
+
+    @Test
+    fun `archiving writes the record again, since it says whether the medication is still taken`() = runTest {
+        val mirror = RecordingMirror(MedicationRecordState.Mirrored(record))
+        val detail = MedicationDetailViewModel(repository, "met", clock = { Now }, recordMirror = mirror)
+
+        detail.archive()
+
+        assertThat(mirror.synced).containsExactly("met", "met")
+    }
+
+    @Test
+    fun `deleting takes the record along only when the page showed one`() = runTest {
+        val shown = RecordingMirror(MedicationRecordState.Mirrored(record))
+        val notShown = RecordingMirror(MedicationRecordState.NeedsWriteAccess)
+
+        MedicationDetailViewModel(repository, "met", clock = { Now }, recordMirror = shown).delete()
+        MedicationDetailViewModel(repository, "other", clock = { Now }, recordMirror = notShown).delete()
+
+        assertThat(shown.removed).containsExactly("met")
+        assertThat(notShown.removed).isEmpty()
+    }
+
+    @Test
+    fun `access asked for once is remembered, so a refusal is not asked again in vain`() = runTest {
+        val preferences = object : MedicalRecordsPreferences {
+            override var firstPermissionRequestDone = false
+            override var betaNoticeSeen = false
+        }
+        val detail = MedicationDetailViewModel(
+            repository,
+            "met",
+            clock = { Now },
+            recordMirror = RecordingMirror(MedicationRecordState.NeedsWriteAccess),
+            medicalPreferences = preferences,
+        )
+
+        detail.onRecordAccessRequested()
+
+        assertThat(preferences.firstPermissionRequestDone).isTrue()
+        assertThat(detail.uiState.value.recordFirstRequestDone).isTrue()
+    }
 
     @Test
     fun `it shows the schedule in force, the next dose, and its own doses of the last thirty days`() = runTest {

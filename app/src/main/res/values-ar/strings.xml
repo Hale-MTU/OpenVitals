@@ -287,4 +287,11 @@
     <string name="medications_catalog_register">سجل الأدوية</string>
     <string name="medications_catalog_hint">تُقترح الأسماء من سجل عام للأدوية المرخّصة. هي أسماء فقط: لا يُتحقق من أي شيء عن الدواء.</string>
     <string name="medications_catalog_source">الأسماء من: %1$s. بيانات %2$s.</string>
+    <string name="medications_record_mirrored">هذا الدواء موجود أيضًا في سجلاتك الطبية، مع جرعته وجدوله.</string>
+    <string name="medications_record_open">فتح السجل</string>
+    <string name="medications_record_needs_access">هذا الدواء غير موجود في سجلاتك الطبية: لا يُسمح لـ OpenVitals بالكتابة فيها.</string>
+    <string name="medications_record_needs_name">هذا الدواء غير موجود بعد في سجلاتك الطبية. يلزم اسمك هناك أولًا: أضف أي سجل هناك، وسيُضاف هذا بعده.</string>
+    <string name="medications_record_failed">تعذّرت كتابة هذا الدواء في سجلاتك الطبية.</string>
+    <string name="medications_record_retry">إعادة المحاولة</string>
+    <string name="medications_delete_record_too">سيُحذف أيضًا سجله في السجلات الطبية.</string>
 </resources>

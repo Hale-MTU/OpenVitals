@@ -4019,4 +4019,11 @@
     <string name="medications_catalog_register">药品登记库</string>
     <string name="medications_catalog_hint">名称来自已获批药品的公开登记库。它们只是名称：不会对药物本身做任何核对。</string>
     <string name="medications_catalog_source">名称来源：%1$s。数据日期：%2$s。</string>
+    <string name="medications_record_mirrored">此药物也已保存在你的医疗记录中，包含剂量和服药计划。</string>
+    <string name="medications_record_open">打开记录</string>
+    <string name="medications_record_needs_access">此药物不在你的医疗记录中：OpenVitals 无权写入医疗记录。</string>
+    <string name="medications_record_needs_name">此药物尚未写入你的医疗记录。医疗记录需要先有你的姓名：在那里添加任意一条记录后，此药物会随后写入。</string>
+    <string name="medications_record_failed">无法将此药物写入你的医疗记录。</string>
+    <string name="medications_record_retry">重试</string>
+    <string name="medications_delete_record_too">它在医疗记录中的记录也会一并删除。</string>
 </resources>

@@ -4103,4 +4103,11 @@
     <string name="medications_catalog_register">Реестр лекарств</string>
     <string name="medications_catalog_hint">Названия предлагаются из открытого реестра зарегистрированных лекарств. Это только названия: о самом лекарстве ничего не проверяется.</string>
     <string name="medications_catalog_source">Названия из: %1$s. Данные на %2$s.</string>
+    <string name="medications_record_mirrored">Это лекарство есть и в ваших медицинских записях, с дозой и расписанием.</string>
+    <string name="medications_record_open">Открыть запись</string>
+    <string name="medications_record_needs_access">Этого лекарства нет в ваших медицинских записях: OpenVitals не разрешено туда записывать.</string>
+    <string name="medications_record_needs_name">Этого лекарства пока нет в ваших медицинских записях. Сначала там нужно ваше имя: добавьте туда любую запись, и эта появится следом.</string>
+    <string name="medications_record_failed">Не удалось записать это лекарство в ваши медицинские записи.</string>
+    <string name="medications_record_retry">Повторить</string>
+    <string name="medications_delete_record_too">Его запись в медицинских записях тоже будет удалена.</string>
 </resources>

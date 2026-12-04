@@ -4086,4 +4086,11 @@
     <string name="medications_catalog_register">医薬品登録簿</string>
     <string name="medications_catalog_hint">名前は、承認済み医薬品の公開登録簿から候補として表示されます。名前だけであり、薬について何かを確認するものではありません。</string>
     <string name="medications_catalog_source">名前の出典: %1$s。データの日付: %2$s。</string>
+    <string name="medications_record_mirrored">この薬は用量とスケジュールとともに医療記録にも保存されています。</string>
+    <string name="medications_record_open">記録を開く</string>
+    <string name="medications_record_needs_access">この薬は医療記録にありません。OpenVitals には医療記録への書き込みが許可されていません。</string>
+    <string name="medications_record_needs_name">この薬はまだ医療記録にありません。先にお名前が必要です。医療記録に記録を 1 件追加すると、この薬も追加されます。</string>
+    <string name="medications_record_failed">この薬を医療記録に書き込めませんでした。</string>
+    <string name="medications_record_retry">再試行</string>
+    <string name="medications_delete_record_too">医療記録内のこの薬の記録も削除されます。</string>
 </resources>

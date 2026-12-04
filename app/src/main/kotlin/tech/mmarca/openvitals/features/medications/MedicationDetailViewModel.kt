@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
+import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsPreferences
 import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
 import tech.mmarca.openvitals.domain.medication.DoseSlot
 import tech.mmarca.openvitals.domain.medication.MedicationForm
@@ -26,12 +27,15 @@ import tech.mmarca.openvitals.domain.medication.archived
 import tech.mmarca.openvitals.domain.medication.doseCounts
 import tech.mmarca.openvitals.domain.medication.nextOccurrenceAfter
 import tech.mmarca.openvitals.domain.medication.unarchived
+import tech.mmarca.openvitals.domain.usecase.MedicationRecordState
 import tech.mmarca.openvitals.navigation.MEDICATION_ID_ARG
 
 /**
  * One medication. [schedule] is the one in force, or for an archived medication the one it last
  * had. [recent] counts its doses over the last [MedicationDetailViewModel.RecentDays] days.
- * [deleted] is true once it is gone, so the screen can close.
+ * [deleted] is true once it is gone, so the screen can close. [record] is where it stands in
+ * medical records; [recordPermissions] is what to ask for when it may not be written there, and
+ * [recordFirstRequestDone] whether the medical area has asked for its permissions before.
  */
 @Immutable
 data class MedicationDetailUiState(
@@ -51,6 +55,9 @@ data class MedicationDetailUiState(
     val nextDose: DoseSlot? = null,
     val recent: PeriodCounts = PeriodCounts(),
     val deleted: Boolean = false,
+    val record: MedicationRecordState = MedicationRecordState.Unknown,
+    val recordPermissions: Set<String> = emptySet(),
+    val recordFirstRequestDone: Boolean = false,
 )
 
 @HiltViewModel
@@ -58,13 +65,27 @@ class MedicationDetailViewModel(
     private val repository: MedicationRepository,
     private val id: String?,
     private val clock: () -> ZonedDateTime = ZonedDateTime::now,
+    private val recordMirror: MedicationRecordMirror = NoMedicationRecordMirror,
+    private val medicalPreferences: MedicalRecordsPreferences? = null,
 ) : ViewModel() {
 
     @Inject
-    constructor(repository: MedicationRepository, savedStateHandle: SavedStateHandle) :
-        this(repository, savedStateHandle.get<String>(MEDICATION_ID_ARG)?.takeIf { it.isNotBlank() })
+    constructor(
+        repository: MedicationRepository,
+        recordMirror: MedicationRecordMirror,
+        medicalPreferences: MedicalRecordsPreferences,
+        savedStateHandle: SavedStateHandle,
+    ) : this(
+        repository,
+        savedStateHandle.get<String>(MEDICATION_ID_ARG)?.takeIf { it.isNotBlank() },
+        recordMirror = recordMirror,
+        medicalPreferences = medicalPreferences,
+    )
 
     private var stored: MedicationPlan? = null
+
+    /** The record is looked at once when the page opens, not after every dose logged while it shows. */
+    private var recordLookedAt = false
     private val _uiState = MutableStateFlow(MedicationDetailUiState(id = id))
     val uiState: StateFlow<MedicationDetailUiState> = _uiState.asStateFlow()
 
@@ -92,6 +113,10 @@ class MedicationDetailViewModel(
                 stored = loaded?.first
                 _uiState.value = loaded?.let { (plan, recent) -> stateOf(plan, recent) }
                     ?: MedicationDetailUiState(isLoading = false, id = id, error = ScreenError.NotFound)
+                if (loaded != null && !recordLookedAt) {
+                    recordLookedAt = true
+                    syncRecord()
+                }
             }.onFailure { failure ->
                 if (failure is CancellationException) throw failure
                 _uiState.update { it.copy(isLoading = false, error = failure.toScreenError(logTag = TAG)) }
@@ -104,12 +129,34 @@ class MedicationDetailViewModel(
 
     fun unarchive() = change { plan, now -> plan.unarchived(now.toLocalDateTime(), now.toInstant()) }
 
-    /** The medication, its schedule and every dose logged for it. */
-    fun delete() {
+    /**
+     * Writes the medication to medical records where the record differs, and shows where it stands.
+     * Called when the page opens, after a change made here, and when access was asked for.
+     */
+    fun syncRecord() {
         val id = id ?: return
         viewModelScope.launch {
+            val record = recordMirror.sync(id)
+            _uiState.update { it.copy(record = record) }
+        }
+    }
+
+    /** The medical area asks for everything once; after that a refused permission can only be turned on in settings. */
+    fun onRecordAccessRequested() {
+        medicalPreferences?.firstPermissionRequestDone = true
+        _uiState.update { it.copy(recordFirstRequestDone = true) }
+    }
+
+    /** The medication, its schedule and every dose logged for it, and its record in medical records when the page showed one. */
+    fun delete() {
+        val id = id ?: return
+        val mirrored = _uiState.value.record is MedicationRecordState.Mirrored
+        viewModelScope.launch {
             runCatching { repository.delete(id, clock().toInstant()) }
-                .onSuccess { _uiState.update { it.copy(deleted = true) } }
+                .onSuccess {
+                    if (mirrored) recordMirror.requestRemoval(id)
+                    _uiState.update { it.copy(deleted = true) }
+                }
                 .onFailure { failure ->
                     if (failure is CancellationException) throw failure
                     _uiState.update { it.copy(error = failure.toScreenError(logTag = TAG)) }
@@ -120,10 +167,13 @@ class MedicationDetailViewModel(
     private fun change(edit: (MedicationPlan, ZonedDateTime) -> MedicationPlan) {
         val plan = stored ?: return
         viewModelScope.launch {
-            runCatching { repository.save(edit(plan, clock())) }.onFailure { failure ->
-                if (failure is CancellationException) throw failure
-                _uiState.update { it.copy(error = failure.toScreenError(logTag = TAG)) }
-            }
+            runCatching { repository.save(edit(plan, clock())) }
+                // The record says whether the medication is still taken, so it follows an archive and a return.
+                .onSuccess { syncRecord() }
+                .onFailure { failure ->
+                    if (failure is CancellationException) throw failure
+                    _uiState.update { it.copy(error = failure.toScreenError(logTag = TAG)) }
+                }
         }
     }
 
@@ -145,6 +195,9 @@ class MedicationDetailViewModel(
             schedule = ScheduleSummary(version?.rule, version?.times.orEmpty()),
             nextDose = plan.nextOccurrenceAfter(clock().toLocalDateTime())?.slot,
             recent = recent,
+            record = _uiState.value.record,
+            recordPermissions = recordMirror.writePermissions,
+            recordFirstRequestDone = medicalPreferences?.firstPermissionRequestDone ?: false,
         )
     }
 

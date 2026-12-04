@@ -4024,4 +4024,11 @@
     <string name="medications_catalog_register">Arzneimittelregister</string>
     <string name="medications_catalog_hint">Die Namen stammen aus einem öffentlichen Register zugelassener Arzneimittel. Es sind nur Namen: Über das Medikament wird nichts geprüft.</string>
     <string name="medications_catalog_source">Namen von: %1$s. Datenstand %2$s.</string>
+    <string name="medications_record_mirrored">Dieses Medikament steht auch in deinen medizinischen Unterlagen, mit Dosis und Zeitplan.</string>
+    <string name="medications_record_open">Eintrag öffnen</string>
+    <string name="medications_record_needs_access">Dieses Medikament steht nicht in deinen medizinischen Unterlagen: OpenVitals darf dort nicht schreiben.</string>
+    <string name="medications_record_needs_name">Dieses Medikament steht noch nicht in deinen medizinischen Unterlagen. Dort wird zuerst dein Name gebraucht: Füge dort einen beliebigen Eintrag hinzu, dann folgt dieser.</string>
+    <string name="medications_record_failed">Dieses Medikament konnte nicht in deine medizinischen Unterlagen geschrieben werden.</string>
+    <string name="medications_record_retry">Erneut versuchen</string>
+    <string name="medications_delete_record_too">Der Eintrag in den medizinischen Unterlagen wird ebenfalls gelöscht.</string>
 </resources>

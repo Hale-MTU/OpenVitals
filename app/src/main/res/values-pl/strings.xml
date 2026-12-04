@@ -4102,4 +4102,11 @@
     <string name="medications_catalog_register">Rejestr leków</string>
     <string name="medications_catalog_hint">Nazwy są podpowiadane z publicznego rejestru leków dopuszczonych do obrotu. To tylko nazwy: nic o leku nie jest sprawdzane.</string>
     <string name="medications_catalog_source">Nazwy z: %1$s. Dane z dnia %2$s.</string>
+    <string name="medications_record_mirrored">Ten lek jest też w Twojej dokumentacji medycznej, z dawką i harmonogramem.</string>
+    <string name="medications_record_open">Otwórz wpis</string>
+    <string name="medications_record_needs_access">Tego leku nie ma w Twojej dokumentacji medycznej: OpenVitals nie może w niej zapisywać.</string>
+    <string name="medications_record_needs_name">Tego leku nie ma jeszcze w Twojej dokumentacji medycznej. Najpierw potrzebne jest tam Twoje imię i nazwisko: dodaj tam dowolny wpis, a ten zostanie dodany później.</string>
+    <string name="medications_record_failed">Nie udało się zapisać tego leku w Twojej dokumentacji medycznej.</string>
+    <string name="medications_record_retry">Spróbuj ponownie</string>
+    <string name="medications_delete_record_too">Usunięty zostanie też jego wpis w dokumentacji medycznej.</string>
 </resources>

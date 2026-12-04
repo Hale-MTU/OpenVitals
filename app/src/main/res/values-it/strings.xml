@@ -4060,4 +4060,11 @@
     <string name="medications_catalog_register">Registro dei farmaci</string>
     <string name="medications_catalog_hint">I nomi sono proposti da un registro pubblico dei farmaci autorizzati. Sono solo nomi: non viene verificato nulla sul farmaco.</string>
     <string name="medications_catalog_source">Nomi da: %1$s. Dati del %2$s.</string>
+    <string name="medications_record_mirrored">Questo farmaco è anche nella tua cartella clinica, con dose e programma.</string>
+    <string name="medications_record_open">Apri il record</string>
+    <string name="medications_record_needs_access">Questo farmaco non è nella tua cartella clinica: OpenVitals non è autorizzato a scriverci.</string>
+    <string name="medications_record_needs_name">Questo farmaco non è ancora nella tua cartella clinica. Prima serve il tuo nome: aggiungi lì un record qualsiasi e questo verrà aggiunto dopo.</string>
+    <string name="medications_record_failed">Non è stato possibile scrivere questo farmaco nella tua cartella clinica.</string>
+    <string name="medications_record_retry">Riprova</string>
+    <string name="medications_delete_record_too">Viene eliminato anche il suo record nella cartella clinica.</string>
 </resources>

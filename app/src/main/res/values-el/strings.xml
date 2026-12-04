@@ -3385,4 +3385,11 @@
     <string name="medications_catalog_register">Μητρώο φαρμάκων</string>
     <string name="medications_catalog_hint">Τα ονόματα προτείνονται από ένα δημόσιο μητρώο εγκεκριμένων φαρμάκων. Είναι μόνο ονόματα: δεν ελέγχεται τίποτα για το φάρμακο.</string>
     <string name="medications_catalog_source">Ονόματα από: %1$s. Δεδομένα της %2$s.</string>
+    <string name="medications_record_mirrored">Αυτό το φάρμακο υπάρχει και στον ιατρικό σας φάκελο, με τη δόση και το πρόγραμμά του.</string>
+    <string name="medications_record_open">Άνοιγμα εγγραφής</string>
+    <string name="medications_record_needs_access">Αυτό το φάρμακο δεν υπάρχει στον ιατρικό σας φάκελο: το OpenVitals δεν επιτρέπεται να γράψει εκεί.</string>
+    <string name="medications_record_needs_name">Αυτό το φάρμακο δεν υπάρχει ακόμη στον ιατρικό σας φάκελο. Πρώτα χρειάζεται εκεί το όνομά σας: προσθέστε εκεί οποιαδήποτε εγγραφή και αυτή θα ακολουθήσει.</string>
+    <string name="medications_record_failed">Δεν ήταν δυνατή η εγγραφή αυτού του φαρμάκου στον ιατρικό σας φάκελο.</string>
+    <string name="medications_record_retry">Δοκιμή ξανά</string>
+    <string name="medications_delete_record_too">Διαγράφεται επίσης η εγγραφή του στον ιατρικό φάκελο.</string>
 </resources>

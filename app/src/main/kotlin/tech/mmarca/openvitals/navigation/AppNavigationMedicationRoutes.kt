@@ -34,6 +34,8 @@ internal fun NavGraphBuilder.medicationRoutes(
             dateTimeFormatterProvider = dateTimeFormatterProvider,
             onEdit = { id -> navController.navigate(Screen.MedicationEditor.createRoute(id)) { launchSingleTop = true } },
             onDeleted = { navController.popBackStack() },
+            onOpenRecord = { ref -> navController.navigate(Screen.MedicalRecordDetail.createRoute(ref)) { launchSingleTop = true } },
+            onOpenMedicalRecords = { navController.navigate(Screen.MedicalRecords.route) { launchSingleTop = true } },
         )
     }
 

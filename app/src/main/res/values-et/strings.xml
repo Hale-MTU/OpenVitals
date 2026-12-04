@@ -4024,4 +4024,11 @@
     <string name="medications_catalog_register">Ravimiregister</string>
     <string name="medications_catalog_hint">Nimed pakutakse välja müügiloaga ravimite avalikust registrist. Need on ainult nimed: ravimi kohta ei kontrollita midagi.</string>
     <string name="medications_catalog_source">Nimed allikast: %1$s. Andmed seisuga %2$s.</string>
+    <string name="medications_record_mirrored">See ravim on ka sinu meditsiinilistes andmetes, koos annuse ja ajakavaga.</string>
+    <string name="medications_record_open">Ava kirje</string>
+    <string name="medications_record_needs_access">Seda ravimit ei ole sinu meditsiinilistes andmetes: OpenVitalsil pole luba sinna kirjutada.</string>
+    <string name="medications_record_needs_name">Seda ravimit ei ole veel sinu meditsiinilistes andmetes. Kõigepealt on seal vaja sinu nime: lisa sinna mis tahes kirje ja see lisatakse seejärel.</string>
+    <string name="medications_record_failed">Seda ravimit ei õnnestunud sinu meditsiinilistesse andmetesse kirjutada.</string>
+    <string name="medications_record_retry">Proovi uuesti</string>
+    <string name="medications_delete_record_too">Kustutatakse ka selle kirje meditsiinilistes andmetes.</string>
 </resources>

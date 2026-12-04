@@ -4063,4 +4063,11 @@
     <string name="medications_catalog_register">Registro de medicamentos</string>
     <string name="medications_catalog_hint">Los nombres se ofrecen de un registro público de medicamentos autorizados. Son solo nombres: no se comprueba nada sobre el medicamento.</string>
     <string name="medications_catalog_source">Nombres de: %1$s. Datos del %2$s.</string>
+    <string name="medications_record_mirrored">Este medicamento también está en tu historial médico, con su dosis y su pauta.</string>
+    <string name="medications_record_open">Abrir el registro</string>
+    <string name="medications_record_needs_access">Este medicamento no está en tu historial médico: OpenVitals no tiene permiso para escribir en él.</string>
+    <string name="medications_record_needs_name">Este medicamento aún no está en tu historial médico. Primero hace falta tu nombre: añade allí cualquier registro y este se añadirá después.</string>
+    <string name="medications_record_failed">No se pudo escribir este medicamento en tu historial médico.</string>
+    <string name="medications_record_retry">Reintentar</string>
+    <string name="medications_delete_record_too">También se elimina su registro del historial médico.</string>
 </resources>

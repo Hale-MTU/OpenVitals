@@ -4101,4 +4101,11 @@
     <string name="medications_catalog_register">Реєстр ліків</string>
     <string name="medications_catalog_hint">Назви пропонуються з відкритого реєстру зареєстрованих ліків. Це лише назви: про самі ліки нічого не перевіряється.</string>
     <string name="medications_catalog_source">Назви з: %1$s. Дані станом на %2$s.</string>
+    <string name="medications_record_mirrored">Ці ліки є й у ваших медичних записах, із дозою та розкладом.</string>
+    <string name="medications_record_open">Відкрити запис</string>
+    <string name="medications_record_needs_access">Цих ліків немає у ваших медичних записах: OpenVitals не має дозволу туди записувати.</string>
+    <string name="medications_record_needs_name">Цих ліків ще немає у ваших медичних записах. Спершу там потрібне ваше імʼя: додайте туди будь-який запис, і цей зʼявиться слідом.</string>
+    <string name="medications_record_failed">Не вдалося записати ці ліки у ваші медичні записи.</string>
+    <string name="medications_record_retry">Спробувати ще раз</string>
+    <string name="medications_delete_record_too">Їхній запис у медичних записах теж буде видалено.</string>
 </resources>

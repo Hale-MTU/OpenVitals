@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.medications
 
+import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Air
@@ -9,9 +10,7 @@ import androidx.compose.material.icons.outlined.Vaccines
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalResources
 import java.text.NumberFormat
 import java.time.DayOfWeek
 import java.time.format.TextStyle
@@ -86,17 +85,23 @@ internal fun weekdayNames(days: Set<DayOfWeek>, locale: Locale): String =
 internal fun timesText(times: List<DoseTime>, formatters: DateTimeFormatterProvider): String? =
     times.takeIf { it.isNotEmpty() }?.sortedBy { it.time }?.joinToString(", ") { formatters.shortTime().format(it.time) }
 
-/** A schedule in words: when the dose days are, then the times. Null for a medication with no schedule in force. */
-@Composable
-internal fun scheduleText(schedule: ScheduleSummary, formatters: DateTimeFormatterProvider): String? {
-    val locale = LocalConfiguration.current.locales[0]
+/**
+ * A schedule in words: when the dose days are, then the times. Null for a medication with no
+ * schedule in force. The page shows it, and the medication's record in medical records says it.
+ */
+internal fun scheduleWords(resources: Resources, schedule: ScheduleSummary, formatters: DateTimeFormatterProvider): String? {
+    val locale = resources.configuration.locales[0]
     val days = when (val rule = schedule.rule) {
         null -> return null
-        ScheduleRule.Daily -> stringResource(R.string.medications_schedule_daily)
+        ScheduleRule.Daily -> resources.getString(R.string.medications_schedule_daily)
         is ScheduleRule.Weekdays -> weekdayNames(rule.days, locale)
-        is ScheduleRule.EveryNDays -> pluralStringResource(R.plurals.medical_timing_every_days, rule.interval, rule.interval)
-        is ScheduleRule.Cyclic -> stringResource(R.string.medications_cycle_summary, rule.daysOn, rule.daysOff)
-        ScheduleRule.AsNeeded -> return stringResource(R.string.medical_timing_as_needed)
+        is ScheduleRule.EveryNDays -> resources.getQuantityString(R.plurals.medical_timing_every_days, rule.interval, rule.interval)
+        is ScheduleRule.Cyclic -> resources.getString(R.string.medications_cycle_summary, rule.daysOn, rule.daysOff)
+        ScheduleRule.AsNeeded -> return resources.getString(R.string.medical_timing_as_needed)
     }
     return timingPhrase(listOfNotNull(days, timesText(schedule.times, formatters)), locale)
 }
+
+@Composable
+internal fun scheduleText(schedule: ScheduleSummary, formatters: DateTimeFormatterProvider): String? =
+    scheduleWords(LocalResources.current, schedule, formatters)

@@ -105,6 +105,7 @@ class MedicationEditorViewModel(
     private val deviceCountry: () -> String = { Locale.getDefault().country.lowercase() },
     private val clock: () -> ZonedDateTime = ZonedDateTime::now,
     private val newId: () -> String = { UUID.randomUUID().toString() },
+    private val recordMirror: MedicationRecordMirror = NoMedicationRecordMirror,
 ) : ViewModel() {
 
     @Inject
@@ -112,8 +113,15 @@ class MedicationEditorViewModel(
         repository: MedicationRepository,
         catalog: MedicineCatalog,
         preferences: MedicationPreferences,
+        recordMirror: MedicationRecordMirror,
         savedStateHandle: SavedStateHandle,
-    ) : this(repository, savedStateHandle.get<String>(MEDICATION_ID_ARG)?.takeIf { it.isNotBlank() }, catalog, preferences)
+    ) : this(
+        repository,
+        savedStateHandle.get<String>(MEDICATION_ID_ARG)?.takeIf { it.isNotBlank() },
+        catalog,
+        preferences,
+        recordMirror = recordMirror,
+    )
 
     private var stored: MedicationPlan? = null
     private var search: Job? = null
@@ -258,7 +266,11 @@ class MedicationEditorViewModel(
         _uiState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             runCatching { repository.save(plan) }
-                .onSuccess { _uiState.update { it.copy(isSaving = false, saved = true) } }
+                .onSuccess {
+                    // The medication is saved. Its record in medical records follows, and this screen does not wait for it.
+                    recordMirror.request(plan.medication.id)
+                    _uiState.update { it.copy(isSaving = false, saved = true) }
+                }
                 .onFailure { failure ->
                     if (failure is CancellationException) throw failure
                     _uiState.update { it.copy(isSaving = false, error = failure.toScreenError(logTag = TAG)) }

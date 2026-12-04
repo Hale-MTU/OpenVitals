@@ -11,6 +11,7 @@ import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicationPreferences
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
 import tech.mmarca.openvitals.data.repository.contract.MedicationPreferences
+import tech.mmarca.openvitals.domain.usecase.MedicationRecordState
 import tech.mmarca.openvitals.domain.medication.MedicationCoding
 import tech.mmarca.openvitals.domain.medication.MedicationForm
 import tech.mmarca.openvitals.domain.medication.MedicationProblem
@@ -58,7 +59,33 @@ class MedicationEditorViewModelTest {
         deviceCountry = { deviceCountry },
         clock = { Now },
         newId = { "new-id" },
+        recordMirror = recordMirror,
     )
+
+    /** What was asked of medical records after a save. */
+    private val recordRequests = mutableListOf<String>()
+    private val recordMirror = object : MedicationRecordMirror {
+        override val writePermissions: Set<String> = emptySet()
+
+        override fun request(medicationId: String) {
+            recordRequests += medicationId
+        }
+
+        override suspend fun sync(medicationId: String) = MedicationRecordState.Unavailable
+
+        override fun requestRemoval(medicationId: String) = Unit
+    }
+
+    @Test
+    fun `a saved medication asks for its record, and one refused does not`() = runTest {
+        val editor = editor()
+
+        editor.save()
+        editor.update { it.copy(name = "Metformin") }
+        editor.save()
+
+        assertThat(recordRequests).containsExactly("new-id")
+    }
 
     @Test
     fun `a new medication is saved with what was typed, due from the minute after`() = runTest {

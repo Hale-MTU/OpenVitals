@@ -26,6 +26,8 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.features.medical.labelRes
 import tech.mmarca.openvitals.domain.medical.SummaryField
+import tech.mmarca.openvitals.domain.model.MedicalRecordRef
+import tech.mmarca.openvitals.domain.usecase.MedicationRecordState
 import tech.mmarca.openvitals.ui.components.AppBarAction
 import tech.mmarca.openvitals.ui.components.DeclareAppBar
 import tech.mmarca.openvitals.ui.components.DetailRow
@@ -45,6 +47,8 @@ fun MedicationDetailScreen(
     dateTimeFormatterProvider: DateTimeFormatterProvider,
     onEdit: (String) -> Unit,
     onDeleted: () -> Unit,
+    onOpenRecord: (MedicalRecordRef) -> Unit = {},
+    onOpenMedicalRecords: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
@@ -65,13 +69,35 @@ fun MedicationDetailScreen(
     when {
         state.isLoading -> FullScreenLoading()
         state.error != null -> ScreenErrorContent(state.error!!)
-        else -> MedicationDetailContent(state, dateTimeFormatterProvider, onArchive = viewModel::archive, onUnarchive = viewModel::unarchive)
+        else -> MedicationDetailContent(
+            state = state,
+            formatters = dateTimeFormatterProvider,
+            onArchive = viewModel::archive,
+            onUnarchive = viewModel::unarchive,
+            record = {
+                MedicationRecordCard(
+                    record = state.record,
+                    permissions = state.recordPermissions,
+                    firstRequestDone = state.recordFirstRequestDone,
+                    onOpenRecord = onOpenRecord,
+                    onOpenMedicalRecords = onOpenMedicalRecords,
+                    onAccessRequested = viewModel::onRecordAccessRequested,
+                    onLookAgain = viewModel::syncRecord,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+        )
     }
     if (confirmingDelete) {
         AlertDialog(
             onDismissRequest = { confirmingDelete = false },
             title = { Text(stringResource(R.string.medications_delete_title)) },
-            text = { Text(stringResource(R.string.medications_delete_body)) },
+            text = {
+                val body = stringResource(R.string.medications_delete_body)
+                // Said only when the page shows the record, which is when the delete takes it along.
+                val recordToo = stringResource(R.string.medications_delete_record_too).takeIf { state.record is MedicationRecordState.Mirrored }
+                Text(listOfNotNull(body, recordToo).joinToString(" "))
+            },
             confirmButton = {
                 OpenVitalsTextButton(
                     onClick = {
@@ -91,6 +117,7 @@ private fun MedicationDetailContent(
     formatters: DateTimeFormatterProvider,
     onArchive: () -> Unit,
     onUnarchive: () -> Unit,
+    record: @Composable () -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val section = Modifier.fillMaxWidth()
@@ -130,6 +157,9 @@ private fun MedicationDetailContent(
             DetailSectionCard(title = stringResource(R.string.medications_last_30_days), modifier = section) {
                 CountRows(state.recent)
             }
+        }
+        if (state.record != MedicationRecordState.Unknown && state.record != MedicationRecordState.Unavailable) {
+            item { record() }
         }
         item {
             OpenVitalsOutlinedButton(onClick = if (state.archived) onUnarchive else onArchive, modifier = section) {

@@ -269,4 +269,11 @@
     <string name="medications_catalog_register">מרשם תרופות</string>
     <string name="medications_catalog_hint">השמות מוצעים מתוך מרשם ציבורי של תרופות מאושרות. אלה שמות בלבד: דבר לא נבדק לגבי התרופה.</string>
     <string name="medications_catalog_source">שמות מתוך: %1$s. נתונים מיום %2$s.</string>
+    <string name="medications_record_mirrored">התרופה הזו נמצאת גם ברשומות הרפואיות שלך, עם המינון ולוח הזמנים שלה.</string>
+    <string name="medications_record_open">פתיחת הרשומה</string>
+    <string name="medications_record_needs_access">התרופה הזו אינה ברשומות הרפואיות שלך: ל-OpenVitals אין הרשאה לכתוב בהן.</string>
+    <string name="medications_record_needs_name">התרופה הזו עדיין אינה ברשומות הרפואיות שלך. קודם נדרש בהן שמך: יש להוסיף בהן רשומה כלשהי, והתרופה תתווסף אחריה.</string>
+    <string name="medications_record_failed">לא ניתן היה לכתוב את התרופה הזו לרשומות הרפואיות שלך.</string>
+    <string name="medications_record_retry">ניסיון חוזר</string>
+    <string name="medications_delete_record_too">גם הרשומה שלה ברשומות הרפואיות תימחק.</string>
 </resources>

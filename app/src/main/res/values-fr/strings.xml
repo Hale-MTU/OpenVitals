@@ -4063,4 +4063,11 @@
     <string name="medications_catalog_register">Registre des médicaments</string>
     <string name="medications_catalog_hint">Les noms proviennent d\'un registre public des médicaments autorisés. Ce ne sont que des noms : rien n\'est vérifié à propos du médicament.</string>
     <string name="medications_catalog_source">Noms issus de : %1$s. Données du %2$s.</string>
+    <string name="medications_record_mirrored">Ce médicament figure aussi dans vos dossiers médicaux, avec sa dose et son calendrier.</string>
+    <string name="medications_record_open">Ouvrir l\'enregistrement</string>
+    <string name="medications_record_needs_access">Ce médicament ne figure pas dans vos dossiers médicaux : OpenVitals n\'est pas autorisé à y écrire.</string>
+    <string name="medications_record_needs_name">Ce médicament ne figure pas encore dans vos dossiers médicaux. Votre nom y est d\'abord nécessaire : ajoutez-y un enregistrement, et celui-ci suivra.</string>
+    <string name="medications_record_failed">Ce médicament n\'a pas pu être écrit dans vos dossiers médicaux.</string>
+    <string name="medications_record_retry">Réessayer</string>
+    <string name="medications_delete_record_too">Son enregistrement dans les dossiers médicaux est supprimé aussi.</string>
 </resources>

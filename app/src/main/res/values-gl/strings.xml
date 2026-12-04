@@ -4095,4 +4095,11 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medications_catalog_register">Rexistro de medicamentos</string>
     <string name="medications_catalog_hint">Os nomes ofrécense dun rexistro público de medicamentos autorizados. Son só nomes: non se comproba nada sobre o medicamento.</string>
     <string name="medications_catalog_source">Nomes de: %1$s. Datos do %2$s.</string>
+    <string name="medications_record_mirrored">Este medicamento tamén está no teu historial médico, coa súa dose e a súa pauta.</string>
+    <string name="medications_record_open">Abrir o rexistro</string>
+    <string name="medications_record_needs_access">Este medicamento non está no teu historial médico: OpenVitals non ten permiso para escribir nel.</string>
+    <string name="medications_record_needs_name">Este medicamento aínda non está no teu historial médico. Primeiro fai falta o teu nome: engade alí calquera rexistro e este engadirase despois.</string>
+    <string name="medications_record_failed">Non se puido escribir este medicamento no teu historial médico.</string>
+    <string name="medications_record_retry">Tentar de novo</string>
+    <string name="medications_delete_record_too">Tamén se elimina o seu rexistro do historial médico.</string>
 </resources>
