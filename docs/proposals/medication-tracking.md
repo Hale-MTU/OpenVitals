@@ -86,7 +86,7 @@ The plan is rebuilt on boot, after an app update, after a clock or zone change, 
 
 ## Steps
 
-Each step is its own pull request and leaves `./gradlew verifyCi` green.
+Each step is its own commit and leaves `./gradlew verifyCi` green. The steps built so far (1 to 5 and the first part of 9) are in one pull request, one commit each.
 
 1. **Medical records say how a medication is taken.** *Done.* A structured dosage, a reason and an end date in the manual form and the writer; an edit merges into the stored dosage instead of replacing it; the record screen shows the dose, how often, the route, the period, the note and a drug's ingredients; the report carries the dosage.
 2. **Schedule math** in `domain/medication`. *Done.* What is due between two days, what is due next, how an edit, an archive and a return cut a schedule, what a day shows, and the counts of a period. Tracking starts when a medication is added: with a start date today or earlier, nothing is due before the minute it was added, so a morning dose is not reported as missed by the afternoon it was typed in. A dose from before can still be logged by hand.
