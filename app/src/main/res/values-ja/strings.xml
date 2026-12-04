@@ -4093,4 +4093,7 @@
     <string name="medications_record_failed">この薬を医療記録に書き込めませんでした。</string>
     <string name="medications_record_retry">再試行</string>
     <string name="medications_delete_record_too">医療記録内のこの薬の記録も削除されます。</string>
+    <string name="medications_track_this">この薬を管理する</string>
+    <string name="medications_open_in_medications">「服薬」で開く</string>
+    <string name="medications_record_linked">医療記録の記録をもとに管理しています。</string>
 </resources>

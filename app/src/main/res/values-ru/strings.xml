@@ -4110,4 +4110,7 @@
     <string name="medications_record_failed">Не удалось записать это лекарство в ваши медицинские записи.</string>
     <string name="medications_record_retry">Повторить</string>
     <string name="medications_delete_record_too">Его запись в медицинских записях тоже будет удалена.</string>
+    <string name="medications_track_this">Отслеживать это лекарство</string>
+    <string name="medications_open_in_medications">Открыть в «Лекарствах»</string>
+    <string name="medications_record_linked">Отслеживается по записи из ваших медицинских записей.</string>
 </resources>

@@ -276,4 +276,7 @@
     <string name="medications_record_failed">לא ניתן היה לכתוב את התרופה הזו לרשומות הרפואיות שלך.</string>
     <string name="medications_record_retry">ניסיון חוזר</string>
     <string name="medications_delete_record_too">גם הרשומה שלה ברשומות הרפואיות תימחק.</string>
+    <string name="medications_track_this">מעקב אחר התרופה הזו</string>
+    <string name="medications_open_in_medications">פתיחה בתרופות</string>
+    <string name="medications_record_linked">במעקב על סמך רשומה ברשומות הרפואיות שלך.</string>
 </resources>

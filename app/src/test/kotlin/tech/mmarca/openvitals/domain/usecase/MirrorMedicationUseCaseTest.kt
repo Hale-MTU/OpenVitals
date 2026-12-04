@@ -21,9 +21,11 @@ import tech.mmarca.openvitals.domain.medical.objects
 import tech.mmarca.openvitals.domain.medical.string
 import tech.mmarca.openvitals.domain.medication.DoseTime
 import tech.mmarca.openvitals.domain.medication.Medication
+import tech.mmarca.openvitals.domain.medication.MedicationOrigin
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.ScheduleVersion
+import tech.mmarca.openvitals.domain.model.MedicalRecordRef
 
 /** A tracked medication is kept in medical records too, where there are any, and the tracker never depends on it. */
 class MirrorMedicationUseCaseTest {
@@ -129,6 +131,22 @@ class MirrorMedicationUseCaseTest {
         val json = Json.parseToJsonElement(statements().single().json).jsonObject
         assertThat(json.objects("reasonCode").single().string("text")).isEqualTo("Diabetes")
         assertThat(json.objects("dosage").single().string("text")).isEqualTo("Every day")
+    }
+
+    @Test
+    fun `a medication tracked from another source's record points at it and gets no twin`() = runTest {
+        ownerKnown()
+        repository.addSource("portal", "Portal", packageName = "com.example.portal", baseUri = "https://portal.example/fhir")
+        val origin = MedicationOrigin("https://portal.example/fhir/", "MedicationRequest", "rx-7")
+        val linked = plan().let { it.copy(medication = it.medication.copy(origin = origin)) }
+
+        val there = write(linked)
+        repository.sources.removeAll { it.id == "portal" }
+        val gone = write(linked)
+
+        assertThat(there).isEqualTo(MedicationRecordState.Linked(MedicalRecordRef("portal", "MedicationRequest", "rx-7")))
+        assertThat(gone).isEqualTo(MedicationRecordState.Linked(null))
+        assertThat(statements()).isEmpty()
     }
 
     @Test

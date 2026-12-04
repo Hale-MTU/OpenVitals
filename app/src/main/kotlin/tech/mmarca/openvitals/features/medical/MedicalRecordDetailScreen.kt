@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.medical
 
+import androidx.annotation.StringRes
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -67,6 +68,10 @@ fun MedicalRecordDetailScreen(
     dateTimeFormatterProvider: DateTimeFormatterProvider,
     onDeleted: () -> Unit,
     onEdit: (ManualRecordKind, String) -> Unit,
+    /** The ways into the medication tracker. Null where the tracker is not offered: the record then shows none. */
+    onTrackMedication: ((MedicalRecordRef) -> Unit)? = null,
+    onOpenMedication: ((String) -> Unit)? = null,
+    onEditMedication: ((String) -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -79,7 +84,11 @@ fun MedicalRecordDetailScreen(
         state,
         onExport = { ref -> exportViewModel.export(MedicalExportScope.Record(ref)) },
         onDelete = { confirmDelete = true },
-        onEdit = onEdit,
+        // A tracked medication's record is written by the tracker, so it is edited there: one writer.
+        onEdit = { kind, id ->
+            val tracked = state.trackedMedicationId.takeIf { kind == ManualRecordKind.MEDICATION }
+            if (tracked != null && onEditMedication != null) onEditMedication(tracked) else onEdit(kind, id)
+        },
         onOpenDocument = { document ->
             scope.launch { viewModel.documentFile()?.let { openMedicalDocument(context, it, document.mimeType) } }
         },
@@ -99,9 +108,41 @@ fun MedicalRecordDetailScreen(
         when {
             state.isLoading -> FullScreenLoading()
             error != null -> ScreenErrorContent(error)
-            else -> MedicalRecordDetailContent(state, dateTimeFormatterProvider)
+            else -> MedicalRecordDetailContent(
+                state = state,
+                dateTimeFormatterProvider = dateTimeFormatterProvider,
+                medicationAction = medicationAction(state, onTrackMedication, onOpenMedication),
+            )
         }
     }
+}
+
+/**
+ * What a medication's or a prescription's record offers of the tracker: its medication's page when
+ * it is tracked, else a way to track it. Null for every other record, and where the tracker is not offered.
+ */
+private fun medicationAction(
+    state: MedicalRecordDetailUiState,
+    onTrackMedication: ((MedicalRecordRef) -> Unit)?,
+    onOpenMedication: ((String) -> Unit)?,
+): (@Composable () -> Unit)? {
+    val ref = state.ref?.takeIf { state.isMedication } ?: return null
+    val tracked = state.trackedMedicationId
+    return when {
+        tracked != null && onOpenMedication != null -> ({ MedicationTrackerButton(R.string.medications_open_in_medications) { onOpenMedication(tracked) } })
+        tracked == null && onTrackMedication != null -> ({ MedicationTrackerButton(R.string.medications_track_this) { onTrackMedication(ref) } })
+        else -> null
+    }
+}
+
+@Composable
+private fun MedicationTrackerButton(@StringRes label: Int, onClick: () -> Unit) {
+    OpenVitalsOutlinedButton(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = LayoutMetrics.screenGutter, vertical = Spacing.xs),
+    ) { Text(stringResource(label)) }
 }
 
 /** The record's cards, without the shell. Internal for the screenshot tests. */
@@ -109,6 +150,7 @@ fun MedicalRecordDetailScreen(
 internal fun MedicalRecordDetailContent(
     state: MedicalRecordDetailUiState,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
+    medicationAction: (@Composable () -> Unit)? = null,
 ) {
     var showRaw by rememberSaveable { mutableStateOf(false) }
     val sectionModifier = Modifier
@@ -141,6 +183,7 @@ internal fun MedicalRecordDetailContent(
                 }
             }
         }
+        medicationAction?.let { action -> item { action() } }
         if (state.details.isNotEmpty()) {
             item {
                 DetailSectionCard(title = stringResource(R.string.medical_record_details), modifier = sectionModifier) {

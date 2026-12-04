@@ -23,10 +23,14 @@ import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.data.repository.contract.MedicalDocumentsRepository
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsRepository
+import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
 import tech.mmarca.openvitals.domain.medical.Dstu2ToR4
 import tech.mmarca.openvitals.domain.medical.FhirDate
 import tech.mmarca.openvitals.domain.medical.FhirResourceTypes
+import tech.mmarca.openvitals.domain.medical.FhirSourceGrouper
 import tech.mmarca.openvitals.domain.medical.FhirSummaries
+import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
+import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.medical.MedicalRecordRows
 import tech.mmarca.openvitals.domain.medical.SummaryField
 import tech.mmarca.openvitals.domain.medical.SummaryValue
@@ -79,6 +83,10 @@ data class MedicalRecordDetailUiState(
     val unverifiedCard: Boolean = false,
     /** OpenVitals converted the record from FHIR DSTU2, which Health Connect does not store. */
     val convertedFromDstu2: Boolean = false,
+    /** A medication or a prescription: a record the medication tracker can start from. */
+    val isMedication: Boolean = false,
+    /** The tracked medication this record belongs to, when there is one. Its page is then the place to edit it. */
+    val trackedMedicationId: String? = null,
 )
 
 /** One record: its curated fields, where it came from, and its raw FHIR. Nothing is computed from it. */
@@ -88,6 +96,7 @@ class MedicalRecordDetailViewModel(
     private val dispatchers: DispatcherProvider,
     private val ref: MedicalRecordRef?,
     private val documents: MedicalDocumentsRepository? = null,
+    private val medications: MedicationRepository? = null,
 ) : ViewModel() {
 
     @Inject
@@ -96,10 +105,12 @@ class MedicalRecordDetailViewModel(
         dispatchers: DispatcherProvider,
         savedStateHandle: SavedStateHandle,
         documents: MedicalDocumentsRepository,
+        medications: MedicationRepository,
     ) : this(
         repository = repository,
         dispatchers = dispatchers,
         documents = documents,
+        medications = medications,
         ref = run {
             val source = savedStateHandle.get<String>(MEDICAL_SOURCE_ARG)
             val type = savedStateHandle.get<String>(MEDICAL_TYPE_ARG)
@@ -178,7 +189,10 @@ class MedicalRecordDetailViewModel(
             ?: readOrNothing { repository.ownSources() }.firstOrNull { it.id == ref.dataSourceId }
         val own = readOrNothing { repository.ownSources() }.any { it.id == ref.dataSourceId }
         fun value(value: SummaryValue): MedicalValue = medicalValue(value, ref.dataSourceId, names, readable)
+        val isMedication = ref.resourceType == ManualRecordKind.MEDICATION.resourceType || ref.resourceType == ManualRecordKind.PRESCRIPTION.resourceType
         return MedicalRecordDetailUiState(
+            isMedication = isMedication,
+            trackedMedicationId = if (isMedication) trackedMedication(ref, source?.fhirBaseUri, own) else null,
             ref = ref,
             isLoading = false,
             resourceType = ref.resourceType,
@@ -204,6 +218,23 @@ class MedicalRecordDetailViewModel(
         runCatching { check(Json.parseToJsonElement(json).jsonObject) }.getOrDefault(false)
 
     /** The title of each named record that exists and can be read. One unreadable record does not hide the rest. */
+    /**
+     * The medication this record belongs to: the one that has its id, for a medication entered by
+     * hand, which is the tracker's own copy; or the one that was tracked from it.
+     */
+    private suspend fun trackedMedication(ref: MedicalRecordRef, sourceUri: String?, own: Boolean): String? {
+        val plans = readOrNothing { medications?.plans().orEmpty() }
+        val mirror = own && sourceUri != null && FhirSourceGrouper.sameBase(sourceUri, ManualFhirWriter.SourceBaseUri) &&
+            ref.resourceType == ManualRecordKind.MEDICATION.resourceType
+        return plans.map { it.medication }.firstOrNull { medication ->
+            if (medication.isDeleted) return@firstOrNull false
+            val origin = medication.origin
+            (mirror && medication.id == ref.resourceId) ||
+                (origin != null && sourceUri != null && origin.resourceType == ref.resourceType && origin.resourceId == ref.resourceId &&
+                    FhirSourceGrouper.sameBase(origin.sourceUri, sourceUri))
+        }?.id
+    }
+
     private suspend fun namesOf(refs: List<MedicalRecordRef>): Map<MedicalRecordRef, String> {
         if (refs.isEmpty()) return emptyMap()
         val records = runCatching { repository.readRecords(refs) }.getOrElse { failure ->

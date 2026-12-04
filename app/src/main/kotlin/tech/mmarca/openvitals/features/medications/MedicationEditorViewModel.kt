@@ -20,17 +20,28 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
+import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsRepository
 import tech.mmarca.openvitals.data.repository.contract.MedicationPreferences
 import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
+import tech.mmarca.openvitals.domain.medical.FhirSourceGrouper
+import tech.mmarca.openvitals.domain.medical.FhirSummaries
+import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
+import tech.mmarca.openvitals.domain.medical.ManualRecordKind
+import tech.mmarca.openvitals.domain.medical.MedicalRecordRows
+import tech.mmarca.openvitals.domain.medical.SummaryValue
 import tech.mmarca.openvitals.domain.medication.DoseTime
 import tech.mmarca.openvitals.domain.medication.EmptyMedicineCatalog
 import tech.mmarca.openvitals.domain.medication.Medication
 import tech.mmarca.openvitals.domain.medication.MedicationCoding
 import tech.mmarca.openvitals.domain.medication.MedicationForm
+import tech.mmarca.openvitals.domain.medication.MedicationOrigin
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.MedicationProblem
+import tech.mmarca.openvitals.domain.medication.MedicationRecordPrefill
 import tech.mmarca.openvitals.domain.medication.MedicationStrength
 import tech.mmarca.openvitals.domain.medication.MedicineCatalog
 import tech.mmarca.openvitals.domain.medication.MedicineCatalogSource
@@ -40,8 +51,13 @@ import tech.mmarca.openvitals.domain.medication.ScheduleVersion
 import tech.mmarca.openvitals.domain.medication.firstSchedule
 import tech.mmarca.openvitals.domain.medication.medicationProblems
 import tech.mmarca.openvitals.domain.medication.scheduleProblems
+import tech.mmarca.openvitals.domain.medication.trackingPrefill
 import tech.mmarca.openvitals.domain.medication.withSchedule
+import tech.mmarca.openvitals.domain.model.MedicalRecordRef
 import tech.mmarca.openvitals.navigation.MEDICATION_ID_ARG
+import tech.mmarca.openvitals.navigation.MEDICATION_RECORD_ID_ARG
+import tech.mmarca.openvitals.navigation.MEDICATION_RECORD_SOURCE_ARG
+import tech.mmarca.openvitals.navigation.MEDICATION_RECORD_TYPE_ARG
 
 /** The five ways a medication can be scheduled, as the editor offers them. */
 enum class ScheduleKind { DAILY, WEEKDAYS, EVERY_N_DAYS, CYCLIC, AS_NEEDED }
@@ -106,6 +122,9 @@ class MedicationEditorViewModel(
     private val clock: () -> ZonedDateTime = ZonedDateTime::now,
     private val newId: () -> String = { UUID.randomUUID().toString() },
     private val recordMirror: MedicationRecordMirror = NoMedicationRecordMirror,
+    /** The medical record a new medication starts from, and where to read it. */
+    private val trackFrom: MedicalRecordRef? = null,
+    private val medicalRecords: MedicalRecordsRepository? = null,
 ) : ViewModel() {
 
     @Inject
@@ -114,6 +133,7 @@ class MedicationEditorViewModel(
         catalog: MedicineCatalog,
         preferences: MedicationPreferences,
         recordMirror: MedicationRecordMirror,
+        medicalRecords: MedicalRecordsRepository,
         savedStateHandle: SavedStateHandle,
     ) : this(
         repository,
@@ -121,10 +141,25 @@ class MedicationEditorViewModel(
         catalog,
         preferences,
         recordMirror = recordMirror,
+        trackFrom = run {
+            val source = savedStateHandle.get<String>(MEDICATION_RECORD_SOURCE_ARG)
+            val type = savedStateHandle.get<String>(MEDICATION_RECORD_TYPE_ARG)
+            val id = savedStateHandle.get<String>(MEDICATION_RECORD_ID_ARG)
+            if (source.isNullOrBlank() || type.isNullOrBlank() || id.isNullOrBlank()) null else MedicalRecordRef(source, type, id)
+        },
+        medicalRecords = medicalRecords,
     )
 
     private var stored: MedicationPlan? = null
     private var search: Job? = null
+
+    /**
+     * Set when the form started from a medical record. A record entered by hand becomes the
+     * medication's own record, so the medication takes its id. A record of another source is only
+     * pointed at.
+     */
+    private var recordId: String? = null
+    private var recordOrigin: MedicationOrigin? = null
 
     /** True while the ingredient and the codes in the form are those of a pick made here, which a retyped name no longer matches. */
     private var pickedHere = false
@@ -137,6 +172,10 @@ class MedicationEditorViewModel(
         viewModelScope.launch { loadCatalog() }
         viewModelScope.launch {
             val id = editId
+            if (id == null && trackFrom != null) {
+                startFromRecord(trackFrom)
+                return@launch
+            }
             if (id == null) {
                 _uiState.update { it.copy(isLoading = false) }
                 return@launch
@@ -152,6 +191,82 @@ class MedicationEditorViewModel(
                 }
         }
     }
+
+    /**
+     * Fills the form from what [record] says. Nothing is saved: the user reads the form, sets what
+     * the record did not say, and saves. A record that is already this medication's own opens it
+     * for editing instead.
+     */
+    private suspend fun startFromRecord(record: MedicalRecordRef) {
+        runCatching {
+            val records = medicalRecords ?: return@runCatching null
+            val read = records.readRecords(listOf(record)).firstOrNull() ?: return@runCatching null
+            val kind = ManualRecordKind.of(record.resourceType, read.category)?.takeIf { it.hasDosage } ?: return@runCatching null
+            val source = records.allSources().firstOrNull { it.id == record.dataSourceId }
+                ?: records.ownSources().firstOrNull { it.id == record.dataSourceId }
+                ?: return@runCatching null
+            val enteredByHand = FhirSourceGrouper.sameBase(source.fhirBaseUri, ManualFhirWriter.SourceBaseUri) &&
+                records.ownSources().any { it.id == source.id }
+            if (enteredByHand && kind == ManualRecordKind.MEDICATION) {
+                repository.plan(record.resourceId)?.let { return@runCatching Started.Tracked(it) }
+                recordId = record.resourceId
+            } else {
+                recordOrigin = MedicationOrigin(source.fhirBaseUri, record.resourceType, record.resourceId)
+            }
+            val json = Json.parseToJsonElement(read.json).jsonObject
+            val prefill = ManualFhirWriter.draftOf(kind, json).trackingPrefill()
+            // A record that names its medication by pointing at another record has no name of its own.
+            Started.New(prefill.copy(name = prefill.name.ifBlank { titleOf(records, record, read.json).orEmpty() }))
+        }.onSuccess { started ->
+            when (started) {
+                null -> _uiState.update { it.copy(isLoading = false, error = ScreenError.NotFound) }
+                is Started.Tracked -> {
+                    stored = started.plan
+                    _uiState.update { it.filledFrom(started.plan).copy(isEdit = true) }
+                }
+                is Started.New -> _uiState.update { it.filledFrom(started.prefill) }
+            }
+        }.onFailure { failure ->
+            if (failure is CancellationException) throw failure
+            _uiState.update { it.copy(isLoading = false, error = failure.toScreenError(logTag = TAG)) }
+        }
+    }
+
+    private suspend fun titleOf(records: MedicalRecordsRepository, record: MedicalRecordRef, json: String): String? {
+        val summary = FhirSummaries.summarize(json)
+        val pointer = summary.title as? SummaryValue.Reference ?: return summary.titleText
+        val target = MedicalRecordRows.refOf(record.dataSourceId, pointer.reference)
+        val named = target?.let { runCatching { records.readRecords(listOf(it)) }.getOrElse { if (it is CancellationException) throw it else emptyList() } }
+        return named?.firstOrNull()?.let { FhirSummaries.summarize(it.json).titleText } ?: pointer.display
+    }
+
+    private sealed interface Started {
+        data class Tracked(val plan: MedicationPlan) : Started
+
+        data class New(val prefill: MedicationRecordPrefill) : Started
+    }
+
+    /** The form with what the record said. What it did not say stays as a new medication's form has it. */
+    private fun MedicationEditorUiState.filledFrom(prefill: MedicationRecordPrefill): MedicationEditorUiState = copy(
+        isLoading = false,
+        name = prefill.name,
+        strength = prefill.strength?.value?.asTyped().orEmpty(),
+        strengthUnit = prefill.strength?.unit.orEmpty(),
+        note = prefill.note,
+        codings = listOfNotNull(prefill.coding),
+        startDate = prefill.startDate ?: startDate,
+        endDate = prefill.endDate,
+        kind = when {
+            prefill.asNeeded -> ScheduleKind.AS_NEEDED
+            prefill.days.isNotEmpty() -> ScheduleKind.WEEKDAYS
+            prefill.everyDays != null -> ScheduleKind.EVERY_N_DAYS
+            else -> kind
+        },
+        days = prefill.days.ifEmpty { days },
+        interval = prefill.everyDays?.toString() ?: interval,
+        anchor = prefill.startDate ?: anchor,
+        times = prefill.times.takeIf { it.isNotEmpty() }?.map { EditorDoseTime(it) } ?: times,
+    )
 
     /**
      * The name as typed. The register is asked for what matches. An ingredient and codes that came
@@ -244,8 +359,14 @@ class MedicationEditorViewModel(
             return
         }
         val before = stored
-        val base = before?.medication
-            ?: Medication(id = newId(), name = "", startDate = state.startDate, createdAt = now.toInstant(), updatedAt = now.toInstant())
+        val base = before?.medication ?: Medication(
+            id = recordId ?: newId(),
+            name = "",
+            startDate = state.startDate,
+            createdAt = now.toInstant(),
+            updatedAt = now.toInstant(),
+            origin = recordOrigin,
+        )
         val medication = base.copy(
             name = state.name.trim(),
             nickname = state.nickname.trim().takeIf { it.isNotEmpty() },

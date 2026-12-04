@@ -4070,4 +4070,7 @@
     <string name="medications_record_failed">Ce médicament n\'a pas pu être écrit dans vos dossiers médicaux.</string>
     <string name="medications_record_retry">Réessayer</string>
     <string name="medications_delete_record_too">Son enregistrement dans les dossiers médicaux est supprimé aussi.</string>
+    <string name="medications_track_this">Suivre ce médicament</string>
+    <string name="medications_open_in_medications">Ouvrir dans Médicaments</string>
+    <string name="medications_record_linked">Suivi à partir d\'un enregistrement de vos dossiers médicaux.</string>
 </resources>

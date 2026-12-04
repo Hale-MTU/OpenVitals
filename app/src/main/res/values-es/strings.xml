@@ -4070,4 +4070,7 @@
     <string name="medications_record_failed">No se pudo escribir este medicamento en tu historial médico.</string>
     <string name="medications_record_retry">Reintentar</string>
     <string name="medications_delete_record_too">También se elimina su registro del historial médico.</string>
+    <string name="medications_track_this">Seguir este medicamento</string>
+    <string name="medications_open_in_medications">Abrir en Medicamentos</string>
+    <string name="medications_record_linked">Seguido a partir de un registro de tu historial médico.</string>
 </resources>

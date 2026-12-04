@@ -4109,4 +4109,7 @@
     <string name="medications_record_failed">Tento lék se nepodařilo zapsat do vašich zdravotních záznamů.</string>
     <string name="medications_record_retry">Zkusit znovu</string>
     <string name="medications_delete_record_too">Smaže se i jeho záznam ve zdravotních záznamech.</string>
+    <string name="medications_track_this">Sledovat tento lék</string>
+    <string name="medications_open_in_medications">Otevřít v Lécích</string>
+    <string name="medications_record_linked">Sledováno podle záznamu ve vašich zdravotních záznamech.</string>
 </resources>

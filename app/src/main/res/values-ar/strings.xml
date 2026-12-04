@@ -294,4 +294,7 @@
     <string name="medications_record_failed">تعذّرت كتابة هذا الدواء في سجلاتك الطبية.</string>
     <string name="medications_record_retry">إعادة المحاولة</string>
     <string name="medications_delete_record_too">سيُحذف أيضًا سجله في السجلات الطبية.</string>
+    <string name="medications_track_this">تتبّع هذا الدواء</string>
+    <string name="medications_open_in_medications">فتح في الأدوية</string>
+    <string name="medications_record_linked">يُتتبَّع بناءً على سجل في سجلاتك الطبية.</string>
 </resources>

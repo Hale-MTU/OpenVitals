@@ -4026,4 +4026,7 @@
     <string name="medications_record_failed">无法将此药物写入你的医疗记录。</string>
     <string name="medications_record_retry">重试</string>
     <string name="medications_delete_record_too">它在医疗记录中的记录也会一并删除。</string>
+    <string name="medications_track_this">跟踪此药物</string>
+    <string name="medications_open_in_medications">在“用药”中打开</string>
+    <string name="medications_record_linked">根据你医疗记录中的一条记录跟踪。</string>
 </resources>

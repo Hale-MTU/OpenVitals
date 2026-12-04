@@ -4064,4 +4064,7 @@
     <string name="medications_record_failed">Não foi possível escrever este medicamento nos teus registos médicos.</string>
     <string name="medications_record_retry">Tentar novamente</string>
     <string name="medications_delete_record_too">O registo dele nos registos médicos também é eliminado.</string>
+    <string name="medications_track_this">Acompanhar este medicamento</string>
+    <string name="medications_open_in_medications">Abrir em Medicamentos</string>
+    <string name="medications_record_linked">Acompanhado a partir de um registo dos teus registos médicos.</string>
 </resources>

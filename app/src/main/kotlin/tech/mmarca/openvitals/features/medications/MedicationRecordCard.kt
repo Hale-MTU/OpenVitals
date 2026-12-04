@@ -55,6 +55,14 @@ internal fun MedicationRecordCard(
                 )
                 OpenVitalsTextButton(onClick = { onOpenRecord(record.ref) }) { Text(stringResource(R.string.medications_record_open)) }
             }
+            is MedicationRecordState.Linked -> {
+                Text(
+                    text = stringResource(R.string.medications_record_linked),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                record.ref?.let { ref -> OpenVitalsTextButton(onClick = { onOpenRecord(ref) }) { Text(stringResource(R.string.medications_record_open)) } }
+            }
             MedicationRecordState.NeedsWriteAccess -> InlineGrantPrompt(
                 message = stringResource(R.string.medications_record_needs_access),
                 actionLabel = stringResource(

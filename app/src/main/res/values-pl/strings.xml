@@ -4109,4 +4109,7 @@
     <string name="medications_record_failed">Nie udało się zapisać tego leku w Twojej dokumentacji medycznej.</string>
     <string name="medications_record_retry">Spróbuj ponownie</string>
     <string name="medications_delete_record_too">Usunięty zostanie też jego wpis w dokumentacji medycznej.</string>
+    <string name="medications_track_this">Śledź ten lek</string>
+    <string name="medications_open_in_medications">Otwórz w Lekach</string>
+    <string name="medications_record_linked">Śledzony na podstawie wpisu w Twojej dokumentacji medycznej.</string>
 </resources>

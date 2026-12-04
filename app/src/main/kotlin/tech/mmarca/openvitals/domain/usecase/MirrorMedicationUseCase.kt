@@ -5,6 +5,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import tech.mmarca.openvitals.core.presentation.isPermissionFailure
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsRepository
+import tech.mmarca.openvitals.domain.medical.FhirSourceGrouper
 import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
@@ -22,6 +23,12 @@ sealed interface MedicationRecordState {
     /** The medication is in medical records as [ref], saying what the tracker says. */
     data class Mirrored(val ref: MedicalRecordRef) : MedicationRecordState
 
+    /**
+     * The medication was tracked from a record of another source, which is never rewritten and
+     * gets no twin. [ref] is that record, or null when its source is no longer on this phone.
+     */
+    data class Linked(val ref: MedicalRecordRef?) : MedicationRecordState
+
     /** OpenVitals may not write medical records. */
     data object NeedsWriteAccess : MedicationRecordState
 
@@ -35,8 +42,9 @@ sealed interface MedicationRecordState {
 /**
  * Keeps a tracked medication in medical records too, as a `MedicationStatement` in the source of
  * records entered by hand. The record has the medication's id, so a later edit updates it and a
- * record the medication was tracked from is the same one. The schedule and the dose log stay in
- * the app: Health Connect holds neither.
+ * record of that source the medication was tracked from is the same one. A medication tracked
+ * from another source's record is linked to it instead. The schedule and the dose log stay in the
+ * app: Health Connect holds neither.
  *
  * The tracker never waits on this and never fails with it: a medication is saved first, and this
  * runs after.
@@ -53,6 +61,12 @@ class MirrorMedicationUseCase @Inject constructor(
     suspend operator fun invoke(plan: MedicationPlan, scheduleWords: String, sourceName: String, now: ZonedDateTime): MedicationRecordState {
         if (!repository.isAvailable()) return MedicationRecordState.Unavailable
         return try {
+            plan.medication.origin?.let { origin ->
+                // Nothing is written for it, so nothing here needs a grant: without one the record is just not offered.
+                val sources = runCatching { repository.allSources() }.getOrElse { if (it is CancellationException) throw it else emptyList() }
+                val source = sources.firstOrNull { FhirSourceGrouper.sameBase(it.fhirBaseUri, origin.sourceUri) }
+                return MedicationRecordState.Linked(source?.let { MedicalRecordRef(it.id, origin.resourceType, origin.resourceId) })
+            }
             if (!repository.canWrite()) return MedicationRecordState.NeedsWriteAccess
             val id = plan.medication.id
             val stored = saveRecord.stored(ManualRecordKind.MEDICATION, id)?.let { ManualFhirWriter.draftOf(ManualRecordKind.MEDICATION, it) }

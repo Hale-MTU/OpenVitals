@@ -4031,4 +4031,7 @@
     <string name="medications_record_failed">Dieses Medikament konnte nicht in deine medizinischen Unterlagen geschrieben werden.</string>
     <string name="medications_record_retry">Erneut versuchen</string>
     <string name="medications_delete_record_too">Der Eintrag in den medizinischen Unterlagen wird ebenfalls gelöscht.</string>
+    <string name="medications_track_this">Dieses Medikament verfolgen</string>
+    <string name="medications_open_in_medications">In Medikamente öffnen</string>
+    <string name="medications_record_linked">Aus einem Eintrag in deinen medizinischen Unterlagen übernommen.</string>
 </resources>

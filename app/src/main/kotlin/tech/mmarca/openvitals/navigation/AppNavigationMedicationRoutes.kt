@@ -41,7 +41,9 @@ internal fun NavGraphBuilder.medicationRoutes(
 
     composable(
         route = Screen.MedicationEditor.routePattern,
-        arguments = listOf(navArgument(MEDICATION_ID_ARG) { type = NavType.StringType; nullable = true; defaultValue = null }),
+        arguments = listOf(MEDICATION_ID_ARG, MEDICATION_RECORD_SOURCE_ARG, MEDICATION_RECORD_TYPE_ARG, MEDICATION_RECORD_ID_ARG).map { name ->
+            navArgument(name) { type = NavType.StringType; nullable = true; defaultValue = null }
+        },
     ) {
         MedicationEditorScreen(viewModel = hiltViewModel(), dateTimeFormatterProvider = dateTimeFormatterProvider, onDone = { navController.popBackStack() })
     }

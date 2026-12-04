@@ -4031,4 +4031,7 @@
     <string name="medications_record_failed">Tätä lääkettä ei voitu kirjoittaa terveystietoihisi.</string>
     <string name="medications_record_retry">Yritä uudelleen</string>
     <string name="medications_delete_record_too">Myös sen merkintä terveystiedoissa poistetaan.</string>
+    <string name="medications_track_this">Seuraa tätä lääkettä</string>
+    <string name="medications_open_in_medications">Avaa Lääkkeissä</string>
+    <string name="medications_record_linked">Seurataan terveystietojesi merkinnän pohjalta.</string>
 </resources>

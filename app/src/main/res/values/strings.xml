@@ -4092,4 +4092,7 @@
     <string name="medications_record_failed">This medication could not be written to your medical records.</string>
     <string name="medications_record_retry">Try again</string>
     <string name="medications_delete_record_too">Its record in medical records is deleted too.</string>
+    <string name="medications_track_this">Track this medication</string>
+    <string name="medications_open_in_medications">Open in Medications</string>
+    <string name="medications_record_linked">Tracked from a record in your medical records.</string>
 </resources>

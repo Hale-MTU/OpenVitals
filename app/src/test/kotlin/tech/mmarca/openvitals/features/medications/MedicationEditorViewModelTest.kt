@@ -8,6 +8,12 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import tech.mmarca.openvitals.core.presentation.ScreenError
+import tech.mmarca.openvitals.data.repository.contract.FakeMedicalRecordsRepository
+import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
+import tech.mmarca.openvitals.domain.medication.MedicationOrigin
+import tech.mmarca.openvitals.domain.model.MedicalCategory
+import tech.mmarca.openvitals.domain.model.MedicalRecordRef
+import java.time.LocalDate
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicationPreferences
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
 import tech.mmarca.openvitals.data.repository.contract.MedicationPreferences
@@ -74,6 +80,81 @@ class MedicationEditorViewModelTest {
         override suspend fun sync(medicationId: String) = MedicationRecordState.Unavailable
 
         override fun requestRemoval(medicationId: String) = Unit
+    }
+
+    private val medicalRecords = FakeMedicalRecordsRepository().apply {
+        addSource("manual", "Entered in OpenVitals", baseUri = ManualFhirWriter.SourceBaseUri)
+        addSource("portal", "Portal", packageName = "com.example.portal", baseUri = "https://portal.example/fhir")
+        add(
+            "manual", "MedicationStatement", "rec-1",
+            """{"resourceType":"MedicationStatement","id":"rec-1","status":"active","medicationCodeableConcept":{"text":"Metformin"},""" +
+                """"effectivePeriod":{"start":"2026-02-01"},"note":[{"text":"Since the check-up"}],""" +
+                """"dosage":[{"text":"With meals","timing":{"repeat":{"frequency":2,"period":1,"periodUnit":"d","dayOfWeek":["mon","thu"],""" +
+                """"timeOfDay":["21:00:00","09:00:00"]}},"doseAndRate":[{"doseQuantity":{"value":850,"unit":"mg"}}]}]}""",
+        )
+        add(
+            "portal", "MedicationRequest", "rx-7",
+            """{"resourceType":"MedicationRequest","id":"rx-7","status":"active","intent":"order","medicationReference":{"reference":"Medication/m9"},""" +
+                """"dosageInstruction":[{"asNeededBoolean":true}]}""",
+        )
+        add("portal", "Medication", "m9", """{"resourceType":"Medication","id":"m9","code":{"text":"Salbutamol"}}""", MedicalCategory.MEDICATIONS)
+    }
+
+    private fun tracking(source: String, type: String, id: String) = MedicationEditorViewModel(
+        repository = repository,
+        editId = null,
+        clock = { Now },
+        newId = { "new-id" },
+        recordMirror = recordMirror,
+        trackFrom = MedicalRecordRef(source, type, id),
+        medicalRecords = medicalRecords,
+    )
+
+    @Test
+    fun `tracking a medication entered by hand fills the form from it and makes that record the medication's own`() = runTest {
+        val editor = tracking("manual", "MedicationStatement", "rec-1")
+        val form = editor.uiState.value
+
+        editor.save()
+
+        assertThat(form.isEdit).isFalse()
+        assertThat(form.name).isEqualTo("Metformin")
+        assertThat(form.startDate).isEqualTo(LocalDate.of(2026, 2, 1))
+        assertThat(form.strength to form.strengthUnit).isEqualTo("850" to "mg")
+        assertThat(form.note).isEqualTo("Since the check-up\nWith meals")
+        assertThat(form.kind).isEqualTo(ScheduleKind.WEEKDAYS)
+        assertThat(form.days).containsExactly(DayOfWeek.MONDAY, DayOfWeek.THURSDAY)
+        assertThat(form.times).containsExactly(EditorDoseTime(LocalTime.of(9, 0)), EditorDoseTime(LocalTime.of(21, 0))).inOrder()
+        // The medication takes the record's id, so the tracker writes that record and makes no second one.
+        val saved = repository.stored.getValue("rec-1").medication
+        assertThat(saved.origin).isNull()
+        assertThat(recordRequests).containsExactly("rec-1")
+    }
+
+    @Test
+    fun `tracking another source's record points at it, names it from the medicine it points at, and leaves unsaid times as a new form has them`() = runTest {
+        val editor = tracking("portal", "MedicationRequest", "rx-7")
+        val form = editor.uiState.value
+
+        editor.save()
+
+        assertThat(form.name).isEqualTo("Salbutamol")
+        assertThat(form.kind).isEqualTo(ScheduleKind.AS_NEEDED)
+        assertThat(form.times).isEqualTo(MedicationEditorUiState().times)
+        val saved = repository.stored.getValue("new-id").medication
+        assertThat(saved.origin).isEqualTo(MedicationOrigin("https://portal.example/fhir", "MedicationRequest", "rx-7"))
+    }
+
+    @Test
+    fun `a record that is already a medication's own opens that medication, and one that is gone says so`() = runTest {
+        repository.stored["rec-1"] = plan("rec-1", "Metformin XR", ScheduleRule.Daily, at("07:00"))
+
+        val tracked = tracking("manual", "MedicationStatement", "rec-1").uiState.value
+        val gone = tracking("manual", "MedicationStatement", "nowhere").uiState.value
+
+        assertThat(tracked.isEdit).isTrue()
+        assertThat(tracked.name).isEqualTo("Metformin XR")
+        assertThat(gone.error).isEqualTo(ScreenError.NotFound)
     }
 
     @Test

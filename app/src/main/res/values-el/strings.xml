@@ -3392,4 +3392,7 @@
     <string name="medications_record_failed">Δεν ήταν δυνατή η εγγραφή αυτού του φαρμάκου στον ιατρικό σας φάκελο.</string>
     <string name="medications_record_retry">Δοκιμή ξανά</string>
     <string name="medications_delete_record_too">Διαγράφεται επίσης η εγγραφή του στον ιατρικό φάκελο.</string>
+    <string name="medications_track_this">Παρακολούθηση αυτού του φαρμάκου</string>
+    <string name="medications_open_in_medications">Άνοιγμα στα Φάρμακα</string>
+    <string name="medications_record_linked">Παρακολουθείται με βάση μια εγγραφή του ιατρικού σας φακέλου.</string>
 </resources>

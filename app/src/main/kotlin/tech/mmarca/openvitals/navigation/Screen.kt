@@ -46,6 +46,9 @@ const val MEDICAL_ENTRY_KIND_ARG = "kind"
 const val MEDICAL_ENTRY_ID_ARG = "id"
 const val MEDICAL_IMPORT_URI_ARG = "uri"
 const val MEDICATION_ID_ARG = "medicationId"
+const val MEDICATION_RECORD_SOURCE_ARG = "recordSource"
+const val MEDICATION_RECORD_TYPE_ARG = "recordType"
+const val MEDICATION_RECORD_ID_ARG = "recordId"
 const val METRIC_ID_ARG = "metricId"
 const val BODY_MEASUREMENT_TYPE_ARG = "bodyMeasurementType"
 const val BODY_ENTRY_ID_ARG = "bodyEntryId"
@@ -258,11 +261,23 @@ sealed class Screen(
         fun createRoute(id: String): String = "medications/medication/${Uri.encode(id)}"
     }
 
-    /** Adds a medication, or edits the one [MEDICATION_ID_ARG] names. The screen titles itself. */
+    /**
+     * Adds a medication, edits the one [MEDICATION_ID_ARG] names, or adds one that starts from what
+     * a medical record says. The screen titles itself.
+     */
     data object MedicationEditor : Screen("medications/edit", R.string.medications_add) {
-        val routePattern: String = "$route?$MEDICATION_ID_ARG={$MEDICATION_ID_ARG}"
+        val routePattern: String = "$route?$MEDICATION_ID_ARG={$MEDICATION_ID_ARG}" +
+            "&$MEDICATION_RECORD_SOURCE_ARG={$MEDICATION_RECORD_SOURCE_ARG}" +
+            "&$MEDICATION_RECORD_TYPE_ARG={$MEDICATION_RECORD_TYPE_ARG}" +
+            "&$MEDICATION_RECORD_ID_ARG={$MEDICATION_RECORD_ID_ARG}"
 
         fun createRoute(id: String? = null): String = route + (id?.let { "?$MEDICATION_ID_ARG=${Uri.encode(it)}" } ?: "")
+
+        /** The editor filled from [record], a medication or a prescription in medical records. */
+        fun createRouteFromRecord(record: MedicalRecordRef): String = route +
+            "?$MEDICATION_RECORD_SOURCE_ARG=${Uri.encode(record.dataSourceId)}" +
+            "&$MEDICATION_RECORD_TYPE_ARG=${Uri.encode(record.resourceType)}" +
+            "&$MEDICATION_RECORD_ID_ARG=${Uri.encode(record.resourceId)}"
     }
     data object Achievements : Screen("achievements", R.string.screen_achievements)
 

@@ -4067,4 +4067,7 @@
     <string name="medications_record_failed">Non è stato possibile scrivere questo farmaco nella tua cartella clinica.</string>
     <string name="medications_record_retry">Riprova</string>
     <string name="medications_delete_record_too">Viene eliminato anche il suo record nella cartella clinica.</string>
+    <string name="medications_track_this">Monitora questo farmaco</string>
+    <string name="medications_open_in_medications">Apri in Farmaci</string>
+    <string name="medications_record_linked">Monitorato a partire da un record della tua cartella clinica.</string>
 </resources>
