@@ -31,7 +31,7 @@ Most importantly, body and entry/session browsing now live in metric-owned detai
 |---|---|
 | `comaps/` | the CoMaps navigation provider: the `ContentResolver` source and the guidance feed |
 | `core/` | app-wide primitives: `presentation`, `performance`, `diagnostics` in `:app`; `period`, `geo` (the offline elevation tiles), `fit`, `export` (share staging), `privacy` (masking text that leaves the app) in `:domain` |
-| `data/` | `local` (Room), `mirror` (the local copy of Health Connect: its record format in `codec`, its database in `db`), `repository` (feature-facing repositories + `contract` interfaces), `sync` (history/backfill services), `migration` (one-time Flutter import) |
+| `data/` | `local` (Room), `mirror` (the local copy of Health Connect: its record format in `codec`, its database in `db`, the client that answers reads from it in `read`), `repository` (feature-facing repositories + `contract` interfaces), `sync` (history/backfill services), `migration` (one-time Flutter import) |
 | `di/` | `AppModule`, `RepositoryModule`, `PreferencesModule`, `RemindersModule` |
 | `domain/` | pure code: `model`, `insights` (the drink catalogs), `preferences`, `dashboard` (the aggregator), `report` (report roll-ups), `medical` (FHIR parsing, id repair, source grouping, the patient check, record summaries, the export bundle) in `:domain`; `query` and `usecase`, which reach into the repositories, in `:app` |
 | `features/` | one package per user-facing feature area |
@@ -232,7 +232,9 @@ Three tables the device layer owned (`garmin_wellness_samples`, added in 5 → 6
 
 [`HealthMirrorDatabase`](../../app/src/main/kotlin/tech/mmarca/openvitals/data/mirror/db/HealthMirrorDatabase.kt) is a second Room database, `health_mirror.db`, at version 1: the local copy of Health Connect. It is apart from `OpenVitalsDatabase` because it can be rebuilt from Health Connect, because it is large and nothing should open it before something reads a record, and because its schema follows Health Connect's types, not the app's features. `data_extraction_rules.xml` keeps the file out of a transfer to a new phone, where the ids and change tokens in it would mean nothing; `LocalAppManifestPolicyTest` holds that. It is not encrypted by the app: it sits in the app's private storage under Android's file encryption, as Health Connect's own store does.
 
-**State of the work.** The database and the record format exist and are tested. Nothing fills the copy and nothing reads it yet: the readers still call Health Connect. This section is rewritten as each step lands.
+**State of the work.** The database, the record format and the client that reads from it exist and are tested. Nothing fills the copy and the readers are not given the client yet: they still call Health Connect. This section is rewritten as each step lands.
+
+**Reads.** [`MirrorHealthConnectClient`](../../app/src/main/kotlin/tech/mmarca/openvitals/data/mirror/read/MirrorHealthConnectClient.kt) is Health Connect as the readers see it: a `HealthConnectClient` that answers `readRecords` and `readRecord` from the copy and passes everything else to Health Connect. A read is answered from the copy only when the copy of its type reaches back far enough (`mirror_type_state`); otherwise the whole read, every page, goes to Health Connect, so a result never mixes the two. It keeps Health Connect's rules: the start-time range, a local-time range on the local start, the origin filter, the order, the page size. Its page tokens start with `mirror:`. `MirrorHealthConnectClientTest` reads every type of the real export from both and compares them.
 
 | Table | Purpose |
 |---|---|
