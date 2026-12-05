@@ -39,8 +39,8 @@ Medical records are not shared.
 - The 11 permissions, the provider, the switch, the access log and the settings screen.
 - `/groups` (which groups the calling app holds, and why data may be missing) and `/metrics` (the full catalog).
 - Health Connect data for every group:
-  - **daily** values through the same repository reads as the PDF report, so the Room caches apply. A day is a day in the phone's time zone; a night belongs to the day it ends on.
-  - **samples** straight from the records, up to 48 hours per query, mapped in `healthconnect/SharedSamplesHealthReader`. They are screen reads: paced, counted and behind the one rate-limit backoff, so a refusal makes the answer `rate_limited` at once.
+  - **daily** values through the same repository reads as the PDF report, from the local copy of Health Connect. A day is a day in the phone's time zone; a night belongs to the day it ends on.
+  - **samples** straight from the records, up to 48 hours per query, mapped in `healthconnect/SharedSamplesHealthReader`. They are screen reads, answered from the local copy, so Health Connect's rate-limit backoff does not refuse them; a range the copy does not hold yet goes to Health Connect, paced and counted, and a refusal there makes the answer `rate_limited`.
   - **sessions** for workouts (recorded and planned), sleep and mindfulness, each session's summary, and a workout's route.
 - A recorded workout as a file: `workouts/sessions/<session_id>/fit`, the FIT file "Save as FIT" writes (`features/activity/ActivityWorkoutFitFile`). It is opened, not queried. `?route=true` adds the GPS track and needs the routes group too. A file cannot say what is missing from it, so anything short of the whole file is refused: the `FileNotFoundException`'s message starts with the status and a colon (`sharing_off: `, `background_read_missing: `, `rate_limited: `, `partial: `, or `not_found: ` when no recorded workout has the id) and names no workout.
 - OpenVitals' own data, with origin `openvitals`:
