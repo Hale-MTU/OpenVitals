@@ -3,6 +3,7 @@ package tech.mmarca.openvitals.di
 import android.content.Context
 import androidx.room.Room
 import dagger.Module
+import kotlinx.coroutines.Dispatchers
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -26,7 +27,11 @@ object MirrorModule {
             context,
             HealthMirrorDatabase::class.java,
             HealthMirrorDatabase.FILE_NAME,
-        ).build()
+        )
+            // Not Room's default four-thread executor: a dashboard starts some twenty reads at once,
+            // and on that executor a read of nothing waited 60 ms on average behind the others.
+            .setQueryCoroutineContext(Dispatchers.IO)
+            .build()
 
     @Provides
     @Singleton

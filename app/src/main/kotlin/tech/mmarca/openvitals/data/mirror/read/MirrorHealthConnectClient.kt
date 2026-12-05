@@ -64,6 +64,8 @@ internal class MirrorHealthConnectClient(
     private val onLocalWrite: () -> Unit = {},
     private val nowMillis: () -> Long = System::currentTimeMillis,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
+    /** Told how long each page took in SQL and in decoding, for the performance log. */
+    private val trace: ((String) -> Unit)? = null,
 ) : HealthConnectClient by source {
 
     override suspend fun <T : Record> readRecords(request: ReadRecordsRequest<T>): ReadRecordsResponse<T> {
@@ -257,8 +259,14 @@ internal class MirrorHealthConnectClient(
         val origins = request.dataOriginFilter.map { it.packageName }.toSet()
         val kept = ArrayList<T>(minOf(pageSize, InitialCapacity))
         var position = cursor ?: PageCursor.start(request.ascendingOrder)
+        var queryNanos = 0L
+        var decodeNanos = 0L
+        var next: String? = null
         while (kept.size < pageSize) {
+            val queried = System.nanoTime()
             val rows = scan(type, request.ascendingOrder, range, position, pageSize)
+            val decoding = System.nanoTime()
+            queryNanos += decoding - queried
             for (row in rows) {
                 position = PageCursor(row.startMillis, row.rowId)
                 if (origins.isNotEmpty() && row.originPackage !in origins) continue
@@ -267,10 +275,15 @@ internal class MirrorHealthConnectClient(
                 kept += row.toRecord() as T
                 if (kept.size == pageSize) break
             }
-            if (rows.size < pageSize && kept.size < pageSize) return HealthRecordInternals.readRecordsResponse(kept, null)
-            if (rows.isEmpty()) return HealthRecordInternals.readRecordsResponse(kept, null)
+            decodeNanos += System.nanoTime() - decoding
+            if (rows.size < pageSize && kept.size < pageSize || rows.isEmpty()) break
+            if (kept.size == pageSize) next = position.encode()
         }
-        return HealthRecordInternals.readRecordsResponse(kept, position.encode())
+        trace?.invoke(
+            "mirror.readPage type=${type.name} records=${kept.size} " +
+                "queryMs=${queryNanos / 1_000_000} decodeMs=${decodeNanos / 1_000_000}",
+        )
+        return HealthRecordInternals.readRecordsResponse(kept, next)
     }
 
     private suspend fun scan(

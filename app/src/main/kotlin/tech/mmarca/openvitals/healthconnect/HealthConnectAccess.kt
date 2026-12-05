@@ -63,6 +63,7 @@ class HealthConnectAccess @Inject constructor(
             database = mirrorDatabase,
             outbox = outbox,
             onLocalWrite = writeEpoch::bump,
+            trace = { android.util.Log.d("OpenVitalsPerf", it) },
         )
     }
 
