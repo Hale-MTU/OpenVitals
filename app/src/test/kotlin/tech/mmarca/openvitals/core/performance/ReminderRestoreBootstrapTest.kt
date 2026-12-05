@@ -6,6 +6,7 @@ import io.mockk.verify
 import org.junit.Test
 import tech.mmarca.openvitals.features.cycle.reminders.CycleReminderController
 import tech.mmarca.openvitals.features.hydration.reminders.HydrationReminderController
+import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderController
 import tech.mmarca.openvitals.features.mindfulness.reminders.MindfulnessReminderController
 
 /**
@@ -18,6 +19,7 @@ class ReminderRestoreBootstrapTest {
     private val hydration = mockk<HydrationReminderController>(relaxed = true)
     private val mindfulness = mockk<MindfulnessReminderController>(relaxed = true)
     private val cycle = mockk<CycleReminderController>(relaxed = true)
+    private val medication = mockk<MedicationReminderController>(relaxed = true)
 
     @Test
     fun `coming to the foreground restores every schedule`() {
@@ -26,16 +28,20 @@ class ReminderRestoreBootstrapTest {
         verify(exactly = 1) { hydration.restoreSchedule(any()) }
         verify(exactly = 1) { mindfulness.restoreSchedule(any()) }
         verify(exactly = 1) { cycle.restoreSchedule(any()) }
+        // Coming to the foreground does not put back a reminder the user swiped away.
+        verify(exactly = 1) { medication.restoreSchedule(repost = false, onComplete = any()) }
     }
 
     @Test
     fun `a controller that throws does not starve the others`() {
         every { hydration.restoreSchedule(any()) } throws IllegalStateException("no alarm manager")
         every { mindfulness.restoreSchedule(any()) } throws IllegalStateException("no alarm manager")
+        every { cycle.restoreSchedule(any()) } throws IllegalStateException("no alarm manager")
 
         bootstrap().onStart(mockk(relaxed = true))
 
         verify(exactly = 1) { cycle.restoreSchedule(any()) }
+        verify(exactly = 1) { medication.restoreSchedule(any(), any()) }
     }
 
     @Test
@@ -56,5 +62,6 @@ class ReminderRestoreBootstrapTest {
         hydrationReminderController = hydration,
         mindfulnessReminderController = mindfulness,
         cycleReminderController = cycle,
+        medicationReminderController = medication,
     )
 }

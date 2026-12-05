@@ -2,7 +2,7 @@
 
 > **Status:** Current implemented behavior.
 > **Audience:** Users and contributors.
-> **Implementation:** `features/hydration/reminders`, `features/mindfulness/reminders`, `features/cycle/reminders`, `features/settings`.
+> **Implementation:** `features/hydration/reminders`, `features/mindfulness/reminders`, `features/cycle/reminders`, `features/medications/reminders`, `core/reminders`, `features/settings`.
 > **Navigation:** hydration detail, mindfulness detail, Settings → Cycle, reminder-related settings.
 > **Related:** [Feature map](feature-map.md), [Hydration](hydration.md), [Mindfulness](mindfulness.md), [Cycle tracking](cycle-tracking.md).
 
@@ -36,6 +36,24 @@ What the notification shows is a separate choice: **concealed** (a neutral "Remi
 
 The schedule is recomputed after every day-log save, delete, exclusion or backfill and every settings change, so a reminder that no longer applies is cancelled rather than shown late. Turning the reminders on asks for the notification permission first and enables them once it is granted. The estimate is read strictly and only with the background-read grant; without it, or when Health Connect cannot answer, the window and late-cycle alarms already armed stay as they are and are re-planned the next time the app opens, like the other reminders.
 
+## Medication Reminders
+
+Medication reminders are off until turned on from the medications screen, which asks for the notification permission first. A dose that came due before they were turned on is not announced.
+
+- **One notification per time of day.** The medications due at 08:00 share one notification. With one medication it reads its name and amount, with several it lists them.
+- **Three buttons:** Taken, Skip, and In 10 minutes. With several medications the first two read All taken and Skip all. A button names the day, the time and the medications its notification showed, so a tap after midnight logs last night's dose, and never a medication added since.
+- **A button does not overwrite the app.** Taken and Skip write only where nothing was said of the dose yet.
+- **A follow-up, once,** half an hour after the first, when the dose is still not logged. It can be turned off.
+- **A snooze** takes the notification away and brings it back ten minutes later, with a sound.
+- **Only the latest dose of a medication has a notification.** When the evening dose comes due, a morning one still unanswered goes; it shows in the app as not logged.
+- **A late alarm still announces the dose,** worded "Scheduled for 08:00", up to four hours late, and never past half the way to that medication's next dose. Later than that, the dose is only recorded as never announced.
+- **The lock screen** shows that a medication reminder is there and when it was for. It never shows a medication's name.
+- **After a restart or an app update** the notifications still worth showing are put back, quietly. Coming back to the app does not bring back one that was swiped away.
+
+No exact-alarm permission is used. The moment to wake at is given to Android twice: once as an alarm allowed while the phone idles, and once as an alarm to be delivered within a ten-minute window. Android may still deliver either late, most of all while saving battery. The medications screen says how many reminders of the last seven days arrived more than fifteen minutes late or not at all, when any did.
+
+What is shown, and when, is decided by `MedicationReminderPlanner` in `domain/medication`, which reads no clock and holds no state, so its rules are tested without a phone. `MedicationReminderController` gathers what it needs, shows what it says, and arms the alarm.
+
 ## Surviving Reboots And Clock Changes
 
 Reminders are scheduled as wall-clock alarms, so the schedule is re-armed after:
@@ -45,7 +63,7 @@ Reminders are scheduled as wall-clock alarms, so the schedule is re-armed after:
 - A time zone change.
 - A manual or network clock change.
 
-Without the re-arm, an alarm set before the change would fire at the old absolute instant, which is the wrong time of day. Hydration, mindfulness, and cycle reminders are restored the same way.
+Without the re-arm, an alarm set before the change would fire at the old absolute instant, which is the wrong time of day. Hydration, mindfulness, cycle and medication reminders are restored the same way. A medication dose is known by its day and time on the clock, so after a change of time zone a dose already announced is not announced as new.
 
 ## Android Permissions
 

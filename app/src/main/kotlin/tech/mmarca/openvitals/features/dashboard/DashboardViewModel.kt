@@ -8,6 +8,7 @@ import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.performance.DefaultDispatcherProvider
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
+import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
 import tech.mmarca.openvitals.core.performance.DispatcherProvider
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
@@ -37,6 +38,7 @@ import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.sync.BodyEnergyChainSyncService
 import tech.mmarca.openvitals.data.sync.HistorySyncScheduler
 import tech.mmarca.openvitals.features.homewidgets.HomeWidgetRefreshScheduler
+import tech.mmarca.openvitals.features.medications.dashboardTile
 import java.time.LocalDate
 import tech.mmarca.openvitals.healthconnect.HealthConnectFeature
 import tech.mmarca.openvitals.healthconnect.withHealthConnectReadOutcome
@@ -78,9 +80,11 @@ class DashboardViewModel @Inject constructor(
     private val chainSyncService: BodyEnergyChainSyncService? = null,
     private val medicalRecords: MedicalRecordsRepository? = null,
     private val foregroundGate: AppForegroundGate? = null,
+    private val mirrorSync: MirrorSync? = null,
     private val openWatchLink: tech.mmarca.openvitals.openwatch.OpenWatchLink? = null,
     private val writeEpoch: tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch? = null,
     private val widgetSizePrefs: DashboardWidgetSizePreferences? = null,
+    private val medications: tech.mmarca.openvitals.data.repository.contract.MedicationRepository? = null,
 ) : ViewModel() {
 
     val minimumOnboardingPermissions get() = repository.minimumOnboardingPermissions
@@ -126,19 +130,29 @@ class DashboardViewModel @Inject constructor(
      */
     private var inFlightLoadDate: LocalDate? = null
 
-    /** Lets a resume keep the day on screen. Absent without the signals it reads, and then every resume reloads. */
-    private val resumeFreshness = foregroundGate?.let { gate ->
-        writeEpoch?.let { writes ->
-            DashboardResumeFreshness({ gate.foregroundEpoch }, { writes.value + prefs.changeEpoch })
-        }
+    /** Lets a resume keep the day on screen. Absent without the write count, and then every resume reloads. */
+    private val resumeFreshness = writeEpoch?.let { writes ->
+        DashboardResumeFreshness({ writes.value + prefs.changeEpoch })
     }
 
     init {
         observeOpenWatch()
+        observeMedications()
         observeSensorStatus()
         observeBodyEnergyRebuild()
         observeRateLimit()
+        observeMirror()
         load(_uiState.value.selectedDate)
+    }
+
+    /** A pull of the local copy brought something new: the day on screen is read again from it. */
+    private fun observeMirror() {
+        val sync = mirrorSync ?: return
+        viewModelScope.launch {
+            sync.dataChanged.collect {
+                if (inFlightLoadDate == null) forceLoad(_uiState.value.selectedDate, RefreshMode.NORMAL)
+            }
+        }
     }
 
     /** The banner counts down from the deadline; when it passes, the degraded tiles are asked for again. */
@@ -195,6 +209,24 @@ class DashboardViewModel @Inject constructor(
                     rebuildDisplay()
                 }
             }
+        }
+    }
+
+    /** The medications tile follows the app's own tables: a change there reads it again, and so does a return to the screen. */
+    private fun observeMedications() {
+        val repository = medications ?: return
+        viewModelScope.launch {
+            refreshMedicationsTile()
+            repository.changes().collect { refreshMedicationsTile() }
+        }
+    }
+
+    private suspend fun refreshMedicationsTile() {
+        val tile = runCatching { medications?.dashboardTile(java.time.LocalDateTime.now()) }
+            .getOrElse { if (it is CancellationException) throw it else null }
+        if (tile != _uiState.value.medications) {
+            _uiState.update { it.copy(medications = tile) }
+            rebuildDisplay()
         }
     }
 
@@ -282,9 +314,10 @@ class DashboardViewModel @Inject constructor(
 
     fun resumeCurrentDay() {
         refreshPreferences()
-        // ON_RESUME is the only signal that Health Connect data may have changed, so
-        // a return to today reloads, unless the app never left the foreground and
-        // changed nothing itself since a recent load: see [DashboardResumeFreshness].
+        // A dose may have come due while the screen was away, whether or not the day's readings are fresh.
+        viewModelScope.launch { refreshMedicationsTile() }
+        // A return to today reloads unless this app changed nothing since a recent load:
+        // see [DashboardResumeFreshness]. Other apps' writes arrive through the copy's pull.
         if (!userPinnedPastDay) {
             val today = LocalDate.now()
             if (_uiState.value.selectedDate == today && resumeFreshness?.isFresh(today) == true) return
@@ -727,6 +760,7 @@ class DashboardViewModel @Inject constructor(
             includeUnsupported = _uiState.value.isEditingDashboard,
             medicalRecordsAvailable = medicalRecords?.isAvailable() == true,
             openWatch = _uiState.value.openWatch,
+            medications = _uiState.value.medications,
         )
             // A reload marks every tile loading. Without the last answers, the sort would reshuffle.
             .withLastDemoted(_uiState.value.display.lastDemoted)

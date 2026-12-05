@@ -21,7 +21,6 @@ import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.HeartRateThresholds
 import tech.mmarca.healthcalculations.model.HeartRateSummary
 import tech.mmarca.healthcalculations.model.HrvSample
-import tech.mmarca.openvitals.domain.model.RefreshMode
 import tech.mmarca.healthcalculations.model.RestingHeartRateSample
 import tech.mmarca.healthcalculations.model.BloodGlucoseEntry
 import tech.mmarca.healthcalculations.model.BloodPressureEntry
@@ -40,7 +39,6 @@ import tech.mmarca.openvitals.data.repository.contract.HeartThresholdPreferences
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
 import tech.mmarca.openvitals.data.repository.VitalsPeriodMetric
 import tech.mmarca.openvitals.data.repository.contract.VitalsRepository
-import tech.mmarca.openvitals.data.sync.VitalsHistorySyncService
 import tech.mmarca.healthcalculations.preferences.BloodPressureGuideline
 import tech.mmarca.openvitals.domain.usecase.HeartPeriodLoadRequest
 import tech.mmarca.openvitals.domain.usecase.LoadHeartPeriodUseCase
@@ -150,7 +148,6 @@ class HeartViewModel @Inject constructor(
     private val vitalsRepository: VitalsRepository,
     private val periodPreferences: PeriodPreferences,
     private val heartThresholdPreferences: HeartThresholdPreferences,
-    private val vitalsSync: VitalsHistorySyncService,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -243,7 +240,7 @@ class HeartViewModel @Inject constructor(
     fun resumeCurrentPeriod(refreshCurrent: Boolean = false) {
         val selection = periodDriver.resumeCurrentPeriod()
         if (selection == null) {
-            if (refreshCurrent) load(RefreshMode.FORCE)
+            if (refreshCurrent) load()
             return
         }
         applyPeriodSelection(selection)
@@ -283,34 +280,18 @@ class HeartViewModel @Inject constructor(
             runCatching {
                 vitalsRepository.deleteVitalsMeasurementEntry(type, entryId)
             }.onSuccess {
-                load(RefreshMode.FORCE)
+                load()
             }.onFailure { error ->
                 _uiState.value = previous.copy(error = error.toScreenError())
             }
         }
     }
 
-    /**
-     * Kicks the vitals history sync once per open, after the first load; one reload when it
-     * completes. Only the wait lives in this scope. The run belongs to the service, so leaving
-     * the screen does not stop it.
-     */
-    private fun kickVitalsHistorySyncOnce() {
-        if (vitalsSyncKicked) return
-        vitalsSyncKicked = true
-        viewModelScope.launch {
-            runCatching { vitalsSync.syncAll() }
-            load()
-        }
-    }
-
-    private var vitalsSyncKicked = false
-
     fun onVitalsPermissionsResult(granted: Set<String>) {
-        load(RefreshMode.FORCE)
+        load()
     }
 
-    fun load(refreshMode: RefreshMode = RefreshMode.NORMAL) {
+    fun load() {
         loadCoordinator.launch(viewModelScope) load@{
             val query = PeriodLoadQuery(
                 range = periodDriver.selection.selectedRange,
@@ -323,7 +304,6 @@ class HeartViewModel @Inject constructor(
                 loadHeartPeriodUseCase(
                     query = query,
                     request = selectedMetric.toLoadRequest(),
-                    refreshMode = refreshMode,
                 )
             }.onSuccess { result ->
                 if (!isCurrent) return@load
@@ -337,7 +317,6 @@ class HeartViewModel @Inject constructor(
                 }
                 if (!isCurrent) return@load
                 _uiState.value = loadedState
-                if (selectedMetric == null) kickVitalsHistorySyncOnce()
             }.onFailure {
                 if (!isCurrent) return@load
                 _uiState.value = _uiState.value.copy(

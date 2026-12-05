@@ -114,9 +114,14 @@ class MedicalRecordsSyncStore(
         if (heldBack != null) return false
         val entry = decode(item.payload) ?: return false
         if (entry.type == PATIENT && !samePeople(entry.resource)) return false
-        val local = local ?: return false
+        // Not read yet ("rewrite existing" skips the keys pass): decided in writeItems, which can read them.
+        val local = local ?: return true
+        return wanted(local, item.key, entry)
+    }
+
+    private fun wanted(local: LocalRecords, key: String, entry: IncomingEntry): Boolean {
         // A copy of a record this phone holds counts as already present, whoever wrote it.
-        if (item.key in local.keys) return true
+        if (key in local.keys) return true
         if (local.otherAppBases.any { FhirSourceGrouper.sameBase(it, entry.baseUri) }) return false
         val identity = entry.identity
         if (identity !in local.editTimes) return true
@@ -128,7 +133,10 @@ class MedicalRecordsSyncStore(
     override suspend fun writeItems(items: List<SyncItem>): Set<String> {
         // A Patient record accepted before a later one failed the check is held back too.
         if (heldBack != null) return emptySet()
-        val entries = items.mapNotNull { item -> decode(item.payload)?.let { item.key to it } }
+        val local = loadLocal()
+        val entries = items.mapNotNull { item ->
+            decode(item.payload)?.takeIf { wanted(local, item.key, it) }?.let { item.key to it }
+        }
         if (entries.isEmpty()) return emptySet()
         return try {
             val landed = importEntries(entries.map { it.second })

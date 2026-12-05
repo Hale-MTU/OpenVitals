@@ -16,7 +16,6 @@ import tech.mmarca.healthcalculations.model.DailyRestingHR
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.HeartRateSummary
 import tech.mmarca.healthcalculations.model.HrvSample
-import tech.mmarca.openvitals.domain.model.RefreshMode
 import tech.mmarca.healthcalculations.model.RestingHeartRateSample
 import tech.mmarca.healthcalculations.model.RespiratoryRateEntry
 import tech.mmarca.healthcalculations.model.SkinTemperatureEntry
@@ -145,7 +144,6 @@ class LoadHeartPeriodUseCase @Inject constructor(
     suspend operator fun invoke(
         query: PeriodLoadQuery,
         request: HeartPeriodLoadRequest,
-        refreshMode: RefreshMode = RefreshMode.NORMAL,
     ): HeartPeriodLoadResult =
         when (request) {
             HeartPeriodLoadRequest.Combined -> coroutineScope {
@@ -153,27 +151,21 @@ class LoadHeartPeriodUseCase @Inject constructor(
                     loadHeartPeriod(query, HeartPeriodMetric.ALL).toLoadResult()
                 }
                 val vitals = async {
-                    loadVitalsPeriod(query, VitalsPeriodMetric.ALL, refreshMode).toLoadResult()
+                    loadVitalsPeriod(query, VitalsPeriodMetric.ALL).toLoadResult()
                 }
                 heart.await().merge(vitals.await())
             }
             is HeartPeriodLoadRequest.HeartOnly -> loadHeartPeriod(query, request.metric).toLoadResult()
-            is HeartPeriodLoadRequest.VitalsOnly -> loadVitalsPeriod(
-                query,
-                request.metric,
-                refreshMode,
-            ).toLoadResult()
+            is HeartPeriodLoadRequest.VitalsOnly -> loadVitalsPeriod(query, request.metric).toLoadResult()
         }
 
     private suspend fun loadHeartPeriod(query: PeriodLoadQuery, metric: HeartPeriodMetric): HeartPeriodData =
         heartRepository.loadHeartPeriod(query, metric)
 
-    /** The mode reaches vitals alone: a forced load reads past its daily cache. */
     private suspend fun loadVitalsPeriod(
         query: PeriodLoadQuery,
         metric: VitalsPeriodMetric,
-        refreshMode: RefreshMode,
-    ): VitalsPeriodData = vitalsRepository.loadVitalsPeriod(query, metric, refreshMode)
+    ): VitalsPeriodData = vitalsRepository.loadVitalsPeriod(query, metric)
 }
 
 private fun HeartPeriodData.toLoadResult(): HeartPeriodLoadResult =

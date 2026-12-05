@@ -32,6 +32,8 @@ data class BeverageEntity(
     @ColumnInfo(name = "potassium_grams") val potassiumGrams: Double? = null,
     @ColumnInfo(name = "calcium_grams") val calciumGrams: Double? = null,
     @ColumnInfo(name = "caffeine_grams") val caffeineGrams: Double? = null,
+    /** When the user last changed it, for phone-to-phone sync. 0 for a drink never changed. */
+    @ColumnInfo(name = "updated_at_millis", defaultValue = "0") val updatedAtMillis: Long = 0,
 ) {
     fun toDomain(): CustomHydrationDrink =
         CustomHydrationDrink(

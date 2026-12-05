@@ -343,6 +343,8 @@ dependencies {
     // Real org.json for local tests (the android.jar copy is a throwing stub);
     // used by the Flutter-migration BLE registry tolerance test.
     testImplementation(libs.org.json)
+    // A real SQLite for the JVM tests, so a Room database runs its own SQL in them.
+    testImplementation(libs.androidx.sqlite.bundled.jvm)
     androidTestImplementation(composeBom)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.core)

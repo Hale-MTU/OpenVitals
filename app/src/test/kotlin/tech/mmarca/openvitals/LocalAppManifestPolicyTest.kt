@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
 import tech.mmarca.openvitals.sharing.contract.DataSharingGroup
 
 class LocalAppManifestPolicyTest {
@@ -72,6 +73,22 @@ class LocalAppManifestPolicyTest {
             assertTrue(
                 "$directory must be excluded from device transfer.",
                 transfer.contains("""<exclude domain="file" path="$directory" />"""),
+            )
+        }
+    }
+
+    @Test
+    fun `the local copy of Health Connect stays behind when the phone is transferred`() {
+        // Its ids and change tokens belong to this phone's Health Connect. SQLite keeps the
+        // database in up to three files beside the main one, and each is a path of its own.
+        val rules = File("src/main/res/xml/data_extraction_rules.xml").readText()
+        val transfer = rules.substringAfter("<device-transfer>").substringBefore("</device-transfer>")
+
+        listOf("", "-wal", "-shm", "-journal").forEach { suffix ->
+            val file = HealthMirrorDatabase.FILE_NAME + suffix
+            assertTrue(
+                "$file must be excluded from device transfer.",
+                transfer.contains("""<exclude domain="database" path="$file" />"""),
             )
         }
     }

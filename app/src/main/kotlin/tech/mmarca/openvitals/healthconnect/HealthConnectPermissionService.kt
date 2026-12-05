@@ -503,9 +503,7 @@ internal class HealthConnectPermissionService(
             feature = HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION,
             logName = "mindfulness",
         )
-        val available = status == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
-        Log.d(TAG, "mindfulnessFeatureStatus=$status available=$available ${diagnostics.summary()}")
-        return available
+        return status == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
     }
 
     fun isHealthDataHistoryAvailable(): Boolean {
@@ -515,9 +513,7 @@ internal class HealthConnectPermissionService(
             feature = HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY,
             logName = "history",
         )
-        val available = status == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
-        Log.d(TAG, "historyFeatureStatus=$status available=$available ${diagnostics.summary()}")
-        return available
+        return status == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
     }
 
     fun isBackgroundHealthDataReadAvailable(): Boolean {
@@ -527,9 +523,7 @@ internal class HealthConnectPermissionService(
             feature = HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND,
             logName = "background",
         )
-        val available = status == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
-        Log.d(TAG, "backgroundFeatureStatus=$status available=$available ${diagnostics.summary()}")
-        return available
+        return status == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
     }
 
     fun isSkinTemperatureAvailable(): Boolean =
@@ -554,21 +548,17 @@ internal class HealthConnectPermissionService(
         if (availabilityService.availability() != HealthConnectAvailability.AVAILABLE) return false
 
         val status = featureStatusCached(feature, logName)
-        val available = status == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
-        Log.d(TAG, "${logName}FeatureStatus=$status available=$available ${diagnostics.summary()}")
-        return available
+        return status == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
     }
 
     suspend fun grantedPermissions(): Set<String> {
         freshGrantedPermissions()?.let { cached ->
-            Log.d(TAG, "grantedPermissions(cache) count=${cached.size} ${diagnostics.summary()}")
             return cached
         }
 
         return grantedPermissionsMutex.withLock {
             // Whoever held the lock may have just filled the cache.
             freshGrantedPermissions()?.let { cached ->
-                Log.d(TAG, "grantedPermissions(cache) count=${cached.size} ${diagnostics.summary()}")
                 return@withLock cached
             }
             loadGrantedPermissions()
@@ -632,7 +622,6 @@ internal class HealthConnectPermissionService(
     private fun featureStatusCached(feature: Int, logName: String): Int {
         synchronized(featureStatusCacheLock) {
             featureStatusCache[feature]?.let { cached ->
-                Log.d(TAG, "features.getFeatureStatus[$logName](cache) status=$cached ${diagnostics.summary()}")
                 return cached
             }
         }

@@ -5,6 +5,8 @@ import java.time.LocalDate
 import tech.mmarca.healthcalculations.model.BpMealContext
 import tech.mmarca.healthcalculations.model.BpRecordValues
 import tech.mmarca.healthcalculations.preferences.SleepWindow
+import tech.mmarca.openvitals.domain.medication.MedicationPlan
+import tech.mmarca.openvitals.domain.medication.PeriodCounts
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.openvitals.domain.preferences.UnitQuantity
 
@@ -131,7 +133,10 @@ enum class ReportGranularity {
     MONTHLY,
 }
 
-/** What the user asked for. [start]..[end] are inclusive local dates. [includeMedicalRecords] adds the medical section. */
+/**
+ * What the user asked for. [start]..[end] are inclusive local dates. [includeMedicalRecords] adds the medical
+ * section, and [includeMedications] the medications tracked in the app.
+ */
 data class ReportRequest(
     val metrics: Set<ReportMetric>,
     val granularity: ReportGranularity,
@@ -140,6 +145,7 @@ data class ReportRequest(
     val sleepWindow: SleepWindow = SleepWindow.Default,
     val weekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
     val includeMedicalRecords: Boolean = false,
+    val includeMedications: Boolean = false,
 )
 
 /**
@@ -394,7 +400,8 @@ data class ReportCycleDetail(
 
 /**
  * One medical record in the report, as received. [date] is the FHIR date as written. [status]
- * is the FHIR code. [value] and [flag] are a lab result's, as the lab set them.
+ * is the FHIR code. [value] and [flag] are a lab result's, as the lab set them. [dosage] is a
+ * medication's, as written, or its dose where the record gives only that.
  */
 data class ReportMedicalRow(
     val title: String?,
@@ -404,6 +411,7 @@ data class ReportMedicalRow(
     val source: String?,
     val value: String? = null,
     val flag: String? = null,
+    val dosage: String? = null,
 )
 
 /**
@@ -424,6 +432,18 @@ data class ReportMedicalSection(
 )
 
 /**
+ * A medication tracked in the app, for the report: the plan as it stands, the last day it was
+ * taken when that day has passed or it was archived, and the doses of the range. Counts only, as
+ * on the medications screen: no share of doses taken is worked out.
+ */
+data class ReportMedicationRow(val plan: MedicationPlan, val lastDay: LocalDate?, val counts: PeriodCounts)
+
+/** The medications taken at some time in the range: those still [inUse], then those [ended]. */
+data class ReportMedicationSection(val inUse: List<ReportMedicationRow>, val ended: List<ReportMedicationRow>) {
+    val isEmpty: Boolean get() = inUse.isEmpty() && ended.isEmpty()
+}
+
+/**
  * Everything the PDF renderer consumes. [effectiveStart] is later than the
  * requested start when the history permission clamps reads.
  */
@@ -437,4 +457,8 @@ data class ReportData(
     val results: List<ReportMetricResult>,
     val generatedAt: Instant,
     val medical: ReportMedicalSection? = null,
-)
+    val medications: ReportMedicationSection? = null,
+) {
+    /** Nothing was asked for but the medications: the report is then their list. */
+    val isMedicationListOnly: Boolean get() = medications != null && medical == null && request.metrics.isEmpty()
+}

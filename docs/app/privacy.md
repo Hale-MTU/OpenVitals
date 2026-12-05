@@ -13,10 +13,14 @@ The local app:
 - Does not upload health data to an OpenVitals server.
 - Does not include ads.
 - Does not include an analytics SDK.
-- Reads supported records through Health Connect.
+- Reads supported records through Health Connect, and keeps a local copy of what it reads.
 - Writes supported records only after an explicit save, import, record, edit, or delete action.
 
 Local app preferences may include onboarding state, acknowledged permission prompts, unit settings, language, theme, widget order, goals, reminders, Body Energy calibration, timer settings, paired device settings, display choices, and the cycle tracking contexts, age band and cycle reminder settings, which live in their own preferences file.
+
+## The Local Copy Of Health Connect
+
+OpenVitals keeps a copy of the Health Connect records it may read, medical records included, in its own database (`health_mirror.db`), so a screen opens from the phone's storage instead of waiting on Health Connect and its rate limit. The copy holds what Health Connect gave the app and nothing else: the data types the user granted, as far back as Health Connect allows. It is brought level with Health Connect each time the app comes to the foreground, and hourly in the background only while the background-read grant is held; without that grant Health Connect shows a background read this app's own records only, so the app does not pull then. When a read grant is taken back, the copy of other apps' records of that type is removed at the next pull; the app's own stay, as they do in Health Connect. The copy stays in the app's private storage, is not encrypted by the app (Android encrypts the storage itself, as it does Health Connect's), is excluded from cloud backup, and is not part of a transfer to a new phone: the new phone builds its own. While Health Connect is paused in the app, the copy is not updated and the screens keep showing it. See [Health Connect mirror](../engineering/architecture.md#health-connect-mirror).
 
 ## No Internet Permission
 
@@ -39,7 +43,7 @@ With OpenWatch installed, the two apps also talk on the phone through [OpenLink]
 
 ### Phone-To-Phone Sync
 
-Sync copies Health Connect records from one phone to another over a paired Bluetooth Classic link. One phone is made discoverable and the other scans for it. The user chooses how far back to sync and which data categories to accept. Before any record moves, the phones agree on a fresh key and both show the same six digits; the user confirms on both that they match, which rules out a device in between. The records then travel encrypted with that key (AES-256-GCM), on top of Bluetooth's own encryption. The key is never stored. No server or account is involved at any point. See [Sync with another phone](../features/device-sync.md).
+Sync copies Health Connect records, and when the user chooses Files the kept medical documents, offline maps and elevation tiles, from one phone to another over a paired Bluetooth Classic link. One phone is made discoverable and the other scans for it. The user chooses how far back to sync and which data categories to accept. Before any record moves, the phones agree on a fresh key and both show the same six digits; the user confirms on both that they match, which rules out a device in between. The records then travel encrypted with that key (AES-256-GCM), on top of Bluetooth's own encryption. The key is never stored. No server or account is involved at any point. See [Sync with another phone](../features/device-sync.md).
 
 ## Health Connect Records
 
@@ -57,7 +61,7 @@ Health Connect stores medical records as FHIR resources, on Android 14 and newer
 - Records are shown as Health Connect holds them. Nothing is computed from them, and a value is flagged only when the source flagged it.
 - Imports and exports are file based. Nothing is fetched from a server. The import report counts what was written, held back or refused by record type and reason, and holds no record's content or id, no file, source or app name and no address.
 - A SMART Health Card can also be scanned with the camera. `CAMERA` is asked for only when Scan is tapped; frames are analysed in memory and never stored. A card's signature is not checked, since that needs the issuer's keys from the network, and its records are tagged as not verified.
-- OpenVitals keeps no copy of records. The one exception is a saved document: an imported file the user chose to keep, in app-private storage with a Room index, not backed up.
+- Medical records are in the local copy of Health Connect like every other record (see above). Besides that, a saved document is kept: an imported file the user chose to keep, in app-private storage with a Room index, not backed up.
 - Phone-to-phone sync carries medical records in full when the category is selected on both phones. Saved documents stay on the phone.
 
 ## Sensitive Data

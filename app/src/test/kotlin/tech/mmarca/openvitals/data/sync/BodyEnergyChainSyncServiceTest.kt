@@ -141,6 +141,7 @@ class BodyEnergyChainSyncServiceTest {
         readsOtherAppsData: Boolean = true,
         zoneSource: () -> ZoneId = { TestZone },
         maxDaysPerPass: Long = Long.MAX_VALUE,
+        readsAreLocal: Boolean = false,
     ) = BodyEnergyChainSyncService(
         readsOtherAppsData = { readsOtherAppsData },
         repository = repository,
@@ -152,7 +153,17 @@ class BodyEnergyChainSyncServiceTest {
         windowDays = windowDays,
         elapsedMillis = { elapsed },
         maxDaysPerPass = maxDaysPerPass,
+        readsAreLocal = { readsAreLocal },
     )
+
+    @Test
+    fun `once the local copy holds the history, one pass walks the whole window`() = runTest {
+        val service = service(windowDays = 8L, maxDaysPerPass = 3L, readsAreLocal = true)
+
+        service.syncAll()
+
+        assertEquals((7L downTo 1L).map { today.minusDays(it) }, repository.requested)
+    }
 
     @Test
     fun `a cold chain is walked a few days a pass, and the next pass carries on where it stopped`() = runTest {

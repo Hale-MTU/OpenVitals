@@ -17,26 +17,27 @@ import tech.mmarca.openvitals.data.local.cycle.PillIntakeEntity
 import tech.mmarca.openvitals.data.local.food.FoodDao
 import tech.mmarca.openvitals.data.local.food.FoodEntity
 import tech.mmarca.openvitals.data.local.food.FoodNutrientEntity
-import tech.mmarca.openvitals.data.local.heartratecache.HeartRateDayCacheDao
-import tech.mmarca.openvitals.data.local.heartratecache.HeartRateDayEntity
 import tech.mmarca.openvitals.data.local.medical.MedicalDocumentDao
 import tech.mmarca.openvitals.data.local.medical.MedicalDocumentEntity
 import tech.mmarca.openvitals.data.local.medical.MedicalDocumentRecordEntity
+import tech.mmarca.openvitals.data.local.medication.MedicationDao
+import tech.mmarca.openvitals.data.local.medication.MedicationDoseEntity
+import tech.mmarca.openvitals.data.local.medication.MedicationEntity
+import tech.mmarca.openvitals.data.local.medication.MedicationReminderSlotEntity
+import tech.mmarca.openvitals.data.local.medication.MedicationScheduleEntity
+import tech.mmarca.openvitals.data.local.medication.MedicationScheduleTimeEntity
 import tech.mmarca.openvitals.data.local.syncorigin.SyncedRecordOriginDao
 import tech.mmarca.openvitals.data.local.syncorigin.SyncedRecordOriginEntity
-import tech.mmarca.openvitals.data.local.vitalscache.VitalsDailyAggregateEntity
-import tech.mmarca.openvitals.data.local.vitalscache.VitalsDailyCacheDao
-import tech.mmarca.openvitals.data.local.vitalscache.VitalsSyncCursorEntity
+import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyChainCursorKey
+import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyCursorEntity
 
 @Database(
     entities = [
         BeverageEntity::class,
-        VitalsDailyAggregateEntity::class,
-        VitalsSyncCursorEntity::class,
+        BodyEnergyCursorEntity::class,
         BodyEnergyDayEntity::class,
         BodyEnergyBucketEntity::class,
         SyncedRecordOriginEntity::class,
-        HeartRateDayEntity::class,
         FoodEntity::class,
         FoodNutrientEntity::class,
         CycleJournalEntryEntity::class,
@@ -44,6 +45,11 @@ import tech.mmarca.openvitals.data.local.vitalscache.VitalsSyncCursorEntity
         PillIntakeEntity::class,
         MedicalDocumentEntity::class,
         MedicalDocumentRecordEntity::class,
+        MedicationEntity::class,
+        MedicationScheduleEntity::class,
+        MedicationScheduleTimeEntity::class,
+        MedicationDoseEntity::class,
+        MedicationReminderSlotEntity::class,
     ],
     version = OpenVitalsDatabase.VERSION,
     exportSchema = true,
@@ -51,7 +57,6 @@ import tech.mmarca.openvitals.data.local.vitalscache.VitalsSyncCursorEntity
 abstract class OpenVitalsDatabase : RoomDatabase() {
     abstract fun beverageDao(): BeverageDao
 
-    abstract fun vitalsDailyCacheDao(): VitalsDailyCacheDao
 
     abstract fun bodyEnergyTimelineDao(): BodyEnergyTimelineDao
 
@@ -59,7 +64,6 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
 
     abstract fun syncedRecordOriginDao(): SyncedRecordOriginDao
 
-    abstract fun heartRateDayCacheDao(): HeartRateDayCacheDao
 
     abstract fun foodDao(): FoodDao
 
@@ -69,10 +73,12 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
 
     abstract fun medicalDocumentDao(): MedicalDocumentDao
 
+    abstract fun medicationDao(): MedicationDao
+
 
     companion object {
         /** Raise it with a new migration in [ALL_MIGRATIONS], and commit the schema file Room then writes. */
-        const val VERSION = 18
+        const val VERSION = 22
 
         val MIGRATION_1_3 = beverageMigration(1)
         val MIGRATION_2_3 = beverageMigration(2)
@@ -193,6 +199,51 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
         }
 
         /**
+         * The medications the user tracks, each version of their schedules with its times of day,
+         * what was said of each dose, and what this phone did about each reminder. Creation only:
+         * nothing tracked a medication before, so there is nothing to backfill.
+         */
+        val MIGRATION_18_19 = object : Migration(18, 19) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                createMedicationTables(db)
+            }
+        }
+
+        /**
+         * Drinks and foods carry when they were last changed, so two phones can tell which edit
+         * is newer when they sync them. Rows from before stay at 0, older than any edit.
+         */
+        val MIGRATION_19_20 = object : Migration(19, 20) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                addColumnIfMissing(db, "beverages", "updated_at_millis", "INTEGER NOT NULL DEFAULT 0")
+                addColumnIfMissing(db, "foods", "updated_at_millis", "INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        /**
+         * The vitals daily cache goes: the local copy of Health Connect answers a daily vitals read
+         * from the phone. Its cursor rows go with it; the Body Energy chain's row, kept in the same
+         * table, stays.
+         */
+        val MIGRATION_20_21 = object : Migration(20, 21) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS `vitals_daily_aggregates`")
+                db.execSQL("DELETE FROM `vitals_sync_cursors` WHERE `metric` != '$BodyEnergyChainCursorKey'")
+            }
+        }
+
+        /**
+         * Drops `heart_rate_days`, the cache of each day's time-weighted heart rate. The local copy
+         * of Health Connect keeps heart rate by the minute, which gives every day of a range in one
+         * query; until its minutes are built, the newest days are read from samples as before.
+         */
+        val MIGRATION_21_22 = object : Migration(21, 22) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS `heart_rate_days`")
+            }
+        }
+
+        /**
          * Every migration, in one place. The database builder takes this list, so a migration
          * cannot be written and then left out of it.
          */
@@ -215,6 +266,10 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                 MIGRATION_15_16,
                 MIGRATION_16_17,
                 MIGRATION_17_18,
+                MIGRATION_18_19,
+                MIGRATION_19_20,
+                MIGRATION_20_21,
+                MIGRATION_21_22,
             )
 
         /** `ALTER TABLE ADD COLUMN`, skipped when an earlier creation already carries the column. */
@@ -382,6 +437,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                     `amount_grams` REAL NOT NULL,
                     `is_deleted` INTEGER NOT NULL,
                     `sort_order` INTEGER NOT NULL,
+                    `updated_at_millis` INTEGER NOT NULL DEFAULT 0,
                     PRIMARY KEY(`id`)
                 )
                 """.trimIndent()
@@ -446,6 +502,92 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                     `updated_millis` INTEGER NOT NULL,
                     `written_millis` INTEGER,
                     PRIMARY KEY(`scale_timestamp`, `profile`)
+                )
+                """.trimIndent()
+            )
+        }
+
+        private fun createMedicationTables(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `medications` (
+                    `id` TEXT NOT NULL,
+                    `name` TEXT NOT NULL,
+                    `nickname` TEXT,
+                    `form` TEXT NOT NULL,
+                    `strength_value` REAL,
+                    `strength_unit` TEXT,
+                    `active_ingredient` TEXT,
+                    `codings` TEXT NOT NULL,
+                    `note` TEXT NOT NULL,
+                    `color` TEXT,
+                    `start_date` TEXT NOT NULL,
+                    `end_date` TEXT,
+                    `archived_at_millis` INTEGER,
+                    `origin_source_uri` TEXT,
+                    `origin_resource_type` TEXT,
+                    `origin_resource_id` TEXT,
+                    `created_at_millis` INTEGER NOT NULL,
+                    `updated_at_millis` INTEGER NOT NULL,
+                    `deleted_at_millis` INTEGER,
+                    PRIMARY KEY(`id`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `medication_schedules` (
+                    `medication_id` TEXT NOT NULL,
+                    `effective_from` TEXT NOT NULL,
+                    `effective_to` TEXT,
+                    `kind` TEXT NOT NULL,
+                    `days_of_week` INTEGER NOT NULL,
+                    `interval_days` INTEGER,
+                    `cycle_on_days` INTEGER,
+                    `cycle_off_days` INTEGER,
+                    `anchor_date` TEXT,
+                    `default_quantity` REAL,
+                    PRIMARY KEY(`medication_id`, `effective_from`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `medication_schedule_times` (
+                    `medication_id` TEXT NOT NULL,
+                    `effective_from` TEXT NOT NULL,
+                    `time` TEXT NOT NULL,
+                    `quantity` REAL NOT NULL,
+                    PRIMARY KEY(`medication_id`, `effective_from`, `time`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `medication_doses` (
+                    `medication_id` TEXT NOT NULL,
+                    `slot` TEXT NOT NULL,
+                    `date` TEXT NOT NULL,
+                    `status` TEXT NOT NULL,
+                    `quantity` REAL,
+                    `taken_at_millis` INTEGER,
+                    `zone_offset_seconds` INTEGER,
+                    `updated_at_millis` INTEGER NOT NULL,
+                    PRIMARY KEY(`medication_id`, `slot`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_medication_doses_date` ON `medication_doses` (`date`)")
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `medication_reminder_slots` (
+                    `medication_id` TEXT NOT NULL,
+                    `slot` TEXT NOT NULL,
+                    `due_at_millis` INTEGER NOT NULL,
+                    `notified_at_millis` INTEGER,
+                    `follow_up_at_millis` INTEGER,
+                    `snoozed_until_millis` INTEGER,
+                    PRIMARY KEY(`medication_id`, `slot`)
                 )
                 """.trimIndent()
             )
@@ -520,6 +662,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                     `potassium_grams` REAL,
                     `calcium_grams` REAL,
                     `caffeine_grams` REAL,
+                    `updated_at_millis` INTEGER NOT NULL DEFAULT 0,
                     PRIMARY KEY(`id`)
                 )
                 """.trimIndent()

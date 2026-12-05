@@ -6,6 +6,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import tech.mmarca.openvitals.features.cycle.reminders.CycleReminderController
 import tech.mmarca.openvitals.features.hydration.reminders.HydrationReminderController
+import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderController
 import tech.mmarca.openvitals.features.mindfulness.reminders.MindfulnessReminderController
 
 /**
@@ -19,11 +20,13 @@ class ReminderRestoreBootstrap @Inject constructor(
     private val hydrationReminderController: HydrationReminderController,
     private val mindfulnessReminderController: MindfulnessReminderController,
     private val cycleReminderController: CycleReminderController,
+    private val medicationReminderController: MedicationReminderController,
 ) : DefaultLifecycleObserver {
 
     override fun onStart(owner: LifecycleOwner) {
         runCatching { hydrationReminderController.restoreSchedule() }
         runCatching { mindfulnessReminderController.restoreSchedule() }
         runCatching { cycleReminderController.restoreSchedule() }
+        runCatching { medicationReminderController.restoreSchedule() }
     }
 }

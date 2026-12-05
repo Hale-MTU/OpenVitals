@@ -6,9 +6,13 @@ import tech.mmarca.openvitals.features.devicesync.bluetooth.DiscoveredSyncDevice
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncProgress
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncReport
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncRole
+import tech.mmarca.openvitals.features.devicesync.store.ActivityExtrasSyncTypes
+import tech.mmarca.openvitals.features.devicesync.store.CatalogSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.CycleJournalSyncTypes
+import tech.mmarca.openvitals.features.devicesync.store.FileSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.MedicalHeldBack
 import tech.mmarca.openvitals.features.devicesync.store.MedicalRecordsSyncTypes
+import tech.mmarca.openvitals.features.devicesync.store.MedicationSyncTypes
 
 /** How far back the user chose to sync. */
 enum class SyncRange { DAYS_30, MONTHS_6, YEAR_1, ALL }
@@ -129,7 +133,7 @@ enum class DeviceSyncCategory(val types: List<String>) {
             "PowerRecord",
         ),
     ),
-    WORKOUTS(listOf("ExerciseSessionRecord", "PlannedExerciseSessionRecord")),
+    WORKOUTS(listOf("ExerciseSessionRecord", "PlannedExerciseSessionRecord") + ActivityExtrasSyncTypes.all),
     HEART(listOf("HeartRateRecord", "RestingHeartRateRecord", "HeartRateVariabilityRmssdRecord")),
     SLEEP(listOf("SleepSessionRecord")),
     BODY(
@@ -155,8 +159,8 @@ enum class DeviceSyncCategory(val types: List<String>) {
             "SkinTemperatureRecord",
         ),
     ),
-    NUTRITION(listOf("NutritionRecord")),
-    HYDRATION(listOf("HydrationRecord")),
+    NUTRITION(listOf("NutritionRecord", CatalogSyncTypes.FOOD)),
+    HYDRATION(listOf("HydrationRecord", CatalogSyncTypes.BEVERAGE)),
     MINDFULNESS(listOf("MindfulnessSessionRecord")),
     CYCLE(
         listOf(
@@ -177,6 +181,12 @@ enum class DeviceSyncCategory(val types: List<String>) {
 
     /** FHIR records in Health Connect. They sync in full, whatever the range. */
     MEDICAL(MedicalRecordsSyncTypes.all),
+
+    /** The medications tracked in the app, in full, and their dose log for the range. Room, so no grant. */
+    MEDICATIONS(MedicationSyncTypes.all),
+
+    /** Kept medical documents, offline map packs and elevation tiles. Off unless chosen: they can be large. */
+    FILES(FileSyncTypes.all),
 }
 
 /** The wizard's whole state, rendered step by step by the screen. */
@@ -193,6 +203,8 @@ data class DeviceSyncState(
     /** The syncable types this device can read and write. The picker offers only these. */
     val availableTypes: Set<String> = emptySet(),
     val selectedTypes: Set<String> = emptySet(),
+    /** Bytes of the files this phone holds, shown beside the files category. */
+    val heldFileBytes: Long = 0L,
     /** Write the other phone's records even when this phone already has them. Off by default. */
     val rewriteExisting: Boolean = false,
     val progress: SyncProgress? = null,

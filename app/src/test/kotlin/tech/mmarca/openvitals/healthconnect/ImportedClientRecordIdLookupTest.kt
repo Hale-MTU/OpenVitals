@@ -32,6 +32,7 @@ import tech.mmarca.openvitals.features.imports.csv.buildCsvClientRecordId
 class ImportedClientRecordIdLookupTest {
 
     private val fake = FakeHealthConnectClient()
+    private val mirrorDatabase = tech.mmarca.openvitals.data.mirror.openMirrorTestDatabase()
 
     @Before
     fun setUp() {
@@ -48,6 +49,7 @@ class ImportedClientRecordIdLookupTest {
 
     @After
     fun tearDown() {
+        mirrorDatabase.close()
         unmockkObject(HealthConnectClient.Companion)
         unmockkStatic(Process::class)
         unmockkStatic(Log::class)
@@ -109,12 +111,20 @@ class ImportedClientRecordIdLookupTest {
     private fun manager(): HealthConnectManager {
         val context = mockk<Context>(relaxed = true)
         every { context.packageName } returns APP_PACKAGE
+        val syncGate = mockk<HealthConnectSyncGate>(relaxed = true)
+        val foregroundGate = AppForegroundGate()
         return HealthConnectManager(
             context = context,
-            syncGate = mockk(relaxed = true),
-            mindfulnessGate = mockk(relaxed = true),
-            foregroundGate = AppForegroundGate(),
-            writeEpoch = tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch(),
+            syncGate = syncGate,
+            foregroundGate = foregroundGate,
+            access = HealthConnectAccess(
+                context = context,
+                syncGate = syncGate,
+                mindfulnessGate = mockk(relaxed = true),
+                foregroundGate = foregroundGate,
+                writeEpoch = tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch(),
+                mirrorDatabase = mirrorDatabase,
+            ),
         )
     }
 

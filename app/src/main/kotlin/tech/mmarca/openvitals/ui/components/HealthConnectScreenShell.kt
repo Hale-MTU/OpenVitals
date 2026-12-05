@@ -117,11 +117,11 @@ fun HealthConnectScreenShell(
         modifier = modifier,
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            if (showInlineSyncBanner && (uxState.syncPaused || uxState.isLoading || uxState.rateLimitDeadlineEpochMillis != null)) {
+            // No refusal countdown here: a screen reads the local copy, which answers through one.
+            if (showInlineSyncBanner && (uxState.syncPaused || uxState.isLoading)) {
                 HealthConnectSyncStatusBanner(
                     syncPaused = uxState.syncPaused,
                     syncInProgress = uxState.isLoading && !uxState.syncPaused,
-                    rateLimitDeadlineEpochMillis = uxState.rateLimitDeadlineEpochMillis,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 4.dp)

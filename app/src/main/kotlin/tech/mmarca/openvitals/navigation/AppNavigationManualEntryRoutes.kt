@@ -85,6 +85,9 @@ internal fun NavGraphBuilder.manualEntryRoutes(
                 onOpenWorkoutPlans = {
                     navController.navigate(Screen.WorkoutPlans.route)
                 },
+                onOpenMedications = {
+                    navController.navigate(Screen.Medications.route)
+                },
             )
         }
     }

@@ -36,6 +36,8 @@ object DashboardPresentationMapper {
         openWatch: tech.mmarca.openvitals.openwatch.OpenWatchTileDisplay? = null,
         /** Tiles whose last read Health Connect refused. They are not sorted as empty. */
         degradedWidgets: Set<DashboardWidgetId> = emptySet(),
+        /** The medications tile; null hides it. */
+        medications: tech.mmarca.openvitals.features.medications.MedicationsTileDisplay? = null,
     ): DashboardDisplayState {
         val sleepGoalMs = (dailyGoals.sleepHours * 60.0 * 60.0 * 1000.0).toLong()
         val supportedMetrics = data.supportedMetrics
@@ -56,6 +58,7 @@ object DashboardPresentationMapper {
                     bodyEnergySetupCompleted = bodyEnergySetupCompleted,
                     medicalRecordsAvailable = medicalRecordsAvailable,
                     openWatch = openWatch,
+                    medications = medications,
                 ) ?: return@forEach
                 if (!isSupported) unsupportedIds += widgetId
                 val detail = DashboardTileDetailMapper.detailFor(
@@ -83,6 +86,7 @@ object DashboardPresentationMapper {
         bodyEnergySetupCompleted: Boolean,
         medicalRecordsAvailable: Boolean = false,
         openWatch: tech.mmarca.openvitals.openwatch.OpenWatchTileDisplay? = null,
+        medications: tech.mmarca.openvitals.features.medications.MedicationsTileDisplay? = null,
     ): DashboardWidgetDisplayModel? = when (widgetId) {
         DashboardWidgetId.STEPS -> metricWidget(
             id = widgetId,
@@ -426,6 +430,10 @@ object DashboardPresentationMapper {
         // No OpenWatch, or no watch in it: no tile, and none in the add tray either.
         DashboardWidgetId.OPENWATCH -> openWatch?.let {
             DashboardWidgetDisplayModel(id = widgetId, openWatch = it, isLoading = isLoading)
+        }
+        // No medication in use: no tile, and none in the add tray either. It is about now, so a day's reload does not touch it.
+        DashboardWidgetId.MEDICATIONS -> medications?.let {
+            DashboardWidgetDisplayModel(id = widgetId, value = DisplayValue(it.headline(dateTimeFormatterProvider), ""), medications = it)
         }
         DashboardWidgetId.WORKOUT -> null
     }

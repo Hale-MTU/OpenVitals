@@ -7,7 +7,9 @@ import java.time.Instant
 import kotlin.reflect.KClass
 
 /**
- * Page-streamed read of every record of a type in a range, for sync.
+ * Page-streamed read of every record of a type in a range, for phone-to-phone sync. It reads the
+ * local copy, Health Connect where the copy does not reach yet, so a sync sends what the app holds,
+ * records written here and not yet in Health Connect included.
  * Streamed, not accumulated: a year pinned small heaps at their limit. A
  * page failure throws rather than truncating: a short stream once reported
  * a complete transfer. [action] runs outside the logging envelope.

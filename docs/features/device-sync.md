@@ -53,6 +53,12 @@ The check only works if the users really compare. It uses Android's built-in cry
 
 A typed code cannot do this job. A six-digit code that is proved with a MAC can be guessed offline from one recorded handshake, which is how protocol version 1 worked. Version 2 phones refuse version 1 phones, so both phones need a current build.
 
+## Read From The Local Copy
+
+A phone sends what it holds in its local copy of Health Connect (see [Health Connect mirror](../engineering/architecture.md#health-connect-mirror)), not what it reads from Health Connect during the sync. A range the copy has not reached yet is read from Health Connect. A record saved on this phone that Health Connect has not taken yet is sent too. Received records are saved in the receiving phone's copy and given to its Health Connect by the outbox, at once when it can; while Health Connect refuses, they wait there and show on every screen.
+
+Workouts carry their segments, laps and perceived effort, and every record carries how it was made (by hand, recorded, automatic). These are extra fields an older build reads past, and none of them is part of a record's fingerprint, so a phone on an older version still recognises the records it already has.
+
 ## Re-Syncing Does Not Duplicate
 
 Each record is identified by a fingerprint computed from its own content: the record type, its timestamps, and its values. Both phones compute the same fingerprint for the same logical record.
@@ -75,6 +81,25 @@ The cycle category also carries what the cycle screen keeps outside Health Conne
 
 A day log is fingerprinted by its content, so an unchanged day counts as already present. When both phones edited the same day, the later edit wins and the other is counted as not accepted. Excluded cycles merge; taking a cycle back into the estimates on one phone does not travel. The contexts, age band and hormonal method each move only to a phone that has not declared that part; a part the phone has declared stays. Reminder settings do not move: they are alarms on one phone.
 
+## Drinks, Foods, And What Is Kept Beside A Workout
+
+Three more things the app keeps outside Health Connect travel with their category, between phones that both run this version or later; an older phone never offers them, so it never sees them.
+
+- **Drinks and foods** you made travel with the hydration and nutrition categories. A drink or food is keyed by its id and the time it was last changed, so an unchanged one is already present. When both phones changed it, the later change wins; deleting one is a change like any other. One last changed before this version (time 0) is added where missing and never replaces one. Each phone keeps its own order of the list.
+- **Recording markers and the CoMaps guidance** of a workout travel with the workouts category. Each phone files them under its own id for the workout, so they travel under the workout's sync fingerprint and are filed on arrival under the receiving phone's copy of that workout, found by that fingerprint or by its start time. A workout that already has markers on this phone keeps them.
+
+## Files
+
+The **Files** category, off unless chosen, carries the medical documents you kept from imports, offline map packs, and elevation tiles. The picker shows how much this phone holds.
+
+- Each phone first sends an inventory: the files it holds and the kinds it takes. It then waits up to thirty seconds for the other phone's, and sends only the files of a kind the other phone chose and does not hold. A phone that did not choose files sends no inventory and is sent none. Files go first, so the inventories cross before the records.
+- A map or tile is the same file on both phones when its name and size match; a medical document when its content hash does.
+- A file travels in pieces of 180 KB, each written as it arrives, and is checked against its hash before it is filed. A link that drops mid-file starts that file over at the next sync; the pieces wait in the app's `device_sync` folder, which a phone transfer leaves behind.
+- A medical document arrives with the records it gave. They are named by their source's FHIR address, type and id, and linked to the receiving phone's own source for that address, the one its synced medical records are in.
+- Files are the slowest part of a sync: Bluetooth moves a large map in minutes.
+
+These are record types of their own inside ordinary batches, not new frames, so a phone on an older version, which does not list them, is never sent one.
+
 ## Medical Records
 
 The medical records category carries the FHIR records in Health Connect. It appears when this phone may write medical records and read at least one medical category. Sync never asks for these permissions: the Medical records area asks the first time it opens.
@@ -88,6 +113,20 @@ The medical records category carries the FHIR records in Health Connect. It appe
 
 See [Medical records](medical-records.md).
 
+## Medications
+
+The medications category carries the medications tracked in OpenVitals and the log of their doses. They are kept in the app, not in Health Connect, so they need no permission and the category is always offered.
+
+- A medication travels whole, with every version of its schedule, whatever range is chosen. Half a schedule would be a wrong schedule.
+- Doses follow the range, by the day they count on.
+- The later edit wins, for each medication and for each dose. The older copy is left as it is on the phone that has the newer one: it is counted as neither added nor refused.
+- A deleted medication travels as a mark with nothing in it but its id and the time. The other phone deletes its copy and its doses too, and does not send it back. A medication edited on one phone after it was deleted on the other comes back, because that edit is the later one.
+- An undone dose travels as a log taken back, so it is undone on the other phone too.
+- A dose whose medication is not on the receiving phone, or is deleted there, is not written.
+- A medication with a kind of schedule the receiving phone's version does not know is left alone whole, until that phone is updated. Nothing is guessed about when a dose is due.
+- Reminder settings do not move, nor does what a phone did about each reminder: they are alarms on one phone. A medication that arrives is reminded of on a phone whose reminders are on.
+- The record a tracked medication has in medical records is a medical record, and travels with that category.
+
 ## While The Sync Runs
 
 A quiet ongoing notification, "Syncing with another phone", asks the user to keep both phones nearby. It exists so Android does not kill the app while the user is looking at something else.
@@ -100,4 +139,4 @@ Sync asks for nearby-device Bluetooth permissions, and for location on Android v
 
 ## Privacy
 
-Records move directly between the two phones over Bluetooth and are written to Health Connect on each device. Nothing is uploaded, and the app has no internet permission to upload with. The most recent sync report is stored locally as a text file in the app's own storage; only the latest one is kept.
+Records move directly between the two phones over Bluetooth and are written to the local copy of Health Connect and then to Health Connect on each device. Nothing is uploaded, and the app has no internet permission to upload with. The most recent sync report is stored locally as a text file in the app's own storage; only the latest one is kept.

@@ -75,6 +75,8 @@ class HomeWidgetRefreshTriggerTest {
         val preferenceBacked = setOf(
             HomeQuickBeverageWidgetReceiver::class.java,
             HomeQuickBeverageOneTapWidgetReceiver::class.java,
+            // Room, not preferences, but the same in what matters here: no Health Connect read.
+            HomeMedicationsWidgetReceiver::class.java,
         )
 
         assertThat(HealthConnectBackedWidgetReceivers + preferenceBacked).containsExactlyElementsIn(HomeWidgetReceivers)

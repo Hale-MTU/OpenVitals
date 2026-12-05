@@ -131,7 +131,6 @@ class DataSharingQueries @Inject internal constructor(
         healthConnectManager.availability() != HealthConnectAvailability.AVAILABLE ->
             DataSharingStatus.HEALTH_CONNECT_UNAVAILABLE
         !syncGate.isEnabled -> DataSharingStatus.HEALTH_CONNECT_PAUSED
-        HealthConnectRateLimitBackoff.remainingMillis() > 0 -> DataSharingStatus.RATE_LIMITED
         !runCatchingCancellable { healthConnectManager.readsOtherAppsDataNow() }.getOrDefault(false) ->
             DataSharingStatus.BACKGROUND_READ_MISSING
         else -> DataSharingStatus.OK

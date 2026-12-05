@@ -24,11 +24,14 @@ interface BeverageDao {
     @Upsert
     suspend fun upsert(beverage: BeverageEntity)
 
-    @Query("UPDATE beverages SET is_deleted = 1 WHERE id = :id")
-    suspend fun softDelete(id: String)
+    @Query("UPDATE beverages SET is_deleted = 1, updated_at_millis = :nowMillis WHERE id = :id")
+    suspend fun softDelete(id: String, nowMillis: Long)
 
-    @Query("UPDATE beverages SET category = :category WHERE id = :id")
-    suspend fun updateCategory(id: String, category: String?)
+    @Query("UPDATE beverages SET category = :category, updated_at_millis = :nowMillis WHERE id = :id")
+    suspend fun updateCategory(id: String, category: String?, nowMillis: Long)
+
+    @Query("SELECT * FROM beverages")
+    suspend fun allBeverages(): List<BeverageEntity>
 
     @Query("UPDATE beverages SET sort_order = :sortOrder WHERE id = :id")
     suspend fun updateSortOrder(id: String, sortOrder: Int)

@@ -16,4 +16,6 @@ enum class PeriodRangePreferenceKey(
     MINDFULNESS("detail_range_mindfulness", TimeRange.WEEK),
     // The day first: active caffeine and tonight's forecast are why the screen is opened.
     CAFFEINE("detail_range_caffeine", TimeRange.DAY),
+    // The day first: today's doses, and logging them, are why the screen is opened.
+    MEDICATIONS("detail_range_medications", TimeRange.DAY),
 }

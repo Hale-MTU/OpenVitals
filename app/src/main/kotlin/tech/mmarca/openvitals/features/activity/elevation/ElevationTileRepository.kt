@@ -43,6 +43,13 @@ class ElevationTileRepository @Inject constructor(
         tile
     }
 
+    /** A tile another phone sent, already whole in [source], under the name it had there. */
+    suspend fun importTileFile(name: String, source: File): ElevationTile = withContext(dispatchers.io) {
+        val tile = source.inputStream().use { library.importTile(name, it) }
+        refresh()
+        tile
+    }
+
     suspend fun deleteTile(key: HgtTileKey) = withContext(dispatchers.io) {
         library.deleteTile(key)
         refresh()

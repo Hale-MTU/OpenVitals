@@ -80,6 +80,7 @@ data class ReportPdfLabels(
     val pageLabel: (page: Int, pageCount: Int) -> String,
     val cycle: ReportPdfCycleLabels,
     val medical: ReportPdfMedicalLabels? = null,
+    val medications: ReportPdfMedicationLabels? = null,
 )
 
 /** Locale- and unit-aware number rendering, provided by the caller. */
@@ -331,6 +332,12 @@ class ReportPdfWriter(
             val title = LayoutItem(ReportBlock.MetricTitle(medicalLabels.title), lineHeight(metricTitlePaint) + 8f, keepWithNext = true)
             val notice = { text: String -> LayoutItem(ReportBlock.Notice(text), staticLayout(text, noticePaint, width - 10).height + 8f) }
             items += medicalItems(medical, medicalLabels, title, notice, headerHeight(), rowHeight())
+        }
+        val medications = data.medications
+        if (medications != null && labels.medications != null) {
+            val title = LayoutItem(ReportBlock.MetricTitle(labels.medications.title), lineHeight(metricTitlePaint) + 8f, keepWithNext = true)
+            val notice = { text: String -> LayoutItem(ReportBlock.Notice(text), staticLayout(text, noticePaint, width - 10).height + 8f) }
+            items += medicationItems(medications, labels.medications, title, notice, headerHeight(), rowHeight())
         }
         return items
     }

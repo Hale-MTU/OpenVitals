@@ -71,14 +71,6 @@ internal fun CsvImportResultView(
                                 modifier = Modifier.padding(top = Spacing.sm),
                             )
                         }
-                        if (result.outcome == CsvImportOutcome.RATE_LIMITED) {
-                            Text(
-                                text = stringResource(R.string.settings_csv_import_result_rate_limited),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.padding(top = Spacing.sm),
-                            )
-                        }
                         if (result.outcome == CsvImportOutcome.FAILED && result.error != null) {
                             Text(
                                 text = stringResource(R.string.settings_csv_import_error, result.error),
@@ -160,7 +152,6 @@ internal fun CsvImportResultView(
 private fun outcomeTitleRes(outcome: CsvImportOutcome): Int = when (outcome) {
     CsvImportOutcome.COMPLETED -> R.string.settings_csv_import_outcome_completed
     CsvImportOutcome.CANCELLED -> R.string.settings_csv_import_outcome_cancelled
-    CsvImportOutcome.RATE_LIMITED -> R.string.settings_csv_import_outcome_rate_limited
     CsvImportOutcome.FAILED -> R.string.settings_csv_import_outcome_failed
 }
 

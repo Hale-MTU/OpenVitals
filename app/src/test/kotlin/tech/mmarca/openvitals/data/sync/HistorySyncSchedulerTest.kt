@@ -54,11 +54,6 @@ class HistorySyncSchedulerTest {
 
     private val recorder = Recorder()
 
-    private val vitals = mockk<VitalsHistorySyncService>().also {
-        coEvery { it.syncIncremental() } coAnswers { recorder.run("vitals") }
-        coEvery { it.syncAll() } coAnswers { recorder.run("vitals-full") }
-    }
-
     private val bodyEnergy = mockk<BodyEnergyChainSyncService>().also {
         coEvery { it.syncAll(any()) } coAnswers { recorder.run("bodyEnergy") }
     }
@@ -76,7 +71,7 @@ class HistorySyncSchedulerTest {
         every { it.rateLimitRetryAfterMillis() } answers { backoffRemaining }
     }
 
-    private val scheduler = HistorySyncScheduler(vitals, bodyEnergy, stepDistance, bmrEstimate, health)
+    private val scheduler = HistorySyncScheduler(bodyEnergy, stepDistance, bmrEstimate, health)
 
     @Test
     fun `a drain after a refused load is deferred and leaves the latch open for the next settled load`() = runTest {
@@ -90,7 +85,7 @@ class HistorySyncSchedulerTest {
 
         backoffRemaining = 0L
         scheduler.drainIncrementalOnce()
-        assertEquals(listOf("vitals", "bodyEnergy", "stepDistance", "bmrEstimate"), recorder.started)
+        assertEquals(listOf("bodyEnergy", "stepDistance", "bmrEstimate"), recorder.started)
     }
 
     @Test
@@ -104,7 +99,7 @@ class HistorySyncSchedulerTest {
 
         backoffRemaining = 0L
         scheduler.drainIncrementalOnce()
-        assertEquals(listOf("vitals", "bodyEnergy", "stepDistance", "bmrEstimate"), recorder.started)
+        assertEquals(listOf("bodyEnergy", "stepDistance", "bmrEstimate"), recorder.started)
     }
 
     @Test
@@ -112,26 +107,18 @@ class HistorySyncSchedulerTest {
         // Health Connect serializes reads, so overlapping drains are the contention the sequencing avoids.
         scheduler.drainIncrementalOnce()
 
-        assertEquals(listOf("vitals", "bodyEnergy", "stepDistance", "bmrEstimate"), recorder.started)
+        assertEquals(listOf("bodyEnergy", "stepDistance", "bmrEstimate"), recorder.started)
         assertEquals(emptySet<String>(), recorder.overlapped)
-    }
-
-    @Test
-    fun `no drain starts a first full sync`() = runTest {
-        // A first full sync is a multi-minute read owned by the screen that needs it.
-        scheduler.drainIncrementalOnce()
-
-        coVerify(exactly = 0) { vitals.syncAll() }
     }
 
     @Test
     fun `a failing drain does not starve the ones after it`() = runTest {
         // The once-per-open latch is claimed before the first drain, so an escaped throw would abandon the rest for the process's life.
-        coEvery { vitals.syncIncremental() } throws IllegalStateException("read failed")
+        coEvery { bodyEnergy.syncAll(any()) } throws IllegalStateException("read failed")
 
         scheduler.drainIncrementalOnce()
 
-        assertEquals(listOf("bodyEnergy", "stepDistance", "bmrEstimate"), recorder.started)
+        assertEquals(listOf("stepDistance", "bmrEstimate"), recorder.started)
     }
 
     @Test
@@ -147,7 +134,7 @@ class HistorySyncSchedulerTest {
         }
 
         assertEquals(true, cancelled)
-        assertEquals(listOf("vitals"), recorder.started)
+        assertEquals(emptyList<String>(), recorder.started)
     }
 
     @Test
@@ -160,6 +147,6 @@ class HistorySyncSchedulerTest {
             ).awaitAll()
         }
 
-        assertEquals(listOf("vitals", "bodyEnergy", "stepDistance", "bmrEstimate"), recorder.started)
+        assertEquals(listOf("bodyEnergy", "stepDistance", "bmrEstimate"), recorder.started)
     }
 }

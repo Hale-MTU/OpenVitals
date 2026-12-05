@@ -38,7 +38,6 @@ import tech.mmarca.openvitals.features.imports.applehealth.AppleHealthImportResu
 import tech.mmarca.openvitals.features.imports.applehealth.AppleHealthImportService
 import tech.mmarca.openvitals.features.imports.applehealth.AppleHealthImportWorkController
 import tech.mmarca.openvitals.features.imports.applehealth.AppleHealthImportWorker
-import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -470,7 +469,6 @@ class DataImportViewModel @Inject constructor(
         var importedFiles = 0
         var failedFiles = 0
         var lastError: String? = null
-        var rateLimited = false
 
         _uiState.value = _uiState.value.copy(
             isImportingRouteFiles = true,
@@ -480,25 +478,21 @@ class DataImportViewModel @Inject constructor(
             routeImportError = null,
         )
 
-        // Health Connect rate-limits per API call: one insert per file exhausted
-        // the daily allowance around 1700 files. Flush as one insert per batch.
+        // Each insert also hands Health Connect what waits in the local copy, and Health Connect
+        // rate-limits per call: one insert per file would be one call per file. Flush in batches.
         val pending = mutableListOf<ActivityWriteRequest>()
         var pendingRoutePoints = 0
         // Garmin wellness FIT files carry nightly HRV; they batch separately.
         val pendingHrvFiles = mutableListOf<List<FitHrvReading>>()
 
         suspend fun flushHrv() {
-            if (pendingHrvFiles.isEmpty() || rateLimited) return
+            if (pendingHrvFiles.isEmpty()) return
             val files = pendingHrvFiles.toList()
             pendingHrvFiles.clear()
             try {
                 val outcome = fitHrvImportService.writeFiles(files)
                 importedFiles += outcome.importedFiles
                 failedFiles += outcome.failedFiles
-                if (outcome.rateLimited) {
-                    rateLimited = true
-                    lastError = "Health Connect is rate limited."
-                }
             } catch (error: Throwable) {
                 if (error is kotlinx.coroutines.CancellationException) throw error
                 failedFiles += files.size
@@ -508,7 +502,7 @@ class DataImportViewModel @Inject constructor(
         }
 
         suspend fun flush() {
-            if (pending.isEmpty() || rateLimited) return
+            if (pending.isEmpty()) return
             val batch = pending.toList()
             pending.clear()
             pendingRoutePoints = 0
@@ -519,29 +513,16 @@ class DataImportViewModel @Inject constructor(
                 return
             } catch (error: Throwable) {
                 if (error is kotlinx.coroutines.CancellationException) throw error
-                if (HealthConnectRateLimitBackoff.isRateLimitFailure(error)) {
-                    rateLimited = true
-                    lastError = error.localizedMessage ?: error.message ?: "Health Connect is rate limited."
-                    Log.e(TAG, "Route bulk import rate limited; stopping", error)
-                    return
-                }
                 Log.w(TAG, "Route bulk import batch failed; retrying file by file", error)
             }
             // The batched insert is atomic; retry file by file so only the bad one fails.
             for (request in batch) {
-                if (rateLimited) return
                 try {
                     activityRepository.writeActivityEntry(request)
                     importedFiles += 1
                     recordingPreferences.lastActivityExerciseType = request.exerciseType
                 } catch (error: Throwable) {
                     if (error is kotlinx.coroutines.CancellationException) throw error
-                    if (HealthConnectRateLimitBackoff.isRateLimitFailure(error)) {
-                        rateLimited = true
-                        lastError = error.localizedMessage ?: error.message ?: "Health Connect is rate limited."
-                        Log.e(TAG, "Route bulk import rate limited; stopping", error)
-                        return
-                    }
                     failedFiles += 1
                     lastError = error.localizedMessage ?: error.message ?: "Route import failed."
                     Log.e(TAG, "Route bulk import file failed in batch retry", error)
@@ -550,7 +531,6 @@ class DataImportViewModel @Inject constructor(
         }
 
         for ((index, uri) in uris.withIndex()) {
-            if (rateLimited) break
             _uiState.value = _uiState.value.copy(
                 routeImportProgress = RouteBulkImportProgress(
                     totalFiles = totalFiles,
@@ -609,8 +589,7 @@ class DataImportViewModel @Inject constructor(
                 importedFiles = importedFiles,
                 failedFiles = failedFiles,
             ),
-            // A rate-limited run stops rather than blaming files it never attempted.
-            routeImportError = lastError.takeIf { failedFiles > 0 || rateLimited },
+            routeImportError = lastError.takeIf { failedFiles > 0 },
         )
     }
 

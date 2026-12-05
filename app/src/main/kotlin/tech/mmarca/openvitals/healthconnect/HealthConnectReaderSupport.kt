@@ -3,8 +3,6 @@ package tech.mmarca.openvitals.healthconnect
 import android.os.Build
 import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
-import androidx.health.connect.client.aggregate.AggregationResult
-import androidx.health.connect.client.aggregate.AggregationResultGroupedByDuration
 import java.time.Instant
 import java.time.Duration
 import java.time.LocalDate
@@ -79,6 +77,15 @@ private suspend fun markReadDegraded() {
 
 internal class HealthConnectReaderSupport(
     private val clientProvider: () -> HealthConnectClient,
+    /** Health Connect itself, for the few callers that must not be handed anything else. */
+    private val sourceProvider: () -> HealthConnectClient = clientProvider,
+    /** Where an aggregate is answered. Health Connect itself unless something else is given. */
+    private val aggregates: HealthAggregates = HealthConnectAggregates(clientProvider),
+    /**
+     * True when [client] and [aggregates] answer from the local copy. A guarded read is then
+     * tried against the copy alone first, and guarded only when it must reach Health Connect.
+     */
+    private val localFirst: Boolean = false,
     private val diagnostics: HealthConnectDiagnostics,
     private val rateLimitMessage: (Long) -> String,
     private val syncEnabled: () -> Boolean = { true },
@@ -97,7 +104,14 @@ internal class HealthConnectReaderSupport(
     private val longReadSemaphore = Semaphore(MaxConcurrentReads - 1)
     private val pacer = HealthConnectCallPacer(nowMillis, pacingGapMillis)
 
+    /** What the readers read from and write to. */
     fun client(): HealthConnectClient = clientProvider()
+
+    /** Totals and statistics over a span. A reader asks here, never the client. */
+    fun aggregates(): HealthAggregates = aggregates
+
+    /** Health Connect itself: changes, a transfer of every record, and whatever fills a local copy. */
+    fun source(): HealthConnectClient = sourceProvider()
 
     fun diagnosticsSummary(): String = diagnostics.summary()
 
@@ -118,7 +132,20 @@ internal class HealthConnectReaderSupport(
         operation: String,
         fallback: T,
         block: suspend () -> T,
-    ): T = longReadSemaphore.withPermit { withRateLimitGuard(operation, fallback, block) }
+    ): T {
+        // A read the local copy answers holds no permit, the long-read one included.
+        if (localFirst) {
+            val local = try {
+                tryLocally(block)
+            } catch (t: Throwable) {
+                if (t is CancellationException || currentCoroutineContext()[StrictHealthConnectReads] != null) throw t
+                Log.e(TAG, "Failed ${operation.privacySafeOperationName()} from the local copy", t)
+                return fallback
+            }
+            if (local != null) return local.value
+        }
+        return longReadSemaphore.withPermit { withRateLimitGuard(operation, fallback, block, localTried = true) }
+    }
 
     suspend fun <T> withNullableLogging(
         operation: String,
@@ -131,6 +158,20 @@ internal class HealthConnectReaderSupport(
      * would lie: a truncated stream once reported "completed".
      */
     suspend fun <T> withLoggingOrThrow(
+        operation: String,
+        block: suspend () -> T,
+    ): T {
+        tryLocally(block)?.let { return it.value }
+        return withHealthConnectOrThrow(operation, block)
+    }
+
+    /**
+     * [withLoggingOrThrow] without the local copy's attempt, for a block that calls Health Connect
+     * itself through [source]: the pull that fills the copy. Run as a local attempt, such a block
+     * reached Health Connect with no permit, no pacing and no tally, and a refusal left the backoff
+     * unarmed, so the next pull asked again at once.
+     */
+    suspend fun <T> withHealthConnectOrThrow(
         operation: String,
         block: suspend () -> T,
     ): T {
@@ -198,10 +239,18 @@ internal class HealthConnectReaderSupport(
         operation: String,
         fallback: T,
         block: suspend () -> T,
+        localTried: Boolean = false,
     ): T {
         val safeOperation = operation.privacySafeOperationName()
         // A writer's read must not pass a failure off as "no data".
         val strict = currentCoroutineContext()[StrictHealthConnectReads] != null
+        if (!localTried) try {
+            tryLocally(block)?.let { return it.value }
+        } catch (t: Throwable) {
+            if (t is CancellationException || strict) throw t
+            Log.e(TAG, "Failed $safeOperation from the local copy", t)
+            return fallback
+        }
         if (!syncEnabled()) {
             Log.d(TAG, "Skipping $safeOperation - Health Connect sync paused")
             check(!strict) { "Health Connect access is paused" }
@@ -214,7 +263,7 @@ internal class HealthConnectReaderSupport(
                 HealthConnectCallCounters.skippedForBackoff(safeOperation)
                 if (strict) HealthConnectRateLimitBackoff.throwIfActive(rateLimitMessage, nowMillis())
                 markReadDegraded()
-                return@withPermit fallback
+                return@withPermit partialCopyOr(fallback, block)
             }
             if (backoffMillis > 0L) {
                 Log.w(TAG, "Waiting to retry $safeOperation after Health Connect rate limit")
@@ -244,6 +293,7 @@ internal class HealthConnectReaderSupport(
                     Log.w(TAG, "Rate limited $safeOperation ${diagnosticsSummary()}", t)
                     if (strict) throw rateLimit
                     markReadDegraded()
+                    return@withPermit partialCopyOr(fallback, block)
                 } else {
                     HealthConnectCallCounters.failed(safeOperation)
                     Log.e(TAG, "Failed $safeOperation ${diagnosticsSummary()}", t)
@@ -251,6 +301,69 @@ internal class HealthConnectReaderSupport(
                 }
                 fallback
             }
+        }
+    }
+
+    /**
+     * One write to Health Connect: counted in the tally and kept off a running backoff. Null when
+     * it was not made: Health Connect paused in the app, or the backoff running. A refusal arms
+     * the one backoff, which writes now share with reads, and comes back as the backoff's error;
+     * any other failure is thrown as it came.
+     */
+    suspend fun <T> withWriteGuard(
+        operation: String,
+        block: suspend () -> T,
+    ): T? {
+        val safeOperation = operation.privacySafeOperationName()
+        if (!syncEnabled()) return null
+        if (HealthConnectRateLimitBackoff.remainingMillis(nowMillis()) > 0L) {
+            HealthConnectCallCounters.skippedForBackoff(safeOperation)
+            return null
+        }
+        HealthConnectCallCounters.started(safeOperation)
+        val startedAt = nowMillis()
+        return try {
+            withContext(dispatchers.io) { block() }.also { HealthConnectCallCounters.succeeded(safeOperation) }
+        } catch (t: Throwable) {
+            if (t is CancellationException) throw t
+            if (HealthConnectRateLimitBackoff.isRateLimitFailure(t)) {
+                HealthConnectCallCounters.rateLimited(safeOperation)
+                Log.w(TAG, "Rate limited $safeOperation", t)
+                throw HealthConnectRateLimitBackoff.markRateLimited(
+                    cause = t,
+                    messageForRetryAfter = rateLimitMessage,
+                    nowMillis = nowMillis(),
+                    readStartedAtMillis = startedAt,
+                )
+            }
+            HealthConnectCallCounters.failed(safeOperation)
+            throw t
+        }
+    }
+
+    /** The local copy's answer, or null when it needs Health Connect or there is no copy. */
+    private suspend fun <T> tryLocally(block: suspend () -> T): LocalAnswer<T>? {
+        if (!localFirst) return null
+        return try {
+            LocalAnswer(withContext(dispatchers.io + LocalOnlyReads.Element) { block() })
+        } catch (needs: NeedsHealthConnectException) {
+            null
+        }
+    }
+
+    private class LocalAnswer<T>(val value: T)
+
+    /**
+     * Health Connect cannot be asked: what the local copy holds, even where it does not yet reach
+     * back far enough to be whole, or [fallback] when the copy has nothing to say.
+     */
+    private suspend fun <T> partialCopyOr(fallback: T, block: suspend () -> T): T {
+        if (!localFirst) return fallback
+        return try {
+            withContext(dispatchers.io + LocalOnlyReads.Element + PartialCopyReads.Element) { block() }
+        } catch (t: Throwable) {
+            if (t is CancellationException) throw t
+            fallback
         }
     }
 
@@ -295,37 +408,37 @@ internal fun dayBucketDate(start: Instant, end: Instant, zone: ZoneId): LocalDat
  */
 internal class DayBuckets(
     val date: LocalDate,
-    val buckets: List<AggregationResultGroupedByDuration>,
+    val buckets: List<AggregateDurationBucket>,
 ) {
     /** Total of an additive metric (steps, volume, energy) over the day. */
-    fun total(selector: (AggregationResult) -> Double?): Double =
+    fun total(selector: (AggregateValues) -> Double?): Double =
         buckets.sumOf { selector(it.result) ?: 0.0 }
 
-    fun totalLong(selector: (AggregationResult) -> Long?): Long =
+    fun totalLong(selector: (AggregateValues) -> Long?): Long =
         buckets.sumOf { selector(it.result) ?: 0L }
 
     /** Total of an additive metric, or null when no bucket carried one. */
-    fun totalOrNull(selector: (AggregationResult) -> Double?): Double? {
+    fun totalOrNull(selector: (AggregateValues) -> Double?): Double? {
         val values = buckets.mapNotNull { selector(it.result) }
         return if (values.isEmpty()) null else values.sum()
     }
 
     /** True when any bucket of the day satisfies [predicate]. */
-    fun any(predicate: (AggregationResult) -> Boolean): Boolean =
+    fun any(predicate: (AggregateValues) -> Boolean): Boolean =
         buckets.any { predicate(it.result) }
 
     /** Lowest reading of a per-sample metric, ignoring buckets without one. */
-    fun lowest(selector: (AggregationResult) -> Long?): Long? =
+    fun lowest(selector: (AggregateValues) -> Long?): Long? =
         buckets.mapNotNull { selector(it.result) }.minOrNull()
 
-    fun highest(selector: (AggregationResult) -> Long?): Long? =
+    fun highest(selector: (AggregateValues) -> Long?): Long? =
         buckets.mapNotNull { selector(it.result) }.maxOrNull()
 
     /**
      * Duration-weighted mean of an averaged metric. Health Connect gives no
      * sample count, so the bucket span is the only weight available.
      */
-    fun weightedAverage(selector: (AggregationResult) -> Long?): Long? {
+    fun weightedAverage(selector: (AggregateValues) -> Long?): Long? {
         var weighted = 0.0
         var totalMillis = 0L
         buckets.forEach { bucket ->
@@ -340,7 +453,7 @@ internal class DayBuckets(
 }
 
 /** Groups 24h aggregate buckets onto the local dates they cover, in date order. */
-internal fun List<AggregationResultGroupedByDuration>.byLocalDate(
+internal fun List<AggregateDurationBucket>.byLocalDate(
     zone: ZoneId,
 ): List<DayBuckets> =
     groupBy { dayBucketDate(it.startTime, it.endTime, zone) }

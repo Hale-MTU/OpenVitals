@@ -8,7 +8,7 @@ private const val UnknownDaySamples = 86_400L
 
 /**
  * Groups the [stale] days into raw reads, newest first. One read covers
- * neighbouring stale days only, so no cached day is read again. A read holds at
+ * neighbouring stale days only, so no fresh day is read again. A read holds at
  * most [readSamples]. The plan stops before [loadSamples], but always keeps the
  * newest stale day.
  */

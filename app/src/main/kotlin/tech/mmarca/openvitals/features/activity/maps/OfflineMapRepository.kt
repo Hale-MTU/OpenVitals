@@ -40,10 +40,27 @@ class OfflineMapRepository @Inject constructor(
         uri: Uri,
         onProgress: suspend (bytesCopied: Long, totalBytes: Long) -> Unit = { _, _ -> },
     ): OfflineMapPack = withContext(dispatchers.io) {
-        mapsDirectory.mkdirs()
         val originalFileName = queryDisplayName(uri)
             ?.takeIf { it.isNotBlank() }
             ?: "offline-map-${System.currentTimeMillis()}.pmtiles"
+        importInto(originalFileName, querySize(uri).coerceAtLeast(0L)) { destination, totalBytes ->
+            copyUriToFile(uri = uri, destination = destination, totalBytes = totalBytes, onProgress = onProgress)
+        }
+    }
+
+    /** A map pack another phone sent, already whole in [source], under the name it had there. */
+    suspend fun importMapFile(originalFileName: String, source: File): OfflineMapPack = withContext(dispatchers.io) {
+        importInto(originalFileName, source.length()) { destination, _ ->
+            source.copyTo(destination, overwrite = true).length()
+        }
+    }
+
+    private suspend fun importInto(
+        originalFileName: String,
+        totalBytes: Long,
+        copy: suspend (destination: File, totalBytes: Long) -> Long,
+    ): OfflineMapPack {
+        mapsDirectory.mkdirs()
         val format = OfflineMapPackFormat.fromFileName(originalFileName)
         require(format != null) {
             "Only .pmtiles, .map, and .maps offline map packs are supported."
@@ -51,7 +68,6 @@ class OfflineMapRepository @Inject constructor(
         val originalExtension = format.extensionForFileName(originalFileName) ?: format.fileExtension
 
         val id = mapIdFor(originalFileName, originalExtension)
-        val totalBytes = querySize(uri).coerceAtLeast(0L)
         val tempFile = File(mapsDirectory, "$id${format.fileExtension}.tmp")
         val finalFile = File(mapsDirectory, "$id${format.fileExtension}")
         var finalFileRecorded = false
@@ -59,12 +75,7 @@ class OfflineMapRepository @Inject constructor(
         try {
             tempFile.delete()
             finalFile.delete()
-            val copiedBytes = copyUriToFile(
-                uri = uri,
-                destination = tempFile,
-                totalBytes = totalBytes,
-                onProgress = onProgress,
-            )
+            val copiedBytes = copy(tempFile, totalBytes)
             require(copiedBytes > 0L) { "The selected offline map pack is empty." }
             validateImportedMap(tempFile, format)
             if (!tempFile.renameTo(finalFile)) {
@@ -96,7 +107,7 @@ class OfflineMapRepository @Inject constructor(
                 _state.value = updated
                 finalFileRecorded = true
             }
-            pack
+            return pack
         } catch (error: Throwable) {
             tempFile.delete()
             if (!finalFileRecorded) {

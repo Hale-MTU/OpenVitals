@@ -4,6 +4,8 @@ Scope: test/features/ minus manualentry/, hydration/, mindfulness/, caffeine/, n
 
 Statuses: PORTED (same logic + equivalent assertions), DIVERGED (covered but weaker/different assertions), MISSING (no Kotlin coverage and portable to a JVM unit test), N/A-WIDGET (widget/golden case with no JVM-portable core), N/A-FRAMEWORK (Flutter-only plumbing, or an Android surface only instrumentation can drive), N/A-BEHAVIOR (the Kotlin behavior itself differs, so a 1:1 test cannot pass without changing production).
 
+The CSV and route imports no longer pause or stop for a Health Connect rate limit: their writes go to the local copy of Health Connect, which never passes a refusal back. The rows for those cases left with the code, and the summary counts predate that.
+
 ## test/features/activity/activities_display_test.dart
 Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/features/activity/ActivitiesOverviewSectionsTest.kt (over `activityOverviewTotals` / `activityOverviewBuckets` / `limitActivityOverviewBuckets` and the extracted `workoutStatisticsValues` / `activityOverviewStripBuckets` / `activityTypeFilterOptions` seams), plus ActivitiesViewModelTest.kt, ui/charts/PeriodChartTest.kt, health-calculations/src/test/kotlin/tech/mmarca/healthcalculations/insights/MetricInterpretationsTest.kt
 
@@ -642,7 +644,6 @@ Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/features/imports/
 | buildCsvImportReport > a capped per-row log says how many were dropped and that the counts are not | PORTED | CsvImportReportTest.kt: `a capped per-row log says how many were dropped and that the counts are not` |  |
 | buildCsvImportReport > a clean run has no rejection sections at all | PORTED | CsvImportReportTest.kt: `a clean run has no rejection sections at all` |  |
 | buildCsvImportReport > a failed run carries its error text | PORTED | CsvImportReportTest.kt: `a failed run carries its error text` |  |
-| buildCsvImportReport > a rate-limited run says so rather than reading as a plain stop | PORTED | CsvImportReportTest.kt: `a rate-limited run says so rather than reading as a plain stop` |  |
 | the totals partition the rows, qualify the records, and account for every drip day | PORTED | CsvImportReportTest.kt: `the totals partition the rows, qualify the records, and account for every drip day` | Kotlin-only |
 | a presence lookup that fails leaves the records written and counted as unchecked | PORTED | CsvImportServiceTest.kt: `a presence lookup that fails leaves the records written and counted as unchecked` | Kotlin-only; a missing read permission must not read as "not present" |
 | a malformed row is counted as a rejected row, not as nothing to import | PORTED | CsvImportServiceTest.kt: `a malformed row is counted as a rejected row, not as nothing to import` | Kotlin-only |
@@ -677,9 +678,6 @@ Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/features/imports/
 | records already in Health Connect are counted as present and still written, so a corrected value upserts | PORTED | CsvImportServiceTest.kt: `records already in Health Connect are counted as present and still written so a corrected value upserts` | |
 | a duplicated row inside one file is written once | PORTED | CsvImportServiceTest.kt: `a duplicated row inside one file is written once` | |
 | a refused batch is retried record by record and only the bad record is counted as rejected | PORTED | CsvImportServiceTest.kt: `a refused batch is retried record by record and only the bad record is counted as rejected` | |
-| a rate-limited batch is written again after a pause and the run completes | PORTED | CsvImportServiceTest.kt: `a rate-limited batch is written again after a pause and the run completes` | Kotlin-only: pauses 15 s then 30 s, counted down per second, tallied into the progress |
-| a rate-limited run stops and reports how far it got | PORTED | CsvImportServiceTest.kt: `a rate-limited run stops and reports how far it got` | Gives up only once the 30-minute pause budget is spent |
-| cancelling during a quota pause ends the run as cancelled within a second | PORTED | CsvImportServiceTest.kt: `cancelling during a quota pause ends the run as cancelled within a second` | Kotlin-only |
 | a drip export writes its records to Health Connect and its journal days to Room | PORTED | CsvImportServiceTest.kt: `a drip export writes its records to Health Connect and its journal days to Room` | Kotlin-only; a second run still counts its journal days but updates none; an empty row is counted, so rows = journal days + empty rows |
 | drip export: header detection, bleeding, temperature, mucus, sex, journal, cervix and desire, disabled options, bad dates, stable ids, journal merge, sample summary | PORTED | DripImportTest.kt (12 tests) | Kotlin-only; drip had no Flutter counterpart |
 | cancelling mid-run keeps what was written and stops reading | PORTED | CsvImportServiceTest.kt: `cancelling mid-run keeps what was written and stops reading` | |
@@ -790,7 +788,6 @@ Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/features/imports/
 | opens files as it reaches them, never the whole folder up front | PORTED | RouteBulkImportTest.kt: `opens files as it reaches them, never the whole folder up front` | 60 files; read/write interleave ordering asserted |
 | writes activities in batches, not one Health Connect call per file | PORTED | RouteBulkImportTest.kt: `writes activities in batches, not one Health Connect call per file` | Flutter's [25,25,10] chunking now asserted |
 | a rejected batch is retried file by file, so one bad file fails alone | PORTED | SettingsViewModelTest.kt: `a failed batch retries file by file so only the guilty file fails` | |
-| a spent Health Connect quota stops the run instead of failing every file | PORTED | RouteBulkImportTest.kt: `a spent Health Connect quota stops the run instead of failing every file` | 60 files, one batch attempted, no single-write retry, remaining files never opened |
 | a file that cannot be opened fails that file, not the batch | PORTED | RouteBulkImportTest.kt: `a file that cannot be opened fails that file, not the batch` |  |
 | an activity FIT file is imported as an activity, not skipped as wellness | PORTED | RouteBulkImportTest.kt: `an activity file is imported as an activity, not skipped as wellness` | Kotlin has no skippedFiles field and reaches the wellness fallback only from the failure branch; asserts the fallback is never consulted |
 | an empty pick does nothing | PORTED | RouteBulkImportTest.kt: `an empty pick does nothing` |  |

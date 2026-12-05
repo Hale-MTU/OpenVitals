@@ -147,7 +147,7 @@ class CoMapsNavigationRepositoryImpl @Inject constructor(
         preferences.edit { remove(activityId.key()) }
     }
 
-    private fun String.key(): String = "activity_comaps_navigation_$this"
+    private fun String.key(): String = KeyPrefix + this
 
     /** A column read as display text, not cast: a provider may change a column's type. */
     private fun snapshotFrom(row: Map<String, Any?>): CoMapsNavigationSnapshot {
@@ -196,7 +196,10 @@ class CoMapsNavigationRepositoryImpl @Inject constructor(
         if (latitude == null || longitude == null) null else CoMapsCoordinate(latitude, longitude)
 
     companion object {
-        private const val PreferencesName = "openvitals_comaps_navigation"
+        internal const val PreferencesName = "openvitals_comaps_navigation"
+
+        /** Before the activity's id in a preference key. Phone-to-phone sync reads the file by these. */
+        internal const val KeyPrefix = "activity_comaps_navigation_"
 
         /** How long a route stays believable after CoMaps last spoke. A live route refreshes every second. */
         val LivenessWindow: Duration = Duration.ofSeconds(15)

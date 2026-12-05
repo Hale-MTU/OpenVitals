@@ -19,11 +19,10 @@ import tech.mmarca.openvitals.data.local.beverage.BeverageDao
 import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyTimelineDao
 import tech.mmarca.openvitals.data.local.cycle.CycleJournalDao
 import tech.mmarca.openvitals.data.local.cycle.PillIntakeDao
+import tech.mmarca.openvitals.data.local.medication.MedicationDao
 import tech.mmarca.openvitals.data.local.food.FoodDao
-import tech.mmarca.openvitals.data.local.heartratecache.HeartRateDayCacheDao
 import tech.mmarca.openvitals.data.local.medical.MedicalDocumentDao
 import tech.mmarca.openvitals.data.local.syncorigin.SyncedRecordOriginDao
-import tech.mmarca.openvitals.data.local.vitalscache.VitalsDailyCacheDao
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.domain.preferences.SystemUnitSystemProvider
 
@@ -71,23 +70,19 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideMedicalDocumentDao(database: OpenVitalsDatabase): MedicalDocumentDao =
-        database.medicalDocumentDao()
+    fun provideMedicationDao(database: OpenVitalsDatabase): MedicationDao =
+        database.medicationDao()
 
     @Provides
     @Singleton
-    fun provideVitalsDailyCacheDao(database: OpenVitalsDatabase): VitalsDailyCacheDao =
-        database.vitalsDailyCacheDao()
+    fun provideMedicalDocumentDao(database: OpenVitalsDatabase): MedicalDocumentDao =
+        database.medicalDocumentDao()
+
 
     @Provides
     @Singleton
     fun provideSyncedRecordOriginDao(database: OpenVitalsDatabase): SyncedRecordOriginDao =
         database.syncedRecordOriginDao()
-
-    @Provides
-    @Singleton
-    fun provideHeartRateDayCacheDao(database: OpenVitalsDatabase): HeartRateDayCacheDao =
-        database.heartRateDayCacheDao()
 
     @Provides
     @Singleton

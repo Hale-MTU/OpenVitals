@@ -18,6 +18,7 @@ import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.medical.ManualReference
 import tech.mmarca.openvitals.domain.medical.MedicalImportPlanner
 import tech.mmarca.openvitals.domain.medical.PatientIdentity
+import tech.mmarca.openvitals.domain.medical.canonical
 import tech.mmarca.openvitals.domain.model.MedicalCategory
 import tech.mmarca.openvitals.domain.model.MedicalRecordRef
 import tech.mmarca.openvitals.domain.model.MedicalRecordSource
@@ -72,9 +73,15 @@ class SaveManualMedicalRecordUseCase @Inject constructor(
             .firstOrNull()?.let { Json.parseToJsonElement(it.json).jsonObject }
     }
 
+    /** Where a manual record with [id] is, or would be. Null while there is no manual source. */
+    suspend fun refOf(kind: ManualRecordKind, id: String): MedicalRecordRef? =
+        manualSource()?.let { MedicalRecordRef(it.id, kind.resourceType, id) }
+
     /**
-     * [editId] updates that record and keeps its other fields. [identity] is what the user typed
-     * when [needsIdentity] said so. [sourceName] names the manual source the first time it is made.
+     * [editId] updates that record and keeps its other fields; with no record of that id yet, it
+     * is the id the new one gets. [identity] is what the user typed when [needsIdentity] said so.
+     * [sourceName] names the manual source the first time it is made. With [skipUnchanged], a
+     * record that already says all of [draft] is not written again.
      */
     suspend operator fun invoke(
         draft: ManualRecordDraft,
@@ -83,6 +90,7 @@ class SaveManualMedicalRecordUseCase @Inject constructor(
         identity: PatientIdentity? = null,
         editId: String? = null,
         now: Instant = Instant.now(),
+        skipUnchanged: Boolean = false,
     ): ManualSaveResult {
         val existing = manualSource()
         val needsPatient = existing == null || !hasPatient(existing)
@@ -96,10 +104,14 @@ class SaveManualMedicalRecordUseCase @Inject constructor(
         val base = editId?.let { stored(draft.kind, it) }
         val (linked, newReferences) = ManualFhirWriter.linkNewReferences(draft, today, { UUID.randomUUID().toString() }, savedAt = now)
         val record = ManualFhirWriter.resource(linked, id, today, base, savedAt = now)
+        val ref = MedicalRecordRef(source.id, draft.kind.resourceType, id)
+        if (skipUnchanged && owner == null && newReferences.isEmpty() && base != null && record.canonical() == base.canonical()) {
+            return ManualSaveResult.Saved(ref)
+        }
         // One transaction: the owner's record, any new doctor or clinic and the entry are written together, or none is.
         val jsons = (listOfNotNull(owner?.let(ManualFhirWriter::patient)) + newReferences + record).map { it.toString() }
         repository.upsert(source.id, source.fhirVersion, jsons)
-        return ManualSaveResult.Saved(MedicalRecordRef(source.id, draft.kind.resourceType, id))
+        return ManualSaveResult.Saved(ref)
     }
 
     private suspend fun manualSource(): MedicalRecordSource? =

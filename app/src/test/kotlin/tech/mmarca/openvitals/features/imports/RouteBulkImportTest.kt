@@ -293,41 +293,6 @@ class RouteBulkImportTest {
         coVerify(exactly = 0) { activityRepository.writeActivityEntry(any()) }
     }
 
-    @Test fun `a spent Health Connect quota stops the run instead of failing every file`() = runTest {
-        // When the quota runs out, every remaining file fails for the same reason.
-        // Carrying on reported hundreds of good files as failures. The run stops and says so.
-        val activityRepository = activityRepo()
-        val routeFileImporter = routeFileImporter()
-        val uris = uris(60)
-        stubImports(routeFileImporter, uris)
-        coEvery { activityRepository.hasActivityWritePermission(any<ActivityWriteRequest>()) } returns true
-        val batches = mutableListOf<List<ActivityWriteRequest>>()
-        coEvery { activityRepository.writeActivityEntries(any()) } answers {
-            batches += firstArg<List<ActivityWriteRequest>>().toList()
-            throw IllegalStateException("API call quota has been exceeded")
-        }
-
-        val vm = viewModel(
-            activityRepository = activityRepository,
-            routeFileImporter = routeFileImporter,
-        )
-
-        vm.importRouteFiles(uris)
-        advanceUntilIdle()
-
-        val state = vm.uiState.value
-        // One batch attempted and not retried file by file.
-        assertEquals(1, batches.size)
-        coVerify(exactly = 0) { activityRepository.writeActivityEntry(any()) }
-        // ...and the remaining files were never even opened.
-        coVerify(exactly = 25) { routeFileImporter.import(any()) }
-        // Crucially: nothing is blamed on the files.
-        assertEquals(0, state.routeImportResult?.failedFiles)
-        assertEquals(0, state.routeImportResult?.importedFiles)
-        // The stop still surfaces, even with zero failed files.
-        assertEquals("API call quota has been exceeded", state.routeImportError)
-    }
-
     @Test fun `a file that cannot be opened fails that file, not the batch`() = runTest {
         // A folder scanned a minute ago can name a file that has since moved.
         val activityRepository = activityRepo()

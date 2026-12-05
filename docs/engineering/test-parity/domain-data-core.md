@@ -1,6 +1,6 @@
 # Flutter -> Kotlin test parity: domain/data/core/contract/state/navigation/di/bootstrap/l10n/widget_test
 
-The Body Energy watch-fit and the Garmin wellness table left this repository for OpenWatch; their sections left this file with them, and the summary counts predate that.
+The Body Energy watch-fit and the Garmin wellness table left this repository for OpenWatch; their sections left this file with them. The vitals daily cache and its sync service went when the Health Connect mirror replaced them (Room 21); their rows left too. The summary counts predate both.
 
 ## test/domain/insights/activity_splits_test.dart
 Kotlin counterpart: health-calculations/src/test/kotlin/tech/mmarca/healthcalculations/insights/ActivitySplitsTest.kt
@@ -522,19 +522,6 @@ Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/data/local/OpenVi
 | v6 -> v7 > the pre-v7 tables and their rows survive the upgrade | N/A-FRAMEWORK | — | data-survival across a real upgrade needs Room MigrationTestHelper (instrumented); no androidTest migration coverage exists |
 | v6 -> v7 > the hand-written v7 SQL produces the same schema as onCreate | N/A-FRAMEWORK | — | migration-SQL-vs-generated-schema comparison needs Room schema export + instrumented verifier; MIGRATION_5_6 test pins column shapes by string only |
 
-## test/data/local/vitals_daily_cache_dao_test.dart
-Kotlin counterpart: none direct (VitalsDailyCacheDao appears in VitalsRepositoryTest.kt / VitalsHistorySyncServiceTest.kt only as a mockk stub)
-| Flutter case | Status | Kotlin test | Note |
-|---|---|---|---|
-| upsert then read back a day range, ordered by day | N/A-FRAMEWORK | — | Room `@Query`/REPLACE SQL; instrumented-only, no androidTest DAO coverage exists |
-| upsert overwrites the same (metric, day) | N/A-FRAMEWORK | — | REPLACE-on-PK SQLite behavior; instrumented-only |
-| replaceMetric atomically swaps every day for that metric only | PORTED | VitalsDailyCacheDaoTest.kt: `replaceMetric atomically swaps every day for that metric only` | — |
-| blood pressure carries a secondary (diastolic) sum | N/A-FRAMEWORK | — | Drift column round-trip; Kotlin entity has `secondarySum` but storage is Room-only, and no JVM test reconstructs the diastolic mean |
-| deleteDay removes only that day | N/A-FRAMEWORK | — | plain SQL DELETE; instrumented-only |
-| sync cursor > writeFullSync sets token and stamp; writeToken preserves the stamp | PORTED | VitalsDailyCacheDaoTest.kt: `writeFullSync sets token and stamp - writeToken preserves the stamp` | — |
-| sync cursor > writeToken inserts a row when none exists yet | PORTED | VitalsDailyCacheDaoTest.kt: `writeToken inserts a row when none exists yet` | — |
-| sync cursor > cursor is null for an unsynced metric | N/A-FRAMEWORK | — | trivial `@Query` miss; instrumented-only |
-
 ## test/data/migration/kotlin_data_migration_test.dart
 Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/data/migration/ (FlutterPrefsKeyTableTest.kt, FlutterPrefsCodecTest.kt, BleDeviceRepositoryFlutterPayloadTest.kt — the INVERSE migrator's tests)
 | Flutter case | Status | Kotlin test | Note |
@@ -792,22 +779,13 @@ Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/data/repository/S
 | SleepRepositoryImpl.loadSleepSession > is not-found when every component record has since vanished | PORTED | SleepRepositoryTest.kt: `loadSleepSession is not-found when every component record has since vanished` | drives the real SleepHealthReader reconstruction over an empty fake client |
 
 ## test/data/repository/vitals_repository_impl_test.dart
-Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/data/repository/VitalsRepositoryTest.kt (+ data/sync/VitalsHistorySyncServiceTest.kt for the cache patch layer)
+Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/data/repository/VitalsRepositoryTest.kt
 | Flutter case | Status | Kotlin test | Note |
 |---|---|---|---|
 | loadVitalsPeriod (ALL) > fans the seven vitals reads out concurrently, not serially | DIVERGED | VitalsRepositoryTest.kt: `slow metric does not block the others` | Proves parallel isolation but never asserts the seven-way high-water mark |
 | loadVitalsPeriod (ALL) > a stuck read times out into a failure instead of hanging forever | DIVERGED | VitalsRepositoryTest.kt: `daily read that blows its budget lands in timedOutMetrics and stays empty` | Only the per-metric budget is tested; no whole-load budget surfacing a retryable failure |
 | — | KOTLIN-ONLY | VitalsRepositoryTest.kt: `skin temperature samples travel for a day window only` | `SkinTemperatureEntry.deltas` is kept for a day query's current window and stripped from the previous and 90-day baseline windows |
 | loadVitalsPeriod (ALL) > a metric too large to read degrades to empty and is flagged, not fatal | PORTED | VitalsRepositoryTest.kt: `daily read that blows its budget lands in timedOutMetrics and stays empty` | — |
-| loadVitalsPeriod (ALL) > a synced metric reads daily points from the cache, not live | PORTED | VitalsRepositoryTest.kt: `cached daily points are served without hitting Health Connect` | — |
-| daily-cache write-through > a write refreshes the affected day in the cache | DIVERGED | VitalsHistorySyncServiceTest.kt: `patchDays recomputes the given day when a cursor exists` | Recompute tested at sync-service layer; repository write-to-patch wiring untested |
-| daily-cache write-through > a delete that empties the day removes its cached row | DIVERGED | VitalsHistorySyncServiceTest.kt: `a day whose recompute comes back empty is deleted` | Empty-recompute deletion tested via incremental sync, not the repository delete path |
-| daily-cache write-through > a delete leaving other readings recomputes the day | DIVERGED | VitalsHistorySyncServiceTest.kt: `patchDays recomputes the given day when a cursor exists` | Same layer gap: not driven through deleteVitalsMeasurementEntry |
-| daily-cache write-through > an edit across midnight recomputes both the old and new day | PORTED | VitalsRepositoryTest.kt: `an edit across midnight recomputes both the old and new day` | — |
-| daily-cache write-through > a blood-pressure write carries diastolic into secondarySum | PORTED | VitalsRepositoryTest.kt: `a blood-pressure write carries diastolic into secondarySum` | — |
-| daily-cache write-through > a write is not cached until the metric has had its first sync | PORTED | VitalsHistorySyncServiceTest.kt: `patchDays is a no-op without a cursor` | Guard lives in patchDays in Kotlin; same logic and assertion |
-| daily-cache write-through > with no cache wired, a write still succeeds | PORTED | VitalsRepositoryTest.kt: `with no cache wired, a write still succeeds` | — |
-| daily-cache write-through > a cache-patch failure never fails the write | PORTED | VitalsRepositoryTest.kt: `a cache-patch failure never fails the write` | — |
 
 ## test/data/repository/write_signal_test.dart
 Kotlin counterpart: none
@@ -1062,21 +1040,9 @@ Kotlin counterpart: none (data/sync/HistorySyncScheduler.kt exists, untested)
 | Flutter case | Status | Kotlin test | Note |
 |---|---|---|---|
 | the drains run one after another, never at the same time | PORTED | HistorySyncSchedulerTest.kt: `the drains run one after another, never at the same time` | — |
-| no drain starts a first full sync | PORTED | HistorySyncSchedulerTest.kt: `no drain starts a first full sync` | — |
 | a failing drain does not starve the ones after it | PORTED | HistorySyncSchedulerTest: `a failing drain does not starve the ones after it`, `a cancelled drain still unwinds` | Was filed as a behavior divergence; the latch is claimed before the first drain, so a throw starved the rest for the life of the process. Each drain now fails alone |
 | concurrent calls share one run | PORTED | HistorySyncSchedulerTest.kt: `concurrent calls share one run` | — |
 | a later app open drains again | N/A-BEHAVIOR | — | blocked on behavior decision - Kotlin drains once per process (AtomicBoolean one-shot), so a later app open is a no-op |
-
-## test/data/sync/vitals_history_sync_service_test.dart
-Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/data/sync/VitalsHistorySyncServiceTest.kt
-| Flutter case | Status | Kotlin test | Note |
-|---|---|---|---|
-| full sync (no cursor) buckets the range and stores a token | PORTED | VitalsHistorySyncServiceTest.kt: `first sync registers the token before the read and replaces the metric` | mean*count sum, sampleCount and token asserted |
-| full sync registers the changes token BEFORE the history read | DIVERGED | VitalsHistorySyncServiceTest.kt: same | test name claims the ordering but no coVerifyOrder/call-order assertion exists |
-| incremental sync recomputes only the changed day and advances the token | PORTED | VitalsHistorySyncServiceTest.kt: `incremental sync recomputes only the upserted days` | — |
-| a deletion triggers a full rebuild from the current truth | PORTED | VitalsHistorySyncServiceTest.kt: `deletions force a full rebuild because they carry no date` | — |
-| an expired token triggers a full rebuild | DIVERGED | VitalsHistorySyncServiceTest.kt: `deletions force a full rebuild because they carry no date` | same `tokenExpired \|\| hasDeletions` branch, but tokenExpired itself only tested in the calories service |
-| a day that lost all its records is deleted from the cache | PORTED | VitalsHistorySyncServiceTest.kt: `a day whose recompute comes back empty is deleted` | — |
 
 ## test/core/diagnostics/debug_log_sanitizer_test.dart
 Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/core/diagnostics/PrivacySafeDebugLogExporterTest.kt

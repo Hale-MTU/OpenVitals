@@ -16,7 +16,9 @@ class ArchitectureDocTest {
 
     @Test
     fun `the architecture document lists every Room table`() {
-        val tables = File("src/main/kotlin/tech/mmarca/openvitals/data/local").walkTopDown()
+        val tables = listOf("data/local", "data/mirror")
+            .asSequence()
+            .flatMap { File("src/main/kotlin/tech/mmarca/openvitals/$it").walkTopDown() }
             .filter { it.isFile && it.extension == "kt" }
             .flatMap { file -> TableName.findAll(file.readText()).map { it.groupValues[1] } }
             .toSet()

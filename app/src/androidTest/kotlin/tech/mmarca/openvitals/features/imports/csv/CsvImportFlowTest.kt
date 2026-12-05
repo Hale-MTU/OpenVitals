@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.time.LocalDate
@@ -32,12 +33,14 @@ import tech.mmarca.healthcalculations.model.CycleJournalEntry
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
 import tech.mmarca.openvitals.core.performance.DefaultDispatcherProvider
+import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
 import tech.mmarca.openvitals.data.repository.ActivityRepositoryImpl
 import tech.mmarca.openvitals.data.repository.AppleHealthImportRepository
 import tech.mmarca.openvitals.data.repository.CsvImportPreferencesRepository
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.repository.contract.CycleJournalRepository
 import tech.mmarca.openvitals.data.repository.contract.HealthRepository
+import tech.mmarca.openvitals.healthconnect.HealthConnectAccess
 import tech.mmarca.openvitals.healthconnect.HealthConnectManager
 import tech.mmarca.openvitals.healthconnect.HealthConnectSyncGate
 import tech.mmarca.openvitals.healthconnect.MindfulnessIntegrationGate
@@ -59,9 +62,13 @@ class CsvImportFlowTest {
         mkdirs()
     }
 
+    /** The local copy of Health Connect the readers read through, in memory for the test. */
+    private val mirrorDatabase = Room.inMemoryDatabaseBuilder(context, HealthMirrorDatabase::class.java).build()
+
     @After
     fun tearDown() {
         dir.deleteRecursively()
+        mirrorDatabase.close()
     }
 
     @Test
@@ -266,12 +273,20 @@ class CsvImportFlowTest {
     private fun newViewModel(): CsvImportViewModel {
         val preferences = PreferencesRepository(context)
         // Constructible without Health Connect: the client is made lazily.
+        val syncGate = HealthConnectSyncGate(preferences)
+        val foregroundGate = AppForegroundGate()
         val manager = HealthConnectManager(
             context = context,
-            syncGate = HealthConnectSyncGate(preferences),
-            mindfulnessGate = MindfulnessIntegrationGate(preferences),
-            foregroundGate = AppForegroundGate(),
-            writeEpoch = tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch(),
+            syncGate = syncGate,
+            foregroundGate = foregroundGate,
+            access = HealthConnectAccess(
+                context = context,
+                syncGate = syncGate,
+                mindfulnessGate = MindfulnessIntegrationGate(preferences),
+                foregroundGate = foregroundGate,
+                writeEpoch = tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch(),
+                mirrorDatabase = mirrorDatabase,
+            ),
         )
         return CsvImportViewModel(
             context = context,

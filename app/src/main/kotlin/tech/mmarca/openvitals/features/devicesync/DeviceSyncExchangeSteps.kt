@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.devicesync
 
+import android.text.format.Formatter
+import androidx.compose.ui.platform.LocalContext
 import tech.mmarca.openvitals.core.privacy.PrivacyRedactor
 import android.content.Intent
 import android.widget.Toast
@@ -132,9 +134,23 @@ internal fun DeviceSyncTypesStep(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(category.labelRes()),
+                        text = if (category == DeviceSyncCategory.FILES) {
+                            stringResource(
+                                R.string.device_sync_category_files,
+                                Formatter.formatShortFileSize(LocalContext.current, state.heldFileBytes),
+                            )
+                        } else {
+                            stringResource(category.labelRes())
+                        },
                         style = MaterialTheme.typography.bodyLarge,
                     )
+                    if (category == DeviceSyncCategory.FILES) {
+                        Text(
+                            text = stringResource(R.string.device_sync_files_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     if (category == DeviceSyncCategory.MEDICAL) {
                         Text(
                             text = stringResource(R.string.device_sync_medical_note),
@@ -199,6 +215,8 @@ private fun DeviceSyncCategory.labelRes(): Int = when (this) {
     DeviceSyncCategory.MINDFULNESS -> R.string.device_sync_category_mindfulness
     DeviceSyncCategory.CYCLE -> R.string.device_sync_category_cycle
     DeviceSyncCategory.MEDICAL -> R.string.medical_records_title
+    DeviceSyncCategory.MEDICATIONS -> R.string.medications_title
+    DeviceSyncCategory.FILES -> R.string.device_sync_category_files
 }
 
 /** Step 6 — the live transfer. */

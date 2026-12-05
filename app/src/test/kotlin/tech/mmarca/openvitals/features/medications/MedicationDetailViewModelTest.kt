@@ -1,0 +1,166 @@
+package tech.mmarca.openvitals.features.medications
+
+import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+import tech.mmarca.openvitals.core.presentation.ScreenError
+import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
+import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsPreferences
+import tech.mmarca.openvitals.domain.model.MedicalRecordRef
+import tech.mmarca.openvitals.domain.usecase.MedicationRecordState
+import tech.mmarca.openvitals.domain.medication.DoseLog
+import tech.mmarca.openvitals.domain.medication.DoseStatus
+import tech.mmarca.openvitals.domain.medication.PeriodCounts
+import tech.mmarca.openvitals.domain.medication.ScheduleRule
+import tech.mmarca.openvitals.features.medications.MedicationTestData.Now
+import tech.mmarca.openvitals.features.medications.MedicationTestData.Today
+import tech.mmarca.openvitals.features.medications.MedicationTestData.at
+import tech.mmarca.openvitals.features.medications.MedicationTestData.plan
+import tech.mmarca.openvitals.util.MainDispatcherRule
+
+/** A medication's page: what it shows, and what archive, taking it up again and delete leave behind. */
+class MedicationDetailViewModelTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val repository = FakeMedicationRepository().apply {
+        stored["met"] = plan("met", "Metformin")
+        stored["other"] = plan("other", "Atorvastatin", ScheduleRule.Daily, at("09:00"))
+        logs["met" to "2026-03-09T08:00"] = DoseLog("met", "2026-03-09T08:00", Today.minusDays(1), DoseStatus.TAKEN, updatedAt = Now.toInstant())
+        logs["other" to "2026-03-09T09:00"] = DoseLog("other", "2026-03-09T09:00", Today.minusDays(1), DoseStatus.TAKEN, updatedAt = Now.toInstant())
+    }
+
+    private fun detail(id: String? = "met") = MedicationDetailViewModel(repository, id, clock = { Now })
+
+    /** Medical records that hold what they are told to, and remember what was asked of them. */
+    private class RecordingMirror(var state: MedicationRecordState) : MedicationRecordMirror {
+        val synced = mutableListOf<String>()
+        val removed = mutableListOf<String>()
+        override val writePermissions: Set<String> = setOf("write-medical")
+
+        override fun request(medicationId: String) = Unit
+
+        override suspend fun sync(medicationId: String): MedicationRecordState = state.also { synced += medicationId }
+
+        override fun requestRemoval(medicationId: String) {
+            removed += medicationId
+        }
+    }
+
+    private val record = MedicalRecordRef("s1", "MedicationStatement", "met")
+
+    @Test
+    fun `opening the page looks at the record once, and a dose logged meanwhile does not look again`() = runTest {
+        val mirror = RecordingMirror(MedicationRecordState.Mirrored(record))
+        val detail = MedicationDetailViewModel(repository, "met", clock = { Now }, recordMirror = mirror)
+
+        repository.log(DoseLog("met", "2026-03-10T08:00", Today, DoseStatus.TAKEN, updatedAt = Now.toInstant()))
+
+        assertThat(detail.uiState.value.record).isEqualTo(MedicationRecordState.Mirrored(record))
+        assertThat(detail.uiState.value.recordPermissions).containsExactly("write-medical")
+        assertThat(detail.uiState.value.recent.taken).isEqualTo(2)
+        assertThat(mirror.synced).containsExactly("met")
+    }
+
+    @Test
+    fun `archiving writes the record again, since it says whether the medication is still taken`() = runTest {
+        val mirror = RecordingMirror(MedicationRecordState.Mirrored(record))
+        val detail = MedicationDetailViewModel(repository, "met", clock = { Now }, recordMirror = mirror)
+
+        detail.archive()
+
+        assertThat(mirror.synced).containsExactly("met", "met")
+    }
+
+    @Test
+    fun `deleting takes the record along only when the page showed one`() = runTest {
+        val shown = RecordingMirror(MedicationRecordState.Mirrored(record))
+        val notShown = RecordingMirror(MedicationRecordState.NeedsWriteAccess)
+
+        MedicationDetailViewModel(repository, "met", clock = { Now }, recordMirror = shown).delete()
+        MedicationDetailViewModel(repository, "other", clock = { Now }, recordMirror = notShown).delete()
+
+        assertThat(shown.removed).containsExactly("met")
+        assertThat(notShown.removed).isEmpty()
+    }
+
+    @Test
+    fun `access asked for once is remembered, so a refusal is not asked again in vain`() = runTest {
+        val preferences = object : MedicalRecordsPreferences {
+            override var firstPermissionRequestDone = false
+            override var betaNoticeSeen = false
+        }
+        val detail = MedicationDetailViewModel(
+            repository,
+            "met",
+            clock = { Now },
+            recordMirror = RecordingMirror(MedicationRecordState.NeedsWriteAccess),
+            medicalPreferences = preferences,
+        )
+
+        detail.onRecordAccessRequested()
+
+        assertThat(preferences.firstPermissionRequestDone).isTrue()
+        assertThat(detail.uiState.value.recordFirstRequestDone).isTrue()
+    }
+
+    @Test
+    fun `it shows the schedule in force, the next dose, and its own doses of the last thirty days`() = runTest {
+        val state = detail().uiState.value
+
+        assertThat(state.name).isEqualTo("Metformin")
+        assertThat(state.schedule).isEqualTo(ScheduleSummary(ScheduleRule.Daily, listOf(at("08:00"), at("20:00"))))
+        assertThat(state.nextDose?.key).isEqualTo("2026-03-10T20:00")
+        // Nine days of two doses, and this morning's: one of them taken. The other medication's dose is not counted.
+        assertThat(state.recent).isEqualTo(PeriodCounts(taken = 1, notLogged = 18))
+        assertThat(state.archived).isFalse()
+    }
+
+    @Test
+    fun `archiving ends what is due and keeps the schedule to show, and taking it up again brings it back`() = runTest {
+        val detail = detail()
+
+        detail.archive()
+        val archived = detail.uiState.value
+        detail.unarchive()
+        val resumed = detail.uiState.value
+
+        assertThat(archived.archived).isTrue()
+        assertThat(archived.nextDose).isNull()
+        assertThat(archived.schedule.rule).isEqualTo(ScheduleRule.Daily)
+        assertThat(resumed.archived).isFalse()
+        assertThat(resumed.nextDose?.key).isEqualTo("2026-03-10T20:00")
+        assertThat(repository.stored.getValue("met").versions).hasSize(2)
+    }
+
+    @Test
+    fun `deleting removes the medication and closes the page, and a later change does not reopen it`() = runTest {
+        val detail = detail()
+
+        detail.delete()
+        repository.save(repository.stored.getValue("other"))
+
+        assertThat(detail.uiState.value.deleted).isTrue()
+        assertThat(repository.deleted).containsExactly("met")
+        assertThat(detail.uiState.value.error).isNull()
+    }
+
+    @Test
+    fun `an id that names nothing is not found, and no id is a missing argument`() = runTest {
+        assertThat(detail("gone").uiState.value.error).isEqualTo(ScreenError.NotFound)
+        assertThat(detail(null).uiState.value.error).isEqualTo(ScreenError.MissingArgument)
+    }
+
+    @Test
+    fun `a failed write keeps the page and says why`() = runTest {
+        val detail = detail()
+        repository.failure = IllegalStateException("disk")
+
+        detail.archive()
+
+        assertThat(detail.uiState.value.error).isNotNull()
+        assertThat(repository.stored.getValue("met").medication.isArchived).isFalse()
+    }
+}

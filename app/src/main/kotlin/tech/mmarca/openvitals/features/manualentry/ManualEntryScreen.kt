@@ -34,6 +34,7 @@ fun ManualEntryScreen(
     onOpenCycleEntry: () -> Unit,
     onOpenWorkoutPlans: () -> Unit = {},
     onOpenFoodEntry: () -> Unit = {},
+    onOpenMedications: (() -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // A tile only opens its entry screen, so the one dialog Health Connect allows is not spent here.
@@ -50,6 +51,8 @@ fun ManualEntryScreen(
         onOpenCycleEntry = viewModel::onCycleWidgetTapped,
         // The plans screen carries its own gate, so the tile navigates directly.
         onOpenWorkoutPlans = onOpenWorkoutPlans,
+        // Medications are the app's own and need no Health Connect grant, so this one navigates directly too.
+        onOpenMedications = onOpenMedications,
     )
     val specsById = specs.associateBy { it.id }
     val visibleIds = state.widgets.filter { it in specsById }

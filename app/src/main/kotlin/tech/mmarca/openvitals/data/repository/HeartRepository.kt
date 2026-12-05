@@ -8,8 +8,6 @@ import androidx.health.connect.client.records.RestingHeartRateRecord
 import tech.mmarca.openvitals.core.period.PeriodLoadQuery
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.healthcalculations.stats.timeBucketedAverageOrNull
-import tech.mmarca.openvitals.data.local.heartratecache.HeartRateDayCacheDao
-import tech.mmarca.openvitals.data.local.heartratecache.HeartRateDayEntity
 import tech.mmarca.healthcalculations.model.DailyHrv
 import tech.mmarca.healthcalculations.model.DailyRestingHR
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
@@ -31,34 +29,25 @@ import javax.inject.Singleton
 import kotlin.math.roundToLong
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 @Singleton
 class HeartRepositoryImpl @Inject constructor(
     private val hc: HealthConnectManager,
-    private val dayCache: HeartRateDayCacheDao? = null,
 ) : HeartRepository {
 
     companion object {
         private const val TAG = "HeartRepository"
 
-        /** Raise it when the cached day average is computed differently. Every row is then read again. */
-        private const val DayCacheVersion = 1
-
         /** Samples one raw read aims to hold: about two weeks of once-a-minute data. A bigger day is read alone. */
-        internal const val DayCacheReadSamples = 50_000L
+        internal const val RawDayReadSamples = 50_000L
 
-        /** Samples one load may read raw. Older stale days keep the hourly average until a later load. */
-        internal const val DayCacheLoadSamples = 250_000L
+        /** Samples one load may read raw. Older days keep the hourly average until the copy's minutes are built. */
+        internal const val RawDayLoadSamples = 250_000L
     }
 
     private val readHeartRatePermission = HealthPermission.getReadPermission(HeartRateRecord::class)
     private val readRestingHRPermission = HealthPermission.getReadPermission(RestingHeartRateRecord::class)
     private val readHrvPermission = HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class)
-
-    /** One load fills the day cache at a time, so parallel windows do not read the same days twice. */
-    private val dayCacheFill = Mutex()
 
     private suspend fun grantedPermissionsIfAvailable(): Set<String> =
         if (hc.availability() == HealthConnectAvailability.AVAILABLE) hc.grantedPermissions() else emptySet()
@@ -314,59 +303,34 @@ class HeartRepositoryImpl @Inject constructor(
     }
 
     /**
-     * Each day's average as the day view computes it, from raw samples. Inside an
-     * hour, Health Connect weights by sample, so a 1 Hz workout still pulls the
-     * hourly fold up. Cached per day and read again when the day's hourly signature
-     * changes. Days past the load's budget are missing from the map.
+     * Each day's average as the day view computes it: the mean of its minutes' means. Inside an
+     * hour, Health Connect weights by sample, so a 1 Hz workout still pulls the hourly fold up. The
+     * local copy's heart rate minutes give every day of the range at once; until they are built,
+     * the newest days are read raw within the load's budget and older ones keep the hourly average.
      */
     private suspend fun rawDayAverages(days: List<HeartRateDayAggregate>): Map<LocalDate, Double> {
-        val cache = dayCache ?: return emptyMap()
         if (days.isEmpty()) return emptyMap()
+        val first = days.minOf { it.summary.date }
+        val last = days.maxOf { it.summary.date }
+        try {
+            hc.readDailyHeartRateMeans(first, last)?.let { return it }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            Log.w(TAG, "Day means from the local copy failed; reading samples", failure)
+        }
         val averages = HashMap<LocalDate, Double>()
-        val first = days.minOf { it.summary.date }.toEpochDay()
-        val last = days.maxOf { it.summary.date }.toEpochDay()
-        if (takeCached(cache.daysBetween(first, last), days, averages).isEmpty()) return averages
-        dayCacheFill.withLock {
-            // A parallel load may have read these days while this one waited.
-            val stale = takeCached(cache.daysBetween(first, last), days, averages)
-            val reads = planRawDayReads(
-                days = days,
-                stale = stale.mapTo(HashSet()) { it.summary.date },
-                readSamples = DayCacheReadSamples,
-                loadSamples = DayCacheLoadSamples,
-            )
-            for (read in reads) {
-                val oldest = read.last().summary.date
-                val newest = read.first().summary.date
-                val rawAverages = hc.readDailyHeartRateAverages(oldest, newest)
-                val rows = read.mapNotNull { day ->
-                    val average = rawAverages[day.summary.date] ?: return@mapNotNull null
-                    HeartRateDayEntity(day.summary.date.toEpochDay(), cacheSignature(day), average)
-                }
-                if (rows.isEmpty()) continue
-                cache.upsert(rows)
-                rows.forEach { averages[LocalDate.ofEpochDay(it.epochDay)] = it.averageBpm }
-            }
+        val reads = planRawDayReads(
+            days = days,
+            stale = days.mapTo(HashSet()) { it.summary.date },
+            readSamples = RawDayReadSamples,
+            loadSamples = RawDayLoadSamples,
+        )
+        for (read in reads) {
+            averages += hc.readDailyHeartRateAverages(read.last().summary.date, read.first().summary.date)
         }
         return averages
     }
-
-    /** Puts each day whose cached row still matches into [averages]. Returns the other days. */
-    private fun takeCached(
-        rows: List<HeartRateDayEntity>,
-        days: List<HeartRateDayAggregate>,
-        averages: MutableMap<LocalDate, Double>,
-    ): List<HeartRateDayAggregate> {
-        val byDay = rows.associateBy { it.epochDay }
-        return days.filter { day ->
-            val row = byDay[day.summary.date.toEpochDay()]
-            if (row == null || row.signature != cacheSignature(day)) return@filter true
-            averages[day.summary.date] = row.averageBpm
-            false
-        }
-    }
-
-    private fun cacheSignature(day: HeartRateDayAggregate): String = "v$DayCacheVersion|${day.signature}"
 
     override suspend fun loadRestingHeartRate(date: LocalDate): Long? {
         val granted = grantedPermissionsIfAvailable()

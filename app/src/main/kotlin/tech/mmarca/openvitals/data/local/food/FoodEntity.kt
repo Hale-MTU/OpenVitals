@@ -18,15 +18,18 @@ data class FoodEntity(
     @ColumnInfo(name = "amount_grams") val amountGrams: Double,
     @ColumnInfo(name = "is_deleted") val isDeleted: Boolean = false,
     @ColumnInfo(name = "sort_order") val sortOrder: Int,
+    /** When the user last changed it, for phone-to-phone sync. 0 for a food never changed since. */
+    @ColumnInfo(name = "updated_at_millis", defaultValue = "0") val updatedAtMillis: Long = 0,
 ) {
     companion object {
-        fun fromDomain(food: CustomFood, sortOrder: Int): FoodEntity =
+        fun fromDomain(food: CustomFood, sortOrder: Int, updatedAtMillis: Long = System.currentTimeMillis()): FoodEntity =
             FoodEntity(
                 id = food.id,
                 name = food.name,
                 category = food.category?.name,
                 amountGrams = food.amountGrams,
                 sortOrder = sortOrder,
+                updatedAtMillis = updatedAtMillis,
             )
     }
 }

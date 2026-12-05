@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.cycle.reminders
 
+import tech.mmarca.openvitals.core.reminders.RestorableScheduleActions
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -41,11 +42,3 @@ class CycleReminderBootReceiver : BroadcastReceiver() {
         controller.restoreSchedule { pendingResult.finish() }
     }
 }
-
-private val RestorableScheduleActions = setOf(
-    Intent.ACTION_BOOT_COMPLETED,
-    Intent.ACTION_MY_PACKAGE_REPLACED,
-    // The alarms are wall-clock-anchored, so a zone or clock shift needs a re-arm.
-    Intent.ACTION_TIMEZONE_CHANGED,
-    Intent.ACTION_TIME_CHANGED,
-)

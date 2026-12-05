@@ -37,6 +37,20 @@ class SaveManualMedicalRecordUseCaseTest {
     }
 
     @Test
+    fun `a record asked to be skipped when unchanged is written once, and again when it says something new`() = runTest {
+        val now = java.time.Instant.parse("2026-09-29T08:00:00Z")
+        save(vaccine, today, "Entered in OpenVitals", identity = robin, editId = "v1", now = now)
+        val first = repository.records.single { it.ref.resourceId == "v1" }
+
+        save(vaccine, today, "Entered in OpenVitals", editId = "v1", now = now, skipUnchanged = true)
+        val same = repository.records.single { it.ref.resourceId == "v1" }
+        save(vaccine.copy(name = "Tetanus booster"), today, "Entered in OpenVitals", editId = "v1", now = now, skipUnchanged = true)
+
+        assertThat(same).isSameInstanceAs(first)
+        assertThat(repository.records.single { it.ref.resourceId == "v1" }.json).contains("Tetanus booster")
+    }
+
+    @Test
     fun `later entries reuse the source and write no second owner`() = runTest {
         save(vaccine, today, "Entered in OpenVitals", identity = robin)
 

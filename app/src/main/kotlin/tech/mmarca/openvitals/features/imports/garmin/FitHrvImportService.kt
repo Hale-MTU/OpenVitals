@@ -12,13 +12,11 @@ import tech.mmarca.openvitals.data.repository.AppleHealthImportRepository
 import tech.mmarca.openvitals.data.repository.contract.HealthRepository
 import tech.mmarca.openvitals.data.repository.isDuplicateClientRecordFailure
 import tech.mmarca.openvitals.features.manualentry.activity.routeimport.FitHrvReading
-import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
 
-/** File counts from one HRV write flush; rate-limited files are left unattempted. */
+/** File counts from one HRV write flush. */
 internal data class FitHrvImportOutcome(
     val importedFiles: Int = 0,
     val failedFiles: Int = 0,
-    val rateLimited: Boolean = false,
 )
 
 /**
@@ -34,8 +32,8 @@ class FitHrvImportService @Inject constructor(
         HealthPermission.getWritePermission(HeartRateVariabilityRmssdRecord::class)
 
     /**
-     * Writes each file's readings in one insert call. A failed batch retries
-     * file by file; a rate limit stops the run without blaming the rest.
+     * Writes all files' readings in one insert call. A failed batch retries
+     * file by file, so one bad file costs that file.
      */
     internal suspend fun writeFiles(files: List<List<FitHrvReading>>): FitHrvImportOutcome {
         if (files.isEmpty()) return FitHrvImportOutcome()
@@ -48,9 +46,6 @@ class FitHrvImportService @Inject constructor(
             return FitHrvImportOutcome(importedFiles = files.size)
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
-            if (HealthConnectRateLimitBackoff.isRateLimitFailure(error)) {
-                return FitHrvImportOutcome(rateLimited = true)
-            }
             Log.w(TAG, "HRV batch insert failed; retrying file by file", error)
         }
 
@@ -62,9 +57,6 @@ class FitHrvImportService @Inject constructor(
                 imported += 1
             } catch (error: Throwable) {
                 if (error is CancellationException) throw error
-                if (HealthConnectRateLimitBackoff.isRateLimitFailure(error)) {
-                    return FitHrvImportOutcome(importedFiles = imported, failedFiles = failed, rateLimited = true)
-                }
                 if (error.isDuplicateClientRecordFailure()) {
                     imported += 1
                 } else {

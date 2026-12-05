@@ -874,6 +874,25 @@ class DashboardViewModelTest {
         }
     }
 
+    @Test fun `the medications tile shows once a medication is tracked, and follows what is saved after`() = runTest {
+        val loader = mockDashboardDataLoader()
+        coEvery { loader.loadDashboard(any<DashboardQuery>()) } returns DashboardData(date = today)
+        val medications = tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository()
+        val start = today.minusDays(1)
+        val plan = tech.mmarca.openvitals.domain.medication.MedicationPlan(
+            tech.mmarca.openvitals.domain.medication.Medication("met", "Metformin", start, java.time.Instant.EPOCH, java.time.Instant.EPOCH),
+            listOf(tech.mmarca.openvitals.domain.medication.ScheduleVersion(start.atStartOfDay(), tech.mmarca.openvitals.domain.medication.ScheduleRule.AsNeeded)),
+        )
+
+        val vm = dashboardViewModel(loader, prefs(), medications = medications)
+        val before = vm.uiState.value.display.widgets[DashboardWidgetId.MEDICATIONS]
+        medications.save(plan)
+
+        assertEquals(null, before)
+        assertEquals(tech.mmarca.openvitals.domain.medication.PeriodCounts(), vm.uiState.value.medications?.today)
+        assertEquals("0", vm.uiState.value.display.widgets[DashboardWidgetId.MEDICATIONS]?.value?.value)
+    }
+
     @Test fun `dashboard widgets default to full widget set`() = runTest {
         val loader = mockDashboardDataLoader()
         coEvery { loader.loadDashboard(any<DashboardQuery>()) } returns DashboardData(date = today)
@@ -1650,6 +1669,7 @@ class DashboardViewModelTest {
         foregroundGate: AppForegroundGate? = null,
         writeEpoch: HealthDataWriteEpoch? = null,
         widgetSizePrefs: DashboardWidgetSizePreferences? = null,
+        medications: tech.mmarca.openvitals.data.repository.contract.MedicationRepository? = null,
     ): DashboardViewModel =
         DashboardViewModel(
             loadDashboardDayUseCase = LoadDashboardDayUseCase(loader),
@@ -1668,6 +1688,7 @@ class DashboardViewModelTest {
             foregroundGate = foregroundGate,
             writeEpoch = writeEpoch,
             widgetSizePrefs = widgetSizePrefs,
+            medications = medications,
         )
 
     private fun mockDashboardDataLoader(configure: DashboardDataLoader.() -> Unit = {}): DashboardDataLoader =

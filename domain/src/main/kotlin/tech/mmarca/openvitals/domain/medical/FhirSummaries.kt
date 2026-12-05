@@ -25,6 +25,22 @@ sealed interface SummaryValue {
 
     /** Resolved to the referenced record's name on screen when it is readable. */
     data class Reference(val reference: String?, val display: String?) : SummaryValue
+
+    /**
+     * How often a medication is taken, for the screen to put into words: [frequency] times every
+     * [period] [periodUnit] (an hour, day, week or month, as FHIR codes them), on [daysOfWeek]
+     * (FHIR's day codes) at [timesOfDay], or only when needed.
+     */
+    data class Timing(
+        val frequency: Int? = null,
+        val period: Int? = null,
+        val periodUnit: String? = null,
+        val daysOfWeek: List<String> = emptyList(),
+        val timesOfDay: List<String> = emptyList(),
+        val asNeeded: Boolean = false,
+    ) : SummaryValue {
+        val saysNothing: Boolean get() = frequency == null && daysOfWeek.isEmpty() && timesOfDay.isEmpty() && !asNeeded
+    }
 }
 
 /** The detail rows a record can have. The screen gives each a label. */
@@ -32,7 +48,7 @@ enum class SummaryField {
     VERIFICATION, CATEGORY, CRITICALITY, SEVERITY, REACTION, ONSET, RECORDED, LOT_NUMBER, SITE, ROUTE,
     DOSE_NUMBER, PERFORMER, DOSAGE, REQUESTER, REASON, INTERPRETATION, REFERENCE_RANGE, COMPONENT, NOTE,
     OUTCOME, BODY_SITE, PARTICIPANT, LOCATION, SERVICE_PROVIDER, PERIOD, BIRTH_DATE, GENDER, SPECIALTY, TYPE,
-    CONTACT,
+    CONTACT, DOSE, TIMING, INGREDIENT,
 }
 
 /** [label] names a row that repeats, such as each part of a blood pressure reading. */
@@ -55,7 +71,7 @@ data class MedicalRecordSummary(
     val titleText: String? get() = when (title) {
         is SummaryValue.Text -> title.text
         is SummaryValue.Reference -> title.display
-        null -> null
+        is SummaryValue.Timing, null -> null
     }
 }
 
@@ -96,7 +112,8 @@ object FhirSummaries {
             status = json.string("status"),
             value = null,
             flag = null,
-            details = listOfNotNull(json.coded("form")?.let { SummaryDetail(SummaryField.TYPE, it) }),
+            details = listOfNotNull(json.coded("form")?.let { SummaryDetail(SummaryField.TYPE, it) }) +
+                json.objects("ingredient").mapNotNull { it.ingredient() }.map { detail(SummaryField.INGREDIENT, it) },
         )
         "Observation" -> observation(json)
         "Procedure" -> MedicalRecordSummary(
@@ -173,11 +190,59 @@ object FhirSummaries {
             status = json.string("status"),
             value = null,
             flag = null,
-            details = dosage.mapNotNull { it.string("text") }.map { detail(SummaryField.DOSAGE, it) } +
-                listOfNotNull(json.reference("requester")?.let { SummaryDetail(SummaryField.REQUESTER, it) }) +
+            details = dosage.flatMap { it.dosageDetails() } +
+                // A start alone is the record's date above; an end makes it a period worth its own row.
+                listOfNotNull(
+                    json.obj("effectivePeriod")?.takeIf { it.string("end") != null }?.period()?.let { detail(SummaryField.PERIOD, it) },
+                    json.reference("requester")?.let { SummaryDetail(SummaryField.REQUESTER, it) },
+                ) +
                 json.codedList("reasonCode").map { SummaryDetail(SummaryField.REASON, it) } +
-                json.objects("reasonReference").map { SummaryDetail(SummaryField.REASON, it.asReference()) },
+                json.objects("reasonReference").map { SummaryDetail(SummaryField.REASON, it.asReference()) } +
+                json.objects("note").mapNotNull { it.string("text") }.map { detail(SummaryField.NOTE, it) },
         )
+    }
+
+    /** One dosage: its words as written, then the amount, how often, and the route, where the record gives them. */
+    private fun JsonObject.dosageDetails(): List<SummaryDetail> {
+        val dose = objects("doseAndRate").firstNotNullOfOrNull { part ->
+            part.obj("doseQuantity")?.quantity() ?: part.obj("doseRange")?.let { rangeText(it.obj("low")?.quantity(), it.obj("high")?.quantity()) }
+        }
+        return listOfNotNull(
+            string("text")?.let { detail(SummaryField.DOSAGE, it) },
+            dose?.let { detail(SummaryField.DOSE, it) },
+            timing().takeUnless { it.saysNothing }?.let { SummaryDetail(SummaryField.TIMING, it) },
+            obj("timing")?.coded("code")?.let { SummaryDetail(SummaryField.TIMING, it) },
+            coded("route")?.let { SummaryDetail(SummaryField.ROUTE, it) },
+        )
+    }
+
+    /**
+     * A dosage's timing. A frequency is kept only where it can be said plainly: a whole number of
+     * hours, days, weeks or months. FHIR takes a period with no frequency to mean once in it.
+     */
+    private fun JsonObject.timing(): SummaryValue.Timing {
+        val repeat = obj("timing")?.obj("repeat")
+        val period = repeat?.primitive("period")?.content?.toBigDecimalOrNull()
+            ?.takeIf { it.signum() > 0 && it.stripTrailingZeros().scale() <= 0 }?.toInt()
+        val unit = repeat?.string("periodUnit")?.takeIf { it in PlainPeriodUnits }
+        val frequency = (repeat?.primitive("frequency")?.content?.toIntOrNull() ?: 1).takeIf { it > 0 && period != null && unit != null }
+        return SummaryValue.Timing(
+            frequency = frequency,
+            period = period.takeIf { frequency != null },
+            periodUnit = unit.takeIf { frequency != null },
+            daysOfWeek = repeat?.strings("dayOfWeek").orEmpty(),
+            timesOfDay = repeat?.strings("timeOfDay").orEmpty(),
+            asNeeded = primitive("asNeededBoolean")?.content == "true" || obj("asNeededCodeableConcept") != null,
+        )
+    }
+
+    /** A drug's ingredient with its strength, such as "Paracetamol 500 mg / 1 tablet". */
+    private fun JsonObject.ingredient(): String? {
+        val name = obj("itemCodeableConcept")?.codeableLabel() ?: obj("itemReference")?.string("display")
+        val strength = obj("strength")?.let { ratio ->
+            listOfNotNull(ratio.obj("numerator")?.quantity(), ratio.obj("denominator")?.quantity()).joinToString(" / ").ifEmpty { null }
+        }
+        return listOfNotNull(name, strength).joinToString(" ").ifEmpty { null }
     }
 
     private fun observation(json: JsonObject): MedicalRecordSummary {
@@ -216,6 +281,8 @@ object FhirSummaries {
             listOfNotNull(json.reference("organization")?.let { SummaryDetail(SummaryField.SERVICE_PROVIDER, it) }) +
             json.objects("telecom").mapNotNull { it.string("value") }.map { detail(SummaryField.CONTACT, it) },
     )
+
+    private val PlainPeriodUnits = setOf("h", "d", "wk", "mo")
 
     // Readers.
 

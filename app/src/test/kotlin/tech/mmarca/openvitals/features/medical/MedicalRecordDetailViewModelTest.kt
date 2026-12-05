@@ -5,8 +5,16 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import tech.mmarca.openvitals.core.presentation.ScreenError
+import java.time.Instant
+import java.time.LocalDate
+import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
+import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
+import tech.mmarca.openvitals.domain.medication.Medication
+import tech.mmarca.openvitals.domain.medication.MedicationOrigin
+import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicalRecordsRepository
 import tech.mmarca.openvitals.domain.medical.SummaryField
+import tech.mmarca.openvitals.domain.medical.SummaryValue
 import tech.mmarca.openvitals.domain.model.MedicalCategory
 import tech.mmarca.openvitals.domain.model.MedicalRecordRef
 import tech.mmarca.openvitals.util.MainDispatcherRule
@@ -47,6 +55,53 @@ class MedicalRecordDetailViewModelTest {
         assertThat(state.sourceUri).isEqualTo("https://clinic.example/fhir")
         assertThat(state.writtenByThisApp).isTrue()
         assertThat(state.rawJson).contains("\n")
+    }
+
+    @Test
+    fun `how often a medication is taken reaches the screen as a timing, for it to put into words`() = runTest {
+        repository.add(
+            "clinic", "MedicationStatement", "m1",
+            """{"resourceType":"MedicationStatement","id":"m1","status":"active","medicationCodeableConcept":{"text":"Metformin"},""" +
+                """"dosage":[{"text":"With meals","timing":{"repeat":{"frequency":2,"period":1,"periodUnit":"d"}}}],"note":[{"text":"Since the check-up"}]}""",
+        )
+
+        val details = viewModel(MedicalRecordRef("clinic", "MedicationStatement", "m1")).uiState.value.details
+
+        assertThat(details).containsExactly(
+            MedicalDetailRow(SummaryField.DOSAGE, MedicalValue("With meals")),
+            MedicalDetailRow(SummaryField.TIMING, MedicalValue(text = null, timing = SummaryValue.Timing(frequency = 2, period = 1, periodUnit = "d"))),
+            MedicalDetailRow(SummaryField.NOTE, MedicalValue("Since the check-up")),
+        ).inOrder()
+    }
+
+    @Test
+    fun `a medication's record knows the tracked medication it belongs to`() = runTest {
+        val statement = """{"resourceType":"MedicationStatement","id":"%s","status":"active","medicationCodeableConcept":{"text":"Metformin"}}"""
+        repository.addSource("manual", "Entered in OpenVitals", baseUri = ManualFhirWriter.SourceBaseUri)
+        repository.add("manual", "MedicationStatement", "med-1", statement.format("med-1"))
+        repository.add("manual", "MedicationStatement", "med-2", statement.format("med-2"))
+        repository.add("portal", "MedicationStatement", "rx-7", statement.format("rx-7"))
+        repository.add("clinic", "MedicationStatement", "med-1", statement.format("med-1"))
+        fun medication(id: String, origin: MedicationOrigin? = null) = MedicationPlan(
+            Medication(id = id, name = "Metformin", startDate = LocalDate.of(2026, 3, 1), createdAt = Instant.EPOCH, updatedAt = Instant.EPOCH, origin = origin),
+        )
+        val medications = FakeMedicationRepository().apply {
+            stored["med-1"] = medication("med-1")
+            stored["linked"] = medication("linked", MedicationOrigin("https://portal.example/fhir", "MedicationStatement", "rx-7"))
+        }
+        repository.sources.replaceAll { if (it.id == "portal") it.copy(fhirBaseUri = "https://portal.example/fhir/") else it }
+        fun state(source: String, id: String) = MedicalRecordDetailViewModel(
+            repository, mainDispatcherRule.dispatcherProvider, MedicalRecordRef(source, "MedicationStatement", id), medications = medications,
+        ).uiState.value
+
+        // The tracker's own copy has the medication's id; a record of another source is the one it was tracked from.
+        assertThat(state("manual", "med-1").trackedMedicationId).isEqualTo("med-1")
+        assertThat(state("portal", "rx-7").trackedMedicationId).isEqualTo("linked")
+        // Entered by hand and not tracked, and another source's record that only shares an id: neither is anyone's.
+        assertThat(state("manual", "med-2").trackedMedicationId).isNull()
+        assertThat(state("clinic", "med-1").trackedMedicationId).isNull()
+        assertThat(state("manual", "med-2").isMedication).isTrue()
+        assertThat(viewModel(immunization).uiState.value.isMedication).isFalse()
     }
 
     @Test

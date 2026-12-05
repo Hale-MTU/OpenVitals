@@ -1,12 +1,11 @@
 package tech.mmarca.openvitals.data.local.bodyenergy
 
-import tech.mmarca.openvitals.data.local.vitalscache.VitalsSyncCursorEntity
 
 /** In-memory stand-in for [BodyEnergyTimelineDao]; the `@Transaction` default methods run for real against it. */
 class FakeBodyEnergyTimelineDao : BodyEnergyTimelineDao {
     private val days = linkedMapOf<Long, BodyEnergyDayEntity>()
     private val buckets = linkedMapOf<Pair<Long, Long>, BodyEnergyBucketEntity>()
-    private val cursors = linkedMapOf<String, VitalsSyncCursorEntity>()
+    private val cursors = linkedMapOf<String, BodyEnergyCursorEntity>()
 
     override suspend fun day(epochDay: Long): BodyEnergyDayEntity? = days[epochDay]
 
@@ -28,7 +27,7 @@ class FakeBodyEnergyTimelineDao : BodyEnergyTimelineDao {
         buckets.keys.filter { it.first < epochDay }.forEach(buckets::remove)
     }
 
-    override suspend fun cursor(metric: String): VitalsSyncCursorEntity? = cursors[metric]
+    override suspend fun cursor(metric: String): BodyEnergyCursorEntity? = cursors[metric]
 
     override suspend fun insertDay(day: BodyEnergyDayEntity) {
         days[day.epochDay] = day
@@ -38,7 +37,7 @@ class FakeBodyEnergyTimelineDao : BodyEnergyTimelineDao {
         buckets.forEach { this.buckets[it.epochDay to it.timeMillis] = it }
     }
 
-    override suspend fun insertCursor(cursor: VitalsSyncCursorEntity) {
+    override suspend fun insertCursor(cursor: BodyEnergyCursorEntity) {
         cursors[cursor.metric] = cursor
     }
 

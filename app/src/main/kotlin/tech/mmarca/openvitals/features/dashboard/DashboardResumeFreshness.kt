@@ -9,13 +9,13 @@ import java.time.LocalDate
  * each time.
  *
  * The day on screen is kept when nothing this app knows of has changed since
- * its load began: the app has not been in the background ([foregroundEpoch];
- * another app may have written meanwhile), it has written nothing to Health
- * Connect and no setting has changed ([localChangeEpoch]), and the load is no
- * older than [maxAgeMillis]. Anything else reloads, as does a pull to refresh.
+ * its load began: it has written nothing to Health Connect and no setting has
+ * changed ([localChangeEpoch]), and the load is no older than [maxAgeMillis].
+ * Anything else reloads, as does a pull to refresh. What other apps wrote
+ * while this one was away reaches the dashboard through the local copy: the
+ * pull on its return reloads the day when it brings anything.
  */
 internal class DashboardResumeFreshness(
-    private val foregroundEpoch: () -> Int,
     private val localChangeEpoch: () -> Long,
     private val nowMillis: () -> Long = { System.nanoTime() / 1_000_000L },
     private val maxAgeMillis: Long = DashboardResumeFreshMillis,
@@ -23,7 +23,6 @@ internal class DashboardResumeFreshness(
     /** What a load began under. Taken before its first read, so a change during the load counts. */
     class Stamp internal constructor(
         internal val date: LocalDate,
-        internal val foregroundEpoch: Int,
         internal val localChangeEpoch: Long,
     )
 
@@ -33,7 +32,7 @@ internal class DashboardResumeFreshness(
     /** A load of [date] is starting: what was settled is not to be trusted until it ends. */
     fun begin(date: LocalDate): Stamp {
         settled = null
-        return Stamp(date, foregroundEpoch(), localChangeEpoch())
+        return Stamp(date, localChangeEpoch())
     }
 
     /** The load that began with [stamp] read every tile and none was refused or failed. */
@@ -45,7 +44,6 @@ internal class DashboardResumeFreshness(
     fun isFresh(date: LocalDate): Boolean {
         val stamp = settled ?: return false
         return stamp.date == date &&
-            stamp.foregroundEpoch == foregroundEpoch() &&
             stamp.localChangeEpoch == localChangeEpoch() &&
             nowMillis() - settledAtMillis < maxAgeMillis
     }

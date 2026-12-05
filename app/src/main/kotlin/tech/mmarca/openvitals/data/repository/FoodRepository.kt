@@ -33,6 +33,6 @@ class FoodRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteCustomFood(foodId: String) = withContext(dispatchers.io) {
-        dao.softDelete(foodId)
+        dao.softDelete(foodId, System.currentTimeMillis())
     }
 }

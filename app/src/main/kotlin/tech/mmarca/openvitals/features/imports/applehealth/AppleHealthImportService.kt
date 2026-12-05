@@ -31,7 +31,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import tech.mmarca.openvitals.data.repository.AppleHealthImportRepository
-import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
 import tech.mmarca.openvitals.core.performance.runCatchingCancellable
 
 @Singleton
@@ -1011,11 +1010,6 @@ class AppleHealthImportService
                 return AppleHealthInsertionResult(imported = records.size)
             }
             batchResult.exceptionOrNull()?.let { error ->
-                // A quota failure must not fall into the per-record retry. The import is resumable.
-                if (HealthConnectRateLimitBackoff.isRateLimitFailure(error)) {
-                    importLogs.addImportError("Batch insert rate limited count=${records.size}; not retrying", error)
-                    throw error
-                }
                 importLogs.addImportError("Batch insert failed count=${records.size}; retrying individually", error)
             }
 

@@ -2,6 +2,7 @@ package tech.mmarca.openvitals.features.devicesync
 
 import tech.mmarca.openvitals.data.repository.contract.FakeCycleJournalRepository
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicalRecordsRepository
+import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
 import tech.mmarca.openvitals.data.repository.contract.FakePillIntakeRepository
 import tech.mmarca.openvitals.data.repository.contract.FakePreferences
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncByteTransport
@@ -88,9 +89,16 @@ class DeviceSyncViewModelTest {
         cyclePreferences = FakePreferences(),
         pillIntakeRepository = FakePillIntakeRepository(),
         medicalRecords = medicalRecords,
+        medications = FakeMedicationRepository(),
         reportStore = mockk(relaxed = true),
         recordingController = recordingController,
         dispatchers = mainDispatcherRule.dispatcherProvider,
+        beverageStore = mockk(relaxed = true),
+        foodDao = mockk(relaxed = true),
+        mirrorDatabase = mockk(relaxed = true),
+        medicalDocuments = mockk(relaxed = true),
+        offlineMaps = mockk(relaxed = true),
+        elevationTiles = mockk(relaxed = true),
     )
 
     // Medical records.
@@ -237,9 +245,16 @@ class DeviceSyncViewModelTest {
             cyclePreferences = FakePreferences(),
             pillIntakeRepository = FakePillIntakeRepository(),
             medicalRecords = FakeMedicalRecordsRepository(),
+            medications = FakeMedicationRepository(),
             reportStore = mockk(relaxed = true),
             recordingController = recordingController,
             dispatchers = dispatchers,
+            beverageStore = mockk(relaxed = true),
+            foodDao = mockk(relaxed = true),
+            mirrorDatabase = mockk(relaxed = true),
+            medicalDocuments = mockk(relaxed = true),
+            offlineMaps = mockk(relaxed = true),
+            elevationTiles = mockk(relaxed = true),
         )
         viewModel.startHosting(grantedSeconds = 120)
         viewModel.startSync()

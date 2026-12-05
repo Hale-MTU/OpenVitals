@@ -1,5 +1,25 @@
 package tech.mmarca.openvitals.features.devicesync
 
+import tech.mmarca.openvitals.data.local.medical.MedicalDocumentDao
+import tech.mmarca.openvitals.data.repository.MedicalDocumentsDirectory
+import tech.mmarca.openvitals.features.activity.elevation.ElevationTileRepository
+import tech.mmarca.openvitals.features.activity.maps.OfflineMapRepository
+import tech.mmarca.openvitals.features.devicesync.store.ElevationTileFileKind
+import tech.mmarca.openvitals.features.devicesync.store.FileSyncStore
+import tech.mmarca.openvitals.features.devicesync.store.FileSyncTypes
+import tech.mmarca.openvitals.features.devicesync.store.MedicalDocumentFileKind
+import tech.mmarca.openvitals.features.devicesync.store.OfflineMapFileKind
+import tech.mmarca.openvitals.features.devicesync.store.SyncFileKind
+import java.io.File
+import tech.mmarca.openvitals.data.local.beverage.BeverageStore
+import tech.mmarca.openvitals.data.local.food.FoodDao
+import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
+import tech.mmarca.openvitals.data.repository.ActivityMarkerRepository
+import tech.mmarca.openvitals.data.repository.CoMapsNavigationRepositoryImpl
+import tech.mmarca.openvitals.features.devicesync.store.ActivityExtrasSyncStore
+import tech.mmarca.openvitals.features.devicesync.store.ActivityExtrasSyncTypes
+import tech.mmarca.openvitals.features.devicesync.store.CatalogSyncStore
+import tech.mmarca.openvitals.features.devicesync.store.CatalogSyncTypes
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -11,6 +31,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import tech.mmarca.openvitals.data.repository.contract.CycleJournalRepository
 import tech.mmarca.openvitals.data.repository.contract.CyclePreferences
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsRepository
+import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
 import tech.mmarca.openvitals.data.repository.contract.PillIntakeRepository
 import tech.mmarca.openvitals.features.devicesync.store.CompositeSyncStore
 import tech.mmarca.openvitals.features.devicesync.store.CycleJournalSyncStore
@@ -18,6 +39,8 @@ import tech.mmarca.openvitals.features.devicesync.store.CycleJournalSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.MedicalHeldBack
 import tech.mmarca.openvitals.features.devicesync.store.MedicalRecordsSyncStore
 import tech.mmarca.openvitals.features.devicesync.store.MedicalRecordsSyncTypes
+import tech.mmarca.openvitals.features.devicesync.store.MedicationSyncStore
+import tech.mmarca.openvitals.features.devicesync.store.MedicationSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.medicalSyncReportText
 import tech.mmarca.openvitals.features.homewidgets.refreshPlacedHomeWidgets
 import javax.inject.Inject
@@ -66,10 +89,25 @@ class DeviceSyncViewModel @Inject constructor(
     private val cyclePreferences: CyclePreferences,
     private val pillIntakeRepository: PillIntakeRepository,
     private val medicalRecords: MedicalRecordsRepository,
+    private val medications: MedicationRepository,
     private val reportStore: DeviceSyncReportStore,
     private val recordingController: ActivityRecordingController,
     private val dispatchers: DispatcherProvider,
+    private val beverageStore: BeverageStore,
+    private val foodDao: FoodDao,
+    private val mirrorDatabase: HealthMirrorDatabase,
+    private val medicalDocuments: MedicalDocumentDao,
+    private val offlineMaps: OfflineMapRepository,
+    private val elevationTiles: ElevationTileRepository,
 ) : ViewModel() {
+
+    private val fileKinds: List<SyncFileKind> by lazy {
+        listOf(
+            MedicalDocumentFileKind(medicalDocuments, { File(context.filesDir, MedicalDocumentsDirectory) }, mirrorDatabase.medicalDao()),
+            OfflineMapFileKind(offlineMaps),
+            ElevationTileFileKind(elevationTiles),
+        )
+    }
 
     private val _uiState = MutableStateFlow(DeviceSyncState())
     val uiState: StateFlow<DeviceSyncState> = _uiState.asStateFlow()
@@ -123,19 +161,23 @@ class DeviceSyncViewModel @Inject constructor(
         viewModelScope.launch {
             val granted = runCatching { healthConnectManager.grantedPermissions() }
                 .getOrNull() ?: return@launch
-            // Syncable here only with both a read and a write grant. The journal needs none.
+            // Syncable here only with both a read and a write grant. The journal and the medications are the app's own and need none.
             val available = syncableTypePermissionSuffix
                 .filterValues { suffix ->
                     healthReadPermission(suffix) in granted &&
                         healthWritePermission(suffix) in granted
                 }
-                .keys + CycleJournalSyncTypes.all + medicalTypes()
+                .keys + CycleJournalSyncTypes.all + MedicationSyncTypes.all + CatalogSyncTypes.all + ActivityExtrasSyncTypes.all + medicalTypes() +
+                FileSyncTypes.all
+            val fileBytes = runCatching { fileKinds.sumOf { kind -> kind.held().sumOf { it.file.length() } } }.getOrDefault(0L)
             _uiState.update { state ->
                 state.copy(
                     availableTypes = available,
+                    // Files are chosen, never assumed: they can be hundreds of megabytes.
                     selectedTypes =
-                    if (state.selectedTypes.isEmpty()) available
+                    if (state.selectedTypes.isEmpty()) available - FileSyncTypes.all.toSet()
                     else state.selectedTypes intersect available,
+                    heldFileBytes = fileBytes,
                 )
             }
         }
@@ -344,11 +386,28 @@ class DeviceSyncViewModel @Inject constructor(
                 windowEnd = window.second,
             )
             val medicalStore = MedicalRecordsSyncStore(medicalRecords)
+            val catalogStore = CatalogSyncStore(beverageStore, foodDao)
+            val extrasStore = ActivityExtrasSyncStore(
+                markers = context.getSharedPreferences(ActivityMarkerRepository.PreferencesName, Context.MODE_PRIVATE),
+                markersPrefix = ActivityMarkerRepository.KeyPrefix,
+                coMaps = context.getSharedPreferences(CoMapsNavigationRepositoryImpl.PreferencesName, Context.MODE_PRIVATE),
+                coMapsPrefix = CoMapsNavigationRepositoryImpl.KeyPrefix,
+                records = mirrorDatabase.recordDao(),
+            )
+            // Under device_sync/, which a phone transfer leaves behind.
+            val fileStore = FileSyncStore(fileKinds, { File(context.filesDir, "device_sync/incoming") })
+            // Files first, so the two inventories cross before anything else and neither phone waits
+            // for the other's behind its records. Workouts before what is kept beside them: a marker is
+            // filed under a workout that has arrived.
             val store = CompositeSyncStore(
                 listOf(
+                    FileSyncTypes.all.toSet() to fileStore,
                     syncableRecordTypes.toSet() to healthConnectStore,
                     CycleJournalSyncTypes.all.toSet() to journalStore,
+                    MedicationSyncTypes.all.toSet() to MedicationSyncStore(medications, window.first, window.second),
                     MedicalRecordsSyncTypes.all.toSet() to medicalStore,
+                    CatalogSyncTypes.all.toSet() to catalogStore,
+                    ActivityExtrasSyncTypes.all.toSet() to extrasStore,
                 ),
             )
             val session = SyncSession(
