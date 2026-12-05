@@ -18,7 +18,8 @@ import tech.mmarca.openvitals.domain.medication.MedicineSuggestion
 /**
  * The medicine lists that ship in the app, under `assets/medicines`, built by
  * `scripts/medicine-catalog`. The app has no network, so a list is as new as the release that
- * carries it. Every file there is read into one list, the first time a name is asked for.
+ * carries it. Every file there is read into one list, the first time a name is asked for: the
+ * national registers that may be bundled, then the EMA's list for every other country.
  *
  * The list is close to a hundred thousand medicines and some tens of megabytes once read, so it
  * is held only while a screen offers names from it: that screen calls [release] when it closes.
@@ -34,7 +35,11 @@ class AssetMedicineCatalog @Inject constructor(
     private val lock = Any()
     private var reading: Deferred<MedicineList>? = null
 
-    override suspend fun sources(): List<MedicineCatalogSource> = list().sources
+    override suspend fun sourcesOf(suggestions: List<MedicineSuggestion>): List<MedicineCatalogSource> {
+        if (suggestions.isEmpty()) return emptyList()
+        val list = list()
+        return withContext(dispatchers.default) { list.sourcesOf(suggestions) }
+    }
 
     override suspend fun suggest(query: String, country: String?, limit: Int): List<MedicineSuggestion> {
         // Nothing is read for a query too short to match.
@@ -51,12 +56,14 @@ class AssetMedicineCatalog @Inject constructor(
 
     /** A file that cannot be read is left out: the names of the others are still offered. */
     private fun read(): MedicineList =
-        context.assets.list(Folder).orEmpty().filter { it.endsWith(Extension) }.sorted()
+        // A country's own register before the EMA's list: it says the form and the strength, so its names are offered first.
+        context.assets.list(Folder).orEmpty().filter { it.endsWith(Extension) }.sortedWith(compareBy({ it == EmaList }, { it }))
             .mapNotNull { file -> runCatching { context.assets.open("$Folder/$file").bufferedReader().useLines(MedicineList::parse) }.getOrNull() }
             .fold(MedicineList.Empty, MedicineList::plus)
 
     private companion object {
         const val Folder = "medicines"
         const val Extension = ".tsv"
+        const val EmaList = "ema.tsv"
     }
 }

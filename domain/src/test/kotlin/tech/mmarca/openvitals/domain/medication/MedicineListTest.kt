@@ -66,6 +66,10 @@ class MedicineListTest {
         assertThat(both.suggest("ibuprofen e").map { it.name }).containsExactly("Ibuprofen Everywhere")
         assertThat(both.size).isEqualTo(9)
         assertThat((MedicineList.Empty + list).sources).isEqualTo(list.sources)
+        // What is offered names only the register it came from.
+        assertThat(both.sourcesOf(both.suggest("ibuprofen e")).map { it.name }).containsExactly("Another")
+        assertThat(both.sourcesOf(both.suggest("dalsy") + both.suggest("ibuprofen e")).map { it.name }).containsExactly("A register", "Another").inOrder()
+        assertThat(both.sourcesOf(emptyList())).isEmpty()
         assertThat(MedicineList.Empty.suggest("ibu")).isEmpty()
     }
 

@@ -22,6 +22,7 @@ import tech.mmarca.openvitals.domain.medication.MedicationProblem
 import tech.mmarca.openvitals.domain.medication.MedicationStrength
 import tech.mmarca.openvitals.domain.medication.MedicineCatalog
 import tech.mmarca.openvitals.domain.medication.MedicineList
+import tech.mmarca.openvitals.domain.medication.MedicineSuggestion
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.archived
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Now
@@ -52,7 +53,7 @@ class MedicationEditorViewModelTest {
         )
         var released = 0
 
-        override suspend fun sources() = list.sources
+        override suspend fun sourcesOf(suggestions: List<MedicineSuggestion>) = list.sourcesOf(suggestions)
 
         override suspend fun suggest(query: String, country: String?, limit: Int) = list.suggest(query, country, limit)
 

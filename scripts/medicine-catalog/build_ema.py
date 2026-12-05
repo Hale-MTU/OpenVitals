@@ -9,6 +9,11 @@ Without a path it downloads the current file. It writes
 app/src/main/assets/medicines/ema.tsv, which is committed, so every build of a
 commit ships the same list.
 
+A country whose own register is bundled (a <country>.tsv beside ema.tsv, built by
+build_national.py) is left out here: its register says the same medicines with
+their form, strength and codes, and the app would offer each twice. Run this
+after build_national.py. The medicines authorised for the whole EU stay.
+
 The app searches every country at once, so a medicine is one line however many
 countries authorise it: its name, its active substance, its routes and the
 codes of those countries. The spreadsheet also names each licence holder and a
@@ -78,6 +83,11 @@ def main():
         request = urllib.request.Request(URL, headers={"User-Agent": "medicine-catalog-build"})
         xlsx.write_bytes(urllib.request.urlopen(request).read())
 
+    # The countries with a register of their own in the folder: any list there that is not this script's.
+    national = {
+        path.stem for path in OUT.glob("*.tsv")
+        if not path.read_text(encoding="utf-8").startswith("# source: European Medicines Agency")
+    }
     stamp, revision, header_seen = "", "", False
     medicines = {}
     unknown = set()
@@ -97,6 +107,8 @@ def main():
         code = COUNTRIES.get(country)
         if code is None:
             unknown.add(country)
+            continue
+        if code in national:
             continue
         # One line per name and substance; the routes it is given by and the countries it is in are joined.
         routes, countries = medicines.setdefault((name, substance), ([], set()))
@@ -125,7 +137,7 @@ def main():
     for (name, substance), (routes, countries) in sorted(medicines.items(), key=lambda item: (item[0][0].casefold(), item[0][1].casefold(), item[0])):
         lines.append("\t".join([name, substance, ", ".join(routes), " ".join(sorted(countries))]))
     (OUT / "ema.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"{len(medicines)} medicines in {len({code for _, countries in medicines.values() for code in countries})} lists")
+    print(f"{len(medicines)} medicines in {len({code for _, countries in medicines.values() for code in countries})} lists; left to their own registers: {sorted(national)}")
 
 
 if __name__ == "__main__":

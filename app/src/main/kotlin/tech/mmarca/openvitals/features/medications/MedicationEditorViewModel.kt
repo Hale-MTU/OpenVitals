@@ -275,7 +275,7 @@ class MedicationEditorViewModel(
         search?.cancel()
         search = viewModelScope.launch {
             val found = runCatching { catalog.suggest(name, deviceCountry()) }.getOrElse { if (it is CancellationException) throw it else emptyList() }
-            val sources = if (found.isEmpty()) emptyList() else runCatching { catalog.sources() }.getOrElse { if (it is CancellationException) throw it else emptyList() }
+            val sources = runCatching { catalog.sourcesOf(found) }.getOrElse { if (it is CancellationException) throw it else emptyList() }
             _uiState.update { it.copy(suggestions = found, catalogSources = sources) }
         }
     }

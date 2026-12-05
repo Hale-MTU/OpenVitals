@@ -25,8 +25,8 @@ data class MedicineCatalogSource(val name: String, val dataDate: String? = null,
  * whichever country's register has it, and nobody picks a register.
  */
 interface MedicineCatalog {
-    /** Who published the names, for the screen that offers them to say. */
-    suspend fun sources(): List<MedicineCatalogSource>
+    /** Who published [suggestions], for the screen that offers them to say: each register asks to be named with its names. */
+    suspend fun sourcesOf(suggestions: List<MedicineSuggestion>): List<MedicineCatalogSource>
 
     /**
      * The medicines whose name or active substance matches what was typed, best first. Those
@@ -44,7 +44,7 @@ interface MedicineCatalog {
 
 /** A catalog with no lists: the editor then offers nothing, and typing works as before. */
 object EmptyMedicineCatalog : MedicineCatalog {
-    override suspend fun sources(): List<MedicineCatalogSource> = emptyList()
+    override suspend fun sourcesOf(suggestions: List<MedicineSuggestion>): List<MedicineCatalogSource> = emptyList()
 
     override suspend fun suggest(query: String, country: String?, limit: Int): List<MedicineSuggestion> = emptyList()
 }
@@ -56,8 +56,19 @@ object EmptyMedicineCatalog : MedicineCatalog {
  * lowercase codes of the countries a medicine is authorised in, with spaces between, and `eu` for
  * one authorised in the whole EU at once.
  */
-class MedicineList private constructor(val sources: List<MedicineCatalogSource>, private val entries: List<Entry>) {
+class MedicineList private constructor(private val files: List<Pair<MedicineCatalogSource, List<Entry>>>) {
+    private val entries: List<Entry> = files.flatMap { it.second }
+
+    val sources: List<MedicineCatalogSource> get() = files.map { it.first }.distinct()
+
     val size: Int get() = entries.size
+
+    /** The registers [suggestions] came from, in the order they were read. One offered by two registers names both. */
+    fun sourcesOf(suggestions: List<MedicineSuggestion>): List<MedicineCatalogSource> {
+        val asked = suggestions.toSet()
+        if (asked.isEmpty()) return emptyList()
+        return files.filter { (_, medicines) -> medicines.any { it.suggestion in asked } }.map { it.first }.distinct()
+    }
 
     /** The countries any medicine here is listed for. A phone of another country has none of them nearby. */
     private val countries: Set<String> by lazy { entries.flatMapTo(HashSet()) { it.countries } }
@@ -66,7 +77,7 @@ class MedicineList private constructor(val sources: List<MedicineCatalogSource>,
     operator fun plus(other: MedicineList): MedicineList = when {
         entries.isEmpty() -> other
         other.entries.isEmpty() -> this
-        else -> MedicineList((sources + other.sources).distinct(), entries + other.entries)
+        else -> MedicineList(files + other.files)
     }
 
     /**
@@ -102,7 +113,7 @@ class MedicineList private constructor(val sources: List<MedicineCatalogSource>,
 
     companion object {
         const val MinimumQuery = 2
-        val Empty = MedicineList(emptyList(), emptyList())
+        val Empty = MedicineList(emptyList())
 
         /** The fields a file may have. One it names that is not among these is skipped. */
         val Columns = listOf("name", "substance", "route", "form", "strength", "atc", "code", "countries")
@@ -147,7 +158,7 @@ class MedicineList private constructor(val sources: List<MedicineCatalogSource>,
                 )
             }
             val source = MedicineCatalogSource(header["source"].orEmpty(), header["data"], header["licence"])
-            return MedicineList(listOf(source), entries)
+            return MedicineList(listOf(source to entries))
         }
     }
 }

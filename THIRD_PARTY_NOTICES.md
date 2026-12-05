@@ -20,10 +20,35 @@ Bundled mindfulness timer background sounds are included for offline timer playb
 
 ## Bundled Medicine Names
 
-The lists the medication editor offers names from, under `app/src/main/assets/medicines`, are built by `scripts/medicine-catalog/build_ema.py`.
+The lists the medication editor offers names from, under `app/src/main/assets/medicines`, are built by the scripts in `scripts/medicine-catalog`. The first is the EMA's, built by `build_ema.py`.
 
 - Source: European Medicines Agency, public data from the Article 57 database. https://www.ema.europa.eu/en/human-regulatory-overview/post-authorisation/data-medicines-iso-idmp-standards-post-authorisation/public-data-article-57-database
 - Terms: the EMA's legal notice allows reuse, for commercial and non-commercial purposes, provided EMA is always acknowledged as the source. https://www.ema.europa.eu/en/about-us/about-website/legal-notice
 - What is kept: each product's name, its active substance, its routes of administration and the countries it is authorised in. The licence holders and their contact details, which the same file lists, are left out.
 - The day the data is of is written at the top of the file and shown in the editor, under the names it offers.
 - The lists are a convenience for typing a name. OpenVitals changes none of the names and concludes nothing from them, and the EMA does not endorse OpenVitals.
+- The EMA's list is `ema.tsv`. It leaves out France, Finland and Sweden, whose own registers are bundled beside it and described below.
+
+Three national registers are bundled too, built by `scripts/medicine-catalog/build_national.py`. Each adds the pharmaceutical form, the strength, the ATC code and a national code. Every value is kept as the register writes it. What is done to a register is choosing columns, leaving out products that are no longer authorised, and writing a product once where the register lists it once per pack or per importer. None of the three publishers endorses OpenVitals. The day each file's data is of is written at its top and shown in the editor with the publisher's name, under the names it offers.
+
+**France: Base de données publique des médicaments** (`fr.tsv`)
+
+- Source: base de données publique des médicaments, http://base-donnees-publique.medicaments.gouv.fr, published by the ANSM, the HAS and the UNCAM. Files `CIS_bdpm.txt`, `CIS_COMPO_bdpm.txt`, `CIS_MITM.txt`.
+- Licence: Licence Ouverte 1.0 (Etalab). https://base-donnees-publique.medicaments.gouv.fr/docs/telechargement/licence_bdpm.pdf. It allows reproducing, redistributing and including the data in an application, on condition that the source and the date of its last update are stated, that its meaning is not distorted, and that no official status or endorsement is suggested.
+- What is kept: for each speciality with an active authorisation, its name as far as the first comma (the register writes the strength into the name), its form, its routes, its active substances, its ATC code where the register gives one, and its CIS code.
+- The register is updated every month and may change between updates. The copy in the app is as old as the date it shows. The ANSM, the HAS and the CNAM accept no liability for the use of a copy that is not current.
+
+**Finland: Fimea, Lääkevalmisteiden perusrekisteri** (`fi.tsv`)
+
+- Source: Finnish Medicines Agency Fimea (Lääkealan turvallisuus- ja kehittämiskeskus Fimea), Basic register for medicinal products. https://fimea.fi/laakehaut_ja_luettelot/perusrekisteri. Files `pakkaus_nolla.txt`, `laakeaine.txt`, `saate.txt`.
+- Licence: CC BY 4.0. https://creativecommons.org/licenses/by/4.0/. Stated at https://fimea.fi/tietoa_fimeasta/avoin-data, which asks for the licensor's name, the name of the material and the date Fimea released it.
+- What is kept: for each human medicine with a granted authorisation, its name, strength, form, active substances, ATC code and national authorisation number. Changes made: the register has one row per pack, and the app's file has one per name, strength and form.
+- Fimea is not liable for any loss arising from the use of its open data.
+
+**Sweden: Läkemedelsverket, Läkemedelsfakta** (`se.tsv`)
+
+- Source: Läkemedelsverket (Swedish Medical Products Agency), the list of all medicines in Sök läkemedelsfakta (`Lakemedelsprodukter.xlsx`). https://www.lakemedelsverket.se/sv/om-webbplatsen/oppna-data
+- Licence: CC BY 4.0. https://creativecommons.org/licenses/by/4.0/. Declared for this dataset in Läkemedelsverket's data catalogue, https://www.dataportal.se/datasets/140_5467.
+- What is kept: for each human medicine that is approved or registered, its name, strength, form, active substances, ATC code and NPL id. Changes made: deregistered and veterinary products are left out, and a medicine listed once per parallel importer is written once.
+
+Two registers are not bundled. Spain's (AEMPS, Nomenclátor de prescripción) allows private copies only "siempre que los elementos reproducidos no sean cedidos posteriormente a terceros", so the app cannot carry it; a user imports the file they downloaded themselves. Estonia's (Ravimiamet, Ravimiregister) is listed on the national open data portal under CC BY-SA 3.0, with no statement on the register's own site; it is left to the user's own import as well.
