@@ -23,6 +23,7 @@ import tech.mmarca.openvitals.data.mirror.openMirrorTestDatabase
 import tech.mmarca.openvitals.data.mirror.read.MirrorHealthConnectClient
 import tech.mmarca.openvitals.healthconnect.AggregatingFakeHealthConnectClient
 import tech.mmarca.openvitals.healthconnect.HcFixture
+import tech.mmarca.openvitals.healthconnect.HealthConnectCallCounters
 import tech.mmarca.openvitals.healthconnect.HealthConnectDiagnostics
 import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
 import tech.mmarca.openvitals.healthconnect.HealthConnectReaderSupport
@@ -37,12 +38,20 @@ class MirrorPullEngineTest {
     private val access = MirrorTestAccess()
     private val mirror = MirrorHealthConnectClient(source, database.recordDao(), database.stateDao())
 
-    private fun engine(budget: Int = 10_000) = MirrorPullEngine(
+    /** Wired as the app wires it: the readers' client is the copy, the pull reads [healthConnect]. */
+    private fun engine(
+        budget: Int = 10_000,
+        healthConnect: androidx.health.connect.client.HealthConnectClient = source,
+        nowMillis: () -> Long = System::currentTimeMillis,
+    ) = MirrorPullEngine(
         database = database,
         support = HealthConnectReaderSupport(
-            clientProvider = { source },
+            clientProvider = { mirror },
+            sourceProvider = { healthConnect },
+            localFirst = true,
             diagnostics = mockk<HealthConnectDiagnostics> { every { summary() } returns "test" },
             rateLimitMessage = { "rate limited" },
+            nowMillis = nowMillis,
             pacingGapMillis = 0L,
         ),
         access = access,
@@ -221,6 +230,27 @@ class MirrorPullEngineTest {
         )
 
         assertThat(engine().pull()).isEqualTo(MirrorPullResult.Skipped(MirrorPullResult.Skipped.Reason.RateLimited))
+    }
+
+    @Test
+    fun `a refusal during a pull arms the one backoff, is counted, and is tried once more after it`() = runTest {
+        val refusing = mockk<androidx.health.connect.client.HealthConnectClient>()
+        var calls = 0
+        io.mockk.coEvery { refusing.getChangesToken(any()) } answers {
+            calls++
+            throw IllegalStateException("Quota has been exceeded")
+        }
+        val before = HealthConnectCallCounters.snapshot()
+
+        val result = engine(healthConnect = refusing, nowMillis = { testScheduler.currentTime }).pull()
+
+        assertThat(result).isInstanceOf(MirrorPullResult.Stopped::class.java)
+        assertThat((result as MirrorPullResult.Stopped).rateLimited).isTrue()
+        // Before, the pull's calls ran as the copy's own attempt: no permit, no tally, no backoff.
+        assertThat(HealthConnectRateLimitBackoff.remainingMillis(testScheduler.currentTime)).isGreaterThan(0L)
+        assertThat(calls).isEqualTo(2)
+        val counted = HealthConnectCallCounters.deltaSince(before).counts.values
+        assertThat(counted.sumOf { it.rateLimited }).isEqualTo(2)
     }
 
     @Test

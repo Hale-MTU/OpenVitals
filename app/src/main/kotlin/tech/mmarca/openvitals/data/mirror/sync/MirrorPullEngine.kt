@@ -212,7 +212,7 @@ internal class MirrorPullEngine(
     }
 
     private suspend fun newToken(group: MirrorTypeGroup, types: Set<MirrorRecordType>): String =
-        support.withLoggingOrThrow("mirrorChangesToken[${group.key}]") {
+        support.withHealthConnectOrThrow("mirrorChangesToken[${group.key}]") {
             support.source().getChangesToken(ChangesTokenRequest(types.map { it.recordClass }.toSet()))
         }
 
@@ -221,7 +221,7 @@ internal class MirrorPullEngine(
         var current = token
         var applied = 0
         while (true) {
-            val response = support.withLoggingOrThrow("mirrorChanges[${group.key}]") {
+            val response = support.withHealthConnectOrThrow("mirrorChanges[${group.key}]") {
                 support.source().getChanges(current)
             }
             if (response.changesTokenExpired) return null
@@ -320,7 +320,7 @@ internal class MirrorPullEngine(
     }
 
     private suspend fun newestBefore(type: MirrorRecordType, beforeMillis: Long): Long? {
-        val last = support.withLoggingOrThrow("mirrorNewest[${type.name}]") {
+        val last = support.withHealthConnectOrThrow("mirrorNewest[${type.name}]") {
             support.source().readRecords(
                 ReadRecordsRequest(
                     recordType = type.recordClass.asRecordClass(),
@@ -337,7 +337,7 @@ internal class MirrorPullEngine(
         val out = ArrayList<Record>()
         var pageToken: String? = null
         do {
-            val response = support.withLoggingOrThrow("mirrorBackfill[${type.name}]") {
+            val response = support.withHealthConnectOrThrow("mirrorBackfill[${type.name}]") {
                 support.source().readRecords(
                     ReadRecordsRequest(
                         recordType = type.recordClass.asRecordClass(),

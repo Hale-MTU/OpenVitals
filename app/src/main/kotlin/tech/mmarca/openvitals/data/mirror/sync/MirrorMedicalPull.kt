@@ -110,7 +110,7 @@ internal class MirrorMedicalPull(
     }
 
     private suspend fun <T> guarded(operation: String, block: suspend () -> T): T =
-        support.withLoggingOrThrow("mirrorMedical.$operation", block)
+        support.withHealthConnectOrThrow("mirrorMedical.$operation", block)
 
     companion object {
         suspend fun isCovered(state: MirrorStateDao): Boolean = state.meta(MetaCovered) == "1"

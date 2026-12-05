@@ -162,6 +162,19 @@ internal class HealthConnectReaderSupport(
         block: suspend () -> T,
     ): T {
         tryLocally(block)?.let { return it.value }
+        return withHealthConnectOrThrow(operation, block)
+    }
+
+    /**
+     * [withLoggingOrThrow] without the local copy's attempt, for a block that calls Health Connect
+     * itself through [source]: the pull that fills the copy. Run as a local attempt, such a block
+     * reached Health Connect with no permit, no pacing and no tally, and a refusal left the backoff
+     * unarmed, so the next pull asked again at once.
+     */
+    suspend fun <T> withHealthConnectOrThrow(
+        operation: String,
+        block: suspend () -> T,
+    ): T {
         val safeOperation = operation.privacySafeOperationName()
         var hasRetriedRateLimit = false
         while (true) {
