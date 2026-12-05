@@ -2,6 +2,7 @@ package tech.mmarca.openvitals.data.mirror.sync
 
 import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
 import tech.mmarca.openvitals.data.mirror.db.MirrorMetaEntity
+import tech.mmarca.openvitals.data.mirror.db.MirrorStateDao
 import tech.mmarca.openvitals.data.mirror.db.inTransaction
 import tech.mmarca.openvitals.data.mirror.read.toEntity
 import tech.mmarca.openvitals.domain.model.MedicalCategory
@@ -33,7 +34,7 @@ internal class MirrorMedicalPull(
     private val state = database.stateDao()
 
     /** True once a pull has read every source the copy should hold. */
-    suspend fun isCovered(): Boolean = state.meta(MetaCovered) == "1"
+    suspend fun isCovered(): Boolean = isCovered(state)
 
     /** The number of sources read again. */
     suspend fun pull(): Int {
@@ -105,12 +106,14 @@ internal class MirrorMedicalPull(
     private suspend fun <T> guarded(operation: String, block: suspend () -> T): T =
         support.withLoggingOrThrow("mirrorMedical.$operation", block)
 
-    private companion object {
-        const val PageSize = 1_000
-        const val InsertChunk = 200
-        const val FullReadEveryMillis = 7L * 24 * 60 * 60 * 1000
-        const val MetaCovered = "medical_covered"
-        const val MetaGrants = "medical_grants"
-        const val MetaLastFull = "medical_last_full_millis"
+    companion object {
+        suspend fun isCovered(state: MirrorStateDao): Boolean = state.meta(MetaCovered) == "1"
+
+        private const val PageSize = 1_000
+        private const val InsertChunk = 200
+        private const val FullReadEveryMillis = 7L * 24 * 60 * 60 * 1000
+        private const val MetaCovered = "medical_covered"
+        private const val MetaGrants = "medical_grants"
+        private const val MetaLastFull = "medical_last_full_millis"
     }
 }

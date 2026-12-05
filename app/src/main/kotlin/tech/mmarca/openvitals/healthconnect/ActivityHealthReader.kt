@@ -406,7 +406,7 @@ internal class ActivityHealthReader(
                         end = record.endTime,
                     )
                 }.onFailure {
-                    if (HealthConnectRateLimitBackoff.isRateLimitFailure(it)) {
+                    if (HealthConnectRateLimitBackoff.isRateLimitFailure(it) || it.isNeedsHealthConnect()) {
                         throw it
                     }
                     Log.e(TAG, "Failed readExerciseSession aggregate ${support.diagnosticsSummary()}", it)
@@ -531,7 +531,7 @@ internal class ActivityHealthReader(
                     end = record.endTime,
                 )
             }.onFailure {
-                if (HealthConnectRateLimitBackoff.isRateLimitFailure(it)) {
+                if (HealthConnectRateLimitBackoff.isRateLimitFailure(it) || it.isNeedsHealthConnect()) {
                     throw it
                 }
                 Log.e(TAG, "Failed readExerciseSessionMetrics aggregate ${support.diagnosticsSummary()}", it)

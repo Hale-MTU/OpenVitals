@@ -6,7 +6,13 @@ import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.response.ReadRecordResponse
 import androidx.health.connect.client.response.ReadRecordsResponse
 import androidx.health.connect.client.time.TimeRangeFilter
+import androidx.health.connect.client.response.InsertRecordsResponse
+import tech.mmarca.openvitals.data.mirror.aggregate.MirrorAggregates
+import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordCodec
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
+import tech.mmarca.openvitals.data.mirror.db.stampedBy
+import tech.mmarca.openvitals.data.mirror.db.toRow
+import tech.mmarca.openvitals.healthconnect.requireHealthConnectAllowed
 import tech.mmarca.openvitals.data.mirror.db.MirrorRecordDao
 import tech.mmarca.openvitals.data.mirror.db.MirrorRecordEntity
 import tech.mmarca.openvitals.data.mirror.db.MirrorStateDao
@@ -35,24 +41,84 @@ internal class MirrorHealthConnectClient(
     private val source: HealthConnectClient,
     private val records: MirrorRecordDao,
     private val states: MirrorStateDao,
+    /** This app's package: a record it writes is stamped with it, as Health Connect does. */
+    private val ownPackage: String = "",
+    /** Told of every record a write here changes, so a kept total is asked again. */
+    private val aggregates: MirrorAggregates? = null,
+    private val nowMillis: () -> Long = System::currentTimeMillis,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) : HealthConnectClient by source {
 
     override suspend fun <T : Record> readRecords(request: ReadRecordsRequest<T>): ReadRecordsResponse<T> {
-        val type = MirrorRecordType.of(request.recordType) ?: return source.readRecords(request)
+        val type = MirrorRecordType.of(request.recordType) ?: return fromSource { source.readRecords(request) }
         val token = request.pageToken
-        if (token != null && !token.startsWith(TokenPrefix)) return source.readRecords(request)
+        if (token != null && !token.startsWith(TokenPrefix)) return fromSource { source.readRecords(request) }
         val range = QueryRange.of(request.timeRangeFilter)
-        if (token == null && !isCovered(type, range.fromMillis)) return source.readRecords(request)
+        if (token == null && !isCovered(type, range.fromMillis)) return fromSource { source.readRecords(request) }
         return readPage(type, request, range, token?.let(PageCursor::parse))
     }
 
     override suspend fun <T : Record> readRecord(recordType: KClass<T>, recordId: String): ReadRecordResponse<T> {
-        val type = MirrorRecordType.of(recordType) ?: return source.readRecord(recordType, recordId)
+        val type = MirrorRecordType.of(recordType) ?: return fromSource { source.readRecord(recordType, recordId) }
         val row = records.byMirrorId(recordId)
-        if (row == null || row.type != type.code) return source.readRecord(recordType, recordId)
+        if (row == null || row.type != type.code) return fromSource { source.readRecord(recordType, recordId) }
         @Suppress("UNCHECKED_CAST")
         return ReadRecordResponse(row.toRecord() as T)
+    }
+
+    /**
+     * Writes go to Health Connect, and what it took is copied at once with the id it gave, this
+     * app as the writer and now as the last change. The change log brings Health Connect's own
+     * version on the next pull.
+     */
+    override suspend fun insertRecords(records: List<Record>): InsertRecordsResponse {
+        val response = source.insertRecords(records)
+        val rows = records.zip(response.recordIdsList).mapNotNull { (record, id) -> ownRow(record, id) }
+        copy(rows)
+        return response
+    }
+
+    override suspend fun updateRecords(records: List<Record>) {
+        source.updateRecords(records)
+        copy(records.mapNotNull { record -> ownRow(record, record.metadata.id) })
+    }
+
+    override suspend fun deleteRecords(
+        recordType: KClass<out Record>,
+        recordIdsList: List<String>,
+        clientRecordIdsList: List<String>,
+    ) {
+        source.deleteRecords(recordType, recordIdsList, clientRecordIdsList)
+        val type = MirrorRecordType.of(recordType) ?: return
+        val byId = recordIdsList.chunked(MirrorRecordDao.MaxBoundIds).flatMap { chunk ->
+            chunk.mapNotNull { records.byMirrorId(it) }
+        }
+        val byClientId = clientRecordIdsList.chunked(MirrorRecordDao.MaxBoundIds).flatMap { chunk ->
+            records.byClientRecordIds(type.code, chunk).filter { it.originPackage == ownPackage }
+        }
+        val gone = (byId + byClientId).distinctBy { it.mirrorId }
+        gone.forEach { row -> aggregates?.recordsChanged(type, row.startMillis, row.endMillis) }
+        gone.map { it.mirrorId }.chunked(MirrorRecordDao.MaxBoundIds).forEach { records.deleteByMirrorIds(it) }
+    }
+
+    private fun ownRow(record: Record, id: String): MirrorRecordEntity? {
+        if (id.isEmpty() || MirrorRecordType.of(record::class) == null) return null
+        val written = MirrorRecordCodec.encode(record).toRow(mirrorId = id, hcId = id)
+        return written.stampedBy(ownPackage, nowMillis())
+    }
+
+    private suspend fun copy(rows: List<MirrorRecordEntity>) {
+        if (rows.isEmpty()) return
+        records.upsert(rows)
+        for (row in rows) {
+            val type = MirrorRecordType.ofCode(row.type) ?: continue
+            aggregates?.recordsChanged(type, row.startMillis, row.endMillis)
+        }
+    }
+
+    private suspend fun <R> fromSource(call: suspend () -> R): R {
+        requireHealthConnectAllowed()
+        return call()
     }
 
     /** True when every record of [type] starting at or after [fromMillis] is in the copy. */

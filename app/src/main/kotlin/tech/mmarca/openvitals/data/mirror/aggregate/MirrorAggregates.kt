@@ -9,6 +9,7 @@ import tech.mmarca.openvitals.healthconnect.AggregateDurationBucket
 import tech.mmarca.openvitals.healthconnect.AggregatePeriodBucket
 import tech.mmarca.openvitals.healthconnect.AggregateValues
 import tech.mmarca.openvitals.healthconnect.HealthAggregates
+import tech.mmarca.openvitals.healthconnect.requireHealthConnectAllowed
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
@@ -44,12 +45,17 @@ internal class MirrorAggregates(
         start: Instant,
         end: Instant,
     ): AggregateValues {
-        val typeCodes = typeCodesOf(metrics) ?: return source.aggregate(metrics, start, end)
+        val typeCodes = typeCodesOf(metrics)
+        if (typeCodes == null) {
+            requireHealthConnectAllowed()
+            return source.aggregate(metrics, start, end)
+        }
         val key = requestKey("span", metrics)
         val startMillis = start.toEpochMilli()
         val endMillis = end.toEpochMilli()
         val row = dao.buckets(key, startMillis, startMillis + 1).firstOrNull()
         if (row != null && row.usableFor(endMillis, last = true)) return row.values()
+        requireHealthConnectAllowed()
         val answer = source.aggregate(metrics, start, end)
         val kept = StoredAggregateValues.capture(metrics, answer) ?: return answer
         dao.put(listOf(row(key, startMillis, startMillis, endMillis, typeCodes, true, kept)))
@@ -64,6 +70,7 @@ internal class MirrorAggregates(
     ): List<AggregateDurationBucket> {
         val typeCodes = typeCodesOf(metrics)
         if (typeCodes == null || slicer.isZero || slicer.isNegative || !start.isBefore(end)) {
+            requireHealthConnectAllowed()
             return source.aggregateGroupByDuration(metrics, start, end, slicer)
         }
         val key = requestKey("d${slicer.toMillis()}", metrics)
@@ -98,6 +105,7 @@ internal class MirrorAggregates(
         toMillis: Long,
         slicer: Duration,
     ): Map<Long, MirrorAggregateBucketEntity>? {
+        requireHealthConnectAllowed()
         val answer = source.aggregateGroupByDuration(
             metrics,
             Instant.ofEpochMilli(fromMillis),
@@ -129,6 +137,7 @@ internal class MirrorAggregates(
     ): List<AggregatePeriodBucket> {
         val typeCodes = typeCodesOf(metrics)
         if (typeCodes == null || slicer.isZero || slicer.isNegative || !start.isBefore(end)) {
+            requireHealthConnectAllowed()
             return source.aggregateGroupByPeriod(metrics, start, end, slicer)
         }
         val key = requestKey("p$slicer", metrics)
@@ -164,6 +173,7 @@ internal class MirrorAggregates(
         to: LocalDateTime,
         slicer: Period,
     ): Map<Long, MirrorAggregateBucketEntity>? {
+        requireHealthConnectAllowed()
         val answer = source.aggregateGroupByPeriod(metrics, from, to, slicer)
         val byStart = answer.associateBy { it.startTime }
         val rows = ArrayList<MirrorAggregateBucketEntity>()

@@ -67,3 +67,24 @@ internal fun MirrorRecordEntity.toRecord(): Record {
     )
     return MirrorRecordCodec.decode(recordType, frame, payload, payloadVersion)
 }
+
+/** This row as Health Connect stores a record this app wrote: the app as writer, [nowMillis] as last change. */
+internal fun MirrorRecordEntity.stampedBy(ownPackage: String, nowMillis: Long) = MirrorRecordEntity(
+    mirrorId = mirrorId,
+    hcId = hcId,
+    type = type,
+    startMillis = startMillis,
+    endMillis = endMillis,
+    startOffsetSeconds = startOffsetSeconds,
+    endOffsetSeconds = endOffsetSeconds,
+    originPackage = ownPackage,
+    lastModifiedMillis = nowMillis,
+    clientRecordId = clientRecordId,
+    clientRecordVersion = clientRecordVersion,
+    recordingMethod = recordingMethod,
+    deviceType = deviceType,
+    deviceManufacturer = deviceManufacturer,
+    deviceModel = deviceModel,
+    payloadVersion = payloadVersion,
+    payload = payload,
+)

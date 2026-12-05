@@ -72,9 +72,6 @@ internal class MirrorPullEngine(
     private val state = database.stateDao()
     private val mutex = Mutex()
 
-    /** The oldest record Health Connect gives of a type, asked once per type per process. */
-    private val oldestStart = HashMap<MirrorRecordType, Long?>()
-
     suspend fun pull(): MirrorPullResult = mutex.withLock {
         if (!access.enabled()) return MirrorPullResult.Skipped(MirrorPullResult.Skipped.Reason.Paused)
         if (!access.readsOtherAppsDataNow()) {
@@ -127,7 +124,6 @@ internal class MirrorPullEngine(
             for (typeState in state.typeStates().filter { it.complete }) {
                 state.putTypeState(MirrorTypeStateEntity(typeState.type, typeState.coveredFromMillis, complete = false))
             }
-            oldestStart.clear()
         }
         state.putMeta(MirrorMetaEntity(MetaHistoryRead, if (granted) "1" else "0"))
     }
@@ -231,7 +227,6 @@ internal class MirrorPullEngine(
     private suspend fun resetCoverage(types: Set<MirrorRecordType>) {
         for (type in types) {
             state.putTypeState(MirrorTypeStateEntity(type.code, coveredFromMillis = null, complete = false))
-            oldestStart.remove(type)
         }
     }
 
@@ -256,8 +251,9 @@ internal class MirrorPullEngine(
 
     /**
      * One step back in [type]'s history. The first step reads from a window before now to
-     * whenever, since a plan can be in the future; each later step reads the window before the
-     * last, down to the oldest record Health Connect gives.
+     * whenever, since a plan can be in the future. Each later step asks for the newest record
+     * before the reach and reads the window that ends with it, so months with no records cost one
+     * call, not one per window. No record before the reach: the type is whole.
      */
     private suspend fun step(type: MirrorRecordType) {
         val typeState = state.typeState(type.code) ?: return
@@ -268,34 +264,32 @@ internal class MirrorPullEngine(
             saveWindow(type, from, Long.MAX_VALUE, read(type, TimeRangeFilter.after(Instant.ofEpochMilli(from))))
             return
         }
-        val oldest = oldestBefore(type, coveredFrom)
-        if (oldest == null) {
+        val newest = newestBefore(type, coveredFrom)
+        if (newest == null) {
             database.inTransaction {
                 removeGone(type, Long.MIN_VALUE, coveredFrom, seen = emptySet())
                 state.putTypeState(MirrorTypeStateEntity(type.code, coveredFrom, complete = true))
             }
             return
         }
-        val from = maxOf(oldest, coveredFrom - windowMillis)
+        // The window ends at the reach, so the empty span between the newest record and it is covered too.
+        val from = minOf(newest, coveredFrom - windowMillis)
         val window = TimeRangeFilter.between(Instant.ofEpochMilli(from), Instant.ofEpochMilli(coveredFrom))
-        saveWindow(type, from, coveredFrom, read(type, window), complete = from <= oldest)
+        saveWindow(type, from, coveredFrom, read(type, window))
     }
 
-    private suspend fun oldestBefore(type: MirrorRecordType, beforeMillis: Long): Long? {
-        if (oldestStart.containsKey(type)) return oldestStart[type]?.takeIf { it < beforeMillis }
-        val first = support.withLoggingOrThrow("mirrorOldest[${type.name}]") {
+    private suspend fun newestBefore(type: MirrorRecordType, beforeMillis: Long): Long? {
+        val last = support.withLoggingOrThrow("mirrorNewest[${type.name}]") {
             support.source().readRecords(
                 ReadRecordsRequest(
                     recordType = type.recordClass.asRecordClass(),
                     timeRangeFilter = TimeRangeFilter.before(Instant.ofEpochMilli(beforeMillis)),
-                    ascendingOrder = true,
+                    ascendingOrder = false,
                     pageSize = 1,
                 ),
             ).records.firstOrNull()
         }
-        val oldest = first?.let { HealthRecordInternals.startTime(it).toEpochMilli() }
-        oldestStart[type] = oldest
-        return oldest
+        return last?.let { HealthRecordInternals.startTime(it).toEpochMilli() }
     }
 
     private suspend fun read(type: MirrorRecordType, filter: TimeRangeFilter): List<Record> {
@@ -328,16 +322,13 @@ internal class MirrorPullEngine(
         fromMillis: Long,
         toMillis: Long,
         read: List<Record>,
-        complete: Boolean = false,
     ) {
         val rows = read.map { it.toMirrorRow() }
         val seen = rows.mapNotNull { it.hcId }.toHashSet()
         database.inTransaction {
             rows.chunked(UpsertChunk).forEach { records.upsert(it) }
             removeGone(type, fromMillis, toMillis, seen)
-            // The last step: nothing older is in Health Connect, so nothing older stays here.
-            if (complete) removeGone(type, Long.MIN_VALUE, fromMillis, seen = emptySet())
-            state.putTypeState(MirrorTypeStateEntity(type.code, fromMillis, complete))
+            state.putTypeState(MirrorTypeStateEntity(type.code, fromMillis, complete = false))
         }
     }
 

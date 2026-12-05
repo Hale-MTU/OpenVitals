@@ -6,6 +6,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
 import tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch
+import tech.mmarca.openvitals.data.mirror.aggregate.MirrorAggregates
+import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
+import tech.mmarca.openvitals.data.mirror.read.MirrorHealthConnectClient
+import tech.mmarca.openvitals.data.mirror.read.MirrorMedicalRecordsClient
+import tech.mmarca.openvitals.data.mirror.sync.MirrorMedicalPull
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -13,8 +18,9 @@ import javax.inject.Singleton
  * The one holder of the Health Connect client and of what stands in front of it: the reader
  * support (permits, pacer, backoff, tally), the permission service and the availability service.
  *
- * [HealthConnectManager] builds its readers on [readerSupport]. Anything that must reach Health
- * Connect itself, whatever the readers are given to read from, takes [source].
+ * [HealthConnectManager] builds its readers on [readerSupport], whose client is the local copy of
+ * Health Connect. Anything that must reach Health Connect itself takes [source]: the permission
+ * service, the pull that fills the copy, the phone-to-phone read.
  */
 @Singleton
 class HealthConnectAccess @Inject constructor(
@@ -23,6 +29,7 @@ class HealthConnectAccess @Inject constructor(
     mindfulnessGate: MindfulnessIntegrationGate,
     private val foregroundGate: AppForegroundGate,
     private val writeEpoch: HealthDataWriteEpoch,
+    mirrorDatabase: HealthMirrorDatabase,
 ) {
     private val diagnostics = HealthConnectDiagnostics(context)
 
@@ -41,9 +48,32 @@ class HealthConnectAccess @Inject constructor(
         foregroundEpoch = { foregroundGate.foregroundEpoch },
     )
 
+    /** Health Connect's totals, kept bucket by bucket in the local copy. */
+    internal val mirrorAggregates = MirrorAggregates(HealthConnectAggregates(::source), mirrorDatabase.aggregateDao())
+
+    /** Health Connect as the readers see it: the local copy, and Health Connect where the copy is not filled. */
+    private val mirrorClient: HealthConnectClient by lazy {
+        MirrorHealthConnectClient(
+            source = source(),
+            records = mirrorDatabase.recordDao(),
+            states = mirrorDatabase.stateDao(),
+            ownPackage = context.packageName,
+            aggregates = mirrorAggregates,
+        )
+    }
+
+    /** The medical records as the reader and writer see them, from the copy once a pull has filled it. */
+    internal val medicalClient: MedicalRecordsClient = MirrorMedicalRecordsClient(
+        source = HealthConnectMedicalRecordsClient(::source),
+        database = mirrorDatabase,
+        isCovered = { MirrorMedicalPull.isCovered(mirrorDatabase.stateDao()) },
+    )
+
     internal val readerSupport = HealthConnectReaderSupport(
-        clientProvider = ::source,
+        clientProvider = { mirrorClient },
         sourceProvider = ::source,
+        aggregates = mirrorAggregates,
+        localFirst = true,
         diagnostics = diagnostics,
         rateLimitMessage = { retryAfterMillis ->
             context.getString(

@@ -81,6 +81,11 @@ internal class HealthConnectReaderSupport(
     private val sourceProvider: () -> HealthConnectClient = clientProvider,
     /** Where an aggregate is answered. Health Connect itself unless something else is given. */
     private val aggregates: HealthAggregates = HealthConnectAggregates(clientProvider),
+    /**
+     * True when [client] and [aggregates] answer from the local copy. A guarded read is then
+     * tried against the copy alone first, and guarded only when it must reach Health Connect.
+     */
+    private val localFirst: Boolean = false,
     private val diagnostics: HealthConnectDiagnostics,
     private val rateLimitMessage: (Long) -> String,
     private val syncEnabled: () -> Boolean = { true },
@@ -127,7 +132,20 @@ internal class HealthConnectReaderSupport(
         operation: String,
         fallback: T,
         block: suspend () -> T,
-    ): T = longReadSemaphore.withPermit { withRateLimitGuard(operation, fallback, block) }
+    ): T {
+        // A read the local copy answers holds no permit, the long-read one included.
+        if (localFirst) {
+            val local = try {
+                tryLocally(block)
+            } catch (t: Throwable) {
+                if (t is CancellationException || currentCoroutineContext()[StrictHealthConnectReads] != null) throw t
+                Log.e(TAG, "Failed ${operation.privacySafeOperationName()} from the local copy", t)
+                return fallback
+            }
+            if (local != null) return local.value
+        }
+        return longReadSemaphore.withPermit { withRateLimitGuard(operation, fallback, block, localTried = true) }
+    }
 
     suspend fun <T> withNullableLogging(
         operation: String,
@@ -143,6 +161,7 @@ internal class HealthConnectReaderSupport(
         operation: String,
         block: suspend () -> T,
     ): T {
+        tryLocally(block)?.let { return it.value }
         val safeOperation = operation.privacySafeOperationName()
         var hasRetriedRateLimit = false
         while (true) {
@@ -207,10 +226,18 @@ internal class HealthConnectReaderSupport(
         operation: String,
         fallback: T,
         block: suspend () -> T,
+        localTried: Boolean = false,
     ): T {
         val safeOperation = operation.privacySafeOperationName()
         // A writer's read must not pass a failure off as "no data".
         val strict = currentCoroutineContext()[StrictHealthConnectReads] != null
+        if (!localTried) try {
+            tryLocally(block)?.let { return it.value }
+        } catch (t: Throwable) {
+            if (t is CancellationException || strict) throw t
+            Log.e(TAG, "Failed $safeOperation from the local copy", t)
+            return fallback
+        }
         if (!syncEnabled()) {
             Log.d(TAG, "Skipping $safeOperation - Health Connect sync paused")
             check(!strict) { "Health Connect access is paused" }
@@ -262,6 +289,18 @@ internal class HealthConnectReaderSupport(
             }
         }
     }
+
+    /** The local copy's answer, or null when it needs Health Connect or there is no copy. */
+    private suspend fun <T> tryLocally(block: suspend () -> T): LocalAnswer<T>? {
+        if (!localFirst) return null
+        return try {
+            LocalAnswer(withContext(dispatchers.io + LocalOnlyReads.Element) { block() })
+        } catch (needs: NeedsHealthConnectException) {
+            null
+        }
+    }
+
+    private class LocalAnswer<T>(val value: T)
 
     fun dayRange(date: LocalDate): Pair<Instant, Instant> {
         val zone = ZoneId.systemDefault()

@@ -12,6 +12,7 @@ import tech.mmarca.openvitals.domain.model.MedicalRecordRef
 import tech.mmarca.openvitals.domain.model.MedicalRecordSource
 import tech.mmarca.openvitals.healthconnect.MedicalCategoryMapping
 import tech.mmarca.openvitals.healthconnect.MedicalRecordsClient
+import tech.mmarca.openvitals.healthconnect.requireHealthConnectAllowed
 import java.time.Instant
 
 /**
@@ -30,7 +31,7 @@ internal class MirrorMedicalRecordsClient(
     private val dao: MirrorMedicalDao = database.medicalDao()
 
     override suspend fun dataSources(packageNames: List<String>): List<MedicalRecordSource> {
-        if (!isCovered()) return source.dataSources(packageNames)
+        if (!isCovered()) return fromSource { source.dataSources(packageNames) }
         return dao.sources()
             .filter { packageNames.isEmpty() || it.packageName in packageNames }
             .map { it.toSource() }
@@ -43,9 +44,9 @@ internal class MirrorMedicalRecordsClient(
         pageToken: String?,
     ): MedicalRecordPage {
         if (pageToken != null && !pageToken.startsWith(TokenPrefix)) {
-            return source.readPage(category, sourceIds, pageSize, pageToken)
+            return fromSource { source.readPage(category, sourceIds, pageSize, pageToken) }
         }
-        if (pageToken == null && !isCovered()) return source.readPage(category, sourceIds, pageSize, null)
+        if (pageToken == null && !isCovered()) return fromSource { source.readPage(category, sourceIds, pageSize, null) }
         val code = MedicalCategoryMapping.resourceType(category)
         val offset = pageToken?.removePrefix(TokenPrefix)?.toInt() ?: 0
         val ids = sourceIds.toList()
@@ -60,7 +61,7 @@ internal class MirrorMedicalRecordsClient(
     }
 
     override suspend fun readByIds(refs: List<MedicalRecordRef>): List<MedicalRecord> {
-        if (!isCovered()) return source.readByIds(refs)
+        if (!isCovered()) return fromSource { source.readByIds(refs) }
         return refs.mapNotNull { dao.resource(it.dataSourceId, it.resourceType, it.resourceId)?.toRecord() }
     }
 
@@ -95,6 +96,11 @@ internal class MirrorMedicalRecordsClient(
             dao.deleteResourcesOf(id)
             dao.deleteSource(id)
         }
+    }
+
+    private suspend fun <R> fromSource(call: suspend () -> R): R {
+        requireHealthConnectAllowed()
+        return call()
     }
 
     companion object {

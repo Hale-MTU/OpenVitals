@@ -103,7 +103,7 @@ class HealthConnectManager @Inject constructor(
     private val syncRecordsReader = SyncRecordsReader(readerSupport)
 
     // Exposed whole: one wrapper per call would pass this file's size limit.
-    private val medicalRecordsClient = HealthConnectMedicalRecordsClient(access::source)
+    private val medicalRecordsClient = access.medicalClient
     internal val medicalRecordsReader = MedicalRecordsHealthReader(
         readerSupport, medicalRecordsClient, context.packageName, ::isMedicalRecordsAvailable,
     )
