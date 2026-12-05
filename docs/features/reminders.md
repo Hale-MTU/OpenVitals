@@ -38,8 +38,6 @@ The schedule is recomputed after every day-log save, delete, exclusion or backfi
 
 ## Medication Reminders
 
-> Not in release builds yet. Medication tracking is reachable only in a diagnostics build until these reminders have passed their checks on phones. See [the plan](../proposals/medication-tracking.md).
-
 Medication reminders are off until turned on from the medications screen, which asks for the notification permission first. A dose that came due before they were turned on is not announced.
 
 - **One notification per time of day.** The medications due at 08:00 share one notification. With one medication it reads its name and amount, with several it lists them.

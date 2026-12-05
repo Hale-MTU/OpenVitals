@@ -1,0 +1,131 @@
+# Medications
+
+> **Status:** Current implemented behavior. Built for [issue #410](https://github.com/Hale-MTU/OpenVitals/issues/410); see [the plan](../proposals/medication-tracking.md) for what was decided and why.
+> **Audience:** Users and contributors.
+> **Implementation:** `features/medications`, `features/medications/reminders`, `domain/medication`, `data/local/medication`, `data/repository/MedicationRepositoryImpl.kt`, `data/repository/AssetMedicineCatalog.kt`, `data/repository/MedicineRegisterStore.kt`, `features/devicesync/store/MedicationSyncStore.kt`, `features/reports/ReportMedicationSection.kt`, `features/homewidgets/HomeMedicationsWidget.kt`, `scripts/medicine-catalog`.
+> **Navigation:** `Screen.Medications`, `Screen.MedicationDetail`, `Screen.MedicationEditor`; dashboard widget `MEDICATIONS`; Log tile `MEDICATIONS`; settings section `MEDICATIONS`.
+> **Related:** [Feature map](feature-map.md), [Reminders](reminders.md), [Medical records](medical-records.md), [Sync with another phone](device-sync.md), [Health report export](health-report-export.md), [Home widgets](home-widgets.md), [Import a medicine register](../how-to/import-medicine-register.md).
+
+OpenVitals tracks the medications a person takes: what each is, when it is taken, a reminder at each dose, and a log of the doses taken and skipped. It gives no medical advice. It does not check a dose, an interaction or a side effect, and nothing is concluded from a medicine's name.
+
+## Where The Data Lives
+
+Medications, schedules and the dose log are kept in the app's own database, not in Health Connect. Health Connect has no record for a schedule, refuses the record a dose log would be, and offers medical records only from Android 14, while a reminder has to work on every phone the app runs on. So the feature needs no Health Connect permission and works where Health Connect does not.
+
+Where the phone has medical records, a tracked medication is also written there as a record, so other apps that read medical records see it. See [The Medical Record](#the-medical-record).
+
+## A Medication
+
+The editor is one form: what the medication is, then when it is taken.
+
+- **Name.** As a name is typed, names from medicine registers are offered; a tap takes the name, its active substance and its codes, and a strength the register gives plainly. See [Medicine Names](#medicine-names).
+- **A name of your own**, shown in place of the register's.
+- **Form** (tablet, capsule, liquid, drops, inhaler, injection, patch, and others) and **strength**.
+- **Colour**, one of nine, which tints the medication's icon.
+- **First day** and, when known, **last day**. No dose is due outside them.
+- **Note.**
+
+## Schedules
+
+Five kinds:
+
+- every day;
+- chosen days of the week;
+- every N days;
+- a cycle of days on and days off, such as 21 and 7;
+- as needed, with no times.
+
+A schedule with dose days has one or more times of day, each with its own amount. Times follow the phone's clock.
+
+Tracking starts when a medication is added: a morning dose is not shown as missed on the afternoon the medication was typed in. A change to the schedule applies from the minute it is saved and leaves the past as it was, so the doses that were due before the change are still the ones the old schedule asked for.
+
+## The Day
+
+The medications screen opens on today.
+
+- Doses are grouped by time. Each has **Taken** and **Skip**, and once something was said of it, **Undo**.
+- A time with more than one open dose offers **Log all as taken**.
+- The clock button beside a dose logs it as taken at another time or with another amount, and corrects one already logged. A time still ahead is not accepted. Only a time is asked for, and the day is worked out: last night's dose taken after midnight keeps its day.
+- A medication taken as needed has **Log dose**, as many times as it is taken, and the same clock button.
+- Earlier days are reached with the date controls, to fix a log.
+
+A dose that came due with nothing said of it reads **Not logged**. Nothing stores a miss: a dose is not logged until it is.
+
+## Week, Month And Year
+
+The longer periods show counts: doses taken, skipped and not logged, in total, by medication and by day, and as stacked bars (one a day, or one a month for a year). They are counts. No share of doses taken is worked out and there is no score.
+
+## Reminders
+
+Off until turned on from the medications screen, which asks for the notification permission first. One notification per time of day, with Taken, Skip and In 10 minutes, and a follow-up after 30 minutes when that is on. [Reminders](reminders.md) has the full behaviour, including what Android can do to a reminder.
+
+Reminders use Android's inexact alarms, so one can arrive some minutes late, most of all while the phone saves battery. The feature opens with a notice that says so. Do Not Disturb silences reminders; the reminders card links to the system page where their channel can be let through it.
+
+## A Medication's Page
+
+Its schedule, its next dose, the last thirty days as counts, and:
+
+- **Edit**;
+- **Archive**, for a medication no longer taken, which keeps its history, and **Take up again**;
+- **Delete**, which removes the medication and its doses.
+
+## The Medical Record
+
+Where Health Connect offers medical records, a tracked medication is kept there as a FHIR `MedicationStatement` in the source "Entered in OpenVitals". The record has the medication's id, so an edit, an archive and a return update that one record, and deleting the medication deletes it.
+
+- The record says the name, the status (intended, active, completed, stopped), the first and last day, the note, the schedule in words, the times of day, the days of the week, and "as needed".
+- A dose is written as an amount only for tablets, capsules and suppositories with a plain strength: the units taken times what one holds.
+- A cycle is written in words alone: the record format cannot say days on and days off.
+- The schedule's history, the reminders and the dose log stay in the app.
+
+The medication's page shows where this stands: in medical records, missing the write permission (with a way to grant it), waiting until medical records know the owner's name, or failed (with a way to try again). The tracker never waits on the record and never fails with it.
+
+A medication or a prescription in medical records offers **Track this medication**, which opens the editor filled from the record. A record typed in OpenVitals then becomes the medication's own record. A record from another source is never changed; the medication points at it. A tracked record shows **Open in Medications**.
+
+## Medicine Names
+
+The names offered while typing come from public registers of authorised medicines, searched as one list. There is no register to pick. The phone's country only orders the results: its medicines, and those authorised for the whole EU, come before other countries'.
+
+| Register | Covers | Gives |
+| --- | --- | --- |
+| European Medicines Agency, Article 57 database | 28 countries and the EU-wide authorisations | name, active substance, route |
+| France, Base de données publique des médicaments | France | name with strength, form, substances, route, ATC for about half, CIS code |
+| Finland, Fimea, Lääkevalmisteiden perusrekisteri | Finland | name, strength, form, substances, ATC, authorisation number |
+| Sweden, Läkemedelsverket, Läkemedelsfakta | Sweden | name, strength, form, substances, ATC, NPL id |
+
+The lists ship inside the app, which has no network access, so they are as new as the release that carries them. Under the names offered, the editor says which registers they came from and the day each one's data is of. `THIRD_PARTY_NOTICES.md` records each licence.
+
+Spain's and Estonia's registers may not be carried by the app. [Import a medicine register](../how-to/import-medicine-register.md) explains how to download one and import it.
+
+A name is a convenience for typing. Any name can be typed, with or without a register.
+
+## Dashboard, Log And Widget
+
+- **Dashboard tile.** Shown once a medication is in use. One figure: the doses not logged today, else the time of the next dose, else how many were taken.
+- **Log grid.** A Medications tile opens the screen.
+- **Settings.** A Medications row opens the screen.
+- **Home-screen widget.** Today's doses by time of day and the next one. It shows no medication names and logs nothing; see [Home widgets](home-widgets.md).
+
+## Report And List
+
+The [health report](health-report-export.md) has a Medications option once a medication is tracked: the medications taken in the report's range, how each is taken, and the doses of the range as counts. **Export the list as a PDF** on the medications screen opens the report builder with that option alone, which makes a PDF titled Medications.
+
+## Sync With Another Phone
+
+The sync wizard has a Medications category. A medication travels whole with its schedule history, a deleted one as a mark, and the dose log for the dates chosen; the later edit wins for each medication and each dose. Reminder switches stay on each phone. See [Sync with another phone](device-sync.md).
+
+## Privacy
+
+- Nothing leaves the phone. The app has no network access.
+- Medication data is not offered to other apps through Share with other apps. The record in medical records is Health Connect's, under its own permissions.
+- A reminder shows a neutral text on the lock screen and names the medication only on an unlocked phone.
+- The home-screen widget shows no names.
+- Logs and reports that leave the app hold counts, never a medication's name.
+
+## Not Built
+
+- Interaction warnings, side-effect, pregnancy and lactation notes, and label scan: they need licensed drug knowledge.
+- Exact alarms. The permission they need is one the app does not take.
+- A prompt when the time zone changes: dose times follow the phone's clock.
+- Import of medications from an Apple Health export: no export with medications in it was available to build it from.
+- The cycle feature's contraceptive pill is separate and unchanged.
