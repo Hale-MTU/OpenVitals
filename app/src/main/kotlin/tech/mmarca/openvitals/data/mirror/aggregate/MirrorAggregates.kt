@@ -11,6 +11,7 @@ import tech.mmarca.openvitals.healthconnect.AggregateValues
 import tech.mmarca.openvitals.healthconnect.HealthAggregates
 import tech.mmarca.openvitals.healthconnect.HealthRecordInternals
 import tech.mmarca.openvitals.healthconnect.HeartRateDayMeans
+import tech.mmarca.openvitals.healthconnect.partialCopyAllowed
 import tech.mmarca.openvitals.healthconnect.requireHealthConnectAllowed
 import java.time.Duration
 import java.time.Instant
@@ -72,6 +73,8 @@ internal class MirrorAggregates(
         val endMillis = end.toEpochMilli()
         val row = dao.buckets(key, startMillis, startMillis + 1).firstOrNull()
         if (row != null && row.usableFor(endMillis, last = true)) return row.values()
+        // Health Connect cannot be asked: the last answer kept, stale or not, beats none.
+        if (row != null && partialCopyAllowed()) return row.values()
         requireHealthConnectAllowed()
         val answer = source.aggregate(metrics, start, end)
         val kept = StoredAggregateValues.capture(metrics, answer) ?: return answer
@@ -101,7 +104,8 @@ internal class MirrorAggregates(
         val missing = expected.filterIndexed { index, (bucketStart, bucketEnd) ->
             held[bucketStart]?.usableFor(bucketEnd, last = index == expected.lastIndex) != true
         }
-        val rows = if (missing.isEmpty()) {
+        val rows = if (missing.isEmpty() || partialCopyAllowed()) {
+            // With Health Connect out of reach, the buckets kept answer, stale or not; the others are absent.
             held
         } else {
             val fetched = fetchDuration(key, typeCodes, metrics, missing.first().first, missing.last().second, slicer)
@@ -170,7 +174,7 @@ internal class MirrorAggregates(
             held[localKey(bucketStart)]
                 ?.usableFor(instantMillis(bucketEnd) + WidestOffsetMillis, last = index == expected.lastIndex) != true
         }
-        val rows = if (missing.isEmpty()) {
+        val rows = if (missing.isEmpty() || partialCopyAllowed()) {
             held
         } else {
             val fetched = fetchPeriod(key, typeCodes, metrics, missing.first().first, missing.last().second, slicer)

@@ -199,6 +199,25 @@ class MirrorAggregatesTest {
     }
 
     @Test
+    fun `while Health Connect cannot be asked, a kept total answers even stale, and one never asked stays out`() = runTest {
+        seed(listOf(stepsAt("2026-11-02T10:00:00Z", 100, "a")))
+        mirror.aggregateGroupByDuration(steps, from, to, day)
+        mirror.recordsChanged(MirrorRecordType.Steps, from.toEpochMilli(), to.toEpochMilli())
+        val calls = counted.calls
+
+        val partial = kotlinx.coroutines.withContext(
+            tech.mmarca.openvitals.healthconnect.LocalOnlyReads.Element +
+                tech.mmarca.openvitals.healthconnect.PartialCopyReads.Element,
+        ) {
+            mirror.aggregateGroupByDuration(steps, from, to.plus(day), day)
+        }
+
+        assertThat(counted.calls).isEqualTo(calls)
+        assertThat(partial.totals()).contains(Instant.parse("2026-11-02T00:00:00Z") to 100L)
+        assertThat(partial.map { it.startTime }).doesNotContain(to)
+    }
+
+    @Test
     fun `a total older than a week is asked again`() = runTest {
         seed(listOf(stepsAt("2026-11-02T10:00:00Z", 100, "a")))
         mirror.aggregateGroupByDuration(steps, from, to, day)
