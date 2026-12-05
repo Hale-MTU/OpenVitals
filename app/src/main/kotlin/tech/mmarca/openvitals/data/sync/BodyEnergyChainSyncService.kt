@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import tech.mmarca.healthcalculations.model.DatePeriod
+import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.data.repository.BodyEnergyChainSettlingDays
 import tech.mmarca.openvitals.data.repository.BodyEnergyTimelineStore
@@ -58,8 +59,10 @@ class BodyEnergyChainSyncService(
     private val elapsedMillis: () -> Long = { System.nanoTime() / 1_000_000L },
     /** False in the background without the background-read grant: reads then see our own records only. */
     private val readsOtherAppsData: suspend () -> Boolean = { true },
-    /** Days one pass computes at most. The walk resumes next pass; stored days are skipped. */
+    /** Days one pass computes at most while Health Connect may be read. The walk resumes next pass. */
     private val maxDaysPerPass: Long = MaxDaysPerPass,
+    /** True when the local copy holds the whole history: every read is then local, and a pass walks the window. */
+    private val readsAreLocal: suspend () -> Boolean = { false },
 ) {
     /** Read per use: this singleton outlives a time zone change. */
     private val zone: ZoneId get() = zoneSource()
@@ -75,6 +78,7 @@ class BodyEnergyChainSyncService(
         healthRepository: HealthRepository,
         preferencesRepository: PreferencesRepository,
         healthConnectManager: HealthConnectManager,
+        mirrorSync: MirrorSync,
     ) : this(
         repository = repository,
         store = store,
@@ -82,6 +86,7 @@ class BodyEnergyChainSyncService(
         preferencesRepository = preferencesRepository,
         clock = Instant::now,
         readsOtherAppsData = healthConnectManager::readsOtherAppsDataNow,
+        readsAreLocal = mirrorSync::historyComplete,
     )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -165,14 +170,16 @@ class BodyEnergyChainSyncService(
             val startedAt = elapsedMillis()
             var completed = true
             var computed = 0L
+            val dayCap = if (readsAreLocal()) windowDays else maxDaysPerPass
             // Strict: a read that fails must end the pass. A day built from an empty read
             // would be stored as fresh, and the staleness rule never revisits a settled day.
             withStrictHealthConnectReads {
                 for (back in (windowDays - 1) downTo 1L) {
                     // A cold chain is a dozen days of a dozen reads each. Spent in one go right
                     // after the dashboard's own burst, that is what the standalone Health
-                    // Connect app refuses. A few days a pass; the rest on the next one.
-                    if (computed >= maxDaysPerPass || elapsedMillis() - startedAt >= PassBudgetMillis) {
+                    // Connect app refuses. A few days a pass while reads may reach it; the
+                    // whole window once the local copy holds the history.
+                    if (computed >= dayCap || elapsedMillis() - startedAt >= PassBudgetMillis) {
                         completed = false
                         break
                     }

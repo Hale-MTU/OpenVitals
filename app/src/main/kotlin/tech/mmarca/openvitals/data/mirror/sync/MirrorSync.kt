@@ -122,6 +122,9 @@ class MirrorSync @Inject internal constructor(
         return result
     }
 
+    /** True when the copy holds every readable type's whole history: a read of it never asks Health Connect. */
+    suspend fun historyComplete(): Boolean = engine.historyComplete()
+
     /** What the copy holds, for Settings. Counts only. */
     suspend fun status(): MirrorStatus = MirrorStatus(
         lastPullMillis = engine.lastPullMillis(),
