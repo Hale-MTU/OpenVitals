@@ -2593,7 +2593,6 @@
     <string name="settings_csv_import_start">Import</string>
     <string name="settings_csv_import_cancel">Cancel</string>
     <string name="settings_csv_import_progress">Row %1$d · records written %2$d, rejected %3$d</string>
-    <string name="settings_csv_import_quota_pause">Health Connect is limiting writes for now. The import continues in %1$d s.</string>
     <string name="settings_csv_import_drip_title">drip export detected</string>
     <string name="settings_csv_import_drip_body">%1$s is a cycle history exported by drip. Choose what to bring into OpenVitals. Each day is read in this phone\'s time zone, and nothing is written until you confirm.</string>
     <string name="settings_csv_import_drip_bleeding">Bleeding</string>
@@ -2646,11 +2645,9 @@
     <string name="settings_csv_import_tally_journal_updated">Updated on this phone</string>
     <string name="settings_csv_import_outcome_completed">Import finished</string>
     <string name="settings_csv_import_outcome_cancelled">Import cancelled</string>
-    <string name="settings_csv_import_outcome_rate_limited">Import stopped</string>
     <string name="settings_csv_import_outcome_failed">Import failed</string>
     <string name="settings_csv_import_result_empty">Nothing was imported from this file.</string>
     <string name="settings_csv_import_result_cancelled">Import cancelled. What had already been written was kept.</string>
-    <string name="settings_csv_import_result_rate_limited">Health Connect kept refusing writes for half an hour. Run the import again later; what was written is kept.</string>
     <string name="settings_csv_import_error">The import failed: %1$s</string>
     <string name="settings_csv_import_diagnostics_title">Rejections by reason</string>
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>

@@ -2618,7 +2618,6 @@
     <string name="settings_csv_import_start">Імпортувати</string>
     <string name="settings_csv_import_cancel">Скасувати</string>
     <string name="settings_csv_import_progress">Рядок %1$d · записано %2$d, відхилено %3$d</string>
-    <string name="settings_csv_import_quota_pause">Health Connect зараз обмежує записи. Імпорт продовжується через %1$d с.</string>
     <string name="settings_csv_import_drip_title">Виявлено експорт drip</string>
     <string name="settings_csv_import_drip_body">%1$s - це історія циклу, експортована drip. Виберіть, що перенести в OpenVitals. Кожен день читається в часовому поясі цього телефона, і нічого не записується, поки ви не підтвердите.</string>
     <string name="settings_csv_import_drip_bleeding">Кровотеча</string>
@@ -2671,11 +2670,9 @@
     <string name="settings_csv_import_tally_journal_updated">Оновлено на цьому телефоні</string>
     <string name="settings_csv_import_outcome_completed">Імпорт завершено</string>
     <string name="settings_csv_import_outcome_cancelled">Імпорт скасовано</string>
-    <string name="settings_csv_import_outcome_rate_limited">Імпорт зупинено</string>
     <string name="settings_csv_import_outcome_failed">Імпорт не вдався</string>
     <string name="settings_csv_import_result_empty">З цього файлу нічого не імпортовано.</string>
     <string name="settings_csv_import_result_cancelled">Імпорт скасовано. Усе, що вже записано, збережено.</string>
-    <string name="settings_csv_import_result_rate_limited">Health Connect пів години відхиляв записи. Запустіть імпорт пізніше; усе, що записано, збережено.</string>
     <string name="settings_csv_import_error">Імпорт не вдався: %1$s</string>
     <string name="settings_csv_import_diagnostics_title">Відхилення за причиною</string>
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>

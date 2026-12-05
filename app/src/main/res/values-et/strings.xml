@@ -2608,7 +2608,6 @@
     <string name="settings_csv_import_start">Impordi</string>
     <string name="settings_csv_import_cancel">Tühista</string>
     <string name="settings_csv_import_progress">Rida %1$d · kirjutatud kirjeid %2$d, tagasi lükatud %3$d</string>
-    <string name="settings_csv_import_quota_pause">Health Connect piirab praegu kirjutamisi. Import jätkub %1$d s pärast.</string>
     <string name="settings_csv_import_drip_title">Tuvastati dripi eksport</string>
     <string name="settings_csv_import_drip_body">%1$s on dripist eksporditud tsükli ajalugu. Vali, mis OpenVitalsi tuua. Iga päeva loetakse selle telefoni ajavööndis ja midagi ei kirjutata enne kinnitamist.</string>
     <string name="settings_csv_import_drip_bleeding">Veritsus</string>
@@ -2661,11 +2660,9 @@
     <string name="settings_csv_import_tally_journal_updated">Selles telefonis uuendatud</string>
     <string name="settings_csv_import_outcome_completed">Import lõpetatud</string>
     <string name="settings_csv_import_outcome_cancelled">Import tühistatud</string>
-    <string name="settings_csv_import_outcome_rate_limited">Import peatatud</string>
     <string name="settings_csv_import_outcome_failed">Import ebaõnnestus</string>
     <string name="settings_csv_import_result_empty">Sellest failist ei imporditud midagi.</string>
     <string name="settings_csv_import_result_cancelled">Import tühistati. Juba kirjutatu jäi alles.</string>
-    <string name="settings_csv_import_result_rate_limited">Health Connect keeldus pool tundi kirjutamisi vastu võtmast. Käivita import hiljem uuesti; juba kirjutatu jääb alles.</string>
     <string name="settings_csv_import_error">Import ebaõnnestus: %1$s</string>
     <string name="settings_csv_import_diagnostics_title">Tagasilükkamised põhjuse järgi</string>
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>

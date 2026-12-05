@@ -44,22 +44,17 @@ private fun weightMapping(): CsvImportMapping = CsvImportMapping(
     ),
 )
 
-/** A double over the repository: records inserts, refuses batches or one record, rate-limits, and reports existing ids. */
+/** A double over the repository: records inserts, refuses batches or one record, and reports existing ids. */
 private class RepositoryHarness(
     existingIds: Set<String> = emptySet(),
     failEveryBatch: Boolean = false,
     rejectRecordWhere: ((Record) -> Boolean)? = null,
-    rateLimitAfterBatches: Int? = null,
-    /** How many refusals the quota failure lasts; null means for ever. */
-    rateLimitRefusals: Int? = null,
     /** Record types whose presence lookup fails, as a missing read permission would make it. */
     unreadableTypes: Set<kotlin.reflect.KClass<out Record>> = emptySet(),
     /** Workouts: refuse every batch, so the service writes them one by one. */
     failWorkoutBatch: Boolean = false,
     /** Workouts: refuse this one when it is written on its own. */
     rejectWorkoutWhere: ((ActivityWriteRequest) -> Boolean)? = null,
-    /** Workouts: every batch after this many is refused for quota, for ever. */
-    rateLimitWorkoutsAfterBatches: Int? = null,
     /** Workouts: the repository refuses before writing, as it does for a missing permission. */
     denyActivityPermission: Boolean = false,
 ) {
@@ -93,12 +88,6 @@ private class RepositoryHarness(
         coEvery { repository.insertImportedRecords(any()) } answers {
             val records = arg<List<Record>>(0)
             batchCalls++
-            if (rateLimitAfterBatches != null && batchCalls > rateLimitAfterBatches) {
-                val refusal = batchCalls - rateLimitAfterBatches
-                if (rateLimitRefusals == null || refusal <= rateLimitRefusals) {
-                    throw IllegalStateException("Quota has been exceeded")
-                }
-            }
             if (records.size > 1 && failEveryBatch) {
                 throw IllegalStateException("batch refused")
             }
@@ -111,9 +100,6 @@ private class RepositoryHarness(
             val requests = arg<List<ActivityWriteRequest>>(0)
             workoutBatchCalls++
             if (denyActivityPermission) throw SecurityException("Missing Health Connect activity write permission.")
-            if (rateLimitWorkoutsAfterBatches != null && workoutBatchCalls > rateLimitWorkoutsAfterBatches) {
-                throw IllegalStateException("Quota has been exceeded")
-            }
             if (failWorkoutBatch) throw IllegalStateException("batch refused")
             writtenWorkouts.addAll(requests)
             requests.map { it.importKey.orEmpty() }
@@ -157,11 +143,8 @@ class CsvImportServiceTest {
         }
     }
 
-    /** The pauses the service asked for, in milliseconds; nothing actually sleeps. */
-    private val pauses = mutableListOf<Long>()
-
     private fun service(harness: RepositoryHarness): CsvImportService =
-        CsvImportService(harness.repository, harness.journal, harness.activityRepository, waitMillis = { millis -> pauses += millis })
+        CsvImportService(harness.repository, harness.journal, harness.activityRepository)
 
     private suspend fun runWorkouts(
         harness: RepositoryHarness,
@@ -236,34 +219,6 @@ class CsvImportServiceTest {
         // Row 3 of the data is line 5 of the file: the header, then rows 0, 1, 2.
         assertEquals(5, failed.rowNumber)
         assertTrue(failed.detail!!.startsWith("ExerciseSessionRecord:"))
-    }
-
-    @Test
-    fun `a rate-limited workout batch pauses, and a quota that never refills stops the run`() = runTest {
-        val harness = RepositoryHarness(rateLimitWorkoutsAfterBatches = 1)
-
-        val result = runWorkouts(harness, workoutCsvOf(60))
-
-        assertEquals(CsvImportOutcome.RATE_LIMITED, result.outcome)
-        // The first batch landed; the second was refused through the whole pause budget.
-        assertEquals(25, result.progress.written)
-        assertEquals(25, harness.writtenWorkouts.size)
-        assertTrue(result.progress.quotaPauses > 0)
-        assertTrue(pauses.isNotEmpty())
-        assertNotNull(result.error)
-    }
-
-    @Test
-    fun `cancelling during a workout quota pause ends the run as cancelled`() = runTest {
-        val harness = RepositoryHarness(rateLimitWorkoutsAfterBatches = 1)
-        val cancellation = CsvImportCancellation()
-
-        val result = runWorkouts(harness, workoutCsvOf(60), cancellation = cancellation) { progress ->
-            if (progress.resumingInSeconds != null && progress.resumingInSeconds!! <= 12) cancellation.cancel()
-        }
-
-        assertEquals(CsvImportOutcome.CANCELLED, result.outcome)
-        assertEquals(25, result.progress.written)
     }
 
     @Test
@@ -467,80 +422,6 @@ class CsvImportServiceTest {
         assertEquals(4, result.progress.written)
         assertEquals(1, result.progress.rejected)
         assertEquals(1, result.diagnosticCounts[CsvImportDiagnosticReason.WRITE_FAILED])
-    }
-
-    @Test
-    fun `a rate-limited batch is written again after a pause and the run completes`() = runTest {
-        val content = csvOf(900)
-        // Batch size is 300: the second flush is refused twice, then accepted.
-        val harness = RepositoryHarness(rateLimitAfterBatches = 1, rateLimitRefusals = 2)
-        val countdowns = mutableListOf<Int>()
-
-        val result = service(harness).run(
-            source = sourceOf(content),
-            totalBytes = content.length.toLong(),
-            dialect = Dialect,
-            plan = CsvImportPlan.Columns(weightMapping()),
-            onProgress = { progress -> progress.resumingInSeconds?.let { countdowns += it } },
-        )
-
-        assertEquals(CsvImportOutcome.COMPLETED, result.outcome)
-        assertEquals(900, result.progress.written)
-        assertEquals(900, harness.inserted.size)
-        assertEquals(2, result.progress.quotaPauses)
-        // The first two pauses of the ladder, 15 s then 30 s, counted down a second at a time.
-        assertEquals(CSV_QUOTA_PAUSES_MILLIS[0] + CSV_QUOTA_PAUSES_MILLIS[1], pauses.sum())
-        assertEquals(pauses.sum(), result.progress.quotaWaitMillis)
-        assertEquals(15, countdowns.first())
-        assertEquals(1, countdowns.last())
-        assertEquals(null, result.progress.resumingInSeconds)
-    }
-
-    @Test
-    fun `a rate-limited run stops and reports how far it got`() = runTest {
-        val content = csvOf(900)
-        // Batch size is 300, so the second flush is refused, and keeps being refused.
-        val harness = RepositoryHarness(rateLimitAfterBatches = 1)
-
-        val result = service(harness).run(
-            source = sourceOf(content),
-            totalBytes = content.length.toLong(),
-            dialect = Dialect,
-            plan = CsvImportPlan.Columns(weightMapping()),
-        )
-
-        assertEquals(CsvImportOutcome.RATE_LIMITED, result.outcome)
-        assertNotNull(result.error)
-        assertTrue(result.error!!.contains("Quota", ignoreCase = true))
-        assertEquals(CSV_WRITE_BATCH_SIZE, result.progress.written)
-        assertTrue(result.progress.rowsRead < 900)
-        // It gave up only once the pause budget was spent, not on the first refusal.
-        assertTrue(pauses.sum() >= CSV_QUOTA_PAUSE_BUDGET_MILLIS)
-        assertTrue(pauses.sum() < CSV_QUOTA_PAUSE_BUDGET_MILLIS + CSV_QUOTA_PAUSES_MILLIS.last())
-        assertEquals(result.progress.quotaPauses, harness.batchCalls - 2)
-    }
-
-    @Test
-    fun `cancelling during a quota pause ends the run as cancelled within a second`() = runTest {
-        val content = csvOf(600)
-        val harness = RepositoryHarness(rateLimitAfterBatches = 1)
-        val cancellation = CsvImportCancellation()
-
-        val result = service(harness).run(
-            source = sourceOf(content),
-            totalBytes = content.length.toLong(),
-            dialect = Dialect,
-            plan = CsvImportPlan.Columns(weightMapping()),
-            cancellation = cancellation,
-            onProgress = { progress ->
-                if (progress.resumingInSeconds != null && progress.resumingInSeconds!! <= 12) cancellation.cancel()
-            },
-        )
-
-        assertEquals(CsvImportOutcome.CANCELLED, result.outcome)
-        assertEquals(CSV_WRITE_BATCH_SIZE, result.progress.written)
-        // The cancel landed during the fourth one-second slice; nothing waited beyond it.
-        assertEquals(4 * CSV_QUOTA_PAUSE_SLICE_MILLIS, pauses.sum())
     }
 
     @Test

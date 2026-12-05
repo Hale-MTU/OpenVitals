@@ -519,33 +519,6 @@ class DataImportViewModelTest {
         coVerify(exactly = 2) { activityRepository.writeActivityEntry(any()) }
     }
 
-    @Test fun `a rate-limited batch stops the run without blaming the files`() = runTest {
-        val activityRepository = activityRepo()
-        val routeFileImporter = routeFileImporter()
-        val firstUri = mockk<Uri>()
-        val start = Instant.parse("2024-01-01T10:00:00Z")
-        coEvery { routeFileImporter.import(firstUri) } returns routeImport("run.gpx", start)
-        coEvery { activityRepository.hasActivityWritePermission(any<ActivityWriteRequest>()) } returns true
-        coEvery { activityRepository.writeActivityEntries(any()) } throws
-            IllegalStateException("Quota has been exceeded")
-
-        val vm = viewModel(
-            repository = repo(grantedPermissions = setOf("write", "route")),
-            activityRepository = activityRepository,
-            preferencesRepository = prefs(),
-            stepDistanceBackfillService = mockk<StepDistanceBackfillService>(relaxed = true),
-            routeFileImporter = routeFileImporter,
-        )
-
-        vm.importRouteFiles(listOf(firstUri))
-        advanceUntilIdle()
-
-        assertEquals(0, vm.uiState.value.routeImportResult?.importedFiles)
-        assertEquals(0, vm.uiState.value.routeImportResult?.failedFiles)
-        assertTrue(vm.uiState.value.routeImportError != null)
-        coVerify(exactly = 0) { activityRepository.writeActivityEntry(any()) }
-    }
-
     @Test fun `a wellness FIT that is not an activity falls back to the HRV import`() = runTest {
         val activityRepository = activityRepo()
         val routeFileImporter = routeFileImporter()

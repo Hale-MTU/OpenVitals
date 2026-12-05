@@ -2572,7 +2572,6 @@
     <string name="settings_csv_import_start">Tuo</string>
     <string name="settings_csv_import_cancel">Peruuta</string>
     <string name="settings_csv_import_progress">Rivi %1$d · kirjoitettuja tietueita %2$d, hylättyjä %3$d</string>
-    <string name="settings_csv_import_quota_pause">Health Connect rajoittaa kirjoituksia toistaiseksi. Tuonti jatkuu %1$d s kuluttua.</string>
     <string name="settings_csv_import_drip_title">drip-vienti tunnistettu</string>
     <string name="settings_csv_import_drip_body">%1$s on dripistä viety kiertohistoria. Valitse, mitä tuodaan OpenVitalsiin. Jokainen päivä luetaan tämän puhelimen aikavyöhykkeellä, eikä mitään kirjoiteta ennen vahvistusta.</string>
     <string name="settings_csv_import_drip_bleeding">Vuoto</string>
@@ -2625,11 +2624,9 @@
     <string name="settings_csv_import_tally_journal_updated">Päivitetty tällä puhelimella</string>
     <string name="settings_csv_import_outcome_completed">Tuonti valmis</string>
     <string name="settings_csv_import_outcome_cancelled">Tuonti peruutettu</string>
-    <string name="settings_csv_import_outcome_rate_limited">Tuonti pysäytetty</string>
     <string name="settings_csv_import_outcome_failed">Tuonti epäonnistui</string>
     <string name="settings_csv_import_result_empty">Tästä tiedostosta ei tuotu mitään.</string>
     <string name="settings_csv_import_result_cancelled">Tuonti peruutettu. Jo kirjoitettu säilytettiin.</string>
-    <string name="settings_csv_import_result_rate_limited">Health Connect hylkäsi kirjoituksia puolen tunnin ajan. Aja tuonti myöhemmin uudelleen; jo kirjoitettu säilyy.</string>
     <string name="settings_csv_import_error">Tuonti epäonnistui: %1$s</string>
     <string name="settings_csv_import_diagnostics_title">Hylkäykset syyn mukaan</string>
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>

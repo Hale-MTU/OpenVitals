@@ -274,12 +274,6 @@ class CsvImportReportTest {
     }
 
     @Test
-    fun `a rate-limited run says so rather than reading as a plain stop`() {
-        assertThat(report(result = runResult(outcome = CsvImportOutcome.RATE_LIMITED)))
-            .contains("Health Connect rate limit")
-    }
-
-    @Test
     fun `the totals partition the rows, qualify the records, and account for every drip day`() {
         val base = runResult()
         val result = base.copy(
@@ -309,14 +303,6 @@ class CsvImportReportTest {
         assertThat(report()).doesNotContain("Not checked first")
     }
 
-    @Test
-    fun `quota pauses appear in the totals only when the run took some`() {
-        val paused = runResult()
-        val result = paused.copy(progress = paused.progress.copy(quotaPauses = 3, quotaWaitMillis = 105_000L))
-
-        assertThat(report(result = result)).contains("Quota pauses:        3 (waited 1 min 45 s)")
-        assertThat(report()).doesNotContain("Quota pauses")
-    }
     @Test
     fun `a workout export is reported by format, column indexes and sessions written, never by its header text`() {
         val report = report(mapping = null, workouts = workoutPlan())

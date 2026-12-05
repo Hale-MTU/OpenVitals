@@ -7,7 +7,6 @@ import tech.mmarca.openvitals.data.repository.AppleHealthImportRepository
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.domain.model.ActivityWriteRequest
 import tech.mmarca.openvitals.domain.model.importSessionClientRecordId
-import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
 
 /** Workouts per `writeActivityEntries` call, as the route and FIT bulk import batches files. */
 const val CSV_WORKOUT_BATCH_SIZE = 25
@@ -15,16 +14,15 @@ const val CSV_WORKOUT_BATCH_SIZE = 25
 /**
  * Writes the workouts a run converts, through the activity repository so each
  * lands as the app's own: the session, the totals beside it and the series,
- * under ids a re-import replaces. Batches like the record flush, pauses on
- * quota like it, and retries a refused batch one workout at a time so one bad
- * row costs one row. A missing write permission is refused before anything is
- * written and would be refused again per row, so it ends the run instead.
+ * under ids a re-import replaces. Batches like the record flush, and retries a
+ * refused batch one workout at a time so one bad row costs one row. A missing
+ * write permission is refused before anything is written and would be refused
+ * again per row, so it ends the run instead.
  */
 internal class CsvWorkoutWriter(
     private val activityRepository: ActivityRepository,
     /** The presence lookup only; the write goes through the activity repository. */
     private val importRepository: AppleHealthImportRepository,
-    private val pauses: QuotaPauses,
     private val record: (CsvImportDiagnostic) -> Unit,
 ) {
     private class Pending(val rowNumber: Int, val request: ActivityWriteRequest)
@@ -51,20 +49,9 @@ internal class CsvWorkoutWriter(
         pending.clear()
 
         val presence = countExisting(batch)
-        val batchError = writeUntilAccepted(pauses) {
-            activityRepository.writeActivityEntries(batch.map { it.request })
-        }
+        val batchError = runCatchingWrite { activityRepository.writeActivityEntries(batch.map { it.request }) }
         if (batchError == null) {
             return FlushOutcome(written = batch.size, alreadyPresent = presence.found, presenceUnchecked = presence.unchecked)
-                .withPauses(pauses)
-        }
-        if (HealthConnectRateLimitBackoff.isRateLimitFailure(batchError)) {
-            return FlushOutcome(
-                rateLimited = true,
-                error = batchError.message,
-                alreadyPresent = presence.found,
-                presenceUnchecked = presence.unchecked,
-            ).withPauses(pauses)
         }
         if (batchError.isPermissionFailure()) {
             return FlushOutcome(
@@ -72,34 +59,25 @@ internal class CsvWorkoutWriter(
                 error = batchError.message,
                 alreadyPresent = presence.found,
                 presenceUnchecked = presence.unchecked,
-            ).withPauses(pauses)
+            )
         }
 
         // The batch is atomic and the failure names no workout. Retry singly.
         var written = 0
         var rejected = 0
         for (single in batch) {
-            val singleError = writeUntilAccepted(pauses) { activityRepository.writeActivityEntry(single.request) }
-            when {
-                singleError == null -> written++
-                HealthConnectRateLimitBackoff.isRateLimitFailure(singleError) -> return FlushOutcome(
-                    written = written,
-                    rejected = rejected,
-                    alreadyPresent = presence.found,
-                    presenceUnchecked = presence.unchecked,
-                    rateLimited = true,
-                    error = singleError.message,
-                ).withPauses(pauses)
-                else -> {
-                    rejected++
-                    record(
-                        CsvImportDiagnostic(
-                            rowNumber = single.rowNumber,
-                            reason = CsvImportDiagnosticReason.WRITE_FAILED,
-                            detail = "ExerciseSessionRecord: ${PrivacyRedactor.describe(singleError)}",
-                        ),
-                    )
-                }
+            val singleError = runCatchingWrite { activityRepository.writeActivityEntry(single.request) }
+            if (singleError == null) {
+                written++
+            } else {
+                rejected++
+                record(
+                    CsvImportDiagnostic(
+                        rowNumber = single.rowNumber,
+                        reason = CsvImportDiagnosticReason.WRITE_FAILED,
+                        detail = "ExerciseSessionRecord: ${PrivacyRedactor.describe(singleError)}",
+                    ),
+                )
             }
         }
         return FlushOutcome(
@@ -107,13 +85,13 @@ internal class CsvWorkoutWriter(
             rejected = rejected,
             alreadyPresent = presence.found,
             presenceUnchecked = presence.unchecked,
-        ).withPauses(pauses)
+        )
     }
 
     /**
      * How many of [batch]'s sessions Health Connect already holds, by the client id
      * the import key gives them. A lookup that fails, for a missing read permission
-     * or a quota, only costs the count: the batch is written all the same.
+     * say, only costs the count: the batch is written all the same.
      */
     private suspend fun countExisting(batch: List<Pending>): PresenceCount {
         val wanted = batch.mapNotNullTo(mutableSetOf()) { it.request.importSessionClientRecordId() }

@@ -467,14 +467,6 @@ private fun CsvImportingStep(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        progress.resumingInSeconds?.let { seconds ->
-            Spacer(Modifier.height(Spacing.sm))
-            Text(
-                text = stringResource(R.string.settings_csv_import_quota_pause, seconds),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
         Spacer(Modifier.weight(1f))
         OpenVitalsOutlinedButton(
             onClick = onCancel,

@@ -2553,7 +2553,6 @@
     <string name="settings_csv_import_start">インポート</string>
     <string name="settings_csv_import_cancel">キャンセル</string>
     <string name="settings_csv_import_progress">行 %1$d · 書き込んだ記録 %2$d、拒否 %3$d</string>
-    <string name="settings_csv_import_quota_pause">Health Connect が現在書き込みを制限しています。%1$d 秒後にインポートを再開します。</string>
     <string name="settings_csv_import_drip_title">drip のエクスポートを検出しました</string>
     <string name="settings_csv_import_drip_body">%1$s は drip からエクスポートされた周期の履歴です。OpenVitals に取り込む項目を選んでください。各日はこの端末のタイムゾーンで読み取られ、確認するまで何も書き込まれません。</string>
     <string name="settings_csv_import_drip_bleeding">出血</string>
@@ -2606,11 +2605,9 @@
     <string name="settings_csv_import_tally_journal_updated">この端末で更新</string>
     <string name="settings_csv_import_outcome_completed">取り込み完了</string>
     <string name="settings_csv_import_outcome_cancelled">取り込みをキャンセル</string>
-    <string name="settings_csv_import_outcome_rate_limited">取り込みを停止</string>
     <string name="settings_csv_import_outcome_failed">取り込みに失敗</string>
     <string name="settings_csv_import_result_empty">このファイルからは何もインポートされませんでした。</string>
     <string name="settings_csv_import_result_cancelled">インポートをキャンセルしました。すでに書き込まれたものは保持されます。</string>
-    <string name="settings_csv_import_result_rate_limited">Health Connect が 30 分間書き込みを拒否し続けました。後でもう一度インポートしてください。書き込み済みの内容は保持されます。</string>
     <string name="settings_csv_import_error">インポートに失敗しました: %1$s</string>
     <string name="settings_csv_import_diagnostics_title">理由別の拒否</string>
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>

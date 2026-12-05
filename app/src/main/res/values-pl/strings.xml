@@ -2606,7 +2606,6 @@
     <string name="settings_csv_import_start">Importuj</string>
     <string name="settings_csv_import_cancel">Anuluj</string>
     <string name="settings_csv_import_progress">Wiersz %1$d · zapisane rekordy %2$d, odrzucone %3$d</string>
-    <string name="settings_csv_import_quota_pause">Health Connect ogranicza teraz zapisy. Import będzie kontynuowany za %1$d s.</string>
     <string name="settings_csv_import_drip_title">Wykryto eksport z drip</string>
     <string name="settings_csv_import_drip_body">%1$s to historia cyklu wyeksportowana z drip. Wybierz, co przenieść do OpenVitals. Każdy dzień jest odczytywany w strefie czasowej tego telefonu i nic nie zostanie zapisane, dopóki nie potwierdzisz.</string>
     <string name="settings_csv_import_drip_bleeding">Krwawienie</string>
@@ -2659,11 +2658,9 @@
     <string name="settings_csv_import_tally_journal_updated">Zaktualizowane na tym telefonie</string>
     <string name="settings_csv_import_outcome_completed">Import zakończony</string>
     <string name="settings_csv_import_outcome_cancelled">Import anulowany</string>
-    <string name="settings_csv_import_outcome_rate_limited">Import zatrzymany</string>
     <string name="settings_csv_import_outcome_failed">Import nieudany</string>
     <string name="settings_csv_import_result_empty">Nic nie zaimportowano z tego pliku.</string>
     <string name="settings_csv_import_result_cancelled">Import anulowany. To, co już zapisano, zostało zachowane.</string>
-    <string name="settings_csv_import_result_rate_limited">Health Connect przez pół godziny odrzucał zapisy. Uruchom import ponownie później; to, co zapisano, pozostaje.</string>
     <string name="settings_csv_import_error">Import nie powiódł się: %1$s</string>
     <string name="settings_csv_import_diagnostics_title">Odrzucenia według powodu</string>
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>

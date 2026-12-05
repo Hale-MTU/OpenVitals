@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import tech.mmarca.openvitals.data.repository.AppleHealthImportRepository
@@ -65,19 +64,6 @@ class FitHrvImportServiceTest {
         val outcome = service.writeFiles(listOf(listOf(reading(0)), listOf(reading(86_400))))
 
         assertEquals(2, outcome.importedFiles)
-        assertEquals(0, outcome.failedFiles)
-    }
-
-    @Test fun `a rate limit stops the run without blaming unattempted files`() = runTest {
-        val importRepository = mockk<AppleHealthImportRepository>()
-        coEvery { importRepository.insertImportedRecords(any()) } throws
-            IllegalStateException("Quota has been exceeded")
-        val service = FitHrvImportService(importRepository, healthRepo())
-
-        val outcome = service.writeFiles(listOf(listOf(reading(0))))
-
-        assertTrue(outcome.rateLimited)
-        assertEquals(0, outcome.importedFiles)
         assertEquals(0, outcome.failedFiles)
     }
 

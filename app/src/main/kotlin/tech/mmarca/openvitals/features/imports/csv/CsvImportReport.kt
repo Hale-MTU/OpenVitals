@@ -50,9 +50,6 @@ fun buildCsvImportReport(
         appendLine("Journal days:        ${progress.journalDays} (${progress.journalDaysUpdated} updated)")
     }
     appendLine("Rejections:          ${progress.rejected} (whole rows and single values, by reason below)")
-    if (progress.quotaPauses > 0) {
-        appendLine("Quota pauses:        ${progress.quotaPauses} (${quotaWaitLabel(progress.quotaWaitMillis)})")
-    }
     appendLine()
     appendLine("Parsing")
     appendLine("-------")
@@ -249,20 +246,7 @@ private fun dripOptionReportLabel(option: DripImportOption): String = when (opti
 private fun outcomeLabel(outcome: CsvImportOutcome): String = when (outcome) {
     CsvImportOutcome.COMPLETED -> "completed"
     CsvImportOutcome.CANCELLED -> "cancelled by the user"
-    CsvImportOutcome.RATE_LIMITED -> "stopped — Health Connect rate limit"
     CsvImportOutcome.FAILED -> "failed"
-}
-
-/** "waited 12 min 30 s", so a slow run explains its own duration. */
-private fun quotaWaitLabel(waitMillis: Long): String {
-    val totalSeconds = waitMillis / 1_000L
-    val minutes = totalSeconds / 60L
-    val seconds = totalSeconds % 60L
-    return when {
-        minutes == 0L -> "waited $seconds s"
-        seconds == 0L -> "waited $minutes min"
-        else -> "waited $minutes min $seconds s"
-    }
 }
 
 private fun delimiterLabel(delimiter: String): String = when (delimiter) {

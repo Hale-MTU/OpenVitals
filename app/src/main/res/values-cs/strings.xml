@@ -2241,7 +2241,6 @@
     <string name="settings_csv_import_start">Importovat</string>
     <string name="settings_csv_import_cancel">Zrušit</string>
     <string name="settings_csv_import_progress">Řádek %1$d · zapsáno záznamů %2$d, odmítnuto %3$d</string>
-    <string name="settings_csv_import_quota_pause">Health Connect teď omezuje zápisy. Import bude pokračovat za %1$d s.</string>
     <string name="settings_csv_import_drip_title">Rozpoznán export z aplikace drip</string>
     <string name="settings_csv_import_drip_body">%1$s je historie cyklu exportovaná z aplikace drip. Vyberte, co přenést do OpenVitals. Každý den se čte v časovém pásmu tohoto telefonu a nic se nezapíše, dokud nepotvrdíte.</string>
     <string name="settings_csv_import_drip_bleeding">Krvácení</string>
@@ -2294,11 +2293,9 @@
     <string name="settings_csv_import_tally_journal_updated">Aktualizováno v tomto telefonu</string>
     <string name="settings_csv_import_outcome_completed">Import dokončen</string>
     <string name="settings_csv_import_outcome_cancelled">Import zrušen</string>
-    <string name="settings_csv_import_outcome_rate_limited">Import zastaven</string>
     <string name="settings_csv_import_outcome_failed">Import selhal</string>
     <string name="settings_csv_import_result_empty">Z tohoto souboru se nic nenaimportovalo.</string>
     <string name="settings_csv_import_result_cancelled">Import zrušen. Co už bylo zapsáno, zůstalo zachováno.</string>
-    <string name="settings_csv_import_result_rate_limited">Health Connect půl hodiny odmítal zápisy. Spusťte import znovu později; co už bylo zapsáno, zůstává.</string>
     <string name="settings_csv_import_error">Import selhal: %1$s</string>
     <string name="settings_csv_import_diagnostics_title">Odmítnutí podle důvodu</string>
     <string name="settings_csv_import_diagnostic_line">%1$s: %2$d</string>
