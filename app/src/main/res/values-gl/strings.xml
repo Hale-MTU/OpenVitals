@@ -4095,6 +4095,12 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="report_medications_none">Non se tomaba ningún medicamento neste período.</string>
     <string name="medications_export_pdf">Exportar a lista en PDF</string>
     <string name="widget_medications_description">As doses de hoxe e a seguinte, por hora do día. Non mostra nomes de medicamentos.</string>
+    <string name="medications_registers_title">Nomes de medicamentos</string>
+    <string name="medications_registers_body">Ao escribir un nome, OpenVitals ofrece nomes dos rexistros que inclúe: o da EMA para a maior parte de Europa e os de Francia, Finlandia e Suecia. Os rexistros de España e Estonia non se poden distribuír coa app. Podes descargar calquera deles da súa axencia e importar aquí o ficheiro.</string>
+    <string name="medications_registers_import">Importar un ficheiro de rexistro</string>
+    <string name="medications_registers_reading">Lendo o ficheiro…</string>
+    <string name="medications_registers_failed">Ese ficheiro non é o rexistro español (prescripcion.zip) nin o estoniano (hum_ravimid.csv), ou non se puido ler.</string>
+    <string name="medications_registers_imported">%1$s. Datos do %2$s.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Nos últimos 7 días, %d recordatorio chegou tarde ou non chegou.</item>
         <item quantity="other">Nos últimos 7 días, %d recordatorios chegaron tarde ou non chegaron.</item>

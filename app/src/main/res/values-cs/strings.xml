@@ -4100,6 +4100,12 @@
     <string name="report_medications_none">V tomto období se neužíval žádný lék.</string>
     <string name="medications_export_pdf">Exportovat seznam jako PDF</string>
     <string name="widget_medications_description">Dnešní dávky a ta příští, podle denní doby. Názvy léků nezobrazuje.</string>
+    <string name="medications_registers_title">Názvy léků</string>
+    <string name="medications_registers_body">Při psaní názvu nabízí OpenVitals názvy z registrů, které obsahuje: registr EMA pro většinu Evropy a registry Francie, Finska a Švédska. Registry Španělska a Estonska se s aplikací šířit nesmějí. Kterýkoli z nich si můžete stáhnout od příslušného úřadu a soubor sem importovat.</string>
+    <string name="medications_registers_import">Importovat soubor registru</string>
+    <string name="medications_registers_reading">Načítání souboru…</string>
+    <string name="medications_registers_failed">Tento soubor není španělský registr (prescripcion.zip) ani estonský (hum_ravimid.csv), nebo jej nelze přečíst.</string>
+    <string name="medications_registers_imported">%1$s. Data z %2$s.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Za posledních 7 dní dorazilo %d připomenutí pozdě nebo vůbec.</item>
         <item quantity="few">Za posledních 7 dní dorazila %d připomenutí pozdě nebo vůbec.</item>

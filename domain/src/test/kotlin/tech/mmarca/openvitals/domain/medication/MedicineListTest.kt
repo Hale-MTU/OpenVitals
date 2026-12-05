@@ -112,6 +112,18 @@ class MedicineListTest {
     }
 
     @Test
+    fun `a country whose own register was read is taken out, but not a medicine it shares with another`() {
+        val rest = europe.without(setOf("es", "pt"))
+
+        assertThat(rest.suggest("ibuprofen", limit = 10).map { it.name })
+            .containsExactly("Ibuprofen AL", "Ibuprofen Everywhere", "Ibuprofen Teva", "Nurofen", "Spedifen").inOrder()
+        assertThat(rest.suggest("nolotil")).isEmpty()
+        assertThat(europe.without(emptySet()).size).isEqualTo(europe.size)
+        // A list that names no country for its medicines loses none.
+        assertThat(list.without(setOf("es")).size).isEqualTo(list.size)
+    }
+
+    @Test
     fun `a phone set to the United Kingdom means Northern Ireland's medicines, and a country with none of its own changes nothing`() {
         assertThat(europe.suggest("ibu", country = "gb", limit = 2).map { it.name }).containsExactly("Ibuprofen Everywhere", "Nurofen").inOrder()
         assertThat(europe.suggest("ibu", country = "us", limit = 10)).isEqualTo(europe.suggest("ibu", limit = 10))

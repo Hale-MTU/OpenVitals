@@ -283,6 +283,12 @@
     <string name="report_medications_none">لم يكن أي دواء يؤخذ في هذه الفترة.</string>
     <string name="medications_export_pdf">تصدير القائمة بصيغة PDF</string>
     <string name="widget_medications_description">جرعات اليوم والجرعة التالية، حسب وقت اليوم. لا يعرض أسماء الأدوية.</string>
+    <string name="medications_registers_title">أسماء الأدوية</string>
+    <string name="medications_registers_body">أثناء كتابة الاسم يقترح OpenVitals أسماء من السجلات التي يحملها: سجل وكالة الأدوية الأوروبية لمعظم أوروبا، وسجلات فرنسا وفنلندا والسويد. سجلا إسبانيا وإستونيا لا يجوز توزيعهما مع التطبيق. يمكنك تنزيل أي منهما من وكالته واستيراد الملف هنا.</string>
+    <string name="medications_registers_import">استيراد ملف سجل</string>
+    <string name="medications_registers_reading">جارٍ قراءة الملف…</string>
+    <string name="medications_registers_failed">هذا الملف ليس السجل الإسباني (prescripcion.zip) ولا الإستوني (hum_ravimid.csv)، أو تعذرت قراءته.</string>
+    <string name="medications_registers_imported">%1$s. بيانات %2$s.</string>
     <plurals name="medications_reminders_late">
         <item quantity="zero">خلال آخر 7 أيام، وصل %d من التذكيرات متأخرًا أو لم يصل إطلاقًا.</item>
         <item quantity="one">خلال آخر 7 أيام، وصل %d من التذكيرات متأخرًا أو لم يصل إطلاقًا.</item>

@@ -4059,6 +4059,12 @@
     <string name="report_medications_none">In questo periodo non veniva assunto alcun farmaco.</string>
     <string name="medications_export_pdf">Esporta l\'elenco in PDF</string>
     <string name="widget_medications_description">Le dosi di oggi e la prossima, per ora del giorno. Non mostra i nomi dei farmaci.</string>
+    <string name="medications_registers_title">Nomi dei farmaci</string>
+    <string name="medications_registers_body">Mentre scrivi un nome, OpenVitals propone nomi dai registri che contiene: quello dell\'EMA per gran parte dell\'Europa e quelli di Francia, Finlandia e Svezia. I registri di Spagna ed Estonia non possono essere distribuiti con l\'app. Puoi scaricare l\'uno o l\'altro dalla rispettiva agenzia e importare qui il file.</string>
+    <string name="medications_registers_import">Importa un file di registro</string>
+    <string name="medications_registers_reading">Lettura del file…</string>
+    <string name="medications_registers_failed">Quel file non è il registro spagnolo (prescripcion.zip) né quello estone (hum_ravimid.csv), oppure non è stato possibile leggerlo.</string>
+    <string name="medications_registers_imported">%1$s. Dati del %2$s.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Negli ultimi 7 giorni, %d promemoria è arrivato in ritardo o non è arrivato.</item>
         <item quantity="many">Negli ultimi 7 giorni, %d di promemoria sono arrivati in ritardo o non sono arrivati.</item>

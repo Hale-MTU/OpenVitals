@@ -3385,6 +3385,12 @@
     <string name="report_medications_none">Δεν λαμβανόταν κανένα φάρμακο σε αυτό το διάστημα.</string>
     <string name="medications_export_pdf">Εξαγωγή της λίστας ως PDF</string>
     <string name="widget_medications_description">Οι σημερινές δόσεις και η επόμενη, ανά ώρα της ημέρας. Δεν εμφανίζει ονόματα φαρμάκων.</string>
+    <string name="medications_registers_title">Ονόματα φαρμάκων</string>
+    <string name="medications_registers_body">Καθώς πληκτρολογείτε ένα όνομα, το OpenVitals προτείνει ονόματα από τα μητρώα που περιέχει: του EMA για το μεγαλύτερο μέρος της Ευρώπης και της Γαλλίας, της Φινλανδίας και της Σουηδίας. Τα μητρώα της Ισπανίας και της Εσθονίας δεν επιτρέπεται να διανέμονται με την εφαρμογή. Μπορείτε να κατεβάσετε οποιοδήποτε από την αρμόδια αρχή και να εισαγάγετε το αρχείο εδώ.</string>
+    <string name="medications_registers_import">Εισαγωγή αρχείου μητρώου</string>
+    <string name="medications_registers_reading">Ανάγνωση του αρχείου…</string>
+    <string name="medications_registers_failed">Αυτό το αρχείο δεν είναι το ισπανικό μητρώο (prescripcion.zip) ούτε το εσθονικό (hum_ravimid.csv), ή δεν ήταν δυνατή η ανάγνωσή του.</string>
+    <string name="medications_registers_imported">%1$s. Δεδομένα της %2$s.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Τις τελευταίες 7 ημέρες, %d υπενθύμιση έφτασε καθυστερημένα ή καθόλου.</item>
         <item quantity="other">Τις τελευταίες 7 ημέρες, %d υπενθυμίσεις έφτασαν καθυστερημένα ή καθόλου.</item>

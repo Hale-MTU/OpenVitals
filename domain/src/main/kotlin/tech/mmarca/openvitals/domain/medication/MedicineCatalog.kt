@@ -73,6 +73,13 @@ class MedicineList private constructor(private val files: List<Pair<MedicineCata
     /** The countries any medicine here is listed for. A phone of another country has none of them nearby. */
     private val countries: Set<String> by lazy { entries.flatMapTo(HashSet()) { it.countries } }
 
+    /**
+     * This list without the medicines that are only in [countries]: those whose own register was
+     * read too, which says them better. One also authorised elsewhere stays.
+     */
+    fun without(countries: Set<String>): MedicineList =
+        if (countries.isEmpty()) this else MedicineList(files.map { (source, medicines) -> source to medicines.filterNot { it.countries.isNotEmpty() && countries.containsAll(it.countries) } })
+
     /** This list with [other]'s medicines after its own. */
     operator fun plus(other: MedicineList): MedicineList = when {
         entries.isEmpty() -> other

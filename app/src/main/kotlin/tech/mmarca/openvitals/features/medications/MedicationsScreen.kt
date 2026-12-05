@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,8 +33,10 @@ fun MedicationsScreen(
     onAddMedication: () -> Unit,
     onOpenMedication: (String) -> Unit,
     onExportList: () -> Unit = {},
+    registersViewModel: MedicineRegistersViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val registers by registersViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var canNotify by remember { mutableStateOf(hasNotificationPermission(context)) }
     // Reminders are turned on only once they can show: asking comes first, and a refusal leaves them off.
@@ -83,6 +86,9 @@ fun MedicationsScreen(
             onLogOther = { entry = it },
             onOpenMedication = onOpenMedication,
             onExportList = onExportList,
+            registers = registers,
+            onImportRegister = registersViewModel::import,
+            onRemoveRegister = registersViewModel::remove,
             canNotify = canNotify,
             onTurnOnReminders = turnOnReminders,
             onTurnOffReminders = { viewModel.setRemindersEnabled(false) },

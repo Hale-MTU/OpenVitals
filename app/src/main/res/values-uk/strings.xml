@@ -4099,6 +4099,12 @@
     <string name="report_medications_none">У цей період не приймалося жодних ліків.</string>
     <string name="medications_export_pdf">Експортувати список у PDF</string>
     <string name="widget_medications_description">Сьогоднішні дози та наступна, за часом доби. Назви ліків не показуються.</string>
+    <string name="medications_registers_title">Назви ліків</string>
+    <string name="medications_registers_body">Коли ви вводите назву, OpenVitals пропонує назви з реєстрів, які містить: реєстру EMA для більшої частини Європи та реєстрів Франції, Фінляндії і Швеції. Реєстри Іспанії та Естонії не можна поширювати разом із застосунком. Будь-який із них можна завантажити у відповідного відомства й імпортувати файл тут.</string>
+    <string name="medications_registers_import">Імпортувати файл реєстру</string>
+    <string name="medications_registers_reading">Читання файлу…</string>
+    <string name="medications_registers_failed">Цей файл не є ані іспанським реєстром (prescripcion.zip), ані естонським (hum_ravimid.csv), або його не вдалося прочитати.</string>
+    <string name="medications_registers_imported">%1$s. Дані від %2$s.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">За останні 7 днів %d нагадування надійшло із запізненням або не надійшло взагалі.</item>
         <item quantity="few">За останні 7 днів %d нагадування надійшли із запізненням або не надійшли взагалі.</item>

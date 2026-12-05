@@ -4020,6 +4020,12 @@
     <string name="report_medications_none">此时间范围内没有在服用的药物。</string>
     <string name="medications_export_pdf">将列表导出为 PDF</string>
     <string name="widget_medications_description">按时间显示今天的服用情况和下一次服用。不显示药物名称。</string>
+    <string name="medications_registers_title">药物名称</string>
+    <string name="medications_registers_body">输入名称时，OpenVitals 会从内置的登记册中给出建议：覆盖欧洲大部分地区的 EMA 登记册，以及法国、芬兰和瑞典的登记册。西班牙和爱沙尼亚的登记册不允许随应用分发。你可以从相应机构下载其中任意一个，并在此导入该文件。</string>
+    <string name="medications_registers_import">导入登记册文件</string>
+    <string name="medications_registers_reading">正在读取文件…</string>
+    <string name="medications_registers_failed">该文件既不是西班牙登记册 (prescripcion.zip)，也不是爱沙尼亚登记册 (hum_ravimid.csv)，或者无法读取。</string>
+    <string name="medications_registers_imported">%1$s。数据日期：%2$s。</string>
     <plurals name="medications_reminders_late">
         <item quantity="other">最近 7 天内，有 %d 条提醒迟到或未送达。</item>
     </plurals>

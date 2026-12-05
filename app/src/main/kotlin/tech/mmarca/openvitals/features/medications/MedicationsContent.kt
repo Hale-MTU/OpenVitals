@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
+import tech.mmarca.openvitals.data.repository.MedicineRegistersState
 import tech.mmarca.openvitals.domain.medication.DoseStanding
 import tech.mmarca.openvitals.domain.medication.PeriodCounts
 import tech.mmarca.openvitals.ui.components.DetailRow
@@ -48,6 +49,9 @@ internal fun LazyListScope.medicationsContent(
     onLogOther: (DoseEntryTarget) -> Unit,
     onOpenMedication: (String) -> Unit,
     onExportList: () -> Unit,
+    registers: MedicineRegistersState,
+    onImportRegister: (String) -> Unit,
+    onRemoveRegister: (String) -> Unit,
     canNotify: Boolean,
     onTurnOnReminders: () -> Unit,
     onTurnOffReminders: () -> Unit,
@@ -62,6 +66,8 @@ internal fun LazyListScope.medicationsContent(
                 detail = stringResource(R.string.medications_empty_body),
             )
         }
+        // Names are for adding a medication, so the registers show before there is one.
+        item(key = "registers") { MedicineRegistersCard(registers, onImportRegister, onRemoveRegister) }
         return
     }
     item(key = "reminders") {
@@ -80,6 +86,7 @@ internal fun LazyListScope.medicationsContent(
             Text(stringResource(R.string.medications_export_pdf))
         }
     }
+    item(key = "registers") { MedicineRegistersCard(registers, onImportRegister, onRemoveRegister) }
 }
 
 private fun LazyListScope.dayContent(
