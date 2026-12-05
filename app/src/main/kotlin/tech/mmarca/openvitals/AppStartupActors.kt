@@ -23,6 +23,7 @@ class AppStartupActors @Inject constructor(
     private val homeWidgetRefreshScheduler: HomeWidgetRefreshScheduler,
     private val appleHealthImportWorkController: AppleHealthImportWorkController,
     private val openWatchLink: tech.mmarca.openvitals.openwatch.OpenWatchLink,
+    private val medicationsWidgetUpdater: tech.mmarca.openvitals.features.homewidgets.HomeMedicationsWidgetUpdater,
 ) {
     /** [observeProcessLifecycle] must add its observer on the main thread. This runs off it. */
     fun start(observeProcessLifecycle: (LifecycleObserver) -> Unit) {
@@ -35,5 +36,7 @@ class AppStartupActors @Inject constructor(
         appleHealthImportWorkController.clearAbandonedStagedExport()
         // OpenLink to OpenWatch: bound while in the foreground or recording.
         openWatchLink.start()
+        // A dose logged anywhere shows on a placed medications widget.
+        medicationsWidgetUpdater.start()
     }
 }

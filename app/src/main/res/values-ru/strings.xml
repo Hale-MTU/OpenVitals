@@ -4100,6 +4100,7 @@
     <string name="report_medications_scope">Лекарства, отслеживаемые в OpenVitals, которые принимались в какой-то момент этого периода, с дозами, записанными за эти дни. Незаписанная доза подошла по времени, и о ней ничего не отмечено; она всё же могла быть принята.</string>
     <string name="report_medications_none">В этот период не принималось ни одного лекарства.</string>
     <string name="medications_export_pdf">Экспортировать список в PDF</string>
+    <string name="widget_medications_description">Сегодняшние дозы и следующая, по времени дня. Названия лекарств не показываются.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">За последние 7 дней %d напоминание пришло с опозданием или не пришло вовсе.</item>
         <item quantity="few">За последние 7 дней %d напоминания пришли с опозданием или не пришли вовсе.</item>

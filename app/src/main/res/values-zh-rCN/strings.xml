@@ -4019,6 +4019,7 @@
     <string name="report_medications_scope">在 OpenVitals 中记录、且在此时间范围内曾服用的药物，以及这些日期记录的服用情况。未记录的剂量是指到了时间却没有任何记录；实际上仍可能已经服用。</string>
     <string name="report_medications_none">此时间范围内没有在服用的药物。</string>
     <string name="medications_export_pdf">将列表导出为 PDF</string>
+    <string name="widget_medications_description">按时间显示今天的服用情况和下一次服用。不显示药物名称。</string>
     <plurals name="medications_reminders_late">
         <item quantity="other">最近 7 天内，有 %d 条提醒迟到或未送达。</item>
     </plurals>

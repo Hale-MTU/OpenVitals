@@ -4099,6 +4099,7 @@
     <string name="report_medications_scope">Leki śledzone w OpenVitals, które były przyjmowane w którymś momencie tego okresu, wraz z dawkami zapisanymi dla tych dni. Dawka niezapisana przypadała i nic o niej nie odnotowano; mimo to mogła zostać przyjęta.</string>
     <string name="report_medications_none">W tym okresie nie przyjmowano żadnego leku.</string>
     <string name="medications_export_pdf">Eksportuj listę do PDF</string>
+    <string name="widget_medications_description">Dzisiejsze dawki i następna, według pory dnia. Nie pokazuje nazw leków.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">W ciągu ostatnich 7 dni %d przypomnienie dotarło z opóźnieniem lub wcale.</item>
         <item quantity="few">W ciągu ostatnich 7 dni %d przypomnienia dotarły z opóźnieniem lub wcale.</item>

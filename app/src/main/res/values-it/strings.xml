@@ -4058,6 +4058,7 @@
     <string name="report_medications_scope">I farmaci seguiti in OpenVitals che sono stati assunti in qualche momento di questo periodo, con le dosi registrate per quei giorni. Una dose non registrata era prevista e non ne è stato detto nulla; può essere stata assunta comunque.</string>
     <string name="report_medications_none">In questo periodo non veniva assunto alcun farmaco.</string>
     <string name="medications_export_pdf">Esporta l\'elenco in PDF</string>
+    <string name="widget_medications_description">Le dosi di oggi e la prossima, per ora del giorno. Non mostra i nomi dei farmaci.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Negli ultimi 7 giorni, %d promemoria è arrivato in ritardo o non è arrivato.</item>
         <item quantity="many">Negli ultimi 7 giorni, %d di promemoria sono arrivati in ritardo o non sono arrivati.</item>

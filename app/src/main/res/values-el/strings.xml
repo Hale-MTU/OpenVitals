@@ -3384,6 +3384,7 @@
     <string name="report_medications_scope">Τα φάρμακα που παρακολουθούνται στο OpenVitals και λαμβάνονταν κάποια στιγμή σε αυτό το διάστημα, με τις δόσεις που καταγράφηκαν για αυτές τις ημέρες. Μια μη καταγεγραμμένη δόση ήταν προγραμματισμένη και δεν σημειώθηκε τίποτα γι\' αυτήν· μπορεί παρ\' όλα αυτά να έχει ληφθεί.</string>
     <string name="report_medications_none">Δεν λαμβανόταν κανένα φάρμακο σε αυτό το διάστημα.</string>
     <string name="medications_export_pdf">Εξαγωγή της λίστας ως PDF</string>
+    <string name="widget_medications_description">Οι σημερινές δόσεις και η επόμενη, ανά ώρα της ημέρας. Δεν εμφανίζει ονόματα φαρμάκων.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Τις τελευταίες 7 ημέρες, %d υπενθύμιση έφτασε καθυστερημένα ή καθόλου.</item>
         <item quantity="other">Τις τελευταίες 7 ημέρες, %d υπενθυμίσεις έφτασαν καθυστερημένα ή καθόλου.</item>

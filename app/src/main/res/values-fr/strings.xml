@@ -4061,6 +4061,7 @@
     <string name="report_medications_scope">Les médicaments suivis dans OpenVitals qui ont été pris à un moment de cette période, avec les doses enregistrées pour ces jours. Une dose non enregistrée était due et rien n\'en a été dit ; elle a pu être prise malgré tout.</string>
     <string name="report_medications_none">Aucun médicament n\'était pris sur cette période.</string>
     <string name="medications_export_pdf">Exporter la liste en PDF</string>
+    <string name="widget_medications_description">Les doses du jour et la suivante, par heure de la journée. Aucun nom de médicament n\'est affiché.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Ces 7 derniers jours, %d rappel est arrivé en retard ou n\'est pas arrivé.</item>
         <item quantity="many">Ces 7 derniers jours, %d de rappels sont arrivés en retard ou ne sont pas arrivés.</item>

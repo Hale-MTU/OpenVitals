@@ -4086,6 +4086,7 @@
     <string name="report_medications_scope">OpenVitals で管理している薬のうち、この期間に服用していたものと、その日々に記録された服用です。未記録の服用は、時刻になっても何も記録されなかったものです。実際には服用されている場合もあります。</string>
     <string name="report_medications_none">この期間に服用していた薬はありません。</string>
     <string name="medications_export_pdf">一覧を PDF で書き出す</string>
+    <string name="widget_medications_description">今日の服用と次の服用を時刻ごとに表示します。薬の名前は表示しません。</string>
     <plurals name="medications_reminders_late">
         <item quantity="other">過去7日間で、%d件のリマインダーが遅れたか届きませんでした。</item>
     </plurals>

@@ -4023,6 +4023,7 @@
     <string name="report_medications_scope">Die in OpenVitals verfolgten Medikamente, die irgendwann in diesem Zeitraum eingenommen wurden, mit den für diese Tage protokollierten Dosen. Eine nicht protokollierte Dosis war fällig, und es wurde nichts dazu vermerkt; sie kann trotzdem eingenommen worden sein.</string>
     <string name="report_medications_none">In diesem Zeitraum wurde kein Medikament eingenommen.</string>
     <string name="medications_export_pdf">Liste als PDF exportieren</string>
+    <string name="widget_medications_description">Die heutigen Dosen und die nächste, nach Tageszeit. Es zeigt keine Medikamentennamen.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">In den letzten 7 Tagen kam %d Erinnerung verspätet oder gar nicht an.</item>
         <item quantity="other">In den letzten 7 Tagen kamen %d Erinnerungen verspätet oder gar nicht an.</item>

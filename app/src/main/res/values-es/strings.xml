@@ -4061,6 +4061,7 @@
     <string name="report_medications_scope">Los medicamentos seguidos en OpenVitals que se tomaron en algún momento de este periodo, con las dosis registradas esos días. Una dosis sin registrar tocaba y no se dijo nada de ella; puede haberse tomado igualmente.</string>
     <string name="report_medications_none">No se tomaba ningún medicamento en este periodo.</string>
     <string name="medications_export_pdf">Exportar la lista en PDF</string>
+    <string name="widget_medications_description">Las dosis de hoy y la siguiente, por hora del día. No muestra nombres de medicamentos.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">En los últimos 7 días, %d recordatorio llegó tarde o no llegó.</item>
         <item quantity="many">En los últimos 7 días, %d de recordatorios llegaron tarde o no llegaron.</item>

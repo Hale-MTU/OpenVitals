@@ -4023,6 +4023,7 @@
     <string name="report_medications_scope">OpenVitalsissa seuratut lääkkeet, joita otettiin jossain vaiheessa tällä jaksolla, sekä näille päiville kirjatut annokset. Kirjaamaton annos erääntyi eikä siitä merkitty mitään; se on silti voitu ottaa.</string>
     <string name="report_medications_none">Tällä jaksolla ei otettu yhtään lääkettä.</string>
     <string name="medications_export_pdf">Vie luettelo PDF-tiedostona</string>
+    <string name="widget_medications_description">Tämän päivän annokset ja seuraava, kellonajan mukaan. Lääkkeiden nimiä ei näytetä.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Viimeisten 7 päivän aikana %d muistutus saapui myöhässä tai jäi tulematta.</item>
         <item quantity="other">Viimeisten 7 päivän aikana %d muistutusta saapui myöhässä tai jäi tulematta.</item>

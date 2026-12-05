@@ -282,6 +282,7 @@
     <string name="report_medications_scope">الأدوية المتابَعة في OpenVitals التي أُخذت في وقت ما من هذه الفترة، مع الجرعات المسجلة لتلك الأيام. الجرعة غير المسجلة حان وقتها ولم يُذكر عنها شيء؛ وربما أُخذت مع ذلك.</string>
     <string name="report_medications_none">لم يكن أي دواء يؤخذ في هذه الفترة.</string>
     <string name="medications_export_pdf">تصدير القائمة بصيغة PDF</string>
+    <string name="widget_medications_description">جرعات اليوم والجرعة التالية، حسب وقت اليوم. لا يعرض أسماء الأدوية.</string>
     <plurals name="medications_reminders_late">
         <item quantity="zero">خلال آخر 7 أيام، وصل %d من التذكيرات متأخرًا أو لم يصل إطلاقًا.</item>
         <item quantity="one">خلال آخر 7 أيام، وصل %d من التذكيرات متأخرًا أو لم يصل إطلاقًا.</item>

@@ -4023,6 +4023,7 @@
     <string name="report_medications_scope">OpenVitalsis jälgitavad ravimid, mida selles vahemikus mingil ajal võeti, koos nende päevade kohta logitud annustega. Logimata annuse aeg jõudis kätte ja selle kohta ei öeldud midagi; see võidi siiski võtta.</string>
     <string name="report_medications_none">Selles vahemikus ei võetud ühtegi ravimit.</string>
     <string name="medications_export_pdf">Ekspordi loend PDF-ina</string>
+    <string name="widget_medications_description">Tänased annused ja järgmine, kellaaja järgi. Ravimite nimesid ei näidata.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Viimase 7 päeva jooksul jõudis %d meeldetuletus kohale hilinemisega või ei jõudnud üldse.</item>
         <item quantity="other">Viimase 7 päeva jooksul jõudis %d meeldetuletust kohale hilinemisega või ei jõudnud üldse.</item>

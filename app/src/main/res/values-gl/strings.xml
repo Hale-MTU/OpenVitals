@@ -4094,6 +4094,7 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="report_medications_scope">Os medicamentos seguidos en OpenVitals que se tomaron nalgún momento deste período, coas doses rexistradas neses días. Unha dose sen rexistrar tocaba e non se dixo nada dela; pode terse tomado igualmente.</string>
     <string name="report_medications_none">Non se tomaba ningún medicamento neste período.</string>
     <string name="medications_export_pdf">Exportar a lista en PDF</string>
+    <string name="widget_medications_description">As doses de hoxe e a seguinte, por hora do día. Non mostra nomes de medicamentos.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Nos últimos 7 días, %d recordatorio chegou tarde ou non chegou.</item>
         <item quantity="other">Nos últimos 7 días, %d recordatorios chegaron tarde ou non chegaron.</item>

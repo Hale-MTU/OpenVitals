@@ -267,6 +267,7 @@
     <string name="report_medications_scope">התרופות שבמעקב ב-OpenVitals שנלקחו בזמן כלשהו בטווח הזה, עם המנות שתועדו לימים אלה. מנה שלא תועדה הגיע מועדה ולא נאמר עליה דבר; ייתכן שבכל זאת נלקחה.</string>
     <string name="report_medications_none">לא נלקחה שום תרופה בטווח הזה.</string>
     <string name="medications_export_pdf">ייצוא הרשימה כ-PDF</string>
+    <string name="widget_medications_description">המנות של היום והמנה הבאה, לפי שעה ביום. לא מוצגים שמות תרופות.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">ב-7 הימים האחרונים, תזכורת %d הגיעה באיחור או לא הגיעה כלל.</item>
         <item quantity="two">ב-7 הימים האחרונים, %d תזכורות הגיעו באיחור או לא הגיעו כלל.</item>
