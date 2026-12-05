@@ -76,14 +76,24 @@ class MirrorSync @Inject internal constructor(
         }
     }
 
-    /** Gives Health Connect what the app wrote and it has not taken. */
-    internal suspend fun push(retryErrors: Boolean = false): MirrorPushResult =
-        outbox.push(retryErrors).also { result ->
-            if (result.pushed > 0 || result.deleted > 0) {
-                Log.d(TAG, "Pushed: ${result.pushed} written, ${result.deleted} deleted")
-                changes.tryEmit(Unit)
-            }
+    /**
+     * Gives Health Connect what the app wrote and it has not taken, a push after a push until
+     * nothing is left or Health Connect stops taking: an import can leave many thousands.
+     */
+    internal suspend fun push(retryErrors: Boolean = false) {
+        var written = 0
+        var deleted = 0
+        for (round in 0 until MaxPushRounds) {
+            val result = outbox.push(retryErrors = retryErrors && round == 0)
+            written += result.pushed
+            deleted += result.deleted
+            if (result.stopped || result.pushed + result.deleted == 0) break
         }
+        if (written > 0 || deleted > 0) {
+            Log.d(TAG, "Pushed: $written written, $deleted deleted")
+            changes.tryEmit(Unit)
+        }
+    }
 
     /** One push and one pull, waited for. The background worker's. */
     internal suspend fun pull(): MirrorPullResult {
@@ -134,6 +144,9 @@ class MirrorSync @Inject internal constructor(
 
         /** At most this many passes on one foreground visit: a long history goes on at the next. */
         const val MaxPassesPerRun = 20
+
+        /** At most this many pushes in a row; what is left goes at the next run. */
+        const val MaxPushRounds = 100
 
         /** SQLite keeps a database in its main file and up to two beside it. */
         val DatabaseFileSuffixes = listOf("", "-wal", "-shm")
