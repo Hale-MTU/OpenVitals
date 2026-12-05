@@ -26,10 +26,12 @@ import java.time.ZoneOffset
  * So a year of daily steps is asked once, and after a new day of records only that day is asked
  * again. The values are Health Connect's own, priority, proration and basal baseline included.
  *
- * A bucket goes stale when a record of a type behind it changes in its span ([recordsChanged]),
- * when it was open at the moment it was asked (today's, up to "now") and a pull has run since
- * ([pulled]), or when it is older than [MaxAgeMillis]: a change of app priority in Health Connect
- * rewrites totals without a change in the log.
+ * A bucket goes stale when a record of a type behind it changes in its span ([recordsChanged]);
+ * one that was open when asked (today's, up to "now") also when such a record comes after it.
+ * Today's total calories go stale on every pull ([pulled]): Health Connect adds a basal part that
+ * grows with the clock, with no record behind it. Any bucket goes stale once older than
+ * [MaxAgeMillis]: a change of app priority in Health Connect rewrites totals without a change in
+ * the log.
  *
  * A metric of a type the copy does not know, or a value it cannot keep, is passed to [source]
  * every time.
@@ -209,12 +211,15 @@ internal class MirrorAggregates(
         // A reading at one moment still falls in the bucket around it.
         val end = maxOf(toMillis, fromMillis + 1)
         // A new weight or BMR moves the basal baseline of every later day's total calories.
-        dao.markStale(type.code, fromMillis, if (type in BaselineInputs) Long.MAX_VALUE else end)
+        dao.markStale(type.code, fromMillis, if (type in BaselineInputs) Long.MAX_VALUE else end, OpenSlackMillis)
     }
 
-    /** A pull has run: buckets that were open when asked are behind it now. Old ones are let go. */
+    /**
+     * A pull has run. A record it brought marked its buckets already; what is left is today's
+     * total calories, whose basal part grew since they were asked. Old buckets are let go.
+     */
     suspend fun pulled() {
-        dao.markOpenStale(OpenSlackMillis)
+        dao.markOpenStale(OpenSlackMillis, MirrorRecordType.TotalCaloriesBurned.code)
         dao.deleteFetchedBefore(nowMillis() - ForgetAfterMillis)
     }
 

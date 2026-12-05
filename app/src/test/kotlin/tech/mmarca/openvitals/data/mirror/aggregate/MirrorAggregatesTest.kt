@@ -5,6 +5,7 @@ import androidx.health.connect.client.aggregate.AggregateMetric
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.testing.FakeHealthConnectClient
 import com.google.common.truth.Truth.assertThat
 import io.mockk.every
@@ -156,22 +157,45 @@ class MirrorAggregatesTest {
     }
 
     @Test
-    fun `today, asked up to now, is kept until the next pull`() = runTest {
-        seed(listOf(stepsAt("2026-11-30T08:00:00Z", 300, "a")))
+    fun `today, asked up to now, is kept through a pull that brought nothing, and asked again for a later record`() =
+        runTest {
+            seed(listOf(stepsAt("2026-11-30T08:00:00Z", 300, "a")))
+            val midnight = Instant.parse("2026-11-30T00:00:00Z")
+            mirror.aggregate(steps, midnight, Instant.ofEpochMilli(now))
+            val calls = counted.calls
+
+            now += 30 * 60_000
+            mirror.pulled()
+            val later = mirror.aggregate(steps, midnight, Instant.ofEpochMilli(now))
+            assertThat(counted.calls).isEqualTo(calls)
+            assertThat(later[StepsRecord.COUNT_TOTAL]).isEqualTo(300L)
+
+            // After the moment today was asked: outside the bucket's span, inside today.
+            seed(listOf(stepsAt("2026-11-30T12:10:00Z", 40, "b")))
+            mirror.recordsChanged(
+                MirrorRecordType.Steps,
+                Instant.parse("2026-11-30T12:10:00Z").toEpochMilli(),
+                Instant.parse("2026-11-30T12:20:00Z").toEpochMilli(),
+            )
+            val afterRecord = mirror.aggregate(steps, midnight, Instant.ofEpochMilli(now))
+            assertThat(counted.calls).isEqualTo(calls + 1)
+            assertThat(afterRecord[StepsRecord.COUNT_TOTAL]).isEqualTo(340L)
+        }
+
+    @Test
+    fun `today's total calories are asked again after every pull, their basal part grows with the clock`() = runTest {
+        val calories = setOf<AggregateMetric<*>>(TotalCaloriesBurnedRecord.ENERGY_TOTAL)
         val midnight = Instant.parse("2026-11-30T00:00:00Z")
-        mirror.aggregate(steps, midnight, Instant.ofEpochMilli(now))
+        mirror.aggregate(calories, midnight, Instant.ofEpochMilli(now))
         val calls = counted.calls
 
-        now += 5 * 60_000
-        val later = mirror.aggregate(steps, midnight, Instant.ofEpochMilli(now))
+        now += 30 * 60_000
+        mirror.aggregate(calories, midnight, Instant.ofEpochMilli(now))
         assertThat(counted.calls).isEqualTo(calls)
-        assertThat(later[StepsRecord.COUNT_TOTAL]).isEqualTo(300L)
 
-        seed(listOf(stepsAt("2026-11-30T11:40:00Z", 40, "b")))
         mirror.pulled()
-        val afterPull = mirror.aggregate(steps, midnight, Instant.ofEpochMilli(now))
+        mirror.aggregate(calories, midnight, Instant.ofEpochMilli(now))
         assertThat(counted.calls).isEqualTo(calls + 1)
-        assertThat(afterPull[StepsRecord.COUNT_TOTAL]).isEqualTo(340L)
     }
 
     @Test
