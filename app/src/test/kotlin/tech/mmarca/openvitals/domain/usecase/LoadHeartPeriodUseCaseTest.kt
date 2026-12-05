@@ -15,7 +15,6 @@ import tech.mmarca.openvitals.data.repository.HeartPeriodMetric
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.VitalsPeriodMetric
 import tech.mmarca.openvitals.data.repository.contract.VitalsRepository
-import tech.mmarca.openvitals.domain.model.RefreshMode
 import tech.mmarca.healthcalculations.model.SpO2Entry
 import tech.mmarca.openvitals.domain.query.HeartPeriodData
 import tech.mmarca.openvitals.domain.query.VitalsPeriodData
@@ -80,7 +79,6 @@ class LoadHeartPeriodUseCaseTest {
         val result = useCase(
             query = query,
             request = HeartPeriodLoadRequest.HeartOnly(HeartPeriodMetric.HRV),
-            refreshMode = RefreshMode.FORCE,
         )
 
         coVerify { heartRepository.loadHeartPeriod(query, HeartPeriodMetric.HRV) }

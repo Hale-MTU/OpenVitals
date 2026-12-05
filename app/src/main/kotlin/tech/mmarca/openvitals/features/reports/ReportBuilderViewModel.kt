@@ -27,7 +27,7 @@ enum class ReportBuilderStep { CONFIGURE, BUILDING, DONE }
 /** The preset lookback chips; `null` selection means a custom range. */
 val ReportLookbackPresets = listOf(30, 90, 180, 365)
 
-/** Keeps custom ranges inside what the vitals daily cache can serve. */
+/** Keeps a custom range to two years: a report reads every day of it at once. */
 const val ReportMaxRangeDays = 730L
 
 data class ReportBuilderState(

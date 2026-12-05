@@ -15,7 +15,6 @@ import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.domain.query.HeartPeriodData
 import tech.mmarca.openvitals.data.repository.HeartPeriodMetric
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
-import tech.mmarca.openvitals.domain.model.RefreshMode
 import tech.mmarca.openvitals.domain.query.VitalsPeriodData
 import tech.mmarca.openvitals.data.repository.VitalsPeriodMetric
 import tech.mmarca.openvitals.data.repository.contract.VitalsRepository
@@ -215,9 +214,6 @@ class HeartViewModelTest {
         coEvery { repo.loadVitalsPeriod(any(), any()) } coAnswers {
             periodData(firstArg(), secondArg())
         }
-        coEvery { repo.loadVitalsPeriod(any(), any(), any()) } coAnswers {
-            periodData(firstArg(), secondArg())
-        }
     }
 
     private fun heartViewModel(
@@ -293,7 +289,7 @@ class HeartViewModelTest {
 
         assertTrue(vm.uiState.value.bloodPressure.isEmpty())
         coVerify { vitalsRepo.deleteVitalsMeasurementEntry(VitalsMeasurementType.BLOOD_PRESSURE, "bp-id") }
-        coVerify { vitalsRepo.loadVitalsPeriod(any(), VitalsPeriodMetric.BLOOD_PRESSURE, RefreshMode.FORCE) }
+        coVerify { vitalsRepo.loadVitalsPeriod(any(), VitalsPeriodMetric.BLOOD_PRESSURE) }
     }
 
     @Test fun `deleteVitalsMeasurementEntry ignores blood pressure not created by OpenVitals`() = runTest {
@@ -592,7 +588,6 @@ class HeartViewModelTest {
         // The vitals half being refused takes the whole load with it, and the refusal keeps its type.
         val vitalsRepo = emptyVitalsRepo()
         coEvery { vitalsRepo.loadVitalsPeriod(any(), any()) } throws SecurityException("vitals read")
-        coEvery { vitalsRepo.loadVitalsPeriod(any(), any(), any()) } throws SecurityException("vitals read")
 
         val vm = heartViewModel(emptyRepo(), vitalsRepo, selectedMetric = null)
         advanceUntilIdle()
@@ -616,7 +611,6 @@ class HeartViewModelTest {
         // The vitals half falling over takes the whole load with it rather than half-painting.
         val vitalsRepo = emptyVitalsRepo()
         coEvery { vitalsRepo.loadVitalsPeriod(any(), any()) } throws RuntimeException("vitals are down")
-        coEvery { vitalsRepo.loadVitalsPeriod(any(), any(), any()) } throws RuntimeException("vitals are down")
         val heartRepo = emptyRepo()
         coEvery { heartRepo.loadDailyHeartRateSummaries(any(), any()) } returns
             listOf(HeartRateSummary(today.minusDays(1), 72L, 55L, 110L))

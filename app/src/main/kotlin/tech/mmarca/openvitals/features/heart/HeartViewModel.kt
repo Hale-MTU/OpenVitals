@@ -21,7 +21,6 @@ import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.HeartRateThresholds
 import tech.mmarca.healthcalculations.model.HeartRateSummary
 import tech.mmarca.healthcalculations.model.HrvSample
-import tech.mmarca.openvitals.domain.model.RefreshMode
 import tech.mmarca.healthcalculations.model.RestingHeartRateSample
 import tech.mmarca.healthcalculations.model.BloodGlucoseEntry
 import tech.mmarca.healthcalculations.model.BloodPressureEntry
@@ -241,7 +240,7 @@ class HeartViewModel @Inject constructor(
     fun resumeCurrentPeriod(refreshCurrent: Boolean = false) {
         val selection = periodDriver.resumeCurrentPeriod()
         if (selection == null) {
-            if (refreshCurrent) load(RefreshMode.FORCE)
+            if (refreshCurrent) load()
             return
         }
         applyPeriodSelection(selection)
@@ -281,7 +280,7 @@ class HeartViewModel @Inject constructor(
             runCatching {
                 vitalsRepository.deleteVitalsMeasurementEntry(type, entryId)
             }.onSuccess {
-                load(RefreshMode.FORCE)
+                load()
             }.onFailure { error ->
                 _uiState.value = previous.copy(error = error.toScreenError())
             }
@@ -289,10 +288,10 @@ class HeartViewModel @Inject constructor(
     }
 
     fun onVitalsPermissionsResult(granted: Set<String>) {
-        load(RefreshMode.FORCE)
+        load()
     }
 
-    fun load(refreshMode: RefreshMode = RefreshMode.NORMAL) {
+    fun load() {
         loadCoordinator.launch(viewModelScope) load@{
             val query = PeriodLoadQuery(
                 range = periodDriver.selection.selectedRange,
@@ -305,7 +304,6 @@ class HeartViewModel @Inject constructor(
                 loadHeartPeriodUseCase(
                     query = query,
                     request = selectedMetric.toLoadRequest(),
-                    refreshMode = refreshMode,
                 )
             }.onSuccess { result ->
                 if (!isCurrent) return@load

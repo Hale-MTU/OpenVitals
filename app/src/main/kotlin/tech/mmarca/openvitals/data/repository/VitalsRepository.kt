@@ -22,7 +22,6 @@ import tech.mmarca.healthcalculations.model.BloodPressureEntry
 import tech.mmarca.healthcalculations.model.BodyTempEntry
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
 import tech.mmarca.healthcalculations.model.RespiratoryRateEntry
-import tech.mmarca.openvitals.domain.model.RefreshMode
 import tech.mmarca.healthcalculations.model.SkinTemperatureEntry
 import tech.mmarca.healthcalculations.model.SpO2Entry
 import tech.mmarca.healthcalculations.model.VitalsMeasurementType
@@ -87,7 +86,6 @@ class VitalsRepositoryImpl @Inject constructor(
     override suspend fun loadVitalsPeriod(
         query: PeriodLoadQuery,
         metric: VitalsPeriodMetric,
-        refreshMode: RefreshMode,
     ): VitalsPeriodData {
         val windows = query.windows
         val granted = grantedPermissionsIfAvailable()

@@ -8,7 +8,6 @@ import tech.mmarca.healthcalculations.model.BloodPressureEntry
 import tech.mmarca.healthcalculations.model.DailyBloodPressurePoint
 import tech.mmarca.healthcalculations.model.DailyVitalPoint
 import tech.mmarca.healthcalculations.model.BodyTempEntry
-import tech.mmarca.openvitals.domain.model.RefreshMode
 import tech.mmarca.healthcalculations.model.RespiratoryRateEntry
 import tech.mmarca.healthcalculations.model.SkinTemperatureEntry
 import tech.mmarca.healthcalculations.model.SpO2Entry
@@ -34,11 +33,10 @@ interface VitalsRepository {
     suspend fun loadVitalsPeriod(
         query: PeriodLoadQuery,
         metric: VitalsPeriodMetric,
-        refreshMode: RefreshMode = RefreshMode.NORMAL,
     ): VitalsPeriodData
 
     /**
-     * One point per local day for one vitals metric, cache-first. [metric]
+     * One point per local day for one vitals metric. [metric]
      * must be concrete: ALL and BLOOD_PRESSURE are rejected.
      */
     suspend fun loadDailyVitals(
@@ -47,7 +45,7 @@ interface VitalsRepository {
         end: LocalDate,
     ): List<DailyVitalPoint>
 
-    /** Daily systolic/diastolic averages, cache-first like [loadDailyVitals]. */
+    /** Daily systolic/diastolic averages, like [loadDailyVitals]. */
     suspend fun loadDailyBloodPressure(start: LocalDate, end: LocalDate): List<DailyBloodPressurePoint>
 
     suspend fun loadBloodPressure(start: LocalDate, end: LocalDate): List<BloodPressureEntry>
