@@ -65,6 +65,8 @@ internal class MirrorPullEngine(
     private val windowBudget: Int = DefaultWindowBudget,
     /** Told of every record that changes, so a total kept from Health Connect is asked again. */
     private val aggregates: MirrorAggregates? = null,
+    /** The medical records, which have no change log and are pulled their own way. */
+    private val medical: MirrorMedicalPull? = null,
 ) {
     private val records = database.recordDao()
     private val state = database.stateDao()
@@ -86,6 +88,7 @@ internal class MirrorPullEngine(
             var applied = 0
             for (group in MirrorTypeGroup.entries) applied += syncGroup(group, group.types intersect readable)
             val windows = backfill(readable)
+            medical?.pull()
             aggregates?.pulled()
             state.putMeta(MirrorMetaEntity(MetaLastPull, nowMillis().toString()))
             MirrorPullResult.Pulled(applied, windows, backfillComplete = isComplete(readable))

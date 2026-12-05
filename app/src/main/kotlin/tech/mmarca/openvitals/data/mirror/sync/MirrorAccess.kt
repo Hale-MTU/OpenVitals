@@ -4,7 +4,9 @@ import android.content.Context
 import androidx.health.connect.client.permission.HealthPermission
 import dagger.hilt.android.qualifiers.ApplicationContext
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
+import tech.mmarca.openvitals.domain.model.MedicalCategory
 import tech.mmarca.openvitals.healthconnect.HealthConnectManager
+import tech.mmarca.openvitals.healthconnect.MedicalCategoryMapping
 import tech.mmarca.openvitals.healthconnect.HealthConnectSyncGate
 import javax.inject.Inject
 
@@ -27,6 +29,15 @@ internal interface MirrorAccess {
 
     /** Whether the app may read further back than Health Connect's first thirty days. */
     suspend fun historyReadGranted(): Boolean
+
+    /** Whether this Health Connect holds medical records at all. */
+    fun medicalAvailable(): Boolean
+
+    /** The medical categories the app holds the read grant for. */
+    suspend fun readableMedicalCategories(): Set<MedicalCategory>
+
+    /** The medical write grant, which also lets the app read its own medical records. */
+    suspend fun medicalWriteGranted(): Boolean
 }
 
 internal class HealthConnectMirrorAccess @Inject constructor(
@@ -50,4 +61,14 @@ internal class HealthConnectMirrorAccess @Inject constructor(
 
     override suspend fun historyReadGranted(): Boolean =
         HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in manager.grantedPermissions()
+
+    override fun medicalAvailable(): Boolean = manager.isMedicalRecordsAvailable()
+
+    override suspend fun readableMedicalCategories(): Set<MedicalCategory> {
+        val granted = manager.grantedPermissions()
+        return MedicalCategory.entries.filterTo(mutableSetOf()) { MedicalCategoryMapping.readPermission(it) in granted }
+    }
+
+    override suspend fun medicalWriteGranted(): Boolean =
+        MedicalCategoryMapping.WRITE_PERMISSION in manager.grantedPermissions()
 }

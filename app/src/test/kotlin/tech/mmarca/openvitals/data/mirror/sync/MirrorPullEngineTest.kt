@@ -34,7 +34,7 @@ class MirrorPullEngineTest {
     private val database = openMirrorTestDatabase()
     private val fake = FakeHealthConnectClient()
     private val source = AggregatingFakeHealthConnectClient(fake, platformTimeRange = true)
-    private val access = TestAccess()
+    private val access = MirrorTestAccess()
     private val mirror = MirrorHealthConnectClient(source, database.recordDao(), database.stateDao())
 
     private fun engine(budget: Int = 10_000) = MirrorPullEngine(
@@ -230,18 +230,5 @@ class MirrorPullEngineTest {
         engine().pull()
 
         assertThat(everything(mirror, StepsRecord::class)).isEqualTo(everything(source, StepsRecord::class))
-    }
-
-    private class TestAccess : MirrorAccess {
-        var enabled = true
-        var otherApps = true
-        var readable: Set<MirrorRecordType> = MirrorRecordType.entries.toSet()
-        var history = true
-
-        override val ownPackage = "tech.mmarca.openvitals"
-        override fun enabled() = enabled
-        override suspend fun readsOtherAppsDataNow() = otherApps
-        override suspend fun readableTypes() = readable
-        override suspend fun historyReadGranted() = history
     }
 }
