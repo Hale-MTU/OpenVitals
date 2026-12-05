@@ -78,6 +78,10 @@ Licence and attribution are the user's responsibility.
 
 The import copies the file into app storage and validates its size. It takes about a second.
 
+## Activities From A Watch
+
+If you use OpenWatch for a Garmin watch, there is nothing more to import: OpenVitals hands these tiles to OpenWatch while Correct altitude from tiles is on, and OpenWatch corrects the activities the watch records. Open OpenVitals once after importing a tile so OpenWatch receives it. See [Elevation Correction](../features/elevation-correction.md#watch-activities-from-openwatch).
+
 ## Coverage And Skipped Routes
 
 A route is corrected only when every point is inside an imported tile. A route with one point outside, or on a void sample, keeps the altitudes it came with, from the file or from the phone's sensors. If a route's gain did not change after import or recording, check that tiles for every cell it crosses are listed.

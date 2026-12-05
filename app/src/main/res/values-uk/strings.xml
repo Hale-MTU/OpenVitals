@@ -3864,6 +3864,7 @@
     <string name="openwatch_capability_recording">Тримати ваш годинник у потоці під час запису</string>
     <string name="openwatch_capability_live">Використовувати пульс вашого годинника під час запису</string>
     <string name="openwatch_capability_settings">Ділитися вашою денною ціллю водного балансу, швидкими обʼємами напоїв та одиницями</string>
+    <string name="openwatch_capability_elevation">Передавати OpenWatch ваші плитки висоти, щоб коригувати висоту, записану годинником Garmin</string>
     <string name="openwatch_drink_sizes_title">Швидкі обʼєми напоїв на годиннику</string>
     <string name="openwatch_drink_sizes_body">Три обʼєми, які пропонує віджет водного балансу на годиннику Garmin. Годинник отримає їх під час наступної синхронізації.</string>
     <string name="openwatch_drink_size_label">Обʼєм %1$d</string>

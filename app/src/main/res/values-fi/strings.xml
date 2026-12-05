@@ -3799,6 +3799,7 @@
     <string name="openwatch_capability_recording">Pitää kellon lähettämässä tallennuksen ajan</string>
     <string name="openwatch_capability_live">Käyttää kellon sykettä tallennuksen aikana</string>
     <string name="openwatch_capability_settings">Jakaa päivittäisen nesteytystavoitteesi, juomien pikakokosi ja yksikkösi</string>
+    <string name="openwatch_capability_elevation">Antaa OpenWatchille korkeusruutusi Garmin-kellon tallentaman korkeuden korjaamiseen</string>
     <string name="openwatch_drink_sizes_title">Juomien pikakoot kellossa</string>
     <string name="openwatch_drink_sizes_body">Kolme kokoa, joita Garmin-kellon nesteytyswidget tarjoaa. Kello ottaa ne käyttöön seuraavassa synkronoinnissa.</string>
     <string name="openwatch_drink_size_label">Koko %1$d</string>

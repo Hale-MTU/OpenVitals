@@ -3800,6 +3800,7 @@
     <string name="openwatch_capability_recording">记录时保持手表持续传输</string>
     <string name="openwatch_capability_live">记录时使用手表的心率</string>
     <string name="openwatch_capability_settings">共享你的每日饮水目标、快捷饮水量和单位</string>
+    <string name="openwatch_capability_elevation">将你的海拔瓦片交给 OpenWatch，用于校正 Garmin 手表记录的海拔</string>
     <string name="openwatch_drink_sizes_title">手表上的快捷饮水量</string>
     <string name="openwatch_drink_sizes_body">Garmin 手表的饮水小组件提供的三个容量。手表会在下次同步时采用。</string>
     <string name="openwatch_drink_size_label">容量 %1$d</string>

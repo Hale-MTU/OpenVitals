@@ -3799,6 +3799,7 @@
     <string name="openwatch_capability_recording">Deine Uhr beim Aufzeichnen weiter senden lassen</string>
     <string name="openwatch_capability_live">Die Herzfrequenz deiner Uhr beim Aufzeichnen nutzen</string>
     <string name="openwatch_capability_settings">Dein tägliches Hydrierungsziel, deine Schnellgrößen für Getränke und deine Einheiten teilen</string>
+    <string name="openwatch_capability_elevation">OpenWatch deine Höhenkacheln geben, um die Höhe zu korrigieren, die eine Garmin-Uhr aufzeichnet</string>
     <string name="openwatch_drink_sizes_title">Schnellgrößen für Getränke auf der Uhr</string>
     <string name="openwatch_drink_sizes_body">Die drei Größen, die das Hydrierungs-Widget einer Garmin-Uhr anbietet. Die Uhr übernimmt sie bei der nächsten Synchronisierung.</string>
     <string name="openwatch_drink_size_label">Größe %1$d</string>

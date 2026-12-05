@@ -3830,6 +3830,7 @@
     <string name="openwatch_capability_recording">Mantener tu reloj transmitiendo mientras grabas</string>
     <string name="openwatch_capability_live">Usar la frecuencia cardiaca de tu reloj mientras grabas</string>
     <string name="openwatch_capability_settings">Compartir tu objetivo diario de hidratación, tus tamaños rápidos de bebida y tus unidades</string>
+    <string name="openwatch_capability_elevation">Dar a OpenWatch tus teselas de elevación para corregir la altitud que registra un reloj Garmin</string>
     <string name="openwatch_drink_sizes_title">Tamaños rápidos de bebida en el reloj</string>
     <string name="openwatch_drink_sizes_body">Los tres tamaños que ofrece el widget de hidratación de un reloj Garmin. El reloj los toma en su próxima sincronización.</string>
     <string name="openwatch_drink_size_label">Tamaño %1$d</string>

@@ -3829,6 +3829,7 @@
     <string name="openwatch_capability_recording">Mantenere l\'orologio in trasmissione durante la registrazione</string>
     <string name="openwatch_capability_live">Usare la frequenza cardiaca dell\'orologio durante la registrazione</string>
     <string name="openwatch_capability_settings">Condividere l\'obiettivo di idratazione giornaliero, le quantità rapide delle bevande e le unità di misura</string>
+    <string name="openwatch_capability_elevation">Dare a OpenWatch i tuoi riquadri di elevazione per correggere l\'altitudine registrata da un orologio Garmin</string>
     <string name="openwatch_drink_sizes_title">Quantità rapide delle bevande sull\'orologio</string>
     <string name="openwatch_drink_sizes_body">Le tre quantità che offre il widget dell\'idratazione di un orologio Garmin. L\'orologio le riceve alla prossima sincronizzazione.</string>
     <string name="openwatch_drink_size_label">Quantità %1$d</string>

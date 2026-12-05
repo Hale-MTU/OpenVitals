@@ -3866,6 +3866,7 @@
     <string name="openwatch_capability_recording">Поддерживать передачу с часов во время записи</string>
     <string name="openwatch_capability_live">Использовать пульс с часов во время записи</string>
     <string name="openwatch_capability_settings">Обмениваться дневной целью по гидратации, быстрыми объёмами напитков и единицами измерения</string>
+    <string name="openwatch_capability_elevation">Передавать OpenWatch ваши тайлы высот, чтобы корректировать высоту, записанную часами Garmin</string>
     <string name="openwatch_drink_sizes_title">Быстрые объёмы напитков на часах</string>
     <string name="openwatch_drink_sizes_body">Три объёма, которые предлагает виджет гидратации на часах Garmin. Часы получат их при следующей синхронизации.</string>
     <string name="openwatch_drink_size_label">Объём %1$d</string>

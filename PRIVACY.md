@@ -98,6 +98,10 @@ any part of this can be switched off.
   OpenWatch can show it on your watch.
 - Your choice of units (metric, imperial, or as your phone's region measures) goes to
   OpenWatch, which shows its screens the same way.
+- The elevation tiles you imported, while "Correct altitude from tiles" is on, are handed to
+  OpenWatch, which keeps a copy and corrects the altitude a Garmin watch recorded with them.
+  The tiles are public terrain data; they say which regions you have tiles for, nothing else.
+  Switching the correction off, or deleting a tile, removes it from OpenWatch too.
 - OpenVitals shows the watch OpenWatch syncs on its dashboard (name, battery, last sync)
   and can ask OpenWatch to sync it.
 - While you record an activity, OpenVitals asks OpenWatch to keep the watch streaming and

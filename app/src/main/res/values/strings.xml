@@ -3860,6 +3860,7 @@
     <string name="openwatch_capability_recording">Keep your watch streaming while you record</string>
     <string name="openwatch_capability_live">Use your watch\'s heart rate while you record</string>
     <string name="openwatch_capability_settings">Share your daily hydration goal, your quick drink sizes and your units</string>
+    <string name="openwatch_capability_elevation">Give OpenWatch your elevation tiles, to correct the altitude a Garmin watch records</string>
     <string name="openwatch_drink_sizes_title">Quick drink sizes on the watch</string>
     <string name="openwatch_drink_sizes_body">The three sizes the hydration widget of a Garmin watch offers. The watch takes them at its next sync.</string>
     <string name="openwatch_drink_size_label">Size %1$d</string>

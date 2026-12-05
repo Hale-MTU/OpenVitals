@@ -18,6 +18,18 @@ It also runs when a GPS recording on the phone is finished. The route the review
 
 Activities already saved in Health Connect are never rewritten. Only new imports and new recordings are corrected.
 
+## Watch Activities From OpenWatch
+
+Watches are paired with [OpenWatch](https://github.com/Hale-MTU/OpenWatch), which writes their activities to Health Connect itself, so OpenVitals cannot correct them afterwards: a Health Connect record belongs to the app that wrote it. Instead OpenVitals hands its tiles to OpenWatch, over the link between the two apps on the phone, and OpenWatch corrects the activities a Garmin watch records before it writes them, by the same coverage rule as below.
+
+- The tiles are shared while Correct altitude from tiles is on. Switch it off and OpenWatch drops its copy and stops correcting, so the one switch decides for both apps.
+- OpenWatch keeps its own copy of each tile, because a watch syncs while OpenVitals is closed. The tiles therefore take their space twice: about 3 MB for a 3 arc-second tile, 26 MB for a 1 arc-second one.
+- Tiles reach OpenWatch when OpenVitals is next open. Import a tile, replace it or delete it here, and OpenWatch follows.
+- OpenWatch lists the permission under Connected apps, OpenVitals, and shows how many tiles it holds in its Settings. Take the permission back there and its copy is deleted.
+- A Wear OS watch's workout is not corrected: its ascent comes from the watch's all-day barometer readings, not from the route.
+
+Both apps need a version that has this. Settings, OpenWatch in OpenVitals then lists "Give OpenWatch your elevation tiles" among what OpenWatch allows.
+
 ## Coverage And Skip Rule
 
 A route is corrected only when every one of its points falls inside an imported tile and none of them lands on a void sample. If a single point is uncovered, the whole file keeps the altitudes it came with, and the import log says so. A profile half from the DEM and half from a drifting sensor would be worse than either.

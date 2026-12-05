@@ -3867,6 +3867,7 @@
     <string name="openwatch_capability_recording">記録中にウォッチのストリーミングを維持する</string>
     <string name="openwatch_capability_live">記録中にウォッチの心拍数を使う</string>
     <string name="openwatch_capability_settings">1日の水分目標、クイック追加の量、単位を共有する</string>
+    <string name="openwatch_capability_elevation">標高タイルを OpenWatch に渡し、Garmin ウォッチが記録した高度を補正する</string>
     <string name="openwatch_drink_sizes_title">ウォッチのクイック追加の量</string>
     <string name="openwatch_drink_sizes_body">Garmin ウォッチの水分補給ウィジェットに表示される3つの量です。次回の同期でウォッチに反映されます。</string>
     <string name="openwatch_drink_size_label">量 %1$d</string>

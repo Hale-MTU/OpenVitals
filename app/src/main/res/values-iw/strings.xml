@@ -104,6 +104,7 @@
     <string name="openwatch_capability_recording">להשאיר את השעון משדר בזמן הקלטה</string>
     <string name="openwatch_capability_live">להשתמש בדופק מהשעון בזמן הקלטה</string>
     <string name="openwatch_capability_settings">לשתף את יעד השתייה היומי, את גודלי המשקה המהירים ואת יחידות המידה</string>
+    <string name="openwatch_capability_elevation">לתת ל-OpenWatch את אריחי הגובה שלך כדי לתקן את הגובה ששעון Garmin מקליט</string>
     <string name="openwatch_drink_sizes_title">גודלי משקה מהירים בשעון</string>
     <string name="openwatch_drink_sizes_body">שלושת הגדלים שמציע וידג׳ט השתייה בשעון Garmin. השעון מקבל אותם בסנכרון הבא.</string>
     <string name="openwatch_drink_size_label">גודל %1$d</string>

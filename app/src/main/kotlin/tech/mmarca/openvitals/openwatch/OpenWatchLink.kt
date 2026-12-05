@@ -42,6 +42,8 @@ import tech.mmarca.openvitals.sensors.ble.BleSensorCoordinator
  * - the body profile, both ways, last writer wins;
  * - the daily water goal, both ways, the later change winning, and the units, from here only
  *   ([OpenWatchSharedSettings]);
+ * - the elevation tiles imported here, to OpenWatch only, while altitude correction is on
+ *   ([OpenWatchElevationTiles]);
  * - the paired watches for the dashboard tile, and "sync now";
  * - while an activity records, a session that keeps the watch streaming, and its live
  *   heart rate into the recording as a sensor (a strap the user added still wins).
@@ -57,6 +59,7 @@ class OpenWatchLink @Inject constructor(
     private val sensors: BleSensorCoordinator,
     private val profiles: BodyProfilePreferences,
     private val sharedSettings: OpenWatchSharedSettings,
+    private val elevationTiles: OpenWatchElevationTiles,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -138,6 +141,8 @@ class OpenWatchLink @Inject constructor(
         }
         scope.launch { sharedSettings.offers.collect { client.setSettings(it) } }
         scope.launch { client.hostSettings.collect(sharedSettings::onHostSettings) }
+        // Every tile is named; the library hands over the files OpenWatch says it lacks.
+        scope.launch { elevationTiles.offers.collect { client.setElevationTiles(it, elevationTiles::open) } }
         scope.launch {
             client.profileExchangedAtMillis.filter { it > 0 }.collect { at ->
                 _profileSyncedAtMillis.value = at

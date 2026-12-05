@@ -3799,6 +3799,7 @@
     <string name="openwatch_capability_recording">Hoida kell salvestamise ajal saatmas</string>
     <string name="openwatch_capability_live">Kasutada salvestamise ajal kella pulssi</string>
     <string name="openwatch_capability_settings">Jagada päevast vedelikueesmärki, jookide kiirsuurusi ja ühikuid</string>
+    <string name="openwatch_capability_elevation">Anda OpenWatchile oma kõrguspaanid, et korrigeerida Garmini kella salvestatud kõrgust</string>
     <string name="openwatch_drink_sizes_title">Jookide kiirsuurused kellas</string>
     <string name="openwatch_drink_sizes_body">Kolm suurust, mida Garmini kella vedelikuvidin pakub. Kell võtab need kasutusele järgmisel sünkroonimisel.</string>
     <string name="openwatch_drink_size_label">Suurus %1$d</string>

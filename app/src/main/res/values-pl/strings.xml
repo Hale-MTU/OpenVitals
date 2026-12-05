@@ -3865,6 +3865,7 @@
     <string name="openwatch_capability_recording">Utrzymywać nadawanie zegarka podczas nagrywania</string>
     <string name="openwatch_capability_live">Używać tętna z zegarka podczas nagrywania</string>
     <string name="openwatch_capability_settings">Udostępniać dzienny cel nawodnienia, szybkie rozmiary napojów i jednostki</string>
+    <string name="openwatch_capability_elevation">Przekazać OpenWatch kafelki wysokościowe, aby korygować wysokość zapisaną przez zegarek Garmin</string>
     <string name="openwatch_drink_sizes_title">Szybkie rozmiary napojów na zegarku</string>
     <string name="openwatch_drink_sizes_body">Trzy rozmiary, które oferuje widżet nawodnienia zegarka Garmin. Zegarek przejmie je przy następnej synchronizacji.</string>
     <string name="openwatch_drink_size_label">Rozmiar %1$d</string>

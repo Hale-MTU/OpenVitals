@@ -3870,6 +3870,7 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="openwatch_capability_recording">Manter o reloxo transmitindo mentres gravas</string>
     <string name="openwatch_capability_live">Usar a frecuencia cardíaca do reloxo mentres gravas</string>
     <string name="openwatch_capability_settings">Compartir o teu obxectivo diario de hidratación, os teus tamaños rápidos de bebida e as túas unidades</string>
+    <string name="openwatch_capability_elevation">Dar a OpenWatch as túas teselas de elevación para corrixir a altitude que rexistra un reloxo Garmin</string>
     <string name="openwatch_drink_sizes_title">Tamaños rápidos de bebida no reloxo</string>
     <string name="openwatch_drink_sizes_body">Os tres tamaños que ofrece o widget de hidratación dun reloxo Garmin. O reloxo tómaos na súa próxima sincronización.</string>
     <string name="openwatch_drink_size_label">Tamaño %1$d</string>
