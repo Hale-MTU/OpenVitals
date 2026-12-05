@@ -31,7 +31,7 @@ Most importantly, body and entry/session browsing now live in metric-owned detai
 |---|---|
 | `comaps/` | the CoMaps navigation provider: the `ContentResolver` source and the guidance feed |
 | `core/` | app-wide primitives: `presentation`, `performance`, `diagnostics` in `:app`; `period`, `geo` (the offline elevation tiles), `fit`, `export` (share staging), `privacy` (masking text that leaves the app) in `:domain` |
-| `data/` | `local` (Room), `repository` (feature-facing repositories + `contract` interfaces), `sync` (history/backfill services), `migration` (one-time Flutter import) |
+| `data/` | `local` (Room), `mirror` (the local copy of Health Connect; so far its record format, `codec`), `repository` (feature-facing repositories + `contract` interfaces), `sync` (history/backfill services), `migration` (one-time Flutter import) |
 | `di/` | `AppModule`, `RepositoryModule`, `PreferencesModule`, `RemindersModule` |
 | `domain/` | pure code: `model`, `insights` (the drink catalogs), `preferences`, `dashboard` (the aggregator), `report` (report roll-ups), `medical` (FHIR parsing, id repair, source grouping, the patient check, record summaries, the export bundle) in `:domain`; `query` and `usecase`, which reach into the repositories, in `:app` |
 | `features/` | one package per user-facing feature area |

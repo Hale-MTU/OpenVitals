@@ -6,8 +6,11 @@ import androidx.health.connect.client.records.ExerciseLap;
 import androidx.health.connect.client.records.ExerciseRouteResult;
 import androidx.health.connect.client.records.ExerciseSegment;
 import androidx.health.connect.client.records.ExerciseSessionRecord;
+import androidx.health.connect.client.records.InstantaneousRecord;
+import androidx.health.connect.client.records.IntervalRecord;
 import androidx.health.connect.client.records.PlannedExerciseBlock;
 import androidx.health.connect.client.records.PlannedExerciseSessionRecord;
+import androidx.health.connect.client.records.Record;
 import androidx.health.connect.client.records.metadata.DataOrigin;
 import androidx.health.connect.client.records.metadata.Device;
 import androidx.health.connect.client.records.metadata.Metadata;
@@ -18,7 +21,8 @@ import java.util.List;
 
 /**
  * Builds the parts of a record that only Health Connect fills in: the id, the writing app and the
- * last-modified time together, a route that needs consent, and a plan's completed session.
+ * last-modified time together, a route that needs consent, and a plan's completed session. It also
+ * reads when a record of any type is, which the library's Kotlin API offers one type at a time.
  *
  * The local copy of Health Connect has to hand a stored record back exactly as Health Connect
  * returned it, and the library's Kotlin API has no public way to do that. The constructors used
@@ -29,6 +33,48 @@ import java.util.List;
 public final class HealthRecordInternals {
 
     private HealthRecordInternals() {
+    }
+
+    /**
+     * True for a record that covers a span, false for a reading at one moment. The library's two
+     * interfaces for this are `internal` too; every record type implements one of them.
+     */
+    public static boolean coversSpan(@NonNull Record record) {
+        return record instanceof IntervalRecord;
+    }
+
+    /** The start of a span, or the moment of a reading. */
+    @NonNull
+    public static Instant startTime(@NonNull Record record) {
+        if (record instanceof IntervalRecord) {
+            return ((IntervalRecord) record).getStartTime();
+        }
+        return ((InstantaneousRecord) record).getTime();
+    }
+
+    @Nullable
+    public static ZoneOffset startZoneOffset(@NonNull Record record) {
+        if (record instanceof IntervalRecord) {
+            return ((IntervalRecord) record).getStartZoneOffset();
+        }
+        return ((InstantaneousRecord) record).getZoneOffset();
+    }
+
+    /** The end of a span, or the moment of a reading. */
+    @NonNull
+    public static Instant endTime(@NonNull Record record) {
+        if (record instanceof IntervalRecord) {
+            return ((IntervalRecord) record).getEndTime();
+        }
+        return ((InstantaneousRecord) record).getTime();
+    }
+
+    @Nullable
+    public static ZoneOffset endZoneOffset(@NonNull Record record) {
+        if (record instanceof IntervalRecord) {
+            return ((IntervalRecord) record).getEndZoneOffset();
+        }
+        return ((InstantaneousRecord) record).getZoneOffset();
     }
 
     @NonNull
