@@ -20,6 +20,7 @@ import tech.mmarca.openvitals.data.mirror.sync.MirrorOutbox
 import java.util.UUID
 import tech.mmarca.openvitals.data.mirror.db.toRow
 import tech.mmarca.openvitals.healthconnect.HealthRecordInternals
+import tech.mmarca.openvitals.healthconnect.OverlappingRecordReads
 import tech.mmarca.openvitals.healthconnect.partialCopyAllowed
 import tech.mmarca.openvitals.healthconnect.requireHealthConnectAllowed
 import tech.mmarca.openvitals.data.mirror.db.MirrorRecordDao
@@ -66,7 +67,7 @@ internal class MirrorHealthConnectClient(
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     /** Told how long each page took in SQL and in decoding, for the performance log. */
     private val trace: ((String) -> Unit)? = null,
-) : HealthConnectClient by source {
+) : HealthConnectClient by source, OverlappingRecordReads {
 
     override suspend fun <T : Record> readRecords(request: ReadRecordsRequest<T>): ReadRecordsResponse<T> {
         val type = MirrorRecordType.of(request.recordType) ?: return fromSource { source.readRecords(request) }
@@ -75,6 +76,48 @@ internal class MirrorHealthConnectClient(
         val range = QueryRange.of(request.timeRangeFilter)
         if (token == null && !isCovered(type, range.fromMillis)) return fromSource { source.readRecords(request) }
         return readPage(type, request, range, token?.let(PageCursor::parse))
+    }
+
+    /**
+     * The records of [recordType] that start at or after [earliestStart] and overlap
+     * `[start, end)`, oldest first, filtered on their end in SQL; null when the copy does not hold
+     * that range, and the caller reads as it would from Health Connect.
+     */
+    override suspend fun <R : Record> readOverlapping(
+        recordType: KClass<R>,
+        earliestStart: Instant,
+        start: Instant,
+        end: Instant,
+    ): List<R>? {
+        val type = MirrorRecordType.of(recordType) ?: return null
+        val earliest = earliestStart.toEpochMilli()
+        if (!isCovered(type, earliest)) return null
+        val out = ArrayList<R>()
+        var position = PageCursor.start(ascending = true)
+        var queryNanos = 0L
+        var decodeNanos = 0L
+        while (true) {
+            val queried = System.nanoTime()
+            val rows = records.overlappingAscending(
+                type.code, earliest, start.toEpochMilli(), end.toEpochMilli(),
+                position.startMillis, position.rowId, OverlapPageSize,
+            )
+            val decoding = System.nanoTime()
+            queryNanos += decoding - queried
+            for (row in rows) {
+                @Suppress("UNCHECKED_CAST")
+                out += row.toRecord() as R
+            }
+            decodeNanos += System.nanoTime() - decoding
+            if (rows.size < OverlapPageSize) break
+            val last = rows.last()
+            position = PageCursor(last.startMillis, last.rowId)
+        }
+        trace?.invoke(
+            "mirror.readOverlapping type=${type.name} records=${out.size} " +
+                "queryMs=${queryNanos / 1_000_000} decodeMs=${decodeNanos / 1_000_000}",
+        )
+        return out
     }
 
     override suspend fun <T : Record> readRecord(recordType: KClass<T>, recordId: String): ReadRecordResponse<T> {
@@ -307,6 +350,9 @@ internal class MirrorHealthConnectClient(
         const val MaxPageSize = 5_000
 
         private const val InitialCapacity = 256
+
+        /** Rows per query of [readOverlapping]. */
+        private const val OverlapPageSize = 1_000
 
         /** The client id the copy gives a record written without one. */
         const val LocalClientIdPrefix = "openvitals_local_"

@@ -92,6 +92,48 @@ class MirrorHealthConnectClientTest {
     private fun startOf(record: Record): Instant = HealthRecordInternals.startTime(record)
 
     @Test
+    fun `the records overlapping a window are listed from the copy, long ones reaching in included`() = runTest {
+        val window = Instant.parse("2026-11-02T10:00:00Z")
+        fun hr(start: String, hours: Long, id: String) = MirrorSampleRecords.heartRate(
+            start = Instant.parse(start),
+            samples = 2,
+            stepMillis = hours * 3_600_000L,
+            metadata = MirrorSampleRecords.metadata(clientRecordId = id),
+        )
+        seedSource(
+            listOf(
+                hr("2026-11-01T18:00:00Z", 9, "reaches-in"), // 18:00 to 12:00 the next day
+                hr("2026-11-02T10:30:00Z", 1, "inside"),
+                hr("2026-11-02T06:00:00Z", 1, "ends-before"), // 06:00 to 08:00
+                hr("2026-11-02T11:00:00Z", 1, "starts-after"),
+                hr("2026-10-31T00:00:00Z", 30, "too-early"), // reaches in, but starts before the reach back
+            ),
+        )
+        copyEverything()
+
+        val found = mirror.readOverlapping(
+            HeartRateRecord::class,
+            earliestStart = window.minusSeconds(30 * 3_600L),
+            start = window,
+            end = window.plusSeconds(3_600L),
+        )
+
+        assertThat(found!!.map { it.metadata.clientRecordId }).containsExactly("reaches-in", "inside").inOrder()
+    }
+
+    @Test
+    fun `a window the copy does not hold yet is left to Health Connect`() = runTest {
+        val found = mirror.readOverlapping(
+            HeartRateRecord::class,
+            earliestStart = Instant.parse("2026-11-01T00:00:00Z"),
+            start = Instant.parse("2026-11-02T00:00:00Z"),
+            end = Instant.parse("2026-11-03T00:00:00Z"),
+        )
+
+        assertThat(found).isNull()
+    }
+
+    @Test
     fun `every type of the real export reads the same from the copy as from Health Connect`() = runTest {
         seedSource(HcFixture.allRecords())
         copyEverything()
