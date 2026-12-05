@@ -33,15 +33,24 @@ class BeverageStore @Inject constructor(
             isPreloaded = existing?.isPreloaded ?: drink.isPreloaded,
             category = drink.category ?: existing?.toDomain()?.category,
         )
-        dao.upsert(entity.copy(isDeleted = false))
+        dao.upsert(entity.copy(isDeleted = false, updatedAtMillis = System.currentTimeMillis()))
     }
 
     suspend fun delete(drinkId: String) = withDatabase {
-        dao.softDelete(drinkId)
+        dao.softDelete(drinkId, System.currentTimeMillis())
     }
 
     suspend fun moveToCategory(drinkId: String, category: BeverageCategory?) = withDatabase {
-        dao.updateCategory(drinkId, category?.name)
+        dao.updateCategory(drinkId, category?.name, System.currentTimeMillis())
+    }
+
+    /** Every drink, deleted ones too: a deletion travels to another phone as an edit. */
+    suspend fun allForSync(): List<BeverageEntity> = withDatabase { dao.allBeverages() }
+
+    /** A drink from another phone. It keeps this phone's place in the list, or goes last. */
+    suspend fun putFromSync(beverage: BeverageEntity) = withDatabase {
+        val existing = dao.beverageById(beverage.id)
+        dao.insertAll(listOf(beverage.copy(sortOrder = existing?.sortOrder ?: dao.nextSortOrder())))
     }
 
     suspend fun reorder(drinkIds: List<String>) = withDatabase {

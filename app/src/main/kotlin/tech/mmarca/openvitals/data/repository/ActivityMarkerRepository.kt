@@ -42,7 +42,7 @@ class ActivityMarkerRepository @Inject constructor(
         }
     }
 
-    private fun String.key(): String = "activity_markers_$this"
+    private fun String.key(): String = KeyPrefix + this
 
     private fun List<ActivityRecordingMarker>.encodeMarkers(): String =
         joinToString(separator = "\n") { marker ->
@@ -86,7 +86,10 @@ class ActivityMarkerRepository @Inject constructor(
             String(Base64.getUrlDecoder().decode(this), StandardCharsets.UTF_8)
         }.getOrDefault("")
 
-    private companion object {
+    internal companion object {
         const val PreferencesName = "activity_marker_metadata"
+
+        /** Before the activity's id in a preference key. Phone-to-phone sync reads the file by these. */
+        const val KeyPrefix = "activity_markers_"
     }
 }

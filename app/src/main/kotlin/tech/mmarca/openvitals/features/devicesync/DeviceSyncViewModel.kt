@@ -1,5 +1,14 @@
 package tech.mmarca.openvitals.features.devicesync
 
+import tech.mmarca.openvitals.data.local.beverage.BeverageStore
+import tech.mmarca.openvitals.data.local.food.FoodDao
+import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
+import tech.mmarca.openvitals.data.repository.ActivityMarkerRepository
+import tech.mmarca.openvitals.data.repository.CoMapsNavigationRepositoryImpl
+import tech.mmarca.openvitals.features.devicesync.store.ActivityExtrasSyncStore
+import tech.mmarca.openvitals.features.devicesync.store.ActivityExtrasSyncTypes
+import tech.mmarca.openvitals.features.devicesync.store.CatalogSyncStore
+import tech.mmarca.openvitals.features.devicesync.store.CatalogSyncTypes
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -69,6 +78,9 @@ class DeviceSyncViewModel @Inject constructor(
     private val reportStore: DeviceSyncReportStore,
     private val recordingController: ActivityRecordingController,
     private val dispatchers: DispatcherProvider,
+    private val beverageStore: BeverageStore,
+    private val foodDao: FoodDao,
+    private val mirrorDatabase: HealthMirrorDatabase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DeviceSyncState())
@@ -129,7 +141,7 @@ class DeviceSyncViewModel @Inject constructor(
                     healthReadPermission(suffix) in granted &&
                         healthWritePermission(suffix) in granted
                 }
-                .keys + CycleJournalSyncTypes.all + medicalTypes()
+                .keys + CycleJournalSyncTypes.all + CatalogSyncTypes.all + ActivityExtrasSyncTypes.all + medicalTypes()
             _uiState.update { state ->
                 state.copy(
                     availableTypes = available,
@@ -344,11 +356,22 @@ class DeviceSyncViewModel @Inject constructor(
                 windowEnd = window.second,
             )
             val medicalStore = MedicalRecordsSyncStore(medicalRecords)
+            val catalogStore = CatalogSyncStore(beverageStore, foodDao)
+            val extrasStore = ActivityExtrasSyncStore(
+                markers = context.getSharedPreferences(ActivityMarkerRepository.PreferencesName, Context.MODE_PRIVATE),
+                markersPrefix = ActivityMarkerRepository.KeyPrefix,
+                coMaps = context.getSharedPreferences(CoMapsNavigationRepositoryImpl.PreferencesName, Context.MODE_PRIVATE),
+                coMapsPrefix = CoMapsNavigationRepositoryImpl.KeyPrefix,
+                records = mirrorDatabase.recordDao(),
+            )
+            // Workouts before what is kept beside them: a marker is filed under a workout that has arrived.
             val store = CompositeSyncStore(
                 listOf(
                     syncableRecordTypes.toSet() to healthConnectStore,
                     CycleJournalSyncTypes.all.toSet() to journalStore,
                     MedicalRecordsSyncTypes.all.toSet() to medicalStore,
+                    CatalogSyncTypes.all.toSet() to catalogStore,
+                    ActivityExtrasSyncTypes.all.toSet() to extrasStore,
                 ),
             )
             val session = SyncSession(

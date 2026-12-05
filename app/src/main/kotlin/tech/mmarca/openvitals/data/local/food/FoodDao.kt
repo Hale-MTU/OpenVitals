@@ -36,6 +36,22 @@ interface FoodDao {
         insertNutrients(nutrients)
     }
 
-    @Query("UPDATE foods SET is_deleted = 1 WHERE id = :id")
-    suspend fun softDelete(id: String)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun replaceFood(food: FoodEntity)
+
+    /** A whole food from another phone, over whatever this phone held under its id. */
+    @Transaction
+    suspend fun replace(food: FoodEntity, nutrients: List<FoodNutrientEntity>) {
+        replaceFood(food)
+        deleteNutrients(food.id)
+        insertNutrients(nutrients)
+    }
+
+    @Query("UPDATE foods SET is_deleted = 1, updated_at_millis = :nowMillis WHERE id = :id")
+    suspend fun softDelete(id: String, nowMillis: Long)
+
+    /** Every food with its nutrients, deleted ones too: a deletion travels to another phone as an edit. */
+    @Transaction
+    @Query("SELECT * FROM foods")
+    suspend fun allFoods(): List<FoodWithNutrients>
 }

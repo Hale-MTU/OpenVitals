@@ -72,7 +72,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
 
     companion object {
         /** Raise it with a new migration in [ALL_MIGRATIONS], and commit the schema file Room then writes. */
-        const val VERSION = 18
+        const val VERSION = 19
 
         val MIGRATION_1_3 = beverageMigration(1)
         val MIGRATION_2_3 = beverageMigration(2)
@@ -193,6 +193,17 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
         }
 
         /**
+         * Drinks and foods carry when they were last changed, so two phones can tell which edit
+         * is newer when they sync them. Rows from before stay at 0, older than any edit.
+         */
+        val MIGRATION_18_19 = object : Migration(18, 19) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                addColumnIfMissing(db, "beverages", "updated_at_millis", "INTEGER NOT NULL DEFAULT 0")
+                addColumnIfMissing(db, "foods", "updated_at_millis", "INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        /**
          * Every migration, in one place. The database builder takes this list, so a migration
          * cannot be written and then left out of it.
          */
@@ -215,6 +226,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                 MIGRATION_15_16,
                 MIGRATION_16_17,
                 MIGRATION_17_18,
+                MIGRATION_18_19,
             )
 
         /** `ALTER TABLE ADD COLUMN`, skipped when an earlier creation already carries the column. */
@@ -382,6 +394,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                     `amount_grams` REAL NOT NULL,
                     `is_deleted` INTEGER NOT NULL,
                     `sort_order` INTEGER NOT NULL,
+                    `updated_at_millis` INTEGER NOT NULL DEFAULT 0,
                     PRIMARY KEY(`id`)
                 )
                 """.trimIndent()
@@ -520,6 +533,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                     `potassium_grams` REAL,
                     `calcium_grams` REAL,
                     `caffeine_grams` REAL,
+                    `updated_at_millis` INTEGER NOT NULL DEFAULT 0,
                     PRIMARY KEY(`id`)
                 )
                 """.trimIndent()

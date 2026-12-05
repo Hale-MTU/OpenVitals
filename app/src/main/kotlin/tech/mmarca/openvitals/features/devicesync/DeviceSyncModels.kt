@@ -6,6 +6,8 @@ import tech.mmarca.openvitals.features.devicesync.bluetooth.DiscoveredSyncDevice
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncProgress
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncReport
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncRole
+import tech.mmarca.openvitals.features.devicesync.store.ActivityExtrasSyncTypes
+import tech.mmarca.openvitals.features.devicesync.store.CatalogSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.CycleJournalSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.MedicalHeldBack
 import tech.mmarca.openvitals.features.devicesync.store.MedicalRecordsSyncTypes
@@ -129,7 +131,7 @@ enum class DeviceSyncCategory(val types: List<String>) {
             "PowerRecord",
         ),
     ),
-    WORKOUTS(listOf("ExerciseSessionRecord", "PlannedExerciseSessionRecord")),
+    WORKOUTS(listOf("ExerciseSessionRecord", "PlannedExerciseSessionRecord") + ActivityExtrasSyncTypes.all),
     HEART(listOf("HeartRateRecord", "RestingHeartRateRecord", "HeartRateVariabilityRmssdRecord")),
     SLEEP(listOf("SleepSessionRecord")),
     BODY(
@@ -155,8 +157,8 @@ enum class DeviceSyncCategory(val types: List<String>) {
             "SkinTemperatureRecord",
         ),
     ),
-    NUTRITION(listOf("NutritionRecord")),
-    HYDRATION(listOf("HydrationRecord")),
+    NUTRITION(listOf("NutritionRecord", CatalogSyncTypes.FOOD)),
+    HYDRATION(listOf("HydrationRecord", CatalogSyncTypes.BEVERAGE)),
     MINDFULNESS(listOf("MindfulnessSessionRecord")),
     CYCLE(
         listOf(

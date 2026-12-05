@@ -49,9 +49,16 @@ private class FakeFoodDao : FoodDao {
         }
     }
 
-    override suspend fun softDelete(id: String) {
-        foods[id]?.let { foods[id] = it.copy(isDeleted = true) }
+    override suspend fun softDelete(id: String, nowMillis: Long) {
+        foods[id]?.let { foods[id] = it.copy(isDeleted = true, updatedAtMillis = nowMillis) }
     }
+
+    override suspend fun replaceFood(food: FoodEntity) {
+        foods[food.id] = food
+    }
+
+    override suspend fun allFoods(): List<FoodWithNutrients> =
+        foods.values.map { food -> FoodWithNutrients(food, nutrients.filter { it.foodId == food.id }) }
 }
 
 class FoodRepositoryTest {

@@ -231,4 +231,16 @@ class OpenVitalsDatabaseMigrationTest {
         // Nothing else: Health Connect holds what the devices wrote, and the dashboard tables stay.
         verify(exactly = 3) { db.execSQL(any()) }
     }
+
+    @Test
+    fun `migration 18 to 19 gives drinks and foods an edit time, at 0 for every row already there`() {
+        // A relaxed cursor finds no column, so both are added.
+        val db = mockk<SupportSQLiteDatabase>(relaxed = true)
+
+        OpenVitalsDatabase.MIGRATION_18_19.migrate(db)
+
+        verify { db.execSQL("ALTER TABLE `beverages` ADD COLUMN `updated_at_millis` INTEGER NOT NULL DEFAULT 0") }
+        verify { db.execSQL("ALTER TABLE `foods` ADD COLUMN `updated_at_millis` INTEGER NOT NULL DEFAULT 0") }
+        verify(exactly = 2) { db.execSQL(any()) }
+    }
 }

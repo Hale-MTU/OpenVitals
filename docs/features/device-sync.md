@@ -81,6 +81,13 @@ The cycle category also carries what the cycle screen keeps outside Health Conne
 
 A day log is fingerprinted by its content, so an unchanged day counts as already present. When both phones edited the same day, the later edit wins and the other is counted as not accepted. Excluded cycles merge; taking a cycle back into the estimates on one phone does not travel. The contexts, age band and hormonal method each move only to a phone that has not declared that part; a part the phone has declared stays. Reminder settings do not move: they are alarms on one phone.
 
+## Drinks, Foods, And What Is Kept Beside A Workout
+
+Three more things the app keeps outside Health Connect travel with their category, between phones that both run this version or later; an older phone never offers them, so it never sees them.
+
+- **Drinks and foods** you made travel with the hydration and nutrition categories. A drink or food is keyed by its id and the time it was last changed, so an unchanged one is already present. When both phones changed it, the later change wins; deleting one is a change like any other. One last changed before this version (time 0) is added where missing and never replaces one. Each phone keeps its own order of the list.
+- **Recording markers and the CoMaps guidance** of a workout travel with the workouts category. Each phone files them under its own id for the workout, so they travel under the workout's sync fingerprint and are filed on arrival under the receiving phone's copy of that workout, found by that fingerprint or by its start time. A workout that already has markers on this phone keeps them.
+
 ## Medical Records
 
 The medical records category carries the FHIR records in Health Connect. It appears when this phone may write medical records and read at least one medical category. Sync never asks for these permissions: the Medical records area asks the first time it opens.

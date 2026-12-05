@@ -57,13 +57,15 @@ private class FakeBeverageDao : BeverageDao {
         rows[beverage.id] = beverage
     }
 
-    override suspend fun softDelete(id: String) {
-        rows[id]?.let { rows[id] = it.copy(isDeleted = true) }
+    override suspend fun softDelete(id: String, nowMillis: Long) {
+        rows[id]?.let { rows[id] = it.copy(isDeleted = true, updatedAtMillis = nowMillis) }
     }
 
-    override suspend fun updateCategory(id: String, category: String?) {
-        rows[id]?.let { rows[id] = it.copy(category = category) }
+    override suspend fun updateCategory(id: String, category: String?, nowMillis: Long) {
+        rows[id]?.let { rows[id] = it.copy(category = category, updatedAtMillis = nowMillis) }
     }
+
+    override suspend fun allBeverages(): List<BeverageEntity> = rows.values.toList()
 
     override suspend fun updateSortOrder(id: String, sortOrder: Int) {
         rows[id]?.let { rows[id] = it.copy(sortOrder = sortOrder) }
