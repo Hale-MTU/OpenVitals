@@ -4,6 +4,7 @@ import androidx.lifecycle.LifecycleObserver
 import javax.inject.Inject
 import javax.inject.Singleton
 import tech.mmarca.openvitals.core.performance.ReminderRestoreBootstrap
+import tech.mmarca.openvitals.data.mirror.sync.MirrorSyncTriggers
 import tech.mmarca.openvitals.data.repository.SyncedRecordOriginRepository
 import tech.mmarca.openvitals.features.homewidgets.HomeWidgetRefreshScheduler
 import tech.mmarca.openvitals.features.imports.applehealth.AppleHealthImportWorkController
@@ -23,10 +24,14 @@ class AppStartupActors @Inject constructor(
     private val homeWidgetRefreshScheduler: HomeWidgetRefreshScheduler,
     private val appleHealthImportWorkController: AppleHealthImportWorkController,
     private val openWatchLink: tech.mmarca.openvitals.openwatch.OpenWatchLink,
+    private val mirrorSyncTriggers: MirrorSyncTriggers,
 ) {
     /** [observeProcessLifecycle] must add its observer on the main thread. This runs off it. */
     fun start(observeProcessLifecycle: (LifecycleObserver) -> Unit) {
         observeProcessLifecycle(reminderRestoreBootstrap)
+        // The local copy of Health Connect is pulled each time the app comes to the foreground, and hourly.
+        observeProcessLifecycle(mirrorSyncTriggers)
+        mirrorSyncTriggers.schedule()
         // Synced records show their original source app.
         syncedRecordOriginRepository.warmOverlay()
         // Widgets placed before this schedule existed, or a missed onEnabled.

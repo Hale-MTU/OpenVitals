@@ -1,6 +1,6 @@
 # OpenVitals Privacy Policy
 
-Last updated: November 28, 2026
+Last updated: December 5, 2026
 
 OpenVitals is a local-first Android app for viewing health and fitness data from Health Connect.
 
@@ -141,6 +141,7 @@ Health Connect remains the source of truth for the health data it has a record t
 
 - App preferences, such as units, language, theme, widget order, goals, reminder settings, timer settings, your body profile, paired device settings, acknowledged permission prompts, and the cycle tracking contexts and age band you declare.
 - A local database with your drink catalog, cached daily summaries that make the charts fast (up to two years), the Body Energy timeline, and the cycle journal: the pain, mood, energy, symptoms, notes, pregnancy-test results, temperature disturbances and cervical sensation you log per day, and the cycles you exclude from estimates. Health Connect has no record type for these. It also holds the list of medical documents you chose to keep. The journal stays until you delete a day's entry, delete the journal in Settings, or clear the app's data. It moves to another phone only through Sync with another phone, when the cycle category is selected on both phones.
+- A local copy of the health records OpenVitals reads from Health Connect, medical records included, so screens open without waiting on Health Connect. It holds the records of the data types you allow OpenVitals to read, as Health Connect gave them, and nothing Health Connect did not give. While you pause Health Connect in OpenVitals, the copy is not updated and the app keeps showing what it holds. It is filled and kept up to date from Health Connect. When you take back read access to a data type, the copy of other apps' records of that type is removed. The copy is not part of a phone transfer: a new phone builds its own from Health Connect.
 - Files: a recording in progress or not yet saved, a staged Apple Health export, offline map packs and elevation tiles you imported, medical documents you chose to keep, the last sync report, the last Apple Health import report, and the last crash report.
 
 If reminders are enabled, Android may restore the local reminder schedule after a device restart. OpenVitals uses the notification permission for reminders, active recording notifications and sync notifications.
@@ -155,7 +156,7 @@ OpenVitals sends no crash reports by itself. After a crash it keeps one report o
 
 Health data in Health Connect is controlled by your device and Health Connect settings. Records OpenVitals wrote there stay after you uninstall the app. You can delete them in the app before that, or from Health Connect's own settings at any time.
 
-You can revoke OpenVitals permissions at any time from Android Settings or Health Connect settings. After permissions are revoked, OpenVitals can no longer access the revoked data. Summaries it cached earlier stay on the device until you clear them.
+You can revoke OpenVitals permissions at any time from Android Settings or Health Connect settings. After permissions are revoked, OpenVitals can no longer access the revoked data, and its local copy of other apps' records of a revoked type is removed. Summaries it cached earlier stay on the device until you clear them.
 
 You can delete all local OpenVitals data by clearing the app's storage in Android settings or uninstalling the app.
 

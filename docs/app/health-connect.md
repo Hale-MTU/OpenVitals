@@ -52,7 +52,7 @@ Medical records need Android 14 or newer, with a Health Connect module that supp
 
 Health Connect may limit how much historical data an app can read unless Health history access is granted.
 
-OpenVitals can request Health history and background-read access where Android and Health Connect support them. Long reads are chunked and spaced out to stay inside Health Connect's rate limits. When Health Connect does refuse a read, the dashboard says so in a banner, counts down, and asks again for the tiles it could not fill; a refusal that repeats makes it wait longer each time. On Android 13, where Health Connect is a separate app with a stricter limit, a fresh install may take a few minutes to fill every tile.
+OpenVitals can request Health history and background-read access where Android and Health Connect support them. History decides how far back the app's local copy of Health Connect reaches; background read lets it keep that copy up to date while the app is closed. Screens read the copy, so once it is filled they open without asking Health Connect and a rate limit does not empty them. Filling it the first time reads the newest days of every data type first, then goes back through the history over the next few openings. Reads that still reach Health Connect are chunked and spaced out to stay inside its rate limits. When Health Connect does refuse a read, the dashboard says so in a banner, counts down, and asks again for the tiles it could not fill; a refusal that repeats makes it wait longer each time. On Android 13, where Health Connect is a separate app with a stricter limit, a fresh install may take a few minutes to fill every tile.
 
 ## Routes
 

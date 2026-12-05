@@ -8,6 +8,7 @@ import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.performance.DefaultDispatcherProvider
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
+import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
 import tech.mmarca.openvitals.core.performance.DispatcherProvider
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
@@ -78,6 +79,7 @@ class DashboardViewModel @Inject constructor(
     private val chainSyncService: BodyEnergyChainSyncService? = null,
     private val medicalRecords: MedicalRecordsRepository? = null,
     private val foregroundGate: AppForegroundGate? = null,
+    private val mirrorSync: MirrorSync? = null,
     private val openWatchLink: tech.mmarca.openvitals.openwatch.OpenWatchLink? = null,
     private val writeEpoch: tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch? = null,
     private val widgetSizePrefs: DashboardWidgetSizePreferences? = null,
@@ -138,7 +140,18 @@ class DashboardViewModel @Inject constructor(
         observeSensorStatus()
         observeBodyEnergyRebuild()
         observeRateLimit()
+        observeMirror()
         load(_uiState.value.selectedDate)
+    }
+
+    /** A pull of the local copy brought something new: the day on screen is read again from it. */
+    private fun observeMirror() {
+        val sync = mirrorSync ?: return
+        viewModelScope.launch {
+            sync.dataChanged.collect {
+                if (inFlightLoadDate == null) forceLoad(_uiState.value.selectedDate, RefreshMode.NORMAL)
+            }
+        }
     }
 
     /** The banner counts down from the deadline; when it passes, the degraded tiles are asked for again. */
