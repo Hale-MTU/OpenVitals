@@ -49,6 +49,9 @@ enum class DashboardWidgetId {
 
     /** The watch OpenWatch syncs, through OpenLink. Device state, not a metric. */
     OPENWATCH,
+
+    /** The medications the user tracks: today's doses and the next one. The app's own data, not Health Connect's. */
+    MEDICATIONS,
 }
 
 const val DashboardWidgetGridColumns = DashboardGridColumns
@@ -94,6 +97,7 @@ val DefaultDashboardWidgetIds: List<DashboardWidgetId> = listOf(
     DashboardWidgetId.BODY_TEMPERATURE,
     DashboardWidgetId.MINDFULNESS,
     DashboardWidgetId.CYCLE,
+    DashboardWidgetId.MEDICATIONS,
     DashboardWidgetId.MEDICAL_RECORDS,
 )
 
@@ -105,7 +109,7 @@ fun customizableDashboardWidgetIds(widgetIds: List<DashboardWidgetId>): List<Das
  * alongside read as new. Nothing is added here later.
  */
 private val WidgetIdsKnownBeforeTracking: Set<String> =
-    (DashboardWidgetId.entries - DashboardWidgetId.MEDICAL_RECORDS - DashboardWidgetId.OPENWATCH)
+    (DashboardWidgetId.entries - DashboardWidgetId.MEDICAL_RECORDS - DashboardWidgetId.OPENWATCH - DashboardWidgetId.MEDICATIONS)
         .mapTo(mutableSetOf()) { it.name } + "WATCH"
 
 /**
@@ -222,6 +226,6 @@ fun DashboardWidgetId.toDashboardMetricOrNull(): DashboardMetric? = when (this) 
     DashboardWidgetId.CARDIO_LOAD -> DashboardMetric.WEEKLY_CARDIO_LOAD
     DashboardWidgetId.MINDFULNESS -> DashboardMetric.MINDFULNESS
     DashboardWidgetId.CYCLE -> DashboardMetric.CYCLE
-    // The medical records entry and the OpenWatch tile, never gated by the provider.
-    DashboardWidgetId.MEDICAL_RECORDS, DashboardWidgetId.OPENWATCH -> null
+    // The medical records entry, the OpenWatch tile and the app's own medications, never gated by the provider.
+    DashboardWidgetId.MEDICAL_RECORDS, DashboardWidgetId.OPENWATCH, DashboardWidgetId.MEDICATIONS -> null
 }

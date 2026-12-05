@@ -30,6 +30,8 @@ data class DashboardWidgetDisplayModel(
     val cycle: CycleWidgetDisplay? = null,
     /** The OpenWatch tile's watch, for [DashboardWidgetId.OPENWATCH]. */
     val openWatch: tech.mmarca.openvitals.openwatch.OpenWatchTileDisplay? = null,
+    /** Today's doses and the next one, for [DashboardWidgetId.MEDICATIONS]. */
+    val medications: tech.mmarca.openvitals.features.medications.MedicationsTileDisplay? = null,
     val measurementSubtitle: String? = null,
     /** Consumed-today figure shown under the active-caffeine headline. */
     val caffeineConsumedTodayMg: Long? = null,
@@ -140,6 +142,7 @@ internal fun DashboardWidgetDisplayModel.showsNoDataMessage(): Boolean = when {
     // Static: it has no data to lack, so it never sinks.
     id == DashboardWidgetId.MEDICAL_RECORDS -> false
     id == DashboardWidgetId.OPENWATCH -> openWatch == null
+    id == DashboardWidgetId.MEDICATIONS -> medications == null
     id == DashboardWidgetId.WEEKLY_CARDIO_LOAD || id == DashboardWidgetId.CARDIO_LOAD ->
         weeklyCardioLoad == null
     else -> value == null || !hasValue

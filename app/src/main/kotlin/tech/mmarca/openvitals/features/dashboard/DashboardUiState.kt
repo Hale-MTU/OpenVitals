@@ -45,6 +45,8 @@ data class DashboardUiState(
     val sensorStatus: DashboardSensorStatus = DashboardSensorStatus(),
     /** The OpenWatch tile, from OpenLink; null hides it. */
     val openWatch: tech.mmarca.openvitals.openwatch.OpenWatchTileDisplay? = null,
+    /** The medications tile, from the app's own tables; null hides it. */
+    val medications: tech.mmarca.openvitals.features.medications.MedicationsTileDisplay? = null,
 )
 
 @Immutable

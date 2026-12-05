@@ -857,5 +857,6 @@ private fun metricTitleRes(metricId: DashboardWidgetId): Int =
         DashboardWidgetId.CYCLE -> R.string.metric_cycle
         DashboardWidgetId.MEDICAL_RECORDS -> R.string.medical_records_title
         DashboardWidgetId.OPENWATCH -> R.string.metric_watch
+        DashboardWidgetId.MEDICATIONS -> R.string.medications_title
     }
 
