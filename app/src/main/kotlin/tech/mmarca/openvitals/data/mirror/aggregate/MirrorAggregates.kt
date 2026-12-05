@@ -9,6 +9,7 @@ import tech.mmarca.openvitals.healthconnect.AggregateDurationBucket
 import tech.mmarca.openvitals.healthconnect.AggregatePeriodBucket
 import tech.mmarca.openvitals.healthconnect.AggregateValues
 import tech.mmarca.openvitals.healthconnect.HealthAggregates
+import tech.mmarca.openvitals.healthconnect.HealthRecordInternals
 import tech.mmarca.openvitals.healthconnect.requireHealthConnectAllowed
 import java.time.Duration
 import java.time.Instant
@@ -301,7 +302,7 @@ internal class MirrorAggregates(
         )
 
         internal fun typesOf(metric: AggregateMetric<*>): Set<MirrorRecordType>? =
-            TypesByDataTypeName[metric.metricKey.substringBefore('_')]
+            TypesByDataTypeName[HealthRecordInternals.metricKey(metric).substringBefore('_')]
 
         /** `,1,4,` for the types behind [metrics], or null when one of them is unknown. */
         private fun typeCodesOf(metrics: Set<AggregateMetric<*>>): String? {
@@ -312,6 +313,6 @@ internal class MirrorAggregates(
         }
 
         private fun requestKey(slicer: String, metrics: Set<AggregateMetric<*>>): String =
-            slicer + "|" + metrics.map { it.metricKey }.sorted().joinToString(",")
+            slicer + "|" + metrics.map { HealthRecordInternals.metricKey(it) }.sorted().joinToString(",")
     }
 }

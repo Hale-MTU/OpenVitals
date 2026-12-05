@@ -1,7 +1,10 @@
 package tech.mmarca.openvitals.healthconnect;
 
+import android.annotation.SuppressLint;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.health.connect.client.aggregate.AggregateMetric;
 import androidx.health.connect.client.records.ExerciseLap;
 import androidx.health.connect.client.records.ExerciseRouteResult;
 import androidx.health.connect.client.records.ExerciseSegment;
@@ -14,6 +17,9 @@ import androidx.health.connect.client.records.Record;
 import androidx.health.connect.client.records.metadata.DataOrigin;
 import androidx.health.connect.client.records.metadata.Device;
 import androidx.health.connect.client.records.metadata.Metadata;
+import androidx.health.connect.client.response.InsertRecordsResponse;
+import androidx.health.connect.client.response.ReadRecordResponse;
+import androidx.health.connect.client.response.ReadRecordsResponse;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -22,7 +28,8 @@ import java.util.List;
 /**
  * Builds the parts of a record that only Health Connect fills in: the id, the writing app and the
  * last-modified time together, a route that needs consent, and a plan's completed session. It also
- * reads when a record of any type is, which the library's Kotlin API offers one type at a time.
+ * reads when a record of any type is, which the library's Kotlin API offers one type at a time, and
+ * builds the responses a client answers with, which the library keeps to itself.
  *
  * The local copy of Health Connect has to hand a stored record back exactly as Health Connect
  * returned it, and the library's Kotlin API has no public way to do that. The constructors used
@@ -158,5 +165,42 @@ public final class HealthRecordInternals {
                 title,
                 notes
         );
+    }
+
+    /*
+     * The answers a client gives. The local copy answers as Health Connect does, and the library
+     * keeps the constructors of its responses to itself.
+     */
+
+    @NonNull
+    @SuppressLint("RestrictedApi")
+    public static <T extends Record> ReadRecordsResponse<T> readRecordsResponse(
+            @NonNull List<? extends T> records,
+            @Nullable String pageToken
+    ) {
+        return new ReadRecordsResponse<>(records, pageToken);
+    }
+
+    @NonNull
+    @SuppressLint("RestrictedApi")
+    public static <T extends Record> ReadRecordResponse<T> readRecordResponse(@NonNull T record) {
+        return new ReadRecordResponse<>(record);
+    }
+
+    @NonNull
+    @SuppressLint("RestrictedApi")
+    public static InsertRecordsResponse insertRecordsResponse(@NonNull List<String> recordIds) {
+        return new InsertRecordsResponse(recordIds);
+    }
+
+    /**
+     * The name Health Connect gives an aggregate metric, such as {@code Steps_count_total}. It is
+     * built from strings in the library, so it stays the same under R8, which is why the copy keys
+     * its kept totals by it.
+     */
+    @NonNull
+    @SuppressLint("RestrictedApi")
+    public static String metricKey(@NonNull AggregateMetric<?> metric) {
+        return metric.getMetricKey();
     }
 }

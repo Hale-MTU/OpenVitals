@@ -19,6 +19,7 @@ import tech.mmarca.openvitals.data.mirror.db.stampedBy
 import tech.mmarca.openvitals.data.mirror.sync.MirrorOutbox
 import java.util.UUID
 import tech.mmarca.openvitals.data.mirror.db.toRow
+import tech.mmarca.openvitals.healthconnect.HealthRecordInternals
 import tech.mmarca.openvitals.healthconnect.partialCopyAllowed
 import tech.mmarca.openvitals.healthconnect.requireHealthConnectAllowed
 import tech.mmarca.openvitals.data.mirror.db.MirrorRecordDao
@@ -79,7 +80,7 @@ internal class MirrorHealthConnectClient(
         val row = records.byAnyId(recordId)
         if (row == null || row.type != type.code) return fromSource { source.readRecord(recordType, recordId) }
         @Suppress("UNCHECKED_CAST")
-        return ReadRecordResponse(row.toRecord() as T)
+        return HealthRecordInternals.readRecordResponse(row.toRecord() as T)
     }
 
     override suspend fun insertRecords(records: List<Record>): InsertRecordsResponse {
@@ -92,7 +93,7 @@ internal class MirrorHealthConnectClient(
         val ids = local.inTransaction { records.map { storeInsert(it) } }
         afterLocalWrite()
         // A record Health Connect took at once is known by its id from now on.
-        return InsertRecordsResponse(ids.map { id -> this.records.byAnyId(id)?.mirrorId ?: id })
+        return HealthRecordInternals.insertRecordsResponse(ids.map { id -> this.records.byAnyId(id)?.mirrorId ?: id })
     }
 
     override suspend fun updateRecords(records: List<Record>) {
@@ -265,10 +266,10 @@ internal class MirrorHealthConnectClient(
                 kept += row.toRecord() as T
                 if (kept.size == pageSize) break
             }
-            if (rows.size < pageSize && kept.size < pageSize) return ReadRecordsResponse(kept, null)
-            if (rows.isEmpty()) return ReadRecordsResponse(kept, null)
+            if (rows.size < pageSize && kept.size < pageSize) return HealthRecordInternals.readRecordsResponse(kept, null)
+            if (rows.isEmpty()) return HealthRecordInternals.readRecordsResponse(kept, null)
         }
-        return ReadRecordsResponse(kept, position.encode())
+        return HealthRecordInternals.readRecordsResponse(kept, position.encode())
     }
 
     private suspend fun scan(

@@ -14,6 +14,7 @@ import tech.mmarca.openvitals.data.mirror.codec.BinaryReader
 import tech.mmarca.openvitals.data.mirror.codec.BinaryWriter
 import tech.mmarca.openvitals.data.mirror.codec.MirrorPayloadException
 import tech.mmarca.openvitals.healthconnect.AggregateValues
+import tech.mmarca.openvitals.healthconnect.HealthRecordInternals
 import java.time.Duration
 
 /** An aggregate's answer as the copy keeps it: values by metric key, and the apps behind them. */
@@ -22,7 +23,7 @@ internal class StoredAggregateValues(
     override val dataOrigins: Set<DataOrigin>,
 ) : AggregateValues {
     @Suppress("UNCHECKED_CAST")
-    override fun <T : Any> get(metric: AggregateMetric<T>): T? = values[metric.metricKey] as T?
+    override fun <T : Any> get(metric: AggregateMetric<T>): T? = values[HealthRecordInternals.metricKey(metric)] as T?
 
     companion object {
         /**
@@ -34,7 +35,7 @@ internal class StoredAggregateValues(
             for (metric in metrics) {
                 val value = answer[metric] ?: continue
                 if (kindOf(value) == null) return null
-                values[metric.metricKey] = value
+                values[HealthRecordInternals.metricKey(metric)] = value
             }
             return StoredAggregateValues(values, answer.dataOrigins)
         }
