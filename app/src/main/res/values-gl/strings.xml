@@ -3982,4 +3982,6 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="health_mirror_waiting_permission">Algúns necesitan permiso para escribir en Health Connect.</string>
     <string name="health_mirror_refused">Rexeitados por Health Connect: %1$s</string>
     <string name="health_mirror_discard_refused">Descartar os rexistros rexeitados</string>
+    <string name="device_sync_category_files">Ficheiros (%1$s)</string>
+    <string name="device_sync_files_note">Documentos médicos gardados, mapas sen conexión e teselas de altitude. Só se envían os ficheiros que lle faltan ao outro teléfono; un ficheiro grande tarda minutos por Bluetooth.</string>
 </resources>

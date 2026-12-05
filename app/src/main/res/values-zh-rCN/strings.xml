@@ -3912,4 +3912,6 @@
     <string name="health_mirror_waiting_permission">其中部分需要写入 Health Connect 的权限。</string>
     <string name="health_mirror_refused">被 Health Connect 拒绝：%1$s</string>
     <string name="health_mirror_discard_refused">丢弃被拒绝的记录</string>
+    <string name="device_sync_category_files">文件 (%1$s)</string>
+    <string name="device_sync_files_note">保存的医疗文档、离线地图和高程瓦片。只发送另一部手机没有的文件；大文件通过蓝牙需要几分钟。</string>
 </resources>

@@ -150,4 +150,6 @@
     <string name="health_mirror_waiting_permission">يحتاج بعضها إلى إذن بالكتابة في Health Connect.</string>
     <string name="health_mirror_refused">رفضها Health Connect: %1$s</string>
     <string name="health_mirror_discard_refused">تجاهل السجلات المرفوضة</string>
+    <string name="device_sync_category_files">الملفات (%1$s)</string>
+    <string name="device_sync_files_note">المستندات الطبية المحفوظة والخرائط دون اتصال ومربعات الارتفاع. تُرسل فقط الملفات التي تنقص الهاتف الآخر؛ يستغرق الملف الكبير دقائق عبر البلوتوث.</string>
 </resources>

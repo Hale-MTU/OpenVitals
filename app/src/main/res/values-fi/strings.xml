@@ -3911,4 +3911,6 @@
     <string name="health_mirror_waiting_permission">Osa tarvitsee luvan kirjoittaa Health Connectiin.</string>
     <string name="health_mirror_refused">Health Connect hylkäsi: %1$s</string>
     <string name="health_mirror_discard_refused">Hylkää hylätyt tietueet</string>
+    <string name="device_sync_category_files">Tiedostot (%1$s)</string>
+    <string name="device_sync_files_note">Tallennetut terveysasiakirjat, offline-kartat ja korkeusruudut. Vain toiselta puhelimelta puuttuvat tiedostot lähetetään; suuri tiedosto vie Bluetoothilla minuutteja.</string>
 </resources>

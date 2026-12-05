@@ -3979,4 +3979,6 @@
     <string name="health_mirror_waiting_permission">一部は Health Connect への書き込み権限が必要です。</string>
     <string name="health_mirror_refused">Health Connect が拒否: %1$s</string>
     <string name="health_mirror_discard_refused">拒否されたレコードを破棄</string>
+    <string name="device_sync_category_files">ファイル (%1$s)</string>
+    <string name="device_sync_files_note">保存した医療文書、オフライン地図、標高タイル。相手の端末にないファイルだけを送ります。大きなファイルは Bluetooth で数分かかります。</string>
 </resources>

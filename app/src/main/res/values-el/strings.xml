@@ -3268,4 +3268,6 @@
     <string name="health_mirror_waiting_permission">Ορισμένα χρειάζονται άδεια εγγραφής στο Health Connect.</string>
     <string name="health_mirror_refused">Απορρίφθηκαν από το Health Connect: %1$s</string>
     <string name="health_mirror_discard_refused">Απόρριψη των εγγραφών που απορρίφθηκαν</string>
+    <string name="device_sync_category_files">Αρχεία (%1$s)</string>
+    <string name="device_sync_files_note">Αποθηκευμένα ιατρικά έγγραφα, χάρτες εκτός σύνδεσης και πλακίδια υψομέτρου. Στέλνονται μόνο τα αρχεία που λείπουν από το άλλο τηλέφωνο· ένα μεγάλο αρχείο θέλει λεπτά μέσω Bluetooth.</string>
 </resources>

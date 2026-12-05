@@ -1,5 +1,16 @@
 package tech.mmarca.openvitals.features.devicesync
 
+import tech.mmarca.openvitals.data.local.medical.MedicalDocumentDao
+import tech.mmarca.openvitals.data.repository.MedicalDocumentsDirectory
+import tech.mmarca.openvitals.features.activity.elevation.ElevationTileRepository
+import tech.mmarca.openvitals.features.activity.maps.OfflineMapRepository
+import tech.mmarca.openvitals.features.devicesync.store.ElevationTileFileKind
+import tech.mmarca.openvitals.features.devicesync.store.FileSyncStore
+import tech.mmarca.openvitals.features.devicesync.store.FileSyncTypes
+import tech.mmarca.openvitals.features.devicesync.store.MedicalDocumentFileKind
+import tech.mmarca.openvitals.features.devicesync.store.OfflineMapFileKind
+import tech.mmarca.openvitals.features.devicesync.store.SyncFileKind
+import java.io.File
 import tech.mmarca.openvitals.data.local.beverage.BeverageStore
 import tech.mmarca.openvitals.data.local.food.FoodDao
 import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
@@ -81,7 +92,18 @@ class DeviceSyncViewModel @Inject constructor(
     private val beverageStore: BeverageStore,
     private val foodDao: FoodDao,
     private val mirrorDatabase: HealthMirrorDatabase,
+    private val medicalDocuments: MedicalDocumentDao,
+    private val offlineMaps: OfflineMapRepository,
+    private val elevationTiles: ElevationTileRepository,
 ) : ViewModel() {
+
+    private val fileKinds: List<SyncFileKind> by lazy {
+        listOf(
+            MedicalDocumentFileKind(medicalDocuments, { File(context.filesDir, MedicalDocumentsDirectory) }, mirrorDatabase.medicalDao()),
+            OfflineMapFileKind(offlineMaps),
+            ElevationTileFileKind(elevationTiles),
+        )
+    }
 
     private val _uiState = MutableStateFlow(DeviceSyncState())
     val uiState: StateFlow<DeviceSyncState> = _uiState.asStateFlow()
@@ -141,13 +163,17 @@ class DeviceSyncViewModel @Inject constructor(
                     healthReadPermission(suffix) in granted &&
                         healthWritePermission(suffix) in granted
                 }
-                .keys + CycleJournalSyncTypes.all + CatalogSyncTypes.all + ActivityExtrasSyncTypes.all + medicalTypes()
+                .keys + CycleJournalSyncTypes.all + CatalogSyncTypes.all + ActivityExtrasSyncTypes.all + medicalTypes() +
+                FileSyncTypes.all
+            val fileBytes = runCatching { fileKinds.sumOf { kind -> kind.held().sumOf { it.file.length() } } }.getOrDefault(0L)
             _uiState.update { state ->
                 state.copy(
                     availableTypes = available,
+                    // Files are chosen, never assumed: they can be hundreds of megabytes.
                     selectedTypes =
-                    if (state.selectedTypes.isEmpty()) available
+                    if (state.selectedTypes.isEmpty()) available - FileSyncTypes.all.toSet()
                     else state.selectedTypes intersect available,
+                    heldFileBytes = fileBytes,
                 )
             }
         }
@@ -364,9 +390,14 @@ class DeviceSyncViewModel @Inject constructor(
                 coMapsPrefix = CoMapsNavigationRepositoryImpl.KeyPrefix,
                 records = mirrorDatabase.recordDao(),
             )
-            // Workouts before what is kept beside them: a marker is filed under a workout that has arrived.
+            // Under device_sync/, which a phone transfer leaves behind.
+            val fileStore = FileSyncStore(fileKinds, { File(context.filesDir, "device_sync/incoming") })
+            // Files first, so the two inventories cross before anything else and neither phone waits
+            // for the other's behind its records. Workouts before what is kept beside them: a marker is
+            // filed under a workout that has arrived.
             val store = CompositeSyncStore(
                 listOf(
+                    FileSyncTypes.all.toSet() to fileStore,
                     syncableRecordTypes.toSet() to healthConnectStore,
                     CycleJournalSyncTypes.all.toSet() to journalStore,
                     MedicalRecordsSyncTypes.all.toSet() to medicalStore,

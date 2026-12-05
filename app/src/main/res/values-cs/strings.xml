@@ -3977,4 +3977,6 @@
     <string name="health_mirror_waiting_permission">Některé potřebují oprávnění k zápisu do Health Connect.</string>
     <string name="health_mirror_refused">Odmítnuto Health Connect: %1$s</string>
     <string name="health_mirror_discard_refused">Zahodit odmítnuté záznamy</string>
+    <string name="device_sync_category_files">Soubory (%1$s)</string>
+    <string name="device_sync_files_note">Uložené lékařské dokumenty, offline mapy a výškové dlaždice. Posílají se jen soubory, které druhému telefonu chybí; velký soubor trvá přes Bluetooth několik minut.</string>
 </resources>

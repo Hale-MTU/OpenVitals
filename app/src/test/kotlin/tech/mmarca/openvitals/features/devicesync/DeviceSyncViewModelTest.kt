@@ -94,6 +94,9 @@ class DeviceSyncViewModelTest {
         beverageStore = mockk(relaxed = true),
         foodDao = mockk(relaxed = true),
         mirrorDatabase = mockk(relaxed = true),
+        medicalDocuments = mockk(relaxed = true),
+        offlineMaps = mockk(relaxed = true),
+        elevationTiles = mockk(relaxed = true),
     )
 
     // Medical records.
@@ -246,6 +249,9 @@ class DeviceSyncViewModelTest {
             beverageStore = mockk(relaxed = true),
             foodDao = mockk(relaxed = true),
             mirrorDatabase = mockk(relaxed = true),
+            medicalDocuments = mockk(relaxed = true),
+            offlineMaps = mockk(relaxed = true),
+            elevationTiles = mockk(relaxed = true),
         )
         viewModel.startHosting(grantedSeconds = 120)
         viewModel.startSync()

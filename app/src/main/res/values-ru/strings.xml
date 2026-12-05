@@ -3978,4 +3978,6 @@
     <string name="health_mirror_waiting_permission">Для некоторых нужно разрешение на запись в Health Connect.</string>
     <string name="health_mirror_refused">Отклонено Health Connect: %1$s</string>
     <string name="health_mirror_discard_refused">Удалить отклонённые записи</string>
+    <string name="device_sync_category_files">Файлы (%1$s)</string>
+    <string name="device_sync_files_note">Сохранённые медицинские документы, офлайн-карты и тайлы высот. Отправляются только файлы, которых нет на другом телефоне; большой файл передаётся по Bluetooth несколько минут.</string>
 </resources>

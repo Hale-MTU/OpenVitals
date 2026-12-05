@@ -3976,4 +3976,6 @@
     <string name="health_mirror_waiting_permission">Для деяких потрібен дозвіл на запис у Health Connect.</string>
     <string name="health_mirror_refused">Відхилено Health Connect: %1$s</string>
     <string name="health_mirror_discard_refused">Видалити відхилені записи</string>
+    <string name="device_sync_category_files">Файли (%1$s)</string>
+    <string name="device_sync_files_note">Збережені медичні документи, офлайн-карти й тайли висот. Надсилаються лише файли, яких немає на іншому телефоні; великий файл передається через Bluetooth кілька хвилин.</string>
 </resources>

@@ -88,6 +88,18 @@ Three more things the app keeps outside Health Connect travel with their categor
 - **Drinks and foods** you made travel with the hydration and nutrition categories. A drink or food is keyed by its id and the time it was last changed, so an unchanged one is already present. When both phones changed it, the later change wins; deleting one is a change like any other. One last changed before this version (time 0) is added where missing and never replaces one. Each phone keeps its own order of the list.
 - **Recording markers and the CoMaps guidance** of a workout travel with the workouts category. Each phone files them under its own id for the workout, so they travel under the workout's sync fingerprint and are filed on arrival under the receiving phone's copy of that workout, found by that fingerprint or by its start time. A workout that already has markers on this phone keeps them.
 
+## Files
+
+The **Files** category, off unless chosen, carries the medical documents you kept from imports, offline map packs, and elevation tiles. The picker shows how much this phone holds.
+
+- Each phone first sends an inventory: the files it holds and the kinds it takes. It then waits up to thirty seconds for the other phone's, and sends only the files of a kind the other phone chose and does not hold. A phone that did not choose files sends no inventory and is sent none. Files go first, so the inventories cross before the records.
+- A map or tile is the same file on both phones when its name and size match; a medical document when its content hash does.
+- A file travels in pieces of 180 KB, each written as it arrives, and is checked against its hash before it is filed. A link that drops mid-file starts that file over at the next sync; the pieces wait in the app's `device_sync` folder, which a phone transfer leaves behind.
+- A medical document arrives with the records it gave. They are named by their source's FHIR address, type and id, and linked to the receiving phone's own source for that address, the one its synced medical records are in.
+- Files are the slowest part of a sync: Bluetooth moves a large map in minutes.
+
+These are record types of their own inside ordinary batches, not new frames, so a phone on an older version, which does not list them, is never sent one.
+
 ## Medical Records
 
 The medical records category carries the FHIR records in Health Connect. It appears when this phone may write medical records and read at least one medical category. Sync never asks for these permissions: the Medical records area asks the first time it opens.

@@ -9,6 +9,7 @@ import tech.mmarca.openvitals.features.devicesync.protocol.SyncRole
 import tech.mmarca.openvitals.features.devicesync.store.ActivityExtrasSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.CatalogSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.CycleJournalSyncTypes
+import tech.mmarca.openvitals.features.devicesync.store.FileSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.MedicalHeldBack
 import tech.mmarca.openvitals.features.devicesync.store.MedicalRecordsSyncTypes
 
@@ -179,6 +180,9 @@ enum class DeviceSyncCategory(val types: List<String>) {
 
     /** FHIR records in Health Connect. They sync in full, whatever the range. */
     MEDICAL(MedicalRecordsSyncTypes.all),
+
+    /** Kept medical documents, offline map packs and elevation tiles. Off unless chosen: they can be large. */
+    FILES(FileSyncTypes.all),
 }
 
 /** The wizard's whole state, rendered step by step by the screen. */
@@ -195,6 +199,8 @@ data class DeviceSyncState(
     /** The syncable types this device can read and write. The picker offers only these. */
     val availableTypes: Set<String> = emptySet(),
     val selectedTypes: Set<String> = emptySet(),
+    /** Bytes of the files this phone holds, shown beside the files category. */
+    val heldFileBytes: Long = 0L,
     /** Write the other phone's records even when this phone already has them. Off by default. */
     val rewriteExisting: Boolean = false,
     val progress: SyncProgress? = null,

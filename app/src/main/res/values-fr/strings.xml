@@ -3944,4 +3944,6 @@
     <string name="health_mirror_waiting_permission">Certains ont besoin de l\'autorisation d\'écrire dans Health Connect.</string>
     <string name="health_mirror_refused">Refusés par Health Connect : %1$s</string>
     <string name="health_mirror_discard_refused">Abandonner les enregistrements refusés</string>
+    <string name="device_sync_category_files">Fichiers (%1$s)</string>
+    <string name="device_sync_files_note">Documents médicaux conservés, cartes hors ligne et tuiles d\'altitude. Seuls les fichiers absents de l\'autre téléphone sont envoyés ; un gros fichier prend plusieurs minutes par Bluetooth.</string>
 </resources>

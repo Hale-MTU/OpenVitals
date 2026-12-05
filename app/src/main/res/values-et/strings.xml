@@ -3911,4 +3911,6 @@
     <string name="health_mirror_waiting_permission">Mõne jaoks on vaja luba Health Connecti kirjutamiseks.</string>
     <string name="health_mirror_refused">Health Connect lükkas tagasi: %1$s</string>
     <string name="health_mirror_discard_refused">Loobu tagasi lükatud kirjetest</string>
+    <string name="device_sync_category_files">Failid (%1$s)</string>
+    <string name="device_sync_files_note">Säilitatud meditsiinidokumendid, võrguühenduseta kaardid ja kõrgusandmete ruudud. Saadetakse ainult failid, mis teisel telefonil puuduvad; suur fail võtab Bluetoothi kaudu mitu minutit.</string>
 </resources>

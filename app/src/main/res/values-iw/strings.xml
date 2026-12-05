@@ -150,4 +150,6 @@
     <string name="health_mirror_waiting_permission">חלקן צריכות הרשאה לכתוב ל-Health Connect.</string>
     <string name="health_mirror_refused">נדחו על ידי Health Connect: %1$s</string>
     <string name="health_mirror_discard_refused">מחיקת הרשומות שנדחו</string>
+    <string name="device_sync_category_files">קבצים (%1$s)</string>
+    <string name="device_sync_files_note">מסמכים רפואיים שנשמרו, מפות לא מקוונות ואריחי גובה. נשלחים רק קבצים שחסרים בטלפון השני; קובץ גדול לוקח דקות ב-Bluetooth.</string>
 </resources>

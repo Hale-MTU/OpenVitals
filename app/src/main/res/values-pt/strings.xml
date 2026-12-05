@@ -3938,4 +3938,6 @@
     <string name="health_mirror_waiting_permission">Alguns precisam de permissão para escrever no Health Connect.</string>
     <string name="health_mirror_refused">Recusados pelo Health Connect: %1$s</string>
     <string name="health_mirror_discard_refused">Descartar os registos recusados</string>
+    <string name="device_sync_category_files">Ficheiros (%1$s)</string>
+    <string name="device_sync_files_note">Documentos médicos guardados, mapas offline e mosaicos de altitude. Só são enviados os ficheiros que faltam ao outro telemóvel; um ficheiro grande demora minutos por Bluetooth.</string>
 </resources>
