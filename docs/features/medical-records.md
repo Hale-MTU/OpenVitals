@@ -47,6 +47,8 @@ A record shows its main fields, its source, and its raw FHIR, which can be selec
 
 A lab result or vital sign shows its value, its unit and its reference range as text. A High or Low flag appears only when the lab set it. OpenVitals computes nothing from the values.
 
+A medication or a prescription shows its dosage as written and, where the record gives them, the dose, how often it is taken, the route, the reason and its note. A medication with an end date shows the period it covers. How often is put into words from the record's own numbers: "2 times every day", "Every 8 hours", the days of the week, the times of day, "As needed". A timing those words cannot say, such as one counted in minutes, shows the record's own text for it, or only in the raw FHIR. A drug definition shows its form and each ingredient with its strength.
+
 A reference to another record shows that record's name when it can be read. When its category is declined, the row says that access is needed.
 
 A record OpenVitals added can be deleted, after a confirmation. A record another app added cannot. Its source row offers a button that opens Health Connect's data screens, where it can be deleted.
@@ -121,8 +123,9 @@ Every kind of record Health Connect holds can be typed in. The **+** button on t
 
 - **Vaccine:** the name, completed or not done, the date given, and a lot number.
 - **Allergy:** the substance, active, inactive or resolved, when it began, the reaction, and how serious it is.
-- **Medication:** the name, active, completed, intended, stopped, on hold or not taken, since when, and the dosage. It is a FHIR MedicationStatement: what the person takes.
+- **Medication:** the name, active, completed, intended, stopped, on hold or not taken, since when, until when, and how it is taken. It is a FHIR MedicationStatement: what the person takes. The end may lie after today, for a course still running, but not before the start.
 - **Prescription:** the medication, active, on hold, completed, stopped, cancelled or draft, the day it was prescribed, how to take it, and who prescribed it. It is a FHIR MedicationRequest with the intent `order`.
+- **How a medication or a prescription is taken:** the dosage in words, and beside it, all optional, the dose each time with its unit, how many times in how many hours, days, weeks or months, whether it is taken only when needed, the route, and the reason. These are saved as a FHIR Dosage (`doseAndRate`, `timing.repeat`, `asNeededBoolean`, `route`) and `reasonCode`, so another app reading the record gets numbers and not only a sentence. A dose or a count that is typed has to be a number above zero.
 - **Condition:** the name, active, recurrence, relapse, in remission, resolved or inactive, and when it began.
 - **Visit:** what it was, its status (finished, planned, arrived, triaged, in progress, on leave or cancelled), the setting (outpatient, emergency, inpatient, acute or non-acute inpatient, observation stay, short stay, pre-admission, home visit, virtual or in the field), the date, the reason, the doctor, the clinic or hospital, and the place. It is a FHIR Encounter.
 - **Procedure:** the name, completed, in preparation, in progress, on hold, stopped or not done, the date, the reason, who performed it, the clinic or hospital, and the place.
@@ -146,7 +149,7 @@ Every kind but a visit, a doctor, a doctor's role, a clinic, a place and the per
 
 Records typed in go to one source, "Entered in OpenVitals". Each one points at the owner's own Patient record, which the first entry writes. Its name and birth date come from a Patient record OpenVitals can read. When there is none, the first entry asks for a name once, and a birth date if the user wants.
 
-A record typed in here can be edited from its detail screen. Fields the form does not show are kept. Each save records its time in the record, so phone-to-phone sync can tell which edit is newer.
+A record typed in here can be edited from its detail screen. Fields the form does not show are kept. That holds inside a dosage too: a second dosage, a site, a rate, an instruction for the patient, the days and times of day, and a code beside a route or a reason the user left alone all stay as they were. Each save records its time in the record, so phone-to-phone sync can tell which edit is newer.
 
 ## Exporting
 

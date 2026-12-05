@@ -31,6 +31,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import tech.mmarca.openvitals.data.repository.contract.CycleJournalRepository
 import tech.mmarca.openvitals.data.repository.contract.CyclePreferences
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsRepository
+import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
 import tech.mmarca.openvitals.data.repository.contract.PillIntakeRepository
 import tech.mmarca.openvitals.features.devicesync.store.CompositeSyncStore
 import tech.mmarca.openvitals.features.devicesync.store.CycleJournalSyncStore
@@ -38,6 +39,8 @@ import tech.mmarca.openvitals.features.devicesync.store.CycleJournalSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.MedicalHeldBack
 import tech.mmarca.openvitals.features.devicesync.store.MedicalRecordsSyncStore
 import tech.mmarca.openvitals.features.devicesync.store.MedicalRecordsSyncTypes
+import tech.mmarca.openvitals.features.devicesync.store.MedicationSyncStore
+import tech.mmarca.openvitals.features.devicesync.store.MedicationSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.medicalSyncReportText
 import tech.mmarca.openvitals.features.homewidgets.refreshPlacedHomeWidgets
 import javax.inject.Inject
@@ -86,6 +89,7 @@ class DeviceSyncViewModel @Inject constructor(
     private val cyclePreferences: CyclePreferences,
     private val pillIntakeRepository: PillIntakeRepository,
     private val medicalRecords: MedicalRecordsRepository,
+    private val medications: MedicationRepository,
     private val reportStore: DeviceSyncReportStore,
     private val recordingController: ActivityRecordingController,
     private val dispatchers: DispatcherProvider,
@@ -157,13 +161,13 @@ class DeviceSyncViewModel @Inject constructor(
         viewModelScope.launch {
             val granted = runCatching { healthConnectManager.grantedPermissions() }
                 .getOrNull() ?: return@launch
-            // Syncable here only with both a read and a write grant. The journal needs none.
+            // Syncable here only with both a read and a write grant. The journal and the medications are the app's own and need none.
             val available = syncableTypePermissionSuffix
                 .filterValues { suffix ->
                     healthReadPermission(suffix) in granted &&
                         healthWritePermission(suffix) in granted
                 }
-                .keys + CycleJournalSyncTypes.all + CatalogSyncTypes.all + ActivityExtrasSyncTypes.all + medicalTypes() +
+                .keys + CycleJournalSyncTypes.all + MedicationSyncTypes.all + CatalogSyncTypes.all + ActivityExtrasSyncTypes.all + medicalTypes() +
                 FileSyncTypes.all
             val fileBytes = runCatching { fileKinds.sumOf { kind -> kind.held().sumOf { it.file.length() } } }.getOrDefault(0L)
             _uiState.update { state ->
@@ -400,6 +404,7 @@ class DeviceSyncViewModel @Inject constructor(
                     FileSyncTypes.all.toSet() to fileStore,
                     syncableRecordTypes.toSet() to healthConnectStore,
                     CycleJournalSyncTypes.all.toSet() to journalStore,
+                    MedicationSyncTypes.all.toSet() to MedicationSyncStore(medications, window.first, window.second),
                     MedicalRecordsSyncTypes.all.toSet() to medicalStore,
                     CatalogSyncTypes.all.toSet() to catalogStore,
                     ActivityExtrasSyncTypes.all.toSet() to extrasStore,

@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 19,
-    "identityHash": "e9ed0e8b02ab9bf8b836fba96acfd5ec",
+    "identityHash": "c909a77caebeeb6b94b846913740bd91",
     "entities": [
       {
         "tableName": "beverages",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `category` TEXT, `volume_milliliters` REAL NOT NULL, `hydration_multiplier` REAL NOT NULL, `is_preloaded` INTEGER NOT NULL, `is_deleted` INTEGER NOT NULL, `sort_order` INTEGER NOT NULL, `energy_kcal` REAL, `protein_grams` REAL, `total_carbohydrate_grams` REAL, `total_fat_grams` REAL, `dietary_fiber_grams` REAL, `sugar_grams` REAL, `saturated_fat_grams` REAL, `sodium_grams` REAL, `potassium_grams` REAL, `calcium_grams` REAL, `caffeine_grams` REAL, `updated_at_millis` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `category` TEXT, `volume_milliliters` REAL NOT NULL, `hydration_multiplier` REAL NOT NULL, `is_preloaded` INTEGER NOT NULL, `is_deleted` INTEGER NOT NULL, `sort_order` INTEGER NOT NULL, `energy_kcal` REAL, `protein_grams` REAL, `total_carbohydrate_grams` REAL, `total_fat_grams` REAL, `dietary_fiber_grams` REAL, `sugar_grams` REAL, `saturated_fat_grams` REAL, `sodium_grams` REAL, `potassium_grams` REAL, `calcium_grams` REAL, `caffeine_grams` REAL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -109,13 +109,6 @@
             "fieldPath": "caffeineGrams",
             "columnName": "caffeine_grams",
             "affinity": "REAL"
-          },
-          {
-            "fieldPath": "updatedAtMillis",
-            "columnName": "updated_at_millis",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "0"
           }
         ],
         "primaryKey": {
@@ -503,7 +496,7 @@
       },
       {
         "tableName": "foods",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `category` TEXT, `amount_grams` REAL NOT NULL, `is_deleted` INTEGER NOT NULL, `sort_order` INTEGER NOT NULL, `updated_at_millis` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `category` TEXT, `amount_grams` REAL NOT NULL, `is_deleted` INTEGER NOT NULL, `sort_order` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -539,13 +532,6 @@
             "columnName": "sort_order",
             "affinity": "INTEGER",
             "notNull": true
-          },
-          {
-            "fieldPath": "updatedAtMillis",
-            "columnName": "updated_at_millis",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "0"
           }
         ],
         "primaryKey": {
@@ -847,11 +833,346 @@
             "createSql": "CREATE INDEX IF NOT EXISTS `index_medical_document_records_data_source_id_resource_type_resource_id` ON `${TABLE_NAME}` (`data_source_id`, `resource_type`, `resource_id`)"
           }
         ]
+      },
+      {
+        "tableName": "medications",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `nickname` TEXT, `form` TEXT NOT NULL, `strength_value` REAL, `strength_unit` TEXT, `active_ingredient` TEXT, `codings` TEXT NOT NULL, `note` TEXT NOT NULL, `color` TEXT, `start_date` TEXT NOT NULL, `end_date` TEXT, `archived_at_millis` INTEGER, `origin_source_uri` TEXT, `origin_resource_type` TEXT, `origin_resource_id` TEXT, `created_at_millis` INTEGER NOT NULL, `updated_at_millis` INTEGER NOT NULL, `deleted_at_millis` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nickname",
+            "columnName": "nickname",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "form",
+            "columnName": "form",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "strengthValue",
+            "columnName": "strength_value",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "strengthUnit",
+            "columnName": "strength_unit",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "activeIngredient",
+            "columnName": "active_ingredient",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "codings",
+            "columnName": "codings",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "color",
+            "columnName": "color",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "startDate",
+            "columnName": "start_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endDate",
+            "columnName": "end_date",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "archivedAtMillis",
+            "columnName": "archived_at_millis",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "originSourceUri",
+            "columnName": "origin_source_uri",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "originResourceType",
+            "columnName": "origin_resource_type",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "originResourceId",
+            "columnName": "origin_resource_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdAtMillis",
+            "columnName": "created_at_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtMillis",
+            "columnName": "updated_at_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deletedAtMillis",
+            "columnName": "deleted_at_millis",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "medication_schedules",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`medication_id` TEXT NOT NULL, `effective_from` TEXT NOT NULL, `effective_to` TEXT, `kind` TEXT NOT NULL, `days_of_week` INTEGER NOT NULL, `interval_days` INTEGER, `cycle_on_days` INTEGER, `cycle_off_days` INTEGER, `anchor_date` TEXT, `default_quantity` REAL, PRIMARY KEY(`medication_id`, `effective_from`))",
+        "fields": [
+          {
+            "fieldPath": "medicationId",
+            "columnName": "medication_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "effectiveFrom",
+            "columnName": "effective_from",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "effectiveTo",
+            "columnName": "effective_to",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "daysOfWeek",
+            "columnName": "days_of_week",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "intervalDays",
+            "columnName": "interval_days",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "cycleOnDays",
+            "columnName": "cycle_on_days",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "cycleOffDays",
+            "columnName": "cycle_off_days",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "anchorDate",
+            "columnName": "anchor_date",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "defaultQuantity",
+            "columnName": "default_quantity",
+            "affinity": "REAL"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "medication_id",
+            "effective_from"
+          ]
+        }
+      },
+      {
+        "tableName": "medication_schedule_times",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`medication_id` TEXT NOT NULL, `effective_from` TEXT NOT NULL, `time` TEXT NOT NULL, `quantity` REAL NOT NULL, PRIMARY KEY(`medication_id`, `effective_from`, `time`))",
+        "fields": [
+          {
+            "fieldPath": "medicationId",
+            "columnName": "medication_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "effectiveFrom",
+            "columnName": "effective_from",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "time",
+            "columnName": "time",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "quantity",
+            "columnName": "quantity",
+            "affinity": "REAL",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "medication_id",
+            "effective_from",
+            "time"
+          ]
+        }
+      },
+      {
+        "tableName": "medication_doses",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`medication_id` TEXT NOT NULL, `slot` TEXT NOT NULL, `date` TEXT NOT NULL, `status` TEXT NOT NULL, `quantity` REAL, `taken_at_millis` INTEGER, `zone_offset_seconds` INTEGER, `updated_at_millis` INTEGER NOT NULL, PRIMARY KEY(`medication_id`, `slot`))",
+        "fields": [
+          {
+            "fieldPath": "medicationId",
+            "columnName": "medication_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "slot",
+            "columnName": "slot",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "date",
+            "columnName": "date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "quantity",
+            "columnName": "quantity",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "takenAtMillis",
+            "columnName": "taken_at_millis",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "zoneOffsetSeconds",
+            "columnName": "zone_offset_seconds",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "updatedAtMillis",
+            "columnName": "updated_at_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "medication_id",
+            "slot"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_medication_doses_date",
+            "unique": false,
+            "columnNames": [
+              "date"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_medication_doses_date` ON `${TABLE_NAME}` (`date`)"
+          }
+        ]
+      },
+      {
+        "tableName": "medication_reminder_slots",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`medication_id` TEXT NOT NULL, `slot` TEXT NOT NULL, `due_at_millis` INTEGER NOT NULL, `notified_at_millis` INTEGER, `follow_up_at_millis` INTEGER, `snoozed_until_millis` INTEGER, PRIMARY KEY(`medication_id`, `slot`))",
+        "fields": [
+          {
+            "fieldPath": "medicationId",
+            "columnName": "medication_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "slot",
+            "columnName": "slot",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dueAtMillis",
+            "columnName": "due_at_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "notifiedAtMillis",
+            "columnName": "notified_at_millis",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "followUpAtMillis",
+            "columnName": "follow_up_at_millis",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "snoozedUntilMillis",
+            "columnName": "snoozed_until_millis",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "medication_id",
+            "slot"
+          ]
+        }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e9ed0e8b02ab9bf8b836fba96acfd5ec')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c909a77caebeeb6b94b846913740bd91')"
     ]
   }
 }

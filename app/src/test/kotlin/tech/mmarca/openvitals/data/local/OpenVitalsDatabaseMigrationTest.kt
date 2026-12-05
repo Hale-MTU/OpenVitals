@@ -1,9 +1,11 @@
 package tech.mmarca.openvitals.data.local
 
 import androidx.sqlite.db.SupportSQLiteDatabase
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OpenVitalsDatabaseMigrationTest {
@@ -80,6 +82,29 @@ class OpenVitalsDatabaseMigrationTest {
                 match { it.contains("CREATE TABLE IF NOT EXISTS `pill_intakes`") && it.contains("PRIMARY KEY(`date`)") },
             )
         }
+    }
+
+    @Test
+    fun `version eighteen adds the medication tables, each keyed so a dose or a time cannot be there twice`() {
+        val statements = mutableListOf<String>()
+        val db = mockk<SupportSQLiteDatabase>(relaxed = true)
+        every { db.execSQL(any()) } answers { statements += firstArg<String>() }
+
+        OpenVitalsDatabase.MIGRATION_18_19.migrate(db)
+
+        fun table(name: String) = statements.single { it.contains("CREATE TABLE IF NOT EXISTS `$name`") }
+        assertEquals(18, OpenVitalsDatabase.MIGRATION_18_19.startVersion)
+        assertEquals(19, OpenVitalsDatabase.MIGRATION_18_19.endVersion)
+        assertEquals(6, statements.size)
+        assertTrue(table("medications").contains("PRIMARY KEY(`id`)"))
+        assertTrue(table("medications").contains("`deleted_at_millis` INTEGER,"))
+        assertTrue(table("medication_schedules").contains("PRIMARY KEY(`medication_id`, `effective_from`)"))
+        assertTrue(table("medication_schedule_times").contains("PRIMARY KEY(`medication_id`, `effective_from`, `time`)"))
+        assertTrue(table("medication_doses").contains("PRIMARY KEY(`medication_id`, `slot`)"))
+        assertTrue(table("medication_reminder_slots").contains("PRIMARY KEY(`medication_id`, `slot`)"))
+        assertTrue(statements.contains("CREATE INDEX IF NOT EXISTS `index_medication_doses_date` ON `medication_doses` (`date`)"))
+        // Creation only: nothing that exists is altered, dropped or copied.
+        assertTrue(statements.none { it.startsWith("ALTER") || it.startsWith("DROP") || it.startsWith("INSERT") })
     }
 
     @Test
@@ -233,11 +258,11 @@ class OpenVitalsDatabaseMigrationTest {
     }
 
     @Test
-    fun `migration 18 to 19 gives drinks and foods an edit time, at 0 for every row already there`() {
+    fun `migration 19 to 20 gives drinks and foods an edit time, at 0 for every row already there`() {
         // A relaxed cursor finds no column, so both are added.
         val db = mockk<SupportSQLiteDatabase>(relaxed = true)
 
-        OpenVitalsDatabase.MIGRATION_18_19.migrate(db)
+        OpenVitalsDatabase.MIGRATION_19_20.migrate(db)
 
         verify { db.execSQL("ALTER TABLE `beverages` ADD COLUMN `updated_at_millis` INTEGER NOT NULL DEFAULT 0") }
         verify { db.execSQL("ALTER TABLE `foods` ADD COLUMN `updated_at_millis` INTEGER NOT NULL DEFAULT 0") }

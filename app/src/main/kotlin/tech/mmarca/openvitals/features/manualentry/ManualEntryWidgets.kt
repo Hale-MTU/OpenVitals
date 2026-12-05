@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.LocalDrink
 import androidx.compose.material.icons.outlined.LunchDining
+import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -72,6 +73,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsCardStyle
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.theme.HydrationColor
+import tech.mmarca.openvitals.ui.theme.MedicalRecordsColor
 import tech.mmarca.openvitals.ui.theme.CycleColor
 import tech.mmarca.openvitals.ui.theme.MindfulnessColor
 import tech.mmarca.openvitals.ui.theme.NutritionColor
@@ -269,8 +271,9 @@ internal fun manualEntryWidgetSpecs(
     onOpenCycleEntry: () -> Unit,
     onOpenWorkoutPlans: () -> Unit = {},
     onOpenFoodEntry: () -> Unit = {},
+    onOpenMedications: (() -> Unit)? = null,
 ): List<ManualEntryWidgetSpec> {
-    return listOf(
+    return listOfNotNull(
         metricTileWidgetSpec(
             id = ManualEntryWidgetId.HYDRATION,
             titleRes = R.string.manual_entry_hydration_label,
@@ -383,6 +386,17 @@ internal fun manualEntryWidgetSpecs(
             isEditingWidgets = isEditingWidgets,
             onOpen = onOpenCycleEntry,
         ),
+        // No way in means no tile: the grid neither shows it nor offers to add it.
+        onOpenMedications?.let { open ->
+            metricTileWidgetSpec(
+                id = ManualEntryWidgetId.MEDICATIONS,
+                titleRes = R.string.medications_title,
+                icon = Icons.Outlined.Medication,
+                accentColor = MedicalRecordsColor,
+                isEditingWidgets = isEditingWidgets,
+                onOpen = open,
+            )
+        },
     )
 }
 

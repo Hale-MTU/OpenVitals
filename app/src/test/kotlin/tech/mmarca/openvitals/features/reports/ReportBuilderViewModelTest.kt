@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.features.reports
 
 import android.util.Log
+import androidx.lifecycle.SavedStateHandle
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -26,6 +27,8 @@ import tech.mmarca.openvitals.data.repository.report.ReportProgress
 import tech.mmarca.openvitals.domain.model.NutritionNutrientGroup
 import tech.mmarca.openvitals.domain.model.ReportGranularity
 import tech.mmarca.openvitals.domain.model.ReportMetric
+import tech.mmarca.openvitals.navigation.REPORT_ONLY_ARG
+import tech.mmarca.openvitals.navigation.REPORT_ONLY_MEDICATIONS
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -45,6 +48,7 @@ class ReportBuilderViewModelTest {
         every { service.metricTitle(any()) } answers { firstArg<ReportMetric>().name }
         every { service.requestablePermissionsFor(any()) } returns emptySet()
         every { service.medicalRecordsAvailable() } returns false
+        coEvery { service.medicationsAvailable() } returns false
     }
 
     @After
@@ -53,6 +57,9 @@ class ReportBuilderViewModelTest {
     }
 
     private fun viewModel() = ReportBuilderViewModel(service)
+
+    /** As the medications screen opens it, to export the list. */
+    private fun medicationListViewModel() = ReportBuilderViewModel(service, SavedStateHandle(mapOf(REPORT_ONLY_ARG to REPORT_ONLY_MEDICATIONS)))
 
     @Test fun `build cannot start with nothing selected`() = runTest {
         val viewModel = viewModel()
@@ -86,6 +93,47 @@ class ReportBuilderViewModelTest {
                 includeMedicalRecords = true,
             )
         }
+    }
+
+    @Test fun `opened for the list of medications, the builder has them ticked and builds with nothing else`() = runTest {
+        coEvery { service.medicationsAvailable() } returns true
+        coEvery { service.build(any(), any(), any(), any(), any(), any(), any(), any()) } returns File("/tmp/openvitals-report-test.pdf")
+        val viewModel = medicationListViewModel()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.canBuild)
+        viewModel.buildReport()
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) {
+            service.build(
+                metrics = emptySet(),
+                granularity = any(),
+                start = any(),
+                end = any(),
+                onProgress = any(),
+                cancellation = any(),
+                includeMedicalRecords = false,
+                includeMedications = true,
+            )
+        }
+    }
+
+    @Test fun `medications are offered only where one is tracked, are ticked by hand, and select all leaves them out`() = runTest {
+        val none = medicationListViewModel()
+        advanceUntilIdle()
+        assertFalse(none.uiState.value.medicationsAvailable)
+        assertFalse(none.uiState.value.canBuild)
+
+        coEvery { service.medicationsAvailable() } returns true
+        val offered = viewModel()
+        advanceUntilIdle()
+        offered.selectAllMetrics()
+        assertTrue(offered.uiState.value.medicationsAvailable)
+        assertFalse(offered.uiState.value.includeMedications)
+        offered.clearMetrics()
+        offered.toggleMedications()
+        assertTrue(offered.uiState.value.canBuild)
     }
 
     @Test fun `select all leaves medical records out, and a device without them never offers them`() = runTest {

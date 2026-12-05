@@ -2,6 +2,7 @@ package tech.mmarca.openvitals.features.devicesync
 
 import tech.mmarca.openvitals.data.repository.contract.FakeCycleJournalRepository
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicalRecordsRepository
+import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
 import tech.mmarca.openvitals.data.repository.contract.FakePillIntakeRepository
 import tech.mmarca.openvitals.data.repository.contract.FakePreferences
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncByteTransport
@@ -88,6 +89,7 @@ class DeviceSyncViewModelTest {
         cyclePreferences = FakePreferences(),
         pillIntakeRepository = FakePillIntakeRepository(),
         medicalRecords = medicalRecords,
+        medications = FakeMedicationRepository(),
         reportStore = mockk(relaxed = true),
         recordingController = recordingController,
         dispatchers = mainDispatcherRule.dispatcherProvider,
@@ -243,6 +245,7 @@ class DeviceSyncViewModelTest {
             cyclePreferences = FakePreferences(),
             pillIntakeRepository = FakePillIntakeRepository(),
             medicalRecords = FakeMedicalRecordsRepository(),
+            medications = FakeMedicationRepository(),
             reportStore = mockk(relaxed = true),
             recordingController = recordingController,
             dispatchers = dispatchers,

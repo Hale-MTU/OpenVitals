@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.domain.medical
 
 import java.time.LocalDate
+import java.time.LocalTime
 import tech.mmarca.openvitals.domain.model.MedicalCategory
 
 /** The kinds of record a person can reasonably type. */
@@ -76,6 +77,10 @@ enum class ManualRecordKind(
     val hasNote: Boolean
         get() = this != VISIT && !isDirectory
 
+    /** A medication or a prescription: what says how much is taken, how often, and why. */
+    val hasDosage: Boolean
+        get() = this == MEDICATION || this == PRESCRIPTION
+
     /** The owner's Patient record is written with the first entry and edited, never added. */
     val canAdd: Boolean
         get() = this != PATIENT
@@ -126,6 +131,36 @@ data class ManualDirectory(
 }
 
 /**
+ * How a medication is taken, beside the dosage as written. [dose] is the amount each time, as
+ * typed, in [doseUnit], such as "tablet" or "mg". It is taken [frequency] times every [period]
+ * [periodUnit], one of FHIR's units of time. [daysOfWeek] are FHIR's day codes and [timesOfDay]
+ * the times on the clock: the form shows neither, and both survive an edit. [route] is how it is
+ * given, such as "oral".
+ */
+data class ManualDosage(
+    val dose: String = "",
+    val doseUnit: String = "",
+    val frequency: String = "",
+    val period: String = "1",
+    val periodUnit: String = DosagePeriodUnits.first(),
+    val daysOfWeek: List<String> = emptyList(),
+    val timesOfDay: List<LocalTime> = emptyList(),
+    val asNeeded: Boolean = false,
+    val route: String = "",
+) {
+    /** The times taken in each period, when one was typed and it is a count. */
+    val frequencyCount: Int? get() = frequency.trim().toIntOrNull()?.takeIf { it > 0 }
+
+    /** The length of the period, in [periodUnit]. FHIR allows a fraction, such as half a day. */
+    val periodLength: java.math.BigDecimal? get() = period.toDecimalOrNull()?.takeIf { it.signum() > 0 }
+
+    /** A dose that is typed is an amount above zero, and a frequency a count over a period that has a length. */
+    val isValid: Boolean
+        get() = (dose.isBlank() || dose.toDecimalOrNull()?.let { it.signum() > 0 } == true) &&
+            (frequency.isBlank() || (frequencyCount != null && periodLength != null))
+}
+
+/**
  * What a manual entry form holds. [date] is when a vaccine was given, a visit or procedure took
  * place or a lab sample was taken (all required), when a medication was started, or when an
  * allergy or condition began. [detail] is a vaccine's lot number, an allergy's reaction, a
@@ -139,7 +174,8 @@ data class ManualDirectory(
  * [doctor] the family doctor. A vital sign, social history or pregnancy
  * record says one [measure]: its value is [result] (with [secondResult], the diastolic, for a blood
  * pressure, and [unit] the UCUM code typed in), [answer] for a coded one, whose words are in
- * [result], or [valueDate].
+ * [result], or [valueDate]. A medication or a prescription says how it is taken in [dosage] and
+ * why in [reason]; a medication that ended says when in [endDate].
  */
 data class ManualRecordDraft(
     val kind: ManualRecordKind,
@@ -165,14 +201,21 @@ data class ManualRecordDraft(
     val place: ManualReference? = null,
     val familyName: String = "",
     val gender: String? = null,
+    val dosage: ManualDosage = ManualDosage(),
+    val endDate: LocalDate? = null,
+    val reason: String = "",
 ) {
     /** True when the date lies after [today] for a status that is not still ahead. */
     fun hasFutureDate(today: LocalDate): Boolean = date != null && date.isAfter(today) && status !in kind.futureStatuses
 
+    /** True when a medication is said to have ended before it started. */
+    val endsBeforeStart: Boolean get() = date != null && endDate != null && endDate.isBefore(date)
+
     /**
      * A name is needed, except where a measure names the record; a dated kind needs its date, a lab
      * result its result, and a measured kind a value its measure can take. Only what is still
-     * ahead may be dated ahead.
+     * ahead may be dated ahead. A medication ends after it starts, and a dosage that is typed is
+     * one FHIR can hold.
      */
     fun isComplete(today: LocalDate): Boolean =
         (name.isNotBlank() || (kind.isMeasured && measure != null && measure.value != MeasureValue.TEXT) ||
@@ -181,6 +224,7 @@ data class ManualRecordDraft(
             (!kind.needsDate || date != null) &&
             (kind != ManualRecordKind.LAB_RESULT || result.isNotBlank()) &&
             (!kind.isMeasured || hasMeasuredValue()) &&
+            (!kind.hasDosage || (dosage.isValid && !endsBeforeStart)) &&
             !hasFutureDate(today)
 
     private fun hasMeasuredValue(): Boolean = when (measure?.value) {
@@ -205,6 +249,9 @@ private val ObservationStatuses = listOf("final", "registered", "preliminary", "
  * home, virtual and field.
  */
 val VisitSettings: List<String> = listOf("AMB", "EMER", "IMP", "ACUTE", "NONAC", "OBSENC", "SS", "PRENC", "HH", "VR", "FLD")
+
+/** FHIR's units of time a dosage period is offered in, the default first: day, hour, week and month. */
+val DosagePeriodUnits: List<String> = listOf("d", "h", "wk", "mo")
 
 /** FHIR's administrative genders. */
 val Genders: List<String> = listOf("female", "male", "other", "unknown")

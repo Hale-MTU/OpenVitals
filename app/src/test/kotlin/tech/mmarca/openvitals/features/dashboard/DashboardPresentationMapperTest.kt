@@ -226,7 +226,7 @@ class DashboardPresentationMapperTest {
         assertEquals(1f, display.widgets[DashboardWidgetId.STEPS]?.progress?.fraction)
         assertEquals(
             DashboardWidgetId.entries - DashboardWidgetId.WORKOUT -
-                DashboardWidgetId.MEDICAL_RECORDS - DashboardWidgetId.OPENWATCH,
+                DashboardWidgetId.MEDICAL_RECORDS - DashboardWidgetId.OPENWATCH - DashboardWidgetId.MEDICATIONS,
             display.widgets.keys.toList(),
         )
         // Including the ones a narrower mapper used to drop entirely.
@@ -250,7 +250,7 @@ class DashboardPresentationMapperTest {
         // No readings: the tiles are still there, empty, and the hero rings never disappear.
         assertEquals(
             DashboardWidgetId.entries - DashboardWidgetId.WORKOUT -
-                DashboardWidgetId.MEDICAL_RECORDS - DashboardWidgetId.OPENWATCH,
+                DashboardWidgetId.MEDICAL_RECORDS - DashboardWidgetId.OPENWATCH - DashboardWidgetId.MEDICATIONS,
             display.widgets.keys.toList(),
         )
         assertNotNull(display.widgets[DashboardWidgetId.STEPS])
@@ -459,7 +459,7 @@ class DashboardPresentationMapperTest {
 
         assertEquals(
             DashboardWidgetId.entries - DashboardWidgetId.WORKOUT -
-                DashboardWidgetId.MEDICAL_RECORDS - DashboardWidgetId.OPENWATCH,
+                DashboardWidgetId.MEDICAL_RECORDS - DashboardWidgetId.OPENWATCH - DashboardWidgetId.MEDICATIONS,
             display.widgets.keys.toList(),
         )
         assertEquals(display.widgets.keys, display.unsupportedIds)
@@ -520,5 +520,26 @@ class DashboardPresentationMapperTest {
         assertNull(without.widgets[DashboardWidgetId.OPENWATCH])
         assertEquals(tile, with.widgets[DashboardWidgetId.OPENWATCH]?.openWatch)
         assertFalse(with.widgets.getValue(DashboardWidgetId.OPENWATCH).showsNoDataMessage())
+    }
+
+    @Test
+    fun build_medicationsTile_materialisesOnlyWithAMedicationInUse_andLeadsWithWhatIsNotLogged() {
+        fun widget(tile: tech.mmarca.openvitals.features.medications.MedicationsTileDisplay?) = DashboardPresentationMapper.build(
+            data = DashboardData(date = LocalDate.now()),
+            dailyGoals = DashboardDailyGoals(),
+            unitFormatter = unitFormatter,
+            dateTimeFormatterProvider = dateTimeFormatterProvider,
+            medications = tile,
+        ).widgets[DashboardWidgetId.MEDICATIONS]
+        val evening = java.time.LocalDateTime.of(2026, 3, 10, 20, 0)
+        val counts = tech.mmarca.openvitals.domain.medication.PeriodCounts(taken = 2)
+        val ahead = tech.mmarca.openvitals.features.medications.MedicationsTileDisplay(counts, nextDose = evening)
+
+        assertNull(widget(null))
+        assertEquals(dateTimeFormatterProvider.shortTime().format(evening), widget(ahead)?.value?.value)
+        assertFalse(widget(ahead)!!.showsNoDataMessage())
+        assertEquals("1", widget(ahead.copy(today = counts.copy(notLogged = 1)))?.value?.value)
+        assertEquals("2", widget(ahead.copy(nextDose = null))?.value?.value)
+        assertEquals(dateTimeFormatterProvider.chartDay().format(evening), widget(ahead.copy(nextDoseSoon = false))?.value?.value)
     }
 }

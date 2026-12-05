@@ -72,9 +72,12 @@ internal fun medicalItems(
     return items
 }
 
-/** A lab row shows its value and the flag the lab set; the others their status. Untitled rows name their type. */
+/**
+ * A lab row shows its value and the flag the lab set; the others their status. Untitled rows name
+ * their type. A medication's dosage stands beside its name.
+ */
 private fun cells(row: ReportMedicalRow, lab: Boolean, labels: ReportPdfMedicalLabels): List<String> = listOf(
-    row.title ?: row.resourceType,
+    listOfNotNull(row.title ?: row.resourceType, row.dosage).joinToString(" · "),
     row.date?.let(labels.dateLabel) ?: EmptyCell,
     if (lab) {
         listOfNotNull(row.value, row.flag).joinToString(" · ").ifEmpty { EmptyCell }

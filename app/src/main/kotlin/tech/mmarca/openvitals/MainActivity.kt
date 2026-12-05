@@ -226,6 +226,8 @@ internal fun isSupportedOpenVitalsRoute(route: String): Boolean {
     if (route == Screen.ActivityEntry.createRoute(mode = Screen.ActivityEntryMode.RECORD)) return true
     if (route == Screen.HydrationEntry.route) return true
     if (route == Screen.FoodEntry.route) return true
+    // A medication reminder opens the day's doses.
+    if (route == Screen.Medications.route) return true
     // The cycle widget asks what to log today; a dated route would go stale after midnight.
     // Widgets drawn before the chooser existed still carry the day-log route.
     if (route == Screen.CycleEntryChooser.route || route == Screen.CycleEntry.route) return true

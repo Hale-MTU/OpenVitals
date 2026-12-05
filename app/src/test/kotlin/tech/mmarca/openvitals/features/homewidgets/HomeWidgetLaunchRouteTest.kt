@@ -53,6 +53,7 @@ class HomeWidgetLaunchRouteTest {
         assertTrue(isSupportedOpenVitalsRoute(Screen.HydrationEntryLogDrink.createRoute("coffee")))
         assertTrue(isSupportedOpenVitalsRoute(homeCycleWidgetEntryRoute()))
         assertTrue(isSupportedOpenVitalsRoute(homeStartActivityWidgetRoute()))
+        assertTrue(isSupportedOpenVitalsRoute(homeMedicationsWidgetRoute()))
     }
 
     @Test

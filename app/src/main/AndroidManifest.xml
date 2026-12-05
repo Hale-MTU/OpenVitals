@@ -528,6 +528,21 @@
         </receiver>
 
         <receiver
+            android:name=".features.medications.reminders.MedicationReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".features.medications.reminders.MedicationReminderBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".features.homewidgets.HomeMetricWidgetReceiver"
             android:exported="true">
             <intent-filter>
@@ -591,6 +606,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/home_cycle_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".features.homewidgets.HomeMedicationsWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/home_medications_widget_info" />
         </receiver>
 
         <receiver

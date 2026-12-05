@@ -98,6 +98,58 @@ class FhirSummariesTest {
     }
 
     @Test
+    fun `a medication shows its dose, how often, the route, until when, why, and its note`() {
+        val summary = summary(
+            """{"resourceType":"MedicationStatement","status":"completed","medicationCodeableConcept":{"text":"Amoxicillin"},""" +
+                """"effectivePeriod":{"start":"2026-09-20","end":"2026-09-27"},"reasonCode":[{"text":"Sinusitis"}],""" +
+                """"note":[{"text":"With food"}],"dosage":[{"text":"One capsule every 8 hours","route":{"text":"Oral"},""" +
+                """"timing":{"repeat":{"period":8,"periodUnit":"h","timeOfDay":["08:00:00"],"dayOfWeek":["mon"]}},""" +
+                """"doseAndRate":[{"doseQuantity":{"value":1,"unit":"capsule"}}]}]}""",
+        )
+
+        assertThat(summary.details).containsExactly(
+            SummaryDetail(SummaryField.DOSAGE, SummaryValue.Text("One capsule every 8 hours")),
+            SummaryDetail(SummaryField.DOSE, SummaryValue.Text("1 capsule")),
+            SummaryDetail(
+                SummaryField.TIMING,
+                SummaryValue.Timing(frequency = 1, period = 8, periodUnit = "h", daysOfWeek = listOf("mon"), timesOfDay = listOf("08:00:00")),
+            ),
+            SummaryDetail(SummaryField.ROUTE, SummaryValue.Text("Oral")),
+            SummaryDetail(SummaryField.PERIOD, SummaryValue.Text("2026-09-20 – 2026-09-27")),
+            SummaryDetail(SummaryField.REASON, SummaryValue.Text("Sinusitis")),
+            SummaryDetail(SummaryField.NOTE, SummaryValue.Text("With food")),
+        ).inOrder()
+    }
+
+    @Test
+    fun `a timing that cannot be said plainly shows its own words, and as needed stands alone`() {
+        val odd = summary(
+            """{"resourceType":"MedicationRequest","dosageInstruction":[{"timing":{"repeat":{"frequency":1,"period":0.5,"periodUnit":"d"},""" +
+                """"code":{"text":"Twice daily"}}}]}""",
+        )
+        val asNeeded = summary("""{"resourceType":"MedicationRequest","dosageInstruction":[{"asNeededCodeableConcept":{"text":"Pain"}}]}""")
+        val started = summary("""{"resourceType":"MedicationStatement","effectivePeriod":{"start":"2026-09-20"}}""")
+
+        assertThat(odd.details).containsExactly(SummaryDetail(SummaryField.TIMING, SummaryValue.Text("Twice daily")))
+        assertThat(asNeeded.details).containsExactly(SummaryDetail(SummaryField.TIMING, SummaryValue.Timing(asNeeded = true)))
+        assertThat(started.details).isEmpty()
+    }
+
+    @Test
+    fun `a drug definition shows its form and what it holds`() {
+        val summary = summary(
+            """{"resourceType":"Medication","code":{"text":"Paracetamol 500 mg"},"form":{"text":"Tablet"},"ingredient":[""" +
+                """{"itemCodeableConcept":{"text":"Paracetamol"},"strength":{"numerator":{"value":500,"unit":"mg"},""" +
+                """"denominator":{"value":1,"unit":"tablet"}}}]}""",
+        )
+
+        assertThat(summary.details).containsExactly(
+            SummaryDetail(SummaryField.TYPE, SummaryValue.Text("Tablet")),
+            SummaryDetail(SummaryField.INGREDIENT, SummaryValue.Text("Paracetamol 500 mg / 1 tablet")),
+        ).inOrder()
+    }
+
+    @Test
     fun `an encounter falls back to its class and shows its provider`() {
         val summary = FhirSummaries.summarize(sample("Encounter"))
 

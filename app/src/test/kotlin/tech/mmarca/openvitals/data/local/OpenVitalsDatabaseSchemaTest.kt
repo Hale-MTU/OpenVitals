@@ -51,7 +51,7 @@ class OpenVitalsDatabaseSchemaTest {
     @Test
     fun `migrating from the first version leaves the tables Room expects`() {
         for (start in listOf(1, 2)) {
-            val tables = replayMigrationsFrom(start)
+            val tables = replayMigrationsFrom(start).tables
             val expected = exportedDatabase(File(schemaDir, "${OpenVitalsDatabase.VERSION}.json"))
                 .getValue("entities").jsonArray
                 .associate { entity ->
@@ -64,6 +64,29 @@ class OpenVitalsDatabaseSchemaTest {
             for ((name, sql) in expected) {
                 assertEquals("table $name after migrating from version $start", sql, tables.getValue(name))
             }
+        }
+    }
+
+    /**
+     * Room checks a table's indices when it opens the database, and a fresh install gets them from
+     * Room itself. Only a device that came through the migrations can lack one, and it would fail
+     * at start-up, so the two are compared here.
+     */
+    @Test
+    fun `migrating from the first version leaves the indices Room expects`() {
+        val expected = exportedDatabase(File(schemaDir, "${OpenVitalsDatabase.VERSION}.json"))
+            .getValue("entities").jsonArray
+            .flatMap { entity ->
+                val table = entity.jsonObject.getValue("tableName").jsonPrimitive.content
+                entity.jsonObject["indices"]?.jsonArray.orEmpty().map { index ->
+                    index.jsonObject.getValue("name").jsonPrimitive.content to
+                        index.jsonObject.getValue("createSql").jsonPrimitive.content.replace("\${TABLE_NAME}", table).normalized()
+                }
+            }
+            .toMap()
+
+        for (start in listOf(1, 2)) {
+            assertEquals("indices after migrating from version $start", expected, replayMigrationsFrom(start).indices)
         }
     }
 
@@ -93,14 +116,27 @@ class OpenVitalsDatabaseSchemaTest {
         assertTrue(columnsAddedWhenTableHas("cervix_opening", "cervix_firmness", "cervix_position", "desire").isEmpty())
     }
 
-    /** Runs the chain from [start] on a database that only records. Returns each table's CREATE statement. */
-    private fun replayMigrationsFrom(start: Int): Map<String, String> {
+    /** What a chain of migrations leaves: each table's CREATE statement, and each index's, by name. */
+    private class Replayed(val tables: Map<String, String>, val indices: Map<String, String>)
+
+    /** Runs the chain from [start] on a database that only records. An index goes with its table when that is dropped. */
+    private fun replayMigrationsFrom(start: Int): Replayed {
         val tables = linkedMapOf<String, String>()
+        val indices = linkedMapOf<String, String>()
+        val indexTables = mutableMapOf<String, String>()
         val db = mockk<SupportSQLiteDatabase>(relaxed = true)
         every { db.execSQL(any()) } answers {
             val sql = firstArg<String>().normalized()
             CreateTable.find(sql)?.let { tables[it.groupValues[1]] = sql }
-            DropTable.find(sql)?.let { tables.remove(it.groupValues[1]) }
+            CreateIndex.find(sql)?.let {
+                indices[it.groupValues[1]] = sql
+                indexTables[it.groupValues[1]] = it.groupValues[2]
+            }
+            DropIndex.find(sql)?.let { indices.remove(it.groupValues[1]) }
+            DropTable.find(sql)?.let { dropped ->
+                tables.remove(dropped.groupValues[1])
+                indexTables.filterValues { it == dropped.groupValues[1] }.keys.forEach(indices::remove)
+            }
             Unit
         }
         var version = start
@@ -109,7 +145,7 @@ class OpenVitalsDatabaseSchemaTest {
             migration.migrate(db)
             version = migration.endVersion
         }
-        return tables
+        return Replayed(tables, indices)
     }
 
     private fun exportedDatabase(file: File) =
@@ -122,5 +158,7 @@ class OpenVitalsDatabaseSchemaTest {
     private companion object {
         val CreateTable = Regex("^CREATE TABLE IF NOT EXISTS `([^`]+)`")
         val DropTable = Regex("^DROP TABLE IF EXISTS `([^`]+)`")
+        val CreateIndex = Regex("^CREATE (?:UNIQUE )?INDEX IF NOT EXISTS `([^`]+)` ON `([^`]+)`")
+        val DropIndex = Regex("^DROP INDEX IF EXISTS `([^`]+)`")
     }
 }

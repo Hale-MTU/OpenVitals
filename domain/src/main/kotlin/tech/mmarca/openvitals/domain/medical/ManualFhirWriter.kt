@@ -23,7 +23,8 @@ object ManualFhirWriter {
 
     /**
      * The record for [draft] with [id]. When [base] is the stored record, the fields a form
-     * controls are replaced and every other field is kept, so an edit loses nothing.
+     * controls are replaced and every other field is kept, so an edit loses nothing. A medication's
+     * dosage, period and reason are merged part by part, by [ManualDosageWriter].
      * [savedAt] becomes `meta.lastUpdated`, so phone-to-phone sync can tell the newer edit.
      */
     fun resource(
@@ -40,7 +41,7 @@ object ManualFhirWriter {
         val meta = (start.obj("meta") ?: JsonObject(emptyMap())).with("source", JsonPrimitive(SourceBaseUri))
         fields["meta"] = savedAt?.let { meta.with("lastUpdated", JsonPrimitive(it.truncatedTo(ChronoUnit.SECONDS).toString())) } ?: meta
         start.forEach { (key, value) -> if (key !in fields) fields[key] = value }
-        kindFields(draft, today, start).forEach { (key, value) -> fields[key] = value }
+        kindFields(draft, today, start, base ?: start).forEach { (key, value) -> fields[key] = value }
         if (draft.kind.hasNote) {
             draft.note.trim().takeIf { it.isNotEmpty() }?.let { fields["note"] = buildJsonArray { add(text(it)) } }
         }
@@ -95,9 +96,12 @@ object ManualFhirWriter {
     private fun managedFields(kind: ManualRecordKind): Array<String> = when (kind) {
         ManualRecordKind.VACCINE -> arrayOf("status", "vaccineCode", "patient", "occurrenceDateTime", "occurrenceString", "lotNumber", "note")
         ManualRecordKind.ALLERGY -> arrayOf("clinicalStatus", "code", "patient", "criticality", "onsetDateTime", "reaction", "note")
-        ManualRecordKind.MEDICATION -> arrayOf("status", "medicationCodeableConcept", "subject", "effectivePeriod", "effectiveDateTime", "dosage", "note")
-        ManualRecordKind.PRESCRIPTION ->
-            arrayOf("status", "intent", "medicationCodeableConcept", "subject", "authoredOn", "requester", "dosageInstruction", "note")
+        ManualRecordKind.MEDICATION -> arrayOf(
+            "status", "medicationCodeableConcept", "subject", "effectivePeriod", "effectiveDateTime", "dosage", "reasonCode", "note",
+        )
+        ManualRecordKind.PRESCRIPTION -> arrayOf(
+            "status", "intent", "medicationCodeableConcept", "subject", "authoredOn", "requester", "dosageInstruction", "reasonCode", "note",
+        )
         ManualRecordKind.CONDITION -> arrayOf("clinicalStatus", "code", "subject", "onsetDateTime", "note")
         ManualRecordKind.VISIT ->
             arrayOf("status", "class", "type", "subject", "period", "reasonCode", "participant", "serviceProvider", "location")
@@ -118,7 +122,8 @@ object ManualFhirWriter {
         ManualRecordKind.PATIENT -> arrayOf("name", "birthDate", "gender", "telecom", "address", "generalPractitioner")
     }
 
-    private fun kindFields(draft: ManualRecordDraft, today: LocalDate, start: JsonObject): Map<String, JsonElement> {
+    /** [start] is the stored record without the fields a form controls; [stored] still has them, for the ones merged. */
+    private fun kindFields(draft: ManualRecordDraft, today: LocalDate, start: JsonObject, stored: JsonObject): Map<String, JsonElement> {
         val detail = draft.detail.trim().takeIf { it.isNotEmpty() }
         val date = draft.date?.toString()
         return buildMap {
@@ -145,8 +150,9 @@ object ManualFhirWriter {
                     put("status", JsonPrimitive(draft.status))
                     put("medicationCodeableConcept", concept(draft))
                     put("subject", PatientReference)
-                    date?.let { put("effectivePeriod", buildJsonObject { put("start", it) }) }
-                    detail?.let { put("dosage", buildJsonArray { add(text(it)) }) }
+                    ManualDosageWriter.period(stored.obj("effectivePeriod"), date, draft.endDate?.toString())?.let { put("effectivePeriod", it) }
+                    ManualDosageWriter.dosages(stored["dosage"], detail, draft.dosage)?.let { put("dosage", it) }
+                    ManualDosageWriter.concepts(stored["reasonCode"], draft.reason)?.let { put("reasonCode", it) }
                 }
                 // A prescription the person was given: always an order, as FHIR requires an intent.
                 ManualRecordKind.PRESCRIPTION -> {
@@ -156,7 +162,8 @@ object ManualFhirWriter {
                     put("subject", PatientReference)
                     date?.let { put("authoredOn", JsonPrimitive(it)) }
                     draft.doctor?.let { put("requester", reference(it)) }
-                    detail?.let { put("dosageInstruction", buildJsonArray { add(text(it)) }) }
+                    ManualDosageWriter.dosages(stored["dosageInstruction"], detail, draft.dosage)?.let { put("dosageInstruction", it) }
+                    ManualDosageWriter.concepts(stored["reasonCode"], draft.reason)?.let { put("reasonCode", it) }
                 }
                 ManualRecordKind.CONDITION -> {
                     put("clinicalStatus", coding(ConditionClinicalSystem, draft.status))

@@ -7,6 +7,7 @@ import java.io.File
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
@@ -61,11 +62,15 @@ class ReportExportService @Inject constructor(
     private val unitFormatter: UnitFormatter,
     private val preferencesRepository: PreferencesRepository,
     private val medicalReport: ReportMedicalLoader,
+    private val medicationReport: ReportMedicationLoader,
 ) {
     fun supportedMetrics(): Set<ReportMetric> = loader.supportedReportMetrics()
 
     /** Whether the device offers medical records, so the builder can offer their section. */
     fun medicalRecordsAvailable(): Boolean = medicalReport.isAvailable()
+
+    /** Whether any medication is tracked in the app, so the builder can offer their section. */
+    suspend fun medicationsAvailable(): Boolean = medicationReport.isAvailable()
 
     fun requestablePermissionsFor(metrics: Set<ReportMetric>): Set<String> =
         loader.requestablePermissionsFor(metrics)
@@ -78,6 +83,7 @@ class ReportExportService @Inject constructor(
         onProgress: (ReportProgress) -> Unit,
         cancellation: ReportCancellation,
         includeMedicalRecords: Boolean = false,
+        includeMedications: Boolean = false,
     ): File {
         val request = ReportRequest(
             metrics = metrics,
@@ -87,6 +93,7 @@ class ReportExportService @Inject constructor(
             sleepWindow = preferencesRepository.sleepWindowFlow.value,
             weekMode = preferencesRepository.activityWeekModeFlow.value,
             includeMedicalRecords = includeMedicalRecords,
+            includeMedications = includeMedications,
         )
         val loaded = loader.load(request, onProgress, cancellation)
         // The range the report prints, so "in the range" means the same dates everywhere. Parsing stays off the main thread.
@@ -95,7 +102,9 @@ class ReportExportService @Inject constructor(
         } else {
             null
         }
-        val data = loaded.copy(medical = medical)
+        // The app's own tables, read for the same range. Doses still ahead of this moment are in no count.
+        val medications = if (includeMedications && !loaded.cancelled) medicationReport.load(loaded.effectiveStart, end, ZonedDateTime.now()) else null
+        val data = loaded.copy(medical = medical, medications = medications)
         return withContext(Dispatchers.IO) {
             val writer = ReportPdfWriter(
                 labels = buildLabels(data),
@@ -138,7 +147,8 @@ class ReportExportService @Inject constructor(
             if (data.cancelled) add(context.getString(R.string.report_pdf_notice_cancelled))
         }
         return ReportPdfLabels(
-            reportTitle = context.getString(R.string.report_builder_title),
+            // With nothing else in it, the report is the list of medications, and says so.
+            reportTitle = context.getString(if (data.isMedicationListOnly) R.string.medications_title else R.string.report_builder_title),
             subtitleLines = listOf(
                 context.getString(
                     R.string.report_pdf_generated_at,
@@ -221,6 +231,7 @@ class ReportExportService @Inject constructor(
             pageLabel = { page, count -> context.getString(R.string.report_pdf_page_of, page, count) },
             cycle = cycleLabels(context),
             medical = medicalLabels(context).takeIf { data.medical != null },
+            medications = medicationLabels(context).takeIf { data.medications != null },
         )
     }
 

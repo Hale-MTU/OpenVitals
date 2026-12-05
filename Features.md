@@ -222,6 +222,23 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 - View today's logged observations (bleeding, pain, mood, energy, symptoms, note).
 - Add a cycle home screen widget that shows the cycle day, the estimated range, and whether today is logged, with a button that hides them.
 
+### Medications
+
+- Track the medications you take in the app itself, with no Health Connect permission, on every supported Android version.
+- Add a medication with its name, a name of your own, form, strength, colour, first and last day, and a note.
+- Pick the name from public medicine registers as you type: the EMA's list and the French, Finnish, Swedish and Estonian registers are built in and searched as one.
+- Import the Spanish register, which the app may not carry, from a file you download yourself.
+- Schedule a medication every day, on chosen weekdays, every N days, in a cycle of days on and off, or as needed, with several times a day and an amount for each.
+- Log a dose as taken or skipped, undo it, log all doses of a time at once, and log a dose at another time or with another amount.
+- Log a medication taken as needed as often as it is taken.
+- View a week, a month or a year as counts of doses taken, skipped and not logged, by medication and by day, with a chart.
+- Get a reminder at each dose time with Taken, Skip and In 10 minutes, and a follow-up after 30 minutes.
+- Archive a medication you no longer take and take it up again, keeping its history.
+- Keep each tracked medication as a record in Health Connect medical records, where the phone has them, and track a medication from an existing record.
+- See today's doses on a dashboard tile and on a home-screen widget that shows no medication names.
+- Include the medications in the PDF health report, or export their list as a PDF of its own.
+- Sync medications and their dose log with another phone.
+
 ### Medical Records
 
 - View the medical records Health Connect holds, where Health Connect offers them (Android 14 and newer with a recent Health Connect module).
