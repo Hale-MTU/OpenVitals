@@ -4088,10 +4088,10 @@
     <string name="medications_export_pdf">一覧を PDF で書き出す</string>
     <string name="widget_medications_description">今日の服用と次の服用を時刻ごとに表示します。薬の名前は表示しません。</string>
     <string name="medications_registers_title">薬の名前</string>
-    <string name="medications_registers_body">名前を入力すると、OpenVitals は内蔵している登録簿から名前を提案します。ヨーロッパの大部分は EMA の登録簿、ほかにフランス、フィンランド、スウェーデンの登録簿です。スペインとエストニアの登録簿はアプリと一緒に配布できません。それぞれの機関からダウンロードして、ここでファイルを読み込めます。</string>
+    <string name="medications_registers_body">名前を入力すると、OpenVitals は内蔵している登録簿から名前を提案します。ヨーロッパの大部分は EMA の登録簿、ほかにフランス、フィンランド、スウェーデン、エストニアの登録簿です。スペインの登録簿はアプリと一緒に配布できません。スペインの機関からダウンロードして、ここでファイルを読み込めます。</string>
     <string name="medications_registers_import">登録簿ファイルを読み込む</string>
     <string name="medications_registers_reading">ファイルを読み込み中…</string>
-    <string name="medications_registers_failed">このファイルはスペインの登録簿 (prescripcion.zip) でもエストニアの登録簿 (hum_ravimid.csv) でもないか、読み込めませんでした。</string>
+    <string name="medications_registers_failed">このファイルはスペインの登録簿 (prescripcion.zip) ではないか、読み込めませんでした。</string>
     <string name="medications_registers_imported">%1$s。%2$s 時点のデータ。</string>
     <plurals name="medications_reminders_late">
         <item quantity="other">過去7日間で、%d件のリマインダーが遅れたか届きませんでした。</item>

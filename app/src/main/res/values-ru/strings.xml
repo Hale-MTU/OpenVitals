@@ -4102,10 +4102,10 @@
     <string name="medications_export_pdf">Экспортировать список в PDF</string>
     <string name="widget_medications_description">Сегодняшние дозы и следующая, по времени дня. Названия лекарств не показываются.</string>
     <string name="medications_registers_title">Названия лекарств</string>
-    <string name="medications_registers_body">Когда вы вводите название, OpenVitals предлагает названия из реестров, которые в него входят: реестра EMA для большей части Европы и реестров Франции, Финляндии и Швеции. Реестры Испании и Эстонии нельзя распространять вместе с приложением. Любой из них можно скачать у соответствующего ведомства и импортировать файл здесь.</string>
+    <string name="medications_registers_body">Когда вы вводите название, OpenVitals предлагает названия из реестров, которые в него входят: реестра EMA для большей части Европы и реестров Франции, Финляндии, Швеции и Эстонии. Реестр Испании нельзя распространять вместе с приложением. Его можно скачать у соответствующего ведомства и импортировать файл здесь.</string>
     <string name="medications_registers_import">Импортировать файл реестра</string>
     <string name="medications_registers_reading">Чтение файла…</string>
-    <string name="medications_registers_failed">Этот файл не является ни испанским реестром (prescripcion.zip), ни эстонским (hum_ravimid.csv), либо его не удалось прочитать.</string>
+    <string name="medications_registers_failed">Этот файл не является испанским реестром (prescripcion.zip), либо его не удалось прочитать.</string>
     <string name="medications_registers_imported">%1$s. Данные от %2$s.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">За последние 7 дней %d напоминание пришло с опозданием или не пришло вовсе.</item>

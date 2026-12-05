@@ -31,7 +31,7 @@ data class MedicineRegistersState(
     val failed: Boolean = false,
 )
 
-/** The national registers a user imports because the app may not carry them: Spain's and Estonia's. */
+/** The national registers the app may not carry, each imported by the user from the file its agency publishes. Spain's is the one there is. */
 interface MedicineRegisters {
     val state: StateFlow<MedicineRegistersState>
 

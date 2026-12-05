@@ -226,8 +226,8 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 
 - Track the medications you take in the app itself, with no Health Connect permission, on every supported Android version.
 - Add a medication with its name, a name of your own, form, strength, colour, first and last day, and a note.
-- Pick the name from public medicine registers as you type: the EMA's list and the French, Finnish and Swedish registers are built in and searched as one.
-- Import the Spanish or the Estonian register from a file you download yourself.
+- Pick the name from public medicine registers as you type: the EMA's list and the French, Finnish, Swedish and Estonian registers are built in and searched as one.
+- Import the Spanish register, which the app may not carry, from a file you download yourself.
 - Schedule a medication every day, on chosen weekdays, every N days, in a cycle of days on and off, or as needed, with several times a day and an amount for each.
 - Log a dose as taken or skipped, undo it, log all doses of a time at once, and log a dose at another time or with another amount.
 - Log a medication taken as needed as often as it is taken.

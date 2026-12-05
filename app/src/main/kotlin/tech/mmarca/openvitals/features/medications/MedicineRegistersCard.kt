@@ -34,9 +34,9 @@ class MedicineRegistersViewModel @Inject constructor(private val registers: Medi
 }
 
 /**
- * Where medicine names come from, and the two registers the app may not carry. Spain's and
- * Estonia's agencies publish theirs for anyone to download but not to pass on, so the user
- * downloads the file and gives it to the app. The system's file picker opens it; no storage
+ * Where medicine names come from, and the register the app may not carry. Spain's agency
+ * publishes its own for anyone to download but not to pass on, so the user downloads the file
+ * and gives it to the app. The system's file picker opens it; no storage
  * permission is asked for.
  */
 @Composable
@@ -62,7 +62,7 @@ internal fun MedicineRegistersCard(state: MedicineRegistersState, onImport: (Str
                 color = MaterialTheme.colorScheme.error,
             )
         }
-        // The zip and the CSV are offered under several types, and some file apps give none: any file may be picked, and what it is decides.
+        // A zip is offered under several types, and some file apps give none: any file may be picked, and what it is decides.
         OpenVitalsOutlinedButton(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !state.reading, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(if (state.reading) R.string.medications_registers_reading else R.string.medications_registers_import))
         }

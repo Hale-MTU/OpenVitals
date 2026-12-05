@@ -269,10 +269,10 @@
     <string name="medications_export_pdf">ייצוא הרשימה כ-PDF</string>
     <string name="widget_medications_description">המנות של היום והמנה הבאה, לפי שעה ביום. לא מוצגים שמות תרופות.</string>
     <string name="medications_registers_title">שמות תרופות</string>
-    <string name="medications_registers_body">בזמן הקלדת שם, OpenVitals מציעה שמות מהמרשמים הכלולים בה: של ה-EMA לרוב אירופה, ושל צרפת, פינלנד ושוודיה. את המרשמים של ספרד ושל אסטוניה אסור להפיץ עם האפליקציה. אפשר להוריד כל אחד מהם מהרשות שלו ולייבא כאן את הקובץ.</string>
+    <string name="medications_registers_body">בזמן הקלדת שם, OpenVitals מציעה שמות מהמרשמים הכלולים בה: של ה-EMA לרוב אירופה, ושל צרפת, פינלנד, שוודיה ואסטוניה. את המרשם של ספרד אסור להפיץ עם האפליקציה. אפשר להוריד אותו מהרשות שלו ולייבא כאן את הקובץ.</string>
     <string name="medications_registers_import">ייבוא קובץ מרשם</string>
     <string name="medications_registers_reading">קורא את הקובץ…</string>
-    <string name="medications_registers_failed">הקובץ הזה אינו המרשם הספרדי (prescripcion.zip) ואינו האסטוני (hum_ravimid.csv), או שלא ניתן היה לקרוא אותו.</string>
+    <string name="medications_registers_failed">הקובץ הזה אינו המרשם הספרדי (prescripcion.zip), או שלא ניתן היה לקרוא אותו.</string>
     <string name="medications_registers_imported">%1$s. נתונים מיום %2$s.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">ב-7 הימים האחרונים, תזכורת %d הגיעה באיחור או לא הגיעה כלל.</item>

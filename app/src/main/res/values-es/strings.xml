@@ -4063,10 +4063,10 @@
     <string name="medications_export_pdf">Exportar la lista en PDF</string>
     <string name="widget_medications_description">Las dosis de hoy y la siguiente, por hora del día. No muestra nombres de medicamentos.</string>
     <string name="medications_registers_title">Nombres de medicamentos</string>
-    <string name="medications_registers_body">Al escribir un nombre, OpenVitals ofrece nombres de los registros que incluye: el de la EMA para la mayor parte de Europa y los de Francia, Finlandia y Suecia. Los registros de España y Estonia no pueden distribuirse con la app. Puedes descargar cualquiera de ellos de su agencia e importar aquí el archivo.</string>
+    <string name="medications_registers_body">Al escribir un nombre, OpenVitals ofrece nombres de los registros que incluye: el de la EMA para la mayor parte de Europa y los de Francia, Finlandia, Suecia y Estonia. El registro de España no puede distribuirse con la app. Puedes descargarlo de su agencia e importar aquí el archivo.</string>
     <string name="medications_registers_import">Importar un archivo de registro</string>
     <string name="medications_registers_reading">Leyendo el archivo…</string>
-    <string name="medications_registers_failed">Ese archivo no es el registro español (prescripcion.zip) ni el estonio (hum_ravimid.csv), o no se pudo leer.</string>
+    <string name="medications_registers_failed">Ese archivo no es el registro español (prescripcion.zip), o no se pudo leer.</string>
     <string name="medications_registers_imported">%1$s. Datos del %2$s.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">En los últimos 7 días, %d recordatorio llegó tarde o no llegó.</item>

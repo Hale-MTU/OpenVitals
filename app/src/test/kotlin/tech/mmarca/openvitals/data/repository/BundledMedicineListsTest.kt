@@ -19,7 +19,7 @@ class BundledMedicineListsTest {
 
     @Test
     fun `every list names its source and the day its data is of, and reads into medicines`() {
-        assertThat(files.map { it.nameWithoutExtension }).containsExactly("ema", "fi", "fr", "se")
+        assertThat(files.map { it.nameWithoutExtension }).containsExactly("ee", "ema", "fi", "fr", "se")
         files.forEach { file ->
             val list = file.useLines { MedicineList.parse(it) }
             val source = list.sources.single()
@@ -55,17 +55,17 @@ class BundledMedicineListsTest {
 
         assertThat(lines.map { it[0] to it[1] }).containsNoDuplicates()
         val countries = lines.flatMap { it[3].split(' ') }.toSet()
-        assertThat(countries).containsAtLeast("eu", "es", "ee", "de", "xi")
+        assertThat(countries).containsAtLeast("eu", "es", "lv", "de", "xi")
         assertThat(countries.all { it.matches(Regex("[a-z]{2}")) }).isTrue()
         // A country with a register of its own in the folder is left to it.
-        assertThat(countries).containsNoneOf("fi", "fr", "se")
+        assertThat(countries).containsNoneOf("ee", "fi", "fr", "se")
     }
 
     @Test
     fun `a national register gives the form, the strength where it has a column for it, a code, and its own country`() {
         fun rows(country: String) = File("src/main/assets/medicines/$country.tsv").readLines().filterNot { it.startsWith("#") }.map { it.split('\t') }
 
-        listOf("fi", "fr", "se").forEach { country ->
+        listOf("ee", "fi", "fr", "se").forEach { country ->
             val rows = rows(country)
             assertWithMessage(country).that(rows.all { it.size == 8 && it[7] == country }).isTrue()
             assertWithMessage(country).that(rows.count { it[3].isNotEmpty() }).isAtLeast(rows.size * 9 / 10)
@@ -73,6 +73,7 @@ class BundledMedicineListsTest {
         }
         assertThat(rows("fi").count { it[4].isNotEmpty() && it[5].isNotEmpty() }).isAtLeast(9000)
         assertThat(rows("se").count { it[4].isNotEmpty() && it[6].isNotEmpty() }).isAtLeast(12000)
+        assertThat(rows("ee").count { it[4].isNotEmpty() && it[5].isNotEmpty() && it[6].isNotEmpty() }).isAtLeast(7000)
         // France writes the strength into the name and gives every medicine its CIS code.
         assertThat(rows("fr").all { it[4].isEmpty() && it[6].matches(Regex("\\d{8}")) }).isTrue()
     }

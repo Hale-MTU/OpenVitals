@@ -88,14 +88,15 @@ The names offered while typing come from public registers of authorised medicine
 
 | Register | Covers | Gives |
 | --- | --- | --- |
-| European Medicines Agency, Article 57 database | 28 countries and the EU-wide authorisations | name, active substance, route |
+| European Medicines Agency, Article 57 database | 27 countries and the EU-wide authorisations | name, active substance, route |
 | France, Base de données publique des médicaments | France | name with strength, form, substances, route, ATC for about half, CIS code |
 | Finland, Fimea, Lääkevalmisteiden perusrekisteri | Finland | name, strength, form, substances, ATC, authorisation number |
 | Sweden, Läkemedelsverket, Läkemedelsfakta | Sweden | name, strength, form, substances, ATC, NPL id |
+| Estonia, Ravimiamet, Ravimiregister | Estonia | name, strength, form, substances, route, ATC, register id |
 
 The lists ship inside the app, which has no network access, so they are as new as the release that carries them. Under the names offered, the editor says which registers they came from and the day each one's data is of. `THIRD_PARTY_NOTICES.md` records each licence.
 
-Spain's and Estonia's registers may not be carried by the app. [Import a medicine register](../how-to/import-medicine-register.md) explains how to download one and import it.
+Spain's register may not be carried by the app: its agency allows a copy for your own use only. [Import a medicine register](../how-to/import-medicine-register.md) explains how to download it and import it.
 
 A name is a convenience for typing. Any name can be typed, with or without a register.
 

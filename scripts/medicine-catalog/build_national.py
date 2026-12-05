@@ -7,17 +7,18 @@ Run on a developer machine, never in the app (the app has no network):
     python3 scripts/medicine-catalog/build_national.py fr <dir>/fr
     python3 scripts/medicine-catalog/build_national.py fi <dir>/fi
     python3 scripts/medicine-catalog/build_national.py se <dir>/se
+    python3 scripts/medicine-catalog/build_national.py ee <dir>/ee
     python3 scripts/medicine-catalog/build_ema.py
 
-`download` fetches what the three builders read into <dir>/fr, <dir>/fi and
-<dir>/se. Each builder writes app/src/main/assets/medicines/<country>.tsv, which
+`download` fetches what the four builders read into <dir>/fr, <dir>/fi,
+<dir>/se and <dir>/ee. Each builder writes app/src/main/assets/medicines/<country>.tsv, which
 is committed. Run build_ema.py after them: it leaves out of the EMA list the
 countries that have a file of their own here.
 
 A national register adds what the EMA's list lacks: the pharmaceutical form, the
 strength, the ATC code and a national code. Only registers whose licence allows
 passing copies on are built here. Spain's forbids it and is imported by the user
-in the app; see THIRD_PARTY_NOTICES.md for each licence and what it asks for.
+in the app, from the file they download themselves; see THIRD_PARTY_NOTICES.md for each licence and what it asks for.
 
   France   Base de données publique des médicaments. Licence Ouverte 1.0.
            https://base-donnees-publique.medicaments.gouv.fr/telechargement
@@ -26,12 +27,24 @@ in the app; see THIRD_PARTY_NOTICES.md for each licence and what it asks for.
   Sweden   Läkemedelsverket, Läkemedelsfakta ("Färdig sökning med alla
            läkemedel"). CC BY 4.0.
            https://www.lakemedelsverket.se/sv/om-webbplatsen/oppna-data
+  Estonia  Ravimiamet, Ravimiregister (hum_ravimid.csv). CC BY-SA 3.0, declared
+           by Ravimiamet for the register's downloadable files on the national
+           open data portal. The file built from it stays under that licence.
+           https://andmed.eesti.ee/datasets/ravimiregister
+
+The Estonian site sits behind a bot check that may refuse a scripted download.
+When it does, download hum_ravimid.csv in a browser from
+https://www.ravimiregister.ee/?pv=PublicDownloads (the Ravimid tab,
+"Humaanravimite allalaadimine") into <dir>/ee, and write the day it is of, as
+2026-12-05, into <dir>/ee/date.txt or after the folder on the command line.
 
 Every value is kept as the register writes it. What is done to a register is
 choosing columns, leaving out products that are no longer authorised, and
 writing a product once where the register lists it once per pack or per
 importer. Standard library only.
 """
+import datetime
+import email.utils
 import pathlib
 import re
 import sys
@@ -47,6 +60,7 @@ FR_FILES = ["CIS_bdpm.txt", "CIS_COMPO_bdpm.txt", "CIS_MITM.txt"]
 FI_BASE = "https://fimea.fi/documents/147152901/159465988/"
 FI_FILES = ["pakkaus_nolla.txt", "laakeaine.txt", "saate.txt"]
 SE_URL = "https://www.lakemedelsverket.se/globalassets/excel/Lakemedelsprodukter.xlsx"
+EE_URL = "https://www.ravimiregister.ee/Data/XML/hum_ravimid.csv"
 
 
 def clean(text):
@@ -61,7 +75,7 @@ def fetch(url):
 
 def download(target):
     target = pathlib.Path(target)
-    for country in ("fr", "fi", "se"):
+    for country in ("fr", "fi", "se", "ee"):
         (target / country).mkdir(parents=True, exist_ok=True)
     for name in FR_FILES:
         (target / "fr" / name).write_bytes(fetch(f"{FR_BASE}/download/file/{name}"))
@@ -74,6 +88,14 @@ def download(target):
     for name in FI_FILES:
         (target / "fi" / name).write_bytes(fetch(FI_BASE + name))
     (target / "se" / "Lakemedelsprodukter.xlsx").write_bytes(fetch(SE_URL))
+    try:
+        # The file does not say which day it is of; the server says when it last wrote it.
+        with urllib.request.urlopen(urllib.request.Request(EE_URL, headers={"User-Agent": "medicine-catalog-build"})) as answer:
+            written = email.utils.parsedate_to_datetime(answer.headers["Last-Modified"])
+            (target / "ee" / "hum_ravimid.csv").write_bytes(answer.read())
+        (target / "ee" / "date.txt").write_text(f"{written.date().isoformat()}\n", encoding="utf-8")
+    except (OSError, TypeError, ValueError) as refused:
+        print(f"Estonia was not downloaded ({type(refused).__name__}). Download hum_ravimid.csv in a browser; see the top of this script.")
     print(f"Downloaded to {target}")
 
 
@@ -193,8 +215,36 @@ def sweden(folder):
     )
 
 
+def estonia(folder):
+    folder = pathlib.Path(folder)
+    date = sys.argv[3] if len(sys.argv) > 3 else (folder / "date.txt").read_text(encoding="utf-8").strip()
+    day = datetime.date.fromisoformat(date)
+    rows = table(folder / "hum_ravimid.csv", "utf-8-sig", ";", header=False)
+    if not rows or rows[0][:2] != ["Nimetus", "ATC kood"]:
+        sys.exit("ee: hum_ravimid.csv does not start with the header this script expects.")
+    products = {}
+    for row in rows[1:]:
+        # 0 name, 1 ATC, 2 substances joined by "+", 4 strength, 6 form, 10 end of the authorisation, 13 Ravimikaart id, 15 routes.
+        if len(row) < 14 or not clean(row[0]):
+            continue
+        ended = re.fullmatch(r"(\d{2})\.(\d{2})\.(\d{4})", row[10].strip())
+        if ended and datetime.date(int(ended.group(3)), int(ended.group(2)), int(ended.group(1))) < day:
+            continue
+        name, strength, form = clean(row[0]), clean(row[4]), clean(row[6])
+        substance = ", ".join(clean(part) for part in row[2].split("+") if clean(part))
+        route = clean(row[15]) if len(row) > 15 else ""
+        products.setdefault((name, strength, form), (name, substance, route, form, strength, clean(row[1]), clean(row[13])))
+    write(
+        "ee",
+        "Ravimiamet, Ravimiregister, CC BY-SA 3.0",
+        "CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/ (https://andmed.eesti.ee/datasets/ravimiregister)",
+        date,
+        products,
+    )
+
+
 def main():
-    builders = {"download": download, "fr": france, "fi": finland, "se": sweden}
+    builders = {"download": download, "fr": france, "fi": finland, "se": sweden, "ee": estonia}
     if len(sys.argv) < 3 or sys.argv[1] not in builders:
         sys.exit(__doc__)
     builders[sys.argv[1]](sys.argv[2])

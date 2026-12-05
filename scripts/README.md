@@ -2,7 +2,7 @@
 
 Only one thing made here ships in the app: the medicine name lists under
 `app/src/main/assets/medicines`. `medicine-catalog/build_national.py` writes the French,
-Finnish and Swedish registers, and `medicine-catalog/build_ema.py`, run after it, the
+Finnish, Swedish and Estonian registers, and `medicine-catalog/build_ema.py`, run after it, the
 EMA's public Article 57 data for every other country. It runs on a developer machine (the app has no network),
 its output is committed, and it is run again before a release to refresh the names.
 `THIRD_PARTY_NOTICES.md` records the source and its terms.

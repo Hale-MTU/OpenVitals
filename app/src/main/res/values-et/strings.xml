@@ -4025,10 +4025,10 @@
     <string name="medications_export_pdf">Ekspordi loend PDF-ina</string>
     <string name="widget_medications_description">Tänased annused ja järgmine, kellaaja järgi. Ravimite nimesid ei näidata.</string>
     <string name="medications_registers_title">Ravimite nimed</string>
-    <string name="medications_registers_body">Nime tippimisel pakub OpenVitals nimesid registritest, mis on rakendusega kaasas: EMA register suurema osa Euroopa kohta ning Prantsusmaa, Soome ja Rootsi registrid. Hispaania ja Eesti registreid ei tohi rakendusega edasi anda. Kumbagi saate alla laadida vastavast ametist ja faili siia importida.</string>
+    <string name="medications_registers_body">Nime tippimisel pakub OpenVitals nimesid registritest, mis on rakendusega kaasas: EMA register suurema osa Euroopa kohta ning Prantsusmaa, Soome, Rootsi ja Eesti registrid. Hispaania registrit ei tohi rakendusega edasi anda. Saate selle alla laadida vastavast ametist ja faili siia importida.</string>
     <string name="medications_registers_import">Impordi registrifail</string>
     <string name="medications_registers_reading">Faili lugemine…</string>
-    <string name="medications_registers_failed">See fail ei ole Hispaania register (prescripcion.zip) ega Eesti oma (hum_ravimid.csv) või seda ei õnnestunud lugeda.</string>
+    <string name="medications_registers_failed">See fail ei ole Hispaania register (prescripcion.zip) või seda ei õnnestunud lugeda.</string>
     <string name="medications_registers_imported">%1$s. Andmed seisuga %2$s.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Viimase 7 päeva jooksul jõudis %d meeldetuletus kohale hilinemisega või ei jõudnud üldse.</item>

@@ -4101,10 +4101,10 @@
     <string name="medications_export_pdf">Eksportuj listę do PDF</string>
     <string name="widget_medications_description">Dzisiejsze dawki i następna, według pory dnia. Nie pokazuje nazw leków.</string>
     <string name="medications_registers_title">Nazwy leków</string>
-    <string name="medications_registers_body">Podczas wpisywania nazwy OpenVitals podpowiada nazwy z rejestrów, które zawiera: rejestru EMA dla większości Europy oraz rejestrów Francji, Finlandii i Szwecji. Rejestrów Hiszpanii i Estonii nie wolno rozpowszechniać z aplikacją. Każdy z nich możesz pobrać z właściwego urzędu i zaimportować plik tutaj.</string>
+    <string name="medications_registers_body">Podczas wpisywania nazwy OpenVitals podpowiada nazwy z rejestrów, które zawiera: rejestru EMA dla większości Europy oraz rejestrów Francji, Finlandii, Szwecji i Estonii. Rejestru Hiszpanii nie wolno rozpowszechniać z aplikacją. Możesz go pobrać z właściwego urzędu i zaimportować plik tutaj.</string>
     <string name="medications_registers_import">Importuj plik rejestru</string>
     <string name="medications_registers_reading">Odczytywanie pliku…</string>
-    <string name="medications_registers_failed">Ten plik nie jest rejestrem hiszpańskim (prescripcion.zip) ani estońskim (hum_ravimid.csv) albo nie udało się go odczytać.</string>
+    <string name="medications_registers_failed">Ten plik nie jest rejestrem hiszpańskim (prescripcion.zip) albo nie udało się go odczytać.</string>
     <string name="medications_registers_imported">%1$s. Dane z %2$s.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">W ciągu ostatnich 7 dni %d przypomnienie dotarło z opóźnieniem lub wcale.</item>

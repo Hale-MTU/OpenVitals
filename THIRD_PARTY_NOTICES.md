@@ -27,9 +27,9 @@ The lists the medication editor offers names from, under `app/src/main/assets/me
 - What is kept: each product's name, its active substance, its routes of administration and the countries it is authorised in. The licence holders and their contact details, which the same file lists, are left out.
 - The day the data is of is written at the top of the file and shown in the editor, under the names it offers.
 - The lists are a convenience for typing a name. OpenVitals changes none of the names and concludes nothing from them, and the EMA does not endorse OpenVitals.
-- The EMA's list is `ema.tsv`. It leaves out France, Finland and Sweden, whose own registers are bundled beside it and described below.
+- The EMA's list is `ema.tsv`. It leaves out France, Finland, Sweden and Estonia, whose own registers are bundled beside it and described below.
 
-Three national registers are bundled too, built by `scripts/medicine-catalog/build_national.py`. Each adds the pharmaceutical form, the strength, the ATC code and a national code. Every value is kept as the register writes it. What is done to a register is choosing columns, leaving out products that are no longer authorised, and writing a product once where the register lists it once per pack or per importer. None of the three publishers endorses OpenVitals. The day each file's data is of is written at its top and shown in the editor with the publisher's name, under the names it offers.
+Four national registers are bundled too, built by `scripts/medicine-catalog/build_national.py`. Each adds the pharmaceutical form, the strength, the ATC code and a national code. Every value is kept as the register writes it. What is done to a register is choosing columns, leaving out products that are no longer authorised, and writing a product once where the register lists it once per pack or per importer. None of the four publishers endorses OpenVitals. The day each file's data is of is written at its top and shown in the editor with the publisher's name, under the names it offers.
 
 **France: Base de données publique des médicaments** (`fr.tsv`)
 
@@ -51,4 +51,12 @@ Three national registers are bundled too, built by `scripts/medicine-catalog/bui
 - Licence: CC BY 4.0. https://creativecommons.org/licenses/by/4.0/. Declared for this dataset in Läkemedelsverket's data catalogue, https://www.dataportal.se/datasets/140_5467.
 - What is kept: for each human medicine that is approved or registered, its name, strength, form, active substances, ATC code and NPL id. Changes made: deregistered and veterinary products are left out, and a medicine listed once per parallel importer is written once.
 
-Two registers are not bundled. Spain's (AEMPS, Nomenclátor de prescripción) allows private copies only "siempre que los elementos reproducidos no sean cedidos posteriormente a terceros", so the app cannot carry it; a user imports the file they downloaded themselves. Estonia's (Ravimiamet, Ravimiregister) is listed on the national open data portal under CC BY-SA 3.0, with no statement on the register's own site; it is left to the user's own import as well.
+**Estonia: Ravimiamet, Ravimiregister** (`ee.tsv`)
+
+- Source: Ravimiamet (State Agency of Medicines of Estonia), Ravimiregister (Register of Medicinal Products), the human medicines file `hum_ravimid.csv`. https://www.ravimiregister.ee/?pv=PublicDownloads
+- Licence: CC BY-SA 3.0. https://creativecommons.org/licenses/by-sa/3.0/. Declared by Ravimiamet on the national open data portal, https://andmed.eesti.ee/datasets/ravimiregister, for the register's downloadable files. The register's own site states no licence.
+- `ee.tsv` is an adaptation of that file and is itself under CC BY-SA 3.0, not under the licence of the app's code. Whoever passes it on, changed or not, keeps this credit and that licence. The app only reads the file beside its own code; nothing of it is compiled into the app.
+- What is kept: for each human medicine whose authorisation has not ended, its name, strength, form, active substances, routes, ATC code and the register's id of the medicine. Changes made: the other columns are left out, substances the register joins with "+" are separated by commas, a medicine listed more than once under one name, strength and form is written once, and a medicine whose authorisation ended before the day of the data is left out.
+- The file carries no date. The day shown is the day the register's server last wrote the file that was downloaded.
+
+One register is not bundled. Spain's (AEMPS, Nomenclátor de prescripción) allows private copies only "siempre que los elementos reproducidos no sean cedidos posteriormente a terceros", so the app cannot carry it; a user imports the file they downloaded themselves.

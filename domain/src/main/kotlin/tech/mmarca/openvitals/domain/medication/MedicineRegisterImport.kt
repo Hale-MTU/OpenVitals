@@ -4,7 +4,6 @@ import java.io.FilterInputStream
 import java.io.InputStream
 import java.io.Writer
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.zip.ZipInputStream
 import javax.xml.parsers.SAXParserFactory
 import org.xml.sax.Attributes
@@ -41,30 +40,32 @@ data class ImportedRegister(val country: String, val source: String, val dataDat
     }
 }
 
-/** The registers a user can import, because their agencies do not allow the app to carry a copy. */
+/**
+ * The register a user imports, because its agency does not allow the app to carry a copy:
+ * Spain's. A register with an open licence is bundled instead, built by
+ * `scripts/medicine-catalog/build_national.py`.
+ */
 object MedicineRegisterImport {
     const val Spain = "es"
-    const val Estonia = "ee"
 
     /** What Spain's notice asks every use of the nomenclátor to say, with the date of the data. */
     const val SpanishSource = "Agencia Española de Medicamentos y Productos Sanitarios www.aemps.gob.es"
-    const val EstonianSource = "Ravimiamet, Ravimiregister (www.ravimiregister.ee)"
 
     /** A register needs this many medicines to be believed: a file with a handful is not one. */
     const val MinimumMedicines = 500
 
     /**
-     * Reads [file] as whichever register it is: a zip is Spain's `prescripcion.zip`, and a text
-     * that starts with Estonia's header is its `hum_ravimid.csv`. Null for anything else, and for
-     * a register with too few medicines to be one. [today] dates a file that carries no date.
+     * Reads [file] as Spain's `prescripcion.zip`. Null for a file that is not a zip, for a zip
+     * that is not the register, and for a register with too few medicines to be one. [today]
+     * dates a file that carries no date.
      */
     fun read(file: InputStream, today: LocalDate): ImportedRegister? {
         val input = file.buffered()
         input.mark(4)
         val head = ByteArray(2).also { input.read(it) }
         input.reset()
-        val register = if (head[0] == 'P'.code.toByte() && head[1] == 'K'.code.toByte()) spain(input, today) else estonia(input, today)
-        return register?.takeIf { it.medicines.size >= MinimumMedicines }
+        if (head[0] != 'P'.code.toByte() || head[1] != 'K'.code.toByte()) return null
+        return spain(input, today)?.takeIf { it.medicines.size >= MinimumMedicines }
     }
 
     /**
@@ -104,39 +105,6 @@ object MedicineRegisterImport {
         val date = packs.date?.let { runCatching { LocalDate.parse(it.trim()) }.getOrNull() } ?: today
         return ImportedRegister(Spain, SpanishSource, date, medicines)
     }
-
-    /**
-     * Estonia's `hum_ravimid.csv`: one line per medicine, fields between semicolons with no
-     * quoting, so a quote in a name is part of the name. A medicine whose authorisation ended
-     * before [today] is left out. The file carries no date, so it is dated [today].
-     */
-    fun estonia(csv: InputStream, today: LocalDate): ImportedRegister? {
-        val lines = csv.bufferedReader(Charsets.UTF_8).lineSequence().iterator()
-        if (!lines.hasNext() || !lines.next().removePrefix("\uFEFF").startsWith(EstonianHeader)) return null
-        val seen = HashSet<Triple<String, String, String>>()
-        val medicines = mutableListOf<RegisterMedicine>()
-        lines.forEach { line ->
-            val fields = line.split(';')
-            val name = fields.getOrNull(0)?.trim().orEmpty()
-            if (name.isEmpty() || fields.size < 14) return@forEach
-            val ended = runCatching { LocalDate.parse(fields[10].trim(), EstonianDate) }.getOrNull()
-            if (ended != null && ended.isBefore(today)) return@forEach
-            val medicine = RegisterMedicine(
-                name = name,
-                substance = fields[2].trim().replace("+", ", "),
-                route = fields.getOrNull(15)?.trim().orEmpty(),
-                form = fields[6].trim(),
-                strength = fields[4].trim(),
-                atc = fields[1].trim(),
-                code = fields[13].trim(),
-            )
-            if (seen.add(Triple(medicine.name, medicine.strength, medicine.form))) medicines += medicine
-        }
-        return ImportedRegister(Estonia, EstonianSource, today, medicines.sortedBy { it.name.lowercase() })
-    }
-
-    private const val EstonianHeader = "Nimetus;ATC kood;"
-    private val EstonianDate = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
     /** A parser that reads the file and nothing it points at: no outside entity is fetched or opened. */
     private fun parser() = SAXParserFactory.newInstance().apply {

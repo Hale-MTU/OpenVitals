@@ -10,7 +10,7 @@ import java.util.zip.ZipOutputStream
 import org.junit.Test
 
 /**
- * The two registers a user imports, read from files of their shape. Every name here is made up:
+ * The register a user imports, read from a file of its shape. Every name here is made up:
  * Spain's register may not be passed on, so none of it is in the tests either.
  */
 class MedicineRegisterImportTest {
@@ -86,48 +86,18 @@ class MedicineRegisterImportTest {
         assertThat(MedicineRegisterImport.read(ByteArrayInputStream(spanishZip(pack(1, 1, "UNO"))), today)).isNull()
     }
 
-    private val estonianHeader = "\uFEFFNimetus;ATC kood;Toimeaine nimetus;Toimeaine kuuluvus;Toimeaine tugevus;Pakendi suurused;Ravimvorm;Retseptinõude liik;" +
-        "Müügiloa hoidja või tootja nimi;Müügiloa number;Müügiloa kehtivuse lõpu kuupäev;Soodustused;Ravimiinfo;Ravimikaart;Ohutusmeede;Manustamisviis;" +
-        "Päritolumaa;Täiendav järelvalve;Loomaliik;Tingimused ja piirangud"
-
-    private fun estonianLine(name: String, ends: String = "01.01.2050", card: Int = 1, strength: String = "10mg") =
-        "$name;N06AB10;leiutatud+väljamõeldud;;$strength;28TK;tablett;R;Hoidja OÜ;123;$ends;;;$card;;suukaudne;;Ei;;;"
-
     @Test
-    fun `Estonia's file gives a medicine once for a name, a strength and a form, and leaves out one whose authorisation has ended`() {
-        val csv = listOf(
-            estonianHeader,
-            estonianLine("VÄLJAMÕELDIS \"FIRMA\" 10MG", card = 40581),
-            estonianLine("VÄLJAMÕELDIS \"FIRMA\" 10MG", card = 40582),
-            estonianLine("VÄLJAMÕELDIS \"FIRMA\" 10MG", card = 40583, strength = "20mg"),
-            estonianLine("LÕPPENUD", ends = "04.12.2026"),
-            estonianLine("TÄNA LÕPPEV", ends = "05.12.2026", card = 7),
-            "",
-        ).joinToString("\r\n")
-
-        val register = MedicineRegisterImport.estonia(ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8)), today)!!
-
-        assertThat(listOf(register.country, register.dataDate)).containsExactly("ee", today).inOrder()
-        assertThat(register.medicines).containsExactly(
-            RegisterMedicine("TÄNA LÕPPEV", "leiutatud, väljamõeldud", "suukaudne", "tablett", "10mg", "N06AB10", "7"),
-            RegisterMedicine("VÄLJAMÕELDIS \"FIRMA\" 10MG", "leiutatud, väljamõeldud", "suukaudne", "tablett", "10mg", "N06AB10", "40581"),
-            RegisterMedicine("VÄLJAMÕELDIS \"FIRMA\" 10MG", "leiutatud, väljamõeldud", "suukaudne", "tablett", "20mg", "N06AB10", "40583"),
-        ).inOrder()
-        assertThat(MedicineRegisterImport.estonia(ByteArrayInputStream("Name;Code\r\nA;B".toByteArray()), today)).isNull()
-    }
-
-    @Test
-    fun `a file is told apart by what it is, and what was read is a catalog file the app's reader reads`() {
-        val csv = (listOf(estonianHeader) + (1..MedicineRegisterImport.MinimumMedicines).map { estonianLine("RAVIM $it", card = it) }).joinToString("\r\n")
+    fun `a file that is not the zip is refused, and what was read is a catalog file the app's reader reads`() {
         val zip = spanishZip((1..MedicineRegisterImport.MinimumMedicines).joinToString("") { pack(it, it, "MEDICINA $it") })
 
-        val estonia = MedicineRegisterImport.read(ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8)), today)!!
         val spain = MedicineRegisterImport.read(ByteArrayInputStream(zip), today)!!
         val file = StringWriter().also(spain::writeTo).toString()
         val list = MedicineList.parse(file.lineSequence())
 
-        assertThat(listOf(estonia.country, spain.country)).containsExactly("ee", "es").inOrder()
+        assertThat(spain.country).isEqualTo("es")
         assertThat(MedicineRegisterImport.read(ByteArrayInputStream("neither".toByteArray()), today)).isNull()
+        assertThat(MedicineRegisterImport.read(ByteArrayInputStream("Nimetus;ATC kood;\r\nA;B;".toByteArray()), today)).isNull()
+        assertThat(MedicineRegisterImport.read(ByteArrayInputStream(ByteArray(0)), today)).isNull()
         assertThat(list.size).isEqualTo(MedicineRegisterImport.MinimumMedicines)
         assertThat(list.sources.single()).isEqualTo(MedicineCatalogSource(MedicineRegisterImport.SpanishSource, "2026-12-01", null))
         assertThat(list.suggest("medicina 37").first())

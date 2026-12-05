@@ -4063,10 +4063,10 @@
     <string name="medications_export_pdf">Exporter la liste en PDF</string>
     <string name="widget_medications_description">Les doses du jour et la suivante, par heure de la journée. Aucun nom de médicament n\'est affiché.</string>
     <string name="medications_registers_title">Noms de médicaments</string>
-    <string name="medications_registers_body">Quand vous saisissez un nom, OpenVitals propose des noms issus des registres qu\'il contient : celui de l\'EMA pour la majeure partie de l\'Europe, et ceux de la France, de la Finlande et de la Suède. Les registres de l\'Espagne et de l\'Estonie ne peuvent pas être redistribués avec l\'application. Vous pouvez télécharger l\'un ou l\'autre auprès de son agence et importer le fichier ici.</string>
+    <string name="medications_registers_body">Quand vous saisissez un nom, OpenVitals propose des noms issus des registres qu\'il contient : celui de l\'EMA pour la majeure partie de l\'Europe, et ceux de la France, de la Finlande, de la Suède et de l\'Estonie. Le registre de l\'Espagne ne peut pas être redistribué avec l\'application. Vous pouvez le télécharger auprès de son agence et importer le fichier ici.</string>
     <string name="medications_registers_import">Importer un fichier de registre</string>
     <string name="medications_registers_reading">Lecture du fichier…</string>
-    <string name="medications_registers_failed">Ce fichier n\'est ni le registre espagnol (prescripcion.zip) ni le registre estonien (hum_ravimid.csv), ou il n\'a pas pu être lu.</string>
+    <string name="medications_registers_failed">Ce fichier n\'est pas le registre espagnol (prescripcion.zip), ou il n\'a pas pu être lu.</string>
     <string name="medications_registers_imported">%1$s. Données du %2$s.</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Ces 7 derniers jours, %d rappel est arrivé en retard ou n\'est pas arrivé.</item>
