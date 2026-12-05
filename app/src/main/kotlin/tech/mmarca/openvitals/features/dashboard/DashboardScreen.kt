@@ -144,8 +144,10 @@ fun DashboardScreen(
                     canGoForward = selectedDate.isBefore(LocalDate.now()),
                     isRefreshing = state.isRefreshing && !pullRefreshRequested,
                     syncPaused = hcUx.syncPaused,
-                    // Rate-limited is not "no data": the banner counts down to the retry.
-                    rateLimitDeadlineEpochMillis = state.rateLimitDeadlineEpochMillis,
+                    // Rate-limited is not "no data": the banner counts down to the retry of the tiles
+                    // the refusal cost. With none, the local copy answered every tile.
+                    rateLimitDeadlineEpochMillis = state.rateLimitDeadlineEpochMillis
+                        ?.takeIf { state.degradedWidgets.isNotEmpty() },
                     dashboardWidgets = state.dashboardWidgets,
                     isEditingDashboard = state.isEditingDashboard,
                     sortEmptyTilesLast = state.sortEmptyTilesLast,
