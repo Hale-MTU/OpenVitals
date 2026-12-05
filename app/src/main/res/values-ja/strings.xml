@@ -3975,4 +3975,8 @@
     <string name="health_mirror_background_hint">OpenVitals を閉じている間もコピーを最新に保つには、バックグラウンドでの読み取りを許可してください。</string>
     <string name="health_mirror_history_hint">30 日より前までコピーするには、過去のデータの読み取りを許可してください。</string>
     <string name="health_mirror_rebuild">Health Connect から再構築</string>
+    <string name="health_mirror_waiting">Health Connect への保存待ち: %1$s</string>
+    <string name="health_mirror_waiting_permission">一部は Health Connect への書き込み権限が必要です。</string>
+    <string name="health_mirror_refused">Health Connect が拒否: %1$s</string>
+    <string name="health_mirror_discard_refused">拒否されたレコードを破棄</string>
 </resources>

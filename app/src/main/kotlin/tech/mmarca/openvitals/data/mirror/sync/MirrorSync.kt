@@ -10,6 +10,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
+import androidx.health.connect.client.records.Record
+import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
+import kotlin.reflect.KClass
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
 import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
 import tech.mmarca.openvitals.healthconnect.HealthConnectAccess
@@ -48,6 +51,9 @@ class MirrorSync @Inject internal constructor(
         ),
     )
 
+    private val outbox = access.outbox
+    private val outboxDao = database.outboxDao()
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var running: Job? = null
     private val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -60,6 +66,8 @@ class MirrorSync @Inject internal constructor(
     fun pullSoon() {
         if (running?.isActive == true) return
         running = scope.launch {
+            // What waited for a grant or was refused is offered again once per visit.
+            push(retryErrors = true)
             repeat(MaxPassesPerRun) {
                 val result = pull()
                 val more = result is MirrorPullResult.Pulled && !result.backfillComplete
@@ -68,8 +76,18 @@ class MirrorSync @Inject internal constructor(
         }
     }
 
-    /** One pull, waited for. The background worker's. */
+    /** Gives Health Connect what the app wrote and it has not taken. */
+    internal suspend fun push(retryErrors: Boolean = false): MirrorPushResult =
+        outbox.push(retryErrors).also { result ->
+            if (result.pushed > 0 || result.deleted > 0) {
+                Log.d(TAG, "Pushed: ${result.pushed} written, ${result.deleted} deleted")
+                changes.tryEmit(Unit)
+            }
+        }
+
+    /** One push and one pull, waited for. The background worker's. */
     internal suspend fun pull(): MirrorPullResult {
+        push()
         val result = engine.pull()
         when (result) {
             is MirrorPullResult.Pulled -> {
@@ -88,10 +106,21 @@ class MirrorSync @Inject internal constructor(
         lastPullMillis = engine.lastPullMillis(),
         historyComplete = engine.historyComplete(),
         records = recordDao.count(),
+        waiting = outboxDao.pendingCount() + outboxDao.tombstoneCount(),
+        refused = outboxDao.refusedCount(),
+        typesWaitingForPermission = outboxDao.typesWaitingForPermission()
+            .mapNotNull { MirrorRecordType.ofCode(it)?.recordClass }
+            .toSet(),
         bytes = DatabaseFileSuffixes.sumOf { suffix ->
             context.getDatabasePath(HealthMirrorDatabase.FILE_NAME + suffix).takeIf { it.exists() }?.length() ?: 0L
         },
     )
+
+    /** Gives up on what Health Connect refused to take: it leaves the copy. */
+    suspend fun discardRefused() {
+        outboxDao.discardRefused()
+        changes.tryEmit(Unit)
+    }
 
     /** Forgets the copy and fills it again from Health Connect. */
     suspend fun rebuild() {
@@ -117,4 +146,10 @@ data class MirrorStatus(
     val historyComplete: Boolean,
     val records: Long,
     val bytes: Long,
+    /** Records written or deleted in the app that Health Connect has not taken yet. */
+    val waiting: Int = 0,
+    /** Of those, the ones Health Connect refused to take. */
+    val refused: Int = 0,
+    /** The record types of the ones waiting for a write grant. */
+    val typesWaitingForPermission: Set<KClass<out Record>> = emptySet(),
 )

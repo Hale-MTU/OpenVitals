@@ -65,6 +65,27 @@ internal fun HealthMirrorCard(
                 )
             }
             if (state.paused) SecondaryLine(stringResource(R.string.health_mirror_paused))
+            if (status != null && status.waiting > 0) {
+                SecondaryLine(
+                    stringResource(R.string.health_mirror_waiting, NumberFormat.getIntegerInstance().format(status.waiting)),
+                )
+            }
+            if (status != null && status.typesWaitingForPermission.isNotEmpty()) {
+                GrantLine(stringResource(R.string.health_mirror_waiting_permission)) {
+                    onGrantPermissions(status.typesWaitingForPermission.mapTo(mutableSetOf(), HealthPermission::getWritePermission))
+                }
+            }
+            if (status != null && status.refused > 0) {
+                SecondaryLine(
+                    stringResource(R.string.health_mirror_refused, NumberFormat.getIntegerInstance().format(status.refused)),
+                )
+                OpenVitalsOutlinedButton(
+                    onClick = viewModel::discardRefused,
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                ) {
+                    Text(stringResource(R.string.health_mirror_discard_refused))
+                }
+            }
             if (state.missingBackgroundRead) {
                 GrantLine(stringResource(R.string.health_mirror_background_hint)) {
                     onGrantPermissions(setOf(HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND))

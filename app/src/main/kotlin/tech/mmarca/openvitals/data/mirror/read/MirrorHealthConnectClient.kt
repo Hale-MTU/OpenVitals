@@ -10,7 +10,14 @@ import androidx.health.connect.client.response.InsertRecordsResponse
 import tech.mmarca.openvitals.data.mirror.aggregate.MirrorAggregates
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordCodec
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
+import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
+import tech.mmarca.openvitals.data.mirror.db.MirrorTombstoneEntity
+import tech.mmarca.openvitals.data.mirror.db.SyncState
+import tech.mmarca.openvitals.data.mirror.db.copyRow
+import tech.mmarca.openvitals.data.mirror.db.inTransaction
 import tech.mmarca.openvitals.data.mirror.db.stampedBy
+import tech.mmarca.openvitals.data.mirror.sync.MirrorOutbox
+import java.util.UUID
 import tech.mmarca.openvitals.data.mirror.db.toRow
 import tech.mmarca.openvitals.healthconnect.requireHealthConnectAllowed
 import tech.mmarca.openvitals.data.mirror.db.MirrorRecordDao
@@ -45,6 +52,14 @@ internal class MirrorHealthConnectClient(
     private val ownPackage: String = "",
     /** Told of every record a write here changes, so a kept total is asked again. */
     private val aggregates: MirrorAggregates? = null,
+    /**
+     * With these, a write is stored in the copy first and given to Health Connect by the outbox,
+     * at once when it can be. Without, it goes straight to Health Connect and is copied after.
+     */
+    private val database: HealthMirrorDatabase? = null,
+    private val outbox: MirrorOutbox? = null,
+    /** Called after every write the copy takes: the dashboard's resume check counts writes. */
+    private val onLocalWrite: () -> Unit = {},
     private val nowMillis: () -> Long = System::currentTimeMillis,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) : HealthConnectClient by source {
@@ -60,27 +75,33 @@ internal class MirrorHealthConnectClient(
 
     override suspend fun <T : Record> readRecord(recordType: KClass<T>, recordId: String): ReadRecordResponse<T> {
         val type = MirrorRecordType.of(recordType) ?: return fromSource { source.readRecord(recordType, recordId) }
-        val row = records.byMirrorId(recordId)
+        val row = records.byAnyId(recordId)
         if (row == null || row.type != type.code) return fromSource { source.readRecord(recordType, recordId) }
         @Suppress("UNCHECKED_CAST")
         return ReadRecordResponse(row.toRecord() as T)
     }
 
-    /**
-     * Writes go to Health Connect, and what it took is copied at once with the id it gave, this
-     * app as the writer and now as the last change. The change log brings Health Connect's own
-     * version on the next pull.
-     */
     override suspend fun insertRecords(records: List<Record>): InsertRecordsResponse {
-        val response = source.insertRecords(records)
-        val rows = records.zip(response.recordIdsList).mapNotNull { (record, id) -> ownRow(record, id) }
-        copy(rows)
-        return response
+        val local = database
+        if (local == null || outbox == null || records.any { MirrorRecordType.of(it::class) == null }) {
+            val response = source.insertRecords(records)
+            copy(records.zip(response.recordIdsList).mapNotNull { (record, id) -> ownRow(record, id) })
+            return response
+        }
+        val ids = local.inTransaction { records.map { storeInsert(it) } }
+        afterLocalWrite()
+        return InsertRecordsResponse(ids)
     }
 
     override suspend fun updateRecords(records: List<Record>) {
-        source.updateRecords(records)
-        copy(records.mapNotNull { record -> ownRow(record, record.metadata.id) })
+        val local = database
+        if (local == null || outbox == null || records.any { MirrorRecordType.of(it::class) == null }) {
+            source.updateRecords(records)
+            copy(records.mapNotNull { record -> ownRow(record, record.metadata.id) })
+            return
+        }
+        local.inTransaction { records.forEach { storeUpdate(it) } }
+        afterLocalWrite()
     }
 
     override suspend fun deleteRecords(
@@ -88,17 +109,104 @@ internal class MirrorHealthConnectClient(
         recordIdsList: List<String>,
         clientRecordIdsList: List<String>,
     ) {
-        source.deleteRecords(recordType, recordIdsList, clientRecordIdsList)
-        val type = MirrorRecordType.of(recordType) ?: return
-        val byId = recordIdsList.chunked(MirrorRecordDao.MaxBoundIds).flatMap { chunk ->
-            chunk.mapNotNull { records.byMirrorId(it) }
+        val type = MirrorRecordType.of(recordType)
+        val local = database
+        if (local == null || outbox == null || type == null) {
+            source.deleteRecords(recordType, recordIdsList, clientRecordIdsList)
+            if (type != null) forgetDeleted(type, recordIdsList, clientRecordIdsList)
+            return
         }
-        val byClientId = clientRecordIdsList.chunked(MirrorRecordDao.MaxBoundIds).flatMap { chunk ->
+        local.inTransaction { storeDelete(type, recordIdsList, clientRecordIdsList) }
+        afterLocalWrite()
+    }
+
+    /**
+     * A record written here, stored pending. One with the client id of a record this app wrote
+     * before replaces it when its version is higher and is ignored when not, as Health Connect
+     * does; either way it keeps that record's id. A new one is given an id of its own, and a
+     * client id when it has none, so offering it to Health Connect twice writes it once.
+     */
+    private suspend fun storeInsert(record: Record): String {
+        val type = checkNotNull(MirrorRecordType.of(record::class))
+        val clientId = record.metadata.clientRecordId
+        val existing = clientId?.let { id ->
+            records.byClientRecordIds(type.code, listOf(id)).firstOrNull { it.originPackage == ownPackage }
+        }
+        val encoded = MirrorRecordCodec.encode(record)
+        if (existing != null) {
+            if (record.metadata.clientRecordVersion <= existing.clientRecordVersion) return existing.mirrorId
+            store(encoded.toRow(existing.mirrorId, existing.hcId))
+            return existing.mirrorId
+        }
+        val mirrorId = UUID.randomUUID().toString()
+        store(encoded.toRow(mirrorId, null).copyRow(clientRecordId = clientId ?: LocalClientIdPrefix + mirrorId))
+        return mirrorId
+    }
+
+    /** A change to a record the app knows by either id. One the copy does not hold is taken as Health Connect's. */
+    private suspend fun storeUpdate(record: Record) {
+        val id = record.metadata.id
+        val existing = records.byAnyId(id)
+        val encoded = MirrorRecordCodec.encode(record)
+        if (existing == null) {
+            store(encoded.toRow(mirrorId = id, hcId = id))
+            return
+        }
+        // A record not yet in Health Connect keeps the client id it will be inserted under.
+        val clientId = record.metadata.clientRecordId ?: existing.clientRecordId.takeIf { existing.hcId == null }
+        store(encoded.toRow(existing.mirrorId, existing.hcId).copyRow(clientRecordId = clientId))
+    }
+
+    /** The rows leave the copy now; Health Connect is told by the outbox. */
+    private suspend fun storeDelete(type: MirrorRecordType, ids: List<String>, clientIds: List<String>) {
+        val tombstones = ArrayList<MirrorTombstoneEntity>()
+        val now = nowMillis()
+        for (id in ids) {
+            val row = records.byAnyId(id)
+            if (row == null) {
+                tombstones += MirrorTombstoneEntity(type = type.code, hcId = id, clientRecordId = null, createdMillis = now)
+                continue
+            }
+            drop(row)
+            row.hcId?.let { tombstones += MirrorTombstoneEntity(type = type.code, hcId = it, clientRecordId = null, createdMillis = now) }
+        }
+        for (chunk in clientIds.chunked(MirrorRecordDao.MaxBoundIds)) {
+            val rows = records.byClientRecordIds(type.code, chunk).filter { it.originPackage == ownPackage }
+            rows.forEach { row ->
+                drop(row)
+                row.hcId?.let { tombstones += MirrorTombstoneEntity(type = type.code, hcId = it, clientRecordId = null, createdMillis = now) }
+            }
+            val found = rows.mapNotNull { it.clientRecordId }.toSet()
+            chunk.filterNot { it in found }.forEach { clientId ->
+                tombstones += MirrorTombstoneEntity(type = type.code, hcId = null, clientRecordId = clientId, createdMillis = now)
+            }
+        }
+        if (tombstones.isNotEmpty()) database!!.outboxDao().addTombstones(tombstones)
+    }
+
+    private suspend fun store(row: MirrorRecordEntity) {
+        val pending = row.stampedBy(ownPackage, nowMillis()).copyRow(syncState = SyncState.Pending, pushError = null)
+        records.upsert(listOf(pending))
+        MirrorRecordType.ofCode(pending.type)?.let { aggregates?.recordsChanged(it, pending.startMillis, pending.endMillis) }
+    }
+
+    private suspend fun drop(row: MirrorRecordEntity) {
+        records.deleteByMirrorIds(listOf(row.mirrorId))
+        MirrorRecordType.ofCode(row.type)?.let { aggregates?.recordsChanged(it, row.startMillis, row.endMillis) }
+    }
+
+    /** Tells the app, then gives Health Connect what it can take now. What it cannot waits. */
+    private suspend fun afterLocalWrite() {
+        onLocalWrite()
+        runCatching { outbox?.push() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+    }
+
+    private suspend fun forgetDeleted(type: MirrorRecordType, ids: List<String>, clientIds: List<String>) {
+        val byId = ids.mapNotNull { records.byAnyId(it) }
+        val byClientId = clientIds.chunked(MirrorRecordDao.MaxBoundIds).flatMap { chunk ->
             records.byClientRecordIds(type.code, chunk).filter { it.originPackage == ownPackage }
         }
-        val gone = (byId + byClientId).distinctBy { it.mirrorId }
-        gone.forEach { row -> aggregates?.recordsChanged(type, row.startMillis, row.endMillis) }
-        gone.map { it.mirrorId }.chunked(MirrorRecordDao.MaxBoundIds).forEach { records.deleteByMirrorIds(it) }
+        (byId + byClientId).distinctBy { it.mirrorId }.forEach { drop(it) }
     }
 
     private fun ownRow(record: Record, id: String): MirrorRecordEntity? {
@@ -180,6 +288,9 @@ internal class MirrorHealthConnectClient(
         const val MaxPageSize = 5_000
 
         private const val InitialCapacity = 256
+
+        /** The client id the copy gives a record written without one. */
+        const val LocalClientIdPrefix = "openvitals_local_"
     }
 }
 

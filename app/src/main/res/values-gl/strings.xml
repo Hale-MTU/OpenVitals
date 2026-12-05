@@ -3978,4 +3978,8 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="health_mirror_background_hint">Permite a lectura en segundo plano para manter a copia ao día mentres OpenVitals está pechada.</string>
     <string name="health_mirror_history_hint">Permite ler datos anteriores para que a copia chegue máis alá de 30 días.</string>
     <string name="health_mirror_rebuild">Reconstruír desde Health Connect</string>
+    <string name="health_mirror_waiting">Pendentes de gardar en Health Connect: %1$s</string>
+    <string name="health_mirror_waiting_permission">Algúns necesitan permiso para escribir en Health Connect.</string>
+    <string name="health_mirror_refused">Rexeitados por Health Connect: %1$s</string>
+    <string name="health_mirror_discard_refused">Descartar os rexistros rexeitados</string>
 </resources>

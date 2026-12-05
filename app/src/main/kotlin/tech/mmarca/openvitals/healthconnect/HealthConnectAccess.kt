@@ -11,6 +11,7 @@ import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
 import tech.mmarca.openvitals.data.mirror.read.MirrorHealthConnectClient
 import tech.mmarca.openvitals.data.mirror.read.MirrorMedicalRecordsClient
 import tech.mmarca.openvitals.data.mirror.sync.MirrorMedicalPull
+import tech.mmarca.openvitals.data.mirror.sync.MirrorOutbox
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -59,6 +60,9 @@ class HealthConnectAccess @Inject constructor(
             states = mirrorDatabase.stateDao(),
             ownPackage = context.packageName,
             aggregates = mirrorAggregates,
+            database = mirrorDatabase,
+            outbox = outbox,
+            onLocalWrite = writeEpoch::bump,
         )
     }
 
@@ -83,6 +87,9 @@ class HealthConnectAccess @Inject constructor(
         },
         syncEnabled = { syncGate.isEnabled },
     )
+
+    /** What the app wrote to the copy and Health Connect has not taken yet. */
+    internal val outbox: MirrorOutbox by lazy { MirrorOutbox(mirrorDatabase, readerSupport, mirrorAggregates) }
 
     /** Built once: below Android 14 `getOrCreate` makes a new service-backed client on every call. */
     @Volatile

@@ -71,6 +71,10 @@ interface MirrorRecordDao {
     @Query("SELECT * FROM mirror_records WHERE mirror_id = :mirrorId")
     suspend fun byMirrorId(mirrorId: String): MirrorRecordEntity?
 
+    /** The row the app knows by [id]: its own id, or the one Health Connect gave the record. */
+    @Query("SELECT * FROM mirror_records WHERE mirror_id = :id OR hc_id = :id LIMIT 1")
+    suspend fun byAnyId(id: String): MirrorRecordEntity?
+
     @Query("SELECT * FROM mirror_records WHERE hc_id IN (:hcIds)")
     suspend fun byHcIds(hcIds: List<String>): List<MirrorRecordEntity>
 
@@ -97,8 +101,9 @@ interface MirrorRecordDao {
     @Query("SELECT COUNT(*) FROM mirror_records")
     suspend fun count(): Long
 
-    @Query("DELETE FROM mirror_records")
-    suspend fun clear()
+    /** Every row Health Connect already holds. Rows still waiting to be given to it stay. */
+    @Query("DELETE FROM mirror_records WHERE sync_state = 0")
+    suspend fun clearSynced()
 
     companion object {
         /** SQLite before 3.32 binds at most 999 values in one statement. */

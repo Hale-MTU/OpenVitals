@@ -13,8 +13,8 @@ import androidx.room.useWriterConnection
  * change tokens in it would mean nothing. It is large, and nothing opens it until something reads
  * a record. And its schema follows Health Connect's types, not the app's features.
  *
- * It is still migrated, never dropped: once the app writes through it, a row may be a record
- * Health Connect has not been given yet.
+ * It is migrated, never dropped: a row may be a record written in the app that Health Connect has
+ * not been given yet.
  */
 @Database(
     entities = [
@@ -25,6 +25,7 @@ import androidx.room.useWriterConnection
         MirrorAggregateBucketEntity::class,
         MirrorMedicalSourceEntity::class,
         MirrorMedicalResourceEntity::class,
+        MirrorTombstoneEntity::class,
     ],
     version = HealthMirrorDatabase.VERSION,
     exportSchema = true,
@@ -38,6 +39,8 @@ abstract class HealthMirrorDatabase : RoomDatabase() {
     abstract fun aggregateDao(): MirrorAggregateDao
 
     abstract fun medicalDao(): MirrorMedicalDao
+
+    abstract fun outboxDao(): MirrorOutboxDao
 
     companion object {
         const val VERSION = 1

@@ -3940,4 +3940,8 @@
     <string name="health_mirror_background_hint">Permite la lectura en segundo plano para mantener la copia al día mientras OpenVitals está cerrada.</string>
     <string name="health_mirror_history_hint">Permite leer datos anteriores para que la copia llegue más allá de 30 días atrás.</string>
     <string name="health_mirror_rebuild">Reconstruir desde Health Connect</string>
+    <string name="health_mirror_waiting">Pendientes de guardar en Health Connect: %1$s</string>
+    <string name="health_mirror_waiting_permission">Algunos necesitan permiso para escribir en Health Connect.</string>
+    <string name="health_mirror_refused">Rechazados por Health Connect: %1$s</string>
+    <string name="health_mirror_discard_refused">Descartar los registros rechazados</string>
 </resources>

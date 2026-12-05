@@ -3907,4 +3907,8 @@
     <string name="health_mirror_background_hint">Luba taustal lugemine, et koopia püsiks ajakohane ka siis, kui OpenVitals on suletud.</string>
     <string name="health_mirror_history_hint">Luba varasemate andmete lugemine, et koopia ulatuks kaugemale kui 30 päeva.</string>
     <string name="health_mirror_rebuild">Ehita Health Connectist uuesti</string>
+    <string name="health_mirror_waiting">Ootab Health Connecti salvestamist: %1$s</string>
+    <string name="health_mirror_waiting_permission">Mõne jaoks on vaja luba Health Connecti kirjutamiseks.</string>
+    <string name="health_mirror_refused">Health Connect lükkas tagasi: %1$s</string>
+    <string name="health_mirror_discard_refused">Loobu tagasi lükatud kirjetest</string>
 </resources>

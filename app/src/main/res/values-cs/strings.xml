@@ -3973,4 +3973,8 @@
     <string name="health_mirror_background_hint">Povolte čtení na pozadí, aby kopie zůstala aktuální i při zavřené aplikaci OpenVitals.</string>
     <string name="health_mirror_history_hint">Povolte čtení starších dat, aby kopie sahala dál než 30 dní zpět.</string>
     <string name="health_mirror_rebuild">Znovu sestavit z Health Connect</string>
+    <string name="health_mirror_waiting">Čeká na uložení do Health Connect: %1$s</string>
+    <string name="health_mirror_waiting_permission">Některé potřebují oprávnění k zápisu do Health Connect.</string>
+    <string name="health_mirror_refused">Odmítnuto Health Connect: %1$s</string>
+    <string name="health_mirror_discard_refused">Zahodit odmítnuté záznamy</string>
 </resources>

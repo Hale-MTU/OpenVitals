@@ -3264,4 +3264,8 @@
     <string name="health_mirror_background_hint">Επιτρέψτε την ανάγνωση στο παρασκήνιο, ώστε το αντίγραφο να μένει ενημερωμένο όταν το OpenVitals είναι κλειστό.</string>
     <string name="health_mirror_history_hint">Επιτρέψτε την ανάγνωση παλαιότερων δεδομένων, ώστε το αντίγραφο να φτάνει πέρα από τις 30 ημέρες.</string>
     <string name="health_mirror_rebuild">Ανακατασκευή από το Health Connect</string>
+    <string name="health_mirror_waiting">Σε αναμονή αποθήκευσης στο Health Connect: %1$s</string>
+    <string name="health_mirror_waiting_permission">Ορισμένα χρειάζονται άδεια εγγραφής στο Health Connect.</string>
+    <string name="health_mirror_refused">Απορρίφθηκαν από το Health Connect: %1$s</string>
+    <string name="health_mirror_discard_refused">Απόρριψη των εγγραφών που απορρίφθηκαν</string>
 </resources>

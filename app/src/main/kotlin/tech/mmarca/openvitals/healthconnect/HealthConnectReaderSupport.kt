@@ -290,6 +290,43 @@ internal class HealthConnectReaderSupport(
         }
     }
 
+    /**
+     * One write to Health Connect: counted in the tally and kept off a running backoff. Null when
+     * it was not made: Health Connect paused in the app, or the backoff running. A refusal arms
+     * the one backoff, which writes now share with reads, and comes back as the backoff's error;
+     * any other failure is thrown as it came.
+     */
+    suspend fun <T> withWriteGuard(
+        operation: String,
+        block: suspend () -> T,
+    ): T? {
+        val safeOperation = operation.privacySafeOperationName()
+        if (!syncEnabled()) return null
+        if (HealthConnectRateLimitBackoff.remainingMillis(nowMillis()) > 0L) {
+            HealthConnectCallCounters.skippedForBackoff(safeOperation)
+            return null
+        }
+        HealthConnectCallCounters.started(safeOperation)
+        val startedAt = nowMillis()
+        return try {
+            withContext(dispatchers.io) { block() }.also { HealthConnectCallCounters.succeeded(safeOperation) }
+        } catch (t: Throwable) {
+            if (t is CancellationException) throw t
+            if (HealthConnectRateLimitBackoff.isRateLimitFailure(t)) {
+                HealthConnectCallCounters.rateLimited(safeOperation)
+                Log.w(TAG, "Rate limited $safeOperation", t)
+                throw HealthConnectRateLimitBackoff.markRateLimited(
+                    cause = t,
+                    messageForRetryAfter = rateLimitMessage,
+                    nowMillis = nowMillis(),
+                    readStartedAtMillis = startedAt,
+                )
+            }
+            HealthConnectCallCounters.failed(safeOperation)
+            throw t
+        }
+    }
+
     /** The local copy's answer, or null when it needs Health Connect or there is no copy. */
     private suspend fun <T> tryLocally(block: suspend () -> T): LocalAnswer<T>? {
         if (!localFirst) return null

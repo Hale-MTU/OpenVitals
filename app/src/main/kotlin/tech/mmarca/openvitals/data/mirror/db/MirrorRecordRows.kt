@@ -69,7 +69,24 @@ internal fun MirrorRecordEntity.toRecord(): Record {
 }
 
 /** This row as Health Connect stores a record this app wrote: the app as writer, [nowMillis] as last change. */
-internal fun MirrorRecordEntity.stampedBy(ownPackage: String, nowMillis: Long) = MirrorRecordEntity(
+internal fun MirrorRecordEntity.stampedBy(ownPackage: String, nowMillis: Long) = copyRow(
+    originPackage = ownPackage,
+    lastModifiedMillis = nowMillis,
+)
+
+/** This row with some of its columns replaced. */
+internal fun MirrorRecordEntity.copyRow(
+    rowId: Long = this.rowId,
+    mirrorId: String = this.mirrorId,
+    hcId: String? = this.hcId,
+    originPackage: String = this.originPackage,
+    lastModifiedMillis: Long = this.lastModifiedMillis,
+    clientRecordId: String? = this.clientRecordId,
+    clientRecordVersion: Long = this.clientRecordVersion,
+    syncState: Int = this.syncState,
+    pushError: Int? = this.pushError,
+) = MirrorRecordEntity(
+    rowId = rowId,
     mirrorId = mirrorId,
     hcId = hcId,
     type = type,
@@ -77,8 +94,8 @@ internal fun MirrorRecordEntity.stampedBy(ownPackage: String, nowMillis: Long) =
     endMillis = endMillis,
     startOffsetSeconds = startOffsetSeconds,
     endOffsetSeconds = endOffsetSeconds,
-    originPackage = ownPackage,
-    lastModifiedMillis = nowMillis,
+    originPackage = originPackage,
+    lastModifiedMillis = lastModifiedMillis,
     clientRecordId = clientRecordId,
     clientRecordVersion = clientRecordVersion,
     recordingMethod = recordingMethod,
@@ -87,4 +104,6 @@ internal fun MirrorRecordEntity.stampedBy(ownPackage: String, nowMillis: Long) =
     deviceModel = deviceModel,
     payloadVersion = payloadVersion,
     payload = payload,
+    syncState = syncState,
+    pushError = pushError,
 )

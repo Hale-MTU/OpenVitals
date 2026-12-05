@@ -3908,4 +3908,8 @@
     <string name="health_mirror_background_hint">允许后台读取，以便在 OpenVitals 关闭时保持副本最新。</string>
     <string name="health_mirror_history_hint">允许读取过去的数据，使副本覆盖 30 天以前的内容。</string>
     <string name="health_mirror_rebuild">从 Health Connect 重建</string>
+    <string name="health_mirror_waiting">等待保存到 Health Connect：%1$s</string>
+    <string name="health_mirror_waiting_permission">其中部分需要写入 Health Connect 的权限。</string>
+    <string name="health_mirror_refused">被 Health Connect 拒绝：%1$s</string>
+    <string name="health_mirror_discard_refused">丢弃被拒绝的记录</string>
 </resources>

@@ -3972,4 +3972,8 @@
     <string name="health_mirror_background_hint">Дозвольте читання у фоновому режимі, щоб копія залишалася актуальною, поки OpenVitals закрито.</string>
     <string name="health_mirror_history_hint">Дозвольте читання минулих даних, щоб копія охоплювала понад 30 днів.</string>
     <string name="health_mirror_rebuild">Перебудувати з Health Connect</string>
+    <string name="health_mirror_waiting">Очікують збереження в Health Connect: %1$s</string>
+    <string name="health_mirror_waiting_permission">Для деяких потрібен дозвіл на запис у Health Connect.</string>
+    <string name="health_mirror_refused">Відхилено Health Connect: %1$s</string>
+    <string name="health_mirror_discard_refused">Видалити відхилені записи</string>
 </resources>

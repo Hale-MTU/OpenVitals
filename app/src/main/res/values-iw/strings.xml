@@ -146,4 +146,8 @@
     <string name="health_mirror_background_hint">אפשרו קריאה ברקע כדי שהעותק יישאר עדכני כש-OpenVitals סגורה.</string>
     <string name="health_mirror_history_hint">אפשרו קריאת נתונים קודמים כדי שהעותק יגיע מעבר ל-30 יום.</string>
     <string name="health_mirror_rebuild">בנייה מחדש מ-Health Connect</string>
+    <string name="health_mirror_waiting">ממתינות לשמירה ב-Health Connect: %1$s</string>
+    <string name="health_mirror_waiting_permission">חלקן צריכות הרשאה לכתוב ל-Health Connect.</string>
+    <string name="health_mirror_refused">נדחו על ידי Health Connect: %1$s</string>
+    <string name="health_mirror_discard_refused">מחיקת הרשומות שנדחו</string>
 </resources>

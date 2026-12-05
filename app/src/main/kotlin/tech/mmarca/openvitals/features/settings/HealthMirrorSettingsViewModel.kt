@@ -54,6 +54,13 @@ class HealthMirrorSettingsViewModel @Inject constructor(
         }
     }
 
+    fun discardRefused() {
+        viewModelScope.launch {
+            runCatching { mirrorSync.discardRefused() }
+            refresh()
+        }
+    }
+
     fun rebuild() {
         if (_state.value.rebuilding) return
         _state.value = _state.value.copy(rebuilding = true)

@@ -17,6 +17,8 @@ import tech.mmarca.openvitals.data.mirror.db.MirrorMetaEntity
 import tech.mmarca.openvitals.data.mirror.db.MirrorRecordDao
 import tech.mmarca.openvitals.data.mirror.db.MirrorRecordEntity
 import tech.mmarca.openvitals.data.mirror.db.MirrorTypeStateEntity
+import tech.mmarca.openvitals.data.mirror.db.SyncState
+import tech.mmarca.openvitals.data.mirror.db.copyRow
 import tech.mmarca.openvitals.data.mirror.db.inTransaction
 import tech.mmarca.openvitals.data.mirror.db.toMirrorRow
 import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
@@ -104,10 +106,13 @@ internal class MirrorPullEngine(
     /** True when the last pull had copied the whole history of every type it may read. */
     suspend fun historyComplete(): Boolean = state.meta(MetaComplete) == "1"
 
-    /** Forgets the whole copy: records, totals, medical records, tokens. The next pull starts over. */
+    /**
+     * Forgets the copy: records, totals, medical records, tokens. The next pull starts over.
+     * What the app wrote that Health Connect has not taken yet stays, to be given to it.
+     */
     suspend fun reset() = mutex.withLock {
         database.inTransaction {
-            records.clear()
+            records.clearSynced()
             state.clearTypeStates()
             state.clearChangeTokens()
             state.clearMeta()
@@ -211,10 +216,11 @@ internal class MirrorPullEngine(
             val next = response.nextChangesToken
             database.inTransaction {
                 if (upserted.isNotEmpty()) {
+                    val merged = incoming(upserted)
                     // The span a record had before the change counts too: it may have moved.
-                    changed(records.byHcIdsChunked(upserted.mapNotNull { it.hcId }))
-                    records.upsert(upserted)
-                    changed(upserted)
+                    changed(records.byHcIdsChunked(merged.mapNotNull { it.hcId }))
+                    records.upsert(merged)
+                    changed(merged)
                 }
                 if (deleted.isNotEmpty()) {
                     changed(records.byHcIdsChunked(deleted))
@@ -344,7 +350,7 @@ internal class MirrorPullEngine(
         val rows = read.map { it.toMirrorRow() }
         val seen = rows.mapNotNull { it.hcId }.toHashSet()
         database.inTransaction {
-            rows.chunked(UpsertChunk).forEach { records.upsert(it) }
+            incoming(rows).chunked(UpsertChunk).forEach { records.upsert(it) }
             removeGone(type, fromMillis, toMillis, seen)
             state.putTypeState(MirrorTypeStateEntity(type.code, fromMillis, complete = false))
         }
@@ -355,6 +361,44 @@ internal class MirrorPullEngine(
         if (gone.isEmpty()) return
         changed(records.byHcIdsChunked(gone))
         gone.chunked(MirrorRecordDao.MaxBoundIds).forEach { records.deleteByHcIds(it) }
+    }
+
+    /**
+     * Records from Health Connect, made ready to store over what the app wrote:
+     * - one the app deleted and Health Connect has not yet been told of stays out;
+     * - one the app changed and has not yet given Health Connect keeps the app's version;
+     * - one the copy holds keeps the id the app knows it by;
+     * - one the app wrote and Health Connect took, before its id was saved here, is matched by
+     *   the client id and takes that row's place.
+     */
+    private suspend fun incoming(rows: List<MirrorRecordEntity>): List<MirrorRecordEntity> {
+        if (rows.isEmpty()) return rows
+        val outbox = database.outboxDao()
+        val hcIds = rows.mapNotNull { it.hcId }
+        val deletedHere = hcIds.chunked(MirrorRecordDao.MaxBoundIds).flatMap { outbox.tombstonedHcIds(it) }.toHashSet()
+        val held = records.byHcIdsChunked(hcIds).associateBy { it.hcId }
+        val out = ArrayList<MirrorRecordEntity>(rows.size)
+        for (row in rows) {
+            if (row.hcId in deletedHere) continue
+            val mine = held[row.hcId]
+            if (mine != null) {
+                if (mine.syncState == SyncState.Pending) continue
+                out += row.copyRow(mirrorId = mine.mirrorId)
+                continue
+            }
+            val clientId = row.clientRecordId
+            if (clientId != null && row.originPackage == access.ownPackage) {
+                if (outbox.tombstonedClientIds(row.type, listOf(clientId)).isNotEmpty()) continue
+                val unsaved = records.byClientRecordIds(row.type, listOf(clientId))
+                    .firstOrNull { it.originPackage == access.ownPackage && it.hcId == null }
+                if (unsaved != null) {
+                    out += row.copyRow(mirrorId = unsaved.mirrorId)
+                    continue
+                }
+            }
+            out += row
+        }
+        return out
     }
 
     private suspend fun changed(rows: List<MirrorRecordEntity>) {

@@ -3907,4 +3907,8 @@
     <string name="health_mirror_background_hint">Salli lukeminen taustalla, jotta kopio pysyy ajan tasalla, kun OpenVitals on suljettu.</string>
     <string name="health_mirror_history_hint">Salli aiempien tietojen lukeminen, jotta kopio ulottuu yli 30 päivän taakse.</string>
     <string name="health_mirror_rebuild">Rakenna uudelleen Health Connectista</string>
+    <string name="health_mirror_waiting">Odottaa tallennusta Health Connectiin: %1$s</string>
+    <string name="health_mirror_waiting_permission">Osa tarvitsee luvan kirjoittaa Health Connectiin.</string>
+    <string name="health_mirror_refused">Health Connect hylkäsi: %1$s</string>
+    <string name="health_mirror_discard_refused">Hylkää hylätyt tietueet</string>
 </resources>

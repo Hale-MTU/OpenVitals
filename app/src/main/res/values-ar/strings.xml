@@ -146,4 +146,8 @@
     <string name="health_mirror_background_hint">اسمح بالقراءة في الخلفية لتبقى النسخة محدّثة أثناء إغلاق OpenVitals.</string>
     <string name="health_mirror_history_hint">اسمح بقراءة البيانات السابقة لتمتد النسخة إلى أبعد من 30 يومًا.</string>
     <string name="health_mirror_rebuild">إعادة البناء من Health Connect</string>
+    <string name="health_mirror_waiting">بانتظار الحفظ في Health Connect: %1$s</string>
+    <string name="health_mirror_waiting_permission">يحتاج بعضها إلى إذن بالكتابة في Health Connect.</string>
+    <string name="health_mirror_refused">رفضها Health Connect: %1$s</string>
+    <string name="health_mirror_discard_refused">تجاهل السجلات المرفوضة</string>
 </resources>

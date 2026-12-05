@@ -16,6 +16,10 @@ import androidx.room.PrimaryKey
  * Health Connect's own id, and [hcId] holds the same. [type] is `MirrorRecordType.code`.
  *
  * A range read matches on [startMillis], as Health Connect's does, so that is what is indexed.
+ *
+ * A record written in the app is stored here first, [syncState] pending, with an id of its own in
+ * [mirrorId] and no [hcId]; the outbox gives it to Health Connect and fills [hcId] in. The app
+ * keeps knowing it by [mirrorId], and reads by either id.
  */
 @Entity(
     tableName = "mirror_records",
@@ -24,6 +28,7 @@ import androidx.room.PrimaryKey
         Index(value = ["hc_id"], unique = true),
         Index(value = ["type", "start_millis"]),
         Index(value = ["type", "client_record_id"]),
+        Index(value = ["sync_state"]),
     ],
 )
 class MirrorRecordEntity(
@@ -46,4 +51,23 @@ class MirrorRecordEntity(
     @ColumnInfo(name = "device_model") val deviceModel: String?,
     @ColumnInfo(name = "payload_version") val payloadVersion: Int,
     @ColumnInfo(name = "payload", typeAffinity = ColumnInfo.BLOB) val payload: ByteArray,
+    /** [SyncState.Synced], or [SyncState.Pending]: written here and not yet taken by Health Connect. */
+    @ColumnInfo(name = "sync_state", defaultValue = "0") val syncState: Int = SyncState.Synced,
+    /** Why Health Connect did not take a pending row the last time it was offered, or null. See [PushError]. */
+    @ColumnInfo(name = "push_error") val pushError: Int? = null,
 )
+
+/** Stored values of [MirrorRecordEntity.syncState]. */
+object SyncState {
+    const val Synced = 0
+    const val Pending = 1
+}
+
+/** Stored values of a push error. */
+object PushError {
+    /** The app does not hold the write grant for the type. Offered again when it may be. */
+    const val Permission = 1
+
+    /** Health Connect refused the record itself. */
+    const val Refused = 2
+}
