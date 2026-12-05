@@ -2112,6 +2112,14 @@ internal fun AppleHealthImportCard(
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = 8.dp),
                 )
+                importProgress.resumingInSeconds?.let { seconds ->
+                    Text(
+                        text = stringResource(R.string.settings_apple_health_import_quota_pause, seconds),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
                 if (isImporting) {
                     Text(
                         text = stringResource(R.string.settings_apple_health_import_background),

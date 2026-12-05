@@ -2571,6 +2571,7 @@
     <string name="settings_csv_import_cancel">Tühista</string>
     <string name="settings_csv_import_progress">Rida %1$d · kirjutatud kirjeid %2$d, tagasi lükatud %3$d</string>
     <string name="settings_csv_import_quota_pause">Health Connect piirab praegu kirjutamisi. Import jätkub %1$d s pärast.</string>
+    <string name="settings_apple_health_import_quota_pause">Health Connect piirab praegu kirjutamisi. Import jätkub %1$d s pärast.</string>
     <string name="settings_csv_import_drip_title">Tuvastati dripi eksport</string>
     <string name="settings_csv_import_drip_body">%1$s on dripist eksporditud tsükli ajalugu. Vali, mis OpenVitalsi tuua. Iga päeva loetakse selle telefoni ajavööndis ja midagi ei kirjutata enne kinnitamist.</string>
     <string name="settings_csv_import_drip_bleeding">Veritsus</string>

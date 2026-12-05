@@ -10,6 +10,10 @@ import tech.mmarca.openvitals.data.repository.AppleHealthImportRepository
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.CycleJournalRepository
 import tech.mmarca.healthcalculations.model.CycleJournalEntry
+import tech.mmarca.openvitals.features.imports.IMPORT_QUOTA_PAUSE_BUDGET_MILLIS
+import tech.mmarca.openvitals.features.imports.IMPORT_QUOTA_PAUSES_MILLIS
+import tech.mmarca.openvitals.features.imports.ImportQuotaPauses
+import tech.mmarca.openvitals.features.imports.writeUntilAccepted
 import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
 
 /** Records handed to Health Connect per insert call. */
@@ -17,19 +21,6 @@ const val CSV_WRITE_BATCH_SIZE = 300
 
 /** Ids per existing-record lookup. 500 daily weigh-ins is about 1.4 years. */
 const val CSV_DUPLICATE_LOOKUP_CHUNK = 500
-
-/**
- * How long each successive pause lasts once Health Connect refuses a batch for
- * quota. Its quota refills continuously, so the first pauses are short; the
- * last value repeats until [CSV_QUOTA_PAUSE_BUDGET_MILLIS] is spent.
- */
-val CSV_QUOTA_PAUSES_MILLIS: List<Long> = listOf(15_000L, 30_000L, 60_000L, 120_000L, 300_000L)
-
-/** Pausing without a single accepted write for this long ends the run as rate limited. */
-const val CSV_QUOTA_PAUSE_BUDGET_MILLIS = 30 * 60_000L
-
-/** The pause counts down in slices this long, so Cancel is answered promptly. */
-internal const val CSV_QUOTA_PAUSE_SLICE_MILLIS = 1_000L
 
 /** A cooperative cancel flag the UI flips; checked at row and batch boundaries. */
 class CsvImportCancellation {
@@ -49,7 +40,7 @@ class CsvImportCancellation {
  * how often a human stands on a scale, and this way it runs during a recording.
  *
  * A batch Health Connect refuses for quota is not lost: the run pauses, with
- * [CSV_QUOTA_PAUSES_MILLIS] between attempts, and writes the same batch again.
+ * [IMPORT_QUOTA_PAUSES_MILLIS] between attempts, and writes the same batch again.
  * A heart rate export of a million rows is a few thousand writes, more than a
  * quota window allows in one go, so the pauses are what let it finish.
  *
@@ -120,8 +111,8 @@ class CsvImportService internal constructor(
                 error = PrivacyRedactor.maskMessage(error),
             )
 
-        val pauses = QuotaPauses(
-            cancellation = cancellation,
+        val pauses = ImportQuotaPauses(
+            isCancelled = { cancellation?.isCancelled == true },
             onCountdown = { remainingSeconds ->
                 onProgress(progress.copy(resumingInSeconds = remainingSeconds))
             },
@@ -220,7 +211,7 @@ class CsvImportService internal constructor(
     private suspend fun flush(
         pending: MutableList<CsvConvertedRecord>,
         record: (CsvImportDiagnostic) -> Unit,
-        pauses: QuotaPauses,
+        pauses: ImportQuotaPauses,
     ): FlushOutcome {
         if (pending.isEmpty()) return FlushOutcome()
         val batch = pending.toList()
@@ -305,70 +296,9 @@ class CsvImportService internal constructor(
     }
 }
 
-/**
- * Runs [write], pausing and retrying while Health Connect refuses it for
- * quota. Null on success; the last error when the write was refused for
- * another reason, or still for quota once [pauses] would not wait again.
- */
-internal suspend fun writeUntilAccepted(pauses: QuotaPauses, write: suspend () -> Unit): Throwable? {
-    while (true) {
-        val error = runCatching { write() }.exceptionOrNull()
-        if (error == null) {
-            pauses.writeAccepted()
-            return null
-        }
-        if (!HealthConnectRateLimitBackoff.isRateLimitFailure(error)) return error
-        if (!pauses.pause()) return error
-    }
-}
-
 /** Tallies the pauses taken so far into this flush's outcome and resets the tally. */
-internal fun FlushOutcome.withPauses(pauses: QuotaPauses): FlushOutcome =
+internal fun FlushOutcome.withPauses(pauses: ImportQuotaPauses): FlushOutcome =
     copy(quotaPauses = pauses.takeCount(), quotaWaitMillis = pauses.takeWaitMillis())
-
-/**
- * The pauses one run takes for quota. A pause counts down in slices so a
- * cancel is seen within a second; a streak of pauses without an accepted
- * write is capped by [CSV_QUOTA_PAUSE_BUDGET_MILLIS].
- */
-internal class QuotaPauses(
-    private val cancellation: CsvImportCancellation?,
-    private val onCountdown: (remainingSeconds: Int) -> Unit,
-    private val waitMillis: suspend (Long) -> Unit,
-) {
-    private var streak = 0
-    private var streakMillis = 0L
-    private var count = 0
-    private var waitMillisTotal = 0L
-
-    fun writeAccepted() {
-        streak = 0
-        streakMillis = 0L
-    }
-
-    /** Waits out the next pause. False when the budget is spent or the user cancelled. */
-    suspend fun pause(): Boolean {
-        if (streakMillis >= CSV_QUOTA_PAUSE_BUDGET_MILLIS) return false
-        val pauseMillis = CSV_QUOTA_PAUSES_MILLIS[minOf(streak, CSV_QUOTA_PAUSES_MILLIS.lastIndex)]
-        streak++
-        streakMillis += pauseMillis
-        count++
-        var remaining = pauseMillis
-        while (remaining > 0L) {
-            if (cancellation?.isCancelled == true) return false
-            onCountdown(((remaining + 999L) / 1_000L).toInt())
-            val slice = minOf(remaining, CSV_QUOTA_PAUSE_SLICE_MILLIS)
-            waitMillis(slice)
-            waitMillisTotal += slice
-            remaining -= slice
-        }
-        return cancellation?.isCancelled != true
-    }
-
-    fun takeCount(): Int = count.also { count = 0 }
-
-    fun takeWaitMillis(): Long = waitMillisTotal.also { waitMillisTotal = 0L }
-}
 
 internal data class PresenceCount(val found: Int, val unchecked: Int)
 

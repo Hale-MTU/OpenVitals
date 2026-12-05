@@ -2190,6 +2190,7 @@
     <string name="settings_csv_import_cancel">Annuler</string>
     <string name="settings_csv_import_progress">Ligne %1$d · enregistrements écrits %2$d, rejetés %3$d</string>
     <string name="settings_csv_import_quota_pause">Santé Connect limite les écritures pour le moment. L\'import reprend dans %1$d s.</string>
+    <string name="settings_apple_health_import_quota_pause">Santé Connect limite les écritures pour le moment. L\'import reprend dans %1$d s.</string>
     <string name="settings_csv_import_drip_title">Export drip détecté</string>
     <string name="settings_csv_import_drip_body">%1$s est un historique de cycle exporté par drip. Choisissez ce qui passe dans OpenVitals. Chaque jour est lu dans le fuseau horaire de ce téléphone, et rien n\'est écrit avant votre confirmation.</string>
     <string name="settings_csv_import_drip_bleeding">Saignements</string>

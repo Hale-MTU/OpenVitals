@@ -25,6 +25,9 @@ import tech.mmarca.openvitals.domain.model.ActivityRecordSource
 import tech.mmarca.openvitals.domain.model.ActivityWriteRequest
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.model.importSessionClientRecordId
+import tech.mmarca.openvitals.features.imports.IMPORT_QUOTA_PAUSE_BUDGET_MILLIS
+import tech.mmarca.openvitals.features.imports.IMPORT_QUOTA_PAUSE_SLICE_MILLIS
+import tech.mmarca.openvitals.features.imports.IMPORT_QUOTA_PAUSES_MILLIS
 
 private val Dialect = CsvDialect(fieldDelimiter = ",", eol = "\n")
 
@@ -489,7 +492,7 @@ class CsvImportServiceTest {
         assertEquals(900, harness.inserted.size)
         assertEquals(2, result.progress.quotaPauses)
         // The first two pauses of the ladder, 15 s then 30 s, counted down a second at a time.
-        assertEquals(CSV_QUOTA_PAUSES_MILLIS[0] + CSV_QUOTA_PAUSES_MILLIS[1], pauses.sum())
+        assertEquals(IMPORT_QUOTA_PAUSES_MILLIS[0] + IMPORT_QUOTA_PAUSES_MILLIS[1], pauses.sum())
         assertEquals(pauses.sum(), result.progress.quotaWaitMillis)
         assertEquals(15, countdowns.first())
         assertEquals(1, countdowns.last())
@@ -515,8 +518,8 @@ class CsvImportServiceTest {
         assertEquals(CSV_WRITE_BATCH_SIZE, result.progress.written)
         assertTrue(result.progress.rowsRead < 900)
         // It gave up only once the pause budget was spent, not on the first refusal.
-        assertTrue(pauses.sum() >= CSV_QUOTA_PAUSE_BUDGET_MILLIS)
-        assertTrue(pauses.sum() < CSV_QUOTA_PAUSE_BUDGET_MILLIS + CSV_QUOTA_PAUSES_MILLIS.last())
+        assertTrue(pauses.sum() >= IMPORT_QUOTA_PAUSE_BUDGET_MILLIS)
+        assertTrue(pauses.sum() < IMPORT_QUOTA_PAUSE_BUDGET_MILLIS + IMPORT_QUOTA_PAUSES_MILLIS.last())
         assertEquals(result.progress.quotaPauses, harness.batchCalls - 2)
     }
 
@@ -540,7 +543,7 @@ class CsvImportServiceTest {
         assertEquals(CsvImportOutcome.CANCELLED, result.outcome)
         assertEquals(CSV_WRITE_BATCH_SIZE, result.progress.written)
         // The cancel landed during the fourth one-second slice; nothing waited beyond it.
-        assertEquals(4 * CSV_QUOTA_PAUSE_SLICE_MILLIS, pauses.sum())
+        assertEquals(4 * IMPORT_QUOTA_PAUSE_SLICE_MILLIS, pauses.sum())
     }
 
     @Test

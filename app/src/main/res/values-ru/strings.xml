@@ -2488,6 +2488,7 @@
     <string name="settings_csv_import_cancel">Отмена</string>
     <string name="settings_csv_import_progress">Строка %1$d · записано записей %2$d, отклонено %3$d</string>
     <string name="settings_csv_import_quota_pause">Health Connect пока ограничивает запись. Импорт продолжится через %1$d с.</string>
+    <string name="settings_apple_health_import_quota_pause">Health Connect пока ограничивает запись. Импорт продолжится через %1$d с.</string>
     <string name="settings_csv_import_drip_title">Обнаружен экспорт из drip</string>
     <string name="settings_csv_import_drip_body">%1$s — история цикла, экспортированная из drip. Выберите, что перенести в OpenVitals. Каждый день читается в часовом поясе этого телефона, и ничего не записывается до подтверждения.</string>
     <string name="settings_csv_import_drip_bleeding">Кровотечение</string>

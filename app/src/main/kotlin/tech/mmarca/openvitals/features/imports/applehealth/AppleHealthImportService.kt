@@ -1,12 +1,9 @@
 package tech.mmarca.openvitals.features.imports.applehealth
 
 import android.content.Context
-import tech.mmarca.openvitals.data.repository.isDuplicateClientRecordFailure
 import android.database.Cursor
 import android.net.Uri
 import android.provider.OpenableColumns
-import android.util.Log
-import androidx.health.connect.client.records.Record
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.BufferedInputStream
 import java.io.File
@@ -15,32 +12,36 @@ import java.time.Duration
 import java.time.Instant
 import java.util.Collections
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import tech.mmarca.openvitals.data.repository.AppleHealthImportRepository
-import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
-import tech.mmarca.openvitals.core.performance.runCatchingCancellable
+import tech.mmarca.openvitals.features.imports.ImportQuotaPauses
 
 @Singleton
-class AppleHealthImportService
+class AppleHealthImportService internal constructor(
+    @param:ApplicationContext private val context: Context,
+    private val importRepository: AppleHealthImportRepository,
+    /** Suspends for the given time. Tests pass a recorder so no pause is real. */
+    private val waitMillis: suspend (Long) -> Unit,
+) {
     @Inject
     constructor(
-        @param:ApplicationContext private val context: Context,
-        private val importRepository: AppleHealthImportRepository,
-    ) {
+        @ApplicationContext context: Context,
+        importRepository: AppleHealthImportRepository,
+    ) : this(context, importRepository, { delay(it) })
+
         suspend fun analyzeAppleHealthExport(
             uri: Uri,
             progress: suspend (AppleHealthImportProgress) -> Unit = {},
@@ -232,19 +233,37 @@ class AppleHealthImportService
                 writer.publishProgress = { phase ->
                     progressMutex.withLock { progress(importState.progressSnapshot(phase)) }
                 }
+                // Set inside the pipeline below, once the writer coroutine exists.
+                var writerJob: Job? = null
+                // A batch Health Connect refuses for quota is not lost: pause with a
+                // countdown, then write the SAME batch again. The writer coroutine's
+                // cancellation is the cancel answer, checked once per second of pause.
+                writer.pauses = ImportQuotaPauses(
+                    isCancelled = { writerJob?.isActive == false },
+                    onCountdown = { remainingSeconds ->
+                        progressMutex.withLock {
+                            progress(
+                                importState.progressSnapshot(AppleHealthImportPhase.WRITING)
+                                    .copy(resumingInSeconds = remainingSeconds),
+                            )
+                        }
+                    },
+                    waitMillis = waitMillis,
+                )
                 if (AppleHealthImportCategory.WORKOUTS !in selectedCategories) {
                     log("Workout route ZIP scan skipped because Workouts and routes was not selected")
                 }
 
                 // Pipeline: parse+convert (this coroutine) overlaps duplicate-check+insert (writer).
                 val parsed = coroutineScope {
-                    val writerJob = launch {
+                    val launched = launch {
                         for (batch in batchChannel) {
                             writer.process(batch)
                         }
                     }
+                    writerJob = launched
                     // If the writer fails or is cancelled, unblock a producer stuck in send().
-                    writerJob.invokeOnCompletion { cause ->
+                    launched.invokeOnCompletion { cause ->
                         if (cause != null) batchChannel.cancel()
                     }
                     try {
@@ -314,6 +333,8 @@ class AppleHealthImportService
                     diagnostics = diagnostics,
                     diagnosticSummaries = diagnosticSummaries,
                     importLogs = importLogs,
+                    quotaPauses = writer.quotaPauses.get(),
+                    quotaWaitMillis = writer.quotaWaitMillis.get(),
                 )
                 AppleHealthImportResult(
                     parsedRecords = parsed.parsedRecords,
@@ -332,6 +353,8 @@ class AppleHealthImportService
                     typeSummaries = summaries,
                     diagnostics = diagnostics,
                     shareableReportText = reportText,
+                    quotaPauses = writer.quotaPauses.get(),
+                    quotaWaitMillis = writer.quotaWaitMillis.get(),
                 )
             }
 
@@ -730,6 +753,9 @@ class AppleHealthImportService
                     unsupportedElements = converter.unsupportedCount,
                     skippedRecords = converter.skippedCount,
                     failedRecords = converter.invalidCount + writer.failedCount.get(),
+                    quotaPauses = writer.quotaPauses.get(),
+                    quotaWaitMillis = writer.quotaWaitMillis.get(),
+                    resumingInSeconds = null,
                 )
 
             private fun publishProgress(phase: AppleHealthImportPhase) {
@@ -802,6 +828,11 @@ class AppleHealthImportService
             private val onCheckpoint: ((AppleHealthImportCheckpoint) -> Unit)?,
         ) {
             lateinit var publishProgress: suspend (AppleHealthImportPhase) -> Unit
+
+            /** Set by the service once the progress pipeline exists; pauses quota refusals of the batch write. */
+            lateinit var pauses: ImportQuotaPauses
+            val quotaPauses = AtomicInteger(0)
+            val quotaWaitMillis = AtomicLong(0L)
             private val writerTypeStats = linkedMapOf<String, MutableAppleImportTypeStats>()
             private val serviceDiagnostics = mutableListOf<AppleHealthImportDiagnostic>()
             private val serviceDiagnosticSummaries =
@@ -841,7 +872,7 @@ class AppleHealthImportService
                     duplicateCount.addAndGet(inFileDuplicates)
                     log("Skipped duplicate records inside export count=$inFileDuplicates")
                 }
-                val existingClientRecordIds = findExistingClientRecordIds(deduplicated, importLogs)
+                val existingClientRecordIds = findExistingClientRecordIds(importRepository, deduplicated, importLogs)
                 val toInsert = deduplicated.filterNot { converted ->
                     val duplicate = converted.knownClientRecordIds.any { it in existingClientRecordIds }
                     if (duplicate) {
@@ -867,10 +898,12 @@ class AppleHealthImportService
 
                 publishProgress(AppleHealthImportPhase.WRITING)
                 log("Stage started: Writing records attempted=${toInsert.size}")
-                val insertionResult = insertConvertedRecords(toInsert, ::addDiagnostic, writerTypeStats, importLogs)
+                val insertionResult = insertConvertedRecords(importRepository, pauses, toInsert, ::addDiagnostic, writerTypeStats, importLogs)
                 importedCount.addAndGet(insertionResult.imported)
                 duplicateCount.addAndGet(insertionResult.duplicates)
                 failedCount.addAndGet(insertionResult.failed)
+                quotaPauses.addAndGet(insertionResult.quotaPauses)
+                quotaWaitMillis.addAndGet(insertionResult.quotaWaitMillis)
                 log(
                     "Stage finished: Writing records attempted=${toInsert.size} imported=${insertionResult.imported} " +
                         "duplicates=${insertionResult.duplicates} failed=${insertionResult.failed}",
@@ -950,120 +983,7 @@ class AppleHealthImportService
             }
         }
 
-        private suspend fun findExistingClientRecordIds(
-            records: List<ConvertedAppleRecord>,
-            importLogs: MutableList<String>,
-        ): Set<String> {
-            // Disjoint queries, unioned, so they run concurrently. Low parallelism for rate limits.
-            val queries = records
-                .filter { it.knownClientRecordIds.isNotEmpty() }
-                .groupBy { it.recordType }
-                .flatMap { (recordType, grouped) ->
-                    grouped.chunkForDuplicateCheck(MaxDuplicateCheckSpanSeconds).map { chunk -> recordType to chunk }
-                }
-            val semaphore = Semaphore(MaxConcurrentDuplicateCheckQueries)
-            return coroutineScope {
-                queries.map { (recordType, chunk) ->
-                    async {
-                        semaphore.withPermit {
-                            val wantedIds = chunk.flatMapTo(mutableSetOf()) { it.knownClientRecordIds }
-                            val start = chunk.minOfOrNull { it.sourceTimeRange.start }?.minusSeconds(1)
-                                ?: return@withPermit emptySet()
-                            val end = chunk.maxOfOrNull { it.sourceTimeRange.end }?.plusSeconds(1)
-                                ?: return@withPermit emptySet()
-                            runCatchingCancellable {
-                                importRepository.findMatchingImportedClientRecordIds(
-                                    recordType = recordType,
-                                    start = start,
-                                    end = end,
-                                    wantedIds = wantedIds,
-                                )
-                            }.getOrElse { error ->
-                                importLogs.addImportError(
-                                    "Existing clientRecordId lookup failed " +
-                                        "recordType=${recordType.qualifiedName} wanted=${wantedIds.size}",
-                                    error,
-                                )
-                                emptySet()
-                            }
-                        }
-                    }
-                }.awaitAll().flatMapTo(mutableSetOf()) { it }
-            }
-        }
-
-        private suspend fun insertConvertedRecords(
-            records: List<ConvertedAppleRecord>,
-            addDiagnostic: (AppleHealthImportDiagnostic) -> Unit,
-            typeStats: MutableMap<String, MutableAppleImportTypeStats>,
-            importLogs: MutableList<String>,
-        ): AppleHealthInsertionResult {
-            if (records.isEmpty()) return AppleHealthInsertionResult()
-            // Cancellable: a stop from the system used to look like a failed batch. Up to 300
-            // records were then counted as failed and the checkpoint moved past them.
-            val batchResult = runCatchingCancellable {
-                importRepository.insertImportedRecords(records.map { it.record })
-            }
-            if (batchResult.isSuccess) {
-                records.forEach { converted ->
-                    typeStats.getOrPut(converted.appleType) { MutableAppleImportTypeStats() }.imported += 1
-                }
-                return AppleHealthInsertionResult(imported = records.size)
-            }
-            batchResult.exceptionOrNull()?.let { error ->
-                // A quota failure must not fall into the per-record retry. The import is resumable.
-                if (HealthConnectRateLimitBackoff.isRateLimitFailure(error)) {
-                    importLogs.addImportError("Batch insert rate limited count=${records.size}; not retrying", error)
-                    throw error
-                }
-                importLogs.addImportError("Batch insert failed count=${records.size}; retrying individually", error)
-            }
-
-            return records.fold(AppleHealthInsertionResult()) { result, converted ->
-                runCatchingCancellable { importRepository.insertImportedRecords(listOf(converted.record)) }
-                    .fold(
-                        onSuccess = {
-                            typeStats.getOrPut(converted.appleType) { MutableAppleImportTypeStats() }.imported += 1
-                            result.copy(imported = result.imported + 1)
-                        },
-                        onFailure = { error ->
-                            val duplicate = error.isDuplicateClientRecordFailure()
-                            val stats = typeStats.getOrPut(converted.appleType) { MutableAppleImportTypeStats() }
-                            if (duplicate) {
-                                stats.duplicateSkipped += 1
-                                addDiagnostic(
-                                    converted.diagnostic(
-                                        "duplicate_rejected",
-                                        "Health Connect rejected this as an existing clientRecordId.",
-                                    ),
-                                )
-                                result.copy(duplicates = result.duplicates + 1)
-                            } else {
-                                stats.failed += 1
-                                importLogs.addImportError(
-                                    "Record insert failed appleType=${converted.appleType} target=${converted.targetType}",
-                                    error,
-                                )
-                                // One line per kind of failure, so the summary groups them.
-                                addDiagnostic(
-                                    converted.diagnostic(
-                                        reasonCode = "insert_failed",
-                                        detail = AppleHealthImportErrorFormatter.summary(error),
-                                    ),
-                                )
-                                result.copy(failed = result.failed + 1)
-                            }
-                        },
-                    )
-            }
-        }
     }
-
-private data class AppleHealthInsertionResult(
-    val imported: Int = 0,
-    val duplicates: Int = 0,
-    val failed: Int = 0,
-)
 
 private data class MutableAppleHealthImportCategorySummary(
     val category: AppleHealthImportCategory,
@@ -1121,30 +1041,7 @@ internal fun List<AppleHealthImportTypeSummary>.totals(): AppleTypeSummaryTotals
     return AppleTypeSummaryTotals(converted, duplicateSkipped, notSelected, unsupported, skipped, failed)
 }
 
-private fun MutableList<String>.addImportInfo(message: String) {
-    add("${Instant.now()} [INFO] $message")
-    debugImportLog(message)
-}
 
-private fun MutableList<String>.addImportWarning(message: String) {
-    add("${Instant.now()} [WARN] $message")
-    debugImportLog(message)
-}
-
-private fun MutableList<String>.addImportError(message: String, error: Throwable) {
-    add("${Instant.now()} [ERROR] $message\n" + AppleHealthImportErrorFormatter.details(error))
-}
-
-private fun debugImportLog(message: String) {
-    runCatching { Log.d(AppleHealthImportWorker.LogTag, message) }
-}
-
-private val ConvertedAppleRecord.clientRecordId: String?
-    get() = record.metadata.clientRecordId?.takeIf { it.isNotBlank() }
-
-/** Health Connect may hold this record under its id or under the one an earlier release gave it. */
-private val ConvertedAppleRecord.knownClientRecordIds: List<String>
-    get() = listOfNotNull(clientRecordId, legacyClientRecordId)
 
 private fun List<ConvertedAppleRecord>.deduplicateWithinImport(
     diagnostics: MutableList<AppleHealthImportDiagnostic>,
@@ -1228,7 +1125,7 @@ private fun AppleWorkoutRouteArchiveFailure.toDiagnostic(): AppleHealthImportDia
         detail = detail,
     )
 
-private fun ConvertedAppleRecord.diagnostic(reasonCode: String, detail: String): AppleHealthImportDiagnostic =
+internal fun ConvertedAppleRecord.diagnostic(reasonCode: String, detail: String): AppleHealthImportDiagnostic =
     AppleHealthImportDiagnostic(
         appleType = appleType,
         targetType = targetType,
@@ -1262,7 +1159,6 @@ private const val ConvertedBatchSize = 300
 private const val BufferedRecordBatchSize = 2_000
 internal const val MaxRawDiagnostics = 1_000
 private const val BatchChannelCapacity = 2
-private const val MaxConcurrentDuplicateCheckQueries = 4
 private const val BufferedGroupHeartbeatInterval = 10_000
 
 /** How many additive records may pile up before the settled ones are released. */
@@ -1274,31 +1170,9 @@ private val AdditiveOverlapCarryWindow: Duration = Duration.ofDays(2)
 /** The hard ceiling on the carry, so a badly ordered export still cannot grow it without limit. */
 private const val MaxCarriedAdditiveRecords = 100_000
 internal const val ProgressReportElementInterval = 5_000
-private const val MaxDuplicateCheckSpanSeconds = 6L * 60L * 60L
 private const val ImportInputBufferSize = 256 * 1024
 
 private fun AppleRecord.overlapStartOrNull(): Instant? = startDate?.instant
 
 /** A record with a start but no end occupies the instant it started. */
 private fun AppleRecord.overlapEndOrNull(): Instant? = endDate?.instant ?: startDate?.instant
-
-private fun List<ConvertedAppleRecord>.chunkForDuplicateCheck(maxSpanSeconds: Long): List<List<ConvertedAppleRecord>> {
-    if (isEmpty()) return emptyList()
-    val sorted = sortedBy { it.sourceTimeRange.start }
-    val chunks = mutableListOf<MutableList<ConvertedAppleRecord>>()
-    var current = mutableListOf(sorted.first())
-    var chunkStart = sorted.first().sourceTimeRange.start
-
-    for (index in 1 until sorted.size) {
-        val record = sorted[index]
-        if (record.sourceTimeRange.start.epochSecond - chunkStart.epochSecond > maxSpanSeconds) {
-            chunks += current
-            current = mutableListOf(record)
-            chunkStart = record.sourceTimeRange.start
-        } else {
-            current += record
-        }
-    }
-    chunks += current
-    return chunks
-}

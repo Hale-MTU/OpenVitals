@@ -2584,6 +2584,7 @@
     <string name="settings_csv_import_cancel">Ακύρωση</string>
     <string name="settings_csv_import_progress">Γραμμή %1$d · καταχωρίστηκαν %2$d εγγραφές, απορρίφθηκαν %3$d</string>
     <string name="settings_csv_import_quota_pause">Το Health Connect περιορίζει προσωρινά τις εγγραφές. Η εισαγωγή θα συνεχιστεί σε %1$d δευτ.</string>
+    <string name="settings_apple_health_import_quota_pause">Το Health Connect περιορίζει προσωρινά τις εγγραφές. Η εισαγωγή θα συνεχιστεί σε %1$d δευτ.</string>
     <string name="settings_csv_import_drip_title">Εντοπίστηκε εξαγωγή Drip</string>
     <string name="settings_csv_import_drip_body">Το %1$s είναι ιστορικό κύκλου που εξήχθη από το Drip. Επιλέξτε τι θέλετε να εισαγάγετε στο OpenVitals. Κάθε ημέρα ερμηνεύεται στη ζώνη ώρας αυτού του τηλεφώνου και δεν καταχωρίζεται τίποτα μέχρι να επιβεβαιώσετε.</string>
     <string name="settings_csv_import_drip_bleeding">Αιμορραγία</string>

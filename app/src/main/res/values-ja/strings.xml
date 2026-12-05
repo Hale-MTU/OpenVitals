@@ -2521,6 +2521,7 @@
     <string name="settings_csv_import_cancel">キャンセル</string>
     <string name="settings_csv_import_progress">行 %1$d · 書き込んだ記録 %2$d、拒否 %3$d</string>
     <string name="settings_csv_import_quota_pause">Health Connect が現在書き込みを制限しています。%1$d 秒後にインポートを再開します。</string>
+    <string name="settings_apple_health_import_quota_pause">Health Connect が現在書き込みを制限しています。%1$d 秒後にインポートを再開します。</string>
     <string name="settings_csv_import_drip_title">drip のエクスポートを検出しました</string>
     <string name="settings_csv_import_drip_body">%1$s は drip からエクスポートされた周期の履歴です。OpenVitals に取り込む項目を選んでください。各日はこの端末のタイムゾーンで読み取られ、確認するまで何も書き込まれません。</string>
     <string name="settings_csv_import_drip_bleeding">出血</string>

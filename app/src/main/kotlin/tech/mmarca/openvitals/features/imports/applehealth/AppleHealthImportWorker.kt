@@ -313,6 +313,9 @@ class AppleHealthImportWorker(
         private const val KeySelectedCategories = "selected_categories"
         private const val KeyExpectedSelectedRecords = "expected_selected_records"
         private const val KeyExpectedParsedElements = "expected_parsed_elements"
+        private const val KeyQuotaPauses = "quota_pauses"
+        private const val KeyQuotaWaitMillis = "quota_wait_millis"
+        private const val KeyResumingInSeconds = "resuming_in_seconds"
 
         private const val ChannelId = "apple_health_imports"
         private const val NotificationId = 4071
@@ -355,6 +358,9 @@ class AppleHealthImportWorker(
                 failedRecords = data.getInt(KeyFailedRecords, 0),
                 expectedSelectedRecords = expectedSelectedRecordsFromData(data),
                 expectedParsedElements = expectedParsedElementsFromData(data),
+                quotaPauses = data.getInt(KeyQuotaPauses, 0),
+                quotaWaitMillis = data.getLong(KeyQuotaWaitMillis, 0L),
+                resumingInSeconds = data.getInt(KeyResumingInSeconds, -1).takeIf { it >= 0 },
             )
         }
 
@@ -376,6 +382,8 @@ class AppleHealthImportWorker(
                 typeSummaries = emptyList(),
                 diagnostics = emptyList(),
                 shareableReportText = reportText,
+                quotaPauses = data.getInt(KeyQuotaPauses, 0),
+                quotaWaitMillis = data.getLong(KeyQuotaWaitMillis, 0L),
             )
         }
 
@@ -445,6 +453,9 @@ class AppleHealthImportWorker(
                 .putBoolean(KeyWorkoutRoutesIncomplete, workoutRoutesIncomplete)
                 .putInt(KeyExpectedSelectedRecords, expectedSelectedRecords)
                 .putInt(KeyExpectedParsedElements, expectedParsedElements)
+                .putInt(KeyQuotaPauses, quotaPauses)
+                .putLong(KeyQuotaWaitMillis, quotaWaitMillis)
+                .putInt(KeyResumingInSeconds, resumingInSeconds ?: -1)
             if (reportPath != null) {
                 builder.putString(KeyReportPath, reportPath)
             }
@@ -482,6 +493,8 @@ class AppleHealthImportWorker(
                 failedRecords = failedRecords,
                 expectedSelectedRecords = expectedSelectedRecords,
                 expectedParsedElements = expectedParsedElements,
+                quotaPauses = quotaPauses,
+                quotaWaitMillis = quotaWaitMillis,
             )
 
         internal fun selectedCategoriesFromData(data: Data): Set<AppleHealthImportCategory> =
