@@ -47,6 +47,7 @@ internal fun LazyListScope.medicationsContent(
     onLogAsNeeded: (AsNeededRow) -> Unit,
     onLogOther: (DoseEntryTarget) -> Unit,
     onOpenMedication: (String) -> Unit,
+    onExportList: () -> Unit,
     canNotify: Boolean,
     onTurnOnReminders: () -> Unit,
     onTurnOffReminders: () -> Unit,
@@ -73,6 +74,12 @@ internal fun LazyListScope.medicationsContent(
     }
     medicationList(R.string.medications_your_list, display.medications, formatters, onOpenMedication)
     medicationList(R.string.medications_archived, display.archived, formatters, onOpenMedication)
+    // The list as a PDF, for a doctor or a pharmacist: the health report with the medications ticked and nothing else.
+    item(key = "export-list") {
+        OpenVitalsOutlinedButton(onClick = onExportList, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.medications_export_pdf))
+        }
+    }
 }
 
 private fun LazyListScope.dayContent(

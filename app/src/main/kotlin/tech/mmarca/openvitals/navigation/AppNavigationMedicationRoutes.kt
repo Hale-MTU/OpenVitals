@@ -22,6 +22,7 @@ internal fun NavGraphBuilder.medicationRoutes(
             dateTimeFormatterProvider = dateTimeFormatterProvider,
             onAddMedication = { navController.navigate(Screen.MedicationEditor.createRoute()) { launchSingleTop = true } },
             onOpenMedication = { id -> navController.navigate(Screen.MedicationDetail.createRoute(id)) { launchSingleTop = true } },
+            onExportList = { navController.navigate(Screen.SettingsReportExport.medicationListRoute) { launchSingleTop = true } },
         )
     }
 

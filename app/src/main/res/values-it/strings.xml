@@ -4054,6 +4054,10 @@
     <string name="medications_reminders_permission">OpenVitals non ha il permesso di mostrare notifiche, quindi non è possibile mostrare alcun promemoria.</string>
     <string name="medications_reminders_dnd_hint">Non disturbare silenzia i promemoria. Nelle impostazioni delle notifiche puoi lasciar passare i promemoria dei farmaci.</string>
     <string name="medications_reminders_notification_settings">Impostazioni notifiche</string>
+    <string name="report_medications_option_body">I farmaci che segui qui, come si assume ciascuno e le dosi registrate nel periodo. Non serve alcun accesso.</string>
+    <string name="report_medications_scope">I farmaci seguiti in OpenVitals che sono stati assunti in qualche momento di questo periodo, con le dosi registrate per quei giorni. Una dose non registrata era prevista e non ne è stato detto nulla; può essere stata assunta comunque.</string>
+    <string name="report_medications_none">In questo periodo non veniva assunto alcun farmaco.</string>
+    <string name="medications_export_pdf">Esporta l\'elenco in PDF</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Negli ultimi 7 giorni, %d promemoria è arrivato in ritardo o non è arrivato.</item>
         <item quantity="many">Negli ultimi 7 giorni, %d di promemoria sono arrivati in ritardo o non sono arrivati.</item>

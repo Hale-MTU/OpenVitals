@@ -4082,6 +4082,10 @@
     <string name="medications_reminders_permission">OpenVitals には通知を表示する権限がないため、リマインダーを表示できません。</string>
     <string name="medications_reminders_dnd_hint">おやすみモードではリマインダーが鳴りません。通知設定で、服薬リマインダーを例外として許可できます。</string>
     <string name="medications_reminders_notification_settings">通知設定</string>
+    <string name="report_medications_option_body">ここで管理している薬、それぞれの服用方法、期間内に記録された服用。アクセス権は不要です。</string>
+    <string name="report_medications_scope">OpenVitals で管理している薬のうち、この期間に服用していたものと、その日々に記録された服用です。未記録の服用は、時刻になっても何も記録されなかったものです。実際には服用されている場合もあります。</string>
+    <string name="report_medications_none">この期間に服用していた薬はありません。</string>
+    <string name="medications_export_pdf">一覧を PDF で書き出す</string>
     <plurals name="medications_reminders_late">
         <item quantity="other">過去7日間で、%d件のリマインダーが遅れたか届きませんでした。</item>
     </plurals>

@@ -4019,6 +4019,10 @@
     <string name="medications_reminders_permission">OpenVitalsilla ei ole lupaa näyttää ilmoituksia, joten muistutuksia ei voi näyttää.</string>
     <string name="medications_reminders_dnd_hint">Älä häiritse -tila hiljentää muistutukset. Ilmoitusasetuksissa voit sallia lääkemuistutusten ohittaa sen.</string>
     <string name="medications_reminders_notification_settings">Ilmoitusasetukset</string>
+    <string name="report_medications_option_body">Täällä seuraamasi lääkkeet, miten kutakin otetaan, ja jaksolla kirjatut annokset. Käyttöoikeuksia ei tarvita.</string>
+    <string name="report_medications_scope">OpenVitalsissa seuratut lääkkeet, joita otettiin jossain vaiheessa tällä jaksolla, sekä näille päiville kirjatut annokset. Kirjaamaton annos erääntyi eikä siitä merkitty mitään; se on silti voitu ottaa.</string>
+    <string name="report_medications_none">Tällä jaksolla ei otettu yhtään lääkettä.</string>
+    <string name="medications_export_pdf">Vie luettelo PDF-tiedostona</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Viimeisten 7 päivän aikana %d muistutus saapui myöhässä tai jäi tulematta.</item>
         <item quantity="other">Viimeisten 7 päivän aikana %d muistutusta saapui myöhässä tai jäi tulematta.</item>

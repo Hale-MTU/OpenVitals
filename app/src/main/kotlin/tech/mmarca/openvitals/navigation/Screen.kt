@@ -49,6 +49,10 @@ const val MEDICATION_ID_ARG = "medicationId"
 const val MEDICATION_RECORD_SOURCE_ARG = "recordSource"
 const val MEDICATION_RECORD_TYPE_ARG = "recordType"
 const val MEDICATION_RECORD_ID_ARG = "recordId"
+
+/** What the report builder opens with ticked, when it is not opened bare. */
+const val REPORT_ONLY_ARG = "only"
+const val REPORT_ONLY_MEDICATIONS = "medications"
 const val METRIC_ID_ARG = "metricId"
 const val BODY_MEASUREMENT_TYPE_ARG = "bodyMeasurementType"
 const val BODY_ENTRY_ID_ARG = "bodyEntryId"
@@ -222,7 +226,12 @@ sealed class Screen(
 
         fun createRoute(uri: String? = null): String = if (uri == null) route else "$route?$MEDICAL_IMPORT_URI_ARG=${Uri.encode(uri)}"
     }
-    data object SettingsReportExport : Screen("settings/data_import/report", R.string.report_builder_title)
+    data object SettingsReportExport : Screen("settings/data_import/report", R.string.report_builder_title) {
+        val routePattern: String = "$route?$REPORT_ONLY_ARG={$REPORT_ONLY_ARG}"
+
+        /** The builder with the medications ticked and nothing else: built as it opens, the report is their list. */
+        val medicationListRoute: String = "$route?$REPORT_ONLY_ARG=$REPORT_ONLY_MEDICATIONS"
+    }
     data object SettingsDeviceSync : Screen("settings/device_sync", R.string.settings_device_sync_group_title)
     data object SettingsOpenWatch : Screen("settings/openwatch", R.string.settings_openwatch_group_title)
     data object SettingsDataSharing : Screen("settings/data_sharing", R.string.settings_data_sharing_group_title)

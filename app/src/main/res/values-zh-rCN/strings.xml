@@ -4015,6 +4015,10 @@
     <string name="medications_reminders_permission">OpenVitals 没有显示通知的权限，因此无法显示任何提醒。</string>
     <string name="medications_reminders_dnd_hint">勿扰模式会让提醒静音。你可以在通知设置中允许用药提醒不受其限制。</string>
     <string name="medications_reminders_notification_settings">通知设置</string>
+    <string name="report_medications_option_body">你在这里记录的药物、每种药的服用方式，以及该时间范围内记录的服用情况。无需任何权限。</string>
+    <string name="report_medications_scope">在 OpenVitals 中记录、且在此时间范围内曾服用的药物，以及这些日期记录的服用情况。未记录的剂量是指到了时间却没有任何记录；实际上仍可能已经服用。</string>
+    <string name="report_medications_none">此时间范围内没有在服用的药物。</string>
+    <string name="medications_export_pdf">将列表导出为 PDF</string>
     <plurals name="medications_reminders_late">
         <item quantity="other">最近 7 天内，有 %d 条提醒迟到或未送达。</item>
     </plurals>

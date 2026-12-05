@@ -4051,6 +4051,10 @@
     <string name="medications_reminders_permission">O OpenVitals não tem permissão para mostrar notificações, por isso não é possível mostrar lembretes.</string>
     <string name="medications_reminders_dnd_hint">O modo Não incomodar silencia os lembretes. Nas definições de notificações pode deixar passar os lembretes de medicamentos.</string>
     <string name="medications_reminders_notification_settings">Definições de notificações</string>
+    <string name="report_medications_option_body">Os medicamentos que acompanha aqui, como se toma cada um e as doses registadas no período. Não precisa de nenhum acesso.</string>
+    <string name="report_medications_scope">Os medicamentos acompanhados no OpenVitals que foram tomados em algum momento deste período, com as doses registadas nesses dias. Uma dose não registada estava prevista e nada foi dito sobre ela; pode ter sido tomada na mesma.</string>
+    <string name="report_medications_none">Nenhum medicamento estava a ser tomado neste período.</string>
+    <string name="medications_export_pdf">Exportar a lista em PDF</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Nos últimos 7 dias, %d lembrete chegou atrasado ou não chegou.</item>
         <item quantity="many">Nos últimos 7 dias, %d de lembretes chegaram atrasados ou não chegaram.</item>

@@ -4094,6 +4094,10 @@
     <string name="medications_reminders_permission">OpenVitals не має дозволу показувати сповіщення, тому жодне нагадування показати не можна.</string>
     <string name="medications_reminders_dnd_hint">Режим «Не турбувати» вимикає звук нагадувань. У налаштуваннях сповіщень можна дозволити нагадуванням про ліки обходити його.</string>
     <string name="medications_reminders_notification_settings">Налаштування сповіщень</string>
+    <string name="report_medications_option_body">Ліки, які ви тут відстежуєте, як приймається кожен із них і дози, записані за період. Доступ не потрібен.</string>
+    <string name="report_medications_scope">Ліки, що відстежуються в OpenVitals і приймалися в якийсь момент цього періоду, з дозами, записаними за ці дні. Незаписана доза настала за часом, і про неї нічого не зазначено; її все ж могли прийняти.</string>
+    <string name="report_medications_none">У цей період не приймалося жодних ліків.</string>
+    <string name="medications_export_pdf">Експортувати список у PDF</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">За останні 7 днів %d нагадування надійшло із запізненням або не надійшло взагалі.</item>
         <item quantity="few">За останні 7 днів %d нагадування надійшли із запізненням або не надійшли взагалі.</item>

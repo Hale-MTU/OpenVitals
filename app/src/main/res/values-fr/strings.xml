@@ -4057,6 +4057,10 @@
     <string name="medications_reminders_permission">OpenVitals n\'est pas autorisé à afficher des notifications ; aucun rappel ne peut donc être affiché.</string>
     <string name="medications_reminders_dnd_hint">Ne pas déranger coupe le son des rappels. Dans les paramètres de notification, vous pouvez laisser passer les rappels de médicaments.</string>
     <string name="medications_reminders_notification_settings">Paramètres de notification</string>
+    <string name="report_medications_option_body">Les médicaments que vous suivez ici, la façon de prendre chacun, et les doses enregistrées sur la période. Aucun accès n\'est nécessaire.</string>
+    <string name="report_medications_scope">Les médicaments suivis dans OpenVitals qui ont été pris à un moment de cette période, avec les doses enregistrées pour ces jours. Une dose non enregistrée était due et rien n\'en a été dit ; elle a pu être prise malgré tout.</string>
+    <string name="report_medications_none">Aucun médicament n\'était pris sur cette période.</string>
+    <string name="medications_export_pdf">Exporter la liste en PDF</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Ces 7 derniers jours, %d rappel est arrivé en retard ou n\'est pas arrivé.</item>
         <item quantity="many">Ces 7 derniers jours, %d de rappels sont arrivés en retard ou ne sont pas arrivés.</item>

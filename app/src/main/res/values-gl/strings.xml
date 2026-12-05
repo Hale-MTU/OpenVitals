@@ -4090,6 +4090,10 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medications_reminders_permission">OpenVitals non ten permiso para mostrar notificacións, así que non se pode mostrar ningún recordatorio.</string>
     <string name="medications_reminders_dnd_hint">Non molestar silencia os recordatorios. Nos axustes de notificacións podes deixar pasar os recordatorios de medicamentos.</string>
     <string name="medications_reminders_notification_settings">Axustes de notificacións</string>
+    <string name="report_medications_option_body">Os medicamentos que segues aquí, como se toma cada un e as doses rexistradas no período. Non precisa ningún acceso.</string>
+    <string name="report_medications_scope">Os medicamentos seguidos en OpenVitals que se tomaron nalgún momento deste período, coas doses rexistradas neses días. Unha dose sen rexistrar tocaba e non se dixo nada dela; pode terse tomado igualmente.</string>
+    <string name="report_medications_none">Non se tomaba ningún medicamento neste período.</string>
+    <string name="medications_export_pdf">Exportar a lista en PDF</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Nos últimos 7 días, %d recordatorio chegou tarde ou non chegou.</item>
         <item quantity="other">Nos últimos 7 días, %d recordatorios chegaron tarde ou non chegaron.</item>

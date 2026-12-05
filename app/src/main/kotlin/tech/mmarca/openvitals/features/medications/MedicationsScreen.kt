@@ -31,6 +31,7 @@ fun MedicationsScreen(
     dateTimeFormatterProvider: DateTimeFormatterProvider,
     onAddMedication: () -> Unit,
     onOpenMedication: (String) -> Unit,
+    onExportList: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -81,6 +82,7 @@ fun MedicationsScreen(
             onLogAsNeeded = viewModel::logAsNeeded,
             onLogOther = { entry = it },
             onOpenMedication = onOpenMedication,
+            onExportList = onExportList,
             canNotify = canNotify,
             onTurnOnReminders = turnOnReminders,
             onTurnOffReminders = { viewModel.setRemindersEnabled(false) },

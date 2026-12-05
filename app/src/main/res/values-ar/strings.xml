@@ -278,6 +278,10 @@
     <string name="medications_reminders_permission">لا يملك OpenVitals إذن عرض الإشعارات، لذا لا يمكن عرض أي تذكير.</string>
     <string name="medications_reminders_dnd_hint">وضع عدم الإزعاج يُسكت التذكيرات. يمكنك في إعدادات الإشعارات السماح لتذكيرات الأدوية بتجاوزه.</string>
     <string name="medications_reminders_notification_settings">إعدادات الإشعارات</string>
+    <string name="report_medications_option_body">الأدوية التي تتابعها هنا، وطريقة أخذ كل منها، والجرعات المسجلة في الفترة. لا يحتاج إلى أي إذن.</string>
+    <string name="report_medications_scope">الأدوية المتابَعة في OpenVitals التي أُخذت في وقت ما من هذه الفترة، مع الجرعات المسجلة لتلك الأيام. الجرعة غير المسجلة حان وقتها ولم يُذكر عنها شيء؛ وربما أُخذت مع ذلك.</string>
+    <string name="report_medications_none">لم يكن أي دواء يؤخذ في هذه الفترة.</string>
+    <string name="medications_export_pdf">تصدير القائمة بصيغة PDF</string>
     <plurals name="medications_reminders_late">
         <item quantity="zero">خلال آخر 7 أيام، وصل %d من التذكيرات متأخرًا أو لم يصل إطلاقًا.</item>
         <item quantity="one">خلال آخر 7 أيام، وصل %d من التذكيرات متأخرًا أو لم يصل إطلاقًا.</item>

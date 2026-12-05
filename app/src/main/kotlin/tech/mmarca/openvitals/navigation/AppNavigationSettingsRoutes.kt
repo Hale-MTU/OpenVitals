@@ -5,7 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import tech.mmarca.openvitals.BuildConfig
 import tech.mmarca.openvitals.features.devicesync.DeviceSyncScreen
 import tech.mmarca.openvitals.features.imports.csv.CsvImportScreen
@@ -119,7 +121,15 @@ internal fun NavGraphBuilder.settingsRoutes(
         CsvImportScreen(onDone = { navController.popBackStack() })
     }
 
-    composable(Screen.SettingsReportExport.route) {
+    composable(
+        route = Screen.SettingsReportExport.routePattern,
+        arguments = listOf(
+            navArgument(REPORT_ONLY_ARG) {
+                type = NavType.StringType
+                nullable = true
+            },
+        ),
+    ) {
         ReportBuilderScreen(onDone = { navController.popBackStack() })
     }
 

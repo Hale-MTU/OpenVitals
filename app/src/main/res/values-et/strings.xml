@@ -4019,6 +4019,10 @@
     <string name="medications_reminders_permission">OpenVitalsil pole luba teavitusi näidata, seega ei saa ühtegi meeldetuletust näidata.</string>
     <string name="medications_reminders_dnd_hint">Režiim Mitte segada vaigistab meeldetuletused. Teavituste seadetes saate ravimite meeldetuletused sellest läbi lubada.</string>
     <string name="medications_reminders_notification_settings">Teavituste seaded</string>
+    <string name="report_medications_option_body">Siin jälgitavad ravimid, kuidas igaüht võetakse, ja vahemikus logitud annused. Juurdepääsu ei ole vaja.</string>
+    <string name="report_medications_scope">OpenVitalsis jälgitavad ravimid, mida selles vahemikus mingil ajal võeti, koos nende päevade kohta logitud annustega. Logimata annuse aeg jõudis kätte ja selle kohta ei öeldud midagi; see võidi siiski võtta.</string>
+    <string name="report_medications_none">Selles vahemikus ei võetud ühtegi ravimit.</string>
+    <string name="medications_export_pdf">Ekspordi loend PDF-ina</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Viimase 7 päeva jooksul jõudis %d meeldetuletus kohale hilinemisega või ei jõudnud üldse.</item>
         <item quantity="other">Viimase 7 päeva jooksul jõudis %d meeldetuletust kohale hilinemisega või ei jõudnud üldse.</item>
