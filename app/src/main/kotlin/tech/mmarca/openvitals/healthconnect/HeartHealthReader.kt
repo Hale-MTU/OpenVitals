@@ -3,8 +3,6 @@ package tech.mmarca.openvitals.healthconnect
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.RestingHeartRateRecord
-import androidx.health.connect.client.request.AggregateGroupByDurationRequest
-import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import tech.mmarca.healthcalculations.stats.timeBucketedAverageOrNull
 import tech.mmarca.healthcalculations.model.DailyHrv
@@ -104,11 +102,10 @@ internal class HeartHealthReader(
     suspend fun readMaxHeartRate(start: Instant, end: Instant): Long? {
         if (!end.isAfter(start)) return null
         return support.withNullableLogging("readMaxHeartRate[$start..$end]") {
-            support.client().aggregate(
-                AggregateRequest(
-                    metrics = setOf(HeartRateRecord.BPM_MAX),
-                    timeRangeFilter = TimeRangeFilter.between(start, end),
-                )
+            support.aggregates().aggregate(
+                metrics = setOf(HeartRateRecord.BPM_MAX),
+                start = start,
+                end = end,
             )[HeartRateRecord.BPM_MAX]
         }
     }
@@ -138,12 +135,11 @@ internal class HeartHealthReader(
         end: Instant,
         bucket: Duration,
     ): List<HeartRateSample> =
-        support.client().aggregateGroupByDuration(
-            AggregateGroupByDurationRequest(
-                metrics = setOf(HeartRateRecord.BPM_AVG),
-                timeRangeFilter = TimeRangeFilter.between(start, end),
-                timeRangeSlicer = bucket,
-            )
+        support.aggregates().aggregateGroupByDuration(
+            metrics = setOf(HeartRateRecord.BPM_AVG),
+            start = start,
+            end = end,
+            slicer = bucket,
         ).mapNotNull { bucket ->
             val avg = bucket.result[HeartRateRecord.BPM_AVG] ?: return@mapNotNull null
             heartRateSampleFromAggregateBucket(
@@ -178,17 +174,16 @@ internal class HeartHealthReader(
             val start = chunkStart.atStartOfDay(zone).toInstant()
             val end = chunkEnd.plusDays(1).atStartOfDay(zone).toInstant()
             support.withLogging("readDailyHeartRateAggregates[$start..$end]", emptyList()) {
-                support.client().aggregateGroupByDuration(
-                    AggregateGroupByDurationRequest(
-                        metrics = setOf(
-                            HeartRateRecord.BPM_AVG,
-                            HeartRateRecord.BPM_MIN,
-                            HeartRateRecord.BPM_MAX,
-                            HeartRateRecord.MEASUREMENTS_COUNT,
-                        ),
-                        timeRangeFilter = TimeRangeFilter.between(start, end),
-                        timeRangeSlicer = Duration.ofHours(1),
-                    )
+                support.aggregates().aggregateGroupByDuration(
+                    metrics = setOf(
+                        HeartRateRecord.BPM_AVG,
+                        HeartRateRecord.BPM_MIN,
+                        HeartRateRecord.BPM_MAX,
+                        HeartRateRecord.MEASUREMENTS_COUNT,
+                    ),
+                    start = start,
+                    end = end,
+                    slicer = Duration.ofHours(1),
                 ).byLocalDate(zone).mapNotNull { day ->
                     val avg = day.weightedAverage { it[HeartRateRecord.BPM_AVG] } ?: return@mapNotNull null
                     HeartRateDayAggregate(
@@ -278,12 +273,11 @@ internal class HeartHealthReader(
             val start = chunkStart.atStartOfDay(zone).toInstant()
             val end = chunkEnd.plusDays(1).atStartOfDay(zone).toInstant()
             support.withLogging("readDailyRestingHR[$start..$end]", emptyList()) {
-                support.client().aggregateGroupByDuration(
-                    AggregateGroupByDurationRequest(
-                        metrics = setOf(RestingHeartRateRecord.BPM_AVG),
-                        timeRangeFilter = TimeRangeFilter.between(start, end),
-                        timeRangeSlicer = Duration.ofDays(1),
-                    )
+                support.aggregates().aggregateGroupByDuration(
+                    metrics = setOf(RestingHeartRateRecord.BPM_AVG),
+                    start = start,
+                    end = end,
+                    slicer = Duration.ofDays(1),
                 ).byLocalDate(zone).mapNotNull { day ->
                     val bpm = day.weightedAverage { it[RestingHeartRateRecord.BPM_AVG] }
                         ?: return@mapNotNull null

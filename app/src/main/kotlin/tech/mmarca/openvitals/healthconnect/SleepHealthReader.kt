@@ -1,6 +1,5 @@
 package tech.mmarca.openvitals.healthconnect
 
-import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.time.TimeRangeFilter
 import tech.mmarca.healthcalculations.model.DailySleepDuration
@@ -134,12 +133,11 @@ internal class SleepHealthReader(
         end: LocalDateTime,
     ): Map<LocalDateTime, Long> =
         support.withLogging("readSleepDurationsByLocalDay[$start..$end]", emptyMap()) {
-            support.client().aggregateGroupByPeriod(
-                AggregateGroupByPeriodRequest(
-                    metrics = setOf(SleepSessionRecord.SLEEP_DURATION_TOTAL),
-                    timeRangeFilter = TimeRangeFilter.between(start, end),
-                    timeRangeSlicer = Period.ofDays(1),
-                )
+            support.aggregates().aggregateGroupByPeriod(
+                metrics = setOf(SleepSessionRecord.SLEEP_DURATION_TOTAL),
+                start = start,
+                end = end,
+                slicer = Period.ofDays(1),
             ).associate { bucket ->
                 bucket.startTime to (bucket.result[SleepSessionRecord.SLEEP_DURATION_TOTAL]?.toMillis() ?: 0L)
             }

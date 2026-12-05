@@ -2,14 +2,12 @@ package tech.mmarca.openvitals.healthconnect
 
 import android.util.Log
 import androidx.health.connect.client.aggregate.AggregateMetric
-import androidx.health.connect.client.aggregate.AggregationResult
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
-import androidx.health.connect.client.request.AggregateGroupByDurationRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Mass
@@ -85,12 +83,11 @@ internal class NutritionHealthReader(
             if (includeCalories) add(TotalCaloriesBurnedRecord.ENERGY_TOTAL)
             if (includeCalories && includeEstimatedCalories) add(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)
         }
-        return support.client().aggregateGroupByDuration(
-            AggregateGroupByDurationRequest(
-                metrics = metrics,
-                timeRangeFilter = TimeRangeFilter.between(start, end),
-                timeRangeSlicer = Duration.ofDays(1),
-            )
+        return support.aggregates().aggregateGroupByDuration(
+            metrics = metrics,
+            start = start,
+            end = end,
+            slicer = Duration.ofDays(1),
         ).byLocalDate(zone).map { day ->
             val date = day.date
             // Health Connect synthesizes a basal baseline even with no records. A
@@ -142,12 +139,11 @@ internal class NutritionHealthReader(
         val zone = ZoneId.systemDefault()
         val start = startDate.atStartOfDay(zone).toInstant()
         val end = endDate.plusDays(1).atStartOfDay(zone).toInstant()
-        return support.client().aggregateGroupByDuration(
-            AggregateGroupByDurationRequest(
-                metrics = nutritionAggregateMetrics,
-                timeRangeFilter = TimeRangeFilter.between(start, end),
-                timeRangeSlicer = Duration.ofDays(1),
-            )
+        return support.aggregates().aggregateGroupByDuration(
+            metrics = nutritionAggregateMetrics,
+            start = start,
+            end = end,
+            slicer = Duration.ofDays(1),
         ).byLocalDate(zone).map { day ->
             DailyMacros(
                 date = day.date,
@@ -404,7 +400,7 @@ private val nutritionMassAggregates = listOf(
 private val nutritionAggregateMetrics: Set<AggregateMetric<*>> =
     (nutritionEnergyAggregates.map { it.metric } + nutritionMassAggregates.map { it.metric }).toSet()
 
-private fun AggregationResult.nutritionNutrientValues(): Map<NutritionNutrient, Double> = buildMap {
+private fun AggregateValues.nutritionNutrientValues(): Map<NutritionNutrient, Double> = buildMap {
     nutritionEnergyAggregates.forEach { aggregate ->
         this@nutritionNutrientValues[aggregate.metric]
             ?.inKilocalories

@@ -3,8 +3,6 @@ package tech.mmarca.openvitals.healthconnect
 import android.os.Build
 import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
-import androidx.health.connect.client.aggregate.AggregationResult
-import androidx.health.connect.client.aggregate.AggregationResultGroupedByDuration
 import java.time.Instant
 import java.time.Duration
 import java.time.LocalDate
@@ -81,6 +79,8 @@ internal class HealthConnectReaderSupport(
     private val clientProvider: () -> HealthConnectClient,
     /** Health Connect itself, for the few callers that must not be handed anything else. */
     private val sourceProvider: () -> HealthConnectClient = clientProvider,
+    /** Where an aggregate is answered. Health Connect itself unless something else is given. */
+    private val aggregates: HealthAggregates = HealthConnectAggregates(clientProvider),
     private val diagnostics: HealthConnectDiagnostics,
     private val rateLimitMessage: (Long) -> String,
     private val syncEnabled: () -> Boolean = { true },
@@ -101,6 +101,9 @@ internal class HealthConnectReaderSupport(
 
     /** What the readers read from and write to. */
     fun client(): HealthConnectClient = clientProvider()
+
+    /** Totals and statistics over a span. A reader asks here, never the client. */
+    fun aggregates(): HealthAggregates = aggregates
 
     /** Health Connect itself: changes, a transfer of every record, and whatever fills a local copy. */
     fun source(): HealthConnectClient = sourceProvider()
@@ -301,37 +304,37 @@ internal fun dayBucketDate(start: Instant, end: Instant, zone: ZoneId): LocalDat
  */
 internal class DayBuckets(
     val date: LocalDate,
-    val buckets: List<AggregationResultGroupedByDuration>,
+    val buckets: List<AggregateDurationBucket>,
 ) {
     /** Total of an additive metric (steps, volume, energy) over the day. */
-    fun total(selector: (AggregationResult) -> Double?): Double =
+    fun total(selector: (AggregateValues) -> Double?): Double =
         buckets.sumOf { selector(it.result) ?: 0.0 }
 
-    fun totalLong(selector: (AggregationResult) -> Long?): Long =
+    fun totalLong(selector: (AggregateValues) -> Long?): Long =
         buckets.sumOf { selector(it.result) ?: 0L }
 
     /** Total of an additive metric, or null when no bucket carried one. */
-    fun totalOrNull(selector: (AggregationResult) -> Double?): Double? {
+    fun totalOrNull(selector: (AggregateValues) -> Double?): Double? {
         val values = buckets.mapNotNull { selector(it.result) }
         return if (values.isEmpty()) null else values.sum()
     }
 
     /** True when any bucket of the day satisfies [predicate]. */
-    fun any(predicate: (AggregationResult) -> Boolean): Boolean =
+    fun any(predicate: (AggregateValues) -> Boolean): Boolean =
         buckets.any { predicate(it.result) }
 
     /** Lowest reading of a per-sample metric, ignoring buckets without one. */
-    fun lowest(selector: (AggregationResult) -> Long?): Long? =
+    fun lowest(selector: (AggregateValues) -> Long?): Long? =
         buckets.mapNotNull { selector(it.result) }.minOrNull()
 
-    fun highest(selector: (AggregationResult) -> Long?): Long? =
+    fun highest(selector: (AggregateValues) -> Long?): Long? =
         buckets.mapNotNull { selector(it.result) }.maxOrNull()
 
     /**
      * Duration-weighted mean of an averaged metric. Health Connect gives no
      * sample count, so the bucket span is the only weight available.
      */
-    fun weightedAverage(selector: (AggregationResult) -> Long?): Long? {
+    fun weightedAverage(selector: (AggregateValues) -> Long?): Long? {
         var weighted = 0.0
         var totalMillis = 0L
         buckets.forEach { bucket ->
@@ -346,7 +349,7 @@ internal class DayBuckets(
 }
 
 /** Groups 24h aggregate buckets onto the local dates they cover, in date order. */
-internal fun List<AggregationResultGroupedByDuration>.byLocalDate(
+internal fun List<AggregateDurationBucket>.byLocalDate(
     zone: ZoneId,
 ): List<DayBuckets> =
     groupBy { dayBucketDate(it.startTime, it.endTime, zone) }

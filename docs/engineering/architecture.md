@@ -197,6 +197,7 @@ Current boundary shape:
 
 - `HealthConnectManager` is the low-level integration wrapper. It talks to the AndroidX client, performs reads, writes explicit manual entries, and maps results into app models.
 - `HealthConnectAccess` holds the client and what stands in front of it: `HealthConnectReaderSupport`, the permission service and the availability service. The manager builds its readers on that support. `source()` is Health Connect itself, for the callers that must not be handed anything else (the permission service, the changes read, the phone-to-phone read).
+- A reader does not call the client's aggregate methods. It asks `support.aggregates()` ([`HealthAggregates.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/healthconnect/HealthAggregates.kt)), which answers in the app's own `AggregateValues`. `HealthConnectLayeringTest` fails a reader that builds an aggregate request itself.
 - `HealthRepository` is now intentionally narrow: Health Connect availability and permission state. Dashboard loading is `DashboardDataLoader`, behind `LoadDashboardDayUseCase`.
 - Feature repositories are thin, permission-aware facades over `HealthConnectManager`.
 - Manual entry ViewModels use the same feature repositories for writes, so write permission and write behavior stay below the UI route.

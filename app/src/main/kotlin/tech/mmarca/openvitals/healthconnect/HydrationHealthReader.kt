@@ -4,7 +4,6 @@ import android.util.Log
 import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
-import androidx.health.connect.client.request.AggregateGroupByDurationRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.units.Volume
 import tech.mmarca.openvitals.domain.model.DailyHydration
@@ -33,15 +32,11 @@ internal class HydrationHealthReader(
         return support.withLogging("readDailyHydration[$startDate..$endDate]", emptyList()) {
             val hydrationByDate = dailyAggregateDateChunks(startDate, endDate)
                 .flatMap { (chunkStart, chunkEnd) ->
-                    support.client().aggregateGroupByDuration(
-                        AggregateGroupByDurationRequest(
-                            metrics = setOf(HydrationRecord.VOLUME_TOTAL),
-                            timeRangeFilter = TimeRangeFilter.between(
-                                chunkStart.atStartOfDay(zone).toInstant(),
-                                chunkEnd.plusDays(1).atStartOfDay(zone).toInstant(),
-                            ),
-                            timeRangeSlicer = Duration.ofDays(1),
-                        )
+                    support.aggregates().aggregateGroupByDuration(
+                        metrics = setOf(HydrationRecord.VOLUME_TOTAL),
+                        start = chunkStart.atStartOfDay(zone).toInstant(),
+                        end = chunkEnd.plusDays(1).atStartOfDay(zone).toInstant(),
+                        slicer = Duration.ofDays(1),
                     ).byLocalDate(zone)
                 }
                 .associate { day -> day.date to day.total { it[HydrationRecord.VOLUME_TOTAL]?.inLiters } }

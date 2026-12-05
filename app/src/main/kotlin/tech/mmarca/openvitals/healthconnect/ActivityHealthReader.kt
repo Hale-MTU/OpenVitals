@@ -29,8 +29,6 @@ import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.WheelchairPushesRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
-import androidx.health.connect.client.request.AggregateGroupByDurationRequest
-import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.units.Power
 import androidx.health.connect.client.units.Velocity
@@ -76,11 +74,10 @@ internal class ActivityHealthReader(
     suspend fun readSteps(date: LocalDate): Long {
         val (start, end) = support.dayRange(date)
         return support.withLogging("readSteps[$date][$start..$end]", 0L) {
-            support.client().aggregate(
-                AggregateRequest(
-                    metrics = setOf(StepsRecord.COUNT_TOTAL),
-                    timeRangeFilter = TimeRangeFilter.between(start, end),
-                )
+            support.aggregates().aggregate(
+                metrics = setOf(StepsRecord.COUNT_TOTAL),
+                start = start,
+                end = end,
             )[StepsRecord.COUNT_TOTAL] ?: 0L
         }
     }
@@ -130,12 +127,11 @@ internal class ActivityHealthReader(
                 if (includeActiveCalories) add(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)
                 if (includeElevation) add(ElevationGainedRecord.ELEVATION_GAINED_TOTAL)
             }
-            support.client().aggregateGroupByDuration(
-                AggregateGroupByDurationRequest(
-                    metrics = metrics,
-                    timeRangeFilter = TimeRangeFilter.between(start, end),
-                    timeRangeSlicer = Duration.ofDays(1),
-                )
+            support.aggregates().aggregateGroupByDuration(
+                metrics = metrics,
+                start = start,
+                end = end,
+                slicer = Duration.ofDays(1),
             ).byLocalDate(zone).map { day ->
                 DailySteps(
                     date = day.date,
@@ -177,11 +173,10 @@ internal class ActivityHealthReader(
     suspend fun readWheelchairPushes(date: LocalDate): Long {
         val (start, end) = support.dayRange(date)
         return support.withLogging("readWheelchairPushes[$date][$start..$end]", 0L) {
-            support.client().aggregate(
-                AggregateRequest(
-                    metrics = setOf(WheelchairPushesRecord.COUNT_TOTAL),
-                    timeRangeFilter = TimeRangeFilter.between(start, end),
-                )
+            support.aggregates().aggregate(
+                metrics = setOf(WheelchairPushesRecord.COUNT_TOTAL),
+                start = start,
+                end = end,
             )[WheelchairPushesRecord.COUNT_TOTAL] ?: 0L
         }
     }
@@ -189,11 +184,10 @@ internal class ActivityHealthReader(
     suspend fun readFloorsClimbed(date: LocalDate): Int {
         val (start, end) = support.dayRange(date)
         return support.withLogging("readFloorsClimbed[$date][$start..$end]", 0) {
-            support.client().aggregate(
-                AggregateRequest(
-                    metrics = setOf(FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL),
-                    timeRangeFilter = TimeRangeFilter.between(start, end),
-                )
+            support.aggregates().aggregate(
+                metrics = setOf(FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL),
+                start = start,
+                end = end,
             )[FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL]?.toInt() ?: 0
         }
     }
@@ -201,11 +195,10 @@ internal class ActivityHealthReader(
     suspend fun readElevationGained(date: LocalDate): Double {
         val (start, end) = support.dayRange(date)
         return support.withLogging("readElevationGained[$date][$start..$end]", 0.0) {
-            support.client().aggregate(
-                AggregateRequest(
-                    metrics = setOf(ElevationGainedRecord.ELEVATION_GAINED_TOTAL),
-                    timeRangeFilter = TimeRangeFilter.between(start, end),
-                )
+            support.aggregates().aggregate(
+                metrics = setOf(ElevationGainedRecord.ELEVATION_GAINED_TOTAL),
+                start = start,
+                end = end,
             )[ElevationGainedRecord.ELEVATION_GAINED_TOTAL]?.inMeters ?: 0.0
         }
     }
@@ -262,12 +255,11 @@ internal class ActivityHealthReader(
             // At most MaxInsightAggregateBuckets per request: a full day is two.
             val buckets = aggregateWindows(start, end, ActivityIntradayBucketDuration)
                 .flatMap { (windowStart, windowEnd) ->
-                    client.aggregateGroupByDuration(
-                        AggregateGroupByDurationRequest(
-                            metrics = metrics,
-                            timeRangeFilter = TimeRangeFilter.between(windowStart, windowEnd),
-                            timeRangeSlicer = ActivityIntradayBucketDuration,
-                        )
+                    support.aggregates().aggregateGroupByDuration(
+                        metrics = metrics,
+                        start = windowStart,
+                        end = windowEnd,
+                        slicer = ActivityIntradayBucketDuration,
                     )
                 }
             val hasRecordedTotalCaloriesData = includeCalories &&
@@ -328,11 +320,10 @@ internal class ActivityHealthReader(
     suspend fun readDistanceMeters(date: LocalDate): Double {
         val (start, end) = support.dayRange(date)
         return support.withLogging("readDistanceMeters[$date][$start..$end]", 0.0) {
-            support.client().aggregate(
-                AggregateRequest(
-                    metrics = setOf(DistanceRecord.DISTANCE_TOTAL),
-                    timeRangeFilter = TimeRangeFilter.between(start, end),
-                )
+            support.aggregates().aggregate(
+                metrics = setOf(DistanceRecord.DISTANCE_TOTAL),
+                start = start,
+                end = end,
             )[DistanceRecord.DISTANCE_TOTAL]?.inMeters ?: 0.0
         }
     }
@@ -409,11 +400,10 @@ internal class ActivityHealthReader(
                 null
             } else {
                 runCatching {
-                    support.client().aggregate(
-                        AggregateRequest(
-                            metrics = metrics,
-                            timeRangeFilter = TimeRangeFilter.between(record.startTime, record.endTime),
-                        )
+                    support.aggregates().aggregate(
+                        metrics = metrics,
+                        start = record.startTime,
+                        end = record.endTime,
                     )
                 }.onFailure {
                     if (HealthConnectRateLimitBackoff.isRateLimitFailure(it)) {
@@ -535,11 +525,10 @@ internal class ActivityHealthReader(
             null
         } else {
             runCatching {
-                support.client().aggregate(
-                    AggregateRequest(
-                        metrics = metrics,
-                        timeRangeFilter = TimeRangeFilter.between(record.startTime, record.endTime),
-                    )
+                support.aggregates().aggregate(
+                    metrics = metrics,
+                    start = record.startTime,
+                    end = record.endTime,
                 )
             }.onFailure {
                 if (HealthConnectRateLimitBackoff.isRateLimitFailure(it)) {
