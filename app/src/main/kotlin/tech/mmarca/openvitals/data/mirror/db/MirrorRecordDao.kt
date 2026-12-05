@@ -59,6 +59,15 @@ interface MirrorRecordDao {
         limit: Int,
     ): List<MirrorRecordEntity>
 
+    /** The Health Connect ids of the records of [type] that start in `[fromMillis, toMillis)`. */
+    @Query(
+        """
+        SELECT hc_id FROM mirror_records
+        WHERE type = :type AND start_millis >= :fromMillis AND start_millis < :toMillis AND hc_id IS NOT NULL
+        """,
+    )
+    suspend fun hcIdsBetween(type: Int, fromMillis: Long, toMillis: Long): List<String>
+
     @Query("SELECT * FROM mirror_records WHERE mirror_id = :mirrorId")
     suspend fun byMirrorId(mirrorId: String): MirrorRecordEntity?
 

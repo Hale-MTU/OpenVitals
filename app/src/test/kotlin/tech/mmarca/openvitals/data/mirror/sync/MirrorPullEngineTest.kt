@@ -1,0 +1,247 @@
+package tech.mmarca.openvitals.data.mirror.sync
+
+import android.util.Log
+import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.testing.FakeHealthConnectClient
+import androidx.health.connect.client.time.TimeRangeFilter
+import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import tech.mmarca.openvitals.data.mirror.MirrorSampleRecords
+import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
+import tech.mmarca.openvitals.data.mirror.openMirrorTestDatabase
+import tech.mmarca.openvitals.data.mirror.read.MirrorHealthConnectClient
+import tech.mmarca.openvitals.healthconnect.AggregatingFakeHealthConnectClient
+import tech.mmarca.openvitals.healthconnect.HcFixture
+import tech.mmarca.openvitals.healthconnect.HealthConnectDiagnostics
+import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
+import tech.mmarca.openvitals.healthconnect.HealthConnectReaderSupport
+import java.time.Instant
+import kotlin.reflect.KClass
+
+class MirrorPullEngineTest {
+
+    private val database = openMirrorTestDatabase()
+    private val fake = FakeHealthConnectClient()
+    private val source = AggregatingFakeHealthConnectClient(fake, platformTimeRange = true)
+    private val access = TestAccess()
+    private val mirror = MirrorHealthConnectClient(source, database.recordDao(), database.stateDao())
+
+    private fun engine(budget: Int = 10_000) = MirrorPullEngine(
+        database = database,
+        support = HealthConnectReaderSupport(
+            clientProvider = { source },
+            diagnostics = mockk<HealthConnectDiagnostics> { every { summary() } returns "test" },
+            rateLimitMessage = { "rate limited" },
+            pacingGapMillis = 0L,
+        ),
+        access = access,
+        windowBudget = budget,
+    )
+
+    @Before
+    fun setUp() {
+        HealthConnectRateLimitBackoff.resetForTest()
+        mockkStatic(Log::class)
+        every { Log.d(any(), any<String>()) } returns 0
+        every { Log.w(any(), any<String>()) } returns 0
+        every { Log.w(any(), any<String>(), any()) } returns 0
+        every { Log.e(any(), any<String>(), any()) } returns 0
+    }
+
+    @After
+    fun tearDown() {
+        database.close()
+        unmockkStatic(Log::class)
+        HealthConnectRateLimitBackoff.resetForTest()
+    }
+
+    private suspend fun seed(records: List<Record>) {
+        records.groupBy { it.metadata.dataOrigin.packageName }.forEach { (writer, written) ->
+            fake.setPackageName(writer)
+            fake.insertRecords(written)
+        }
+    }
+
+    private suspend fun <T : Record> everything(client: androidx.health.connect.client.HealthConnectClient, type: KClass<T>): List<T> {
+        val out = mutableListOf<T>()
+        var token: String? = null
+        do {
+            val page = client.readRecords(ReadRecordsRequest(type, TimeRangeFilter.after(Instant.EPOCH), pageToken = token))
+            out += page.records
+            token = page.pageToken
+        } while (token != null)
+        return out
+    }
+
+    private suspend fun copied(type: MirrorRecordType): List<String> =
+        database.recordDao().pageAscending(type.code, Long.MIN_VALUE, Long.MAX_VALUE, Long.MIN_VALUE, 0, 100_000)
+            .map { it.mirrorId }
+
+    private suspend fun assertCopyMatchesSource() {
+        for (type in MirrorRecordType.entries) {
+            val state = database.stateDao().typeState(type.code)
+            assertWithMessage("${type.name} complete").that(state?.complete).isTrue()
+            assertWithMessage(type.name)
+                .that(everything(mirror, type.recordClass))
+                .containsExactlyElementsIn(everything(source, type.recordClass))
+        }
+    }
+
+    private fun ownedWeight(id: String, time: String, origin: String = MirrorSampleRecords.WatchPackage) =
+        MirrorSampleRecords.weight(
+            time = Instant.parse(time),
+            metadata = MirrorSampleRecords.metadata(clientRecordId = id, origin = origin),
+        )
+
+    @Test
+    fun `a pull copies the whole real export, every type`() = runTest {
+        seed(HcFixture.allRecords())
+
+        val result = engine().pull()
+
+        assertThat(result).isInstanceOf(MirrorPullResult.Pulled::class.java)
+        assertThat((result as MirrorPullResult.Pulled).backfillComplete).isTrue()
+        assertCopyMatchesSource()
+    }
+
+    @Test
+    fun `a small budget copies the newest days of every type first and goes on next pull`() = runTest {
+        seed(
+            listOf(
+                ownedWeight("recent", Instant.now().minusSeconds(3_600).toString()),
+                ownedWeight("year-old", Instant.now().minusSeconds(400L * 24 * 3_600).toString()),
+            ),
+        )
+        val engine = engine(budget = MirrorRecordType.entries.size)
+
+        val first = engine.pull() as MirrorPullResult.Pulled
+
+        assertThat(first.backfillComplete).isFalse()
+        assertThat(copied(MirrorRecordType.Weight)).hasSize(1)
+        while (!(engine.pull() as MirrorPullResult.Pulled).backfillComplete) Unit
+        assertCopyMatchesSource()
+    }
+
+    @Test
+    fun `records written, changed and deleted after the copy reach it through the change log`() = runTest {
+        seed(listOf(ownedWeight("a", "2026-01-01T08:00:00Z"), ownedWeight("b", "2026-01-02T08:00:00Z")))
+        val engine = engine()
+        engine.pull()
+        val b = everything(source, WeightRecord::class).first { it.metadata.clientRecordId == "b" }
+
+        seed(listOf(ownedWeight("c", "2026-01-03T08:00:00Z")))
+        fake.deleteRecords(WeightRecord::class, listOf(b.metadata.id), emptyList())
+        val result = engine.pull() as MirrorPullResult.Pulled
+
+        assertThat(result.changesApplied).isAtLeast(2)
+        assertCopyMatchesSource()
+        assertThat(copied(MirrorRecordType.Weight)).doesNotContain(b.metadata.id)
+    }
+
+    @Test
+    fun `an expired token copies the group again, and a record deleted meanwhile leaves the copy`() = runTest {
+        seed(listOf(ownedWeight("a", "2026-01-01T08:00:00Z"), ownedWeight("b", "2026-01-02T08:00:00Z")))
+        val engine = engine()
+        engine.pull()
+        val a = everything(source, WeightRecord::class).first { it.metadata.clientRecordId == "a" }
+        fake.deleteRecords(WeightRecord::class, listOf(a.metadata.id), emptyList())
+        database.stateDao().changeTokens().forEach { fake.expireToken(it.token) }
+
+        engine.pull()
+
+        assertCopyMatchesSource()
+        assertThat(copied(MirrorRecordType.Weight)).doesNotContain(a.metadata.id)
+    }
+
+    @Test
+    fun `a grant taken back removes other apps' records of that type and keeps this app's own`() = runTest {
+        seed(
+            listOf(
+                ownedWeight("theirs", "2026-01-01T08:00:00Z"),
+                ownedWeight("ours", "2026-01-02T08:00:00Z", origin = access.ownPackage),
+                MirrorSampleRecords.steps(metadata = MirrorSampleRecords.metadata(clientRecordId = "s")),
+            ),
+        )
+        val engine = engine()
+        engine.pull()
+
+        access.readable = MirrorRecordType.entries.toSet() - MirrorRecordType.Weight
+        engine.pull()
+
+        val left = database.recordDao().pageAscending(MirrorRecordType.Weight.code, Long.MIN_VALUE, Long.MAX_VALUE, Long.MIN_VALUE, 0, 100)
+        assertThat(left.map { it.originPackage }).containsExactly(access.ownPackage)
+        assertThat(database.stateDao().typeState(MirrorRecordType.Weight.code)).isNull()
+        assertThat(copied(MirrorRecordType.Steps)).hasSize(1)
+    }
+
+    @Test
+    fun `a grant given later copies that type`() = runTest {
+        seed(listOf(ownedWeight("a", "2026-01-01T08:00:00Z")))
+        access.readable = MirrorRecordType.entries.toSet() - MirrorRecordType.Weight
+        val engine = engine()
+        engine.pull()
+        assertThat(copied(MirrorRecordType.Weight)).isEmpty()
+
+        access.readable = MirrorRecordType.entries.toSet()
+        engine.pull()
+
+        assertCopyMatchesSource()
+    }
+
+    @Test
+    fun `nothing is read while paused or while only this app's records would be seen`() = runTest {
+        seed(listOf(ownedWeight("a", "2026-01-01T08:00:00Z")))
+
+        access.enabled = false
+        assertThat(engine().pull()).isEqualTo(MirrorPullResult.Skipped(MirrorPullResult.Skipped.Reason.Paused))
+        access.enabled = true
+        access.otherApps = false
+        assertThat(engine().pull()).isEqualTo(MirrorPullResult.Skipped(MirrorPullResult.Skipped.Reason.OtherAppsHidden))
+
+        assertThat(database.recordDao().count()).isEqualTo(0)
+        assertThat(database.stateDao().changeTokens()).isEmpty()
+    }
+
+    @Test
+    fun `nothing is read while Health Connect is refusing`() = runTest {
+        HealthConnectRateLimitBackoff.markRateLimited(
+            cause = IllegalStateException("rate limited"),
+            messageForRetryAfter = { "rate limited" },
+        )
+
+        assertThat(engine().pull()).isEqualTo(MirrorPullResult.Skipped(MirrorPullResult.Skipped.Reason.RateLimited))
+    }
+
+    @Test
+    fun `the copy of a step is a local copy, the same records Health Connect holds`() = runTest {
+        seed(listOf(MirrorSampleRecords.steps(metadata = MirrorSampleRecords.metadata(clientRecordId = "s"))))
+
+        engine().pull()
+
+        assertThat(everything(mirror, StepsRecord::class)).isEqualTo(everything(source, StepsRecord::class))
+    }
+
+    private class TestAccess : MirrorAccess {
+        var enabled = true
+        var otherApps = true
+        var readable: Set<MirrorRecordType> = MirrorRecordType.entries.toSet()
+        var history = true
+
+        override val ownPackage = "tech.mmarca.openvitals"
+        override fun enabled() = enabled
+        override suspend fun readsOtherAppsDataNow() = otherApps
+        override suspend fun readableTypes() = readable
+        override suspend fun historyReadGranted() = history
+    }
+}

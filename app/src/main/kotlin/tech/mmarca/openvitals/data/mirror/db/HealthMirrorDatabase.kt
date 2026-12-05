@@ -2,6 +2,8 @@ package tech.mmarca.openvitals.data.mirror.db
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.immediateTransaction
+import androidx.room.useWriterConnection
 
 /**
  * The local copy of Health Connect: one row for every record the app may read.
@@ -37,3 +39,11 @@ abstract class HealthMirrorDatabase : RoomDatabase() {
         const val FILE_NAME = "health_mirror.db"
     }
 }
+
+/**
+ * Runs [block] in one write transaction. Every DAO call inside it uses the transaction's
+ * connection. This is Room's connection API, not `withTransaction`, which hops through the main
+ * thread's looper to set itself up.
+ */
+internal suspend fun <R> HealthMirrorDatabase.inTransaction(block: suspend () -> R): R =
+    useWriterConnection { transactor -> transactor.immediateTransaction { block() } }

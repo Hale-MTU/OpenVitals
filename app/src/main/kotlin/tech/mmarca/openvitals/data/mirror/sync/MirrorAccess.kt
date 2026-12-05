@@ -1,0 +1,53 @@
+package tech.mmarca.openvitals.data.mirror.sync
+
+import android.content.Context
+import androidx.health.connect.client.permission.HealthPermission
+import dagger.hilt.android.qualifiers.ApplicationContext
+import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
+import tech.mmarca.openvitals.healthconnect.HealthConnectManager
+import tech.mmarca.openvitals.healthconnect.HealthConnectSyncGate
+import javax.inject.Inject
+
+/** What the pull engine needs to know before it reads: what it may read, and whether to read now. */
+internal interface MirrorAccess {
+    /** This app's package: its own records stay when a read grant is taken back. */
+    val ownPackage: String
+
+    /** False while the user has paused Health Connect in the app. */
+    fun enabled(): Boolean
+
+    /**
+     * False when a read now would see this app's records only: in the background without the
+     * background-read grant. A pull then would delete every other app's records from the copy.
+     */
+    suspend fun readsOtherAppsDataNow(): Boolean
+
+    /** The record types the app holds the read grant for. */
+    suspend fun readableTypes(): Set<MirrorRecordType>
+
+    /** Whether the app may read further back than Health Connect's first thirty days. */
+    suspend fun historyReadGranted(): Boolean
+}
+
+internal class HealthConnectMirrorAccess @Inject constructor(
+    @param:ApplicationContext context: Context,
+    private val manager: HealthConnectManager,
+    private val syncGate: HealthConnectSyncGate,
+) : MirrorAccess {
+
+    override val ownPackage: String = context.packageName
+
+    override fun enabled(): Boolean = syncGate.isEnabled
+
+    override suspend fun readsOtherAppsDataNow(): Boolean = manager.readsOtherAppsDataNow()
+
+    override suspend fun readableTypes(): Set<MirrorRecordType> {
+        val granted = manager.grantedPermissions()
+        return MirrorRecordType.entries
+            .filter { HealthPermission.getReadPermission(it.recordClass) in granted }
+            .toSet()
+    }
+
+    override suspend fun historyReadGranted(): Boolean =
+        HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in manager.grantedPermissions()
+}
