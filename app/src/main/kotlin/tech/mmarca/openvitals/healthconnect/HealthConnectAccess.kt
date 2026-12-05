@@ -113,9 +113,7 @@ class HealthConnectAccess @Inject constructor(
     @Volatile
     private var cachedSource: HealthConnectClient? = null
 
-    /** Health Connect itself. Every write through it bumps the write epoch. */
+    /** Health Connect itself. The app's record writes are counted where they all pass, in the copy. */
     internal fun source(): HealthConnectClient =
-        cachedSource
-            ?: WriteCountingHealthConnectClient(HealthConnectClient.getOrCreate(context), writeEpoch::bump)
-                .also { cachedSource = it }
+        cachedSource ?: HealthConnectClient.getOrCreate(context).also { cachedSource = it }
 }

@@ -130,11 +130,9 @@ class DashboardViewModel @Inject constructor(
      */
     private var inFlightLoadDate: LocalDate? = null
 
-    /** Lets a resume keep the day on screen. Absent without the signals it reads, and then every resume reloads. */
-    private val resumeFreshness = foregroundGate?.let { gate ->
-        writeEpoch?.let { writes ->
-            DashboardResumeFreshness({ gate.foregroundEpoch }, { writes.value + prefs.changeEpoch })
-        }
+    /** Lets a resume keep the day on screen. Absent without the write count, and then every resume reloads. */
+    private val resumeFreshness = writeEpoch?.let { writes ->
+        DashboardResumeFreshness({ writes.value + prefs.changeEpoch })
     }
 
     init {
@@ -318,9 +316,8 @@ class DashboardViewModel @Inject constructor(
         refreshPreferences()
         // A dose may have come due while the screen was away, whether or not the day's readings are fresh.
         viewModelScope.launch { refreshMedicationsTile() }
-        // ON_RESUME is the only signal that Health Connect data may have changed, so
-        // a return to today reloads, unless the app never left the foreground and
-        // changed nothing itself since a recent load: see [DashboardResumeFreshness].
+        // A return to today reloads unless this app changed nothing since a recent load:
+        // see [DashboardResumeFreshness]. Other apps' writes arrive through the copy's pull.
         if (!userPinnedPastDay) {
             val today = LocalDate.now()
             if (_uiState.value.selectedDate == today && resumeFreshness?.isFresh(today) == true) return

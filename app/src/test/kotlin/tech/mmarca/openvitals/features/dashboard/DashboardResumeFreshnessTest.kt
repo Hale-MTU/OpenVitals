@@ -8,12 +8,10 @@ import org.junit.Test
 class DashboardResumeFreshnessTest {
 
     private val today = LocalDate.of(2026, 3, 10)
-    private var foregroundEpoch = 1
     private var localChangeEpoch = 0L
     private var now = 0L
 
     private val freshness = DashboardResumeFreshness(
-        foregroundEpoch = { foregroundEpoch },
         localChangeEpoch = { localChangeEpoch },
         nowMillis = { now },
     )
@@ -32,13 +30,6 @@ class DashboardResumeFreshnessTest {
         now = DashboardResumeFreshMillis - 1
         assertTrue(freshness.isFresh(today))
         now = DashboardResumeFreshMillis
-        assertFalse(freshness.isFresh(today))
-    }
-
-    @Test fun `a trip to the background ends it, since another app may have written`() {
-        settledLoad()
-        foregroundEpoch += 1
-
         assertFalse(freshness.isFresh(today))
     }
 
