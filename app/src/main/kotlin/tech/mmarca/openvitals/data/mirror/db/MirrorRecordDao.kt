@@ -131,6 +131,18 @@ interface MirrorRecordDao {
     @Query("DELETE FROM mirror_records WHERE type = :type AND origin_package != :ownPackage")
     suspend fun deleteOthersOfType(type: Int, ownPackage: String): Int
 
+    /** The earliest start of a record of [type], or null when the copy holds none. */
+    @Query("SELECT MIN(start_millis) FROM mirror_records WHERE type = :type")
+    suspend fun earliestStart(type: Int): Long?
+
+    /** The latest end of a record of [type] starting at or after [sinceMillis], or null when none does. */
+    @Query("SELECT MAX(end_millis) FROM mirror_records WHERE type = :type AND start_millis >= :sinceMillis")
+    suspend fun latestEndSince(type: Int, sinceMillis: Long): Long?
+
+    /** The latest start of a record of [type], or null when the copy holds none. */
+    @Query("SELECT MAX(start_millis) FROM mirror_records WHERE type = :type")
+    suspend fun latestStart(type: Int): Long?
+
     @Query("SELECT COUNT(*) FROM mirror_records WHERE type = :type")
     suspend fun countOfType(type: Int): Long
 

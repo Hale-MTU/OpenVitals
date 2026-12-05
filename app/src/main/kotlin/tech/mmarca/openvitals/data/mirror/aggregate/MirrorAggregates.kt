@@ -35,12 +35,16 @@ import java.time.ZoneOffset
  *
  * A metric of a type the copy does not know, or a value it cannot keep, is passed to [source]
  * every time.
+ *
+ * Heart rate's statistics are not asked at all once [heartRate] holds the span: Health Connect
+ * applies no app priority to them, so the copy's minutes give its numbers.
  */
 internal class MirrorAggregates(
     private val source: HealthAggregates,
     private val dao: MirrorAggregateDao,
     private val nowMillis: () -> Long = System::currentTimeMillis,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
+    private val heartRate: MirrorHeartRateMinutes? = null,
 ) : HealthAggregates {
 
     override suspend fun aggregate(
@@ -48,6 +52,7 @@ internal class MirrorAggregates(
         start: Instant,
         end: Instant,
     ): AggregateValues {
+        heartRateSpan(metrics, start, end)?.let { return it }
         val typeCodes = typeCodesOf(metrics)
         if (typeCodes == null) {
             requireHealthConnectAllowed()
@@ -71,6 +76,7 @@ internal class MirrorAggregates(
         end: Instant,
         slicer: Duration,
     ): List<AggregateDurationBucket> {
+        heartRateBuckets(metrics, start, end, slicer)?.let { return it }
         val typeCodes = typeCodesOf(metrics)
         if (typeCodes == null || slicer.isZero || slicer.isNegative || !start.isBefore(end)) {
             requireHealthConnectAllowed()
@@ -206,8 +212,59 @@ internal class MirrorAggregates(
         return rows.associateBy { it.bucketKey }
     }
 
+    /** Heart rate's statistics over a span, from the copy's minutes; null when they cannot answer. */
+    private suspend fun heartRateSpan(metrics: Set<AggregateMetric<*>>, start: Instant, end: Instant): AggregateValues? {
+        val minutes = heartRate ?: return null
+        if (metrics.isEmpty() || !MirrorHeartRateMinutes.Metrics.containsAll(metrics) || !start.isBefore(end)) return null
+        val from = start.toEpochMilli()
+        val to = end.toEpochMilli()
+        if (!minutes.ready(from, to)) return null
+        return minutes.span(from, to).values(metrics)
+    }
+
+    /** Heart rate's statistics in buckets of whole minutes, from the copy's minutes; null when they cannot answer. */
+    private suspend fun heartRateBuckets(
+        metrics: Set<AggregateMetric<*>>,
+        start: Instant,
+        end: Instant,
+        slicer: Duration,
+    ): List<AggregateDurationBucket>? {
+        val minutes = heartRate ?: return null
+        if (metrics.isEmpty() || !MirrorHeartRateMinutes.Metrics.containsAll(metrics) || !start.isBefore(end)) return null
+        val from = start.toEpochMilli()
+        val to = end.toEpochMilli()
+        val step = slicer.toMillis()
+        val whole = MirrorHeartRateMinutes.MinuteMillis
+        if (step <= 0L || from % whole != 0L || step % whole != 0L) return null
+        if (!minutes.ready(from, to)) return null
+        return minutes.buckets(from, to, step).map { (bucketStart, tally) ->
+            AggregateDurationBucket(
+                Instant.ofEpochMilli(bucketStart),
+                Instant.ofEpochMilli(minOf(bucketStart + step, to)),
+                tally.values(metrics),
+            )
+        }
+    }
+
+    /**
+     * A step of the history copied [type]'s records of `[fromMillis, toMillis)` at once, outside
+     * [recordsChanged]: the totals were Health Connect's all along, the minutes are built.
+     */
+    suspend fun recordsCopied(type: MirrorRecordType, fromMillis: Long, toMillis: Long) {
+        if (type == MirrorRecordType.HeartRate) heartRate?.changed(fromMillis, toMillis)
+    }
+
+    /** The copy no longer holds every record of [type] it held: other apps' left with a grant. */
+    suspend fun typeForgotten(type: MirrorRecordType) {
+        if (type == MirrorRecordType.HeartRate) heartRate?.forgetAll()
+    }
+
+    /** Builds up to [maxSteps] days of heart rate minutes that wait. True when none wait. */
+    suspend fun buildHeartRate(maxSteps: Int): Boolean = heartRate?.build(maxSteps) ?: true
+
     /** Records of [type] in `[fromMillis, toMillis)` were written, changed or deleted. */
     suspend fun recordsChanged(type: MirrorRecordType, fromMillis: Long, toMillis: Long) {
+        if (type == MirrorRecordType.HeartRate) heartRate?.changed(fromMillis, toMillis)
         // A reading at one moment still falls in the bucket around it.
         val end = maxOf(toMillis, fromMillis + 1)
         // A new weight or BMR moves the basal baseline of every later day's total calories.
@@ -223,8 +280,11 @@ internal class MirrorAggregates(
         dao.deleteFetchedBefore(nowMillis() - ForgetAfterMillis)
     }
 
-    /** Forgets every bucket. The next read asks Health Connect again. */
-    suspend fun clear() = dao.clear()
+    /** Forgets every bucket, and every heart rate minute. The next read asks Health Connect again. */
+    suspend fun clear() {
+        dao.clear()
+        heartRate?.forgetAll()
+    }
 
     /**
      * True when this row answers a bucket ending at [endMillis]. An open bucket, fetched up to

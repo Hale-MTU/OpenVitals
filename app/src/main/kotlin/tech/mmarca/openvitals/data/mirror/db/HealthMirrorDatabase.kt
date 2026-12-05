@@ -3,7 +3,11 @@ package tech.mmarca.openvitals.data.mirror.db
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.immediateTransaction
+import androidx.room.migration.Migration
 import androidx.room.useWriterConnection
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.execSQL
 
 /**
  * The local copy of Health Connect: one row for every record the app may read.
@@ -26,6 +30,8 @@ import androidx.room.useWriterConnection
         MirrorMedicalSourceEntity::class,
         MirrorMedicalResourceEntity::class,
         MirrorTombstoneEntity::class,
+        MirrorHeartRateMinuteEntity::class,
+        MirrorHeartRateDirtyEntity::class,
     ],
     version = HealthMirrorDatabase.VERSION,
     exportSchema = true,
@@ -42,11 +48,51 @@ abstract class HealthMirrorDatabase : RoomDatabase() {
 
     abstract fun outboxDao(): MirrorOutboxDao
 
+    abstract fun heartRateDao(): MirrorHeartRateDao
+
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
 
         /** The file name. `data_extraction_rules.xml` keeps it out of a phone transfer by this name. */
         const val FILE_NAME = "health_mirror.db"
+
+        /**
+         * Heart rate by the minute. The table starts empty and the whole of time is marked to be
+         * built, which happens in steps after the next pulls; until a span is built, its
+         * statistics are asked as before.
+         */
+        val MIGRATION_1_2: Migration = StatementsMigration(
+            1,
+            2,
+            "CREATE TABLE IF NOT EXISTS `mirror_heart_rate_minutes` (`minute_millis` INTEGER NOT NULL, " +
+                "`origin_package` TEXT NOT NULL, `count` INTEGER NOT NULL, `sum` INTEGER NOT NULL, " +
+                "`min` INTEGER NOT NULL, `max` INTEGER NOT NULL, PRIMARY KEY(`minute_millis`, `origin_package`))",
+            "CREATE TABLE IF NOT EXISTS `mirror_heart_rate_dirty` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`from_millis` INTEGER NOT NULL, `to_millis` INTEGER NOT NULL)",
+            "INSERT INTO `mirror_heart_rate_dirty` (`from_millis`, `to_millis`) " +
+                "VALUES (${Long.MIN_VALUE}, ${Long.MAX_VALUE})",
+        )
+
+        /** Every migration, in order; the database builder takes them all. */
+        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
+    }
+}
+
+/**
+ * A migration that runs [statements], on the framework's SQLite (the app's) and on a driver's
+ * (the JVM tests'). Room calls one or the other depending on how the database was opened.
+ */
+private class StatementsMigration(
+    from: Int,
+    to: Int,
+    private vararg val statements: String,
+) : Migration(from, to) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        statements.forEach(db::execSQL)
+    }
+
+    override fun migrate(connection: SQLiteConnection) {
+        statements.forEach(connection::execSQL)
     }
 }
 

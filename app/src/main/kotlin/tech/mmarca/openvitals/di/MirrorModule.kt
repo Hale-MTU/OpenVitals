@@ -31,6 +31,7 @@ object MirrorModule {
             // Not Room's default four-thread executor: a dashboard starts some twenty reads at once,
             // and on that executor a read of nothing waited 60 ms on average behind the others.
             .setQueryCoroutineContext(Dispatchers.IO)
+            .addMigrations(*HealthMirrorDatabase.ALL_MIGRATIONS)
             .build()
 
     @Provides

@@ -155,6 +155,7 @@ internal class MirrorPullEngine(
                 records.deleteOthersOfType(typeState.type, access.ownPackage)
                 state.deleteTypeState(typeState.type)
             }
+            MirrorRecordType.ofCode(typeState.type)?.let { aggregates?.typeForgotten(it) }
         }
     }
 
@@ -370,6 +371,7 @@ internal class MirrorPullEngine(
         database.inTransaction {
             incoming(rows).chunked(UpsertChunk).forEach { records.upsert(it) }
             removeGone(type, fromMillis, toMillis, seen)
+            aggregates?.recordsCopied(type, fromMillis, maxOf(toMillis, rows.maxOfOrNull { it.endMillis } ?: toMillis))
             state.putTypeState(MirrorTypeStateEntity(type.code, fromMillis, complete = false))
         }
     }

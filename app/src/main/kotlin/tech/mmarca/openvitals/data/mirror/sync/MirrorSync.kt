@@ -51,6 +51,7 @@ class MirrorSync @Inject internal constructor(
         ),
     )
 
+    private val aggregates = access.mirrorAggregates
     private val outbox = access.outbox
     private val outboxDao = database.outboxDao()
 
@@ -68,11 +69,19 @@ class MirrorSync @Inject internal constructor(
         running = scope.launch {
             // What waited for a grant or was refused is offered again once per visit.
             push(retryErrors = true)
-            repeat(MaxPassesPerRun) {
+            for (pass in 0 until MaxPassesPerRun) {
                 val result = pull()
                 val more = result is MirrorPullResult.Pulled && !result.backfillComplete
-                if (!more || !foregroundGate.isForeground) return@launch
+                if (!more || !foregroundGate.isForeground) break
             }
+            // Heart rate by the minute, a step after a step while the app is in front.
+            var rounds = 0
+            var built = false
+            while (!built && foregroundGate.isForeground) {
+                built = aggregates.buildHeartRate(HeartRateStepsPerRound)
+                rounds++
+            }
+            if (rounds > 1) Log.d(TAG, "Heart rate minutes: $rounds rounds, all built=$built")
         }
     }
 
@@ -99,6 +108,7 @@ class MirrorSync @Inject internal constructor(
     internal suspend fun pull(): MirrorPullResult {
         push()
         val result = engine.pull()
+        if (result is MirrorPullResult.Pulled) aggregates.buildHeartRate(HeartRateStepsPerRound)
         when (result) {
             is MirrorPullResult.Pulled -> {
                 // Counts only: what changed is the user's.
@@ -145,6 +155,9 @@ class MirrorSync @Inject internal constructor(
 
         /** At most this many passes on one foreground visit: a long history goes on at the next. */
         const val MaxPassesPerRun = 20
+
+        /** Days of heart rate minutes built after a pull, and per round while the app is in front. */
+        const val HeartRateStepsPerRound = 30
 
         /** At most this many pushes in a row; what is left goes at the next run. */
         const val MaxPushRounds = 100

@@ -7,6 +7,8 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
 import tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch
 import tech.mmarca.openvitals.data.mirror.aggregate.MirrorAggregates
+import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
+import tech.mmarca.openvitals.data.mirror.aggregate.MirrorHeartRateMinutes
 import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
 import tech.mmarca.openvitals.data.mirror.read.MirrorHealthConnectClient
 import tech.mmarca.openvitals.data.mirror.read.MirrorMedicalRecordsClient
@@ -49,8 +51,23 @@ class HealthConnectAccess @Inject constructor(
         foregroundEpoch = { foregroundGate.foregroundEpoch },
     )
 
+    private val mirrorStates = mirrorDatabase.stateDao()
+
     /** Health Connect's totals, kept bucket by bucket in the local copy. */
-    internal val mirrorAggregates = MirrorAggregates(HealthConnectAggregates(::source), mirrorDatabase.aggregateDao())
+    internal val mirrorAggregates = MirrorAggregates(
+        source = HealthConnectAggregates(::source),
+        dao = mirrorDatabase.aggregateDao(),
+        heartRate = MirrorHeartRateMinutes(mirrorDatabase, coveredFrom = ::heartRateCoveredFrom),
+    )
+
+    /** True when the copy holds every heart rate record from [moment] on, or Health Connect cannot be asked. */
+    private suspend fun heartRateCoveredFrom(moment: Long): Boolean {
+        if (partialCopyAllowed()) return true
+        val state = mirrorStates.typeState(MirrorRecordType.HeartRate.code) ?: return false
+        if (state.complete) return true
+        val coveredFrom = state.coveredFromMillis ?: return false
+        return moment >= coveredFrom
+    }
 
     /** Health Connect as the readers see it: the local copy, and Health Connect where the copy is not filled. */
     private val mirrorClient: HealthConnectClient by lazy {
