@@ -15,11 +15,6 @@ import androidx.health.connect.client.records.Vo2MaxRecord
 import tech.mmarca.openvitals.core.period.PeriodLoadQuery
 import tech.mmarca.openvitals.core.period.PeriodWindows
 import tech.mmarca.openvitals.core.period.TimeRange
-import tech.mmarca.openvitals.data.local.vitalscache.VitalsDailyCacheDao
-import tech.mmarca.openvitals.data.local.vitalscache.matchesFingerprint
-import tech.mmarca.openvitals.data.sync.HistoryLookbackDays
-import tech.mmarca.openvitals.data.sync.VitalsCacheKeys
-import tech.mmarca.openvitals.data.sync.VitalsHistorySyncService
 import tech.mmarca.healthcalculations.model.DailyBloodPressurePoint
 import tech.mmarca.healthcalculations.model.DailyVitalPoint
 import tech.mmarca.healthcalculations.model.BloodGlucoseEntry
@@ -50,8 +45,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 @Singleton
 class VitalsRepositoryImpl @Inject constructor(
     private val hc: HealthConnectManager,
-    private val cacheDao: VitalsDailyCacheDao? = null,
-    private val vitalsSync: VitalsHistorySyncService? = null,
 ) : VitalsRepository {
 
     companion object {
@@ -127,8 +120,6 @@ class VitalsRepositoryImpl @Inject constructor(
                             current.end,
                             granted,
                             missingPermissions,
-                            // A pull to refresh asks Health Connect, not the cache.
-                            useCache = refreshMode != RefreshMode.FORCE,
                         )
                     }
                 }
@@ -212,7 +203,6 @@ class VitalsRepositoryImpl @Inject constructor(
         end: LocalDate,
         granted: Set<String>,
         missingPermissions: Set<String>,
-        useCache: Boolean = true,
     ): VitalsPeriodData = coroutineScope {
         val startInstant = start.toInstant()
         val endInstant = end.plusDays(1).toInstant()
@@ -239,37 +229,37 @@ class VitalsRepositoryImpl @Inject constructor(
         val skinTemperatureAvailable = hc.isSkinTemperatureAvailable()
         val bloodPressureDaily = async {
             budgeted(VitalsPeriodMetric.BLOOD_PRESSURE, readBloodPressurePermission) { _, _ ->
-                dailyBloodPressureCore(start, end, useCache)
+                dailyBloodPressureCore(start, end)
             }
         }
         val spO2Daily = async {
             budgeted(VitalsPeriodMetric.SPO2, readSpO2Permission) { _, _ ->
-                dailyVitalsCore(VitalsPeriodMetric.SPO2, start, end, useCache)
+                dailyVitalsCore(VitalsPeriodMetric.SPO2, start, end)
             }
         }
         val respiratoryRateDaily = async {
             budgeted(VitalsPeriodMetric.RESPIRATORY_RATE, readRespiratoryRatePermission) { _, _ ->
-                dailyVitalsCore(VitalsPeriodMetric.RESPIRATORY_RATE, start, end, useCache)
+                dailyVitalsCore(VitalsPeriodMetric.RESPIRATORY_RATE, start, end)
             }
         }
         val bodyTemperatureDaily = async {
             budgeted(VitalsPeriodMetric.BODY_TEMPERATURE, readBodyTemperaturePermission) { _, _ ->
-                dailyVitalsCore(VitalsPeriodMetric.BODY_TEMPERATURE, start, end, useCache)
+                dailyVitalsCore(VitalsPeriodMetric.BODY_TEMPERATURE, start, end)
             }
         }
         val vo2MaxDaily = async {
             budgeted(VitalsPeriodMetric.VO2_MAX, readVo2MaxPermission) { _, _ ->
-                dailyVitalsCore(VitalsPeriodMetric.VO2_MAX, start, end, useCache)
+                dailyVitalsCore(VitalsPeriodMetric.VO2_MAX, start, end)
             }
         }
         val bloodGlucoseDaily = async {
             budgeted(VitalsPeriodMetric.BLOOD_GLUCOSE, readBloodGlucosePermission) { _, _ ->
-                dailyVitalsCore(VitalsPeriodMetric.BLOOD_GLUCOSE, start, end, useCache)
+                dailyVitalsCore(VitalsPeriodMetric.BLOOD_GLUCOSE, start, end)
             }
         }
         val skinTemperatureDaily = async {
             budgeted(VitalsPeriodMetric.SKIN_TEMPERATURE, readSkinTemperaturePermission, skinTemperatureAvailable) { _, _ ->
-                dailyVitalsCore(VitalsPeriodMetric.SKIN_TEMPERATURE, start, end, useCache)
+                dailyVitalsCore(VitalsPeriodMetric.SKIN_TEMPERATURE, start, end)
             }
         }
         val latestBloodPressure = async { latest(readBloodPressurePermission, read = hc::readLatestBloodPressureInWindow) }
@@ -302,47 +292,29 @@ class VitalsRepositoryImpl @Inject constructor(
         )
     }
 
-    /** The cache-first daily read for one metric, behind the overview and [loadDailyVitals]. */
+    /** The daily read for one metric, behind the overview and [loadDailyVitals]. */
     private suspend fun dailyVitalsCore(
         metric: VitalsPeriodMetric,
         start: LocalDate,
         end: LocalDate,
-        useCache: Boolean = true,
     ): List<DailyVitalPoint> {
         val startInstant = start.toInstant()
         val endInstant = end.plusDays(1).toInstant()
-        suspend fun cachedDaily(key: String, start: LocalDate, end: LocalDate): List<DailyVitalPoint>? =
-            if (useCache) this.cachedDaily(key, start, end) else null
         return when (metric) {
-            VitalsPeriodMetric.SPO2 ->
-                cachedDaily(VitalsCacheKeys.SPO2, start, end) ?: hc.readDailySpO2(startInstant, endInstant)
-            VitalsPeriodMetric.RESPIRATORY_RATE ->
-                cachedDaily(VitalsCacheKeys.RESPIRATORY_RATE, start, end)
-                    ?: hc.readDailyRespiratoryRate(startInstant, endInstant)
-            VitalsPeriodMetric.BODY_TEMPERATURE ->
-                cachedDaily(VitalsCacheKeys.BODY_TEMPERATURE, start, end)
-                    ?: hc.readDailyBodyTemperature(startInstant, endInstant)
-            VitalsPeriodMetric.VO2_MAX ->
-                cachedDaily(VitalsCacheKeys.VO2_MAX, start, end) ?: hc.readDailyVo2Max(startInstant, endInstant)
-            VitalsPeriodMetric.BLOOD_GLUCOSE ->
-                cachedDaily(VitalsCacheKeys.BLOOD_GLUCOSE, start, end)
-                    ?: hc.readDailyBloodGlucose(startInstant, endInstant)
-            VitalsPeriodMetric.SKIN_TEMPERATURE ->
-                cachedDaily(VitalsCacheKeys.SKIN_TEMPERATURE, start, end)
-                    ?: hc.readDailySkinTemperature(startInstant, endInstant)
+            VitalsPeriodMetric.SPO2 -> hc.readDailySpO2(startInstant, endInstant)
+            VitalsPeriodMetric.RESPIRATORY_RATE -> hc.readDailyRespiratoryRate(startInstant, endInstant)
+            VitalsPeriodMetric.BODY_TEMPERATURE -> hc.readDailyBodyTemperature(startInstant, endInstant)
+            VitalsPeriodMetric.VO2_MAX -> hc.readDailyVo2Max(startInstant, endInstant)
+            VitalsPeriodMetric.BLOOD_GLUCOSE -> hc.readDailyBloodGlucose(startInstant, endInstant)
+            VitalsPeriodMetric.SKIN_TEMPERATURE -> hc.readDailySkinTemperature(startInstant, endInstant)
             VitalsPeriodMetric.ALL,
             VitalsPeriodMetric.BLOOD_PRESSURE,
             -> throw IllegalArgumentException("dailyVitalsCore cannot serve $metric")
         }
     }
 
-    private suspend fun dailyBloodPressureCore(
-        start: LocalDate,
-        end: LocalDate,
-        useCache: Boolean = true,
-    ): List<DailyBloodPressurePoint> =
-        (if (useCache) cachedDailyBloodPressure(start, end) else null)
-            ?: hc.readDailyBloodPressure(start.toInstant(), end.plusDays(1).toInstant())
+    private suspend fun dailyBloodPressureCore(start: LocalDate, end: LocalDate): List<DailyBloodPressurePoint> =
+        hc.readDailyBloodPressure(start.toInstant(), end.plusDays(1).toInstant())
 
     override suspend fun loadDailyVitals(
         metric: VitalsPeriodMetric,
@@ -378,65 +350,6 @@ class VitalsRepositoryImpl @Inject constructor(
             return emptyList()
         }
         return dailyBloodPressureCore(start, end)
-    }
-
-    /**
-     * The cached daily points, or null to fall through to the live read. A cursor says the
-     * metric was synced. The fingerprint says it was synced under today's grants and in
-     * today's time zone. Ranges before the lookback window fall through too.
-     */
-    private suspend fun cachedDaily(key: String, start: LocalDate, end: LocalDate): List<DailyVitalPoint>? {
-        val dao = cacheDao ?: return null
-        if (start.isBefore(LocalDate.now().minusDays(HistoryLookbackDays))) return null
-        dao.cursor(key) ?: return null
-        if (!dao.matchesFingerprint(grantedPermissionsIfAvailable(), ZoneId.systemDefault())) return null
-        return dao.aggregatesBetween(key, start.toEpochDay(), end.toEpochDay()).map { row ->
-            DailyVitalPoint(
-                date = LocalDate.ofEpochDay(row.epochDay),
-                value = row.valueSum / row.sampleCount,
-                count = row.sampleCount.toInt(),
-            )
-        }
-    }
-
-    private suspend fun cachedDailyBloodPressure(start: LocalDate, end: LocalDate): List<DailyBloodPressurePoint>? {
-        val dao = cacheDao ?: return null
-        if (start.isBefore(LocalDate.now().minusDays(HistoryLookbackDays))) return null
-        dao.cursor(VitalsCacheKeys.BLOOD_PRESSURE) ?: return null
-        if (!dao.matchesFingerprint(grantedPermissionsIfAvailable(), ZoneId.systemDefault())) return null
-        return dao.aggregatesBetween(VitalsCacheKeys.BLOOD_PRESSURE, start.toEpochDay(), end.toEpochDay())
-            .map { row ->
-                DailyBloodPressurePoint(
-                    date = LocalDate.ofEpochDay(row.epochDay),
-                    systolic = row.valueSum / row.sampleCount,
-                    diastolic = (row.secondarySum ?: 0.0) / row.sampleCount,
-                    count = row.sampleCount.toInt(),
-                )
-            }
-    }
-
-    private fun VitalsMeasurementType.cacheKey(): String = when (this) {
-        VitalsMeasurementType.BLOOD_PRESSURE -> VitalsCacheKeys.BLOOD_PRESSURE
-        VitalsMeasurementType.SPO2 -> VitalsCacheKeys.SPO2
-        VitalsMeasurementType.RESPIRATORY_RATE -> VitalsCacheKeys.RESPIRATORY_RATE
-        VitalsMeasurementType.BODY_TEMPERATURE -> VitalsCacheKeys.BODY_TEMPERATURE
-        // HRV has no daily cache; patchDays is a no-op for a spec-less key.
-        VitalsMeasurementType.HRV -> VitalsCacheKeys.HRV
-        VitalsMeasurementType.BLOOD_GLUCOSE -> VitalsCacheKeys.BLOOD_GLUCOSE
-        VitalsMeasurementType.VO2_MAX -> VitalsCacheKeys.VO2_MAX
-    }
-
-    /** The entry's local day, read only when a cache exists to patch. */
-    private suspend fun dayOfEntry(type: VitalsMeasurementType, id: String): LocalDate? {
-        if (cacheDao == null || vitalsSync == null) return null
-        return runCatching { hc.readVitalsMeasurementEntry(type, id)?.time }
-            .getOrNull()
-            ?.atZone(ZoneId.systemDefault())
-            ?.toLocalDate()
-    }
-
-    private suspend fun patchCachedDays(type: VitalsMeasurementType, days: Set<LocalDate>) {
-        vitalsSync?.patchDays(type.cacheKey(), days)
     }
 
     private fun List<SkinTemperatureEntry>.withoutSkinTemperatureSamples(): List<SkinTemperatureEntry> =
@@ -589,9 +502,7 @@ class VitalsRepositoryImpl @Inject constructor(
             Log.w(TAG, "Skipping writeVitalsMeasurementEntry type=${request.type} missingCount=${missingPermissions.size}")
             throw SecurityException("Missing Health Connect write permission for ${request.type}")
         }
-        val id = hc.writeVitalsMeasurementEntry(request)
-        patchCachedDays(request.type, setOf(request.time.atZone(ZoneId.systemDefault()).toLocalDate()))
-        return id
+        return hc.writeVitalsMeasurementEntry(request)
     }
 
     override suspend fun loadVitalsMeasurementEntry(type: VitalsMeasurementType, id: String): VitalsMeasurementEntry? {
@@ -610,11 +521,7 @@ class VitalsRepositoryImpl @Inject constructor(
             Log.w(TAG, "Skipping updateVitalsMeasurementEntry type=${request.type} missingCount=${missingPermissions.size}")
             throw SecurityException("Missing Health Connect write permission for ${request.type}")
         }
-        // The pre-edit day is captured first, so a move across midnight patches both days.
-        val oldDay = dayOfEntry(request.type, id)
         hc.updateVitalsMeasurementEntry(id, request)
-        val newDay = request.time.atZone(ZoneId.systemDefault()).toLocalDate()
-        patchCachedDays(request.type, setOfNotNull(newDay, oldDay))
     }
 
     override suspend fun deleteVitalsMeasurementEntry(type: VitalsMeasurementType, id: String) {
@@ -623,9 +530,7 @@ class VitalsRepositoryImpl @Inject constructor(
             Log.w(TAG, "Skipping deleteVitalsMeasurementEntry type=$type missingCount=${missingPermissions.size}")
             throw SecurityException("Missing Health Connect write permission for $type")
         }
-        val day = dayOfEntry(type, id)
         hc.deleteVitalsMeasurementEntry(type, id)
-        if (day != null) patchCachedDays(type, setOf(day))
     }
 
     private fun LocalDate.toInstant() = atStartOfDay(ZoneId.systemDefault()).toInstant()

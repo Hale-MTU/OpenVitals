@@ -268,4 +268,15 @@ class OpenVitalsDatabaseMigrationTest {
         verify { db.execSQL("ALTER TABLE `foods` ADD COLUMN `updated_at_millis` INTEGER NOT NULL DEFAULT 0") }
         verify(exactly = 2) { db.execSQL(any()) }
     }
+
+    @Test
+    fun `migration 20 to 21 drops the vitals daily cache and keeps the Body Energy cursor`() {
+        val db = mockk<SupportSQLiteDatabase>(relaxed = true)
+
+        OpenVitalsDatabase.MIGRATION_20_21.migrate(db)
+
+        verify { db.execSQL("DROP TABLE IF EXISTS `vitals_daily_aggregates`") }
+        verify { db.execSQL("DELETE FROM `vitals_sync_cursors` WHERE `metric` != 'bodyEnergyChain.v1'") }
+        verify(exactly = 2) { db.execSQL(any()) }
+    }
 }

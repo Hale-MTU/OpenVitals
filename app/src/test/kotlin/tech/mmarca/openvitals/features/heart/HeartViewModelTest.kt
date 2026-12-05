@@ -237,7 +237,6 @@ class HeartViewModelTest {
         vitalsRepository = vitalsRepo,
         periodPreferences = preferences,
         heartThresholdPreferences = preferences,
-        vitalsSync = mockk(relaxed = true),
         dispatchers = mainDispatcherRule.dispatcherProvider,
         // No id is the overview, as the route has no argument there.
         savedStateHandle = SavedStateHandle(

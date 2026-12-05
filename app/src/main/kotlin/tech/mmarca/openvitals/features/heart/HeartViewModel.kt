@@ -40,7 +40,6 @@ import tech.mmarca.openvitals.data.repository.contract.HeartThresholdPreferences
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
 import tech.mmarca.openvitals.data.repository.VitalsPeriodMetric
 import tech.mmarca.openvitals.data.repository.contract.VitalsRepository
-import tech.mmarca.openvitals.data.sync.VitalsHistorySyncService
 import tech.mmarca.healthcalculations.preferences.BloodPressureGuideline
 import tech.mmarca.openvitals.domain.usecase.HeartPeriodLoadRequest
 import tech.mmarca.openvitals.domain.usecase.LoadHeartPeriodUseCase
@@ -150,7 +149,6 @@ class HeartViewModel @Inject constructor(
     private val vitalsRepository: VitalsRepository,
     private val periodPreferences: PeriodPreferences,
     private val heartThresholdPreferences: HeartThresholdPreferences,
-    private val vitalsSync: VitalsHistorySyncService,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -290,22 +288,6 @@ class HeartViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Kicks the vitals history sync once per open, after the first load; one reload when it
-     * completes. Only the wait lives in this scope. The run belongs to the service, so leaving
-     * the screen does not stop it.
-     */
-    private fun kickVitalsHistorySyncOnce() {
-        if (vitalsSyncKicked) return
-        vitalsSyncKicked = true
-        viewModelScope.launch {
-            runCatching { vitalsSync.syncAll() }
-            load()
-        }
-    }
-
-    private var vitalsSyncKicked = false
-
     fun onVitalsPermissionsResult(granted: Set<String>) {
         load(RefreshMode.FORCE)
     }
@@ -337,7 +319,6 @@ class HeartViewModel @Inject constructor(
                 }
                 if (!isCurrent) return@load
                 _uiState.value = loadedState
-                if (selectedMetric == null) kickVitalsHistorySyncOnce()
             }.onFailure {
                 if (!isCurrent) return@load
                 _uiState.value = _uiState.value.copy(

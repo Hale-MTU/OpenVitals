@@ -5,7 +5,6 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-import tech.mmarca.openvitals.data.local.vitalscache.VitalsSyncCursorEntity
 
 /**
  * The Body Energy chain: day summaries, buckets, and the cursor row under
@@ -69,14 +68,14 @@ interface BodyEnergyTimelineDao {
     }
 
     @Query("SELECT * FROM vitals_sync_cursors WHERE metric = :metric LIMIT 1")
-    suspend fun cursor(metric: String): VitalsSyncCursorEntity?
+    suspend fun cursor(metric: String): BodyEnergyCursorEntity?
 
     /** Upserts the bookkeeping. Null fields are left untouched. */
     @Transaction
     suspend fun writeChainCursor(globalSignature: String?, lastPassMillis: Long?) {
         val existing = cursor(BodyEnergyChainCursorKey)
         insertCursor(
-            VitalsSyncCursorEntity(
+            BodyEnergyCursorEntity(
                 metric = BodyEnergyChainCursorKey,
                 changesToken = globalSignature ?: existing?.changesToken,
                 lastFullSyncMillis = lastPassMillis ?: existing?.lastFullSyncMillis,
@@ -91,7 +90,7 @@ interface BodyEnergyTimelineDao {
     suspend fun insertBuckets(buckets: List<BodyEnergyBucketEntity>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertCursor(cursor: VitalsSyncCursorEntity)
+    suspend fun insertCursor(cursor: BodyEnergyCursorEntity)
 
     @Query("DELETE FROM body_energy_buckets WHERE epoch_day = :epochDay")
     suspend fun deleteBucketsForDay(epochDay: Long)

@@ -99,7 +99,6 @@ class HealthConnectManager @Inject constructor(
     private val bmrEstimateReader = BmrEstimateHealthReader(readerSupport, context.packageName)
     private val vitalsReader = VitalsHealthReader(readerSupport, context.packageName)
     private val sharedSamplesReader = SharedSamplesHealthReader(readerSupport)
-    private val changesReader = HealthConnectChangesReader(readerSupport)
     private val syncRecordsReader = SyncRecordsReader(readerSupport)
 
     // Exposed whole: one wrapper per call would pass this file's size limit.
@@ -672,12 +671,6 @@ class HealthConnectManager @Inject constructor(
 
     suspend fun readLatestSkinTemperatureInWindow(start: Instant, end: Instant): SkinTemperatureEntry? =
         vitalsReader.readLatestSkinTemperatureInWindow(start, end)
-
-    suspend fun getChangesToken(recordType: KClass<out Record>): String =
-        changesReader.getChangesToken(recordType)
-
-    suspend fun getChanges(token: String): HealthConnectChanges =
-        changesReader.getChanges(token)
 
     suspend fun writeVitalsMeasurementEntry(request: VitalsMeasurementWriteRequest): String =
         withSyncEnabled { vitalsReader.writeVitalsMeasurementEntry(request) }

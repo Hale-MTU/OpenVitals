@@ -30,15 +30,13 @@ import tech.mmarca.openvitals.data.local.medication.MedicationScheduleEntity
 import tech.mmarca.openvitals.data.local.medication.MedicationScheduleTimeEntity
 import tech.mmarca.openvitals.data.local.syncorigin.SyncedRecordOriginDao
 import tech.mmarca.openvitals.data.local.syncorigin.SyncedRecordOriginEntity
-import tech.mmarca.openvitals.data.local.vitalscache.VitalsDailyAggregateEntity
-import tech.mmarca.openvitals.data.local.vitalscache.VitalsDailyCacheDao
-import tech.mmarca.openvitals.data.local.vitalscache.VitalsSyncCursorEntity
+import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyChainCursorKey
+import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyCursorEntity
 
 @Database(
     entities = [
         BeverageEntity::class,
-        VitalsDailyAggregateEntity::class,
-        VitalsSyncCursorEntity::class,
+        BodyEnergyCursorEntity::class,
         BodyEnergyDayEntity::class,
         BodyEnergyBucketEntity::class,
         SyncedRecordOriginEntity::class,
@@ -62,7 +60,6 @@ import tech.mmarca.openvitals.data.local.vitalscache.VitalsSyncCursorEntity
 abstract class OpenVitalsDatabase : RoomDatabase() {
     abstract fun beverageDao(): BeverageDao
 
-    abstract fun vitalsDailyCacheDao(): VitalsDailyCacheDao
 
     abstract fun bodyEnergyTimelineDao(): BodyEnergyTimelineDao
 
@@ -85,7 +82,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
 
     companion object {
         /** Raise it with a new migration in [ALL_MIGRATIONS], and commit the schema file Room then writes. */
-        const val VERSION = 20
+        const val VERSION = 21
 
         val MIGRATION_1_3 = beverageMigration(1)
         val MIGRATION_2_3 = beverageMigration(2)
@@ -228,6 +225,18 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
         }
 
         /**
+         * The vitals daily cache goes: the local copy of Health Connect answers a daily vitals read
+         * from the phone. Its cursor rows go with it; the Body Energy chain's row, kept in the same
+         * table, stays.
+         */
+        val MIGRATION_20_21 = object : Migration(20, 21) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS `vitals_daily_aggregates`")
+                db.execSQL("DELETE FROM `vitals_sync_cursors` WHERE `metric` != '$BodyEnergyChainCursorKey'")
+            }
+        }
+
+        /**
          * Every migration, in one place. The database builder takes this list, so a migration
          * cannot be written and then left out of it.
          */
@@ -252,6 +261,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                 MIGRATION_17_18,
                 MIGRATION_18_19,
                 MIGRATION_19_20,
+                MIGRATION_20_21,
             )
 
         /** `ALTER TABLE ADD COLUMN`, skipped when an earlier creation already carries the column. */
