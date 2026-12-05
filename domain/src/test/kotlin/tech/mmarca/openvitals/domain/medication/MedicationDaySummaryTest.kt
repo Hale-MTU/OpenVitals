@@ -124,4 +124,19 @@ class MedicationDaySummaryTest {
 
         assertThat(dayDoses(listOf(deleted, plan(ScheduleRule.AsNeeded)), logs, today, today, moment("2026-03-10T12:00"))).isEmpty()
     }
+
+    @Test
+    fun `a time on the clock is the day that puts it from six hours before the dose to eighteen after`() {
+        fun taken(due: String, time: String) = takenMoment(moment(due), LocalTime.parse(time))
+
+        // A little early, late the same evening, and after midnight for a dose of the night before.
+        assertThat(taken("2026-03-10T08:00", "07:50")).isEqualTo(moment("2026-03-10T07:50"))
+        assertThat(taken("2026-03-10T08:00", "22:00")).isEqualTo(moment("2026-03-10T22:00"))
+        assertThat(taken("2026-03-10T23:30", "00:10")).isEqualTo(moment("2026-03-11T00:10"))
+        // The window's two ends: six hours before is the same day, a minute more is the night after.
+        assertThat(taken("2026-03-10T08:00", "02:00")).isEqualTo(moment("2026-03-10T02:00"))
+        assertThat(taken("2026-03-10T08:00", "01:59")).isEqualTo(moment("2026-03-11T01:59"))
+        // A dose in the small hours taken the evening before.
+        assertThat(taken("2026-03-10T02:00", "21:00")).isEqualTo(moment("2026-03-09T21:00"))
+    }
 }

@@ -10,7 +10,9 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Medication
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +33,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsListRow
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
 import tech.mmarca.openvitals.ui.components.SectionHeader
+import tech.mmarca.openvitals.ui.components.chartSemanticSummary
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 /** A day's doses, or a longer period's counts, and under either the medications themselves. */
@@ -42,6 +45,7 @@ internal fun LazyListScope.medicationsContent(
     onUndo: (MedicationDoseRow) -> Unit,
     onTakeAll: (MedicationTimeGroup) -> Unit,
     onLogAsNeeded: (AsNeededRow) -> Unit,
+    onLogOther: (DoseEntryTarget) -> Unit,
     onOpenMedication: (String) -> Unit,
     canNotify: Boolean,
     onTurnOnReminders: () -> Unit,
@@ -63,9 +67,9 @@ internal fun LazyListScope.medicationsContent(
         MedicationRemindersCard(state, canNotify, onTurnOnReminders, onTurnOffReminders, onFollowUpChange)
     }
     if (state.selectedRange == TimeRange.DAY) {
-        dayContent(display, formatters, onTake, onSkip, onUndo, onTakeAll, onLogAsNeeded)
+        dayContent(display, formatters, onTake, onSkip, onUndo, onTakeAll, onLogAsNeeded, onLogOther)
     } else {
-        periodContent(display, formatters)
+        periodContent(display, state.selectedRange, formatters)
     }
     medicationList(R.string.medications_your_list, display.medications, formatters, onOpenMedication)
     medicationList(R.string.medications_archived, display.archived, formatters, onOpenMedication)
@@ -79,6 +83,7 @@ private fun LazyListScope.dayContent(
     onUndo: (MedicationDoseRow) -> Unit,
     onTakeAll: (MedicationTimeGroup) -> Unit,
     onLogAsNeeded: (AsNeededRow) -> Unit,
+    onLogOther: (DoseEntryTarget) -> Unit,
 ) {
     if (display.groups.isEmpty() && display.beside.isEmpty()) {
         item(key = "nothing-due") {
@@ -92,7 +97,7 @@ private fun LazyListScope.dayContent(
     }
     items(display.groups, key = { "time-${it.time}" }) { group ->
         DetailSectionCard(title = formatters.shortTime().format(group.time), modifier = Modifier.fillMaxWidth()) {
-            group.doses.forEach { dose -> DoseRow(dose, formatters, onTake, onSkip, onUndo) }
+            group.doses.forEach { dose -> DoseRow(dose, formatters, onTake, onSkip, onUndo, onLogOther) }
             if (group.canLogAll) {
                 OpenVitalsFilledButton(onClick = { onTakeAll(group) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.medications_log_all))
@@ -103,22 +108,26 @@ private fun LazyListScope.dayContent(
     if (display.beside.isNotEmpty()) {
         item(key = "beside") {
             DetailSectionCard(title = stringResource(R.string.medications_also_logged), modifier = Modifier.fillMaxWidth()) {
-                display.beside.forEach { dose -> DoseRow(dose, formatters, onTake, onSkip, onUndo) }
+                display.beside.forEach { dose -> DoseRow(dose, formatters, onTake, onSkip, onUndo, onLogOther) }
             }
         }
     }
     if (display.asNeeded.isNotEmpty()) {
         item(key = "as-needed") {
             DetailSectionCard(title = stringResource(R.string.medical_timing_as_needed), modifier = Modifier.fillMaxWidth()) {
-                display.asNeeded.forEach { row -> AsNeededItem(row, onLogAsNeeded) }
+                display.asNeeded.forEach { row -> AsNeededItem(row, onLogAsNeeded, onLogOther) }
             }
         }
     }
 }
 
-private fun LazyListScope.periodContent(display: MedicationsDisplayState, formatters: DateTimeFormatterProvider) {
+private fun LazyListScope.periodContent(display: MedicationsDisplayState, range: TimeRange, formatters: DateTimeFormatterProvider) {
     item(key = "counts") {
-        DetailSectionCard(title = stringResource(R.string.medications_doses_title), modifier = Modifier.fillMaxWidth()) {
+        val title = stringResource(R.string.medications_doses_title)
+        DetailSectionCard(title = title, modifier = Modifier.fillMaxWidth()) {
+            if (display.counts.total > 0) {
+                MedicationLogsChart(display.bars, range, chartSemanticSummary(title = title, summaryText = countsLine(display.counts)))
+            }
             CountRows(display.counts)
         }
     }
@@ -154,6 +163,7 @@ private fun LazyListScope.medicationList(
         OpenVitalsListRow(
             title = listOfNotNull(row.name, row.strength?.let { strengthText(it, locale) }).joinToString(" · "),
             icon = row.form.icon,
+            iconTint = medicationColor(row.color) ?: MaterialTheme.colorScheme.onSurface,
             supporting = scheduleText(row.schedule, formatters),
             onClick = { onOpenMedication(row.id) },
         )
@@ -168,11 +178,12 @@ private fun DoseRow(
     onTake: (MedicationDoseRow) -> Unit,
     onSkip: (MedicationDoseRow) -> Unit,
     onUndo: (MedicationDoseRow) -> Unit,
+    onLogOther: (DoseEntryTarget) -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Icon(imageVector = dose.form.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(imageVector = dose.form.icon, contentDescription = null, tint = medicationTint(dose.color))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = listOfNotNull(dose.name, dose.strength?.let { strengthText(it, locale) }).joinToString(" · "),
@@ -182,15 +193,15 @@ private fun DoseRow(
                     text = listOfNotNull(
                         dose.quantity?.let { doseCountText(it, locale) },
                         stringResource(dose.standing.labelRes),
-                        // A dose beside the schedule has no card of its own time, so it says when it was taken.
-                        dose.time?.takeIf { !dose.scheduled }?.let { formatters.shortTime().format(it) },
+                        // When it was taken: the card's own time is only when it was due, and a dose beside the schedule has no card.
+                        (dose.takenTime ?: dose.time?.takeIf { !dose.scheduled })?.let { formatters.shortTime().format(it) },
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (dose.standing == DoseStanding.NOT_LOGGED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             if (dose.isOpen) {
                 OpenVitalsFilledButton(onClick = { onTake(dose) }, modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.medications_taken))
@@ -201,15 +212,24 @@ private fun DoseRow(
             } else {
                 OpenVitalsTextButton(onClick = { onUndo(dose) }) { Text(stringResource(R.string.medications_undo)) }
             }
+            // Taken at another time, or another amount: for a dose still open, and to correct one logged as taken.
+            if (dose.standing != DoseStanding.SKIPPED) OtherTimeButton { onLogOther(DoseEntryTarget.Dose(dose)) }
         }
     }
 }
 
 @Composable
-private fun AsNeededItem(row: AsNeededRow, onLogAsNeeded: (AsNeededRow) -> Unit) {
+private fun OtherTimeButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(imageVector = Icons.Outlined.Schedule, contentDescription = stringResource(R.string.medications_log_other))
+    }
+}
+
+@Composable
+private fun AsNeededItem(row: AsNeededRow, onLogAsNeeded: (AsNeededRow) -> Unit, onLogOther: (DoseEntryTarget) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        Icon(imageVector = row.form.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(imageVector = row.form.icon, contentDescription = null, tint = medicationTint(row.color))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = listOfNotNull(row.name, row.strength?.let { strengthText(it, locale) }).joinToString(" · "),
@@ -226,6 +246,7 @@ private fun AsNeededItem(row: AsNeededRow, onLogAsNeeded: (AsNeededRow) -> Unit)
         OpenVitalsOutlinedButton(onClick = { onLogAsNeeded(row) }) {
             Text(stringResource(R.string.medications_log_dose) + " · " + doseCountText(row.offeredQuantity, locale))
         }
+        OtherTimeButton { onLogOther(DoseEntryTarget.AsNeeded(row)) }
     }
 }
 

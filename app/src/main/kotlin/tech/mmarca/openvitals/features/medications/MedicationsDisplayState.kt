@@ -31,6 +31,9 @@ data class MedicationDoseRow(
     val quantity: Double?,
     val standing: DoseStanding,
     val scheduled: Boolean,
+    /** The time on the clock when it was taken, for a dose that was. */
+    val takenTime: LocalTime? = null,
+    val color: String? = null,
 ) {
     /** Nothing has been said of it yet. */
     val isOpen: Boolean get() = standing == DoseStanding.NOT_LOGGED || standing == DoseStanding.UPCOMING
@@ -52,6 +55,7 @@ data class AsNeededRow(
     val strength: MedicationStrength?,
     val offeredQuantity: Double,
     val takenCount: Int,
+    val color: String? = null,
 )
 
 /** A medication in the list. [nextDose] is null when nothing more is due. */
@@ -72,9 +76,13 @@ data class MedicationCountsRow(val id: String, val name: String, val counts: Per
 @Immutable
 data class DayCounts(val date: LocalDate, val counts: PeriodCounts)
 
+/** One bar of the logs chart: a day of a week or a month, or a month of a year, from [start]. */
+@Immutable
+data class LogsBar(val start: LocalDate, val counts: PeriodCounts)
+
 /**
  * What the medications screen shows. A day has [groups], [beside] (doses logged that the
- * schedule did not ask for) and [asNeeded]. A longer period has [counts], [dayCounts] and
+ * schedule did not ask for) and [asNeeded]. A longer period has [counts], [dayCounts], [bars] and
  * [byMedication]. The lists of medications show in both.
  */
 @Immutable
@@ -84,6 +92,7 @@ data class MedicationsDisplayState(
     val asNeeded: List<AsNeededRow> = emptyList(),
     val counts: PeriodCounts = PeriodCounts(),
     val dayCounts: List<DayCounts> = emptyList(),
+    val bars: List<LogsBar> = emptyList(),
     val byMedication: List<MedicationCountsRow> = emptyList(),
     val medications: List<MedicationListRow> = emptyList(),
     val archived: List<MedicationListRow> = emptyList(),

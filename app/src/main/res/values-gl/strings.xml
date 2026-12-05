@@ -4094,6 +4094,12 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     </plurals>
     <string name="medications_catalog_hint">Os nomes ofrécense dun rexistro público de medicamentos autorizados. Son só nomes: non se comproba nada sobre o medicamento.</string>
     <string name="medications_catalog_source">Nomes de: %1$s. Datos do %2$s.</string>
+    <string name="medications_log_other">Outra hora ou cantidade</string>
+    <string name="medications_taken_at">Tomada ás</string>
+    <string name="medications_time_ahead">Esa hora aínda non chegou.</string>
+    <string name="medications_field_color">Cor</string>
+    <string name="medications_color_none">Sen cor</string>
+    <string name="medications_color_option">Cor %1$d</string>
     <string name="medications_record_mirrored">Este medicamento tamén está no teu historial médico, coa súa dose e a súa pauta.</string>
     <string name="medications_record_open">Abrir o rexistro</string>
     <string name="medications_record_needs_access">Este medicamento non está no teu historial médico: OpenVitals non ten permiso para escribir nel.</string>

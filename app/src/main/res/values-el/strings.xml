@@ -3384,6 +3384,12 @@
     </plurals>
     <string name="medications_catalog_hint">Τα ονόματα προτείνονται από ένα δημόσιο μητρώο εγκεκριμένων φαρμάκων. Είναι μόνο ονόματα: δεν ελέγχεται τίποτα για το φάρμακο.</string>
     <string name="medications_catalog_source">Ονόματα από: %1$s. Δεδομένα της %2$s.</string>
+    <string name="medications_log_other">Άλλη ώρα ή ποσότητα</string>
+    <string name="medications_taken_at">Λήψη στις</string>
+    <string name="medications_time_ahead">Αυτή η ώρα δεν έχει έρθει ακόμη.</string>
+    <string name="medications_field_color">Χρώμα</string>
+    <string name="medications_color_none">Χωρίς χρώμα</string>
+    <string name="medications_color_option">Χρώμα %1$d</string>
     <string name="medications_record_mirrored">Αυτό το φάρμακο υπάρχει και στον ιατρικό σας φάκελο, με τη δόση και το πρόγραμμά του.</string>
     <string name="medications_record_open">Άνοιγμα εγγραφής</string>
     <string name="medications_record_needs_access">Αυτό το φάρμακο δεν υπάρχει στον ιατρικό σας φάκελο: το OpenVitals δεν επιτρέπεται να γράψει εκεί.</string>

@@ -4056,6 +4056,12 @@
     </plurals>
     <string name="medications_catalog_hint">Os nomes são sugeridos a partir de um registo público de medicamentos autorizados. São apenas nomes: nada é verificado sobre o medicamento.</string>
     <string name="medications_catalog_source">Nomes de: %1$s. Dados de %2$s.</string>
+    <string name="medications_log_other">Outra hora ou quantidade</string>
+    <string name="medications_taken_at">Tomada às</string>
+    <string name="medications_time_ahead">Essa hora ainda não chegou.</string>
+    <string name="medications_field_color">Cor</string>
+    <string name="medications_color_none">Sem cor</string>
+    <string name="medications_color_option">Cor %1$d</string>
     <string name="medications_record_mirrored">Este medicamento também está nos teus registos médicos, com a dose e o esquema.</string>
     <string name="medications_record_open">Abrir o registo</string>
     <string name="medications_record_needs_access">Este medicamento não está nos teus registos médicos: o OpenVitals não tem permissão para escrever neles.</string>

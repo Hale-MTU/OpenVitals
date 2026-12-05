@@ -4023,6 +4023,12 @@
     </plurals>
     <string name="medications_catalog_hint">Die Namen stammen aus einem öffentlichen Register zugelassener Arzneimittel. Es sind nur Namen: Über das Medikament wird nichts geprüft.</string>
     <string name="medications_catalog_source">Namen von: %1$s. Datenstand %2$s.</string>
+    <string name="medications_log_other">Andere Zeit oder Menge</string>
+    <string name="medications_taken_at">Eingenommen um</string>
+    <string name="medications_time_ahead">Diese Uhrzeit ist noch nicht erreicht.</string>
+    <string name="medications_field_color">Farbe</string>
+    <string name="medications_color_none">Keine Farbe</string>
+    <string name="medications_color_option">Farbe %1$d</string>
     <string name="medications_record_mirrored">Dieses Medikament steht auch in deinen medizinischen Unterlagen, mit Dosis und Zeitplan.</string>
     <string name="medications_record_open">Eintrag öffnen</string>
     <string name="medications_record_needs_access">Dieses Medikament steht nicht in deinen medizinischen Unterlagen: OpenVitals darf dort nicht schreiben.</string>

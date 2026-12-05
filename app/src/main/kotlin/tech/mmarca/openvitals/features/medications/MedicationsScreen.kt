@@ -54,6 +54,8 @@ fun MedicationsScreen(
     if (!state.betaNoticeSeen) {
         MedicationBetaNotice(onDismiss = viewModel::onBetaNoticeDismissed)
     }
+    var entry by remember { mutableStateOf<DoseEntryTarget?>(null) }
+    entry?.let { target -> DoseEntry(target, viewModel, dateTimeFormatterProvider, onDone = { entry = null }) }
     val add = remember(onAddMedication) { MetricAction(R.string.medications_add, Icons.Outlined.Add, onAddMedication) }
     MetricDetailScaffold(
         isLoading = state.isLoading,
@@ -77,11 +79,47 @@ fun MedicationsScreen(
             onUndo = viewModel::undo,
             onTakeAll = viewModel::takeAll,
             onLogAsNeeded = viewModel::logAsNeeded,
+            onLogOther = { entry = it },
             onOpenMedication = onOpenMedication,
             canNotify = canNotify,
             onTurnOnReminders = turnOnReminders,
             onTurnOffReminders = { viewModel.setRemindersEnabled(false) },
             onFollowUpChange = viewModel::setFollowUpEnabled,
+        )
+    }
+}
+
+/**
+ * The dialog for [target]. A dose already taken opens on the time and the amount it has; any other
+ * on the time it is now and the amount the schedule asks for.
+ */
+@Composable
+private fun DoseEntry(target: DoseEntryTarget, viewModel: MedicationsViewModel, formatters: DateTimeFormatterProvider, onDone: () -> Unit) {
+    val now = remember(target) { viewModel.timeNow() }
+    when (target) {
+        is DoseEntryTarget.Dose -> MedicationDoseDialog(
+            title = target.dose.name,
+            initialTime = target.dose.takenTime ?: now,
+            initialQuantity = target.dose.quantity ?: 1.0,
+            formatters = formatters,
+            isAhead = { time -> viewModel.takenAt(target.dose, time) == null },
+            onDismiss = onDone,
+            onConfirm = { time, quantity ->
+                viewModel.takeAt(target.dose, time, quantity)
+                onDone()
+            },
+        )
+        is DoseEntryTarget.AsNeeded -> MedicationDoseDialog(
+            title = target.row.name,
+            initialTime = now,
+            initialQuantity = target.row.offeredQuantity,
+            formatters = formatters,
+            isAhead = { time -> viewModel.asNeededAt(time) == null },
+            onDismiss = onDone,
+            onConfirm = { time, quantity ->
+                viewModel.logAsNeededAt(target.row, time, quantity)
+                onDone()
+            },
         )
     }
 }

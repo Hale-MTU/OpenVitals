@@ -4100,6 +4100,12 @@
     </plurals>
     <string name="medications_catalog_hint">Назви пропонуються з відкритого реєстру зареєстрованих ліків. Це лише назви: про самі ліки нічого не перевіряється.</string>
     <string name="medications_catalog_source">Назви з: %1$s. Дані станом на %2$s.</string>
+    <string name="medications_log_other">Інший час або кількість</string>
+    <string name="medications_taken_at">Прийнято о</string>
+    <string name="medications_time_ahead">Цей час ще не настав.</string>
+    <string name="medications_field_color">Колір</string>
+    <string name="medications_color_none">Без кольору</string>
+    <string name="medications_color_option">Колір %1$d</string>
     <string name="medications_record_mirrored">Ці ліки є й у ваших медичних записах, із дозою та розкладом.</string>
     <string name="medications_record_open">Відкрити запис</string>
     <string name="medications_record_needs_access">Цих ліків немає у ваших медичних записах: OpenVitals не має дозволу туди записувати.</string>

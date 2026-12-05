@@ -30,6 +30,19 @@ data class DoseLog(
         get() = takenAt?.let { at -> zoneOffsetSeconds?.let { at.atOffset(ZoneOffset.ofTotalSeconds(it)).toLocalTime() } }
 }
 
+/**
+ * When a dose due at [due] was taken, given only the time on the clock the user remembers. It is
+ * the day that puts [time] between six hours before the dose and eighteen after it: a dose of
+ * 23:30 taken at 00:10 was taken the next day, and one of 08:00 taken at 22:00 the same day.
+ */
+fun takenMoment(due: LocalDateTime, time: LocalTime): LocalDateTime {
+    val earliest = due.minusHours(EarliestHoursBefore)
+    val thatDay = earliest.toLocalDate().atTime(time)
+    return if (thatDay.isBefore(earliest)) thatDay.plusDays(1) else thatDay
+}
+
+private const val EarliestHoursBefore = 6L
+
 /** How a dose stands. A missed dose is one that came due and has no log; nothing stores a miss. */
 enum class DoseStanding { TAKEN, SKIPPED, NOT_LOGGED, UPCOMING }
 

@@ -4023,6 +4023,12 @@
     </plurals>
     <string name="medications_catalog_hint">Nimiä ehdotetaan myyntiluvallisten lääkkeiden julkisesta rekisteristä. Ne ovat vain nimiä: lääkkeestä ei tarkisteta mitään.</string>
     <string name="medications_catalog_source">Nimien lähde: %1$s. Tiedot päivältä %2$s.</string>
+    <string name="medications_log_other">Muu aika tai määrä</string>
+    <string name="medications_taken_at">Otettu kello</string>
+    <string name="medications_time_ahead">Tämä kellonaika ei ole vielä koittanut.</string>
+    <string name="medications_field_color">Väri</string>
+    <string name="medications_color_none">Ei väriä</string>
+    <string name="medications_color_option">Väri %1$d</string>
     <string name="medications_record_mirrored">Tämä lääke on myös terveystiedoissasi annoksineen ja aikatauluineen.</string>
     <string name="medications_record_open">Avaa merkintä</string>
     <string name="medications_record_needs_access">Tämä lääke ei ole terveystiedoissasi: OpenVitals ei saa kirjoittaa niihin.</string>

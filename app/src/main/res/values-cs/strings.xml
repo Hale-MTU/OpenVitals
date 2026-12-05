@@ -4101,6 +4101,12 @@
     </plurals>
     <string name="medications_catalog_hint">Názvy se nabízejí z veřejného registru registrovaných léků. Jsou to jen názvy: o léku se nic neověřuje.</string>
     <string name="medications_catalog_source">Názvy z: %1$s. Data ke dni %2$s.</string>
+    <string name="medications_log_other">Jiný čas nebo množství</string>
+    <string name="medications_taken_at">Užito v</string>
+    <string name="medications_time_ahead">Tento čas ještě nenastal.</string>
+    <string name="medications_field_color">Barva</string>
+    <string name="medications_color_none">Bez barvy</string>
+    <string name="medications_color_option">Barva %1$d</string>
     <string name="medications_record_mirrored">Tento lék je také ve vašich zdravotních záznamech, s dávkou a rozvrhem.</string>
     <string name="medications_record_open">Otevřít záznam</string>
     <string name="medications_record_needs_access">Tento lék není ve vašich zdravotních záznamech: OpenVitals tam nemá povoleno zapisovat.</string>

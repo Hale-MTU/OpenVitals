@@ -70,6 +70,7 @@ internal fun MedicationIdentitySection(
                 onSelect = { form -> form?.let { picked -> onChange { it.copy(form = picked) } } },
                 allowNone = false,
             )
+            MedicationColorPicker(state.color) { color -> onChange { it.copy(color = color) } }
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 NumberEntry(R.string.medications_field_strength, state.strength, Modifier.weight(1f), KeyboardType.Decimal) { strength ->
                     onChange { it.copy(strength = strength) }

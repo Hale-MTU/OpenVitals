@@ -310,6 +310,17 @@ class MedicationEditorViewModelTest {
     }
 
     @Test
+    fun `a colour is saved with the medication and shows again when it is edited`() = runTest {
+        val editor = editor()
+        editor.update { it.copy(name = "Metformin", color = "teal") }
+
+        editor.save()
+
+        assertThat(repository.stored.getValue("new-id").medication.color).isEqualTo("teal")
+        assertThat(editor("new-id").uiState.value.color).isEqualTo("teal")
+    }
+
+    @Test
     fun `the list of medicines is let go of when the form closes`() = runTest {
         val editor = editor()
         editor.onNameChange("ibu")

@@ -286,6 +286,12 @@
     </plurals>
     <string name="medications_catalog_hint">تُقترح الأسماء من سجل عام للأدوية المرخّصة. هي أسماء فقط: لا يُتحقق من أي شيء عن الدواء.</string>
     <string name="medications_catalog_source">الأسماء من: %1$s. بيانات %2$s.</string>
+    <string name="medications_log_other">وقت أو كمية أخرى</string>
+    <string name="medications_taken_at">أُخذت في</string>
+    <string name="medications_time_ahead">لم يحن هذا الوقت بعد.</string>
+    <string name="medications_field_color">اللون</string>
+    <string name="medications_color_none">بلا لون</string>
+    <string name="medications_color_option">اللون %1$d</string>
     <string name="medications_record_mirrored">هذا الدواء موجود أيضًا في سجلاتك الطبية، مع جرعته وجدوله.</string>
     <string name="medications_record_open">فتح السجل</string>
     <string name="medications_record_needs_access">هذا الدواء غير موجود في سجلاتك الطبية: لا يُسمح لـ OpenVitals بالكتابة فيها.</string>

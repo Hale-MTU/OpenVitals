@@ -4062,6 +4062,12 @@
     </plurals>
     <string name="medications_catalog_hint">Les noms proviennent d\'un registre public des médicaments autorisés. Ce ne sont que des noms : rien n\'est vérifié à propos du médicament.</string>
     <string name="medications_catalog_source">Noms issus de : %1$s. Données du %2$s.</string>
+    <string name="medications_log_other">Autre heure ou quantité</string>
+    <string name="medications_taken_at">Prise à</string>
+    <string name="medications_time_ahead">Cette heure n\'est pas encore arrivée.</string>
+    <string name="medications_field_color">Couleur</string>
+    <string name="medications_color_none">Sans couleur</string>
+    <string name="medications_color_option">Couleur %1$d</string>
     <string name="medications_record_mirrored">Ce médicament figure aussi dans vos dossiers médicaux, avec sa dose et son calendrier.</string>
     <string name="medications_record_open">Ouvrir l\'enregistrement</string>
     <string name="medications_record_needs_access">Ce médicament ne figure pas dans vos dossiers médicaux : OpenVitals n\'est pas autorisé à y écrire.</string>

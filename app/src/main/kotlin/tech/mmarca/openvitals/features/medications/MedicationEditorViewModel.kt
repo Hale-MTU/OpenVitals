@@ -91,6 +91,8 @@ data class MedicationEditorUiState(
     val times: List<EditorDoseTime> = listOf(EditorDoseTime(LocalTime.of(8, 0))),
     val asNeededQuantity: String = "1",
     val scheduleLocked: Boolean = false,
+    /** The colour that tells it from the others, by its name in the palette, or null for none. */
+    val color: String? = null,
     /** What a pick from the register brought, or the stored medication had. Not shown as fields; saved with the name. */
     val activeIngredient: String = "",
     val codings: List<MedicationCoding> = emptyList(),
@@ -345,6 +347,7 @@ class MedicationEditorViewModel(
             form = state.form,
             strength = strength?.let { MedicationStrength(it, state.strengthUnit.trim()) },
             note = state.note.trim(),
+            color = state.color,
             activeIngredient = state.activeIngredient.trim().takeIf { it.isNotEmpty() },
             codings = state.codings,
             startDate = state.startDate,
@@ -384,6 +387,7 @@ class MedicationEditorViewModel(
             strength = medication.strength?.value?.asTyped().orEmpty(),
             strengthUnit = medication.strength?.unit.orEmpty(),
             note = medication.note,
+            color = medication.color,
             activeIngredient = medication.activeIngredient.orEmpty(),
             codings = medication.codings,
             startDate = medication.startDate,

@@ -4018,6 +4018,12 @@
     </plurals>
     <string name="medications_catalog_hint">名称来自已获批药品的公开登记库。它们只是名称：不会对药物本身做任何核对。</string>
     <string name="medications_catalog_source">名称来源：%1$s。数据日期：%2$s。</string>
+    <string name="medications_log_other">其他时间或剂量</string>
+    <string name="medications_taken_at">服用时间</string>
+    <string name="medications_time_ahead">这个时间还没到。</string>
+    <string name="medications_field_color">颜色</string>
+    <string name="medications_color_none">无颜色</string>
+    <string name="medications_color_option">颜色 %1$d</string>
     <string name="medications_record_mirrored">此药物也已保存在你的医疗记录中，包含剂量和服药计划。</string>
     <string name="medications_record_open">打开记录</string>
     <string name="medications_record_needs_access">此药物不在你的医疗记录中：OpenVitals 无权写入医疗记录。</string>

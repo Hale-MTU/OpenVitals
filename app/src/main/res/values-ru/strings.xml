@@ -4102,6 +4102,12 @@
     </plurals>
     <string name="medications_catalog_hint">Названия предлагаются из открытого реестра зарегистрированных лекарств. Это только названия: о самом лекарстве ничего не проверяется.</string>
     <string name="medications_catalog_source">Названия из: %1$s. Данные на %2$s.</string>
+    <string name="medications_log_other">Другое время или количество</string>
+    <string name="medications_taken_at">Принято в</string>
+    <string name="medications_time_ahead">Это время ещё не наступило.</string>
+    <string name="medications_field_color">Цвет</string>
+    <string name="medications_color_none">Без цвета</string>
+    <string name="medications_color_option">Цвет %1$d</string>
     <string name="medications_record_mirrored">Это лекарство есть и в ваших медицинских записях, с дозой и расписанием.</string>
     <string name="medications_record_open">Открыть запись</string>
     <string name="medications_record_needs_access">Этого лекарства нет в ваших медицинских записях: OpenVitals не разрешено туда записывать.</string>

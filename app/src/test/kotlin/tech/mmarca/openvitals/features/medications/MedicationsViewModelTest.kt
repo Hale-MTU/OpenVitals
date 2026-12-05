@@ -17,6 +17,7 @@ import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.archived
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Now
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Today
+import tech.mmarca.openvitals.features.medications.MedicationTestData.Zone
 import tech.mmarca.openvitals.features.medications.MedicationTestData.at
 import tech.mmarca.openvitals.features.medications.MedicationTestData.plan
 import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderSettings
@@ -137,6 +138,69 @@ class MedicationsViewModelTest {
         viewModel.selectDay(Today)
         assertThat(viewModel.uiState.value.display.asNeeded.single().takenCount).isEqualTo(2)
         assertThat(viewModel.uiState.value.display.beside.map { it.scheduled }).containsExactly(false, false)
+    }
+
+    @Test
+    fun `a dose is logged at the time and with the amount the user gives, and one already taken is corrected`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.takeAt(viewModel.dose("met", "08:00"), LocalTime.of(7, 50), 0.5)
+        val first = repository.logs.getValue("met" to "2026-03-10T08:00")
+        val shown = viewModel.dose("met", "08:00")
+        viewModel.takeAt(shown, LocalTime.of(8, 5), 1.0)
+
+        assertThat(first.status).isEqualTo(DoseStatus.TAKEN)
+        assertThat(first.takenAt).isEqualTo(Today.atTime(7, 50).atZone(Zone).toInstant())
+        assertThat(listOf(first.quantity, first.zoneOffsetSeconds, first.date)).containsExactly(0.5, 3600, Today).inOrder()
+        assertThat(listOf(shown.standing, shown.takenTime, shown.quantity)).containsExactly(DoseStanding.TAKEN, LocalTime.of(7, 50), 0.5).inOrder()
+        assertThat(viewModel.dose("met", "08:00").takenTime).isEqualTo(LocalTime.of(8, 5))
+        assertThat(viewModel.timeNow()).isEqualTo(LocalTime.of(10, 15))
+    }
+
+    @Test
+    fun `a time still ahead is not logged, and last night's dose taken after midnight keeps its day`() = runTest {
+        val viewModel = viewModel()
+        val tonight = viewModel.dose("ator", "20:00")
+
+        viewModel.takeAt(tonight, LocalTime.of(19, 0), 2.0)
+        viewModel.selectDay(Today.minusDays(1))
+        val lastNight = viewModel.dose("ator", "20:00")
+        viewModel.takeAt(lastNight, LocalTime.of(0, 30), 2.0)
+
+        assertThat(viewModel.takenAt(tonight, LocalTime.of(19, 0))).isNull()
+        // Half past midnight is today's, not the morning before the dose was due.
+        assertThat(viewModel.takenAt(lastNight, LocalTime.of(0, 30))).isEqualTo(Today.atTime(0, 30).atZone(Zone))
+        val log = repository.logs.values.single()
+        assertThat(log.date).isEqualTo(Today.minusDays(1))
+        assertThat(log.takenAt).isEqualTo(Today.atTime(0, 30).atZone(Zone).toInstant())
+    }
+
+    @Test
+    fun `a dose taken as needed is logged at a time and with an amount given, but not ahead of now`() = runTest {
+        val viewModel = viewModel()
+        val row = viewModel.uiState.value.display.asNeeded.single()
+
+        viewModel.logAsNeededAt(row, LocalTime.of(9, 0), 1.5)
+        viewModel.logAsNeededAt(row, LocalTime.of(11, 0), 1.0)
+
+        val log = repository.logs.values.single()
+        assertThat(listOf(log.slot, log.quantity, log.date)).containsExactly("x-id-1", 1.5, Today).inOrder()
+        assertThat(log.takenAt).isEqualTo(Today.atTime(9, 0).atZone(Zone).toInstant())
+        assertThat(viewModel.asNeededAt(LocalTime.of(11, 0))).isNull()
+        assertThat(viewModel.uiState.value.display.beside.single().takenTime).isEqualTo(LocalTime.of(9, 0))
+    }
+
+    @Test
+    fun `a week draws a bar for each of its days, and together they hold the counts`() = runTest {
+        val viewModel = viewModel()
+        viewModel.take(viewModel.dose("met", "08:00"))
+
+        viewModel.selectRange(TimeRange.WEEK)
+
+        val display = viewModel.uiState.value.display
+        assertThat(display.bars.map { it.start }).containsExactlyElementsIn((0L..6L).map { Today.minusDays(1).plusDays(it) }).inOrder()
+        assertThat(display.bars.map { it.counts }.take(2)).containsExactly(PeriodCounts(notLogged = 3), PeriodCounts(taken = 1)).inOrder()
+        assertThat(display.bars.total()).isEqualTo(display.counts)
     }
 
     @Test

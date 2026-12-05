@@ -7,6 +7,7 @@ import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.domain.medication.DayDose
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.DoseStanding
+import tech.mmarca.openvitals.domain.medication.DoseStatus
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.PeriodCounts
 import tech.mmarca.openvitals.domain.medication.dayDoses
@@ -33,7 +34,7 @@ internal object MedicationsPresentationMapper {
         return if (range == TimeRange.DAY) {
             lists.withDay(known, byId, logs, period.start, now)
         } else {
-            lists.withPeriod(known, logs, period, now)
+            lists.withPeriod(known, logs, period, range, now)
         }
     }
 
@@ -60,6 +61,7 @@ internal object MedicationsPresentationMapper {
                         strength = plan.medication.strength,
                         offeredQuantity = plan.current?.asNeededQuantity ?: 1.0,
                         takenCount = takenBeside[plan.medication.id] ?: 0,
+                        color = plan.medication.color,
                     )
                 },
             counts = doses.fold(PeriodCounts()) { counts, row -> counts + row.standing.asCounts() },
@@ -70,6 +72,7 @@ internal object MedicationsPresentationMapper {
         plans: List<MedicationPlan>,
         logs: List<DoseLog>,
         period: DatePeriod,
+        range: TimeRange,
         now: LocalDateTime,
     ): MedicationsDisplayState {
         val perDay = doseCounts(plans, logs, period.start, period.end, now)
@@ -81,8 +84,29 @@ internal object MedicationsPresentationMapper {
         return copy(
             counts = perDay.values.fold(PeriodCounts(), PeriodCounts::plus),
             dayCounts = perDay.toSortedMap().map { (date, counts) -> DayCounts(date, counts) },
+            bars = logsBars(perDay, period, range),
             byMedication = perMedication.sortedBy { it.name.lowercase() },
         )
+    }
+
+    /**
+     * A bar for every day of a week or a month, and for every month of a year, whether or not a
+     * dose counts there: an empty day is a gap in the chart, not a missing bar. The period read
+     * ends today, so the days of this week, month or year still to come are added as empty ones,
+     * and the bars keep their place as the days pass.
+     */
+    internal fun logsBars(perDay: Map<LocalDate, PeriodCounts>, period: DatePeriod, range: TimeRange): List<LogsBar> {
+        val whole = when (range) {
+            TimeRange.YEAR -> period.start.plusYears(1)
+            TimeRange.MONTH -> period.start.plusMonths(1)
+            else -> period.start.plusWeeks(1)
+        }.minusDays(1)
+        val end = maxOf(period.end, whole)
+        val days = generateSequence(period.start) { it.plusDays(1) }.takeWhile { !it.isAfter(end) }
+        if (range != TimeRange.YEAR) return days.map { LogsBar(it, perDay[it] ?: PeriodCounts()) }.toList()
+        return days.groupBy { it.withDayOfMonth(1) }.toSortedMap().map { (month, monthDays) ->
+            LogsBar(month, monthDays.fold(PeriodCounts()) { counts, day -> counts + (perDay[day] ?: PeriodCounts()) })
+        }
     }
 
     private fun MedicationPlan.toListRow(now: LocalDateTime): MedicationListRow {
@@ -109,6 +133,8 @@ internal object MedicationsPresentationMapper {
         quantity = quantity,
         standing = standing,
         scheduled = scheduled,
+        takenTime = log?.takeIf { it.status == DoseStatus.TAKEN }?.takenTime,
+        color = plan.medication.color,
     )
 
     private fun DoseStanding.asCounts(): PeriodCounts = when (this) {

@@ -6,7 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -33,6 +35,7 @@ import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.DoseSlot
 import tech.mmarca.openvitals.domain.medication.DoseStatus
+import tech.mmarca.openvitals.domain.medication.takenMoment
 import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderSettings
 import tech.mmarca.openvitals.navigation.selectedDayOrNull
 
@@ -156,22 +159,66 @@ class MedicationsViewModel(
         group.doses.filter { it.isOpen }.forEach(::take)
     }
 
+    /** The time it is now, to the minute: what a dose logged with a time of the user's choosing starts on. */
+    fun timeNow(): LocalTime = clock().toLocalTime().truncatedTo(ChronoUnit.MINUTES)
+
+    /**
+     * When [dose] would stand as taken if it was at [time] on the clock, or null while that moment
+     * is still ahead. A dose with a time it was due is placed by [takenMoment]; any other on its day.
+     */
+    fun takenAt(dose: MedicationDoseRow, time: LocalTime): ZonedDateTime? {
+        val now = clock()
+        val due = dose.time?.takeIf { dose.scheduled }?.let(dose.date::atTime)
+        return (due?.let { takenMoment(it, time) } ?: dose.date.atTime(time)).atZone(now.zone).takeUnless { it.isAfter(now) }
+    }
+
+    /** [dose] as taken at [time] with [quantity], whatever was said of it before. Nothing is written for a moment still ahead. */
+    fun takeAt(dose: MedicationDoseRow, time: LocalTime, quantity: Double) {
+        val at = takenAt(dose, time) ?: return
+        write(
+            DoseLog(
+                medicationId = dose.medicationId,
+                slot = dose.slotKey,
+                date = dose.date,
+                status = DoseStatus.TAKEN,
+                updatedAt = clock().toInstant(),
+                quantity = quantity,
+                takenAt = at.toInstant(),
+                zoneOffsetSeconds = at.offset.totalSeconds,
+            ),
+        )
+    }
+
+    /** When a dose taken as needed at [time] on the day shown would be, or null while that is still ahead. */
+    fun asNeededAt(time: LocalTime): ZonedDateTime? {
+        val now = clock()
+        return _uiState.value.selectedDate.atTime(time).atZone(now.zone).takeUnless { it.isAfter(now) }
+    }
+
     /**
      * A dose of a medication taken when needed, on the day shown. On today it is taken now; on a
-     * day before, at this time of that day, since the screen has no better time to give it.
+     * day before, at this time of that day, unless the user gives the time with [logAsNeededAt].
      */
     fun logAsNeeded(row: AsNeededRow) {
         val now = clock()
         val date = _uiState.value.selectedDate
-        val takenAt = if (date == now.toLocalDate()) now else date.atTime(now.toLocalTime()).atZone(now.zone)
+        logAsNeeded(row, if (date == now.toLocalDate()) now else date.atTime(now.toLocalTime()).atZone(now.zone), row.offeredQuantity)
+    }
+
+    /** A dose taken as needed at [time] on the day shown, with [quantity]. */
+    fun logAsNeededAt(row: AsNeededRow, time: LocalTime, quantity: Double) {
+        logAsNeeded(row, asNeededAt(time) ?: return, quantity)
+    }
+
+    private fun logAsNeeded(row: AsNeededRow, takenAt: ZonedDateTime, quantity: Double) {
         write(
             DoseLog(
                 medicationId = row.medicationId,
                 slot = DoseSlot.unscheduledKey(newId()),
-                date = date,
+                date = _uiState.value.selectedDate,
                 status = DoseStatus.TAKEN,
-                updatedAt = now.toInstant(),
-                quantity = row.offeredQuantity,
+                updatedAt = clock().toInstant(),
+                quantity = quantity,
                 takenAt = takenAt.toInstant(),
                 zoneOffsetSeconds = takenAt.offset.totalSeconds,
             ),
