@@ -276,6 +276,8 @@
     <string name="medications_reminders_on_body">يصلك تنبيه عند حلول موعد جرعة. قد يسلّم Android التذكير متأخرًا بضع دقائق.</string>
     <string name="medications_reminders_follow_up">التذكير مرة أخرى بعد 30 دقيقة</string>
     <string name="medications_reminders_permission">لا يملك OpenVitals إذن عرض الإشعارات، لذا لا يمكن عرض أي تذكير.</string>
+    <string name="medications_reminders_dnd_hint">وضع عدم الإزعاج يُسكت التذكيرات. يمكنك في إعدادات الإشعارات السماح لتذكيرات الأدوية بتجاوزه.</string>
+    <string name="medications_reminders_notification_settings">إعدادات الإشعارات</string>
     <plurals name="medications_reminders_late">
         <item quantity="zero">خلال آخر 7 أيام، وصل %d من التذكيرات متأخرًا أو لم يصل إطلاقًا.</item>
         <item quantity="one">خلال آخر 7 أيام، وصل %d من التذكيرات متأخرًا أو لم يصل إطلاقًا.</item>

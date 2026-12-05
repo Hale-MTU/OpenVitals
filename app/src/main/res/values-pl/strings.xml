@@ -4093,6 +4093,8 @@
     <string name="medications_reminders_on_body">Dowiesz się, kiedy przypada dawka. Android może dostarczyć przypomnienie z kilkuminutowym opóźnieniem.</string>
     <string name="medications_reminders_follow_up">Przypomnij ponownie po 30 minutach</string>
     <string name="medications_reminders_permission">OpenVitals nie ma uprawnienia do wyświetlania powiadomień, więc nie można pokazać żadnego przypomnienia.</string>
+    <string name="medications_reminders_dnd_hint">Tryb Nie przeszkadzać wycisza przypomnienia. W ustawieniach powiadomień możesz zezwolić przypomnieniom o lekach na jego pomijanie.</string>
+    <string name="medications_reminders_notification_settings">Ustawienia powiadomień</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">W ciągu ostatnich 7 dni %d przypomnienie dotarło z opóźnieniem lub wcale.</item>
         <item quantity="few">W ciągu ostatnich 7 dni %d przypomnienia dotarły z opóźnieniem lub wcale.</item>

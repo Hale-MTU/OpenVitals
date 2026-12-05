@@ -4055,6 +4055,8 @@
     <string name="medications_reminders_on_body">Te avisamos cuando toca una toma. Android puede entregar un recordatorio con algunos minutos de retraso.</string>
     <string name="medications_reminders_follow_up">Recordar de nuevo a los 30 minutos</string>
     <string name="medications_reminders_permission">OpenVitals no tiene permiso para mostrar notificaciones, así que no se puede mostrar ningún recordatorio.</string>
+    <string name="medications_reminders_dnd_hint">No molestar silencia los recordatorios. En los ajustes de notificaciones puedes dejar pasar los recordatorios de medicamentos.</string>
+    <string name="medications_reminders_notification_settings">Ajustes de notificaciones</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">En los últimos 7 días, %d recordatorio llegó tarde o no llegó.</item>
         <item quantity="many">En los últimos 7 días, %d de recordatorios llegaron tarde o no llegaron.</item>

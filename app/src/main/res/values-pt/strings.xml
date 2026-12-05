@@ -4049,6 +4049,8 @@
     <string name="medications_reminders_on_body">É avisado quando for hora de uma toma. O Android pode entregar um lembrete com alguns minutos de atraso.</string>
     <string name="medications_reminders_follow_up">Lembrar de novo após 30 minutos</string>
     <string name="medications_reminders_permission">O OpenVitals não tem permissão para mostrar notificações, por isso não é possível mostrar lembretes.</string>
+    <string name="medications_reminders_dnd_hint">O modo Não incomodar silencia os lembretes. Nas definições de notificações pode deixar passar os lembretes de medicamentos.</string>
+    <string name="medications_reminders_notification_settings">Definições de notificações</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Nos últimos 7 dias, %d lembrete chegou atrasado ou não chegou.</item>
         <item quantity="many">Nos últimos 7 dias, %d de lembretes chegaram atrasados ou não chegaram.</item>

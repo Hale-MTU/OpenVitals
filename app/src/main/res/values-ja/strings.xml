@@ -4080,6 +4080,8 @@
     <string name="medications_reminders_on_body">服用の時刻にお知らせします。Android によってリマインダーが数分遅れることがあります。</string>
     <string name="medications_reminders_follow_up">30分後にもう一度通知する</string>
     <string name="medications_reminders_permission">OpenVitals には通知を表示する権限がないため、リマインダーを表示できません。</string>
+    <string name="medications_reminders_dnd_hint">おやすみモードではリマインダーが鳴りません。通知設定で、服薬リマインダーを例外として許可できます。</string>
+    <string name="medications_reminders_notification_settings">通知設定</string>
     <plurals name="medications_reminders_late">
         <item quantity="other">過去7日間で、%d件のリマインダーが遅れたか届きませんでした。</item>
     </plurals>

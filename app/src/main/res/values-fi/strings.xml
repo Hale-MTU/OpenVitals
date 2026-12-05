@@ -4017,6 +4017,8 @@
     <string name="medications_reminders_on_body">Saat tiedon, kun annos on määrä ottaa. Android voi toimittaa muistutuksen muutaman minuutin myöhässä.</string>
     <string name="medications_reminders_follow_up">Muistuta uudelleen 30 minuutin kuluttua</string>
     <string name="medications_reminders_permission">OpenVitalsilla ei ole lupaa näyttää ilmoituksia, joten muistutuksia ei voi näyttää.</string>
+    <string name="medications_reminders_dnd_hint">Älä häiritse -tila hiljentää muistutukset. Ilmoitusasetuksissa voit sallia lääkemuistutusten ohittaa sen.</string>
+    <string name="medications_reminders_notification_settings">Ilmoitusasetukset</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Viimeisten 7 päivän aikana %d muistutus saapui myöhässä tai jäi tulematta.</item>
         <item quantity="other">Viimeisten 7 päivän aikana %d muistutusta saapui myöhässä tai jäi tulematta.</item>

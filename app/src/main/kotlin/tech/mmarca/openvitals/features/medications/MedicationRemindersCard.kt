@@ -1,14 +1,20 @@
 package tech.mmarca.openvitals.features.medications
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderNotificationService
 import tech.mmarca.openvitals.ui.components.DetailSectionCard
 import tech.mmarca.openvitals.ui.components.InlineGrantPrompt
 import tech.mmarca.openvitals.ui.components.OpenVitalsFilledButton
@@ -55,8 +61,33 @@ internal fun MedicationRemindersCard(
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
+                // Android gives an app nothing stronger than its own channel, which the user may let through Do Not Disturb.
+                Text(
+                    text = stringResource(R.string.medications_reminders_dnd_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                val context = LocalContext.current
+                OpenVitalsTextButton(onClick = { openReminderChannelSettings(context) }) {
+                    Text(stringResource(R.string.medications_reminders_notification_settings))
+                }
                 OpenVitalsTextButton(onClick = onTurnOff) { Text(stringResource(R.string.medications_reminders_turn_off)) }
             }
         }
+    }
+}
+
+/**
+ * The system's page for the medication reminders channel, where the sound is chosen and the
+ * channel may be allowed through Do Not Disturb. A phone without that page does nothing.
+ */
+private fun openReminderChannelSettings(context: Context) {
+    val intent = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        .putExtra(Settings.EXTRA_CHANNEL_ID, MedicationReminderNotificationService.ChannelId)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
     }
 }

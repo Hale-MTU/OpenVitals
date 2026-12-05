@@ -4017,6 +4017,8 @@
     <string name="medications_reminders_on_body">Du erfährst, wann eine Dosis fällig ist. Android kann eine Erinnerung einige Minuten verspätet zustellen.</string>
     <string name="medications_reminders_follow_up">Nach 30 Minuten noch einmal erinnern</string>
     <string name="medications_reminders_permission">OpenVitals darf keine Benachrichtigungen anzeigen, daher kann keine Erinnerung erscheinen.</string>
+    <string name="medications_reminders_dnd_hint">„Bitte nicht stören“ schaltet Erinnerungen stumm. In den Benachrichtigungseinstellungen kannst du Medikamentenerinnerungen davon ausnehmen.</string>
+    <string name="medications_reminders_notification_settings">Benachrichtigungseinstellungen</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">In den letzten 7 Tagen kam %d Erinnerung verspätet oder gar nicht an.</item>
         <item quantity="other">In den letzten 7 Tagen kamen %d Erinnerungen verspätet oder gar nicht an.</item>

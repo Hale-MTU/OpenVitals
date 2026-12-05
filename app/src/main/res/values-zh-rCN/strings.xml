@@ -4013,6 +4013,8 @@
     <string name="medications_reminders_on_body">到服药时间时会提醒你。Android 可能会晚几分钟送达提醒。</string>
     <string name="medications_reminders_follow_up">30 分钟后再次提醒</string>
     <string name="medications_reminders_permission">OpenVitals 没有显示通知的权限，因此无法显示任何提醒。</string>
+    <string name="medications_reminders_dnd_hint">勿扰模式会让提醒静音。你可以在通知设置中允许用药提醒不受其限制。</string>
+    <string name="medications_reminders_notification_settings">通知设置</string>
     <plurals name="medications_reminders_late">
         <item quantity="other">最近 7 天内，有 %d 条提醒迟到或未送达。</item>
     </plurals>

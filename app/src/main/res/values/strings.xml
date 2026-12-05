@@ -4078,6 +4078,8 @@
     <string name="medications_reminders_on_body">You are told when a dose is due. Android may deliver a reminder some minutes late.</string>
     <string name="medications_reminders_follow_up">Remind again after 30 minutes</string>
     <string name="medications_reminders_permission">Notifications are not allowed for OpenVitals, so no reminder can be shown.</string>
+    <string name="medications_reminders_dnd_hint">Do Not Disturb silences reminders. In the notification settings you can let medication reminders through it.</string>
+    <string name="medications_reminders_notification_settings">Notification settings</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">In the last 7 days, %d reminder arrived late or not at all.</item>
         <item quantity="other">In the last 7 days, %d reminders arrived late or not at all.</item>

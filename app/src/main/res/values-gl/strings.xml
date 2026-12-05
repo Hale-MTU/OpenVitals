@@ -4088,6 +4088,8 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medications_reminders_on_body">Avisámoste cando toca unha toma. Android pode entregar un recordatorio con algúns minutos de atraso.</string>
     <string name="medications_reminders_follow_up">Lembrar de novo aos 30 minutos</string>
     <string name="medications_reminders_permission">OpenVitals non ten permiso para mostrar notificacións, así que non se pode mostrar ningún recordatorio.</string>
+    <string name="medications_reminders_dnd_hint">Non molestar silencia os recordatorios. Nos axustes de notificacións podes deixar pasar os recordatorios de medicamentos.</string>
+    <string name="medications_reminders_notification_settings">Axustes de notificacións</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Nos últimos 7 días, %d recordatorio chegou tarde ou non chegou.</item>
         <item quantity="other">Nos últimos 7 días, %d recordatorios chegaron tarde ou non chegaron.</item>

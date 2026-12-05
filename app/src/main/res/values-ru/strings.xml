@@ -4094,6 +4094,8 @@
     <string name="medications_reminders_on_body">Вы узнаёте, когда пора принять лекарство. Android может доставить напоминание с опозданием на несколько минут.</string>
     <string name="medications_reminders_follow_up">Напомнить ещё раз через 30 минут</string>
     <string name="medications_reminders_permission">У OpenVitals нет разрешения показывать уведомления, поэтому напоминания показать нельзя.</string>
+    <string name="medications_reminders_dnd_hint">Режим «Не беспокоить» заглушает напоминания. В настройках уведомлений можно разрешить напоминаниям о лекарствах обходить его.</string>
+    <string name="medications_reminders_notification_settings">Настройки уведомлений</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">За последние 7 дней %d напоминание пришло с опозданием или не пришло вовсе.</item>
         <item quantity="few">За последние 7 дней %d напоминания пришли с опозданием или не пришли вовсе.</item>

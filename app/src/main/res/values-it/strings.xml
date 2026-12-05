@@ -4052,6 +4052,8 @@
     <string name="medications_reminders_on_body">Vieni avvisato quando è prevista una dose. Android può consegnare un promemoria con qualche minuto di ritardo.</string>
     <string name="medications_reminders_follow_up">Ricorda di nuovo dopo 30 minuti</string>
     <string name="medications_reminders_permission">OpenVitals non ha il permesso di mostrare notifiche, quindi non è possibile mostrare alcun promemoria.</string>
+    <string name="medications_reminders_dnd_hint">Non disturbare silenzia i promemoria. Nelle impostazioni delle notifiche puoi lasciar passare i promemoria dei farmaci.</string>
+    <string name="medications_reminders_notification_settings">Impostazioni notifiche</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Negli ultimi 7 giorni, %d promemoria è arrivato in ritardo o non è arrivato.</item>
         <item quantity="many">Negli ultimi 7 giorni, %d di promemoria sono arrivati in ritardo o non sono arrivati.</item>

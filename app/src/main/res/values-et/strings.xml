@@ -4017,6 +4017,8 @@
     <string name="medications_reminders_on_body">Saad teada, kui annus on ette nähtud. Android võib meeldetuletuse kohale toimetada mõneminutilise hilinemisega.</string>
     <string name="medications_reminders_follow_up">Tuleta 30 minuti pärast uuesti meelde</string>
     <string name="medications_reminders_permission">OpenVitalsil pole luba teavitusi näidata, seega ei saa ühtegi meeldetuletust näidata.</string>
+    <string name="medications_reminders_dnd_hint">Režiim Mitte segada vaigistab meeldetuletused. Teavituste seadetes saate ravimite meeldetuletused sellest läbi lubada.</string>
+    <string name="medications_reminders_notification_settings">Teavituste seaded</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Viimase 7 päeva jooksul jõudis %d meeldetuletus kohale hilinemisega või ei jõudnud üldse.</item>
         <item quantity="other">Viimase 7 päeva jooksul jõudis %d meeldetuletust kohale hilinemisega või ei jõudnud üldse.</item>

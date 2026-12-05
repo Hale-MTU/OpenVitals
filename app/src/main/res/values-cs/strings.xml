@@ -4093,6 +4093,8 @@
     <string name="medications_reminders_on_body">Dozvíte se, kdy má být dávka. Android může připomenutí doručit o několik minut později.</string>
     <string name="medications_reminders_follow_up">Připomenout znovu po 30 minutách</string>
     <string name="medications_reminders_permission">OpenVitals nemá povolení zobrazovat oznámení, takže žádné připomenutí nelze zobrazit.</string>
+    <string name="medications_reminders_dnd_hint">Režim Nerušit připomenutí ztiší. V nastavení oznámení můžete připomenutí léků povolit i během něj.</string>
+    <string name="medications_reminders_notification_settings">Nastavení oznámení</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Za posledních 7 dní dorazilo %d připomenutí pozdě nebo vůbec.</item>
         <item quantity="few">Za posledních 7 dní dorazila %d připomenutí pozdě nebo vůbec.</item>

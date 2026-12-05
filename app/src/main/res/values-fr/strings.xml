@@ -4055,6 +4055,8 @@
     <string name="medications_reminders_on_body">Vous êtes prévenu quand une prise est prévue. Android peut délivrer un rappel avec quelques minutes de retard.</string>
     <string name="medications_reminders_follow_up">Rappeler de nouveau après 30 minutes</string>
     <string name="medications_reminders_permission">OpenVitals n\'est pas autorisé à afficher des notifications ; aucun rappel ne peut donc être affiché.</string>
+    <string name="medications_reminders_dnd_hint">Ne pas déranger coupe le son des rappels. Dans les paramètres de notification, vous pouvez laisser passer les rappels de médicaments.</string>
+    <string name="medications_reminders_notification_settings">Paramètres de notification</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">Ces 7 derniers jours, %d rappel est arrivé en retard ou n\'est pas arrivé.</item>
         <item quantity="many">Ces 7 derniers jours, %d de rappels sont arrivés en retard ou ne sont pas arrivés.</item>

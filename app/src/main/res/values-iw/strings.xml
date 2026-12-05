@@ -261,6 +261,8 @@
     <string name="medications_reminders_on_body">תקבלו הודעה כשמגיע זמן של מנה. Android עשויה למסור תזכורת באיחור של כמה דקות.</string>
     <string name="medications_reminders_follow_up">תזכורת נוספת אחרי 30 דקות</string>
     <string name="medications_reminders_permission">ל-OpenVitals אין הרשאה להציג התראות, ולכן אי אפשר להציג תזכורות.</string>
+    <string name="medications_reminders_dnd_hint">מצב נא לא להפריע משתיק תזכורות. בהגדרות ההתראות אפשר לאפשר לתזכורות התרופות לעקוף אותו.</string>
+    <string name="medications_reminders_notification_settings">הגדרות התראות</string>
     <plurals name="medications_reminders_late">
         <item quantity="one">ב-7 הימים האחרונים, תזכורת %d הגיעה באיחור או לא הגיעה כלל.</item>
         <item quantity="two">ב-7 הימים האחרונים, %d תזכורות הגיעו באיחור או לא הגיעו כלל.</item>
