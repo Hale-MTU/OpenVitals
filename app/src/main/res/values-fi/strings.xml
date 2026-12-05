@@ -3798,7 +3798,10 @@
     <string name="openwatch_capability_profile">Jakaa kehoprofiilisi molempiin suuntiin</string>
     <string name="openwatch_capability_recording">Pitää kellon lähettämässä tallennuksen ajan</string>
     <string name="openwatch_capability_live">Käyttää kellon sykettä tallennuksen aikana</string>
-    <string name="openwatch_capability_settings">Jakaa päivittäisen nesteytystavoitteesi ja yksikkösi</string>
+    <string name="openwatch_capability_settings">Jakaa päivittäisen nesteytystavoitteesi, juomien pikakokosi ja yksikkösi</string>
+    <string name="openwatch_drink_sizes_title">Juomien pikakoot kellossa</string>
+    <string name="openwatch_drink_sizes_body">Kolme kokoa, joita Garmin-kellon nesteytyswidget tarjoaa. Kello ottaa ne käyttöön seuraavassa synkronoinnissa.</string>
+    <string name="openwatch_drink_size_label">Koko %1$d</string>
     <string name="openwatch_just_now">juuri nyt</string>
     <string name="body_profile_openwatch_synced">Pidetään synkronoituna OpenWatchin kanssa</string>
     <string name="body_profile_openwatch_synced_updated">Pidetään synkronoituna OpenWatchin kanssa · päivitetty %1$s</string>

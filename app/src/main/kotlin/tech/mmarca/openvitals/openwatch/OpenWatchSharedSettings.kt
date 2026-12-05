@@ -16,6 +16,7 @@ import tech.mmarca.openlink.OpenLinkSettingKeys
 import tech.mmarca.openlink.OpenLinkSettings
 import tech.mmarca.openvitals.data.repository.contract.HydrationGoalPreferences
 import tech.mmarca.openvitals.data.repository.contract.UnitPreferences
+import tech.mmarca.openvitals.data.repository.contract.WatchDrinkSizesPreferences
 import tech.mmarca.openvitals.domain.preferences.UnitSystemPreference
 import tech.mmarca.openvitals.features.hydration.reminders.HydrationReminderSettings
 
@@ -28,12 +29,16 @@ import tech.mmarca.openvitals.features.hydration.reminders.HydrationReminderSett
  *   there comes back here. Only a goal the user chose crosses, never the default.
  * - the units, from here only: OpenWatch's screens follow them while OpenVitals shares them, and
  *   OpenWatch's own choice waits until it no longer does. What OpenWatch holds is never taken.
+ * - the watch's three quick drink sizes, from here only: OpenWatch gives them to a Garmin watch's
+ *   hydration widget as its containers, and leaves the watch's own alone without them. Only
+ *   sizes the user chose cross, and clearing them does.
  */
 @Singleton
 class OpenWatchSharedSettings internal constructor(
     private val prefs: SharedPreferences,
     private val goal: HydrationGoalPreferences,
     private val units: UnitPreferences,
+    private val drinkSizes: WatchDrinkSizesPreferences,
     private val reminders: HydrationReminderSettings,
     private val clock: () -> Long,
 ) {
@@ -42,14 +47,18 @@ class OpenWatchSharedSettings internal constructor(
         @ApplicationContext context: Context,
         goal: HydrationGoalPreferences,
         units: UnitPreferences,
+        drinkSizes: WatchDrinkSizesPreferences,
         reminders: HydrationReminderSettings,
-    ) : this(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE), goal, units, reminders, System::currentTimeMillis)
+    ) : this(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE), goal, units, drinkSizes, reminders, System::currentTimeMillis)
 
     private val water = stamp(WATER)
 
     // OpenVitals decides the units: the first choice it ever offers is stamped now, so it wins
     // over one another app left in OpenWatch, also after a reinstall here.
     private val unitSystem = stamp(UNITS, firstSightNow = true)
+
+    // Chosen here only, so they win too. None chosen is never stamped, so nothing crosses.
+    private val quickSizes = stamp(QUICK_SIZES, firstSightNow = true)
 
     /**
      * What to send OpenWatch: each setting as it stands when collected, and each change, stamped
@@ -59,6 +68,7 @@ class OpenWatchSharedSettings internal constructor(
     val offers: Flow<OpenLinkSettings> = merge(
         goal.hydrationGoalChoiceLitersFlow.mapNotNull { offer(water, waterValues(it)) },
         units.unitSystemPreferenceFlow.mapNotNull { offer(unitSystem, listOf(unitsValue(it))) },
+        drinkSizes.watchDrinkSizesMillilitersFlow.mapNotNull { offer(quickSizes, it.orEmpty().map(Int::toDouble)) },
     )
 
     /** All of OpenWatch's settings, as it publishes them: a newer water goal replaces this app's. */
@@ -94,6 +104,7 @@ class OpenWatchSharedSettings internal constructor(
     private companion object {
         val WATER = OpenLinkSettingKeys.GOAL_WATER_ML
         val UNITS = OpenLinkSettingKeys.UNITS_SYSTEM
+        val QUICK_SIZES = OpenLinkSettingKeys.WATER_QUICK_SIZES_ML
         const val ML_PER_LITER = 1_000.0
 
         /** OpenWatchLink's file: the link's own state, kept together. */

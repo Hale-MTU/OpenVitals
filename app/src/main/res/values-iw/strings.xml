@@ -103,7 +103,10 @@
     <string name="openwatch_capability_profile">לשתף את פרופיל הגוף בשני הכיוונים</string>
     <string name="openwatch_capability_recording">להשאיר את השעון משדר בזמן הקלטה</string>
     <string name="openwatch_capability_live">להשתמש בדופק מהשעון בזמן הקלטה</string>
-    <string name="openwatch_capability_settings">לשתף את יעד השתייה היומי ואת יחידות המידה</string>
+    <string name="openwatch_capability_settings">לשתף את יעד השתייה היומי, את גודלי המשקה המהירים ואת יחידות המידה</string>
+    <string name="openwatch_drink_sizes_title">גודלי משקה מהירים בשעון</string>
+    <string name="openwatch_drink_sizes_body">שלושת הגדלים שמציע וידג׳ט השתייה בשעון Garmin. השעון מקבל אותם בסנכרון הבא.</string>
+    <string name="openwatch_drink_size_label">גודל %1$d</string>
     <string name="openwatch_just_now">ממש עכשיו</string>
     <string name="body_profile_openwatch_synced">מסונכרן עם OpenWatch</string>
     <string name="body_profile_openwatch_synced_updated">מסונכרן עם OpenWatch · עודכן %1$s</string>

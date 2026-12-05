@@ -14,7 +14,9 @@ import tech.mmarca.openlink.OpenLinkSettingKey
 import tech.mmarca.openlink.OpenLinkSettingKeys
 import tech.mmarca.openlink.OpenLinkSettings
 import tech.mmarca.openvitals.data.repository.HydrationGoalStore
+import tech.mmarca.openvitals.data.repository.WatchDrinkSizesStore
 import tech.mmarca.openvitals.data.repository.contract.FakePreferences
+import tech.mmarca.openvitals.data.repository.contract.WatchDrinkSizesPreferences
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.domain.preferences.UnitSystemPreference
 import tech.mmarca.openvitals.features.hydration.reminders.FakeHydrationReminderSettings
@@ -26,10 +28,11 @@ class OpenWatchSharedSettingsTest {
     private val linkPrefs = FakeSharedPreferences()
     private val goal = HydrationGoalStore(FakeSharedPreferences())
     private val units = FakePreferences(unitSystem = UnitSystem.METRIC)
+    private val drinkSizes = WatchDrinkSizesStore(FakeSharedPreferences())
     private val reminders = FakeHydrationReminderSettings()
     private var now = 1_000_000L
 
-    private fun goals() = OpenWatchSharedSettings(linkPrefs, goal, units, reminders) { now }
+    private fun goals() = OpenWatchSharedSettings(linkPrefs, goal, units, drinkSizes, reminders) { now }
 
     /** The settings of [key] that [goals] sends, as they go. */
     private fun TestScope.sent(goals: OpenWatchSharedSettings, key: OpenLinkSettingKey = WATER): List<OpenLinkSetting> {
@@ -148,8 +151,47 @@ class OpenWatchSharedSettingsTest {
         assertEquals(UnitSystemPreference.METRIC, units.unitSystemPreferenceFlow.value)
     }
 
+    @Test
+    fun `the watch's quick drink sizes go to OpenWatch once chosen, and clearing them goes too`() = runTest {
+        val sent = sent(goals(), QUICK_SIZES)
+        assertTrue("none chosen: nothing crosses", sent.isEmpty())
+
+        drinkSizes.setWatchDrinkSizesMilliliters(listOf(300, 500, 300))
+        runCurrent()
+        drinkSizes.setWatchDrinkSizesMilliliters(null)
+        runCurrent()
+
+        assertEquals(
+            listOf(OpenLinkSetting(listOf(300.0, 500.0, 300.0), now), OpenLinkSetting(emptyList(), now + 1)),
+            sent,
+        )
+    }
+
+    @Test
+    fun `sizes chosen before the link win as of now, and are offered again after a restart`() = runTest {
+        drinkSizes.setWatchDrinkSizesMilliliters(listOf(250, 330, 500))
+        val first = sent(goals(), QUICK_SIZES)
+        now += 60_000
+
+        val again = sent(goals(), QUICK_SIZES)
+
+        assertEquals(listOf(OpenLinkSetting(listOf(250.0, 330.0, 500.0), now - 60_000)), first)
+        assertEquals(first, again)
+    }
+
+    @Test
+    fun `every size the store takes fits OpenLink's key, and no other`() {
+        val range = WatchDrinkSizesPreferences.MIN_MILLILITERS..WatchDrinkSizesPreferences.MAX_MILLILITERS
+        for (size in listOf(range.first - 1, range.first, range.last, range.last + 1)) {
+            val sizes = List(WatchDrinkSizesPreferences.COUNT) { size }
+            assertEquals(QUICK_SIZES.accepts(sizes.map(Int::toDouble)), WatchDrinkSizesPreferences.accepts(sizes))
+        }
+        assertEquals(QUICK_SIZES.count, WatchDrinkSizesPreferences.COUNT)
+    }
+
     private companion object {
         val WATER = OpenLinkSettingKeys.GOAL_WATER_ML
         val UNITS = OpenLinkSettingKeys.UNITS_SYSTEM
+        val QUICK_SIZES = OpenLinkSettingKeys.WATER_QUICK_SIZES_ML
     }
 }

@@ -10,6 +10,7 @@ import tech.mmarca.openvitals.data.repository.DashboardWidgetSizePreferencesRepo
 import tech.mmarca.openvitals.data.repository.MedicalRecordsPreferencesRepository
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.repository.SessionDistancePreferencesRepository
+import tech.mmarca.openvitals.data.repository.WatchDrinkSizesStore
 import tech.mmarca.openvitals.data.repository.contract.ActivitySplitPreferences
 import tech.mmarca.openvitals.data.repository.contract.CsvImportPreferences
 import tech.mmarca.openvitals.data.repository.contract.CyclePreferences
@@ -32,6 +33,7 @@ import tech.mmarca.openvitals.data.repository.contract.NutritionDisplayPreferenc
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
 import tech.mmarca.openvitals.data.repository.contract.SessionDistancePreferences
 import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
+import tech.mmarca.openvitals.data.repository.contract.WatchDrinkSizesPreferences
 
 /**
  * Narrow views of [PreferencesRepository].
@@ -68,6 +70,9 @@ abstract class PreferencesModule {
 
     @Binds
     abstract fun bindHydrationGoalPreferences(impl: PreferencesRepository): HydrationGoalPreferences
+
+    @Binds
+    abstract fun bindWatchDrinkSizesPreferences(impl: WatchDrinkSizesStore): WatchDrinkSizesPreferences
 
     @Binds
     abstract fun bindBodyEnergyCalibrationPreferences(impl: PreferencesRepository): BodyEnergyCalibrationPreferences

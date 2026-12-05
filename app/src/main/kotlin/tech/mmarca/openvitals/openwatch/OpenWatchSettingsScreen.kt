@@ -39,14 +39,26 @@ import tech.mmarca.openlink.OpenLink
 import tech.mmarca.openlink.OpenLinkConnection
 import tech.mmarca.openlink.OpenLinkDevice
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.presentation.UnitFormatter
+import tech.mmarca.openvitals.data.repository.contract.WatchDrinkSizesPreferences
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 
 @HiltViewModel
 class OpenWatchSettingsViewModel @Inject constructor(
     private val link: OpenWatchLink,
+    private val drinkSizes: WatchDrinkSizesPreferences,
+    val unitFormatter: UnitFormatter,
 ) : ViewModel() {
     val summary: StateFlow<OpenWatchLinkSummary> = link.summary
+
+    /** The watch's quick drink sizes in milliliters; null while none are chosen. */
+    val watchDrinkSizes: StateFlow<List<Int>?> = drinkSizes.watchDrinkSizesMillilitersFlow
+
+    /** Keeps [sizes], or removes the choice when null; the link sends OpenWatch the change. */
+    fun setWatchDrinkSizes(sizes: List<Int>?) {
+        drinkSizes.setWatchDrinkSizesMilliliters(sizes)
+    }
 
     fun refresh() = link.refresh()
 
@@ -60,11 +72,13 @@ class OpenWatchSettingsViewModel @Inject constructor(
 /**
  * Settings, OpenWatch: where OpenVitals stands with OpenWatch in one line, and what to do
  * about it. Not installed: a link to get it. Waiting: the way to OpenWatch's consent screen.
- * Connected: the watches it sees, what OpenWatch allows, and when the profile last crossed.
+ * Connected: the watches it sees, what OpenWatch allows, when the profile last crossed, and,
+ * where OpenWatch shares settings, the drink sizes a Garmin watch's hydration widget offers.
  */
 @Composable
 fun OpenWatchSettingsScreen(viewModel: OpenWatchSettingsViewModel) {
     val summary by viewModel.summary.collectAsStateWithLifecycle()
+    val watchDrinkSizes by viewModel.watchDrinkSizes.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // Installing, updating or answering in OpenWatch happens in another app.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
@@ -166,6 +180,15 @@ fun OpenWatchSettingsScreen(viewModel: OpenWatchSettingsViewModel) {
                     }
                     Button(onClick = openOpenWatch) { Text(stringResource(R.string.openwatch_open)) }
                 }
+            }
+            // Without the settings grant nothing chosen here would reach the watch.
+            if (OpenLink.CAPABILITY_SETTINGS in connected.allowed) {
+                OpenWatchDrinkSizesCard(
+                    chosenMilliliters = watchDrinkSizes,
+                    unitFormatter = viewModel.unitFormatter,
+                    onSave = viewModel::setWatchDrinkSizes,
+                    onRemove = { viewModel.setWatchDrinkSizes(null) },
+                )
             }
         }
     }

@@ -3831,7 +3831,10 @@
     <string name="openwatch_capability_profile">Partager votre profil corporel dans les deux sens</string>
     <string name="openwatch_capability_recording">Garder votre montre en diffusion pendant l\'enregistrement</string>
     <string name="openwatch_capability_live">Utiliser la fréquence cardiaque de votre montre pendant l\'enregistrement</string>
-    <string name="openwatch_capability_settings">Partager votre objectif d\'hydratation quotidien et vos unités</string>
+    <string name="openwatch_capability_settings">Partager votre objectif d\'hydratation quotidien, vos tailles de boisson rapides et vos unités</string>
+    <string name="openwatch_drink_sizes_title">Tailles de boisson rapides sur la montre</string>
+    <string name="openwatch_drink_sizes_body">Les trois tailles que propose le widget d\'hydratation d\'une montre Garmin. La montre les reprend à sa prochaine synchronisation.</string>
+    <string name="openwatch_drink_size_label">Taille %1$d</string>
     <string name="openwatch_just_now">à l\'instant</string>
     <string name="body_profile_openwatch_synced">Synchronisé avec OpenWatch</string>
     <string name="body_profile_openwatch_synced_updated">Synchronisé avec OpenWatch · mis à jour %1$s</string>
