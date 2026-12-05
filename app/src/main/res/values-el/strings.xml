@@ -3254,4 +3254,17 @@
     <string name="device_sync_category_hydration">Ενυδάτωση</string>
     <string name="device_sync_category_mindfulness">Ενσυνειδητότητα</string>
     <string name="device_sync_category_cycle">Παρακολούθηση κύκλου</string>
+    <string name="activity_run_dynamics_title">Δυναμική τρεξίματος</string>
+    <string name="activity_run_dynamics_usual">Ø: μέσος όρος των προηγούμενων τρεξιμάτων σου τις τελευταίες 90 ημέρες (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Το Ø εμφανίζεται μετά από τρία τρεξίματα με δυναμική τρεξίματος.</string>
+    <string name="activity_run_dynamics_cadence">Ρυθμός βημάτων</string>
+    <string name="activity_run_dynamics_contact">Επαφή με το έδαφος (εκτίμηση)</string>
+    <string name="activity_run_dynamics_flight">Χρόνος πτήσης (εκτίμηση)</string>
+    <string name="activity_run_dynamics_step_variability">Μεταβλητότητα χρόνου βήματος</string>
+    <string name="activity_run_dynamics_impact">Κρούση στον καρπό</string>
+    <string name="activity_run_dynamics_swing">Αιώρηση χεριού</string>
+    <string name="activity_run_dynamics_forearm">Γωνία πήχη</string>
+    <string name="activity_run_dynamics_impact_balance">Ισορροπία κρούσης αριστερά/δεξιά</string>
+    <string name="activity_run_dynamics_contact_balance">Ισορροπία επαφής αριστερά/δεξιά</string>
+    <string name="activity_run_dynamics_note">Υπολογισμένο από το OpenWatch με τους αισθητήρες κίνησης του ρολογιού. Η επαφή και ο χρόνος πτήσης εκτιμώνται στον καρπό· η ισορροπία αντανακλά και το χέρι που φοράς το ρολόι.</string>
 </resources>

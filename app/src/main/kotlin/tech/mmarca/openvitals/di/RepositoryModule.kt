@@ -12,6 +12,7 @@ import tech.mmarca.openvitals.data.repository.BodyRepositoryImpl
 import tech.mmarca.openvitals.data.repository.CaffeineRepositoryImpl
 import tech.mmarca.openvitals.data.repository.CycleJournalRepositoryImpl
 import tech.mmarca.openvitals.data.repository.PillIntakeRepositoryImpl
+import tech.mmarca.openvitals.data.repository.RunDynamicsRepositoryImpl
 import tech.mmarca.openvitals.data.repository.CycleRepositoryImpl
 import tech.mmarca.openvitals.data.repository.FoodRepositoryImpl
 import tech.mmarca.openvitals.data.repository.HealthRepositoryImpl
@@ -30,6 +31,7 @@ import tech.mmarca.openvitals.data.repository.contract.BodyRepository
 import tech.mmarca.openvitals.data.repository.contract.CaffeineRepository
 import tech.mmarca.openvitals.data.repository.contract.CycleJournalRepository
 import tech.mmarca.openvitals.data.repository.contract.PillIntakeRepository
+import tech.mmarca.openvitals.data.repository.contract.RunDynamicsRepository
 import tech.mmarca.openvitals.data.repository.contract.CycleRepository
 import tech.mmarca.openvitals.data.repository.contract.FoodRepository
 import tech.mmarca.openvitals.data.repository.contract.HealthRepository
@@ -114,6 +116,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindPillIntakeRepository(impl: PillIntakeRepositoryImpl): PillIntakeRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindRunDynamicsRepository(impl: RunDynamicsRepositoryImpl): RunDynamicsRepository
 
     @Binds
     @Singleton

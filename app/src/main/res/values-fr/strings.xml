@@ -3832,6 +3832,7 @@
     <string name="openwatch_capability_recording">Garder votre montre en diffusion pendant l\'enregistrement</string>
     <string name="openwatch_capability_live">Utiliser la fréquence cardiaque de votre montre pendant l\'enregistrement</string>
     <string name="openwatch_capability_settings">Partager votre objectif d\'hydratation quotidien et vos unités</string>
+    <string name="openwatch_capability_dynamics">Lire la dynamique de tes courses depuis la montre</string>
     <string name="openwatch_just_now">à l\'instant</string>
     <string name="body_profile_openwatch_synced">Synchronisé avec OpenWatch</string>
     <string name="body_profile_openwatch_synced_updated">Synchronisé avec OpenWatch · mis à jour %1$s</string>
@@ -3926,4 +3927,17 @@
     <string name="watch_workout_hrr_1">Récupération cardiaque après 1 minute : %1$d bpm</string>
     <string name="watch_workout_hrr_2">Récupération cardiaque après 2 minutes : %1$d bpm</string>
     <string name="watch_workout_done">Terminé</string>
+    <string name="activity_run_dynamics_title">Dynamique de course</string>
+    <string name="activity_run_dynamics_usual">Ø : moyenne de tes courses précédentes sur les 90 derniers jours (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø apparaît après trois courses avec dynamique de course.</string>
+    <string name="activity_run_dynamics_cadence">Cadence</string>
+    <string name="activity_run_dynamics_contact">Contact au sol (estimation)</string>
+    <string name="activity_run_dynamics_flight">Temps de vol (estimation)</string>
+    <string name="activity_run_dynamics_step_variability">Variabilité du temps de pas</string>
+    <string name="activity_run_dynamics_impact">Impact au poignet</string>
+    <string name="activity_run_dynamics_swing">Balancement du bras</string>
+    <string name="activity_run_dynamics_forearm">Angle de l\'avant-bras</string>
+    <string name="activity_run_dynamics_impact_balance">Équilibre d\'impact gauche/droite</string>
+    <string name="activity_run_dynamics_contact_balance">Équilibre de contact gauche/droite</string>
+    <string name="activity_run_dynamics_note">Calculé par OpenWatch à partir des capteurs de mouvement de la montre. Le contact au sol et le vol sont estimés au poignet ; l\'équilibre reflète aussi le bras qui porte la montre.</string>
 </resources>

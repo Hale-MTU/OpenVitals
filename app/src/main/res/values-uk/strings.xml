@@ -3864,6 +3864,7 @@
     <string name="openwatch_capability_recording">Тримати ваш годинник у потоці під час запису</string>
     <string name="openwatch_capability_live">Використовувати пульс вашого годинника під час запису</string>
     <string name="openwatch_capability_settings">Ділитися вашою денною ціллю водного балансу та одиницями</string>
+    <string name="openwatch_capability_dynamics">Читати динаміку пробіжок із годинника</string>
     <string name="openwatch_just_now">щойно</string>
     <string name="body_profile_openwatch_synced">Синхронізується з OpenWatch</string>
     <string name="body_profile_openwatch_synced_updated">Синхронізується з OpenWatch · оновлено %1$s</string>
@@ -3958,4 +3959,17 @@
     <string name="watch_workout_hrr_1">Відновлення пульсу через 1 хвилину: %1$d уд/хв</string>
     <string name="watch_workout_hrr_2">Відновлення пульсу через 2 хвилини: %1$d уд/хв</string>
     <string name="watch_workout_done">Готово</string>
+    <string name="activity_run_dynamics_title">Динаміка бігу</string>
+    <string name="activity_run_dynamics_usual">Ø: середнє за попередніми пробіжками за 90 днів (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø з’явиться після трьох пробіжок із динамікою бігу.</string>
+    <string name="activity_run_dynamics_cadence">Каденс</string>
+    <string name="activity_run_dynamics_contact">Контакт із землею (оцінка)</string>
+    <string name="activity_run_dynamics_flight">Час польоту (оцінка)</string>
+    <string name="activity_run_dynamics_step_variability">Варіабельність часу кроку</string>
+    <string name="activity_run_dynamics_impact">Удар на зап’ясті</string>
+    <string name="activity_run_dynamics_swing">Мах рукою</string>
+    <string name="activity_run_dynamics_forearm">Кут передпліччя</string>
+    <string name="activity_run_dynamics_impact_balance">Баланс удару ліво/право</string>
+    <string name="activity_run_dynamics_contact_balance">Баланс контакту ліво/право</string>
+    <string name="activity_run_dynamics_note">Обчислено OpenWatch за датчиками руху годинника. Контакт із землею й час польоту оцінено на зап’ясті; баланс відображає й руку, на якій ви носите годинник.</string>
 </resources>

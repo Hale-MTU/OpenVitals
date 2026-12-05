@@ -3860,6 +3860,7 @@
     <string name="openwatch_capability_recording">Keep your watch streaming while you record</string>
     <string name="openwatch_capability_live">Use your watch\'s heart rate while you record</string>
     <string name="openwatch_capability_settings">Share your daily hydration goal and your units</string>
+    <string name="openwatch_capability_dynamics">Read your runs\' dynamics from the watch</string>
     <string name="openwatch_just_now">just now</string>
     <string name="body_profile_openwatch_synced">Kept in sync with OpenWatch</string>
     <string name="body_profile_openwatch_synced_updated">Kept in sync with OpenWatch · updated %1$s</string>
@@ -3954,4 +3955,17 @@
     <string name="watch_workout_hrr_1">Heart rate recovery after 1 minute: %1$d bpm</string>
     <string name="watch_workout_hrr_2">Heart rate recovery after 2 minutes: %1$d bpm</string>
     <string name="watch_workout_done">Done</string>
+    <string name="activity_run_dynamics_title">Running dynamics</string>
+    <string name="activity_run_dynamics_usual">Ø: mean of your earlier runs in the last 90 days (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø appears after three runs with running dynamics.</string>
+    <string name="activity_run_dynamics_cadence">Cadence</string>
+    <string name="activity_run_dynamics_contact">Ground contact (estimate)</string>
+    <string name="activity_run_dynamics_flight">Flight time (estimate)</string>
+    <string name="activity_run_dynamics_step_variability">Step time variability</string>
+    <string name="activity_run_dynamics_impact">Impact at the wrist</string>
+    <string name="activity_run_dynamics_swing">Arm swing</string>
+    <string name="activity_run_dynamics_forearm">Forearm angle</string>
+    <string name="activity_run_dynamics_impact_balance">Impact balance left/right</string>
+    <string name="activity_run_dynamics_contact_balance">Contact balance left/right</string>
+    <string name="activity_run_dynamics_note">Worked out by OpenWatch from the watch\'s motion sensors. Ground contact and flight are estimated at the wrist; the balance also reflects the arm the watch is worn on.</string>
 </resources>

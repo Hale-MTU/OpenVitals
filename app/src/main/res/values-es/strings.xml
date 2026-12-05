@@ -3830,6 +3830,7 @@
     <string name="openwatch_capability_recording">Mantener tu reloj transmitiendo mientras grabas</string>
     <string name="openwatch_capability_live">Usar la frecuencia cardiaca de tu reloj mientras grabas</string>
     <string name="openwatch_capability_settings">Compartir tu objetivo diario de hidratación y tus unidades</string>
+    <string name="openwatch_capability_dynamics">Leer la dinámica de tus carreras desde el reloj</string>
     <string name="openwatch_just_now">ahora mismo</string>
     <string name="body_profile_openwatch_synced">Sincronizado con OpenWatch</string>
     <string name="body_profile_openwatch_synced_updated">Sincronizado con OpenWatch · actualizado %1$s</string>
@@ -3926,4 +3927,17 @@
     <string name="watch_workout_done">Hecho</string>
     <string name="caffeine_pref_effective_half_life_capped">Vida media efectiva %1$d min, el límite superior: otros factores no cambian nada</string>
     <string name="caffeine_pref_effective_sleep_threshold">Umbral efectivo de sueño %1$d mg, con sensibilidad al sueño y habituación</string>
+    <string name="activity_run_dynamics_title">Dinámica de carrera</string>
+    <string name="activity_run_dynamics_usual">Ø: media de tus carreras anteriores en los últimos 90 días (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø aparece tras tres carreras con dinámica de carrera.</string>
+    <string name="activity_run_dynamics_cadence">Cadencia</string>
+    <string name="activity_run_dynamics_contact">Contacto con el suelo (estimación)</string>
+    <string name="activity_run_dynamics_flight">Tiempo de vuelo (estimación)</string>
+    <string name="activity_run_dynamics_step_variability">Variabilidad del tiempo de paso</string>
+    <string name="activity_run_dynamics_impact">Impacto en la muñeca</string>
+    <string name="activity_run_dynamics_swing">Balanceo del brazo</string>
+    <string name="activity_run_dynamics_forearm">Ángulo del antebrazo</string>
+    <string name="activity_run_dynamics_impact_balance">Equilibrio de impacto izq./der.</string>
+    <string name="activity_run_dynamics_contact_balance">Equilibrio de contacto izq./der.</string>
+    <string name="activity_run_dynamics_note">Calculado por OpenWatch con los sensores de movimiento del reloj. El contacto y el vuelo se estiman en la muñeca; el equilibrio también refleja el brazo en el que llevas el reloj.</string>
 </resources>

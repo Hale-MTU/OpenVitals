@@ -3799,6 +3799,7 @@
     <string name="openwatch_capability_recording">Hoida kell salvestamise ajal saatmas</string>
     <string name="openwatch_capability_live">Kasutada salvestamise ajal kella pulssi</string>
     <string name="openwatch_capability_settings">Jagada päevast vedelikueesmärki ja ühikuid</string>
+    <string name="openwatch_capability_dynamics">Loe oma jooksude dünaamikat kellast</string>
     <string name="openwatch_just_now">just praegu</string>
     <string name="body_profile_openwatch_synced">Sünkroonis OpenWatchiga</string>
     <string name="body_profile_openwatch_synced_updated">Sünkroonis OpenWatchiga · uuendatud %1$s</string>
@@ -3893,4 +3894,17 @@
     <string name="watch_workout_hrr_1">Pulsi taastumine 1 minuti järel: %1$d bpm</string>
     <string name="watch_workout_hrr_2">Pulsi taastumine 2 minuti järel: %1$d bpm</string>
     <string name="watch_workout_done">Valmis</string>
+    <string name="activity_run_dynamics_title">Jooksudünaamika</string>
+    <string name="activity_run_dynamics_usual">Ø: sinu varasemate jooksude keskmine viimase 90 päeva jooksul (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø ilmub pärast kolme jooksudünaamikaga jooksu.</string>
+    <string name="activity_run_dynamics_cadence">Kadents</string>
+    <string name="activity_run_dynamics_contact">Maakontakt (hinnang)</string>
+    <string name="activity_run_dynamics_flight">Lennuaeg (hinnang)</string>
+    <string name="activity_run_dynamics_step_variability">Sammuaja varieeruvus</string>
+    <string name="activity_run_dynamics_impact">Löök randmel</string>
+    <string name="activity_run_dynamics_swing">Käe õõtsumine</string>
+    <string name="activity_run_dynamics_forearm">Käsivarre nurk</string>
+    <string name="activity_run_dynamics_impact_balance">Löögi tasakaal vasak/parem</string>
+    <string name="activity_run_dynamics_contact_balance">Kontakti tasakaal vasak/parem</string>
+    <string name="activity_run_dynamics_note">OpenWatch arvutas selle kella liikumisanduritest. Maakontakt ja lennuaeg on hinnatud randmelt; tasakaal peegeldab ka kätt, millel kella kannad.</string>
 </resources>

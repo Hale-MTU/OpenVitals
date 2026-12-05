@@ -3799,6 +3799,7 @@
     <string name="openwatch_capability_recording">Deine Uhr beim Aufzeichnen weiter senden lassen</string>
     <string name="openwatch_capability_live">Die Herzfrequenz deiner Uhr beim Aufzeichnen nutzen</string>
     <string name="openwatch_capability_settings">Dein tägliches Hydrierungsziel und deine Einheiten teilen</string>
+    <string name="openwatch_capability_dynamics">Laufdynamik deiner Läufe von der Uhr lesen</string>
     <string name="openwatch_just_now">gerade eben</string>
     <string name="body_profile_openwatch_synced">Mit OpenWatch synchron gehalten</string>
     <string name="body_profile_openwatch_synced_updated">Mit OpenWatch synchron gehalten · aktualisiert %1$s</string>
@@ -3893,4 +3894,17 @@
     <string name="watch_workout_hrr_1">Herzfrequenzerholung nach 1 Minute: %1$d bpm</string>
     <string name="watch_workout_hrr_2">Herzfrequenzerholung nach 2 Minuten: %1$d bpm</string>
     <string name="watch_workout_done">Fertig</string>
+    <string name="activity_run_dynamics_title">Laufdynamik</string>
+    <string name="activity_run_dynamics_usual">Ø: Mittel deiner früheren Läufe der letzten 90 Tage (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø erscheint nach drei Läufen mit Laufdynamik.</string>
+    <string name="activity_run_dynamics_cadence">Kadenz</string>
+    <string name="activity_run_dynamics_contact">Bodenkontakt (Schätzung)</string>
+    <string name="activity_run_dynamics_flight">Flugzeit (Schätzung)</string>
+    <string name="activity_run_dynamics_step_variability">Variabilität der Schrittzeit</string>
+    <string name="activity_run_dynamics_impact">Aufprall am Handgelenk</string>
+    <string name="activity_run_dynamics_swing">Armschwung</string>
+    <string name="activity_run_dynamics_forearm">Unterarmwinkel</string>
+    <string name="activity_run_dynamics_impact_balance">Aufprall-Balance links/rechts</string>
+    <string name="activity_run_dynamics_contact_balance">Kontakt-Balance links/rechts</string>
+    <string name="activity_run_dynamics_note">Von OpenWatch aus den Bewegungssensoren der Uhr berechnet. Bodenkontakt und Flugzeit sind am Handgelenk geschätzt; die Balance spiegelt auch den Arm wider, an dem die Uhr getragen wird.</string>
 </resources>
