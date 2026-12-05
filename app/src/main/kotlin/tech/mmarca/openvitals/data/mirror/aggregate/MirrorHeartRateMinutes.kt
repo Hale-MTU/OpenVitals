@@ -159,7 +159,8 @@ internal class MirrorHeartRateMinutes(
         val earliest = records.earliestStart(HeartRateCode) ?: return null
         val latest = records.latestStart(HeartRateCode) ?: return null
         val end = records.latestEndSince(HeartRateCode, latest - MaxRecordMillis) ?: latest
-        return floorMinute(earliest)..ceilMinute(maxOf(end, latest + 1))
+        // A sample may sit on its record's end: the minute holding that instant is in reach.
+        return floorMinute(earliest)..ceilMinute(maxOf(end, latest) + 1)
     }
 
     /** The part of this span inside [reach], as `first..last` bounds; empty when `last <= first`. */

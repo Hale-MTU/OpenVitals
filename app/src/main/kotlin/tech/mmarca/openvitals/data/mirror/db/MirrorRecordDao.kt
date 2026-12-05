@@ -63,15 +63,16 @@ interface MirrorRecordDao {
     ): List<MirrorRecordEntity>
 
     /**
-     * Records of [type] that start in `[earliestMillis, toMillis)` and end after [fromMillis]: those
-     * that overlap `[fromMillis, toMillis)`, for a record no longer than the reach back to
-     * [earliestMillis]. Oldest first, after the row at ([afterMillis], [afterRowId]).
+     * Records of [type] that start in `[earliestMillis, toMillis)` and end at or after [fromMillis]:
+     * those that can hold a sample in `[fromMillis, toMillis)`, for a record no longer than the
+     * reach back to [earliestMillis]. A record's last sample may sit on its end, and a record may
+     * end where it starts. Oldest first, after the row at ([afterMillis], [afterRowId]).
      */
     @Query(
         """
         SELECT * FROM mirror_records
         WHERE type = :type AND start_millis >= MAX(:earliestMillis, :afterMillis) AND start_millis < :toMillis
-          AND end_millis > :fromMillis
+          AND end_millis >= :fromMillis
           AND (start_millis > :afterMillis OR (start_millis = :afterMillis AND row_id > :afterRowId))
         ORDER BY start_millis ASC, row_id ASC
         LIMIT :limit

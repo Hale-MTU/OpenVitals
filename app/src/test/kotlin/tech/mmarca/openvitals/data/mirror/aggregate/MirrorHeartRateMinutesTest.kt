@@ -111,6 +111,28 @@ class MirrorHeartRateMinutesTest {
     }
 
     @Test
+    fun `a record ending on an hour, its last sample on its end, counts that sample in the next hour`() = runTest {
+        val hour = day0.plusSeconds(9 * 3_600L)
+        val endsOnTheHour = HeartRateRecord(
+            startTime = hour.minusSeconds(60),
+            startZoneOffset = ZoneOffset.UTC,
+            endTime = hour,
+            endZoneOffset = ZoneOffset.UTC,
+            samples = listOf(HeartRateRecord.Sample(hour.minusSeconds(60), 64), HeartRateRecord.Sample(hour, 66)),
+            metadata = MirrorSampleRecords.metadata(id = "hr-edge", clientRecordId = "edge", origin = watch),
+        )
+        seed(listOf(endsOnTheHour))
+        minutes.forgetAll()
+        minutes.build(maxSteps = 100)
+        val end = day0.plus(Duration.ofDays(1))
+
+        assertThat(mirror.aggregateGroupByDuration(metrics, day0, end, Duration.ofHours(1)).heartRate())
+            .isEqualTo(plain.aggregateGroupByDuration(metrics, day0, end, Duration.ofHours(1)).heartRate())
+        assertThat(mirror.aggregate(metrics, hour, hour.plusSeconds(1)).heartRate())
+            .isEqualTo(plain.aggregate(metrics, hour, hour.plusSeconds(1)).heartRate())
+    }
+
+    @Test
     fun `a record written or deleted later is in the next answer, its minutes built before it`() = runTest {
         seed(seedRecords())
         minutes.forgetAll()
