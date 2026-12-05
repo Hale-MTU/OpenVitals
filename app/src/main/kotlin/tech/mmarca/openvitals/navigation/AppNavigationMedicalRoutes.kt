@@ -1,7 +1,5 @@
 package tech.mmarca.openvitals.navigation
 
-import tech.mmarca.openvitals.BuildConfig
-import tech.mmarca.openvitals.domain.model.MedicalRecordRef
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -90,16 +88,9 @@ internal fun NavGraphBuilder.medicalRecordsRoutes(
             dateTimeFormatterProvider = dateTimeFormatterProvider,
             onDeleted = { navController.popBackStack() },
             onEdit = { kind, id -> navController.navigate(Screen.MedicalRecordEntry.createRoute(kind, id)) { launchSingleTop = true } },
-            // Not released yet: offered where the Medications row in Settings is listed.
-            onTrackMedication = { ref: MedicalRecordRef ->
-                navController.navigate(Screen.MedicationEditor.createRouteFromRecord(ref)) { launchSingleTop = true }
-            }.takeIf { BuildConfig.OPENVITALS_DIAGNOSTICS },
-            onOpenMedication = { id: String ->
-                navController.navigate(Screen.MedicationDetail.createRoute(id)) { launchSingleTop = true }
-            }.takeIf { BuildConfig.OPENVITALS_DIAGNOSTICS },
-            onEditMedication = { id: String ->
-                navController.navigate(Screen.MedicationEditor.createRoute(id)) { launchSingleTop = true }
-            }.takeIf { BuildConfig.OPENVITALS_DIAGNOSTICS },
+            onTrackMedication = { ref -> navController.navigate(Screen.MedicationEditor.createRouteFromRecord(ref)) { launchSingleTop = true } },
+            onOpenMedication = { id -> navController.navigate(Screen.MedicationDetail.createRoute(id)) { launchSingleTop = true } },
+            onEditMedication = { id -> navController.navigate(Screen.MedicationEditor.createRoute(id)) { launchSingleTop = true } },
         )
     }
 }

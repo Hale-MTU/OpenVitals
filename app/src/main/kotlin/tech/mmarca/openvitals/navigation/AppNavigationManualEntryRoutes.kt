@@ -6,7 +6,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import tech.mmarca.openvitals.BuildConfig
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
 import tech.mmarca.healthcalculations.model.VitalsMeasurementType
@@ -86,11 +85,8 @@ internal fun NavGraphBuilder.manualEntryRoutes(
                 onOpenWorkoutPlans = {
                     navController.navigate(Screen.WorkoutPlans.route)
                 },
-                // Not released yet: listed where the Medications row in Settings is.
-                onOpenMedications = if (BuildConfig.OPENVITALS_DIAGNOSTICS) {
-                    { navController.navigate(Screen.Medications.route) }
-                } else {
-                    null
+                onOpenMedications = {
+                    navController.navigate(Screen.Medications.route)
                 },
             )
         }

@@ -40,6 +40,11 @@ enum class SettingsSection(
         titleRes = R.string.settings_cycle_group_title,
         summaryRes = R.string.settings_cycle_group_body,
     ),
+    /** Opens the medications screen, where the reminder switches are. */
+    MEDICATIONS(
+        titleRes = R.string.medications_title,
+        summaryRes = R.string.settings_medications_group_body,
+    ),
     DATA_IMPORT(
         titleRes = R.string.settings_data_transfer_group_title,
         summaryRes = R.string.settings_data_transfer_group_body,
@@ -60,11 +65,6 @@ enum class SettingsSection(
     HEALTH_CONNECT(
         titleRes = R.string.settings_health_connect_group_title,
         summaryRes = R.string.settings_health_connect_group_body,
-    ),
-    /** Shown only in a diagnostics build until medication reminders have passed their checks on phones. */
-    MEDICATIONS(
-        titleRes = R.string.medications_title,
-        summaryRes = R.string.settings_medications_group_body,
     ),
     DEBUG_DIAGNOSTICS(
         titleRes = R.string.settings_debug_diagnostics_group_title,

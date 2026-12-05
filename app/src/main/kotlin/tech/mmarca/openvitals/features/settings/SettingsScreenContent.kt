@@ -203,5 +203,5 @@ private fun LazyListScope.healthConnectCards(
     item { SettingsCardSpacer() }
 }
 
-/** The sections a release build does not list: the developer tools, and a feature not released yet. */
-private val DiagnosticsOnlySections = setOf(SettingsSection.DEBUG_DIAGNOSTICS, SettingsSection.MEDICATIONS)
+/** The sections a release build does not list: the developer tools. */
+private val DiagnosticsOnlySections = setOf(SettingsSection.DEBUG_DIAGNOSTICS)
