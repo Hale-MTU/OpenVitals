@@ -109,6 +109,14 @@ interface MirrorRecordDao {
     @Query("SELECT * FROM mirror_records WHERE type = :type AND client_record_id IN (:clientRecordIds)")
     suspend fun byClientRecordIds(type: Int, clientRecordIds: List<String>): List<MirrorRecordEntity>
 
+    /** [byHcIds] without the records. */
+    @Query("SELECT $KeyColumns FROM mirror_records WHERE hc_id IN (:hcIds)")
+    suspend fun keysByHcIds(hcIds: List<String>): List<MirrorRecordKey>
+
+    /** [byClientRecordIds] without the records. */
+    @Query("SELECT $KeyColumns FROM mirror_records WHERE type = :type AND client_record_id IN (:clientRecordIds)")
+    suspend fun keysByClientRecordIds(type: Int, clientRecordIds: List<String>): List<MirrorRecordKey>
+
     /** Removes the records Health Connect says are gone. Ids the copy never held are ignored. */
     @Query("DELETE FROM mirror_records WHERE hc_id IN (:hcIds)")
     suspend fun deleteByHcIds(hcIds: List<String>): Int
@@ -136,5 +144,9 @@ interface MirrorRecordDao {
     companion object {
         /** SQLite before 3.32 binds at most 999 values in one statement. */
         const val MaxBoundIds = 500
+
+        /** The columns of [MirrorRecordKey]. */
+        const val KeyColumns = "row_id, mirror_id, hc_id, type, start_millis, end_millis, origin_package, " +
+            "client_record_id, client_record_version, sync_state, local_id"
     }
 }

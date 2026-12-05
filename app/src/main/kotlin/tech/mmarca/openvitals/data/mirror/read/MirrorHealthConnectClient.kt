@@ -179,7 +179,7 @@ internal class MirrorHealthConnectClient(
         val type = checkNotNull(MirrorRecordType.of(record::class))
         val clientId = record.metadata.clientRecordId
         val existing = clientId?.let { id ->
-            records.byClientRecordIds(type.code, listOf(id)).firstOrNull { it.originPackage == ownPackage }
+            records.keysByClientRecordIds(type.code, listOf(id)).firstOrNull { it.originPackage == ownPackage }
         }
         val encoded = MirrorRecordCodec.encode(record)
         if (existing != null) {

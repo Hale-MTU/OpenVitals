@@ -16,6 +16,7 @@ import tech.mmarca.openvitals.data.mirror.db.MirrorChangeTokenEntity
 import tech.mmarca.openvitals.data.mirror.db.MirrorMetaEntity
 import tech.mmarca.openvitals.data.mirror.db.MirrorRecordDao
 import tech.mmarca.openvitals.data.mirror.db.MirrorRecordEntity
+import tech.mmarca.openvitals.data.mirror.db.MirrorRecordKey
 import tech.mmarca.openvitals.data.mirror.db.MirrorTypeStateEntity
 import tech.mmarca.openvitals.data.mirror.db.SyncState
 import tech.mmarca.openvitals.data.mirror.db.copyRow
@@ -235,12 +236,12 @@ internal class MirrorPullEngine(
                 if (upserted.isNotEmpty()) {
                     val merged = incoming(upserted)
                     // The span a record had before the change counts too: it may have moved.
-                    changed(records.byHcIdsChunked(merged.mapNotNull { it.hcId }))
+                    changedKeys(records.keysByHcIdsChunked(merged.mapNotNull { it.hcId }))
                     records.upsert(merged)
                     changed(merged)
                 }
                 if (deleted.isNotEmpty()) {
-                    changed(records.byHcIdsChunked(deleted))
+                    changedKeys(records.keysByHcIdsChunked(deleted))
                     deleted.chunked(MirrorRecordDao.MaxBoundIds).forEach { records.deleteByHcIds(it) }
                 }
                 state.putChangeToken(
@@ -376,7 +377,7 @@ internal class MirrorPullEngine(
     private suspend fun removeGone(type: MirrorRecordType, fromMillis: Long, toMillis: Long, seen: Set<String>) {
         val gone = records.hcIdsBetween(type.code, fromMillis, toMillis).filterNot { it in seen }
         if (gone.isEmpty()) return
-        changed(records.byHcIdsChunked(gone))
+        changedKeys(records.keysByHcIdsChunked(gone))
         gone.chunked(MirrorRecordDao.MaxBoundIds).forEach { records.deleteByHcIds(it) }
     }
 
@@ -393,7 +394,7 @@ internal class MirrorPullEngine(
         val outbox = database.outboxDao()
         val hcIds = rows.mapNotNull { it.hcId }
         val deletedHere = hcIds.chunked(MirrorRecordDao.MaxBoundIds).flatMap { outbox.tombstonedHcIds(it) }.toHashSet()
-        val held = records.byHcIdsChunked(hcIds).associateBy { it.hcId }
+        val held = records.keysByHcIdsChunked(hcIds).associateBy { it.hcId }
         val out = ArrayList<MirrorRecordEntity>(rows.size)
         for (row in rows) {
             if (row.hcId in deletedHere) continue
@@ -406,7 +407,7 @@ internal class MirrorPullEngine(
             val clientId = row.clientRecordId
             if (clientId != null && row.originPackage == access.ownPackage) {
                 if (outbox.tombstonedClientIds(row.type, listOf(clientId)).isNotEmpty()) continue
-                val unsaved = records.byClientRecordIds(row.type, listOf(clientId))
+                val unsaved = records.keysByClientRecordIds(row.type, listOf(clientId))
                     .firstOrNull { it.originPackage == access.ownPackage && it.hcId == null }
                 if (unsaved != null) {
                     records.deleteByMirrorIds(listOf(unsaved.mirrorId))
@@ -427,8 +428,17 @@ internal class MirrorPullEngine(
         }
     }
 
-    private suspend fun MirrorRecordDao.byHcIdsChunked(ids: List<String>): List<MirrorRecordEntity> =
-        ids.chunked(MirrorRecordDao.MaxBoundIds).flatMap { byHcIds(it) }
+    /** [changed] for rows read without their records: the span a record had before it changed. */
+    private suspend fun changedKeys(keys: List<MirrorRecordKey>) {
+        val sink = aggregates ?: return
+        for (key in keys) {
+            val type = MirrorRecordType.ofCode(key.type) ?: continue
+            sink.recordsChanged(type, key.startMillis, key.endMillis)
+        }
+    }
+
+    private suspend fun MirrorRecordDao.keysByHcIdsChunked(ids: List<String>): List<MirrorRecordKey> =
+        ids.chunked(MirrorRecordDao.MaxBoundIds).flatMap { keysByHcIds(it) }
 
     companion object {
         const val DefaultWindowBudget = 60

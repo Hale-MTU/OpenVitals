@@ -78,3 +78,21 @@ object PushError {
     /** Health Connect refused the record itself. */
     const val Refused = 2
 }
+
+/**
+ * A row of [MirrorRecordEntity] without its record: what matching a row and marking its span need.
+ * Read where the payload would only be loaded to be thrown away.
+ */
+class MirrorRecordKey(
+    @ColumnInfo(name = "row_id") val rowId: Long,
+    @ColumnInfo(name = "mirror_id") val mirrorId: String,
+    @ColumnInfo(name = "hc_id") val hcId: String?,
+    @ColumnInfo(name = "type") val type: Int,
+    @ColumnInfo(name = "start_millis") val startMillis: Long,
+    @ColumnInfo(name = "end_millis") val endMillis: Long,
+    @ColumnInfo(name = "origin_package") val originPackage: String,
+    @ColumnInfo(name = "client_record_id") val clientRecordId: String?,
+    @ColumnInfo(name = "client_record_version") val clientRecordVersion: Long,
+    @ColumnInfo(name = "sync_state") val syncState: Int,
+    @ColumnInfo(name = "local_id") val localId: String?,
+)
