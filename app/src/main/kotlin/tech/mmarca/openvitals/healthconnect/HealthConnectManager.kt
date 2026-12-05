@@ -415,6 +415,12 @@ class HealthConnectManager @Inject constructor(
     ): Map<LocalDate, Double> =
         heartReader.readDailyHeartRateAverages(startDate, endDate)
 
+    suspend fun readDailyHeartRateMeans(
+        startDate: LocalDate,
+        endDate: LocalDate,
+    ): Map<LocalDate, Double>? =
+        heartReader.readDailyHeartRateMeans(startDate, endDate)
+
     suspend fun readRestingHeartRate(date: LocalDate): Long? =
         heartReader.readRestingHeartRate(date)
 

@@ -123,6 +123,22 @@ internal class MirrorHeartRateMinutes(
     }
 
     /**
+     * Each local day's mean of its minutes' means (all apps' samples of a minute together) in
+     * `[fromMillis, toMillis)`, a day being [dateOf] a quarter hour's start: every zone's offset is
+     * a whole number of quarter hours. Null when the minutes there cannot be trusted yet.
+     */
+    suspend fun dayMeans(fromMillis: Long, toMillis: Long, dateOf: (Long) -> java.time.LocalDate): Map<java.time.LocalDate, Double>? {
+        if (!ready(fromMillis, toMillis)) return null
+        val days = HashMap<java.time.LocalDate, DoubleArray>()
+        for (quarter in dao.quarterMeans(fromMillis, toMillis)) {
+            val day = days.getOrPut(dateOf(quarter.quarter * QuarterMillis)) { DoubleArray(2) }
+            day[0] += quarter.sumOfMeans
+            day[1] += quarter.minutes.toDouble()
+        }
+        return days.mapValues { (_, day) -> day[0] / day[1] }
+    }
+
+    /**
      * One step of [span]: the newest day of it built from the records. Returns what is left of the
      * span, or null when it is done. Run under [building].
      */
@@ -267,6 +283,7 @@ internal class MirrorHeartRateMinutes(
         const val MaxRecordMillis = 30L * 60 * 60 * 1000
 
         const val MinuteMillis = 60_000L
+        private const val QuarterMillis = 15 * MinuteMillis
         private const val DayMillis = 24L * 60 * 60 * 1000
 
         /** Waiting minutes a read builds itself first; more is left to [build] and asked as before. */

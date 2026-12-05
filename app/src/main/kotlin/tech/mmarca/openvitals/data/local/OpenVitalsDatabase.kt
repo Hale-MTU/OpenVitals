@@ -17,8 +17,6 @@ import tech.mmarca.openvitals.data.local.cycle.PillIntakeEntity
 import tech.mmarca.openvitals.data.local.food.FoodDao
 import tech.mmarca.openvitals.data.local.food.FoodEntity
 import tech.mmarca.openvitals.data.local.food.FoodNutrientEntity
-import tech.mmarca.openvitals.data.local.heartratecache.HeartRateDayCacheDao
-import tech.mmarca.openvitals.data.local.heartratecache.HeartRateDayEntity
 import tech.mmarca.openvitals.data.local.medical.MedicalDocumentDao
 import tech.mmarca.openvitals.data.local.medical.MedicalDocumentEntity
 import tech.mmarca.openvitals.data.local.medical.MedicalDocumentRecordEntity
@@ -40,7 +38,6 @@ import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyCursorEntity
         BodyEnergyDayEntity::class,
         BodyEnergyBucketEntity::class,
         SyncedRecordOriginEntity::class,
-        HeartRateDayEntity::class,
         FoodEntity::class,
         FoodNutrientEntity::class,
         CycleJournalEntryEntity::class,
@@ -67,7 +64,6 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
 
     abstract fun syncedRecordOriginDao(): SyncedRecordOriginDao
 
-    abstract fun heartRateDayCacheDao(): HeartRateDayCacheDao
 
     abstract fun foodDao(): FoodDao
 
@@ -82,7 +78,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
 
     companion object {
         /** Raise it with a new migration in [ALL_MIGRATIONS], and commit the schema file Room then writes. */
-        const val VERSION = 21
+        const val VERSION = 22
 
         val MIGRATION_1_3 = beverageMigration(1)
         val MIGRATION_2_3 = beverageMigration(2)
@@ -237,6 +233,17 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
         }
 
         /**
+         * Drops `heart_rate_days`, the cache of each day's time-weighted heart rate. The local copy
+         * of Health Connect keeps heart rate by the minute, which gives every day of a range in one
+         * query; until its minutes are built, the newest days are read from samples as before.
+         */
+        val MIGRATION_21_22 = object : Migration(21, 22) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS `heart_rate_days`")
+            }
+        }
+
+        /**
          * Every migration, in one place. The database builder takes this list, so a migration
          * cannot be written and then left out of it.
          */
@@ -262,6 +269,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                 MIGRATION_18_19,
                 MIGRATION_19_20,
                 MIGRATION_20_21,
+                MIGRATION_21_22,
             )
 
         /** `ALTER TABLE ADD COLUMN`, skipped when an earlier creation already carries the column. */

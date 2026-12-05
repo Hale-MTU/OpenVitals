@@ -279,4 +279,14 @@ class OpenVitalsDatabaseMigrationTest {
         verify { db.execSQL("DELETE FROM `vitals_sync_cursors` WHERE `metric` != 'bodyEnergyChain.v1'") }
         verify(exactly = 2) { db.execSQL(any()) }
     }
+
+    @Test
+    fun `migration 21 to 22 drops the heart rate day cache`() {
+        val db = mockk<SupportSQLiteDatabase>(relaxed = true)
+
+        OpenVitalsDatabase.MIGRATION_21_22.migrate(db)
+
+        verify { db.execSQL("DROP TABLE IF EXISTS `heart_rate_days`") }
+        verify(exactly = 1) { db.execSQL(any()) }
+    }
 }

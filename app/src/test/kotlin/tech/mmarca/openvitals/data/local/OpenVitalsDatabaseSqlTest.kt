@@ -9,7 +9,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
-import tech.mmarca.openvitals.data.local.heartratecache.HeartRateDayEntity
+import tech.mmarca.openvitals.data.local.beverage.BeverageEntity
 
 class OpenVitalsDatabaseSqlTest {
 
@@ -21,10 +21,17 @@ class OpenVitalsDatabaseSqlTest {
             .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
             .build()
         try {
-            val dao = db.heartRateDayCacheDao()
-            dao.upsert(listOf(HeartRateDayEntity(epochDay = 20_000, signature = "s", averageBpm = 61.5)))
+            val dao = db.beverageDao()
+            dao.insertAll(
+                listOf(
+                    BeverageEntity(
+                        id = "tea", name = "Tea", category = null, volumeMilliliters = 250.0, hydrationMultiplier = 1.0,
+                        isPreloaded = false, isDeleted = false, sortOrder = 0, updatedAtMillis = 5,
+                    ),
+                ),
+            )
 
-            assertThat(dao.daysBetween(19_999, 20_001).single().averageBpm).isEqualTo(61.5)
+            assertThat(dao.beverageById("tea")?.volumeMilliliters).isEqualTo(250.0)
         } finally {
             db.close()
         }

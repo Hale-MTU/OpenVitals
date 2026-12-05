@@ -10,8 +10,10 @@ import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Period
+import java.time.ZoneId
 
 /**
  * What an aggregate answered for one span: a value for each metric that had data, and the apps
@@ -67,6 +69,16 @@ internal interface HealthAggregates {
         end: LocalDateTime,
         slicer: Period,
     ): List<AggregatePeriodBucket>
+}
+
+/**
+ * Aggregates that can also give each local day's time-weighted heart rate: the mean of its minutes'
+ * means, the number the day view shows. Health Connect has no such aggregate; the local copy's
+ * heart rate minutes hold it.
+ */
+internal interface HeartRateDayMeans {
+    /** Each day of `[startDate, endDate]` that has samples, or null when this range cannot be answered. */
+    suspend fun heartRateDayMeans(startDate: LocalDate, endDate: LocalDate, zone: ZoneId): Map<LocalDate, Double>?
 }
 
 /** Health Connect's own aggregates, asked on every call. */

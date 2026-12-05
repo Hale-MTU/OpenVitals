@@ -245,6 +245,16 @@ internal class HeartHealthReader(
         }
     }
 
+    /**
+     * [readDailyHeartRateAverages] without reading a sample: from the local copy's heart rate
+     * minutes, for the whole range at once. Null when the copy cannot give it (minutes not built
+     * yet, the range not copied, no copy).
+     */
+    suspend fun readDailyHeartRateMeans(startDate: LocalDate, endDate: LocalDate): Map<LocalDate, Double>? {
+        val means = support.aggregates() as? HeartRateDayMeans ?: return null
+        return means.heartRateDayMeans(startDate, endDate, ZoneId.systemDefault())
+    }
+
     /** The day's resting rate as the Heart Day shows it: raw samples, minute-bucketed. */
     suspend fun readRestingHeartRate(date: LocalDate): Long? {
         val (start, end) = support.dayRange(date)

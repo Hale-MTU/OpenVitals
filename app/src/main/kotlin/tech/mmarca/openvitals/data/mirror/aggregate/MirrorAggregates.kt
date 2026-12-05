@@ -10,9 +10,11 @@ import tech.mmarca.openvitals.healthconnect.AggregatePeriodBucket
 import tech.mmarca.openvitals.healthconnect.AggregateValues
 import tech.mmarca.openvitals.healthconnect.HealthAggregates
 import tech.mmarca.openvitals.healthconnect.HealthRecordInternals
+import tech.mmarca.openvitals.healthconnect.HeartRateDayMeans
 import tech.mmarca.openvitals.healthconnect.requireHealthConnectAllowed
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Period
 import java.time.ZoneId
@@ -45,7 +47,14 @@ internal class MirrorAggregates(
     private val nowMillis: () -> Long = System::currentTimeMillis,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val heartRate: MirrorHeartRateMinutes? = null,
-) : HealthAggregates {
+) : HealthAggregates, HeartRateDayMeans {
+
+    override suspend fun heartRateDayMeans(startDate: LocalDate, endDate: LocalDate, zone: ZoneId): Map<LocalDate, Double>? {
+        val minutes = heartRate ?: return null
+        val from = startDate.atStartOfDay(zone).toInstant().toEpochMilli()
+        val to = endDate.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        return minutes.dayMeans(from, to) { millis -> Instant.ofEpochMilli(millis).atZone(zone).toLocalDate() }
+    }
 
     override suspend fun aggregate(
         metrics: Set<AggregateMetric<*>>,

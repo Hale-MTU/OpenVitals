@@ -18,7 +18,7 @@ The repo now has one Android app module for the local app. The goal is to keep b
 - Feature repositories: in place for activity, sleep, heart, body, body energy, caffeine, hydration, nutrition, mindfulness, cycle, and vitals
 - Dashboard: still a dedicated day-based summary screen, not a period-detail screen
 - Manual entry: separate from the dashboard and writes explicit user-entered records directly to Health Connect
-- Room is at schema version 21. It holds a derived heart-rate cache plus the tables Health Connect cannot represent (`synced_record_origins`, the food catalog, the cycle journal, cycle exclusions, pill intakes, the index of kept medical documents, and tracked medications with their schedules and dose log); Health Connect remains the source of truth for everything it has a record type for
+- Room is at schema version 22. It holds the tables Health Connect cannot represent (`synced_record_origins`, the food catalog, the cycle journal, cycle exclusions, pill intakes, the index of kept medical documents, and tracked medications with their schedules and dose log); Health Connect remains the source of truth for everything it has a record type for
 - WorkManager is used for user-started Apple Health imports, offline map imports, and the home widget refresh
 - Phone-to-phone Health Connect sync lives under [`features/devicesync`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/devicesync) and runs over Bluetooth Classic RFCOMM
 - A one-time Flutter-to-Kotlin data migrator lives under [`data/migration`](../../app/src/main/kotlin/tech/mmarca/openvitals/data/migration) and runs from `OpenVitalsApp.onCreate()`
@@ -125,9 +125,8 @@ The current app does not need:
 
 It did not need a copy of Health Connect either, and for a long time had none. That changed: a cold dashboard load is some seventy Health Connect calls, each one can be refused, and no amount of narrowing made a year view fast. The app is moving onto one local copy of everything it may read, described under [Health Connect mirror](#health-connect-mirror). There is one copy. Do not add a second, and do not add a cache of anything the copy holds.
 
-One Room cache predates it and stays: `heart_rate_days`, because the day view's average needs every sample of the day, and decoding them all again on each load costs more than the copy saves. It is invalidated by a per-day signature of the hourly aggregates.
-The vitals daily cache, kept because seven vitals types have no Health Connect aggregate, went once those reads came from the copy: migration 20 → 21 drops it.
-Everything else reads the copy, through one reader function per metric and shape.
+The Room caches that predate it are gone. The vitals daily cache, kept because seven vitals types have no Health Connect aggregate, went once those reads came from the copy (migration 20 → 21). `heart_rate_days`, each day's time-weighted heart rate, went once the copy kept heart rate by the minute (migration 21 → 22): the day means of a whole range are one query there.
+Every metric reads the copy, through one reader function per metric and shape.
 
 ### 7. Keep module boundaries proportional
 
@@ -210,7 +209,7 @@ Some repositories are now split into a `data/repository/contract/` interface and
 
 ### Local storage
 
-[`OpenVitalsDatabase`](../../app/src/main/kotlin/tech/mmarca/openvitals/data/local/OpenVitalsDatabase.kt) is at `VERSION = 21`, with migrations declared in its companion object and listed once, in `ALL_MIGRATIONS`, which the database builder takes. Room exports the schema of each version to [`app/schemas`](../../app/schemas); the files are committed.
+[`OpenVitalsDatabase`](../../app/src/main/kotlin/tech/mmarca/openvitals/data/local/OpenVitalsDatabase.kt) is at `VERSION = 22`, with migrations declared in its companion object and listed once, in `ALL_MIGRATIONS`, which the database builder takes. Room exports the schema of each version to [`app/schemas`](../../app/schemas); the files are committed.
 
 To change the schema: raise `VERSION`, write the migration, add it to `ALL_MIGRATIONS`, build once, and commit the new schema file. `OpenVitalsDatabaseSchemaTest` fails until all of that is done: it replays every migration's statements and compares the tables they leave with the exported schema. It can do that on the JVM because the migrations only create and drop tables. A migration that alters a table needs a real database, so add `room-testing` and a `MigrationTestHelper` test with it; the exported schemas are what that helper reads.
 
@@ -220,7 +219,6 @@ To change the schema: raise `VERSION`, write the migration, add it to `ALL_MIGRA
 | `body_energy_days`, `body_energy_buckets` | `data/local/bodyenergy` | the Body Energy chain, moved off SharedPreferences in migration 4 → 5 |
 | `vitals_sync_cursors` | `data/local/bodyenergy` | one row: where the Body Energy chain has reached. The table once also held the vitals daily cache's change tokens, beside `vitals_daily_aggregates`; migration 20 → 21 drops that table and those rows |
 | `synced_record_origins` | `data/local/syncorigin` | the source app of each record received from another phone, added in migration 6 → 7 |
-| `heart_rate_days` | `data/local/heartratecache` | each day's heart-rate average from raw samples, read again when the day's hourly aggregates change, added in migration 10 → 11 |
 | `foods`, `food_nutrients` | `data/local/food` | the user's food catalog and each food's nutrients, added in migration 11 → 12 (a food's `updated_at_millis` in 19 → 20, as for drinks); a logged portion is a Health Connect nutrition record, not a row |
 | `cycle_journal_entries`, `cycle_exclusions` | `data/local/cycle` | the cycle day log Health Connect has no record type for (pain, mood, energy, desire, symptoms, notes, pregnancy test, temperature disturbances, cervical sensation, cervix opening, firmness and position) and the cycles kept out of the estimate, added in migration 12 → 13; the cervix and desire columns in 16 → 17 |
 | `pill_intakes` | `data/local/cycle` | the days the contraceptive pill was marked as taken; the scheme itself is a cycle preference, added in migration 13 → 14 |
@@ -773,7 +771,7 @@ For example, [`MetricCard.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/
 
 ### 4. Background work is narrow and explicit
 
-Room-backed caching in `OpenVitalsDatabase` is intentionally narrow: the heart-rate day averages and the beverage catalog. Raw Health Connect records have one place, the [Health Connect mirror](#health-connect-mirror), and no table of `OpenVitalsDatabase` may hold them.
+Room-backed caching in `OpenVitalsDatabase` is intentionally narrow: the beverage catalog. `heart_rate_days` (added in 10 → 11) and the vitals daily cache were dropped once the copy answered what they held. Raw Health Connect records have one place, the [Health Connect mirror](#health-connect-mirror), and no table of `OpenVitalsDatabase` may hold them.
 The dashboard and daily readiness read the mirror on every load.
 The sync table (`synced_record_origins`) exists because Health Connect has no record type for a record's source phone.
 
