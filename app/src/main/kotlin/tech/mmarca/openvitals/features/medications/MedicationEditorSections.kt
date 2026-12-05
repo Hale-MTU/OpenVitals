@@ -30,7 +30,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
-import java.util.Locale
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.domain.medical.SummaryField
@@ -55,14 +54,12 @@ internal fun MedicationIdentitySection(
     onChange: Change,
     onNameChange: (String) -> Unit,
     onPick: (MedicineSuggestion) -> Unit,
-    onCatalogCountry: (String?) -> Unit,
 ) {
     OpenVitalsCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             TextEntry(R.string.medical_entry_name_medication, state.name, onValueChange = onNameChange)
             Problem(state, MedicationProblem.NAME_MISSING, R.string.medications_problem_name)
             MedicineSuggestions(state, onPick)
-            MedicineRegister(state, onCatalogCountry)
             TextEntry(R.string.medications_field_nickname, state.nickname) { nickname -> onChange { it.copy(nickname = nickname) } }
             OptionDropdown(
                 label = stringResource(R.string.medications_field_form),
@@ -96,9 +93,13 @@ internal fun MedicationIdentitySection(
     }
 }
 
-/** What the register has for the name typed. A tap takes the name, and with it the substance and the codes the register gives. */
+/**
+ * What the registers have for the name typed, and who published them. A tap takes the name, and
+ * with it the substance and the codes the register gives.
+ */
 @Composable
 private fun MedicineSuggestions(state: MedicationEditorUiState, onPick: (MedicineSuggestion) -> Unit) {
+    if (state.suggestions.isEmpty()) return
     state.suggestions.forEach { suggestion ->
         OpenVitalsListRow(
             title = listOfNotNull(suggestion.name, suggestion.strength).joinToString(" · "),
@@ -106,23 +107,8 @@ private fun MedicineSuggestions(state: MedicationEditorUiState, onPick: (Medicin
             onClick = { onPick(suggestion) },
         )
     }
-}
-
-/** Which country's register names are offered from, and who published it. Shown only where the app carries a register. */
-@Composable
-private fun MedicineRegister(state: MedicationEditorUiState, onCatalogCountry: (String?) -> Unit) {
-    if (state.catalogCountries.isEmpty()) return
-    val locale = LocalConfiguration.current.locales[0]
-    OptionDropdown(
-        label = stringResource(R.string.medications_catalog_register),
-        options = state.catalogCountries,
-        selected = state.catalogCountry,
-        optionText = { code -> registerCountryName(code, locale) },
-        enabled = true,
-        onSelect = onCatalogCountry,
-    )
-    state.catalogSource?.takeIf { it.name.isNotBlank() }?.let { source ->
-        Note(R.string.medications_catalog_hint)
+    Note(R.string.medications_catalog_hint)
+    state.catalogSources.filter { it.name.isNotBlank() }.forEach { source ->
         Text(
             text = stringResource(R.string.medications_catalog_source, source.name, source.dataDate.orEmpty()),
             style = MaterialTheme.typography.bodySmall,
@@ -130,10 +116,6 @@ private fun MedicineRegister(state: MedicationEditorUiState, onCatalogCountry: (
         )
     }
 }
-
-/** The country in the reader's language. Northern Ireland's list has no country code of its own, so it reads as the United Kingdom. */
-internal fun registerCountryName(code: String, locale: Locale): String =
-    Locale.Builder().setRegion(if (code == "xi") "GB" else code.uppercase()).build().getDisplayCountry(locale).ifBlank { code.uppercase() }
 
 /** When it is taken: which days, and for a schedule with dose days, at which times and how much each time. */
 @Composable

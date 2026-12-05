@@ -266,7 +266,6 @@
         <item quantity="two">ב-7 הימים האחרונים, %d תזכורות הגיעו באיחור או לא הגיעו כלל.</item>
         <item quantity="other">ב-7 הימים האחרונים, %d תזכורות הגיעו באיחור או לא הגיעו כלל.</item>
     </plurals>
-    <string name="medications_catalog_register">מרשם תרופות</string>
     <string name="medications_catalog_hint">השמות מוצעים מתוך מרשם ציבורי של תרופות מאושרות. אלה שמות בלבד: דבר לא נבדק לגבי התרופה.</string>
     <string name="medications_catalog_source">שמות מתוך: %1$s. נתונים מיום %2$s.</string>
     <string name="medications_record_mirrored">התרופה הזו נמצאת גם ברשומות הרפואיות שלך, עם המינון ולוח הזמנים שלה.</string>

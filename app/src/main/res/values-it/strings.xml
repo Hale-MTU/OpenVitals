@@ -4057,7 +4057,6 @@
         <item quantity="many">Negli ultimi 7 giorni, %d di promemoria sono arrivati in ritardo o non sono arrivati.</item>
         <item quantity="other">Negli ultimi 7 giorni, %d promemoria sono arrivati in ritardo o non sono arrivati.</item>
     </plurals>
-    <string name="medications_catalog_register">Registro dei farmaci</string>
     <string name="medications_catalog_hint">I nomi sono proposti da un registro pubblico dei farmaci autorizzati. Sono solo nomi: non viene verificato nulla sul farmaco.</string>
     <string name="medications_catalog_source">Nomi da: %1$s. Dati del %2$s.</string>
     <string name="medications_record_mirrored">Questo farmaco è anche nella tua cartella clinica, con dose e programma.</string>

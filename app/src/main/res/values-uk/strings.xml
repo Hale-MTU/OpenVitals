@@ -4098,7 +4098,6 @@
         <item quantity="many">За останні 7 днів %d нагадувань надійшли із запізненням або не надійшли взагалі.</item>
         <item quantity="other">За останні 7 днів %d нагадування надійшли із запізненням або не надійшли взагалі.</item>
     </plurals>
-    <string name="medications_catalog_register">Реєстр ліків</string>
     <string name="medications_catalog_hint">Назви пропонуються з відкритого реєстру зареєстрованих ліків. Це лише назви: про самі ліки нічого не перевіряється.</string>
     <string name="medications_catalog_source">Назви з: %1$s. Дані станом на %2$s.</string>
     <string name="medications_record_mirrored">Ці ліки є й у ваших медичних записах, із дозою та розкладом.</string>

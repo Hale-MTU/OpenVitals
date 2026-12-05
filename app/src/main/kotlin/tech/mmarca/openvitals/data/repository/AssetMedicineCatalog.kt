@@ -2,9 +2,12 @@ package tech.mmarca.openvitals.data.repository
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import tech.mmarca.openvitals.core.performance.DispatcherProvider
 import tech.mmarca.openvitals.domain.medication.MedicineCatalog
@@ -15,42 +18,45 @@ import tech.mmarca.openvitals.domain.medication.MedicineSuggestion
 /**
  * The medicine lists that ship in the app, under `assets/medicines`, built by
  * `scripts/medicine-catalog`. The app has no network, so a list is as new as the release that
- * carries it. A country's list is read when it is first asked for and kept while the app lives;
- * the medicines authorised for the whole EU are offered in every country.
+ * carries it. Every file there is read into one list, the first time a name is asked for.
+ *
+ * The list is close to a hundred thousand medicines and some tens of megabytes once read, so it
+ * is held only while a screen offers names from it: that screen calls [release] when it closes.
+ * It is read in a scope of its own, since the question that started the reading is dropped at the
+ * next letter typed and the reading should not start over with it.
  */
 @Singleton
 class AssetMedicineCatalog @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val dispatchers: DispatcherProvider,
 ) : MedicineCatalog {
-    private val lists = ConcurrentHashMap<String, MedicineList>()
+    private val scope = CoroutineScope(SupervisorJob() + dispatchers.io)
+    private val lock = Any()
+    private var reading: Deferred<MedicineList>? = null
 
-    override suspend fun countries(): List<String> = withContext(dispatchers.io) {
-        context.assets.list(Folder).orEmpty().filter { it.endsWith(Extension) }.map { it.removeSuffix(Extension) }.filter { it != EuWide }.sorted()
+    override suspend fun sources(): List<MedicineCatalogSource> = list().sources
+
+    override suspend fun suggest(query: String, country: String?, limit: Int): List<MedicineSuggestion> {
+        // Nothing is read for a query too short to match.
+        if (query.trim().length < MedicineList.MinimumQuery) return emptyList()
+        val list = list()
+        return withContext(dispatchers.default) { list.suggest(query, country, limit) }
     }
 
-    override suspend fun source(country: String): MedicineCatalogSource? = list(country)?.source
-
-    override suspend fun suggest(country: String, query: String, limit: Int): List<MedicineSuggestion> =
-        withContext(dispatchers.default) { list(country)?.suggest(query, limit).orEmpty() }
-
-    private suspend fun list(country: String): MedicineList? = lists[country] ?: withContext(dispatchers.io) {
-        val national = read(country) ?: return@withContext null
-        val merged = read(EuWide)?.let { national + it } ?: national
-        lists.putIfAbsent(country, merged) ?: merged
+    override fun release() {
+        synchronized(lock) { reading = null }
     }
 
-    /** Null for a country with no list. Only a name made of letters is ever opened, so nothing typed can name a path. */
-    private fun read(country: String): MedicineList? {
-        if (!country.all { it in 'a'..'z' }) return null
-        return runCatching {
-            context.assets.open("$Folder/$country$Extension").bufferedReader().useLines { MedicineList.parse(it) }
-        }.getOrNull()
-    }
+    private suspend fun list(): MedicineList = synchronized(lock) { reading ?: scope.async { read() }.also { reading = it } }.await()
+
+    /** A file that cannot be read is left out: the names of the others are still offered. */
+    private fun read(): MedicineList =
+        context.assets.list(Folder).orEmpty().filter { it.endsWith(Extension) }.sorted()
+            .mapNotNull { file -> runCatching { context.assets.open("$Folder/$file").bufferedReader().useLines(MedicineList::parse) }.getOrNull() }
+            .fold(MedicineList.Empty, MedicineList::plus)
 
     private companion object {
         const val Folder = "medicines"
         const val Extension = ".tsv"
-        const val EuWide = "eu"
     }
 }

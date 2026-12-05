@@ -26,7 +26,7 @@ class MedicineListTest {
 
     @Test
     fun `a file gives where it came from and every medicine with a name`() {
-        assertThat(list.source).isEqualTo(MedicineCatalogSource("A register", "2026-11-05", "reuse allowed with the source named"))
+        assertThat(list.sources).containsExactly(MedicineCatalogSource("A register", "2026-11-05", "reuse allowed with the source named"))
         assertThat(list.size).isEqualTo(7)
         assertThat(list.suggest("ibuprofeno c").single()).isEqualTo(
             MedicineSuggestion("Ibuprofeno Cinfa", "Ibuprofen", "Oral Use", "Tablet", "600 mg", "M01AE01", "664847"),
@@ -57,13 +57,60 @@ class MedicineListTest {
     }
 
     @Test
-    fun `a second list adds its medicines after the first, under the first one's source`() {
-        val euWide = MedicineList.parse(sequenceOf("# source: Another", "Ibuprofen Everywhere\tIbuprofen"))
+    fun `a second list adds its medicines after the first, and both sources are named once`() {
+        val another = MedicineList.parse(sequenceOf("# source: Another", "Ibuprofen Everywhere\tIbuprofen"))
 
-        val both = list + euWide
+        val both = list + another + another
 
-        assertThat(both.source.name).isEqualTo("A register")
+        assertThat(both.sources.map { it.name }).containsExactly("A register", "Another").inOrder()
         assertThat(both.suggest("ibuprofen e").map { it.name }).containsExactly("Ibuprofen Everywhere")
-        assertThat(both.size).isEqualTo(8)
+        assertThat(both.size).isEqualTo(9)
+        assertThat((MedicineList.Empty + list).sources).isEqualTo(list.sources)
+        assertThat(MedicineList.Empty.suggest("ibu")).isEmpty()
+    }
+
+    /** One list of every country, as the app ships it: the columns it names, and the countries each medicine is in. */
+    private val europe = MedicineList.parse(
+        """
+        # source: Every country
+        # columns: name	substance	route	countries	unknown
+        Ibuprofen AL	Ibuprofen	Oral Use	de
+        Ibuprofen Everywhere	Ibuprofen	Oral Use	eu
+        Ibuprofen Teva	Ibuprofen	Oral Use	at de es	ignored
+        Ibuprofeno Cinfa	Ibuprofen	Oral Use	es
+        Ibuprofeno Farmoz	Ibuprofen	Oral Use	pt
+        Nolotil	Metamizole Magnesium	Oral Use	es
+        Nurofen	Ibuprofen	Oral Use	xi
+        Spedifen	Ibuprofen Arginine	Oral Use	it
+        """.trimIndent().lineSequence(),
+    )
+
+    @Test
+    fun `a file's columns line says which field is which, and one it names that is unknown is skipped`() {
+        assertThat(europe.suggest("nolotil").single()).isEqualTo(MedicineSuggestion("Nolotil", "Metamizole Magnesium", "Oral Use"))
+    }
+
+    @Test
+    fun `a medicine is found whichever country has it`() {
+        assertThat(europe.suggest("nolotil", country = "de").map { it.name }).containsExactly("Nolotil")
+        assertThat(europe.suggest("ibuprofen", limit = 10).map { it.name })
+            .containsExactly("Ibuprofen AL", "Ibuprofen Everywhere", "Ibuprofen Teva", "Ibuprofeno Cinfa", "Ibuprofeno Farmoz", "Nurofen", "Spedifen").inOrder()
+    }
+
+    @Test
+    fun `the medicines of the phone's country and of the whole EU come first, then every other in the same order`() {
+        // In Spain: the names it has, then the names it has not, then their substances.
+        assertThat(europe.suggest("ibuprofen", country = "es", limit = 10).map { it.name })
+            .containsExactly("Ibuprofen Everywhere", "Ibuprofen Teva", "Ibuprofeno Cinfa", "Ibuprofen AL", "Ibuprofeno Farmoz", "Nurofen", "Spedifen").inOrder()
+        // A substance at home is offered before a name abroad.
+        assertThat(europe.suggest("ibu", country = "IT", limit = 3).map { it.name }).containsExactly("Ibuprofen Everywhere", "Spedifen", "Ibuprofen AL").inOrder()
+        assertThat(europe.suggest("ibuprofen", country = "es", limit = 2).map { it.name }).containsExactly("Ibuprofen Everywhere", "Ibuprofen Teva").inOrder()
+    }
+
+    @Test
+    fun `a phone set to the United Kingdom means Northern Ireland's medicines, and a country with none of its own changes nothing`() {
+        assertThat(europe.suggest("ibu", country = "gb", limit = 2).map { it.name }).containsExactly("Ibuprofen Everywhere", "Nurofen").inOrder()
+        assertThat(europe.suggest("ibu", country = "us", limit = 10)).isEqualTo(europe.suggest("ibu", limit = 10))
+        assertThat(europe.suggest("ibu", country = "", limit = 10)).isEqualTo(europe.suggest("ibu", limit = 10))
     }
 }

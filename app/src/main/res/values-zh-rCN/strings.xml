@@ -4016,7 +4016,6 @@
     <plurals name="medications_reminders_late">
         <item quantity="other">最近 7 天内，有 %d 条提醒迟到或未送达。</item>
     </plurals>
-    <string name="medications_catalog_register">药品登记库</string>
     <string name="medications_catalog_hint">名称来自已获批药品的公开登记库。它们只是名称：不会对药物本身做任何核对。</string>
     <string name="medications_catalog_source">名称来源：%1$s。数据日期：%2$s。</string>
     <string name="medications_record_mirrored">此药物也已保存在你的医疗记录中，包含剂量和服药计划。</string>

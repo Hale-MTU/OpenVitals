@@ -1,6 +1,6 @@
 # Scripts
 
-Only one thing made here ships in the app: the medicine name lists that
+Only one thing made here ships in the app: the medicine name list that
 `medicine-catalog/build_ema.py` writes to `app/src/main/assets/medicines`, from the
 EMA's public Article 57 data. It runs on a developer machine (the app has no network),
 its output is committed, and it is run again before a release to refresh the names.

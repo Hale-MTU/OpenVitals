@@ -25,7 +25,6 @@ import kotlinx.serialization.json.jsonObject
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsRepository
-import tech.mmarca.openvitals.data.repository.contract.MedicationPreferences
 import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
 import tech.mmarca.openvitals.domain.medical.FhirSourceGrouper
 import tech.mmarca.openvitals.domain.medical.FhirSummaries
@@ -95,11 +94,9 @@ data class MedicationEditorUiState(
     /** What a pick from the register brought, or the stored medication had. Not shown as fields; saved with the name. */
     val activeIngredient: String = "",
     val codings: List<MedicationCoding> = emptyList(),
-    /** The countries with a register, the one in use (null for none), where its list came from, and what it offers for the name typed. */
-    val catalogCountries: List<String> = emptyList(),
-    val catalogCountry: String? = null,
-    val catalogSource: MedicineCatalogSource? = null,
+    /** What the registers have for the name typed, and who published them. */
     val suggestions: List<MedicineSuggestion> = emptyList(),
+    val catalogSources: List<MedicineCatalogSource> = emptyList(),
     val problems: Set<MedicationProblem> = emptySet(),
     val isSaving: Boolean = false,
     val saved: Boolean = false,
@@ -116,8 +113,7 @@ class MedicationEditorViewModel(
     private val repository: MedicationRepository,
     private val editId: String?,
     private val catalog: MedicineCatalog = EmptyMedicineCatalog,
-    private val preferences: MedicationPreferences? = null,
-    /** The phone's country, as a lowercase ISO code: the register offered until the user picks another. */
+    /** The phone's country, as a lowercase ISO code: its medicines are offered before another country's. */
     private val deviceCountry: () -> String = { Locale.getDefault().country.lowercase() },
     private val clock: () -> ZonedDateTime = ZonedDateTime::now,
     private val newId: () -> String = { UUID.randomUUID().toString() },
@@ -131,7 +127,6 @@ class MedicationEditorViewModel(
     constructor(
         repository: MedicationRepository,
         catalog: MedicineCatalog,
-        preferences: MedicationPreferences,
         recordMirror: MedicationRecordMirror,
         medicalRecords: MedicalRecordsRepository,
         savedStateHandle: SavedStateHandle,
@@ -139,7 +134,6 @@ class MedicationEditorViewModel(
         repository,
         savedStateHandle.get<String>(MEDICATION_ID_ARG)?.takeIf { it.isNotBlank() },
         catalog,
-        preferences,
         recordMirror = recordMirror,
         trackFrom = run {
             val source = savedStateHandle.get<String>(MEDICATION_RECORD_SOURCE_ARG)
@@ -169,7 +163,6 @@ class MedicationEditorViewModel(
     val uiState: StateFlow<MedicationEditorUiState> = _uiState.asStateFlow()
 
     init {
-        viewModelScope.launch { loadCatalog() }
         viewModelScope.launch {
             val id = editId
             if (id == null && trackFrom != null) {
@@ -269,22 +262,19 @@ class MedicationEditorViewModel(
     )
 
     /**
-     * The name as typed. The register is asked for what matches. An ingredient and codes that came
-     * from a pick belonged to the name picked, so typing another name drops them.
+     * The name as typed. Every register is asked for what matches, the phone's country first. An
+     * ingredient and codes that came from a pick belonged to the name picked, so typing another
+     * name drops them.
      */
     fun onNameChange(name: String) {
         val dropPick = pickedHere
         pickedHere = false
         update { if (dropPick) it.copy(name = name, activeIngredient = "", codings = emptyList()) else it.copy(name = name) }
         search?.cancel()
-        val country = _uiState.value.catalogCountry
-        if (country == null) {
-            _uiState.update { it.copy(suggestions = emptyList()) }
-            return
-        }
         search = viewModelScope.launch {
-            val found = runCatching { catalog.suggest(country, name) }.getOrElse { if (it is CancellationException) throw it else emptyList() }
-            _uiState.update { it.copy(suggestions = found) }
+            val found = runCatching { catalog.suggest(name, deviceCountry()) }.getOrElse { if (it is CancellationException) throw it else emptyList() }
+            val sources = if (found.isEmpty()) emptyList() else runCatching { catalog.sources() }.getOrElse { if (it is CancellationException) throw it else emptyList() }
+            _uiState.update { it.copy(suggestions = found, catalogSources = sources) }
         }
     }
 
@@ -308,27 +298,9 @@ class MedicationEditorViewModel(
         }
     }
 
-    /** [country] is a code from the list, or null to turn the suggestions off. The choice is remembered. */
-    fun setCatalogCountry(country: String?) {
-        preferences?.catalogCountry = country ?: MedicationPreferences.NoCatalog
-        viewModelScope.launch {
-            val source = country?.let { runCatching { catalog.source(it) }.getOrNull() }
-            _uiState.update { it.copy(catalogCountry = country, catalogSource = source, suggestions = emptyList()) }
-        }
-    }
-
-    private suspend fun loadCatalog() {
-        val countries = runCatching { catalog.countries() }.getOrElse { if (it is CancellationException) throw it else emptyList() }
-        val stored = preferences?.catalogCountry
-        // Northern Ireland has its own list and no country code of its own; a phone set to the United Kingdom gets it.
-        val device = deviceCountry().let { if (it == "gb") NorthernIreland else it }
-        val country = when (stored) {
-            MedicationPreferences.NoCatalog -> null
-            null -> device.takeIf { it in countries }
-            else -> stored.takeIf { it in countries }
-        }
-        val source = country?.let { runCatching { catalog.source(it) }.getOrNull() }
-        _uiState.update { it.copy(catalogCountries = countries, catalogCountry = country, catalogSource = source) }
+    /** The list of every register is some megabytes, and nothing needs it once the form is closed. */
+    public override fun onCleared() {
+        catalog.release()
     }
 
     /** A change to a field. What an earlier save was refused for is cleared: the form has moved on. */
@@ -449,7 +421,6 @@ class MedicationEditorViewModel(
     private companion object {
         const val TAG = "MedicationEditor"
         const val AtcSystem = "http://www.whocc.no/atc"
-        const val NorthernIreland = "xi"
 
         /** "500 mg": a number, then a unit. Anything else, such as "500 mg/5 ml", is left for the user to type. */
         val StrengthPattern = Regex("""(\d+(?:[.,]\d+)?)\s*([\p{L}%µ]+)""")

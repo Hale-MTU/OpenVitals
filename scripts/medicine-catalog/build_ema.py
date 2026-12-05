@@ -5,13 +5,14 @@ Run on a developer machine, never in the app (the app has no network):
 
     python3 scripts/medicine-catalog/build_ema.py [article-57-product-data_en.xlsx]
 
-Without a path it downloads the current file. It writes one file per country to
-app/src/main/assets/medicines/, which are committed, so every build of a commit
-ships the same lists.
+Without a path it downloads the current file. It writes
+app/src/main/assets/medicines/ema.tsv, which is committed, so every build of a
+commit ships the same list.
 
-Only the product name, its active substance and its route are kept. The
-spreadsheet also names each licence holder and a contact for safety reports;
-those are left out.
+The app searches every country at once, so a medicine is one line however many
+countries authorise it: its name, its active substance, its routes and the
+codes of those countries. The spreadsheet also names each licence holder and a
+contact for safety reports; those are left out.
 
 Source and terms: https://www.ema.europa.eu/en/about-us/about-website/legal-notice
 (reuse is allowed, for any purpose, when EMA is acknowledged as the source).
@@ -30,7 +31,7 @@ OUT = pathlib.Path(__file__).resolve().parents[2] / "app/src/main/assets/medicin
 NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 
 # The country names the spreadsheet uses, as ISO 3166 codes. "European Union" is a
-# medicine authorised for every member state at once; the app offers it in each.
+# medicine authorised for every member state at once; the app counts it as each one's.
 COUNTRIES = {
     "Austria": "at", "Belgium": "be", "Bulgaria": "bg", "Croatia": "hr", "Cyprus": "cy",
     "Czechia": "cz", "Czech Republic": "cz", "Denmark": "dk", "Estonia": "ee", "Finland": "fi",
@@ -78,7 +79,7 @@ def main():
         xlsx.write_bytes(urllib.request.urlopen(request).read())
 
     stamp, revision, header_seen = "", "", False
-    by_country = {}
+    medicines = {}
     unknown = set()
     for row in rows(xlsx):
         first = clean(row[0])
@@ -97,14 +98,15 @@ def main():
         if code is None:
             unknown.add(country)
             continue
-        # One line per name and substance; the routes it is given by are joined.
-        routes = by_country.setdefault(code, {}).setdefault((name, substance), [])
+        # One line per name and substance; the routes it is given by and the countries it is in are joined.
+        routes, countries = medicines.setdefault((name, substance), ([], set()))
+        countries.add(code)
         for part in route.split(","):
             part = clean(part)
             if part and part not in routes:
                 routes.append(part)
 
-    if not stamp or not by_country:
+    if not stamp or not medicines:
         sys.exit("The spreadsheet did not have the expected header and rows.")
     if unknown:
         sys.exit(f"Countries with no code yet: {sorted(unknown)}")
@@ -113,18 +115,17 @@ def main():
     for old in OUT.glob("*.tsv"):
         if old.read_text(encoding="utf-8").startswith("# source: European Medicines Agency"):
             old.unlink()
-    for code, medicines in sorted(by_country.items()):
-        lines = [
-            "# source: European Medicines Agency, Article 57 database",
-            "# licence: reuse allowed when EMA is acknowledged as the source",
-            f"# data: {stamp}",
-            f"# revision: {revision}",
-            "# columns: name\tsubstance\troute\tform\tstrength\tatc\tcode",
-        ]
-        for (name, substance), routes in sorted(medicines.items(), key=lambda item: (item[0][0].casefold(), item[0][1].casefold())):
-            lines.append("\t".join([name, substance, ", ".join(routes), "", "", "", ""]).rstrip("\t"))
-        (OUT / f"{code}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
-        print(f"{code}: {len(medicines)} medicines")
+    lines = [
+        "# source: European Medicines Agency, Article 57 database",
+        "# licence: reuse allowed when EMA is acknowledged as the source",
+        f"# data: {stamp}",
+        f"# revision: {revision}",
+        "# columns: name\tsubstance\troute\tcountries",
+    ]
+    for (name, substance), (routes, countries) in sorted(medicines.items(), key=lambda item: (item[0][0].casefold(), item[0][1].casefold(), item[0])):
+        lines.append("\t".join([name, substance, ", ".join(routes), " ".join(sorted(countries))]))
+    (OUT / "ema.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"{len(medicines)} medicines in {len({code for _, countries in medicines.values() for code in countries})} lists")
 
 
 if __name__ == "__main__":

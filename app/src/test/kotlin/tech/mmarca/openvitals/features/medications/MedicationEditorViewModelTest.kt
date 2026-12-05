@@ -14,9 +14,7 @@ import tech.mmarca.openvitals.domain.medication.MedicationOrigin
 import tech.mmarca.openvitals.domain.model.MedicalCategory
 import tech.mmarca.openvitals.domain.model.MedicalRecordRef
 import java.time.LocalDate
-import tech.mmarca.openvitals.data.repository.contract.FakeMedicationPreferences
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
-import tech.mmarca.openvitals.data.repository.contract.MedicationPreferences
 import tech.mmarca.openvitals.domain.usecase.MedicationRecordState
 import tech.mmarca.openvitals.domain.medication.MedicationCoding
 import tech.mmarca.openvitals.domain.medication.MedicationForm
@@ -39,29 +37,34 @@ class MedicationEditorViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakeMedicationRepository()
-    private val preferences = FakeMedicationPreferences()
 
-    /** Two countries, each with a small register. */
+    /** A small register of two countries, which counts how often it is let go of. */
     private val catalog = object : MedicineCatalog {
-        private val lists = mapOf(
-            "es" to MedicineList.parse(
-                sequenceOf("# source: A register", "# data: 2026-11-05", "Ibuprofeno Cinfa\tIbuprofen\tOral Use\tTablet\t600 mg\tM01AE01\t664847", "Jarabe\tIbuprofen\t\t\t100 mg/5 ml"),
+        private val list = MedicineList.parse(
+            sequenceOf(
+                "# source: A register",
+                "# data: 2026-11-05",
+                "# columns: name\tsubstance\troute\tform\tstrength\tatc\tcode\tcountries",
+                "Ibuprofeno Cinfa\tIbuprofen\tOral Use\tTablet\t600 mg\tM01AE01\t664847\tes",
+                "Jarabe\tIbuprofen\t\t\t100 mg/5 ml\t\t\tes",
+                "Nurofen\tIbuprofen\t\t\t\t\t\txi",
             ),
-            "xi" to MedicineList.parse(sequenceOf("# source: Another", "Nurofen\tIbuprofen")),
         )
+        var released = 0
 
-        override suspend fun countries() = lists.keys.sorted()
+        override suspend fun sources() = list.sources
 
-        override suspend fun source(country: String) = lists[country]?.source
+        override suspend fun suggest(query: String, country: String?, limit: Int) = list.suggest(query, country, limit)
 
-        override suspend fun suggest(country: String, query: String, limit: Int) = lists[country]?.suggest(query, limit).orEmpty()
+        override fun release() {
+            released++
+        }
     }
 
     private fun editor(editId: String? = null, deviceCountry: String = "es") = MedicationEditorViewModel(
         repository = repository,
         editId = editId,
         catalog = catalog,
-        preferences = preferences,
         deviceCountry = { deviceCountry },
         clock = { Now },
         newId = { "new-id" },
@@ -293,24 +296,27 @@ class MedicationEditorViewModelTest {
     }
 
     @Test
-    fun `the register of the phone's country is offered until another is picked, and the choice is remembered`() = runTest {
+    fun `a name is offered from every country's medicines, the phone's first, with who published them`() = runTest {
         val spanish = editor()
         val british = editor(deviceCountry = "gb")
-        val elsewhere = editor(deviceCountry = "us")
 
-        assertThat(spanish.uiState.value.catalogCountry).isEqualTo("es")
-        assertThat(spanish.uiState.value.catalogCountries).containsExactly("es", "xi").inOrder()
-        assertThat(spanish.uiState.value.catalogSource?.name).isEqualTo("A register")
-        // Northern Ireland's list is the one a phone set to the United Kingdom has.
-        assertThat(british.uiState.value.catalogCountry).isEqualTo("xi")
-        assertThat(elsewhere.uiState.value.catalogCountry).isNull()
+        spanish.onNameChange("ibu")
+        british.onNameChange("ibu")
 
-        elsewhere.setCatalogCountry("es")
-        assertThat(preferences.catalogCountry).isEqualTo("es")
-        assertThat(editor(deviceCountry = "us").uiState.value.catalogCountry).isEqualTo("es")
-        spanish.setCatalogCountry(null)
-        assertThat(preferences.catalogCountry).isEqualTo(MedicationPreferences.NoCatalog)
-        assertThat(editor().uiState.value.catalogCountry).isNull()
+        assertThat(spanish.uiState.value.suggestions.map { it.name }).containsExactly("Ibuprofeno Cinfa", "Jarabe", "Nurofen").inOrder()
+        assertThat(spanish.uiState.value.catalogSources.map { it.name }).containsExactly("A register")
+        // Northern Ireland's medicines are the ones a phone set to the United Kingdom has nearby.
+        assertThat(british.uiState.value.suggestions.map { it.name }).containsExactly("Nurofen", "Ibuprofeno Cinfa", "Jarabe").inOrder()
+    }
+
+    @Test
+    fun `the list of medicines is let go of when the form closes`() = runTest {
+        val editor = editor()
+        editor.onNameChange("ibu")
+
+        editor.onCleared()
+
+        assertThat(catalog.released).isEqualTo(1)
     }
 
     @Test
@@ -322,7 +328,7 @@ class MedicationEditorViewModelTest {
         editor.pick(offered.first())
         editor.save()
 
-        assertThat(offered.map { it.name }).containsExactly("Ibuprofeno Cinfa", "Jarabe").inOrder()
+        assertThat(offered.map { it.name }).containsExactly("Ibuprofeno Cinfa", "Jarabe", "Nurofen").inOrder()
         assertThat(editor.uiState.value.suggestions).isEmpty()
         val saved = repository.stored.getValue("new-id").medication
         assertThat(saved.name).isEqualTo("Ibuprofeno Cinfa")
@@ -348,11 +354,10 @@ class MedicationEditorViewModelTest {
     }
 
     @Test
-    fun `with no register in use nothing is offered, and what a stored medication carries survives a typo fixed`() = runTest {
+    fun `a name no register has is offered nothing, and what a stored medication carries survives a typo fixed`() = runTest {
         repository.stored["met"] = plan("met", "Metformin").let {
             it.copy(medication = it.medication.copy(activeIngredient = "Metformin hydrochloride", codings = listOf(MedicationCoding(null, "655292"))))
         }
-        preferences.catalogCountry = MedicationPreferences.NoCatalog
         val editor = editor("met")
 
         editor.onNameChange("Metformina")

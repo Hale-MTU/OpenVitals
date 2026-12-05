@@ -20,15 +20,22 @@ data class MedicineSuggestion(
 /** Where a list came from, which its licence asks the app to say: who published it, and the day the data is of. */
 data class MedicineCatalogSource(val name: String, val dataDate: String? = null, val licence: String? = null)
 
-/** The registers of medicine names the app carries, by country. */
+/**
+ * The registers of medicine names the app carries, searched as one list: a medicine is found
+ * whichever country's register has it, and nobody picks a register.
+ */
 interface MedicineCatalog {
-    /** The countries that have a list, as lowercase ISO codes. */
-    suspend fun countries(): List<String>
+    /** Who published the names, for the screen that offers them to say. */
+    suspend fun sources(): List<MedicineCatalogSource>
 
-    suspend fun source(country: String): MedicineCatalogSource?
+    /**
+     * The medicines whose name or active substance matches what was typed, best first. Those
+     * authorised in [country] (a lowercase ISO code, such as the phone's) come before the rest.
+     */
+    suspend fun suggest(query: String, country: String? = null, limit: Int = DefaultLimit): List<MedicineSuggestion>
 
-    /** The medicines of [country] whose name or active substance matches what was typed, best first. */
-    suspend fun suggest(country: String, query: String, limit: Int = DefaultLimit): List<MedicineSuggestion>
+    /** Lets go of what was read to answer. The next question reads it again. */
+    fun release() = Unit
 
     companion object {
         const val DefaultLimit = 6
@@ -37,74 +44,110 @@ interface MedicineCatalog {
 
 /** A catalog with no lists: the editor then offers nothing, and typing works as before. */
 object EmptyMedicineCatalog : MedicineCatalog {
-    override suspend fun countries(): List<String> = emptyList()
+    override suspend fun sources(): List<MedicineCatalogSource> = emptyList()
 
-    override suspend fun source(country: String): MedicineCatalogSource? = null
-
-    override suspend fun suggest(country: String, query: String, limit: Int): List<MedicineSuggestion> = emptyList()
+    override suspend fun suggest(query: String, country: String?, limit: Int): List<MedicineSuggestion> = emptyList()
 }
 
 /**
- * One country's list, read from a catalog file. A file is lines of tab-separated fields (name,
- * substance, route, form, strength, ATC code, national code; trailing empty ones left off) under
- * `#` lines that say where it came from.
+ * The medicines of one or more catalog files. A file is lines of tab-separated fields under `#`
+ * lines that say where it came from. Its `# columns:` line names the fields, of [Columns]; without
+ * one they are [DefaultColumns]. Trailing empty fields are left off. `countries` holds the
+ * lowercase codes of the countries a medicine is authorised in, with spaces between, and `eu` for
+ * one authorised in the whole EU at once.
  */
-class MedicineList private constructor(val source: MedicineCatalogSource, private val entries: List<Entry>) {
+class MedicineList private constructor(val sources: List<MedicineCatalogSource>, private val entries: List<Entry>) {
     val size: Int get() = entries.size
 
-    /** This list with [other]'s medicines after its own, such as those authorised for the whole EU. */
-    operator fun plus(other: MedicineList): MedicineList = MedicineList(source, entries + other.entries)
+    /** The countries any medicine here is listed for. A phone of another country has none of them nearby. */
+    private val countries: Set<String> by lazy { entries.flatMapTo(HashSet()) { it.countries } }
+
+    /** This list with [other]'s medicines after its own. */
+    operator fun plus(other: MedicineList): MedicineList = when {
+        entries.isEmpty() -> other
+        other.entries.isEmpty() -> this
+        else -> MedicineList((sources + other.sources).distinct(), entries + other.entries)
+    }
 
     /**
      * Names that start with what was typed come first, then names with a word that starts with it,
      * then medicines whose active substance starts with it, so typing a substance finds its brands.
-     * Case and accents are ignored. Fewer than [MinimumQuery] letters match nothing.
+     * With a [country], its medicines and those of the whole EU fill the places in that order
+     * before any other country's does: a name is found wherever it is sold, and the six offered
+     * are first the ones a pharmacy nearby would have. Case and accents are ignored. Fewer than
+     * [MinimumQuery] letters match nothing.
      */
-    fun suggest(query: String, limit: Int = MedicineCatalog.DefaultLimit): List<MedicineSuggestion> {
+    fun suggest(query: String, country: String? = null, limit: Int = MedicineCatalog.DefaultLimit): List<MedicineSuggestion> {
         val typed = normalized(query)
         if (typed.length < MinimumQuery || limit <= 0) return emptyList()
-        val starts = mutableListOf<Entry>()
-        val words = mutableListOf<Entry>()
-        val substances = mutableListOf<Entry>()
+        val word = " $typed"
+        // Northern Ireland's medicines are listed under a code of their own; a phone set to the United Kingdom means them.
+        val home = country?.lowercase()?.let { if (it == "gb") NorthernIreland else it }?.takeIf { it in countries }
+        val found = List(Kinds * 2) { mutableListOf<Entry>() }
         for (entry in entries) {
-            when {
-                entry.name.startsWith(typed) -> starts += entry
-                " $typed" in entry.name -> words += entry
-                entry.substance.startsWith(typed) || " $typed" in entry.substance -> substances += entry
+            val kind = when {
+                entry.name.startsWith(typed) -> 0
+                word in entry.name -> 1
+                entry.substance.startsWith(typed) || word in entry.substance -> 2
+                else -> continue
             }
-            if (starts.size >= limit) break
+            val near = home == null || home in entry.countries || EuWide in entry.countries
+            found[if (near) kind else Kinds + kind] += entry
+            if (found[0].size >= limit) break
         }
-        return (starts + words + substances).asSequence().map { it.suggestion }.distinct().take(limit).toList()
+        return found.asSequence().flatten().map { it.suggestion }.distinct().take(limit).toList()
     }
 
-    private class Entry(val suggestion: MedicineSuggestion) {
-        val name: String = normalized(suggestion.name)
-        val substance: String = normalized(suggestion.activeIngredient.orEmpty())
-    }
+    private class Entry(val suggestion: MedicineSuggestion, val name: String, val substance: String, val countries: Set<String>)
 
     companion object {
         const val MinimumQuery = 2
+        val Empty = MedicineList(emptyList(), emptyList())
+
+        /** The fields a file may have. One it names that is not among these is skipped. */
+        val Columns = listOf("name", "substance", "route", "form", "strength", "atc", "code", "countries")
+        val DefaultColumns = Columns - "countries"
+        private const val EuWide = "eu"
+        private const val NorthernIreland = "xi"
+        private const val Kinds = 3
         private val Marks = Regex("\\p{M}+")
 
         /** Lowercase, without accents, so "ibuprofeno" is found by "Ibuprofén". */
         fun normalized(text: String): String = Marks.replace(Normalizer.normalize(text.trim(), Normalizer.Form.NFD), "").lowercase()
 
-        /** A line that has no name, such as an empty one, is left out. */
+        /**
+         * A line that has no name, such as an empty one, is left out. A substance, a route and a
+         * set of countries are each on thousands of lines, so each is kept once.
+         */
         fun parse(lines: Sequence<String>): MedicineList {
             val header = mutableMapOf<String, String>()
             val entries = mutableListOf<Entry>()
+            val texts = HashMap<String, String>()
+            val keys = HashMap<String, String>()
+            val places = HashMap<String, Set<String>>()
+            var columns: Map<String, Int>? = null
             lines.forEach { line ->
                 if (line.startsWith("#")) {
                     val (key, value) = line.removePrefix("#").split(":", limit = 2).map { it.trim() }.let { it.first() to it.getOrElse(1) { "" } }
                     header[key] = value
                     return@forEach
                 }
+                val at = columns ?: (header["columns"]?.split('\t')?.map { it.trim() } ?: DefaultColumns)
+                    .withIndex().associate { it.value to it.index }.also { columns = it }
                 val fields = line.split('\t')
-                val name = fields[0].trim().takeIf { it.isNotEmpty() } ?: return@forEach
-                fun field(index: Int): String? = fields.getOrNull(index)?.trim()?.takeIf { it.isNotEmpty() }
-                entries += Entry(MedicineSuggestion(name, field(1), field(2), field(3), field(4), field(5), field(6)))
+                fun field(column: String): String? = at[column]?.let(fields::getOrNull)?.trim()?.takeIf { it.isNotEmpty() }
+                fun shared(column: String): String? = field(column)?.let { texts.getOrPut(it) { it } }
+                val name = field("name") ?: return@forEach
+                val substance = shared("substance")
+                entries += Entry(
+                    MedicineSuggestion(name, substance, shared("route"), field("form"), field("strength"), field("atc"), field("code")),
+                    normalized(name),
+                    substance?.let { keys.getOrPut(it) { normalized(it) } }.orEmpty(),
+                    field("countries")?.let { places.getOrPut(it) { it.split(' ').filter(String::isNotEmpty).toSet() } }.orEmpty(),
+                )
             }
-            return MedicineList(MedicineCatalogSource(header["source"].orEmpty(), header["data"], header["licence"]), entries)
+            val source = MedicineCatalogSource(header["source"].orEmpty(), header["data"], header["licence"])
+            return MedicineList(listOf(source), entries)
         }
     }
 }

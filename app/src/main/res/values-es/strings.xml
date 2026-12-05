@@ -4060,7 +4060,6 @@
         <item quantity="many">En los últimos 7 días, %d de recordatorios llegaron tarde o no llegaron.</item>
         <item quantity="other">En los últimos 7 días, %d recordatorios llegaron tarde o no llegaron.</item>
     </plurals>
-    <string name="medications_catalog_register">Registro de medicamentos</string>
     <string name="medications_catalog_hint">Los nombres se ofrecen de un registro público de medicamentos autorizados. Son solo nombres: no se comprueba nada sobre el medicamento.</string>
     <string name="medications_catalog_source">Nombres de: %1$s. Datos del %2$s.</string>
     <string name="medications_record_mirrored">Este medicamento también está en tu historial médico, con su dosis y su pauta.</string>

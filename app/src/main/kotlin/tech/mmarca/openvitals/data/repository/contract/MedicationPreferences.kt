@@ -18,14 +18,4 @@ interface MedicationPreferences {
 
     /** Whether a dose not logged is announced once more, half an hour after the first time. */
     var followUpEnabled: Boolean
-
-    /**
-     * The country whose medicine register the editor suggests names from, as a lowercase ISO code.
-     * Null until the user picks: the phone's own country is then used. [NoCatalog] turns suggestions off.
-     */
-    var catalogCountry: String?
-
-    companion object {
-        const val NoCatalog = "none"
-    }
 }

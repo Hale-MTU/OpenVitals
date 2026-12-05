@@ -19,27 +19,29 @@ class BundledMedicineListsTest {
 
     @Test
     fun `every list names its source and the day its data is of, and reads into medicines`() {
-        assertThat(files.map { it.nameWithoutExtension }).containsAtLeast("eu", "es", "ee", "fr", "de")
+        assertThat(files.map { it.nameWithoutExtension }).contains("ema")
         files.forEach { file ->
             val list = file.useLines { MedicineList.parse(it) }
+            val source = list.sources.single()
 
-            assertWithMessage(file.name).that(list.source.name).isNotEmpty()
-            assertWithMessage(file.name).that(list.source.dataDate).matches("\\d{4}-\\d{2}-\\d{2}")
-            assertWithMessage(file.name).that(list.source.licence).isNotEmpty()
+            assertWithMessage(file.name).that(source.name).isNotEmpty()
+            assertWithMessage(file.name).that(source.dataDate).matches("\\d{4}-\\d{2}-\\d{2}")
+            assertWithMessage(file.name).that(source.licence).isNotEmpty()
             assertWithMessage(file.name).that(list.size).isGreaterThan(500)
-            assertWithMessage(file.name).that(file.nameWithoutExtension).matches("[a-z]{2}")
         }
     }
 
     @Test
-    fun `no list carries an email address, a web address or more columns than a medicine has`() {
+    fun `no list carries an email address, a web address, a column it does not name or a field the app does not know`() {
         files.forEach { file ->
+            val columns = file.useLines { lines -> lines.first { it.startsWith("# columns:") } }.substringAfter(":").trim().split('\t')
+            assertWithMessage(file.name).that(MedicineList.Columns).containsAtLeastElementsIn(columns)
             file.useLines { lines ->
                 lines.filterNot { it.startsWith("#") }.forEach { line ->
                     // The shape of an address, not the sign alone: one product's name in the source has an "@" in it.
                     assertWithMessage(file.name).that(EmailShape.containsMatchIn(line)).isFalse()
                     assertWithMessage(file.name).that(line).doesNotContain("http")
-                    assertWithMessage(file.name).that(line.split('\t').size).isAtMost(7)
+                    assertWithMessage(file.name).that(line.split('\t').size).isAtMost(columns.size)
                 }
             }
         }
@@ -48,19 +50,29 @@ class BundledMedicineListsTest {
     private val EmailShape = Regex("""[\w.+-]+@[\w-]+\.[\w.-]+""")
 
     @Test
-    fun `a catalog with no lists offers nothing`() = runTest {
-        assertThat(EmptyMedicineCatalog.countries()).isEmpty()
-        assertThat(EmptyMedicineCatalog.suggest("es", "ibu")).isEmpty()
-        assertThat(EmptyMedicineCatalog.source("es")).isNull()
+    fun `the EMA's list says a medicine once, with every country it is authorised in`() {
+        val lines = File("src/main/assets/medicines/ema.tsv").readLines().filterNot { it.startsWith("#") }.map { it.split('\t') }
+
+        assertThat(lines.map { it[0] to it[1] }).containsNoDuplicates()
+        val countries = lines.flatMap { it[3].split(' ') }.toSet()
+        assertThat(countries).containsAtLeast("eu", "es", "ee", "fr", "de", "xi")
+        assertThat(countries.all { it.matches(Regex("[a-z]{2}")) }).isTrue()
     }
 
     @Test
-    fun `typing a substance finds its medicines in a country's list`() {
-        val spain = File("src/main/assets/medicines/es.tsv").useLines { MedicineList.parse(it) }
+    fun `a catalog with no lists offers nothing`() = runTest {
+        assertThat(EmptyMedicineCatalog.suggest("ibu", "es")).isEmpty()
+        assertThat(EmptyMedicineCatalog.sources()).isEmpty()
+    }
 
-        val found = spain.suggest("ibuprof")
+    @Test
+    fun `typing a substance finds its medicines, and a medicine of one country is found from another`() {
+        val europe = File("src/main/assets/medicines/ema.tsv").useLines { MedicineList.parse(it) }
 
-        assertThat(found).isNotEmpty()
+        val found = europe.suggest("ibuprof", country = "es")
+
+        assertThat(found).hasSize(6)
         assertThat(found.all { "ibuprof" in MedicineList.normalized(it.name) || "ibuprof" in MedicineList.normalized(it.activeIngredient.orEmpty()) }).isTrue()
+        assertThat(europe.suggest("nolotil", country = "se").map { it.name }).containsExactly("Nolotil")
     }
 }

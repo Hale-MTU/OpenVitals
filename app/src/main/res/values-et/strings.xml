@@ -4021,7 +4021,6 @@
         <item quantity="one">Viimase 7 päeva jooksul jõudis %d meeldetuletus kohale hilinemisega või ei jõudnud üldse.</item>
         <item quantity="other">Viimase 7 päeva jooksul jõudis %d meeldetuletust kohale hilinemisega või ei jõudnud üldse.</item>
     </plurals>
-    <string name="medications_catalog_register">Ravimiregister</string>
     <string name="medications_catalog_hint">Nimed pakutakse välja müügiloaga ravimite avalikust registrist. Need on ainult nimed: ravimi kohta ei kontrollita midagi.</string>
     <string name="medications_catalog_source">Nimed allikast: %1$s. Andmed seisuga %2$s.</string>
     <string name="medications_record_mirrored">See ravim on ka sinu meditsiinilistes andmetes, koos annuse ja ajakavaga.</string>
