@@ -37,7 +37,7 @@ internal class HealthConnectChangesReader(
 ) {
     suspend fun getChangesToken(recordType: KClass<out Record>): String =
         support.withLogging("getChangesToken[${recordType.simpleName}]", "") {
-            support.client().getChangesToken(ChangesTokenRequest(setOf(recordType)))
+            support.source().getChangesToken(ChangesTokenRequest(setOf(recordType)))
         }
 
     suspend fun getChanges(token: String): HealthConnectChanges =
@@ -51,7 +51,7 @@ internal class HealthConnectChangesReader(
                 hasMore = false,
             ),
         ) {
-            val response = support.client().getChanges(token)
+            val response = support.source().getChanges(token)
             val zone = ZoneId.systemDefault()
             val days = LinkedHashSet<LocalDate>()
             var hasDeletions = false

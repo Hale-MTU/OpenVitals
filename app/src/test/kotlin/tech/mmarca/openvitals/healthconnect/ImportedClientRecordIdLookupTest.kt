@@ -109,12 +109,19 @@ class ImportedClientRecordIdLookupTest {
     private fun manager(): HealthConnectManager {
         val context = mockk<Context>(relaxed = true)
         every { context.packageName } returns APP_PACKAGE
+        val syncGate = mockk<HealthConnectSyncGate>(relaxed = true)
+        val foregroundGate = AppForegroundGate()
         return HealthConnectManager(
             context = context,
-            syncGate = mockk(relaxed = true),
-            mindfulnessGate = mockk(relaxed = true),
-            foregroundGate = AppForegroundGate(),
-            writeEpoch = tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch(),
+            syncGate = syncGate,
+            foregroundGate = foregroundGate,
+            access = HealthConnectAccess(
+                context = context,
+                syncGate = syncGate,
+                mindfulnessGate = mockk(relaxed = true),
+                foregroundGate = foregroundGate,
+                writeEpoch = tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch(),
+            ),
         )
     }
 

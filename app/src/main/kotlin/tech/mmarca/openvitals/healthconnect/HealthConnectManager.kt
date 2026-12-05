@@ -1,14 +1,12 @@
 package tech.mmarca.openvitals.healthconnect
 
 import android.content.Context
-import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.records.Record
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.StateFlow
-import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
 import tech.mmarca.healthcalculations.model.ActivityCadenceSample
 import tech.mmarca.healthcalculations.model.ActivityProgressPoint
@@ -83,35 +81,12 @@ import javax.inject.Singleton
 class HealthConnectManager @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val syncGate: HealthConnectSyncGate,
-    mindfulnessGate: MindfulnessIntegrationGate,
     private val foregroundGate: AppForegroundGate,
-    private val writeEpoch: tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch,
+    private val access: HealthConnectAccess,
 ) {
-    private val diagnostics = HealthConnectDiagnostics(context)
-    private val availabilityService = HealthConnectAvailabilityService(
-        context = context,
-        diagnostics = diagnostics,
-        foregroundEpoch = { foregroundGate.foregroundEpoch },
-    )
-    private val permissionService = HealthConnectPermissionService(
-        context = context,
-        clientProvider = ::client,
-        availabilityService = availabilityService,
-        diagnostics = diagnostics,
-        mindfulnessIntegrationEnabled = { mindfulnessGate.isEnabled },
-        foregroundEpoch = { foregroundGate.foregroundEpoch },
-    )
-    private val readerSupport = HealthConnectReaderSupport(
-        clientProvider = ::client,
-        diagnostics = diagnostics,
-        rateLimitMessage = { retryAfterMillis ->
-            context.getString(
-                R.string.message_health_connect_rate_limited,
-                retryAfterMinutes(retryAfterMillis),
-            )
-        },
-        syncEnabled = { syncGate.isEnabled },
-    )
+    private val availabilityService = access.availabilityService
+    private val permissionService = access.permissionService
+    private val readerSupport = access.readerSupport
     private val activityReader = ActivityHealthReader(readerSupport, context.packageName)
     private val hydrationReader = HydrationHealthReader(readerSupport, context.packageName)
     private val sleepReader = SleepHealthReader(readerSupport)
@@ -128,7 +103,7 @@ class HealthConnectManager @Inject constructor(
     private val syncRecordsReader = SyncRecordsReader(readerSupport)
 
     // Exposed whole: one wrapper per call would pass this file's size limit.
-    private val medicalRecordsClient = HealthConnectMedicalRecordsClient(::client)
+    private val medicalRecordsClient = HealthConnectMedicalRecordsClient(access::source)
     internal val medicalRecordsReader = MedicalRecordsHealthReader(
         readerSupport, medicalRecordsClient, context.packageName, ::isMedicalRecordsAvailable,
     )
@@ -717,14 +692,14 @@ class HealthConnectManager @Inject constructor(
         withSyncEnabled { vitalsReader.deleteVitalsMeasurementEntry(type, id) }
 
     suspend fun insertImportedRecords(records: List<Record>) {
-        withSyncEnabled { client().insertRecords(records) }
+        withSyncEnabled { readerSupport.client().insertRecords(records) }
     }
 
     /** Deletes this app's records of [recordType] by `clientRecordId`. Unknown ids are ignored. */
     suspend fun deleteImportedRecordsByClientIds(recordType: KClass<out Record>, clientRecordIds: List<String>) {
         if (clientRecordIds.isEmpty()) return
         withSyncEnabled {
-            client().deleteRecords(
+            readerSupport.client().deleteRecords(
                 recordType = recordType,
                 recordIdsList = emptyList(),
                 clientRecordIdsList = clientRecordIds,
@@ -756,7 +731,7 @@ class HealthConnectManager @Inject constructor(
         val matches = mutableSetOf<String>()
         var pageToken: String? = null
         do {
-            val response = client().readRecords(
+            val response = readerSupport.client().readRecords(
                 ReadRecordsRequest(
                     recordType = typedRecordType,
                     timeRangeFilter = TimeRangeFilter.between(start, end),
@@ -782,13 +757,6 @@ class HealthConnectManager @Inject constructor(
         syncGate.requireEnabled()
         return block()
     }
-
-    /** Built once: below Android 14 `getOrCreate` makes a new service-backed client on every call. */
-    @Volatile
-    private var cachedClient: HealthConnectClient? = null
-
-    private fun client(): HealthConnectClient =
-        cachedClient ?: WriteCountingHealthConnectClient(HealthConnectClient.getOrCreate(context), writeEpoch::bump).also { cachedClient = it }
 
     /** After a permission request: the granted set and the provider status are asked again. */
     fun invalidatePermissionCache() {

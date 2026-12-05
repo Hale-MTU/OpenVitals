@@ -27,7 +27,7 @@ internal class SyncRecordsReader(private val support: HealthConnectReaderSupport
             val response = support.withLoggingOrThrow(
                 "readSyncRecordPage[${recordType.simpleName}]",
             ) {
-                support.client().readRecords(
+                support.source().readRecords(
                     ReadRecordsRequest(
                         recordType = recordType as KClass<Record>,
                         timeRangeFilter = filter,

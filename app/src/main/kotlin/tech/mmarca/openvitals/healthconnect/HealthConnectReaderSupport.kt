@@ -79,6 +79,8 @@ private suspend fun markReadDegraded() {
 
 internal class HealthConnectReaderSupport(
     private val clientProvider: () -> HealthConnectClient,
+    /** Health Connect itself, for the few callers that must not be handed anything else. */
+    private val sourceProvider: () -> HealthConnectClient = clientProvider,
     private val diagnostics: HealthConnectDiagnostics,
     private val rateLimitMessage: (Long) -> String,
     private val syncEnabled: () -> Boolean = { true },
@@ -97,7 +99,11 @@ internal class HealthConnectReaderSupport(
     private val longReadSemaphore = Semaphore(MaxConcurrentReads - 1)
     private val pacer = HealthConnectCallPacer(nowMillis, pacingGapMillis)
 
+    /** What the readers read from and write to. */
     fun client(): HealthConnectClient = clientProvider()
+
+    /** Health Connect itself: changes, a transfer of every record, and whatever fills a local copy. */
+    fun source(): HealthConnectClient = sourceProvider()
 
     fun diagnosticsSummary(): String = diagnostics.summary()
 
