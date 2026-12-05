@@ -31,7 +31,7 @@ Most importantly, body and entry/session browsing now live in metric-owned detai
 |---|---|
 | `comaps/` | the CoMaps navigation provider: the `ContentResolver` source and the guidance feed |
 | `core/` | app-wide primitives: `presentation`, `performance`, `diagnostics` in `:app`; `period`, `geo` (the offline elevation tiles), `fit`, `export` (share staging), `privacy` (masking text that leaves the app) in `:domain` |
-| `data/` | `local` (Room), `mirror` (the local copy of Health Connect; so far its record format, `codec`), `repository` (feature-facing repositories + `contract` interfaces), `sync` (history/backfill services), `migration` (one-time Flutter import) |
+| `data/` | `local` (Room), `mirror` (the local copy of Health Connect: its record format in `codec`, its database in `db`), `repository` (feature-facing repositories + `contract` interfaces), `sync` (history/backfill services), `migration` (one-time Flutter import) |
 | `di/` | `AppModule`, `RepositoryModule`, `PreferencesModule`, `RemindersModule` |
 | `domain/` | pure code: `model`, `insights` (the drink catalogs), `preferences`, `dashboard` (the aggregator), `report` (report roll-ups), `medical` (FHIR parsing, id repair, source grouping, the patient check, record summaries, the export bundle) in `:domain`; `query` and `usecase`, which reach into the repositories, in `:app` |
 | `features/` | one package per user-facing feature area |
@@ -122,11 +122,12 @@ The current app does not need:
 
 - a reducer/effect architecture
 - a multi-module split
-- a raw Health Connect mirror
 
-Two Room caches exist, and each has a reason: the vitals daily cache, because seven vitals types have no Health Connect aggregate, and `heart_rate_days`, because the day view's average needs every sample.
+It did not need a copy of Health Connect either, and for a long time had none. That changed: a cold dashboard load is some seventy Health Connect calls, each one can be refused, and no amount of narrowing made a year view fast. The app is moving onto one local copy of everything it may read, described under [Health Connect mirror](#health-connect-mirror). There is one copy. Do not add a second, and do not add a cache of anything the copy holds.
+
+Two Room caches predate it, and each has a reason: the vitals daily cache, because seven vitals types have no Health Connect aggregate, and `heart_rate_days`, because the day view's average needs every sample.
 The first is invalidated by a permission-and-zone fingerprint, the second by a per-day signature of the hourly aggregates.
-Everything else reads Health Connect on every load, through one reader function per metric and shape. A new cache needs a fingerprint and a reason as strong as these.
+Until the readers are moved onto the copy, everything else reads Health Connect on every load, through one reader function per metric and shape.
 
 ### 7. Keep module boundaries proportional
 
@@ -226,6 +227,27 @@ To change the schema: raise `VERSION`, write the migration, add it to `ALL_MIGRA
 | `medical_documents`, `medical_document_records` | `data/local/medical` | the files kept from medical imports, stored under `files/medical_documents`, and the Health Connect records each one gave; a file is data Health Connect cannot hold, and the records stay in Health Connect. Added in migration 14 → 15 |
 
 Three tables the device layer owned (`garmin_wellness_samples`, added in 5 → 6; `garmin_sleep_minutes`, 9 → 10; `scale_weigh_ins`, 15 → 16) left with that layer: `MIGRATION_17_18` drops all three. Their data lives in OpenWatch now.
+
+### Health Connect mirror
+
+[`HealthMirrorDatabase`](../../app/src/main/kotlin/tech/mmarca/openvitals/data/mirror/db/HealthMirrorDatabase.kt) is a second Room database, `health_mirror.db`, at version 1: the local copy of Health Connect. It is apart from `OpenVitalsDatabase` because it can be rebuilt from Health Connect, because it is large and nothing should open it before something reads a record, and because its schema follows Health Connect's types, not the app's features. `data_extraction_rules.xml` keeps the file out of a transfer to a new phone, where the ids and change tokens in it would mean nothing; `LocalAppManifestPolicyTest` holds that. It is not encrypted by the app: it sits in the app's private storage under Android's file encryption, as Health Connect's own store does.
+
+**State of the work.** The database and the record format exist and are tested. Nothing fills the copy and nothing reads it yet: the readers still call Health Connect. This section is rewritten as each step lands.
+
+| Table | Purpose |
+|---|---|
+| `mirror_records` | one row per Health Connect record, of any of the 41 types: the type as a number, when it is, the metadata Health Connect put on it, and its values as bytes |
+| `mirror_type_state` | how far back the copy of each record type reaches, and whether it holds the whole type |
+| `mirror_change_tokens` | the Health Connect changes token of each group of types: the place in the change log the copy has read up to |
+| `mirror_meta` | a few named facts about the copy as a whole |
+
+**One table, not one per type.** A row's columns are what every record has and what the copy searches on. The values are in `payload`, written by [`MirrorRecordCodec`](../../app/src/main/kotlin/tech/mmarca/openvitals/data/mirror/codec/MirrorRecordCodec.kt), which gives back a record equal to the one Health Connect returned. A table per type would be 41 entities, a mapper each way for each, and a migration whenever Health Connect adds a field. `MirrorRecordCodecTest` fails when a library upgrade adds a field or a goal the codec does not carry, and `MirrorRecordType.code` is the stored type number: it never changes and is never reused.
+
+**A record is rebuilt whole.** The library's Kotlin API cannot build a record with its id, its writing app and its last-modified time together, nor a route that needs consent. [`HealthRecordInternals`](../../app/src/main/java/tech/mmarca/openvitals/healthconnect/HealthRecordInternals.java) is the one Java file that calls the constructors that can; they are `internal` in Kotlin, which is public to Java. A library upgrade that changes one fails that file at compile time. Nothing else may call them.
+
+**A range matches on the start time**, as Health Connect's does, and `(type, start_millis)` is the index. Times are whole milliseconds. The DAO's SQL must run on the SQLite of Android 8 (3.18): no `ON CONFLICT ... DO UPDATE`, no window functions, no `RETURNING`, and at most 500 values bound to one `IN (...)`.
+
+**Tests run the real SQL.** The JVM tests carry the desktop build of the SQLite Room uses (`androidx.sqlite:sqlite-bundled-jvm`, test classpath only), so `openMirrorTestDatabase()` opens the real schema in memory and a DAO test runs its own queries. Use it for any test of this database.
 
 ### Startup and the one-time Flutter migration
 
@@ -715,14 +737,14 @@ For example, [`MetricCard.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/
 
 ### 4. Background work is narrow and explicit
 
-Room-backed caching is intentionally narrow: the vitals daily cache, the heart-rate day averages and the beverage catalog, not raw Health Connect records.
-The dashboard and daily readiness read Health Connect on every load.
-The sync table (`synced_record_origins`) exists only because Health Connect has no record type for a record's source phone; it is not a precedent for mirroring records Health Connect can already hold.
+Room-backed caching in `OpenVitalsDatabase` is intentionally narrow: the vitals daily cache, the heart-rate day averages and the beverage catalog. Raw Health Connect records have one place, the [Health Connect mirror](#health-connect-mirror), and no table of `OpenVitalsDatabase` may hold them.
+Until the readers move onto the mirror, the dashboard and daily readiness read Health Connect on every load.
+The sync table (`synced_record_origins`) exists because Health Connect has no record type for a record's source phone.
 
 WorkManager is used for the Apple Health import worker and the offline map import worker because those workflows can be long-running and user-visible.
 It is also used for one scheduled job, the home widget refresh.
 
-A phone-to-phone sync holds its own coroutine scope, is foreground and user-initiated, and has no background variant. Do not read any of this as a general background-sync layer, and do not design new features as if one or a raw-record database already exists.
+A phone-to-phone sync holds its own coroutine scope, is foreground and user-initiated, and has no background variant. Do not read any of this as a general background-sync layer, and do not design new features as if the mirror were already filled: read its "State of the work" first.
 
 ### 5. Do not over-correct into a universal framework
 

@@ -22,7 +22,7 @@ For the recipes that are not "a metric screen" — a settings section, a Room ta
 - Prefer bundled period APIs that return current, previous, and baseline data from one public call.
 - Keep Health Connect permissions and record types below the repository layer.
 - Keep granular APIs only for real entry-list/detail reads.
-- When a period load becomes expensive, narrow the read first: an aggregate, a chunk, a budget. A cache needs a fingerprint and a reason, and never holds raw Health Connect records.
+- When a period load becomes expensive, narrow the read first: an aggregate, a chunk, a budget. Do not add a cache: raw Health Connect records have one local copy, the Health Connect mirror (see the architecture document for how far it has come), and a second copy of anything it holds is a second thing to keep right.
 
 ## 4. Wire Through Hilt
 
@@ -93,7 +93,7 @@ The database is at version 18. A new entity means:
 4. Give the migration a KDoc saying whether it copies data or only creates the table, and why. Every existing migration does.
 5. Prefer a natural composite primary key that makes a re-import idempotent, as `food_nutrients` does with `(food_id, nutrient)`.
 
-Only add a table for data Health Connect cannot hold, or for a derived summary cache. Do not mirror Health Connect records.
+Only add a table to `OpenVitalsDatabase` for data Health Connect cannot hold. Health Connect records are not stored there: their one local copy is `HealthMirrorDatabase`, a separate database with its own version, described in the architecture document. A new Health Connect record type is a new `MirrorRecordType` and codec entry, not a new table.
 
 ### Add A Repository Contract
 

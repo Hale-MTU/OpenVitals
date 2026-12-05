@@ -1,0 +1,95 @@
+package tech.mmarca.openvitals.data.mirror.db
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+
+/**
+ * The records of the local copy.
+ *
+ * The SQL here must run on the SQLite of Android 8 (3.18): no `ON CONFLICT ... DO UPDATE`, no
+ * window functions, no `RETURNING`. A list bound to `IN (...)` is at most [MaxBoundIds] long.
+ */
+@Dao
+interface MirrorRecordDao {
+
+    /** Adds the rows. A row with the same [MirrorRecordEntity.mirrorId] or `hc_id` is replaced. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(rows: List<MirrorRecordEntity>)
+
+    /**
+     * Records of [type] that start in `[fromMillis, toMillis)`, oldest first, after the row at
+     * ([afterMillis], [afterRowId]). Pass `Long.MIN_VALUE` and 0 for the first page.
+     */
+    @Query(
+        """
+        SELECT * FROM mirror_records
+        WHERE type = :type AND start_millis >= :fromMillis AND start_millis < :toMillis
+          AND (start_millis > :afterMillis OR (start_millis = :afterMillis AND row_id > :afterRowId))
+        ORDER BY start_millis ASC, row_id ASC
+        LIMIT :limit
+        """,
+    )
+    suspend fun pageAscending(
+        type: Int,
+        fromMillis: Long,
+        toMillis: Long,
+        afterMillis: Long,
+        afterRowId: Long,
+        limit: Int,
+    ): List<MirrorRecordEntity>
+
+    /** The same span, newest first, before the row at ([beforeMillis], [beforeRowId]). */
+    @Query(
+        """
+        SELECT * FROM mirror_records
+        WHERE type = :type AND start_millis >= :fromMillis AND start_millis < :toMillis
+          AND (start_millis < :beforeMillis OR (start_millis = :beforeMillis AND row_id < :beforeRowId))
+        ORDER BY start_millis DESC, row_id DESC
+        LIMIT :limit
+        """,
+    )
+    suspend fun pageDescending(
+        type: Int,
+        fromMillis: Long,
+        toMillis: Long,
+        beforeMillis: Long,
+        beforeRowId: Long,
+        limit: Int,
+    ): List<MirrorRecordEntity>
+
+    @Query("SELECT * FROM mirror_records WHERE mirror_id = :mirrorId")
+    suspend fun byMirrorId(mirrorId: String): MirrorRecordEntity?
+
+    @Query("SELECT * FROM mirror_records WHERE hc_id IN (:hcIds)")
+    suspend fun byHcIds(hcIds: List<String>): List<MirrorRecordEntity>
+
+    @Query("SELECT * FROM mirror_records WHERE type = :type AND client_record_id IN (:clientRecordIds)")
+    suspend fun byClientRecordIds(type: Int, clientRecordIds: List<String>): List<MirrorRecordEntity>
+
+    /** Removes the records Health Connect says are gone. Ids the copy never held are ignored. */
+    @Query("DELETE FROM mirror_records WHERE hc_id IN (:hcIds)")
+    suspend fun deleteByHcIds(hcIds: List<String>): Int
+
+    @Query("DELETE FROM mirror_records WHERE mirror_id IN (:mirrorIds)")
+    suspend fun deleteByMirrorIds(mirrorIds: List<String>): Int
+
+    @Query("DELETE FROM mirror_records WHERE type = :type")
+    suspend fun deleteType(type: Int): Int
+
+    /** Removes what other apps wrote of [type], keeping this app's own records. */
+    @Query("DELETE FROM mirror_records WHERE type = :type AND origin_package != :ownPackage")
+    suspend fun deleteOthersOfType(type: Int, ownPackage: String): Int
+
+    @Query("SELECT COUNT(*) FROM mirror_records WHERE type = :type")
+    suspend fun countOfType(type: Int): Long
+
+    @Query("SELECT COUNT(*) FROM mirror_records")
+    suspend fun count(): Long
+
+    companion object {
+        /** SQLite before 3.32 binds at most 999 values in one statement. */
+        const val MaxBoundIds = 500
+    }
+}

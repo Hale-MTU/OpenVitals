@@ -1,0 +1,39 @@
+package tech.mmarca.openvitals.data.mirror.db
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+
+/**
+ * The local copy of Health Connect: one row for every record the app may read.
+ *
+ * It is a database of its own, apart from `OpenVitalsDatabase`, for three reasons. It can be
+ * rebuilt from Health Connect, so it stays out of a transfer to a new phone, where the ids and
+ * change tokens in it would mean nothing. It is large, and nothing opens it until something reads
+ * a record. And its schema follows Health Connect's types, not the app's features.
+ *
+ * It is still migrated, never dropped: once the app writes through it, a row may be a record
+ * Health Connect has not been given yet.
+ */
+@Database(
+    entities = [
+        MirrorRecordEntity::class,
+        MirrorTypeStateEntity::class,
+        MirrorChangeTokenEntity::class,
+        MirrorMetaEntity::class,
+    ],
+    version = HealthMirrorDatabase.VERSION,
+    exportSchema = true,
+)
+abstract class HealthMirrorDatabase : RoomDatabase() {
+
+    abstract fun recordDao(): MirrorRecordDao
+
+    abstract fun stateDao(): MirrorStateDao
+
+    companion object {
+        const val VERSION = 1
+
+        /** The file name. `data_extraction_rules.xml` keeps it out of a phone transfer by this name. */
+        const val FILE_NAME = "health_mirror.db"
+    }
+}
