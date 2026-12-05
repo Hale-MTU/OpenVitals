@@ -302,6 +302,8 @@ internal class MirrorHealthConnectClient(
         val origins = request.dataOriginFilter.map { it.packageName }.toSet()
         val kept = ArrayList<T>(minOf(pageSize, InitialCapacity))
         var position = cursor ?: PageCursor.start(request.ascendingOrder)
+        // Asked once a page, and only for a range in local time.
+        val zone = if (range.isLocal) zone() else null
         var queryNanos = 0L
         var decodeNanos = 0L
         var next: String? = null
@@ -310,14 +312,16 @@ internal class MirrorHealthConnectClient(
             val rows = scan(type, request.ascendingOrder, range, position, pageSize)
             val decoding = System.nanoTime()
             queryNanos += decoding - queried
+            var last: MirrorRecordEntity? = null
             for (row in rows) {
-                position = PageCursor(row.startMillis, row.rowId)
+                last = row
                 if (origins.isNotEmpty() && row.originPackage !in origins) continue
-                if (!range.matchesLocalStart(row, zone())) continue
+                if (zone != null && !range.matchesLocalStart(row, zone)) continue
                 @Suppress("UNCHECKED_CAST")
                 kept += row.toRecord() as T
                 if (kept.size == pageSize) break
             }
+            last?.let { position = PageCursor(it.startMillis, it.rowId) }
             decodeNanos += System.nanoTime() - decoding
             if (rows.size < pageSize && kept.size < pageSize || rows.isEmpty()) break
             if (kept.size == pageSize) next = position.encode()
@@ -385,7 +389,7 @@ private class QueryRange(
     private val localStart: java.time.LocalDateTime?,
     private val localEnd: java.time.LocalDateTime?,
 ) {
-    private val isLocal = localStart != null || localEnd != null
+    val isLocal = localStart != null || localEnd != null
 
     /** A row's local start is its start at its own offset, or at the phone's zone when it has none. */
     fun matchesLocalStart(row: MirrorRecordEntity, zone: ZoneId): Boolean {

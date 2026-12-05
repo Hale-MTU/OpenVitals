@@ -21,11 +21,14 @@ interface MirrorRecordDao {
     /**
      * Records of [type] that start in `[fromMillis, toMillis)`, oldest first, after the row at
      * ([afterMillis], [afterRowId]). Pass `Long.MIN_VALUE` and 0 for the first page.
+     *
+     * The cursor is also bound as the index's lower bound (`MAX`): with the `OR` alone, SQLite
+     * starts every page at [fromMillis] and steps over each row of the pages before.
      */
     @Query(
         """
         SELECT * FROM mirror_records
-        WHERE type = :type AND start_millis >= :fromMillis AND start_millis < :toMillis
+        WHERE type = :type AND start_millis >= MAX(:fromMillis, :afterMillis) AND start_millis < :toMillis
           AND (start_millis > :afterMillis OR (start_millis = :afterMillis AND row_id > :afterRowId))
         ORDER BY start_millis ASC, row_id ASC
         LIMIT :limit
@@ -40,11 +43,11 @@ interface MirrorRecordDao {
         limit: Int,
     ): List<MirrorRecordEntity>
 
-    /** The same span, newest first, before the row at ([beforeMillis], [beforeRowId]). */
+    /** The same span, newest first, before the row at ([beforeMillis], [beforeRowId]), bound the same way. */
     @Query(
         """
         SELECT * FROM mirror_records
-        WHERE type = :type AND start_millis >= :fromMillis AND start_millis < :toMillis
+        WHERE type = :type AND start_millis >= :fromMillis AND start_millis <= MIN(:toMillis - 1, :beforeMillis)
           AND (start_millis < :beforeMillis OR (start_millis = :beforeMillis AND row_id < :beforeRowId))
         ORDER BY start_millis DESC, row_id DESC
         LIMIT :limit
@@ -67,7 +70,7 @@ interface MirrorRecordDao {
     @Query(
         """
         SELECT * FROM mirror_records
-        WHERE type = :type AND start_millis >= :earliestMillis AND start_millis < :toMillis
+        WHERE type = :type AND start_millis >= MAX(:earliestMillis, :afterMillis) AND start_millis < :toMillis
           AND end_millis > :fromMillis
           AND (start_millis > :afterMillis OR (start_millis = :afterMillis AND row_id > :afterRowId))
         ORDER BY start_millis ASC, row_id ASC

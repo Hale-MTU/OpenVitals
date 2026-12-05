@@ -88,6 +88,26 @@ class MirrorRecordDaoTest {
     }
 
     @Test
+    fun `newest first, pages walk every row once through rows that share a start, inside the range`() = runTest {
+        insert(*Array(7) { index -> steps("s$index", minute = (index / 3).toLong()) }, steps("late", minute = 30))
+        val toMillis = dao.pageAscending(MirrorRecordType.Steps.code, Long.MIN_VALUE, Long.MAX_VALUE, Long.MIN_VALUE, 0, 100)
+            .first { it.mirrorId == "late" }.startMillis
+
+        val seen = mutableListOf<String>()
+        var beforeMillis = Long.MAX_VALUE
+        var beforeRowId = Long.MAX_VALUE
+        while (true) {
+            val page = dao.pageDescending(MirrorRecordType.Steps.code, Long.MIN_VALUE, toMillis, beforeMillis, beforeRowId, 2)
+            if (page.isEmpty()) break
+            seen += page.map { it.mirrorId }
+            beforeMillis = page.last().startMillis
+            beforeRowId = page.last().rowId
+        }
+
+        assertThat(seen).containsExactly("s6", "s5", "s4", "s3", "s2", "s1", "s0").inOrder()
+    }
+
+    @Test
     fun `newest first gives the latest record`() = runTest {
         insert(steps("old", minute = 0), steps("new", minute = 30))
 
