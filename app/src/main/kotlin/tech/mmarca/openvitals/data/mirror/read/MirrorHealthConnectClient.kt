@@ -69,6 +69,8 @@ internal class MirrorHealthConnectClient(
     private val trace: ((String) -> Unit)? = null,
 ) : HealthConnectClient by source, OverlappingRecordReads {
 
+    private val coverage = MirrorCoverage(states, database)
+
     override suspend fun <T : Record> readRecords(request: ReadRecordsRequest<T>): ReadRecordsResponse<T> {
         val type = MirrorRecordType.of(request.recordType) ?: return fromSource { source.readRecords(request) }
         val token = request.pageToken
@@ -282,7 +284,7 @@ internal class MirrorHealthConnectClient(
     private suspend fun isCovered(type: MirrorRecordType, fromMillis: Long): Boolean {
         // Health Connect cannot be asked: what the copy holds is the best answer there is.
         if (partialCopyAllowed()) return true
-        val state = states.typeState(type.code) ?: return false
+        val state = coverage.typeState(type.code) ?: return false
         if (state.complete) return true
         val coveredFrom = state.coveredFromMillis ?: return false
         return fromMillis >= coveredFrom

@@ -219,6 +219,8 @@ class DashboardDataLoader @Inject constructor(
             attributes = mapOf(
                 "date" to query.date,
                 "metrics" to loadMetrics.size,
+                // A metric's name, not a value: says which tile a slow load was.
+                "metric" to loadMetrics.singleOrNull()?.name,
             ),
         ) {
             loadDashboardUncached(
