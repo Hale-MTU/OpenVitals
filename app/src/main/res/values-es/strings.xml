@@ -3930,4 +3930,14 @@
     <string name="watch_workout_done">Hecho</string>
     <string name="caffeine_pref_effective_half_life_capped">Vida media efectiva %1$d min, el límite superior: otros factores no cambian nada</string>
     <string name="caffeine_pref_effective_sleep_threshold">Umbral efectivo de sueño %1$d mg, con sensibilidad al sueño y habituación</string>
+    <string name="health_mirror_title">Copia local</string>
+    <string name="health_mirror_body">OpenVitals guarda una copia de lo que lee de Health Connect, para que las pantallas se abran sin esperar. Se actualiza cada vez que abres la app.</string>
+    <string name="health_mirror_updated">Última actualización: %1$s</string>
+    <string name="health_mirror_never">Aún sin datos</string>
+    <string name="health_mirror_filling">Todavía se está copiando tu historial</string>
+    <string name="health_mirror_size">Registros: %1$s · %2$s</string>
+    <string name="health_mirror_paused">La sincronización está en pausa, así que la copia no se actualiza.</string>
+    <string name="health_mirror_background_hint">Permite la lectura en segundo plano para mantener la copia al día mientras OpenVitals está cerrada.</string>
+    <string name="health_mirror_history_hint">Permite leer datos anteriores para que la copia llegue más allá de 30 días atrás.</string>
+    <string name="health_mirror_rebuild">Reconstruir desde Health Connect</string>
 </resources>

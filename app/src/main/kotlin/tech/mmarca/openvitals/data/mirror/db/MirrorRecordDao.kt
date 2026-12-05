@@ -97,6 +97,9 @@ interface MirrorRecordDao {
     @Query("SELECT COUNT(*) FROM mirror_records")
     suspend fun count(): Long
 
+    @Query("DELETE FROM mirror_records")
+    suspend fun clear()
+
     companion object {
         /** SQLite before 3.32 binds at most 999 values in one statement. */
         const val MaxBoundIds = 500

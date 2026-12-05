@@ -3963,4 +3963,14 @@
     <string name="watch_workout_hrr_1">Regeneracja tętna po 1 minucie: %1$d bpm</string>
     <string name="watch_workout_hrr_2">Regeneracja tętna po 2 minutach: %1$d bpm</string>
     <string name="watch_workout_done">Gotowe</string>
+    <string name="health_mirror_title">Kopia lokalna</string>
+    <string name="health_mirror_body">OpenVitals przechowuje kopię tego, co odczytuje z Health Connect, aby ekrany otwierały się bez czekania. Jest aktualizowana przy każdym otwarciu aplikacji.</string>
+    <string name="health_mirror_updated">Ostatnia aktualizacja: %1$s</string>
+    <string name="health_mirror_never">Jeszcze pusta</string>
+    <string name="health_mirror_filling">Historia wciąż jest kopiowana</string>
+    <string name="health_mirror_size">Rekordy: %1$s · %2$s</string>
+    <string name="health_mirror_paused">Synchronizacja jest wstrzymana, więc kopia nie jest aktualizowana.</string>
+    <string name="health_mirror_background_hint">Zezwól na odczyt w tle, aby kopia była aktualna, gdy OpenVitals jest zamknięty.</string>
+    <string name="health_mirror_history_hint">Zezwól na odczyt wcześniejszych danych, aby kopia sięgała dalej niż 30 dni wstecz.</string>
+    <string name="health_mirror_rebuild">Odbuduj z Health Connect</string>
 </resources>

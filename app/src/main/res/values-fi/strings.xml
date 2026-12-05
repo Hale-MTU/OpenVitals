@@ -3897,4 +3897,14 @@
     <string name="watch_workout_hrr_1">Sykkeen palautuminen 1 minuutin jälkeen: %1$d bpm</string>
     <string name="watch_workout_hrr_2">Sykkeen palautuminen 2 minuutin jälkeen: %1$d bpm</string>
     <string name="watch_workout_done">Valmis</string>
+    <string name="health_mirror_title">Paikallinen kopio</string>
+    <string name="health_mirror_body">OpenVitals pitää kopion siitä, mitä se lukee Health Connectista, jotta näkymät avautuvat odottamatta. Se päivitetään aina, kun avaat sovelluksen.</string>
+    <string name="health_mirror_updated">Päivitetty viimeksi: %1$s</string>
+    <string name="health_mirror_never">Ei vielä täytetty</string>
+    <string name="health_mirror_filling">Historiaa kopioidaan vielä</string>
+    <string name="health_mirror_size">Tietueita: %1$s · %2$s</string>
+    <string name="health_mirror_paused">Synkronointi on keskeytetty, joten kopiota ei päivitetä.</string>
+    <string name="health_mirror_background_hint">Salli lukeminen taustalla, jotta kopio pysyy ajan tasalla, kun OpenVitals on suljettu.</string>
+    <string name="health_mirror_history_hint">Salli aiempien tietojen lukeminen, jotta kopio ulottuu yli 30 päivän taakse.</string>
+    <string name="health_mirror_rebuild">Rakenna uudelleen Health Connectista</string>
 </resources>

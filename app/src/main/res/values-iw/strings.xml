@@ -136,4 +136,14 @@
     <string name="cd_dashboard_steps_day_chart">צעדים לאורך היום</string>
     <string name="cd_dashboard_hydration_week_chart">משקאות ב־7 הימים האחרונים</string>
     <string name="cd_dashboard_sleep_stages_chart">שלבי השינה לאורך הלילה</string>
+    <string name="health_mirror_title">עותק מקומי</string>
+    <string name="health_mirror_body">OpenVitals שומרת עותק של מה שהיא קוראת מ-Health Connect, כדי שהמסכים ייפתחו בלי המתנה. העותק מתעדכן בכל פתיחה של האפליקציה.</string>
+    <string name="health_mirror_updated">עדכון אחרון: %1$s</string>
+    <string name="health_mirror_never">עדיין ריק</string>
+    <string name="health_mirror_filling">ההיסטוריה שלך עדיין מועתקת</string>
+    <string name="health_mirror_size">רשומות: %1$s · %2$s</string>
+    <string name="health_mirror_paused">הסנכרון מושהה, ולכן העותק לא מתעדכן.</string>
+    <string name="health_mirror_background_hint">אפשרו קריאה ברקע כדי שהעותק יישאר עדכני כש-OpenVitals סגורה.</string>
+    <string name="health_mirror_history_hint">אפשרו קריאת נתונים קודמים כדי שהעותק יגיע מעבר ל-30 יום.</string>
+    <string name="health_mirror_rebuild">בנייה מחדש מ-Health Connect</string>
 </resources>

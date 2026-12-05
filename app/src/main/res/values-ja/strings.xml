@@ -3965,4 +3965,14 @@
     <string name="watch_workout_hrr_1">1 分後の心拍回復: %1$d bpm</string>
     <string name="watch_workout_hrr_2">2 分後の心拍回復: %1$d bpm</string>
     <string name="watch_workout_done">完了</string>
+    <string name="health_mirror_title">ローカルコピー</string>
+    <string name="health_mirror_body">OpenVitals は Health Connect から読み取ったデータのコピーを保持し、画面を待たずに開けるようにします。アプリを開くたびに更新されます。</string>
+    <string name="health_mirror_updated">最終更新: %1$s</string>
+    <string name="health_mirror_never">まだ空です</string>
+    <string name="health_mirror_filling">履歴をコピー中です</string>
+    <string name="health_mirror_size">レコード: %1$s · %2$s</string>
+    <string name="health_mirror_paused">同期が一時停止中のため、コピーは更新されません。</string>
+    <string name="health_mirror_background_hint">OpenVitals を閉じている間もコピーを最新に保つには、バックグラウンドでの読み取りを許可してください。</string>
+    <string name="health_mirror_history_hint">30 日より前までコピーするには、過去のデータの読み取りを許可してください。</string>
+    <string name="health_mirror_rebuild">Health Connect から再構築</string>
 </resources>

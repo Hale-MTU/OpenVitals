@@ -136,6 +136,13 @@ private fun LazyListScope.healthConnectCards(
     }
     item { SettingsCardSpacer() }
     item {
+        HealthMirrorCard(
+            onGrantPermissions = actions.onGrantPermissions,
+            modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
+        )
+    }
+    item { SettingsCardSpacer() }
+    item {
         MindfulnessIntegrationCard(
             enabled = state.healthConnectMindfulnessEnabled,
             onEnabledChange = viewModel::setHealthConnectMindfulnessEnabled,

@@ -3968,4 +3968,14 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="watch_workout_hrr_1">Recuperación da frecuencia cardíaca tras 1 minuto: %1$d ppm</string>
     <string name="watch_workout_hrr_2">Recuperación da frecuencia cardíaca tras 2 minutos: %1$d ppm</string>
     <string name="watch_workout_done">Feito</string>
+    <string name="health_mirror_title">Copia local</string>
+    <string name="health_mirror_body">OpenVitals garda unha copia do que le de Health Connect, para que as pantallas se abran sen agardar. Actualízase cada vez que abres a app.</string>
+    <string name="health_mirror_updated">Última actualización: %1$s</string>
+    <string name="health_mirror_never">Aínda sen datos</string>
+    <string name="health_mirror_filling">Aínda se está a copiar o teu historial</string>
+    <string name="health_mirror_size">Rexistros: %1$s · %2$s</string>
+    <string name="health_mirror_paused">A sincronización está en pausa, así que a copia non se actualiza.</string>
+    <string name="health_mirror_background_hint">Permite a lectura en segundo plano para manter a copia ao día mentres OpenVitals está pechada.</string>
+    <string name="health_mirror_history_hint">Permite ler datos anteriores para que a copia chegue máis alá de 30 días.</string>
+    <string name="health_mirror_rebuild">Reconstruír desde Health Connect</string>
 </resources>

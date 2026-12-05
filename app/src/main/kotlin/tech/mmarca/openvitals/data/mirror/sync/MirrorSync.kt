@@ -1,6 +1,8 @@
 package tech.mmarca.openvitals.data.mirror.sync
 
+import android.content.Context
 import android.util.Log
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -29,7 +31,10 @@ class MirrorSync @Inject internal constructor(
     access: HealthConnectAccess,
     mirrorAccess: HealthConnectMirrorAccess,
     private val foregroundGate: AppForegroundGate,
+    @param:ApplicationContext private val context: Context,
 ) {
+    private val recordDao = database.recordDao()
+
     private val engine = MirrorPullEngine(
         database = database,
         support = access.readerSupport,
@@ -78,13 +83,38 @@ class MirrorSync @Inject internal constructor(
         return result
     }
 
-    /** When the last pull ended, in epoch millis, or null before the first. */
-    suspend fun lastPullMillis(): Long? = engine.lastPullMillis()
+    /** What the copy holds, for Settings. Counts only. */
+    suspend fun status(): MirrorStatus = MirrorStatus(
+        lastPullMillis = engine.lastPullMillis(),
+        historyComplete = engine.historyComplete(),
+        records = recordDao.count(),
+        bytes = DatabaseFileSuffixes.sumOf { suffix ->
+            context.getDatabasePath(HealthMirrorDatabase.FILE_NAME + suffix).takeIf { it.exists() }?.length() ?: 0L
+        },
+    )
+
+    /** Forgets the copy and fills it again from Health Connect. */
+    suspend fun rebuild() {
+        engine.reset()
+        changes.tryEmit(Unit)
+        pullSoon()
+    }
 
     private companion object {
         const val TAG = "MirrorSync"
 
         /** At most this many passes on one foreground visit: a long history goes on at the next. */
         const val MaxPassesPerRun = 20
+
+        /** SQLite keeps a database in its main file and up to two beside it. */
+        val DatabaseFileSuffixes = listOf("", "-wal", "-shm")
     }
 }
+
+/** The copy at a glance. */
+data class MirrorStatus(
+    val lastPullMillis: Long?,
+    val historyComplete: Boolean,
+    val records: Long,
+    val bytes: Long,
+)

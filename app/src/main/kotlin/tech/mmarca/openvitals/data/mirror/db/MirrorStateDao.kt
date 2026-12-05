@@ -38,4 +38,13 @@ interface MirrorStateDao {
 
     @Query("DELETE FROM mirror_meta WHERE `key` = :key")
     suspend fun deleteMeta(key: String)
+
+    @Query("DELETE FROM mirror_type_state")
+    suspend fun clearTypeStates()
+
+    @Query("DELETE FROM mirror_change_tokens")
+    suspend fun clearChangeTokens()
+
+    @Query("DELETE FROM mirror_meta")
+    suspend fun clearMeta()
 }

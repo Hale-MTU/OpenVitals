@@ -231,4 +231,20 @@ class MirrorPullEngineTest {
 
         assertThat(everything(mirror, StepsRecord::class)).isEqualTo(everything(source, StepsRecord::class))
     }
+
+    @Test
+    fun `a reset forgets the copy and the next pull fills it again`() = runTest {
+        seed(listOf(ownedWeight("a", "2026-01-01T08:00:00Z")))
+        val engine = engine()
+        engine.pull()
+        assertThat(engine.historyComplete()).isTrue()
+
+        engine.reset()
+
+        assertThat(database.recordDao().count()).isEqualTo(0)
+        assertThat(database.stateDao().changeTokens()).isEmpty()
+        assertThat(engine.lastPullMillis()).isNull()
+        engine.pull()
+        assertCopyMatchesSource()
+    }
 }

@@ -87,8 +87,10 @@ internal class MirrorPullEngine(
             val windows = backfill(readable)
             medical?.pull()
             aggregates?.pulled()
+            val complete = isComplete(readable)
+            state.putMeta(MirrorMetaEntity(MetaComplete, if (complete) "1" else "0"))
             state.putMeta(MirrorMetaEntity(MetaLastPull, nowMillis().toString()))
-            MirrorPullResult.Pulled(applied, windows, backfillComplete = isComplete(readable))
+            MirrorPullResult.Pulled(applied, windows, backfillComplete = complete)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Throwable) {
@@ -98,6 +100,22 @@ internal class MirrorPullEngine(
 
     /** When the last pull ended, in epoch millis, or null before the first. */
     suspend fun lastPullMillis(): Long? = state.meta(MetaLastPull)?.toLongOrNull()
+
+    /** True when the last pull had copied the whole history of every type it may read. */
+    suspend fun historyComplete(): Boolean = state.meta(MetaComplete) == "1"
+
+    /** Forgets the whole copy: records, totals, medical records, tokens. The next pull starts over. */
+    suspend fun reset() = mutex.withLock {
+        database.inTransaction {
+            records.clear()
+            state.clearTypeStates()
+            state.clearChangeTokens()
+            state.clearMeta()
+            database.medicalDao().clearResources()
+            database.medicalDao().clearSources()
+        }
+        aggregates?.clear()
+    }
 
     private fun backoffActive(): Boolean = HealthConnectRateLimitBackoff.remainingMillis(nowMillis()) > 0L
 
@@ -357,6 +375,7 @@ internal class MirrorPullEngine(
         private const val DayMillis = 24L * 60 * 60 * 1000
         private const val MetaLastPull = "last_pull_millis"
         private const val MetaHistoryRead = "history_read"
+        private const val MetaComplete = "history_complete"
     }
 }
 

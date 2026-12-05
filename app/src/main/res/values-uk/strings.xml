@@ -3962,4 +3962,14 @@
     <string name="watch_workout_hrr_1">Відновлення пульсу через 1 хвилину: %1$d уд/хв</string>
     <string name="watch_workout_hrr_2">Відновлення пульсу через 2 хвилини: %1$d уд/хв</string>
     <string name="watch_workout_done">Готово</string>
+    <string name="health_mirror_title">Локальна копія</string>
+    <string name="health_mirror_body">OpenVitals зберігає копію того, що читає з Health Connect, щоб екрани відкривалися без очікування. Вона оновлюється щоразу, коли ви відкриваєте застосунок.</string>
+    <string name="health_mirror_updated">Останнє оновлення: %1$s</string>
+    <string name="health_mirror_never">Поки порожня</string>
+    <string name="health_mirror_filling">Історія ще копіюється</string>
+    <string name="health_mirror_size">Записи: %1$s · %2$s</string>
+    <string name="health_mirror_paused">Синхронізацію призупинено, тому копія не оновлюється.</string>
+    <string name="health_mirror_background_hint">Дозвольте читання у фоновому режимі, щоб копія залишалася актуальною, поки OpenVitals закрито.</string>
+    <string name="health_mirror_history_hint">Дозвольте читання минулих даних, щоб копія охоплювала понад 30 днів.</string>
+    <string name="health_mirror_rebuild">Перебудувати з Health Connect</string>
 </resources>

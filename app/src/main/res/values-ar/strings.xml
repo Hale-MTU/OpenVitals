@@ -136,4 +136,14 @@
     <string name="cd_dashboard_steps_day_chart">الخطوات على مدار اليوم</string>
     <string name="cd_dashboard_hydration_week_chart">المشروبات خلال آخر 7 أيام</string>
     <string name="cd_dashboard_sleep_stages_chart">مراحل النوم خلال الليل</string>
+    <string name="health_mirror_title">نسخة محلية</string>
+    <string name="health_mirror_body">يحتفظ OpenVitals بنسخة مما يقرؤه من Health Connect، لتُفتح الشاشات دون انتظار. تُحدَّث في كل مرة تفتح فيها التطبيق.</string>
+    <string name="health_mirror_updated">آخر تحديث: %1$s</string>
+    <string name="health_mirror_never">لم تُملأ بعد</string>
+    <string name="health_mirror_filling">لا يزال سجلك قيد النسخ</string>
+    <string name="health_mirror_size">السجلات: %1$s · %2$s</string>
+    <string name="health_mirror_paused">المزامنة متوقفة مؤقتًا، لذا لا تُحدَّث النسخة.</string>
+    <string name="health_mirror_background_hint">اسمح بالقراءة في الخلفية لتبقى النسخة محدّثة أثناء إغلاق OpenVitals.</string>
+    <string name="health_mirror_history_hint">اسمح بقراءة البيانات السابقة لتمتد النسخة إلى أبعد من 30 يومًا.</string>
+    <string name="health_mirror_rebuild">إعادة البناء من Health Connect</string>
 </resources>

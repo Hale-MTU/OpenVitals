@@ -3898,4 +3898,14 @@
     <string name="watch_workout_hrr_1">1 分钟后的心率恢复：%1$d bpm</string>
     <string name="watch_workout_hrr_2">2 分钟后的心率恢复：%1$d bpm</string>
     <string name="watch_workout_done">完成</string>
+    <string name="health_mirror_title">本地副本</string>
+    <string name="health_mirror_body">OpenVitals 会保留从 Health Connect 读取的数据副本，让页面无需等待即可打开。每次打开应用时都会更新。</string>
+    <string name="health_mirror_updated">上次更新：%1$s</string>
+    <string name="health_mirror_never">尚未填充</string>
+    <string name="health_mirror_filling">仍在复制您的历史数据</string>
+    <string name="health_mirror_size">记录：%1$s · %2$s</string>
+    <string name="health_mirror_paused">同步已暂停，因此副本不会更新。</string>
+    <string name="health_mirror_background_hint">允许后台读取，以便在 OpenVitals 关闭时保持副本最新。</string>
+    <string name="health_mirror_history_hint">允许读取过去的数据，使副本覆盖 30 天以前的内容。</string>
+    <string name="health_mirror_rebuild">从 Health Connect 重建</string>
 </resources>

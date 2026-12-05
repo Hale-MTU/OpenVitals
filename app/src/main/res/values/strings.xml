@@ -3958,4 +3958,14 @@
     <string name="watch_workout_hrr_1">Heart rate recovery after 1 minute: %1$d bpm</string>
     <string name="watch_workout_hrr_2">Heart rate recovery after 2 minutes: %1$d bpm</string>
     <string name="watch_workout_done">Done</string>
+    <string name="health_mirror_title">Local copy</string>
+    <string name="health_mirror_body">OpenVitals keeps a copy of what it reads from Health Connect, so screens open without waiting for it. It is brought up to date each time you open the app.</string>
+    <string name="health_mirror_updated">Last updated: %1$s</string>
+    <string name="health_mirror_never">Not filled yet</string>
+    <string name="health_mirror_filling">Still copying your history</string>
+    <string name="health_mirror_size">Records: %1$s · %2$s</string>
+    <string name="health_mirror_paused">Sync is paused, so the copy is not updated.</string>
+    <string name="health_mirror_background_hint">Allow background reads to keep the copy up to date while OpenVitals is closed.</string>
+    <string name="health_mirror_history_hint">Allow reading past data so the copy goes back further than 30 days.</string>
+    <string name="health_mirror_rebuild">Rebuild from Health Connect</string>
 </resources>
