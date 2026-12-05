@@ -34,8 +34,16 @@ internal sealed interface MirrorPullResult {
         enum class Reason { Paused, OtherAppsHidden, RateLimited }
     }
 
-    /** The change log was read to its end and [windowsRead] backfill steps were taken. */
-    data class Pulled(val changesApplied: Int, val windowsRead: Int, val backfillComplete: Boolean) : MirrorPullResult
+    /**
+     * The change log was read to its end and [windowsRead] backfill steps were taken. [medicalFailure]
+     * is why the medical records were not brought level this time, or null when they were.
+     */
+    data class Pulled(
+        val changesApplied: Int,
+        val windowsRead: Int,
+        val backfillComplete: Boolean,
+        val medicalFailure: Throwable? = null,
+    ) : MirrorPullResult
 
     /** The pull stopped part way. What it had saved stays saved; the next pull goes on from there. */
     data class Stopped(val rateLimited: Boolean, val cause: Throwable) : MirrorPullResult
@@ -87,12 +95,21 @@ internal class MirrorPullEngine(
             var applied = 0
             for (group in MirrorTypeGroup.entries) applied += syncGroup(group, group.types intersect readable)
             val windows = backfill(readable)
-            medical?.pull()
+            // The medical records are their own pull: one that fails leaves the records' pull standing.
+            val medicalFailure = try {
+                medical?.pull()
+                null
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Throwable) {
+                if (HealthConnectRateLimitBackoff.isRateLimitFailure(failure)) throw failure
+                failure
+            }
             aggregates?.pulled()
             val complete = isComplete(readable)
             state.putMeta(MirrorMetaEntity(MetaComplete, if (complete) "1" else "0"))
             state.putMeta(MirrorMetaEntity(MetaLastPull, nowMillis().toString()))
-            MirrorPullResult.Pulled(applied, windows, backfillComplete = complete)
+            MirrorPullResult.Pulled(applied, windows, backfillComplete = complete, medicalFailure = medicalFailure)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Throwable) {

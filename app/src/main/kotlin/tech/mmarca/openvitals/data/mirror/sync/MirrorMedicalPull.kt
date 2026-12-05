@@ -44,6 +44,12 @@ internal class MirrorMedicalPull(
         }
         val readable = access.readableMedicalCategories()
         val canWrite = access.medicalWriteGranted()
+        if (readable.isEmpty() && !canWrite) {
+            // No medical grant at all: Health Connect refuses even the list of sources. Reads then
+            // go to Health Connect too, so a medical screen gets the refusal and offers the grant.
+            forgetAll()
+            return 0
+        }
         val grants = (readable.map { MedicalCategoryMapping.resourceType(it) }.sorted() + canWrite).joinToString(",")
         val lastFull = state.meta(MetaLastFull)?.toLongOrNull() ?: 0L
         val readAll = state.meta(MetaGrants) != grants || nowMillis() - lastFull > FullReadEveryMillis

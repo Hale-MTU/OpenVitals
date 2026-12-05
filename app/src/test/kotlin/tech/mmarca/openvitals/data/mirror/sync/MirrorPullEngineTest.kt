@@ -247,4 +247,30 @@ class MirrorPullEngineTest {
         engine.pull()
         assertCopyMatchesSource()
     }
+
+    @Test
+    fun `a medical pull Health Connect refuses leaves the records' pull standing`() = runTest {
+        seed(listOf(ownedWeight("a", "2026-01-01T08:00:00Z")))
+        val refusing = object : tech.mmarca.openvitals.healthconnect.MedicalRecordsClient by
+            tech.mmarca.openvitals.healthconnect.FakeMedicalRecordsClient() {
+            override suspend fun dataSources(packageNames: List<String>) =
+                throw SecurityException("Caller doesn't have permission to read or write medical data")
+        }
+        val support = HealthConnectReaderSupport(
+            clientProvider = { source },
+            diagnostics = mockk<HealthConnectDiagnostics> { every { summary() } returns "test" },
+            rateLimitMessage = { "rate limited" },
+            pacingGapMillis = 0L,
+        )
+        val engine = MirrorPullEngine(
+            database, support, access, windowBudget = 10_000, medical = MirrorMedicalPull(database, support, refusing, access),
+        )
+
+        val result = engine.pull() as MirrorPullResult.Pulled
+
+        assertThat(result.medicalFailure).isInstanceOf(SecurityException::class.java)
+        assertThat(result.backfillComplete).isTrue()
+        assertThat(engine.lastPullMillis()).isNotNull()
+        assertCopyMatchesSource()
+    }
 }

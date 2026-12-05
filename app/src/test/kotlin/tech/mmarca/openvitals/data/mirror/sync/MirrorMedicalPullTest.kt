@@ -158,4 +158,16 @@ class MirrorMedicalPullTest {
         assertThat(pull.isCovered()).isFalse()
         assertThat(database.medicalDao().sources()).isEmpty()
     }
+
+    @Test
+    fun `without any medical grant nothing is asked, and reads go to Health Connect for its refusal`() = runTest {
+        access.medicalReadable = emptySet()
+        access.medicalWrite = false
+        source.calls.clear()
+
+        pull.pull()
+
+        assertThat(source.calls).isEmpty()
+        assertThat(pull.isCovered()).isFalse()
+    }
 }
