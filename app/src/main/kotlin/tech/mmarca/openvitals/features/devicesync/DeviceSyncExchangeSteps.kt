@@ -199,6 +199,7 @@ private fun DeviceSyncCategory.labelRes(): Int = when (this) {
     DeviceSyncCategory.MINDFULNESS -> R.string.device_sync_category_mindfulness
     DeviceSyncCategory.CYCLE -> R.string.device_sync_category_cycle
     DeviceSyncCategory.MEDICAL -> R.string.medical_records_title
+    DeviceSyncCategory.MEDICATIONS -> R.string.medications_title
 }
 
 /** Step 6 — the live transfer. */

@@ -21,6 +21,8 @@ class FakeMedicationDao : MedicationDao {
 
     override suspend fun medications(): List<MedicationEntity> = medicationRows.values.filter { it.deletedAtMillis == null }
 
+    override suspend fun medicationsWithDeleted(): List<MedicationEntity> = medicationRows.values.toList()
+
     override suspend fun medication(id: String): MedicationEntity? = medicationRows[id]
 
     override suspend fun schedules(): List<MedicationScheduleEntity> = scheduleRows.toList()

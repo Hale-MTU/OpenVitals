@@ -68,6 +68,23 @@ class MedicationRepositoryImpl @Inject constructor(
         dao.logIfUnlogged(dose.toEntity())
     }
 
+    override suspend fun plansWithDeleted(): List<MedicationPlan> = withContext(dispatchers.io) {
+        val schedules = dao.schedules().groupBy { it.medicationId }
+        val times = dao.times().groupBy { it.medicationId }
+        dao.medicationsWithDeleted().map { medication -> planOf(medication, schedules[medication.id].orEmpty(), times[medication.id].orEmpty()) }
+    }
+
+    override suspend fun mergeFromSync(plan: MedicationPlan): Boolean = withContext(dispatchers.io) {
+        // A mark is rebuilt here, so nothing a deleted medication said arrives with it.
+        val deletedAt = plan.medication.deletedAt
+        val medication = if (deletedAt != null) plan.medication.tombstone(deletedAt) else plan.medication.toEntity()
+        dao.mergePlan(medication, plan.scheduleEntities(), plan.timeEntities())
+    }
+
+    override suspend fun mergeFromSync(dose: DoseLog): Boolean = withContext(dispatchers.io) {
+        dao.mergeDose(dose.toEntity())
+    }
+
     override suspend fun reminderStates(since: Instant): List<ReminderSlotState> = withContext(dispatchers.io) {
         dao.reminderSlotsSince(since.toEpochMilli()).map { it.toDomain() }
     }

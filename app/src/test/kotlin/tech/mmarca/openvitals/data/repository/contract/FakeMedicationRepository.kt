@@ -64,6 +64,21 @@ class FakeMedicationRepository : MedicationRepository {
         announced.tryEmit(Unit)
     }
 
+    /** The marks of what was deleted here are not kept: a test of the sync uses the real repository over a fake DAO. */
+    override suspend fun plansWithDeleted(): List<MedicationPlan> = plans()
+
+    override suspend fun mergeFromSync(plan: MedicationPlan): Boolean {
+        if (stored[plan.medication.id]?.medication?.updatedAt?.isBefore(plan.medication.updatedAt) == false) return false
+        if (plan.medication.isDeleted) delete(plan.medication.id, plan.medication.updatedAt) else save(plan)
+        return true
+    }
+
+    override suspend fun mergeFromSync(dose: DoseLog): Boolean {
+        if (dose.medicationId !in stored || logs[dose.medicationId to dose.slot]?.updatedAt?.isBefore(dose.updatedAt) == false) return false
+        log(dose)
+        return true
+    }
+
     val reminderStates = linkedMapOf<Pair<String, String>, ReminderSlotState>()
 
     override suspend fun reminderStates(since: Instant): List<ReminderSlotState> = reminderStates.values.filter { !it.dueAt.isBefore(since) }

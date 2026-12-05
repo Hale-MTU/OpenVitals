@@ -9,6 +9,7 @@ import tech.mmarca.openvitals.features.devicesync.protocol.SyncRole
 import tech.mmarca.openvitals.features.devicesync.store.CycleJournalSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.MedicalHeldBack
 import tech.mmarca.openvitals.features.devicesync.store.MedicalRecordsSyncTypes
+import tech.mmarca.openvitals.features.devicesync.store.MedicationSyncTypes
 
 /** How far back the user chose to sync. */
 enum class SyncRange { DAYS_30, MONTHS_6, YEAR_1, ALL }
@@ -177,6 +178,9 @@ enum class DeviceSyncCategory(val types: List<String>) {
 
     /** FHIR records in Health Connect. They sync in full, whatever the range. */
     MEDICAL(MedicalRecordsSyncTypes.all),
+
+    /** The medications tracked in the app, in full, and their dose log for the range. Room, so no grant. */
+    MEDICATIONS(MedicationSyncTypes.all),
 }
 
 /** The wizard's whole state, rendered step by step by the screen. */

@@ -33,6 +33,18 @@ interface MedicationRepository {
     /** Writes [dose] only where nothing stands for its slot, as a tap on a reminder does. True when it wrote. */
     suspend fun logIfUnlogged(dose: DoseLog): Boolean
 
+    /** Every medication with its schedule versions, and among them the marks of the deleted ones: what a sync sends. */
+    suspend fun plansWithDeleted(): List<MedicationPlan>
+
+    /**
+     * Takes [plan] from another phone if its edit is newer than what is here. A plan whose
+     * medication is deleted is its mark, and deletes the medication here. True when it wrote.
+     */
+    suspend fun mergeFromSync(plan: MedicationPlan): Boolean
+
+    /** Takes [dose] from another phone if it is newer than what is here and its medication is here and not deleted. True when it wrote. */
+    suspend fun mergeFromSync(dose: DoseLog): Boolean
+
     /**
      * What this phone did about the reminders of the doses due since [since]. It is this phone's
      * own: it travels in no sync, and writing it is not a change [changes] announces.

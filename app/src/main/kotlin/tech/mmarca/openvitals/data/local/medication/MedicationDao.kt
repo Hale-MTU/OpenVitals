@@ -17,6 +17,10 @@ interface MedicationDao {
     @Query("SELECT * FROM medications WHERE deleted_at_millis IS NULL")
     suspend fun medications(): List<MedicationEntity>
 
+    /** The marks of deleted medications too, for a sync to send. */
+    @Query("SELECT * FROM medications")
+    suspend fun medicationsWithDeleted(): List<MedicationEntity>
+
     @Query("SELECT * FROM medications WHERE id = :id LIMIT 1")
     suspend fun medication(id: String): MedicationEntity?
 
@@ -112,6 +116,36 @@ interface MedicationDao {
     suspend fun logIfUnlogged(dose: MedicationDoseEntity): Boolean {
         val standing = dose(dose.medicationId, dose.slot)
         if (standing != null && standing.status != MedicationDoseEntity.STATUS_CLEARED) return false
+        upsertDose(dose)
+        return true
+    }
+
+    /**
+     * Takes a medication another phone sent when its edit is newer than the row here, whether
+     * that row is a medication or the mark of a deleted one. A deletion is an edit like any other:
+     * a mark that is newer deletes the medication here, and a medication edited after it was
+     * deleted elsewhere comes back. Read and written in one transaction, so no edit made here in
+     * between is lost. True when it wrote.
+     */
+    @Transaction
+    suspend fun mergePlan(medication: MedicationEntity, schedules: List<MedicationScheduleEntity>, times: List<MedicationScheduleTimeEntity>): Boolean {
+        val here = medication(medication.id)
+        if (here != null && here.updatedAtMillis >= medication.updatedAtMillis) return false
+        if (medication.deletedAtMillis != null) replaceWithTombstone(medication) else savePlan(medication, schedules, times)
+        return true
+    }
+
+    /**
+     * Takes a dose log another phone sent when it is newer than what stands for its slot. One
+     * whose medication is unknown here, or deleted here, is not written: it would be a row no
+     * screen shows and no deletion removes. True when it wrote.
+     */
+    @Transaction
+    suspend fun mergeDose(dose: MedicationDoseEntity): Boolean {
+        val medication = medication(dose.medicationId)
+        if (medication == null || medication.deletedAtMillis != null) return false
+        val here = dose(dose.medicationId, dose.slot)
+        if (here != null && here.updatedAtMillis >= dose.updatedAtMillis) return false
         upsertDose(dose)
         return true
     }
