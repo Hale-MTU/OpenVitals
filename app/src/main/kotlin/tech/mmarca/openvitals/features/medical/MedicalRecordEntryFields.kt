@@ -104,6 +104,23 @@ internal fun MedicalRecordEntryFields(
                     )
                 }
             }
+            if (kind == ManualRecordKind.MEDICATION) {
+                // A course still running ends on a day ahead, so the end may lie after today.
+                EntryDateField(
+                    label = stringResource(R.string.medical_entry_date_ended),
+                    date = draft.endDate,
+                    optional = true,
+                    allowFuture = true,
+                    onChange = { date -> onChange { it.copy(endDate = date) } },
+                )
+                if (draft.endsBeforeStart) {
+                    Text(
+                        text = stringResource(R.string.medical_entry_end_before_start),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
             if (kind == ManualRecordKind.LAB_RESULT) {
                 LabResultFields(draft, onChange)
             }
@@ -124,6 +141,9 @@ internal fun MedicalRecordEntryFields(
             }
             detailLabelRes(kind)?.let { labelRes ->
                 EntryTextField(label = stringResource(labelRes), value = draft.detail, onValueChange = { detail -> onChange { it.copy(detail = detail) } })
+            }
+            if (kind.hasDosage) {
+                MedicationDosageFields(draft, onChange)
             }
             if (kind == ManualRecordKind.ALLERGY) {
                 OptionDropdown(

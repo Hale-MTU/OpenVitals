@@ -100,6 +100,9 @@ internal val SummaryField.labelRes: Int
         SummaryField.SPECIALTY -> R.string.medical_field_specialty
         SummaryField.TYPE -> R.string.medical_field_type
         SummaryField.CONTACT -> R.string.medical_field_contact
+        SummaryField.DOSE -> R.string.medical_field_dose
+        SummaryField.TIMING -> R.string.medical_field_timing
+        SummaryField.INGREDIENT -> R.string.medical_field_ingredient
     }
 
 /** A word for a FHIR status or verification code. Null for a code this app has no word for: it shows as written. */

@@ -672,8 +672,8 @@ internal fun DashboardData.toSnapshot(
                 snapshot(displayValue)
             }
         }
-        // The medical records entry and the OpenWatch tile, not a day's reading.
-        DashboardWidgetId.MEDICAL_RECORDS, DashboardWidgetId.OPENWATCH -> snapshot(null)
+        // The medical records entry, the OpenWatch tile and the medications tile, not a day's reading.
+        DashboardWidgetId.MEDICAL_RECORDS, DashboardWidgetId.OPENWATCH, DashboardWidgetId.MEDICATIONS -> snapshot(null)
     }
 }
 
@@ -719,13 +719,14 @@ fun DashboardWidgetId.homeMetricTitleRes(): Int = when (this) {
     DashboardWidgetId.CYCLE -> R.string.metric_cycle
     DashboardWidgetId.MEDICAL_RECORDS -> R.string.medical_records_title
     DashboardWidgetId.OPENWATCH -> R.string.metric_watch
+    DashboardWidgetId.MEDICATIONS -> R.string.medications_title
 }
 
 /** CYCLE has its own concealed-by-default widget; a placed metric tile for it keeps rendering. */
 fun homeMetricWidgetCatalog(): List<DashboardWidgetId> =
     DashboardWidgetId.entries.filterNot {
         it == DashboardWidgetId.CARDIO_LOAD || it == DashboardWidgetId.CAFFEINE || it == DashboardWidgetId.CYCLE ||
-            it == DashboardWidgetId.MEDICAL_RECORDS
+            it == DashboardWidgetId.MEDICAL_RECORDS || it == DashboardWidgetId.MEDICATIONS
     }
 
 private fun String?.toDashboardWidgetIdOrNull(): DashboardWidgetId? =

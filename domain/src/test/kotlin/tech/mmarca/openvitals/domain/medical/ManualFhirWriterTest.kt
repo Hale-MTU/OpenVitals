@@ -76,6 +76,9 @@ class ManualFhirWriterTest {
                     place = ManualReference(ManualReference.Location, "Room 4", "l-1"),
                     familyName = "Moss",
                     gender = "female",
+                    dosage = ManualDosage(dose = "1", doseUnit = "tablet", frequency = "2", asNeeded = true, route = "Oral"),
+                    endDate = today,
+                    reason = "A reason",
                 ),
             )
             val elements = R4Elements.getValue(kind.resourceType)

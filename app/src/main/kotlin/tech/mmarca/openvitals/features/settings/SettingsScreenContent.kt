@@ -75,13 +75,14 @@ internal fun LazyListScope.settingsScreenContent(
         SettingsSection.DEVICE_SYNC,
         SettingsSection.OPENWATCH,
         SettingsSection.DATA_SHARING,
+        SettingsSection.MEDICATIONS,
         -> Unit
     }
 }
 
 private fun LazyListScope.settingsRootCards(actions: SettingsScreenActions, openWatchSummary: OpenWatchLinkSummary?) {
     SettingsSection.entries
-        .filter { BuildConfig.OPENVITALS_DIAGNOSTICS || it != SettingsSection.DEBUG_DIAGNOSTICS }
+        .filter { BuildConfig.OPENVITALS_DIAGNOSTICS || it !in DiagnosticsOnlySections }
         .forEach { settingsSection ->
             item {
                 SettingsCategoryCard(
@@ -201,3 +202,6 @@ private fun LazyListScope.healthConnectCards(
     }
     item { SettingsCardSpacer() }
 }
+
+/** The sections a release build does not list: the developer tools. */
+private val DiagnosticsOnlySections = setOf(SettingsSection.DEBUG_DIAGNOSTICS)

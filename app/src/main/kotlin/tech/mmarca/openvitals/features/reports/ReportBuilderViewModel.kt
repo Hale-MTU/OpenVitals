@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.features.reports
 
 import android.util.Log
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,6 +19,8 @@ import tech.mmarca.openvitals.data.repository.report.ReportProgress
 import tech.mmarca.openvitals.domain.model.ReportGranularity
 import tech.mmarca.openvitals.domain.model.ReportMetric
 import tech.mmarca.openvitals.domain.model.ReportSection
+import tech.mmarca.openvitals.navigation.REPORT_ONLY_ARG
+import tech.mmarca.openvitals.navigation.REPORT_ONLY_MEDICATIONS
 
 enum class ReportBuilderStep { CONFIGURE, BUILDING, DONE }
 
@@ -43,12 +46,16 @@ data class ReportBuilderState(
     /** The device offers medical records, so their section can be added. */
     val medicalAvailable: Boolean = false,
     val includeMedical: Boolean = false,
+    /** A medication is tracked in the app, so their section can be added. */
+    val medicationsAvailable: Boolean = false,
+    val includeMedications: Boolean = false,
 ) {
     val customRangeValid: Boolean get() = !customStart.isAfter(customEnd)
 
-    /** A medical section alone makes a report too. */
+    /** A medical section alone makes a report too, and so do the medications. */
     val canBuild: Boolean
-        get() = (selectedMetrics.isNotEmpty() || (includeMedical && medicalAvailable)) && (lookbackDays != null || customRangeValid)
+        get() = (selectedMetrics.isNotEmpty() || (includeMedical && medicalAvailable) || (includeMedications && medicationsAvailable)) &&
+            (lookbackDays != null || customRangeValid)
 
     val metricsBySection: Map<ReportSection, List<ReportMetric>>
         get() = supportedMetrics.groupBy { it.section }
@@ -67,15 +74,23 @@ data class ReportBuilderState(
 @HiltViewModel
 class ReportBuilderViewModel @Inject constructor(
     private val exportService: ReportExportService,
+    savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ReportBuilderState())
+    /** Opened from the medications screen: the medications are ticked and nothing else, which makes their list. */
+    private val medicationList = savedStateHandle.get<String>(REPORT_ONLY_ARG) == REPORT_ONLY_MEDICATIONS
+    private val _uiState = MutableStateFlow(ReportBuilderState(includeMedications = medicationList))
     val uiState: StateFlow<ReportBuilderState> = _uiState.asStateFlow()
 
     private var cancellation: ReportCancellation? = null
 
     init {
         refreshSupportedMetrics()
+        // A Room read, so it follows. Until it answers the section is not offered, and a tick set for it waits.
+        viewModelScope.launch {
+            val available = runCatching { exportService.medicationsAvailable() }.getOrElse { if (it is CancellationException) throw it else false }
+            _uiState.update { it.copy(medicationsAvailable = available) }
+        }
     }
 
     private fun refreshSupportedMetrics() {
@@ -117,6 +132,9 @@ class ReportBuilderViewModel @Inject constructor(
 
     /** Kept apart from the metrics: "Select all" never adds medical records. */
     fun toggleMedical() = configure { it.copy(includeMedical = !it.includeMedical) }
+
+    /** Kept apart from the metrics too: "Select all" never adds the medications. */
+    fun toggleMedications() = configure { it.copy(includeMedications = !it.includeMedications) }
 
     /** Every metric but the nutrient breakdown, which stays as the user ticked it. */
     fun selectAllMetrics() = configure { state ->
@@ -191,6 +209,7 @@ class ReportBuilderViewModel @Inject constructor(
                     },
                     cancellation = cancel,
                     includeMedicalRecords = state.includeMedical && state.medicalAvailable,
+                    includeMedications = state.includeMedications && state.medicationsAvailable,
                 )
                 _uiState.update { it.copy(step = ReportBuilderStep.DONE, stagedFile = file) }
             } catch (error: CancellationException) {

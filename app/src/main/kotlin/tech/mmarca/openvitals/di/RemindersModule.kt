@@ -8,6 +8,8 @@ import tech.mmarca.openvitals.features.cycle.reminders.CycleReminderController
 import tech.mmarca.openvitals.features.cycle.reminders.CycleReminderSettings
 import tech.mmarca.openvitals.features.hydration.reminders.HydrationReminderController
 import tech.mmarca.openvitals.features.hydration.reminders.HydrationReminderSettings
+import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderController
+import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderSettings
 import tech.mmarca.openvitals.features.mindfulness.reminders.MindfulnessReminderController
 import tech.mmarca.openvitals.features.mindfulness.reminders.MindfulnessReminderSettings
 
@@ -26,4 +28,7 @@ abstract class RemindersModule {
 
     @Binds
     abstract fun bindCycleReminderSettings(impl: CycleReminderController): CycleReminderSettings
+
+    @Binds
+    abstract fun bindMedicationReminderSettings(impl: MedicationReminderController): MedicationReminderSettings
 }

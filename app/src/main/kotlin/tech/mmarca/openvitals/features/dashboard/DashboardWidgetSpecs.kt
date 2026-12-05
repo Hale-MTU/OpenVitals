@@ -42,6 +42,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Bed
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.MedicalInformation
+import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeviceThermostat
@@ -209,6 +210,7 @@ internal fun dashboardWidgetSpecs(
                     },
                 )
             }
+            model.id == DashboardWidgetId.MEDICATIONS -> addMedicationsTile(model, title, meta, openMetric(widgetId))
             model.id == DashboardWidgetId.MEDICAL_RECORDS -> {
                 add(
                     DashboardWidgetSpec(widgetId, title) { modifier, _ ->
@@ -418,6 +420,7 @@ private fun dashboardWidgetTitle(widgetId: DashboardWidgetId): String =
             DashboardWidgetId.CYCLE -> R.string.metric_cycle
             DashboardWidgetId.MEDICAL_RECORDS -> R.string.medical_records_title
             DashboardWidgetId.OPENWATCH -> R.string.metric_watch
+            DashboardWidgetId.MEDICATIONS -> R.string.medications_title
             DashboardWidgetId.WORKOUT -> R.string.metric_workout
         },
     )
@@ -476,6 +479,7 @@ internal fun dashboardWidgetMeta(widgetId: DashboardWidgetId): DashboardWidgetMe
         DashboardWidgetId.CYCLE -> DashboardWidgetMeta(Icons.Outlined.CalendarMonth, CycleColor)
         DashboardWidgetId.MEDICAL_RECORDS -> DashboardWidgetMeta(Icons.Outlined.MedicalInformation, MedicalRecordsColor)
         DashboardWidgetId.OPENWATCH -> DashboardWidgetMeta(Icons.Outlined.Watch, VitalsColor)
+        DashboardWidgetId.MEDICATIONS -> DashboardWidgetMeta(Icons.Outlined.Medication, MedicalRecordsColor)
         DashboardWidgetId.WORKOUT -> DashboardWidgetMeta(Icons.AutoMirrored.Outlined.DirectionsRun, WorkoutColor)
     }
 

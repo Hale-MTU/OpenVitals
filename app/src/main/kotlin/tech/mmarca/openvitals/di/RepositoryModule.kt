@@ -11,6 +11,8 @@ import tech.mmarca.openvitals.data.repository.BodyEnergyRepositoryImpl
 import tech.mmarca.openvitals.data.repository.BodyRepositoryImpl
 import tech.mmarca.openvitals.data.repository.CaffeineRepositoryImpl
 import tech.mmarca.openvitals.data.repository.CycleJournalRepositoryImpl
+import tech.mmarca.openvitals.data.repository.AssetMedicineCatalog
+import tech.mmarca.openvitals.data.repository.MedicationRepositoryImpl
 import tech.mmarca.openvitals.data.repository.PillIntakeRepositoryImpl
 import tech.mmarca.openvitals.data.repository.CycleRepositoryImpl
 import tech.mmarca.openvitals.data.repository.FoodRepositoryImpl
@@ -29,6 +31,10 @@ import tech.mmarca.openvitals.data.repository.contract.BodyEnergyRepository
 import tech.mmarca.openvitals.data.repository.contract.BodyRepository
 import tech.mmarca.openvitals.data.repository.contract.CaffeineRepository
 import tech.mmarca.openvitals.data.repository.contract.CycleJournalRepository
+import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
+import tech.mmarca.openvitals.features.medications.HealthConnectMedicationRecordMirror
+import tech.mmarca.openvitals.features.medications.MedicationRecordMirror
+import tech.mmarca.openvitals.domain.medication.MedicineCatalog
 import tech.mmarca.openvitals.data.repository.contract.PillIntakeRepository
 import tech.mmarca.openvitals.data.repository.contract.CycleRepository
 import tech.mmarca.openvitals.data.repository.contract.FoodRepository
@@ -114,6 +120,21 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindPillIntakeRepository(impl: PillIntakeRepositoryImpl): PillIntakeRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindMedicationRepository(impl: MedicationRepositoryImpl): MedicationRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindMedicationRecordMirror(impl: HealthConnectMedicationRecordMirror): MedicationRecordMirror
+
+    @Binds
+    @Singleton
+    abstract fun bindMedicineCatalog(impl: AssetMedicineCatalog): MedicineCatalog
+
+    @Binds
+    abstract fun bindMedicineRegisters(impl: tech.mmarca.openvitals.data.repository.MedicineRegisterStore): tech.mmarca.openvitals.data.repository.MedicineRegisters
 
     @Binds
     @Singleton

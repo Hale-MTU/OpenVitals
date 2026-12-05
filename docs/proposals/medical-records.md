@@ -280,7 +280,7 @@ Only records OpenVitals wrote. Per record from the detail screen. Per data sourc
 
 Its own feature, after the import work. Simple forms for the four categories a person can reasonably type: a vaccine, an allergy, a medication, a condition. OpenVitals authors the FHIR resource with a UUID id, `meta.source` set to the app, the name as free text in `code.text`, and a reference to the owner's Patient record. An optional code field exists for users who have one, but nothing is bundled and no vocabulary ships. [Patient model](#patient-model) covers the patient and the other required fields. This is direct FHIR, not parsing, so it stays in phase 1, but it can move if phase 1 needs to be smaller.
 
-Built in step 1.2. Each form also takes a note, and a vaccine its lot number, an allergy its reaction and criticality, and a medication its dosage and start date. A record typed in can be edited from its detail screen: the form replaces only the fields it shows and keeps the rest. The first entry asks for the owner's name, with an optional birth date, only when no Patient record can be read.
+Built in step 1.2. Each form also takes a note, and a vaccine its lot number, an allergy its reaction and criticality, and a medication its dosage and start date. Since the medication tracking work ([proposal](medication-tracking.md)) a medication and a prescription also take a structured dosage and a reason, and a medication an end date. A record typed in can be edited from its detail screen: the form replaces only the fields it shows and keeps the rest. The first entry asks for the owner's name, with an optional birth date, only when no Patient record can be read.
 
 ### Saved documents
 
@@ -380,7 +380,7 @@ Curated display fields, first version:
 | Immunization | `vaccineCode` | `occurrenceDateTime`, `status` | lot number, site, route, performer, dose number |
 | AllergyIntolerance | `code` | `clinicalStatus`, `criticality` | category, reactions from `reaction[].manifestation`, `recordedDate`, onset |
 | Condition | `code` | `clinicalStatus`, onset | verification status, severity, `recordedDate`, body site |
-| MedicationRequest, MedicationStatement, Medication | `medicationCodeableConcept`, or the referenced Medication | `status`, `authoredOn` or effective date | dosage text, requester, reason |
+| MedicationRequest, MedicationStatement, Medication | `medicationCodeableConcept`, or the referenced Medication | `status`, `authoredOn` or effective date | dosage text, dose, how often, route, period when it has an end, requester, reason, note; a Medication's form and ingredients |
 | Observation | `code` | value with unit, `effectiveDateTime` | `interpretation`, `referenceRange`, `component[]` (blood pressure), performer, note |
 | Procedure | `code` | `performedDateTime` or period, `status` | body site, performer, reason, outcome |
 | Encounter | `type` or `class` | `period`, service provider | participants, reason, location |

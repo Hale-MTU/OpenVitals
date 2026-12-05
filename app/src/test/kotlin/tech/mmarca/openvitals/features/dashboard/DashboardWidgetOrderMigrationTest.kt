@@ -40,19 +40,20 @@ class DashboardWidgetOrderMigrationTest {
             persist = recorder::persist,
         )
 
-        // The default order puts the OpenWatch tile right after STEPS and medical records after CYCLE.
+        // The default order puts the OpenWatch tile right after STEPS, and medications and then medical records after CYCLE.
         assertEquals(
             listOf(
                 DashboardWidgetId.STEPS,
                 DashboardWidgetId.OPENWATCH,
                 DashboardWidgetId.SLEEP,
                 DashboardWidgetId.CYCLE,
+                DashboardWidgetId.MEDICATIONS,
                 DashboardWidgetId.MEDICAL_RECORDS,
             ),
             result,
         )
         // Only the new ids moved: the kept widgets stay in the user's order.
-        val added = setOf(DashboardWidgetId.MEDICAL_RECORDS.name, DashboardWidgetId.OPENWATCH.name)
+        val added = setOf(DashboardWidgetId.MEDICAL_RECORDS.name, DashboardWidgetId.OPENWATCH.name, DashboardWidgetId.MEDICATIONS.name)
         assertEquals(
             listOf(DashboardWidgetId.STEPS.name, DashboardWidgetId.SLEEP.name, DashboardWidgetId.CYCLE.name),
             recorder.order?.filterNot { it in added },
@@ -81,6 +82,24 @@ class DashboardWidgetOrderMigrationTest {
         // And it stays where the user put it, between STEPS and SLEEP.
         assertTrue(result.indexOf(DashboardWidgetId.STEPS) < result.indexOf(DashboardWidgetId.MEDICAL_RECORDS))
         assertTrue(result.indexOf(DashboardWidgetId.MEDICAL_RECORDS) < result.indexOf(DashboardWidgetId.SLEEP))
+    }
+
+    @Test
+    fun `a layout tracked before the medications tile gains it before medical records`() {
+        val stored = listOf(DashboardWidgetId.STEPS.name, DashboardWidgetId.CYCLE.name, DashboardWidgetId.MEDICAL_RECORDS.name)
+        val recorder = Recorder()
+
+        val result = dashboardWidgetIdsWithNewOnesAppended(
+            storedIds = stored,
+            knownIds = allIds - DashboardWidgetId.MEDICATIONS.name,
+            persist = recorder::persist,
+        )
+
+        assertEquals(
+            listOf(DashboardWidgetId.STEPS, DashboardWidgetId.CYCLE, DashboardWidgetId.MEDICATIONS, DashboardWidgetId.MEDICAL_RECORDS),
+            result,
+        )
+        assertEquals(allIds, recorder.known)
     }
 
     @Test

@@ -1,0 +1,277 @@
+package tech.mmarca.openvitals.features.medications
+
+import com.google.common.truth.Truth.assertThat
+import java.time.LocalTime
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+import tech.mmarca.openvitals.core.period.PeriodRangePreferenceKey
+import tech.mmarca.openvitals.core.period.TimeRange
+import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
+import tech.mmarca.openvitals.data.repository.contract.FakePreferences
+import tech.mmarca.openvitals.data.repository.contract.FakeMedicationPreferences
+import tech.mmarca.openvitals.domain.medication.DoseStanding
+import tech.mmarca.openvitals.domain.medication.DoseStatus
+import tech.mmarca.openvitals.domain.medication.PeriodCounts
+import tech.mmarca.openvitals.domain.medication.ScheduleRule
+import tech.mmarca.openvitals.domain.medication.archived
+import tech.mmarca.openvitals.features.medications.MedicationTestData.Now
+import tech.mmarca.openvitals.features.medications.MedicationTestData.Today
+import tech.mmarca.openvitals.features.medications.MedicationTestData.Zone
+import tech.mmarca.openvitals.features.medications.MedicationTestData.at
+import tech.mmarca.openvitals.features.medications.MedicationTestData.plan
+import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderSettings
+import tech.mmarca.openvitals.util.MainDispatcherRule
+
+/** The day's doses and what a tap on each writes; a longer period's counts; the lists of medications. */
+class MedicationsViewModelTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val repository = FakeMedicationRepository().apply {
+        listOf(
+            plan("met", "Metformin"),
+            plan("ator", "Atorvastatin", ScheduleRule.Daily, at("20:00", quantity = 2.0)),
+            plan("ibu", "Ibuprofen", ScheduleRule.AsNeeded, asNeededQuantity = 2.0),
+        ).forEach { stored[it.medication.id] = it }
+    }
+    private val preferences = FakePreferences()
+    private val medicationPreferences = FakeMedicationPreferences()
+    private val reminders = object : MedicationReminderSettings {
+        var on = false
+        var followUpOn = true
+        var late = 0
+        override fun enabled() = on
+        override fun followUp() = followUpOn
+        override fun setEnabled(enabled: Boolean) { on = enabled }
+        override fun setFollowUp(enabled: Boolean) { followUpOn = enabled }
+        override fun applyStored() = Unit
+        override suspend fun lateOrMissedLastWeek() = late
+    }
+    private var ids = 0
+
+    private fun viewModel() = MedicationsViewModel(
+        repository = repository,
+        periodPreferences = preferences,
+        preferences = medicationPreferences,
+        reminders = reminders,
+        dispatchers = mainDispatcherRule.dispatcherProvider,
+        initialDate = null,
+        clock = { Now },
+        newId = { "id-${++ids}" },
+    )
+
+    private fun MedicationsViewModel.dose(medicationId: String, time: String) =
+        uiState.value.display.groups.single { it.time == LocalTime.parse(time) }.doses.single { it.medicationId == medicationId }
+
+    @Test
+    fun `a day shows its doses by time, the past one not logged and the later ones upcoming`() = runTest {
+        val display = viewModel().uiState.value.display
+
+        assertThat(display.groups.map { group -> group.time to group.doses.map { it.name to it.standing } }).containsExactly(
+            LocalTime.of(8, 0) to listOf("Metformin" to DoseStanding.NOT_LOGGED),
+            LocalTime.of(20, 0) to listOf("Atorvastatin" to DoseStanding.UPCOMING, "Metformin" to DoseStanding.UPCOMING),
+        ).inOrder()
+        assertThat(display.groups.map { it.canLogAll }).containsExactly(false, true).inOrder()
+        assertThat(display.asNeeded.map { Triple(it.name, it.offeredQuantity, it.takenCount) }).containsExactly(Triple("Ibuprofen", 2.0, 0))
+        assertThat(display.medications.map { it.name }).containsExactly("Atorvastatin", "Ibuprofen", "Metformin").inOrder()
+        assertThat(display.medications.first().nextDose?.key).isEqualTo("2026-03-10T20:00")
+    }
+
+    @Test
+    fun `taking a dose writes it for its slot and day, with the amount and the time on this clock`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.take(viewModel.dose("ator", "20:00"))
+
+        val log = repository.logs.getValue("ator" to "2026-03-10T20:00")
+        assertThat(log.status).isEqualTo(DoseStatus.TAKEN)
+        assertThat(log.date).isEqualTo(Today)
+        assertThat(log.quantity).isEqualTo(2.0)
+        assertThat(log.takenAt).isEqualTo(Now.toInstant())
+        assertThat(log.zoneOffsetSeconds).isEqualTo(3600)
+        // The screen read again when the repository announced the write.
+        assertThat(viewModel.dose("ator", "20:00").standing).isEqualTo(DoseStanding.TAKEN)
+    }
+
+    @Test
+    fun `a skip says nothing was taken, and undo takes back either word and leaves the row`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.skip(viewModel.dose("met", "08:00"))
+        val skipped = repository.logs.getValue("met" to "2026-03-10T08:00")
+        viewModel.undo(viewModel.dose("met", "08:00"))
+
+        assertThat(skipped.status).isEqualTo(DoseStatus.SKIPPED)
+        assertThat(listOf(skipped.quantity, skipped.takenAt, skipped.zoneOffsetSeconds)).containsExactly(null, null, null)
+        assertThat(repository.logs.getValue("met" to "2026-03-10T08:00").status).isEqualTo(DoseStatus.CLEARED)
+        assertThat(viewModel.dose("met", "08:00").standing).isEqualTo(DoseStanding.NOT_LOGGED)
+    }
+
+    @Test
+    fun `log all takes the doses nothing was said of and leaves a skipped one skipped`() = runTest {
+        val viewModel = viewModel()
+        viewModel.skip(viewModel.dose("met", "20:00"))
+
+        viewModel.takeAll(viewModel.uiState.value.display.groups.single { it.time == LocalTime.of(20, 0) })
+
+        assertThat(repository.logs.getValue("met" to "2026-03-10T20:00").status).isEqualTo(DoseStatus.SKIPPED)
+        assertThat(repository.logs.getValue("ator" to "2026-03-10T20:00").status).isEqualTo(DoseStatus.TAKEN)
+    }
+
+    @Test
+    fun `a dose taken as needed is a row of its own each time, on the day shown`() = runTest {
+        val viewModel = viewModel()
+        val row = viewModel.uiState.value.display.asNeeded.single()
+
+        viewModel.logAsNeeded(row)
+        viewModel.logAsNeeded(row)
+        viewModel.selectDay(Today.minusDays(1))
+        viewModel.logAsNeeded(viewModel.uiState.value.display.asNeeded.single())
+
+        assertThat(repository.logs.keys.map { it.second }).containsExactly("x-id-1", "x-id-2", "x-id-3").inOrder()
+        assertThat(repository.logs.values.map { it.date }).containsExactly(Today, Today, Today.minusDays(1)).inOrder()
+        assertThat(repository.logs.values.map { it.quantity }.distinct()).containsExactly(2.0)
+        // A dose logged for a day before is given this time of that day.
+        assertThat(repository.logs.values.last().takenAt).isEqualTo(Now.minusDays(1).toInstant())
+        viewModel.selectDay(Today)
+        assertThat(viewModel.uiState.value.display.asNeeded.single().takenCount).isEqualTo(2)
+        assertThat(viewModel.uiState.value.display.beside.map { it.scheduled }).containsExactly(false, false)
+    }
+
+    @Test
+    fun `a dose is logged at the time and with the amount the user gives, and one already taken is corrected`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.takeAt(viewModel.dose("met", "08:00"), LocalTime.of(7, 50), 0.5)
+        val first = repository.logs.getValue("met" to "2026-03-10T08:00")
+        val shown = viewModel.dose("met", "08:00")
+        viewModel.takeAt(shown, LocalTime.of(8, 5), 1.0)
+
+        assertThat(first.status).isEqualTo(DoseStatus.TAKEN)
+        assertThat(first.takenAt).isEqualTo(Today.atTime(7, 50).atZone(Zone).toInstant())
+        assertThat(listOf(first.quantity, first.zoneOffsetSeconds, first.date)).containsExactly(0.5, 3600, Today).inOrder()
+        assertThat(listOf(shown.standing, shown.takenTime, shown.quantity)).containsExactly(DoseStanding.TAKEN, LocalTime.of(7, 50), 0.5).inOrder()
+        assertThat(viewModel.dose("met", "08:00").takenTime).isEqualTo(LocalTime.of(8, 5))
+        assertThat(viewModel.timeNow()).isEqualTo(LocalTime.of(10, 15))
+    }
+
+    @Test
+    fun `a time still ahead is not logged, and last night's dose taken after midnight keeps its day`() = runTest {
+        val viewModel = viewModel()
+        val tonight = viewModel.dose("ator", "20:00")
+
+        viewModel.takeAt(tonight, LocalTime.of(19, 0), 2.0)
+        viewModel.selectDay(Today.minusDays(1))
+        val lastNight = viewModel.dose("ator", "20:00")
+        viewModel.takeAt(lastNight, LocalTime.of(0, 30), 2.0)
+
+        assertThat(viewModel.takenAt(tonight, LocalTime.of(19, 0))).isNull()
+        // Half past midnight is today's, not the morning before the dose was due.
+        assertThat(viewModel.takenAt(lastNight, LocalTime.of(0, 30))).isEqualTo(Today.atTime(0, 30).atZone(Zone))
+        val log = repository.logs.values.single()
+        assertThat(log.date).isEqualTo(Today.minusDays(1))
+        assertThat(log.takenAt).isEqualTo(Today.atTime(0, 30).atZone(Zone).toInstant())
+    }
+
+    @Test
+    fun `a dose taken as needed is logged at a time and with an amount given, but not ahead of now`() = runTest {
+        val viewModel = viewModel()
+        val row = viewModel.uiState.value.display.asNeeded.single()
+
+        viewModel.logAsNeededAt(row, LocalTime.of(9, 0), 1.5)
+        viewModel.logAsNeededAt(row, LocalTime.of(11, 0), 1.0)
+
+        val log = repository.logs.values.single()
+        assertThat(listOf(log.slot, log.quantity, log.date)).containsExactly("x-id-1", 1.5, Today).inOrder()
+        assertThat(log.takenAt).isEqualTo(Today.atTime(9, 0).atZone(Zone).toInstant())
+        assertThat(viewModel.asNeededAt(LocalTime.of(11, 0))).isNull()
+        assertThat(viewModel.uiState.value.display.beside.single().takenTime).isEqualTo(LocalTime.of(9, 0))
+    }
+
+    @Test
+    fun `a week draws a bar for each of its days, and together they hold the counts`() = runTest {
+        val viewModel = viewModel()
+        viewModel.take(viewModel.dose("met", "08:00"))
+
+        viewModel.selectRange(TimeRange.WEEK)
+
+        val display = viewModel.uiState.value.display
+        assertThat(display.bars.map { it.start }).containsExactlyElementsIn((0L..6L).map { Today.minusDays(1).plusDays(it) }).inOrder()
+        assertThat(display.bars.map { it.counts }.take(2)).containsExactly(PeriodCounts(notLogged = 3), PeriodCounts(taken = 1)).inOrder()
+        assertThat(display.bars.total()).isEqualTo(display.counts)
+    }
+
+    @Test
+    fun `a longer period shows counts, by medication and by day, and remembers the range`() = runTest {
+        val viewModel = viewModel()
+        viewModel.take(viewModel.dose("met", "08:00"))
+
+        viewModel.selectRange(TimeRange.WEEK)
+
+        val display = viewModel.uiState.value.display
+        assertThat(preferences.timeRangeFor(PeriodRangePreferenceKey.MEDICATIONS)).isEqualTo(TimeRange.WEEK)
+        assertThat(display.groups).isEmpty()
+        // Monday held three doses, none logged; today holds the one taken. Tonight's are still ahead.
+        assertThat(display.counts).isEqualTo(PeriodCounts(taken = 1, notLogged = 3))
+        assertThat(display.byMedication.map { it.name to it.counts }).containsExactly(
+            "Atorvastatin" to PeriodCounts(notLogged = 1),
+            "Metformin" to PeriodCounts(taken = 1, notLogged = 2),
+        ).inOrder()
+        assertThat(display.dayCounts.map { it.date }).containsExactly(Today.minusDays(1), Today).inOrder()
+    }
+
+    @Test
+    fun `an archived medication is listed apart and has nothing more due`() = runTest {
+        repository.stored["met"] = repository.stored.getValue("met").archived(Now.toLocalDateTime().minusHours(1), Now.toInstant())
+
+        val display = viewModel().uiState.value.display
+
+        assertThat(display.archived.map { it.name }).containsExactly("Metformin")
+        assertThat(display.medications.map { it.name }).containsExactly("Atorvastatin", "Ibuprofen").inOrder()
+        assertThat(display.groups.single { it.time == LocalTime.of(20, 0) }.doses.map { it.name }).containsExactly("Atorvastatin")
+        assertThat(display.archived.single().nextDose).isNull()
+    }
+
+    @Test
+    fun `the notice shows until it is dismissed, then never again`() = runTest {
+        val first = viewModel()
+        assertThat(first.uiState.value.betaNoticeSeen).isFalse()
+
+        first.onBetaNoticeDismissed()
+
+        assertThat(first.uiState.value.betaNoticeSeen).isTrue()
+        assertThat(viewModel().uiState.value.betaNoticeSeen).isTrue()
+    }
+
+    @Test
+    fun `the reminder switches show as stored, change what is stored, and the late count shows only while reminders are on`() = runTest {
+        reminders.late = 3
+        val viewModel = viewModel()
+        assertThat(viewModel.uiState.value.remindersEnabled).isFalse()
+        assertThat(viewModel.uiState.value.lateReminders).isEqualTo(3)
+
+        viewModel.setRemindersEnabled(true)
+        viewModel.setFollowUpEnabled(false)
+
+        assertThat(reminders.on).isTrue()
+        assertThat(reminders.followUpOn).isFalse()
+        assertThat(viewModel.uiState.value.remindersEnabled).isTrue()
+        assertThat(viewModel.uiState.value.followUpEnabled).isFalse()
+        viewModel.setRemindersEnabled(false)
+        assertThat(viewModel.uiState.value.lateReminders).isEqualTo(0)
+    }
+
+    @Test
+    fun `a read that fails shows as an error, and the next one clears it`() = runTest {
+        repository.failure = IllegalStateException("disk")
+        val viewModel = viewModel()
+
+        assertThat(viewModel.uiState.value.error).isNotNull()
+        viewModel.load()
+
+        assertThat(viewModel.uiState.value.error).isNull()
+        assertThat(viewModel.uiState.value.display.hasMedications).isTrue()
+    }
+}

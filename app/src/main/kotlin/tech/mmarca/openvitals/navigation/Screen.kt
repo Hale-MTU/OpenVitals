@@ -45,6 +45,14 @@ const val MEDICAL_ID_ARG = "resourceId"
 const val MEDICAL_ENTRY_KIND_ARG = "kind"
 const val MEDICAL_ENTRY_ID_ARG = "id"
 const val MEDICAL_IMPORT_URI_ARG = "uri"
+const val MEDICATION_ID_ARG = "medicationId"
+const val MEDICATION_RECORD_SOURCE_ARG = "recordSource"
+const val MEDICATION_RECORD_TYPE_ARG = "recordType"
+const val MEDICATION_RECORD_ID_ARG = "recordId"
+
+/** What the report builder opens with ticked, when it is not opened bare. */
+const val REPORT_ONLY_ARG = "only"
+const val REPORT_ONLY_MEDICATIONS = "medications"
 const val METRIC_ID_ARG = "metricId"
 const val BODY_MEASUREMENT_TYPE_ARG = "bodyMeasurementType"
 const val BODY_ENTRY_ID_ARG = "bodyEntryId"
@@ -218,7 +226,12 @@ sealed class Screen(
 
         fun createRoute(uri: String? = null): String = if (uri == null) route else "$route?$MEDICAL_IMPORT_URI_ARG=${Uri.encode(uri)}"
     }
-    data object SettingsReportExport : Screen("settings/data_import/report", R.string.report_builder_title)
+    data object SettingsReportExport : Screen("settings/data_import/report", R.string.report_builder_title) {
+        val routePattern: String = "$route?$REPORT_ONLY_ARG={$REPORT_ONLY_ARG}"
+
+        /** The builder with the medications ticked and nothing else: built as it opens, the report is their list. */
+        val medicationListRoute: String = "$route?$REPORT_ONLY_ARG=$REPORT_ONLY_MEDICATIONS"
+    }
     data object SettingsDeviceSync : Screen("settings/device_sync", R.string.settings_device_sync_group_title)
     data object SettingsOpenWatch : Screen("settings/openwatch", R.string.settings_openwatch_group_title)
     data object SettingsDataSharing : Screen("settings/data_sharing", R.string.settings_data_sharing_group_title)
@@ -247,6 +260,33 @@ sealed class Screen(
 
         fun createRoute(kind: ManualRecordKind, id: String? = null): String =
             "medical_records/entry/${kind.name}" + (id?.let { "?$MEDICAL_ENTRY_ID_ARG=${Uri.encode(it)}" } ?: "")
+    }
+
+    /** A day's doses and the way to log them, or a longer period's counts, and the list of medications. */
+    data object Medications : Screen("medications", R.string.medications_title)
+
+    /** One medication. The screen titles itself with its name. */
+    data object MedicationDetail : Screen("medications/medication/{$MEDICATION_ID_ARG}", R.string.medications_title) {
+        fun createRoute(id: String): String = "medications/medication/${Uri.encode(id)}"
+    }
+
+    /**
+     * Adds a medication, edits the one [MEDICATION_ID_ARG] names, or adds one that starts from what
+     * a medical record says. The screen titles itself.
+     */
+    data object MedicationEditor : Screen("medications/edit", R.string.medications_add) {
+        val routePattern: String = "$route?$MEDICATION_ID_ARG={$MEDICATION_ID_ARG}" +
+            "&$MEDICATION_RECORD_SOURCE_ARG={$MEDICATION_RECORD_SOURCE_ARG}" +
+            "&$MEDICATION_RECORD_TYPE_ARG={$MEDICATION_RECORD_TYPE_ARG}" +
+            "&$MEDICATION_RECORD_ID_ARG={$MEDICATION_RECORD_ID_ARG}"
+
+        fun createRoute(id: String? = null): String = route + (id?.let { "?$MEDICATION_ID_ARG=${Uri.encode(it)}" } ?: "")
+
+        /** The editor filled from [record], a medication or a prescription in medical records. */
+        fun createRouteFromRecord(record: MedicalRecordRef): String = route +
+            "?$MEDICATION_RECORD_SOURCE_ARG=${Uri.encode(record.dataSourceId)}" +
+            "&$MEDICATION_RECORD_TYPE_ARG=${Uri.encode(record.resourceType)}" +
+            "&$MEDICATION_RECORD_ID_ARG=${Uri.encode(record.resourceId)}"
     }
     data object Achievements : Screen("achievements", R.string.screen_achievements)
 
@@ -316,6 +356,9 @@ sealed class Screen(
                 MedicalDocuments,
                 MedicalRecordEntry,
                 SettingsMedicalImport,
+                Medications,
+                MedicationDetail,
+                MedicationEditor,
                 Achievements,
             )
         }

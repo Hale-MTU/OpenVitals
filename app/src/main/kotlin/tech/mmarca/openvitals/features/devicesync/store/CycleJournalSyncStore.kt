@@ -227,7 +227,7 @@ internal fun pillPlanKey(plan: PillPlan): String =
 internal fun pillIntakeKey(date: LocalDate): String = fingerprintOf(listOf("pill", date))
 
 /** The same `sync_<hex>` shape Health Connect records use, so one report reads alike. */
-private fun fingerprintOf(parts: List<Any?>): String {
+internal fun fingerprintOf(parts: List<Any?>): String {
     val joined = parts.joinToString("|") { it?.toString() ?: "" }
     val digest = MessageDigest.getInstance("SHA-256").digest(joined.toByteArray(Charsets.UTF_8))
     val hex = buildString(32) {

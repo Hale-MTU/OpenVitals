@@ -88,6 +88,20 @@ The medical records category carries the FHIR records in Health Connect. It appe
 
 See [Medical records](medical-records.md).
 
+## Medications
+
+The medications category carries the medications tracked in OpenVitals and the log of their doses. They are kept in the app, not in Health Connect, so they need no permission and the category is always offered.
+
+- A medication travels whole, with every version of its schedule, whatever range is chosen. Half a schedule would be a wrong schedule.
+- Doses follow the range, by the day they count on.
+- The later edit wins, for each medication and for each dose. The older copy is left as it is on the phone that has the newer one: it is counted as neither added nor refused.
+- A deleted medication travels as a mark with nothing in it but its id and the time. The other phone deletes its copy and its doses too, and does not send it back. A medication edited on one phone after it was deleted on the other comes back, because that edit is the later one.
+- An undone dose travels as a log taken back, so it is undone on the other phone too.
+- A dose whose medication is not on the receiving phone, or is deleted there, is not written.
+- A medication with a kind of schedule the receiving phone's version does not know is left alone whole, until that phone is updated. Nothing is guessed about when a dose is due.
+- Reminder settings do not move, nor does what a phone did about each reminder: they are alarms on one phone. A medication that arrives is reminded of on a phone whose reminders are on.
+- The record a tracked medication has in medical records is a medical record, and travels with that category.
+
 ## While The Sync Runs
 
 A quiet ongoing notification, "Syncing with another phone", asks the user to keep both phones nearby. It exists so Android does not kill the app while the user is looking at something else.

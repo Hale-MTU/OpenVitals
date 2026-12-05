@@ -45,6 +45,16 @@ class ManualEntryViewModelTest {
         assertEquals(listOf(ManualEntryWidgetId.HYDRATION), vm.uiState.value.widgets)
     }
 
+    @Test fun `the medications tile comes last in the default order and a saved order does not gain it`() = runTest {
+        val saved = listOf(ManualEntryWidgetId.CYCLE.name, ManualEntryWidgetId.HYDRATION.name)
+
+        assertEquals(ManualEntryWidgetId.MEDICATIONS, ManualEntryViewModel(prefs()).uiState.value.widgets.last())
+        assertEquals(
+            listOf(ManualEntryWidgetId.CYCLE, ManualEntryWidgetId.HYDRATION),
+            ManualEntryViewModel(prefs(storedWidgetOrder = saved)).uiState.value.widgets,
+        )
+    }
+
     @Test fun `a saved order keeps the carbs tile as the nutrition tile`() = runTest {
         val vm = ManualEntryViewModel(
             prefs(storedWidgetOrder = listOf(ManualEntryWidgetId.HYDRATION.name, "CARBS")),

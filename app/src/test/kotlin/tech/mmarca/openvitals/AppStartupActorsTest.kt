@@ -20,7 +20,8 @@ class AppStartupActorsTest {
     private val appleHealth = mockk<AppleHealthImportWorkController>(relaxed = true)
     private val openWatch = mockk<tech.mmarca.openvitals.openwatch.OpenWatchLink>(relaxed = true)
 
-    private fun subject() = AppStartupActors(reminders, origins, widgets, appleHealth, openWatch)
+    private val medicationsWidget = mockk<tech.mmarca.openvitals.features.homewidgets.HomeMedicationsWidgetUpdater>(relaxed = true)
+    private fun subject() = AppStartupActors(reminders, origins, widgets, appleHealth, openWatch, medicationsWidget)
 
     @Test
     fun `every actor is started once`() {
@@ -30,6 +31,7 @@ class AppStartupActorsTest {
         verify(exactly = 1) { widgets.reconcile() }
         verify(exactly = 1) { appleHealth.clearAbandonedStagedExport() }
         verify(exactly = 1) { openWatch.start() }
+        verify(exactly = 1) { medicationsWidget.start() }
     }
 
     @Test
