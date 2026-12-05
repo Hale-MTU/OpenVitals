@@ -53,6 +53,12 @@ The check only works if the users really compare. It uses Android's built-in cry
 
 A typed code cannot do this job. A six-digit code that is proved with a MAC can be guessed offline from one recorded handshake, which is how protocol version 1 worked. Version 2 phones refuse version 1 phones, so both phones need a current build.
 
+## Read From The Local Copy
+
+A phone sends what it holds in its local copy of Health Connect (see [Health Connect mirror](../engineering/architecture.md#health-connect-mirror)), not what it reads from Health Connect during the sync. A range the copy has not reached yet is read from Health Connect. A record saved on this phone that Health Connect has not taken yet is sent too. Received records are saved in the receiving phone's copy and given to its Health Connect by the outbox, at once when it can; while Health Connect refuses, they wait there and show on every screen.
+
+Workouts carry their segments, laps and perceived effort, and every record carries how it was made (by hand, recorded, automatic). These are extra fields an older build reads past, and none of them is part of a record's fingerprint, so a phone on an older version still recognises the records it already has.
+
 ## Re-Syncing Does Not Duplicate
 
 Each record is identified by a fingerprint computed from its own content: the record type, its timestamps, and its values. Both phones compute the same fingerprint for the same logical record.
@@ -100,4 +106,4 @@ Sync asks for nearby-device Bluetooth permissions, and for location on Android v
 
 ## Privacy
 
-Records move directly between the two phones over Bluetooth and are written to Health Connect on each device. Nothing is uploaded, and the app has no internet permission to upload with. The most recent sync report is stored locally as a text file in the app's own storage; only the latest one is kept.
+Records move directly between the two phones over Bluetooth and are written to the local copy of Health Connect and then to Health Connect on each device. Nothing is uploaded, and the app has no internet permission to upload with. The most recent sync report is stored locally as a text file in the app's own storage; only the latest one is kept.

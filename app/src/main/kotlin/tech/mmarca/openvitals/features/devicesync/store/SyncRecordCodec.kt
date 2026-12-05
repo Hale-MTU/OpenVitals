@@ -171,7 +171,7 @@ fun syncFingerprint(record: Record): String {
  * `device` key is optional both ways and never part of the fingerprint.
  */
 fun encodeSyncRecordPayload(record: Record): ByteArray {
-    val json = encode(record)
+    val json = JsonObject(encode(record) + syncExtras(record))
     val device = record.metadata.device
     val withDevice = if (device == null) {
         json
@@ -201,8 +201,10 @@ fun decodeSyncRecord(
     clientRecordVersion: Long = 0,
 ): Record {
     val json = CodecJson.parseToJsonElement(payload.toString(Charsets.UTF_8)).jsonObject
-    val metadata = syncMetadata(clientRecordId, clientRecordVersion, decodeDevice(json["device"]))
-    return decode(recordType, metadata, json)
+    // The sender's device when the wire carried one; older builds do not send it.
+    val device = decodeDevice(json["device"]) ?: Device(type = Device.TYPE_PHONE)
+    val metadata = syncMetadataWith(json, clientRecordId, clientRecordVersion, device)
+    return withSyncExtras(decode(recordType, metadata, json), json)
 }
 
 /**
@@ -216,14 +218,6 @@ fun syncRecordStartTime(payload: ByteArray): Instant? = runCatching {
 
 private val CodecJson = Json { ignoreUnknownKeys = true }
 private const val HEX_DIGITS = "0123456789abcdef"
-
-private fun syncMetadata(clientRecordId: String, clientRecordVersion: Long, device: Device?): Metadata =
-    Metadata.manualEntry(
-        // The sender's device when the wire carried one; older builds do not send it.
-        device = device ?: Device(type = Device.TYPE_PHONE),
-        clientRecordId = clientRecordId,
-        clientRecordVersion = clientRecordVersion,
-    )
 
 /** The wire `device` object as a [Device], or null when absent/malformed. */
 private fun decodeDevice(element: JsonElement?): Device? {

@@ -54,8 +54,9 @@ class MedicalRecordsSyncStoreTest {
         unmockkStatic(Log::class)
     }
 
-    private fun config(role: SyncRole) = SyncSessionConfig(
+    private fun config(role: SyncRole, rewrite: Boolean = false) = SyncSessionConfig(
         role = role,
+        rewriteExisting = rewrite,
         confirmCode = { true },
         deviceName = role.name,
         supportedTypes = MedicalRecordsSyncTypes.all,
@@ -67,13 +68,13 @@ class MedicalRecordsSyncStoreTest {
     )
 
     /** One real session between the phones, over an in-memory link. */
-    private suspend fun CoroutineScope.sync(): Pair<Side, Side> {
+    private suspend fun CoroutineScope.sync(rewrite: Boolean = false): Pair<Side, Side> {
         val (pipeA, pipeB) = SyncPipe.create()
         val storeA = MedicalRecordsSyncStore(phoneA, today = { LocalDate.of(2026, 9, 29) })
         val storeB = MedicalRecordsSyncStore(phoneB, today = { LocalDate.of(2026, 9, 29) })
         val reports = awaitAll(
-            async { SyncSession(transport = pipeA, store = storeA, config = config(SyncRole.HOST)).run() },
-            async { SyncSession(transport = pipeB, store = storeB, config = config(SyncRole.GUEST)).run() },
+            async { SyncSession(transport = pipeA, store = storeA, config = config(SyncRole.HOST, rewrite)).run() },
+            async { SyncSession(transport = pipeB, store = storeB, config = config(SyncRole.GUEST, rewrite)).run() },
         )
         return Side(storeA, reports[0]) to Side(storeB, reports[1])
     }
@@ -102,6 +103,17 @@ class MedicalRecordsSyncStoreTest {
         // The copies phone B sends back are phone A's own records.
         assertEquals(3, againA.medical.duplicateSkipped)
         assertEquals(3, phoneB.records.size)
+    }
+
+    @Test
+    fun `with rewrite existing on, records still reach the other phone`() = runTest {
+        phoneA.add("clinic", "Patient", "p1", ana)
+        phoneA.add("clinic", "Immunization", "i1", vaccine)
+
+        val (_, received) = sync(rewrite = true)
+
+        assertEquals(setOf("Patient/p1", "Immunization/i1"), phoneB.refs())
+        assertEquals(2, received.medical.imported)
     }
 
     @Test
