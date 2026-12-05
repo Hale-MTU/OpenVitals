@@ -250,7 +250,7 @@ internal class HealthConnectReaderSupport(
                 HealthConnectCallCounters.skippedForBackoff(safeOperation)
                 if (strict) HealthConnectRateLimitBackoff.throwIfActive(rateLimitMessage, nowMillis())
                 markReadDegraded()
-                return@withPermit fallback
+                return@withPermit partialCopyOr(fallback, block)
             }
             if (backoffMillis > 0L) {
                 Log.w(TAG, "Waiting to retry $safeOperation after Health Connect rate limit")
@@ -280,6 +280,7 @@ internal class HealthConnectReaderSupport(
                     Log.w(TAG, "Rate limited $safeOperation ${diagnosticsSummary()}", t)
                     if (strict) throw rateLimit
                     markReadDegraded()
+                    return@withPermit partialCopyOr(fallback, block)
                 } else {
                     HealthConnectCallCounters.failed(safeOperation)
                     Log.e(TAG, "Failed $safeOperation ${diagnosticsSummary()}", t)
@@ -338,6 +339,20 @@ internal class HealthConnectReaderSupport(
     }
 
     private class LocalAnswer<T>(val value: T)
+
+    /**
+     * Health Connect cannot be asked: what the local copy holds, even where it does not yet reach
+     * back far enough to be whole, or [fallback] when the copy has nothing to say.
+     */
+    private suspend fun <T> partialCopyOr(fallback: T, block: suspend () -> T): T {
+        if (!localFirst) return fallback
+        return try {
+            withContext(dispatchers.io + LocalOnlyReads.Element + PartialCopyReads.Element) { block() }
+        } catch (t: Throwable) {
+            if (t is CancellationException) throw t
+            fallback
+        }
+    }
 
     fun dayRange(date: LocalDate): Pair<Instant, Instant> {
         val zone = ZoneId.systemDefault()

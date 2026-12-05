@@ -369,7 +369,7 @@ internal class MirrorPullEngine(
      * - one the app changed and has not yet given Health Connect keeps the app's version;
      * - one the copy holds keeps the id the app knows it by;
      * - one the app wrote and Health Connect took, before its id was saved here, is matched by
-     *   the client id and takes that row's place.
+     *   the client id and takes that row's place, keeping its id as an alias.
      */
     private suspend fun incoming(rows: List<MirrorRecordEntity>): List<MirrorRecordEntity> {
         if (rows.isEmpty()) return rows
@@ -383,7 +383,7 @@ internal class MirrorPullEngine(
             val mine = held[row.hcId]
             if (mine != null) {
                 if (mine.syncState == SyncState.Pending) continue
-                out += row.copyRow(mirrorId = mine.mirrorId)
+                out += row.copyRow(mirrorId = mine.mirrorId, localId = mine.localId)
                 continue
             }
             val clientId = row.clientRecordId
@@ -392,7 +392,8 @@ internal class MirrorPullEngine(
                 val unsaved = records.byClientRecordIds(row.type, listOf(clientId))
                     .firstOrNull { it.originPackage == access.ownPackage && it.hcId == null }
                 if (unsaved != null) {
-                    out += row.copyRow(mirrorId = unsaved.mirrorId)
+                    records.deleteByMirrorIds(listOf(unsaved.mirrorId))
+                    out += row.copyRow(localId = unsaved.mirrorId)
                     continue
                 }
             }

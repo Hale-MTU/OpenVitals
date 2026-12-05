@@ -71,8 +71,8 @@ interface MirrorRecordDao {
     @Query("SELECT * FROM mirror_records WHERE mirror_id = :mirrorId")
     suspend fun byMirrorId(mirrorId: String): MirrorRecordEntity?
 
-    /** The row the app knows by [id]: its own id, or the one Health Connect gave the record. */
-    @Query("SELECT * FROM mirror_records WHERE mirror_id = :id OR hc_id = :id LIMIT 1")
+    /** The row the app knows by [id]: its id, Health Connect's, or the one it had before Health Connect took it. */
+    @Query("SELECT * FROM mirror_records WHERE mirror_id = :id OR hc_id = :id OR local_id = :id LIMIT 1")
     suspend fun byAnyId(id: String): MirrorRecordEntity?
 
     @Query("SELECT * FROM mirror_records WHERE hc_id IN (:hcIds)")

@@ -92,17 +92,15 @@ class MirrorOutboxTest {
     private suspend fun row(id: String) = database.recordDao().byAnyId(id)!!
 
     @Test
-    fun `a record written is in the copy and in Health Connect, and keeps the id it was given`() = runTest {
+    fun `a record Health Connect takes at once is known by Health Connect's id`() = runTest {
         val id = mirror.insertRecords(listOf(weight(80.0))).recordIdsList.single()
 
         val inHc = inHealthConnect(WeightRecord::class).single()
         assertThat(inHc.weight.inKilograms).isEqualTo(80.0)
-        assertThat(inHc.metadata.clientRecordId).isEqualTo(MirrorHealthConnectClient.LocalClientIdPrefix + id)
-        val stored = row(id)
-        assertThat(stored.syncState).isEqualTo(SyncState.Synced)
-        assertThat(stored.hcId).isEqualTo(inHc.metadata.id)
+        assertThat(inHc.metadata.clientRecordId).startsWith(MirrorHealthConnectClient.LocalClientIdPrefix)
+        assertThat(id).isEqualTo(inHc.metadata.id)
+        assertThat(row(id).syncState).isEqualTo(SyncState.Synced)
         assertThat(mirror.readRecord(WeightRecord::class, id).record.metadata.id).isEqualTo(id)
-        assertThat(mirror.readRecord(WeightRecord::class, inHc.metadata.id).record.metadata.id).isEqualTo(id)
         assertThat(writes).isEqualTo(1)
     }
 
@@ -116,8 +114,11 @@ class MirrorOutboxTest {
         assertThat(row(id).syncState).isEqualTo(SyncState.Pending)
         HealthConnectRateLimitBackoff.resetForTest()
         outbox.push()
-        assertThat(inHealthConnect(WeightRecord::class)).hasSize(1)
+        val inHc = inHealthConnect(WeightRecord::class).single()
         assertThat(row(id).syncState).isEqualTo(SyncState.Synced)
+        // Known by Health Connect's id now; the id handed out first still finds it.
+        assertThat(row(id).mirrorId).isEqualTo(inHc.metadata.id)
+        assertThat(mirror.readRecord(WeightRecord::class, id).record.metadata.id).isEqualTo(inHc.metadata.id)
     }
 
     @Test
@@ -194,14 +195,32 @@ class MirrorOutboxTest {
     }
 
     @Test
-    fun `the change log's copy of a record written here keeps the app's id`() = runTest {
+    fun `the change log's copy of a record written here is the same row`() = runTest {
         engine.pull()
+        HealthConnectRateLimitBackoff.markRateLimited(IllegalStateException("rate limited"), { "rate limited" })
         val id = mirror.insertRecords(listOf(weight(80.0))).recordIdsList.single()
+        HealthConnectRateLimitBackoff.resetForTest()
+        outbox.push()
 
         engine.pull()
 
         assertThat(database.recordDao().count()).isEqualTo(1)
-        assertThat(row(id).mirrorId).isEqualTo(id)
+        assertThat(row(id).syncState).isEqualTo(SyncState.Synced)
+        assertThat(row(id).mirrorId).isEqualTo(inHealthConnect(WeightRecord::class).single().metadata.id)
+    }
+
+    @Test
+    fun `a record Health Connect took before its id was saved here is matched by its client id`() = runTest {
+        engine.pull()
+        HealthConnectRateLimitBackoff.markRateLimited(IllegalStateException("rate limited"), { "rate limited" })
+        val id = mirror.insertRecords(listOf(weight(80.0, "csv_b"))).recordIdsList.single()
+        // As if the push reached Health Connect and the app died before saving the id it got.
+        fake.insertRecords(listOf(weight(80.0, "csv_b")))
+        HealthConnectRateLimitBackoff.resetForTest()
+
+        engine.pull()
+
+        assertThat(database.recordDao().count()).isEqualTo(1)
         assertThat(row(id).syncState).isEqualTo(SyncState.Synced)
     }
 

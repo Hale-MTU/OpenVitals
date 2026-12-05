@@ -32,3 +32,17 @@ internal suspend fun requireHealthConnectAllowed() {
 
 /** True for a failure that is not one: a read to be run again with Health Connect allowed. */
 internal fun Throwable.isNeedsHealthConnect(): Boolean = this is NeedsHealthConnectException
+
+/**
+ * Marks a read that Health Connect cannot answer now (the backoff runs, or it just refused) and
+ * that takes what the local copy holds instead, even where the copy does not reach back far
+ * enough to be sure it holds everything. Better a partial answer, marked degraded, than none.
+ */
+internal class PartialCopyReads private constructor() : AbstractCoroutineContextElement(PartialCopyReads) {
+    companion object Key : CoroutineContext.Key<PartialCopyReads> {
+        val Element = PartialCopyReads()
+    }
+}
+
+/** True inside a read that takes what the copy holds, all of it or not. */
+internal suspend fun partialCopyAllowed(): Boolean = currentCoroutineContext()[PartialCopyReads] != null

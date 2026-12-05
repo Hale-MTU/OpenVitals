@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "0da292a1aab177fad51c75e842c39cde",
+    "identityHash": "3a03cad47f4c050d4fdd46e60c38f8a6",
     "entities": [
       {
         "tableName": "mirror_records",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`row_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `mirror_id` TEXT NOT NULL, `hc_id` TEXT, `type` INTEGER NOT NULL, `start_millis` INTEGER NOT NULL, `end_millis` INTEGER NOT NULL, `start_offset_seconds` INTEGER, `end_offset_seconds` INTEGER, `origin_package` TEXT NOT NULL, `last_modified_millis` INTEGER NOT NULL, `client_record_id` TEXT, `client_record_version` INTEGER NOT NULL, `recording_method` INTEGER NOT NULL, `device_type` INTEGER, `device_manufacturer` TEXT, `device_model` TEXT, `payload_version` INTEGER NOT NULL, `payload` BLOB NOT NULL, `sync_state` INTEGER NOT NULL DEFAULT 0, `push_error` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`row_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `mirror_id` TEXT NOT NULL, `hc_id` TEXT, `type` INTEGER NOT NULL, `start_millis` INTEGER NOT NULL, `end_millis` INTEGER NOT NULL, `start_offset_seconds` INTEGER, `end_offset_seconds` INTEGER, `origin_package` TEXT NOT NULL, `last_modified_millis` INTEGER NOT NULL, `client_record_id` TEXT, `client_record_version` INTEGER NOT NULL, `recording_method` INTEGER NOT NULL, `device_type` INTEGER, `device_manufacturer` TEXT, `device_model` TEXT, `payload_version` INTEGER NOT NULL, `payload` BLOB NOT NULL, `sync_state` INTEGER NOT NULL DEFAULT 0, `push_error` INTEGER, `local_id` TEXT)",
         "fields": [
           {
             "fieldPath": "rowId",
@@ -120,6 +120,11 @@
             "fieldPath": "pushError",
             "columnName": "push_error",
             "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "localId",
+            "columnName": "local_id",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -175,6 +180,15 @@
             ],
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_mirror_records_sync_state` ON `${TABLE_NAME}` (`sync_state`)"
+          },
+          {
+            "name": "index_mirror_records_local_id",
+            "unique": false,
+            "columnNames": [
+              "local_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_mirror_records_local_id` ON `${TABLE_NAME}` (`local_id`)"
           }
         ]
       },
@@ -530,7 +544,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0da292a1aab177fad51c75e842c39cde')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3a03cad47f4c050d4fdd46e60c38f8a6')"
     ]
   }
 }

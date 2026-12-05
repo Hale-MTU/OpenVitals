@@ -18,8 +18,9 @@ import androidx.room.PrimaryKey
  * A range read matches on [startMillis], as Health Connect's does, so that is what is indexed.
  *
  * A record written in the app is stored here first, [syncState] pending, with an id of its own in
- * [mirrorId] and no [hcId]; the outbox gives it to Health Connect and fills [hcId] in. The app
- * keeps knowing it by [mirrorId], and reads by either id.
+ * [mirrorId] and no [hcId]. When Health Connect takes it, the row is known by Health Connect's id
+ * like every other, and the first id stays in [localId], so a record has one id wherever it is
+ * read from and an id handed out before still finds it.
  */
 @Entity(
     tableName = "mirror_records",
@@ -29,6 +30,7 @@ import androidx.room.PrimaryKey
         Index(value = ["type", "start_millis"]),
         Index(value = ["type", "client_record_id"]),
         Index(value = ["sync_state"]),
+        Index(value = ["local_id"]),
     ],
 )
 class MirrorRecordEntity(
@@ -55,6 +57,11 @@ class MirrorRecordEntity(
     @ColumnInfo(name = "sync_state", defaultValue = "0") val syncState: Int = SyncState.Synced,
     /** Why Health Connect did not take a pending row the last time it was offered, or null. See [PushError]. */
     @ColumnInfo(name = "push_error") val pushError: Int? = null,
+    /**
+     * The id a record written in the app had before Health Connect took it. The row is then known
+     * by Health Connect's id like every other, and this one still finds it.
+     */
+    @ColumnInfo(name = "local_id") val localId: String? = null,
 )
 
 /** Stored values of [MirrorRecordEntity.syncState]. */

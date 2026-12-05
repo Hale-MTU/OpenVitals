@@ -17,7 +17,15 @@ interface MirrorOutboxDao {
     )
     suspend fun pendingRows(withErrors: Boolean, limit: Int): List<MirrorRecordEntity>
 
-    @Query("UPDATE mirror_records SET sync_state = 0, push_error = NULL, hc_id = :hcId WHERE mirror_id = :mirrorId")
+    /** Health Connect took the row: it is known by [hcId] from now on, and its old id stays as an alias. */
+    @Query(
+        """
+        UPDATE mirror_records SET sync_state = 0, push_error = NULL, hc_id = :hcId,
+            local_id = CASE WHEN local_id IS NULL AND mirror_id != :hcId THEN mirror_id ELSE local_id END,
+            mirror_id = :hcId
+        WHERE mirror_id = :mirrorId
+        """,
+    )
     suspend fun markPushed(mirrorId: String, hcId: String)
 
     @Query("UPDATE mirror_records SET push_error = :error WHERE mirror_id IN (:mirrorIds)")

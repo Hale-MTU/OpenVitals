@@ -19,6 +19,7 @@ import tech.mmarca.openvitals.data.mirror.db.stampedBy
 import tech.mmarca.openvitals.data.mirror.sync.MirrorOutbox
 import java.util.UUID
 import tech.mmarca.openvitals.data.mirror.db.toRow
+import tech.mmarca.openvitals.healthconnect.partialCopyAllowed
 import tech.mmarca.openvitals.healthconnect.requireHealthConnectAllowed
 import tech.mmarca.openvitals.data.mirror.db.MirrorRecordDao
 import tech.mmarca.openvitals.data.mirror.db.MirrorRecordEntity
@@ -90,7 +91,8 @@ internal class MirrorHealthConnectClient(
         }
         val ids = local.inTransaction { records.map { storeInsert(it) } }
         afterLocalWrite()
-        return InsertRecordsResponse(ids)
+        // A record Health Connect took at once is known by its id from now on.
+        return InsertRecordsResponse(ids.map { id -> this.records.byAnyId(id)?.mirrorId ?: id })
     }
 
     override suspend fun updateRecords(records: List<Record>) {
@@ -231,6 +233,8 @@ internal class MirrorHealthConnectClient(
 
     /** True when every record of [type] starting at or after [fromMillis] is in the copy. */
     private suspend fun isCovered(type: MirrorRecordType, fromMillis: Long): Boolean {
+        // Health Connect cannot be asked: what the copy holds is the best answer there is.
+        if (partialCopyAllowed()) return true
         val state = states.typeState(type.code) ?: return false
         if (state.complete) return true
         val coveredFrom = state.coveredFromMillis ?: return false

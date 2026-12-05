@@ -85,6 +85,7 @@ internal fun MirrorRecordEntity.copyRow(
     clientRecordVersion: Long = this.clientRecordVersion,
     syncState: Int = this.syncState,
     pushError: Int? = this.pushError,
+    localId: String? = this.localId,
 ) = MirrorRecordEntity(
     rowId = rowId,
     mirrorId = mirrorId,
@@ -106,4 +107,5 @@ internal fun MirrorRecordEntity.copyRow(
     payload = payload,
     syncState = syncState,
     pushError = pushError,
+    localId = localId,
 )
