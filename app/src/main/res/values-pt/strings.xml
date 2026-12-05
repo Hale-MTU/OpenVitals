@@ -3972,6 +3972,7 @@
     <string name="health_mirror_updated">Última atualização: %1$s</string>
     <string name="health_mirror_never">Ainda não preenchida</string>
     <string name="health_mirror_filling">Ainda a copiar o seu histórico</string>
+    <string name="health_mirror_all_synced">Tudo está sincronizado com o Health Connect.</string>
     <string name="health_mirror_size">Registos: %1$s · %2$s</string>
     <string name="health_mirror_paused">A sincronização está em pausa, por isso a cópia não é atualizada.</string>
     <string name="health_mirror_background_hint">Permita a leitura em segundo plano para manter a cópia atualizada enquanto o OpenVitals está fechado.</string>

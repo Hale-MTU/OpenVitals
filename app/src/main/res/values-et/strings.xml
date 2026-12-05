@@ -3940,6 +3940,7 @@
     <string name="health_mirror_updated">Viimati uuendatud: %1$s</string>
     <string name="health_mirror_never">Veel tühi</string>
     <string name="health_mirror_filling">Ajalugu kopeeritakse veel</string>
+    <string name="health_mirror_all_synced">Kõik on Health Connectiga sünkroonitud.</string>
     <string name="health_mirror_size">Kirjeid: %1$s · %2$s</string>
     <string name="health_mirror_paused">Sünkroonimine on peatatud, seega koopiat ei uuendata.</string>
     <string name="health_mirror_background_hint">Luba taustal lugemine, et koopia püsiks ajakohane ka siis, kui OpenVitals on suletud.</string>

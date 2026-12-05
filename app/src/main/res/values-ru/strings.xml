@@ -4017,6 +4017,7 @@
     <string name="health_mirror_updated">Последнее обновление: %1$s</string>
     <string name="health_mirror_never">Пока пусто</string>
     <string name="health_mirror_filling">История ещё копируется</string>
+    <string name="health_mirror_all_synced">Всё синхронизировано с Health Connect.</string>
     <string name="health_mirror_size">Записи: %1$s · %2$s</string>
     <string name="health_mirror_paused">Синхронизация приостановлена, поэтому копия не обновляется.</string>
     <string name="health_mirror_background_hint">Разрешите чтение в фоне, чтобы копия оставалась актуальной, пока OpenVitals закрыт.</string>

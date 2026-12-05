@@ -4003,6 +4003,7 @@
     <string name="health_mirror_updated">最終更新: %1$s</string>
     <string name="health_mirror_never">まだ空です</string>
     <string name="health_mirror_filling">履歴をコピー中です</string>
+    <string name="health_mirror_all_synced">Health Connect との同期はすべて完了しています。</string>
     <string name="health_mirror_size">レコード: %1$s · %2$s</string>
     <string name="health_mirror_paused">同期が一時停止中のため、コピーは更新されません。</string>
     <string name="health_mirror_background_hint">OpenVitals を閉じている間もコピーを最新に保つには、バックグラウンドでの読み取りを許可してください。</string>

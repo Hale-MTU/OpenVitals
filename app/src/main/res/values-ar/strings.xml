@@ -141,6 +141,7 @@
     <string name="health_mirror_updated">آخر تحديث: %1$s</string>
     <string name="health_mirror_never">لم تُملأ بعد</string>
     <string name="health_mirror_filling">لا يزال سجلك قيد النسخ</string>
+    <string name="health_mirror_all_synced">تمت مزامنة كل شيء مع Health Connect.</string>
     <string name="health_mirror_size">السجلات: %1$s · %2$s</string>
     <string name="health_mirror_paused">المزامنة متوقفة مؤقتًا، لذا لا تُحدَّث النسخة.</string>
     <string name="health_mirror_background_hint">اسمح بالقراءة في الخلفية لتبقى النسخة محدّثة أثناء إغلاق OpenVitals.</string>

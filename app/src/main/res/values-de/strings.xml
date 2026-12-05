@@ -3940,6 +3940,7 @@
     <string name="health_mirror_updated">Zuletzt aktualisiert: %1$s</string>
     <string name="health_mirror_never">Noch nicht befüllt</string>
     <string name="health_mirror_filling">Dein Verlauf wird noch kopiert</string>
+    <string name="health_mirror_all_synced">Alles ist mit Health Connect synchronisiert.</string>
     <string name="health_mirror_size">Einträge: %1$s · %2$s</string>
     <string name="health_mirror_paused">Die Synchronisation ist pausiert, daher wird die Kopie nicht aktualisiert.</string>
     <string name="health_mirror_background_hint">Erlaube das Lesen im Hintergrund, damit die Kopie aktuell bleibt, während OpenVitals geschlossen ist.</string>

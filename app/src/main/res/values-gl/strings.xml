@@ -4011,6 +4011,7 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="health_mirror_updated">Última actualización: %1$s</string>
     <string name="health_mirror_never">Aínda sen datos</string>
     <string name="health_mirror_filling">Aínda se está a copiar o teu historial</string>
+    <string name="health_mirror_all_synced">Todo está sincronizado con Health Connect.</string>
     <string name="health_mirror_size">Rexistros: %1$s · %2$s</string>
     <string name="health_mirror_paused">A sincronización está en pausa, así que a copia non se actualiza.</string>
     <string name="health_mirror_background_hint">Permite a lectura en segundo plano para manter a copia ao día mentres OpenVitals está pechada.</string>

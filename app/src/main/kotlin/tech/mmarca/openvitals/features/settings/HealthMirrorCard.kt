@@ -52,8 +52,12 @@ internal fun HealthMirrorCard(
                 )
             } ?: stringResource(R.string.health_mirror_never)
             SecondaryLine(updated)
-            if (status != null && status.lastPullMillis != null && !status.historyComplete) {
-                SecondaryLine(stringResource(R.string.health_mirror_filling))
+            if (status != null && status.lastPullMillis != null) {
+                when {
+                    !status.historyComplete -> SecondaryLine(stringResource(R.string.health_mirror_filling))
+                    // Whole and level, nothing waiting to be saved: say so, so no one wonders.
+                    status.waiting == 0 && !state.paused -> SecondaryLine(stringResource(R.string.health_mirror_all_synced))
+                }
             }
             if (status != null) {
                 SecondaryLine(

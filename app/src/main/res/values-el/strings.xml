@@ -3297,6 +3297,7 @@
     <string name="health_mirror_updated">Τελευταία ενημέρωση: %1$s</string>
     <string name="health_mirror_never">Δεν έχει γεμίσει ακόμη</string>
     <string name="health_mirror_filling">Το ιστορικό σας αντιγράφεται ακόμη</string>
+    <string name="health_mirror_all_synced">Όλα είναι συγχρονισμένα με το Health Connect.</string>
     <string name="health_mirror_size">Εγγραφές: %1$s · %2$s</string>
     <string name="health_mirror_paused">Ο συγχρονισμός είναι σε παύση, οπότε το αντίγραφο δεν ενημερώνεται.</string>
     <string name="health_mirror_background_hint">Επιτρέψτε την ανάγνωση στο παρασκήνιο, ώστε το αντίγραφο να μένει ενημερωμένο όταν το OpenVitals είναι κλειστό.</string>
