@@ -125,8 +125,9 @@ internal class MirrorHealthConnectClient(
 
     /**
      * A record written here, stored pending. One with the client id of a record this app wrote
-     * before replaces it when its version is higher and is ignored when not, as Health Connect
-     * does; either way it keeps that record's id. A new one is given an id of its own, and a
+     * before replaces it at the same or a higher version and is ignored at a lower one, as Health
+     * Connect does (a re-import at version 0 corrects what it wrote before); either way it keeps
+     * that record's id. A new one is given an id of its own, and a
      * client id when it has none, so offering it to Health Connect twice writes it once.
      */
     private suspend fun storeInsert(record: Record): String {
@@ -137,7 +138,7 @@ internal class MirrorHealthConnectClient(
         }
         val encoded = MirrorRecordCodec.encode(record)
         if (existing != null) {
-            if (record.metadata.clientRecordVersion <= existing.clientRecordVersion) return existing.mirrorId
+            if (record.metadata.clientRecordVersion < existing.clientRecordVersion) return existing.mirrorId
             store(encoded.toRow(existing.mirrorId, existing.hcId))
             return existing.mirrorId
         }

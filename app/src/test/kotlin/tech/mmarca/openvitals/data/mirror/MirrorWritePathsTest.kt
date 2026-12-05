@@ -125,6 +125,30 @@ class MirrorWritePathsTest {
     }
 
     @Test
+    fun `a record offered again under its client id replaces it at the same version and not at a lower one`() = runTest {
+        engine.pull()
+        fun weight(kg: Double, version: Long) = MirrorSampleRecords.weight(
+            time = time,
+            kilograms = kg,
+            metadata = androidx.health.connect.client.records.metadata.Metadata.manualEntry(
+                clientRecordId = "csv_weight_1",
+                clientRecordVersion = version,
+            ),
+        )
+        val first = mirror.insertRecords(listOf(weight(80.0, 5))).recordIdsList.single()
+
+        // A re-import with a corrected value, at the same version: Health Connect replaces it.
+        val again = mirror.insertRecords(listOf(weight(79.5, 5))).recordIdsList.single()
+        // An older version of it: Health Connect keeps what it has.
+        mirror.insertRecords(listOf(weight(70.0, 4)))
+
+        assertThat(again).isEqualTo(first)
+        val kept = mirror.readRecords(ReadRecordsRequest(WeightRecord::class, TimeRangeFilter.after(Instant.EPOCH))).records
+        assertThat(kept.map { it.weight.inKilograms }).containsExactly(79.5)
+        assertThat(inHealthConnect(WeightRecord::class).map { it.weight.inKilograms }).containsExactly(79.5)
+    }
+
+    @Test
     fun `a weigh-in saved while refused is shown, edited and kept whole until it goes`() = runTest {
         engine.pull()
         val body = BodyHealthReader(support, OwnPackage)
