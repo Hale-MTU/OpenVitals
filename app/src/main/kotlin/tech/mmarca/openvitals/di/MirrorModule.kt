@@ -8,6 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
+import tech.mmarca.openvitals.data.mirror.db.MirrorAggregateDao
 import tech.mmarca.openvitals.data.mirror.db.MirrorRecordDao
 import tech.mmarca.openvitals.data.mirror.db.MirrorStateDao
 import javax.inject.Singleton
@@ -29,6 +30,10 @@ object MirrorModule {
     @Provides
     @Singleton
     fun provideMirrorRecordDao(database: HealthMirrorDatabase): MirrorRecordDao = database.recordDao()
+
+    @Provides
+    @Singleton
+    fun provideMirrorAggregateDao(database: HealthMirrorDatabase): MirrorAggregateDao = database.aggregateDao()
 
     @Provides
     @Singleton

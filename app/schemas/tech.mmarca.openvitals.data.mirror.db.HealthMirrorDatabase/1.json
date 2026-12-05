@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "0941959df76bac7332b77907db8aa7c0",
+    "identityHash": "856e85f3f6a1280c118280b5ea90ff6b",
     "entities": [
       {
         "tableName": "mirror_records",
@@ -245,11 +245,96 @@
             "key"
           ]
         }
+      },
+      {
+        "tableName": "mirror_aggregate_buckets",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`request_key` TEXT NOT NULL, `bucket_key` INTEGER NOT NULL, `start_millis` INTEGER NOT NULL, `end_millis` INTEGER NOT NULL, `type_codes` TEXT NOT NULL, `returned` INTEGER NOT NULL, `values_blob` BLOB NOT NULL, `origins` TEXT NOT NULL, `fetched_millis` INTEGER NOT NULL, `stale` INTEGER NOT NULL, PRIMARY KEY(`request_key`, `bucket_key`))",
+        "fields": [
+          {
+            "fieldPath": "requestKey",
+            "columnName": "request_key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bucketKey",
+            "columnName": "bucket_key",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startMillis",
+            "columnName": "start_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endMillis",
+            "columnName": "end_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "typeCodes",
+            "columnName": "type_codes",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "returned",
+            "columnName": "returned",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "valuesBlob",
+            "columnName": "values_blob",
+            "affinity": "BLOB",
+            "notNull": true
+          },
+          {
+            "fieldPath": "origins",
+            "columnName": "origins",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fetchedMillis",
+            "columnName": "fetched_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stale",
+            "columnName": "stale",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "request_key",
+            "bucket_key"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_mirror_aggregate_buckets_start_millis_end_millis",
+            "unique": false,
+            "columnNames": [
+              "start_millis",
+              "end_millis"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_mirror_aggregate_buckets_start_millis_end_millis` ON `${TABLE_NAME}` (`start_millis`, `end_millis`)"
+          }
+        ]
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0941959df76bac7332b77907db8aa7c0')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '856e85f3f6a1280c118280b5ea90ff6b')"
     ]
   }
 }

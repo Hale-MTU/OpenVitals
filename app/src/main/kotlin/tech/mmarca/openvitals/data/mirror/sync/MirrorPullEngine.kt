@@ -9,11 +9,13 @@ import androidx.health.connect.client.time.TimeRangeFilter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import tech.mmarca.openvitals.data.mirror.aggregate.MirrorAggregates
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
 import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
 import tech.mmarca.openvitals.data.mirror.db.MirrorChangeTokenEntity
 import tech.mmarca.openvitals.data.mirror.db.MirrorMetaEntity
 import tech.mmarca.openvitals.data.mirror.db.MirrorRecordDao
+import tech.mmarca.openvitals.data.mirror.db.MirrorRecordEntity
 import tech.mmarca.openvitals.data.mirror.db.MirrorTypeStateEntity
 import tech.mmarca.openvitals.data.mirror.db.inTransaction
 import tech.mmarca.openvitals.data.mirror.db.toMirrorRow
@@ -61,6 +63,8 @@ internal class MirrorPullEngine(
     private val access: MirrorAccess,
     private val nowMillis: () -> Long = System::currentTimeMillis,
     private val windowBudget: Int = DefaultWindowBudget,
+    /** Told of every record that changes, so a total kept from Health Connect is asked again. */
+    private val aggregates: MirrorAggregates? = null,
 ) {
     private val records = database.recordDao()
     private val state = database.stateDao()
@@ -82,6 +86,7 @@ internal class MirrorPullEngine(
             var applied = 0
             for (group in MirrorTypeGroup.entries) applied += syncGroup(group, group.types intersect readable)
             val windows = backfill(readable)
+            aggregates?.pulled()
             state.putMeta(MirrorMetaEntity(MetaLastPull, nowMillis().toString()))
             MirrorPullResult.Pulled(applied, windows, backfillComplete = isComplete(readable))
         } catch (cancelled: CancellationException) {
@@ -188,8 +193,16 @@ internal class MirrorPullEngine(
             val deleted = response.changes.filterIsInstance<DeletionChange>().map { it.recordId }
             val next = response.nextChangesToken
             database.inTransaction {
-                if (upserted.isNotEmpty()) records.upsert(upserted)
-                deleted.chunked(MirrorRecordDao.MaxBoundIds).forEach { records.deleteByHcIds(it) }
+                if (upserted.isNotEmpty()) {
+                    // The span a record had before the change counts too: it may have moved.
+                    changed(records.byHcIdsChunked(upserted.mapNotNull { it.hcId }))
+                    records.upsert(upserted)
+                    changed(upserted)
+                }
+                if (deleted.isNotEmpty()) {
+                    changed(records.byHcIdsChunked(deleted))
+                    deleted.chunked(MirrorRecordDao.MaxBoundIds).forEach { records.deleteByHcIds(it) }
+                }
                 state.putChangeToken(
                     state.changeTokens().first { it.groupKey == group.key }.let {
                         MirrorChangeTokenEntity(it.groupKey, next, it.typeCodes, it.issuedMillis)
@@ -327,8 +340,21 @@ internal class MirrorPullEngine(
 
     private suspend fun removeGone(type: MirrorRecordType, fromMillis: Long, toMillis: Long, seen: Set<String>) {
         val gone = records.hcIdsBetween(type.code, fromMillis, toMillis).filterNot { it in seen }
+        if (gone.isEmpty()) return
+        changed(records.byHcIdsChunked(gone))
         gone.chunked(MirrorRecordDao.MaxBoundIds).forEach { records.deleteByHcIds(it) }
     }
+
+    private suspend fun changed(rows: List<MirrorRecordEntity>) {
+        val sink = aggregates ?: return
+        for (row in rows) {
+            val type = MirrorRecordType.ofCode(row.type) ?: continue
+            sink.recordsChanged(type, row.startMillis, row.endMillis)
+        }
+    }
+
+    private suspend fun MirrorRecordDao.byHcIdsChunked(ids: List<String>): List<MirrorRecordEntity> =
+        ids.chunked(MirrorRecordDao.MaxBoundIds).flatMap { byHcIds(it) }
 
     companion object {
         const val DefaultWindowBudget = 60

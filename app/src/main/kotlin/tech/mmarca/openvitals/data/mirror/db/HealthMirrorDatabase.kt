@@ -22,6 +22,7 @@ import androidx.room.useWriterConnection
         MirrorTypeStateEntity::class,
         MirrorChangeTokenEntity::class,
         MirrorMetaEntity::class,
+        MirrorAggregateBucketEntity::class,
     ],
     version = HealthMirrorDatabase.VERSION,
     exportSchema = true,
@@ -31,6 +32,8 @@ abstract class HealthMirrorDatabase : RoomDatabase() {
     abstract fun recordDao(): MirrorRecordDao
 
     abstract fun stateDao(): MirrorStateDao
+
+    abstract fun aggregateDao(): MirrorAggregateDao
 
     companion object {
         const val VERSION = 1
