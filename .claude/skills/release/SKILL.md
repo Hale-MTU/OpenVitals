@@ -260,6 +260,12 @@ either way: Zulip readers see it first too.
   (`git diff vLAST..HEAD -- '*AndroidManifest.xml'`) needs Play Console's App
   content, Foreground service permissions declaration before the production
   run.
+- A new Health Connect permission in the manifest
+  (`git diff vLAST..HEAD -- '*AndroidManifest.xml' | grep 'health\.'`) needs
+  Play Console's health apps declaration updated before the production run,
+  with a line on why the app needs it. 2.20.0 added `WRITE_SKIN_TEMPERATURE`
+  (phone sync and backup restore); OpenWatch 0.5.0 added eight and was held
+  on its Play variable until the declaration was in.
 - 2.17.0's push was refused by a ruleset without a bypass list (`main-1`);
   the commit and the tag waited locally until it was disabled, then
   `git push --atomic origin main vX.Y.Z` finished what the script started.
