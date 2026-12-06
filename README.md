@@ -39,6 +39,7 @@ No OpenVitals account is required, and the app has no `INTERNET` permission. Ope
 - Track your cycle with a local day journal, estimates that count from a recorded LH test, temperature rise or mucus peak, reminders, pill tracking, a declared hormonal method, backup and a home-screen widget alongside the records kept in Health Connect. The night skin temperature and the overnight pulse, HRV and breathing a watch or ring records are drawn by cycle day, with the studies behind them, as information only.
 - Arrange the dashboard: reorder, hide and size its tiles, small, tall, wide or large, with charts for steps, beverages and sleep at the wider sizes.
 - Put widgets on the home screen for readiness, Body Energy, vitals, selected metrics, quick beverage logging and starting a workout in one tap.
+- Back up everything to one password-encrypted file you keep, settings included if you choose, and restore it on this phone or a new one; a restore adds only what is missing.
 - Let an app you choose, such as [OpenBridge](https://github.com/Hale-MTU/OpenBridge), read your data, one kind at a time, while OpenVitals itself stays offline.
 - Choose metric or imperial units, and pick the app language from sixteen languages, Greek the newest, or follow the system.
 
@@ -59,7 +60,7 @@ For the detailed feature inventory, see the [feature guide](https://hale.ngo/doc
 
 ## Devices and integrations
 
-Watch and scale support (Garmin and Wear OS watches, the Xiaomi S400 scale) lives in the separate [OpenWatch](https://github.com/Hale-MTU/OpenWatch) app, which writes what those devices record to Health Connect for OpenVitals to read. With both installed, the two apps talk on the phone over [OpenLink](https://github.com/Hale-MTU/OpenLink): they keep one body profile and the daily water goal, OpenWatch shows its screens in the units OpenVitals uses, the dashboard shows your watch with its battery, last sync and a sync button, and an activity recording can use the watch's heart rate. Settings, OpenWatch says where the connection stands.
+Watch and scale support (Garmin and Wear OS watches, the Xiaomi S400 scale) lives in the separate [OpenWatch](https://github.com/Hale-MTU/OpenWatch) app, which writes what those devices record to Health Connect for OpenVitals to read. With both installed, the two apps talk on the phone over [OpenLink](https://github.com/Hale-MTU/OpenLink): they keep one body profile and the daily water goal, OpenWatch shows its screens in the units OpenVitals uses, the dashboard shows your watch with its battery, last sync and a sync button, an activity recording can use the watch's heart rate, and a run recorded on a Wear OS watch shows the running dynamics the watch worked out. OpenVitals also hands OpenWatch your imported elevation tiles, to correct a Garmin watch's altitudes, and the quick drink sizes of a Garmin watch's hydration widget. Settings, OpenWatch says where the connection stands.
 
 ### Other apps
 
@@ -119,7 +120,7 @@ OpenVitals currently has screens or data handling for:
 - **Medications:** the medications you take, their schedules and reminders, and a log of each dose, kept in OpenVitals on every Android version.
 - **Goals:** configurable daily goals for supported activity metrics, workout minutes, hydration, sleep, nutrition and mindfulness.
 - **Achievements:** badges and progress for daily steps, lifetime distance, floors and other supported achievement categories.
-- **Medical records (beta):** the Health Connect medical-record categories available on Android 14 and newer with a recent Health Connect module. Records can be imported, typed in by hand and exported. They are shown as stored; OpenVitals does not interpret their clinical meaning. The area is still in development, so review what you import.
+- **Medical records (beta):** the Health Connect medical-record categories available on Android 14 and newer with a recent Health Connect module. Records can be imported, typed in by hand and exported, and a visit shows its doctor's phone, email and booking link and can plan a follow-up with a reminder. They are shown as stored; OpenVitals does not interpret their clinical meaning. The area is still in development, so review what you import.
 
 </details>
 

@@ -1,5 +1,73 @@
 # Changelog
 
+## 2.20.0 - 2026-12-06
+
+### English
+
+- **Backup.** Settings, Backup saves your Health Connect records, what OpenVitals keeps itself (cycle journal, medications, your drinks and foods, workout markers) and, if you choose, its settings and files to one password-encrypted file in a place you pick: the phone, a card or a USB drive. A restore checks the whole file before writing anything, shows what it holds, and adds only what the phone lacks; nothing is deleted. The password cannot be recovered.
+- **Running dynamics from OpenWatch.** A run recorded with OpenWatch's Wear OS watch app shows cadence, step time variability, estimated ground contact and flight time, impact at the wrist, arm swing, forearm angle and left/right balance, each beside the mean of your runs in the last 90 days. Needs OpenWatch 0.7.0.
+- **Visits in medical records:** a doctor, a clinic or a place holds a phone number, an email address and a booking link to tap, and a visit can plan a follow-up with a reminder to book it.
+- **Power from FIT and TCX files** is kept in Health Connect, charted on the workout's detail and written by the FIT and TCX exports.
+- **Skin temperature** now travels with phone sync and backup.
+- **Home-screen widgets** are drawn as soon as they are placed and redrawn while the app is in use, not only at the refresh interval.
+- **Heart rate zones** use the resting heart rate measured that day when you have not entered one.
+- **Fixes:** a drink keeps every nutrient (vitamins, minerals and other fats were dropped on save); a FIT ride's peak power is no longer imported as its climb; the privacy policy describes what phone sync carries since 2.19.0 and the running dynamics read from OpenWatch.
+
+### Espanol
+
+- **Copia de seguridad.** Ajustes, Copia de seguridad guarda tus registros de Health Connect, lo que OpenVitals conserva por su cuenta (diario del ciclo, medicamentos, tus bebidas y alimentos, marcadores de entrenamiento) y, si lo eliges, sus ajustes y archivos en un unico archivo cifrado con contrasena, en el lugar que elijas: el telefono, una tarjeta o una memoria USB. Una restauracion comprueba el archivo entero antes de escribir nada, muestra lo que contiene y solo anade lo que le falta al telefono; no se borra nada. La contrasena no se puede recuperar.
+- **Dinamica de carrera desde OpenWatch.** Una carrera registrada con la app de reloj Wear OS de OpenWatch muestra cadencia, variabilidad del tiempo de paso, contacto con el suelo y tiempo de vuelo estimados, impacto en la muneca, balanceo del brazo, angulo del antebrazo y equilibrio izquierda/derecha, cada uno junto a la media de tus carreras de los ultimos 90 dias. Requiere OpenWatch 0.7.0.
+- **Visitas en el historial medico:** un medico, un centro o un lugar guarda un numero de telefono, un correo electronico y un enlace para pedir cita que se abren con un toque, y una visita puede planificar una revision con un recordatorio para pedir cita.
+- **La potencia de los archivos FIT y TCX** se guarda en Health Connect, se muestra en un grafico en el detalle del entrenamiento y la escriben las exportaciones FIT y TCX.
+- **La temperatura de la piel** ahora viaja con la sincronizacion entre telefonos y con la copia de seguridad.
+- **Los widgets de la pantalla de inicio** se dibujan en cuanto se colocan y se vuelven a dibujar mientras usas la app, no solo en el intervalo de actualizacion.
+- **Las zonas de frecuencia cardiaca** usan la frecuencia cardiaca en reposo medida ese dia cuando no has introducido una.
+- **Correcciones:** una bebida conserva todos los nutrientes (las vitaminas, los minerales y otras grasas se perdian al guardar); la potencia maxima de una salida en bici importada de un FIT ya no se toma por su desnivel positivo; la politica de privacidad describe lo que lleva la sincronizacion entre telefonos desde 2.19.0 y la dinamica de carrera que se lee de OpenWatch.
+
+### Deutsch
+
+- **Sicherung.** Einstellungen, Sicherung speichert deine Health-Connect-Eintraege, was OpenVitals selbst aufbewahrt (Zyklustagebuch, Medikamente, deine Getraenke und Lebensmittel, Trainingsmarkierungen) und auf Wunsch seine Einstellungen und Dateien in einer einzigen, mit Passwort verschluesselten Datei an einem Ort deiner Wahl: auf dem Telefon, einer Speicherkarte oder einem USB-Stick. Eine Wiederherstellung prueft die ganze Datei, bevor sie etwas schreibt, zeigt, was sie enthaelt, und fuegt nur hinzu, was dem Telefon fehlt; geloescht wird nichts. Das Passwort laesst sich nicht wiederherstellen.
+- **Laufdynamik von OpenWatch.** Ein Lauf, der mit der Wear-OS-Uhren-App von OpenWatch aufgezeichnet wurde, zeigt Kadenz, Variabilitaet der Schrittzeit, geschaetzten Bodenkontakt und geschaetzte Flugzeit, Aufprall am Handgelenk, Armschwung, Unterarmwinkel und die Balance links/rechts, jeweils neben dem Mittel deiner Laeufe der letzten 90 Tage. Benoetigt OpenWatch 0.7.0.
+- **Besuche in den medizinischen Unterlagen:** ein Arzt, eine Praxis oder ein Ort hat eine Telefonnummer, eine E-Mail-Adresse und einen Link zur Terminbuchung zum Antippen, und ein Besuch kann einen Folgetermin planen, mit einer Erinnerung, ihn zu buchen.
+- **Leistung aus FIT- und TCX-Dateien** bleibt in Health Connect erhalten, erscheint als Diagramm im Detail des Trainings und wird von den FIT- und TCX-Exporten mitgeschrieben.
+- **Die Hauttemperatur** wird jetzt beim Abgleich zwischen Telefonen und in der Sicherung mitgenommen.
+- **Widgets auf dem Startbildschirm** werden gezeichnet, sobald sie platziert sind, und neu gezeichnet, waehrend du die App nutzt, nicht nur im Aktualisierungsintervall.
+- **Herzfrequenzzonen** nutzen die an diesem Tag gemessene Ruheherzfrequenz, wenn du keine eingegeben hast.
+- **Korrekturen:** ein Getraenk behaelt jeden Naehrstoff (Vitamine, Mineralstoffe und weitere Fette gingen beim Speichern verloren); die Spitzenleistung einer Radfahrt aus einer FIT-Datei wird nicht mehr als ihr Anstieg importiert; die Datenschutzerklaerung beschreibt, was der Abgleich zwischen Telefonen seit 2.19.0 uebertraegt, und die von OpenWatch gelesene Laufdynamik.
+
+### Italiano
+
+- **Backup.** Impostazioni, Backup salva i tuoi record di Health Connect, cio che OpenVitals conserva da se (diario del ciclo, farmaci, le tue bevande e i tuoi alimenti, marcatori degli allenamenti) e, se vuoi, le sue impostazioni e i suoi file in un unico file cifrato con password, nel posto che scegli: il telefono, una scheda o una chiavetta USB. Un ripristino controlla l'intero file prima di scrivere qualsiasi cosa, mostra cosa contiene e aggiunge solo cio che manca al telefono; non viene eliminato nulla. La password non si puo recuperare.
+- **Dinamica di corsa da OpenWatch.** Una corsa registrata con l'app per orologi Wear OS di OpenWatch mostra cadenza, variabilita del tempo del passo, contatto al suolo e tempo di volo stimati, impatto al polso, oscillazione del braccio, angolo dell'avambraccio ed equilibrio sinistra/destra, ciascuno accanto alla media delle tue corse degli ultimi 90 giorni. Richiede OpenWatch 0.7.0.
+- **Visite nella cartella clinica:** un medico, una struttura o un luogo ha un numero di telefono, un indirizzo email e un link di prenotazione da toccare, e una visita puo pianificare un controllo con un promemoria per prenotarlo.
+- **La potenza dai file FIT e TCX** viene conservata in Health Connect, mostrata in un grafico nel dettaglio dell'allenamento e scritta dalle esportazioni FIT e TCX.
+- **La temperatura cutanea** ora viaggia con la sincronizzazione tra telefoni e con il backup.
+- **I widget della schermata Home** vengono disegnati appena li posizioni e ridisegnati mentre usi l'app, non solo all'intervallo di aggiornamento.
+- **Le zone di frequenza cardiaca** usano la frequenza cardiaca a riposo misurata quel giorno quando non ne hai inserita una.
+- **Correzioni:** una bevanda conserva ogni nutriente (vitamine, minerali e altri grassi andavano persi al salvataggio); la potenza massima di un giro in bici da un file FIT non viene piu importata come il suo dislivello; l'informativa sulla privacy descrive cosa porta la sincronizzazione tra telefoni dalla 2.19.0 e la dinamica di corsa letta da OpenWatch.
+
+### Eesti
+
+- **Varukoopia.** Seaded, Varukoopia salvestab sinu Health Connecti kirjed, selle, mida OpenVitals ise hoiab (tsuklipaevik, ravimid, sinu joogid ja toidud, treeningumargised), ning soovi korral rakenduse seaded ja failid uhte parooliga kruptitud faili sinu valitud kohas: telefonis, malukaardil voi USB-malupulgal. Taastamine kontrollib enne millegi kirjutamist kogu faili, naitab, mis selles on, ja lisab ainult selle, mis telefonist puudub; midagi ei kustutata. Parooli ei saa taastada.
+- **Jooksudunaamika OpenWatchist.** OpenWatchi Wear OS-i kellarakendusega salvestatud jooks naitab kadentsi, sammuaja varieeruvust, hinnangulist maakontakti ja lennuaega, looki randmel, kae ootsumist, kasivarre nurka ning vasaku ja parema poole tasakaalu, iga naitajat sinu viimase 90 paeva jooksude keskmise korval. Vajab OpenWatchi versiooni 0.7.0.
+- **Visiidid meditsiinilistes andmetes:** arstil, kliinikul voi kohal on telefoninumber, e-posti aadress ja broneerimislink, mis avanevad puudutusega, ning visiit saab planeerida jarelvisiidi koos meeldetuletusega aja broneerimiseks.
+- **Voimsus FIT- ja TCX-failidest** jaab Health Connecti alles, kuvatakse treeningu detailvaates graafikuna ning FIT- ja TCX-eksport kirjutavad selle kaasa.
+- **Nahatemperatuur** liigub nuud kaasa telefonide vahelise sunkroonimise ja varukoopiaga.
+- **Avakuva vidinad** joonistatakse kohe, kui need paigutatakse, ja joonistatakse uuesti rakenduse kasutamise ajal, mitte ainult varskendusintervalli jargi.
+- **Pulsitsoonid** kasutavad sel paeval moodetud puhkeoleku pulssi, kui sa pole seda ise sisestanud.
+- **Parandused:** jook hoiab alles koik toitained (vitamiinid, mineraalid ja muud rasvad laksid salvestamisel kaotsi); FIT-failist imporditud rattasoidu tippvoimsust ei loeta enam selle kogutousuks; privaatsuspoliitika kirjeldab, mida telefonide vaheline sunkroonimine alates 2.19.0 kaasa viib, ja OpenWatchist loetavat jooksudunaamikat.
+
+### Portugues
+
+- **Copia de seguranca.** Definicoes, Copia de seguranca guarda os seus registos do Health Connect, o que o OpenVitals conserva por si (diario do ciclo, medicamentos, as suas bebidas e alimentos, marcadores de treino) e, se quiser, as definicoes e os ficheiros da app num unico ficheiro encriptado com palavra-passe, no local que escolher: o telemovel, um cartao ou uma pen USB. Um restauro verifica o ficheiro inteiro antes de escrever o que quer que seja, mostra o que contem e acrescenta apenas o que falta no telemovel; nada e apagado. A palavra-passe nao pode ser recuperada.
+- **Dinamica de corrida do OpenWatch.** Uma corrida gravada com a app de relogio Wear OS do OpenWatch mostra cadencia, variabilidade do tempo de passo, contacto com o solo e tempo de voo estimados, impacto no pulso, balanco do braco, angulo do antebraco e equilibrio esquerda/direita, cada um ao lado da media das suas corridas dos ultimos 90 dias. Requer o OpenWatch 0.7.0.
+- **Consultas nos registos medicos:** um medico, uma clinica ou um local guarda um numero de telefone, um endereco de email e uma ligacao para marcacao que se abrem com um toque, e uma consulta pode planear um seguimento com um lembrete para o marcar.
+- **A potencia dos ficheiros FIT e TCX** fica guardada no Health Connect, aparece num grafico no detalhe do treino e e escrita pelas exportacoes FIT e TCX.
+- **A temperatura da pele** passa a seguir com a sincronizacao entre telemoveis e com a copia de seguranca.
+- **Os widgets do ecra inicial** sao desenhados assim que sao colocados e redesenhados enquanto usa a app, nao so no intervalo de atualizacao.
+- **As zonas de frequencia cardiaca** usam a frequencia cardiaca em repouso medida nesse dia quando nao introduziu uma.
+- **Correcoes:** uma bebida mantem todos os nutrientes (as vitaminas, os minerais e outras gorduras perdiam-se ao guardar); a potencia maxima de um passeio de bicicleta importado de um FIT ja nao e lida como a sua subida acumulada; a politica de privacidade descreve o que a sincronizacao entre telemoveis leva desde a 2.19.0 e a dinamica de corrida lida do OpenWatch.
+
 ## 2.19.0 - 2026-12-06
 
 ### English
