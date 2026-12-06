@@ -37,6 +37,7 @@ No OpenVitals account is required, and the app has no `INTERNET` permission. Ope
 - Bring in Apple Health exports, CSV files of measurements, blood pressure readings, a sleep app's nights, meals or the app's own workout exports, a cycle history exported by drip, route and workout files, and medical records as FHIR files, alone or in a zip, the older DSTU2 format included.
 - Generate PDF health reports fully on-device, with charts, statistics and sections for supported health data.
 - Track your cycle with a local day journal, estimates that count from a recorded LH test, temperature rise or mucus peak, reminders, pill tracking, a declared hormonal method, backup and a home-screen widget alongside the records kept in Health Connect. The night skin temperature and the overnight pulse, HRV and breathing a watch or ring records are drawn by cycle day, with the studies behind them, as information only.
+- Save your health data, your settings or both to one password-encrypted backup file you keep, and restore from it after a reinstall or on another phone.
 - Arrange the dashboard: reorder, hide and size its tiles, small, tall, wide or large, with charts for steps, beverages and sleep at the wider sizes.
 - Put widgets on the home screen for readiness, Body Energy, vitals, selected metrics, quick beverage logging and starting a workout in one tap.
 - Let an app you choose, such as [OpenBridge](https://github.com/Hale-MTU/OpenBridge), read your data, one kind at a time, while OpenVitals itself stays offline.

@@ -1,5 +1,55 @@
 # Changelog
 
+## 2.19.1 - 2026-12-06
+
+### English
+
+- **Backup.** Settings, Backup saves everything OpenVitals holds to one password-encrypted file in a place you pick, and restores from it, on the phone, with no account and no network. The file holds what a phone-to-phone sync carries, with no date range, and files if you choose. The password is not stored and cannot be recovered.
+- **Settings in a backup.** Health data, Settings and Files are checkboxes, and any one can go in alone. Settings are units, language and theme, goals, the dashboard layout, reminders, profiles and recording options; the app lock, paired devices and home-screen widgets stay on the phone.
+- **Restore.** The whole file is checked before anything is written, and a preview shows the day it was saved, the app version, the count per category and what this phone will skip. A restore adds what the phone lacks and deletes nothing; restored settings replace the phone's, and the app offers to restart.
+- **Home-screen widgets follow the app.** They are redrawn when OpenVitals comes to the front, which a tap on a widget also does, and each time new data arrives from Health Connect. The refresh interval now matters only while the app is closed.
+- **Fixes:** a widget just placed is drawn at once from the local copy, without the background-read permission; a drink you create keeps every nutrient, not eleven of them; phone-to-phone sync carries skin temperature; the privacy policy describes the backup file.
+
+### Espanol
+
+- **Copia de seguridad.** Ajustes, Copia de seguridad guarda todo lo que OpenVitals tiene en un archivo cifrado con contrasena, en el lugar que elijas, y lo restaura desde el, en el telefono, sin cuenta y sin red. El archivo contiene lo que lleva una sincronizacion entre telefonos, sin intervalo de fechas, y archivos si lo eliges. La contrasena no se guarda y no se puede recuperar.
+- **Ajustes en la copia.** Datos de salud, Ajustes y Archivos son casillas, y cualquiera puede ir sola. Los ajustes son unidades, idioma y tema, objetivos, la disposicion del panel, recordatorios, perfiles y opciones de grabacion; el bloqueo de la app, los dispositivos vinculados y los widgets de la pantalla de inicio se quedan en el telefono.
+- **Restaurar.** El archivo entero se comprueba antes de escribir nada, y una vista previa muestra el dia en que se guardo, la version de la app, el recuento por categoria y lo que este telefono omitira. Una restauracion anade lo que falta y no borra nada; los ajustes restaurados sustituyen a los del telefono, y la app ofrece reiniciarse.
+- **Los widgets siguen a la app.** Se redibujan cuando OpenVitals pasa a primer plano, lo que tambien hace un toque en un widget, y cada vez que llegan datos nuevos de Health Connect. El intervalo de actualizacion solo cuenta mientras la app esta cerrada.
+- **Correcciones:** un widget recien colocado se dibuja al momento desde la copia local, sin el permiso de lectura en segundo plano; una bebida creada conserva todos sus nutrientes, no once; la sincronizacion entre telefonos lleva la temperatura de la piel; la politica de privacidad describe el archivo de copia.
+
+### Deutsch
+
+- **Sicherung.** Einstellungen, Sicherung speichert alles, was OpenVitals haelt, in einer passwortverschluesselten Datei an einem Ort deiner Wahl und stellt daraus wieder her, auf dem Telefon, ohne Konto und ohne Netz. Die Datei enthaelt, was ein Abgleich zwischen Telefonen uebertraegt, ohne Zeitraum, und auf Wunsch Dateien. Das Passwort wird nicht gespeichert und laesst sich nicht wiederherstellen.
+- **Einstellungen in der Sicherung.** Gesundheitsdaten, Einstellungen und Dateien sind Kontrollkaestchen, und jedes kann allein hinein. Einstellungen sind Einheiten, Sprache und Design, Ziele, die Anordnung der Uebersicht, Erinnerungen, Profile und Aufzeichnungsoptionen; die App-Sperre, gekoppelte Geraete und Startbildschirm-Widgets bleiben auf dem Telefon.
+- **Wiederherstellen.** Die ganze Datei wird geprueft, bevor etwas geschrieben wird, und eine Vorschau zeigt den Tag der Sicherung, die App-Version, die Anzahl je Kategorie und was dieses Telefon auslaesst. Eine Wiederherstellung fuegt hinzu, was fehlt, und loescht nichts; wiederhergestellte Einstellungen ersetzen die des Telefons, und die App bietet einen Neustart an.
+- **Widgets folgen der App.** Sie werden neu gezeichnet, wenn OpenVitals in den Vordergrund kommt, was auch ein Tippen auf ein Widget bewirkt, und jedes Mal, wenn neue Daten aus Health Connect eintreffen. Das Aktualisierungsintervall zaehlt nur noch, solange die App geschlossen ist.
+- **Korrekturen:** ein gerade platziertes Widget wird sofort aus der lokalen Kopie gezeichnet, ohne die Berechtigung zum Lesen im Hintergrund; ein selbst angelegtes Getraenk behaelt alle Naehrstoffe, nicht nur elf; der Abgleich zwischen Telefonen uebertraegt die Hauttemperatur; die Datenschutzerklaerung beschreibt die Sicherungsdatei.
+
+### Italiano
+
+- **Backup.** Impostazioni, Backup salva tutto cio che OpenVitals conserva in un file cifrato con password, nel posto che scegli, e lo ripristina da li, sul telefono, senza account e senza rete. Il file contiene cio che porta una sincronizzazione tra telefoni, senza intervallo di date, e i file se lo scegli. La password non viene salvata e non si puo recuperare.
+- **Impostazioni nel backup.** Dati sulla salute, Impostazioni e File sono caselle, e ognuna puo andare da sola. Le impostazioni sono unita, lingua e tema, obiettivi, la disposizione della dashboard, promemoria, profili e opzioni di registrazione; il blocco dell'app, i dispositivi associati e i widget della schermata Home restano sul telefono.
+- **Ripristino.** L'intero file viene controllato prima di scrivere qualcosa, e un'anteprima mostra il giorno del salvataggio, la versione dell'app, il conteggio per categoria e cio che questo telefono saltera. Un ripristino aggiunge cio che manca e non cancella nulla; le impostazioni ripristinate sostituiscono quelle del telefono, e l'app propone il riavvio.
+- **I widget seguono l'app.** Vengono ridisegnati quando OpenVitals torna in primo piano, cosa che fa anche un tocco su un widget, e ogni volta che arrivano nuovi dati da Health Connect. L'intervallo di aggiornamento conta solo mentre l'app e chiusa.
+- **Correzioni:** un widget appena aggiunto viene disegnato subito dalla copia locale, senza il permesso di lettura in background; una bevanda creata conserva tutti i nutrienti, non undici; la sincronizzazione tra telefoni porta la temperatura cutanea; l'informativa sulla privacy descrive il file di backup.
+
+### Eesti
+
+- **Varukoopia.** Seaded, Varukoopia salvestab koik, mida OpenVitals hoiab, uhte parooliga kruptitud faili sinu valitud kohta ja taastab sellest, telefonis, ilma konto ja vorguta. Failis on see, mida kannab telefonidevaheline sunkroonimine, ilma kuupaevavahemikuta, ja soovi korral failid. Parooli ei salvestata ja seda ei saa taastada.
+- **Seaded varukoopias.** Terviseandmed, Seaded ja Failid on markeruudud ning igauks voib minna ka uksi. Seaded on uhikud, keel ja teema, eesmargid, toolaua paigutus, meeldetuletused, profiilid ja salvestusvalikud; rakenduse lukk, seotud seadmed ja avakuva vidinad jaavad telefoni.
+- **Taastamine.** Kogu faili kontrollitakse enne, kui midagi kirjutatakse, ja eelvaade naitab salvestamise paeva, rakenduse versiooni, arvu kategooria kaupa ja seda, mille see telefon vahele jatab. Taastamine lisab puuduva ega kustuta midagi; taastatud seaded asendavad telefoni omad ja rakendus pakub taaskaivitust.
+- **Vidinad kaivad rakendusega kaasas.** Need joonistatakse uuesti, kui OpenVitals tuleb esiplaanile, mida teeb ka puudutus vidinal, ja iga kord, kui Health Connectist saabub uusi andmeid. Varskendusvahemik loeb ainult siis, kui rakendus on suletud.
+- **Parandused:** just lisatud vidin joonistatakse kohe kohalikust koopiast, ilma taustal lugemise loata; loodud jook sailitab koik toitained, mitte ainult uksteist; telefonidevaheline sunkroonimine kannab nahatemperatuuri; privaatsuspoliitika kirjeldab varukoopia faili.
+
+### Portugues
+
+- **Copia de seguranca.** Definicoes, Copia de seguranca guarda tudo o que o OpenVitals tem num ficheiro encriptado com palavra-passe, no local que escolher, e restaura a partir dele, no telemovel, sem conta e sem rede. O ficheiro contem o que uma sincronizacao entre telemoveis leva, sem intervalo de datas, e ficheiros se o escolher. A palavra-passe nao e guardada e nao pode ser recuperada.
+- **Definicoes na copia.** Dados de saude, Definicoes e Ficheiros sao caixas de selecao, e qualquer uma pode ir sozinha. As definicoes sao unidades, idioma e tema, objetivos, a disposicao do painel, lembretes, perfis e opcoes de gravacao; o bloqueio da app, os dispositivos emparelhados e os widgets do ecra inicial ficam no telemovel.
+- **Restaurar.** O ficheiro inteiro e verificado antes de se escrever alguma coisa, e uma pre-visualizacao mostra o dia em que foi guardado, a versao da app, a contagem por categoria e o que este telemovel vai ignorar. Um restauro adiciona o que falta e nao apaga nada; as definicoes restauradas substituem as do telemovel, e a app propoe reiniciar.
+- **Os widgets acompanham a app.** Sao redesenhados quando o OpenVitals vem para primeiro plano, o que um toque num widget tambem faz, e sempre que chegam dados novos do Health Connect. O intervalo de atualizacao so conta enquanto a app esta fechada.
+- **Correcoes:** um widget acabado de colocar e desenhado de imediato a partir da copia local, sem a permissao de leitura em segundo plano; uma bebida criada mantem todos os nutrientes, nao apenas onze; a sincronizacao entre telemoveis leva a temperatura da pele; a politica de privacidade descreve o ficheiro de copia.
+
 ## 2.19.0 - 2026-12-06
 
 ### English
