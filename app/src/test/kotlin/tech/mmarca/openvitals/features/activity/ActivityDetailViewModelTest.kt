@@ -132,7 +132,8 @@ class ActivityDetailViewModelTest {
 
         val zones = requireNotNull(vm.uiState.value.heartRateZones)
         assertEquals(195, zones.bounds.maxBpm)
-        assertEquals(HeartRateZones.Basis(195).boundsBpm, zones.bounds.lowerBpm)
+        // No resting rate entered: the measured one stands in, so the zones are shares of the reserve.
+        assertEquals(HeartRateZones.Basis(195, 55).boundsBpm, zones.bounds.lowerBpm)
     }
 
     @Test fun `the user's own zone limits win over the profile`() = runTest {

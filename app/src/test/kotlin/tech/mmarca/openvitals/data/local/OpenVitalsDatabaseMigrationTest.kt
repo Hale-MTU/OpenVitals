@@ -306,4 +306,24 @@ class OpenVitalsDatabaseMigrationTest {
         verify { db.execSQL("DROP TABLE IF EXISTS `heart_rate_days`") }
         verify(exactly = 1) { db.execSQL(any()) }
     }
+
+    @Test
+    fun `migration 24 to 25 adds the run dynamics table and copies nothing`() {
+        val db = mockk<SupportSQLiteDatabase>(relaxed = true)
+
+        OpenVitalsDatabase.MIGRATION_24_25.migrate(db)
+
+        assertEquals(24, OpenVitalsDatabase.MIGRATION_24_25.startVersion)
+        assertEquals(25, OpenVitalsDatabase.MIGRATION_24_25.endVersion)
+        verify {
+            db.execSQL(
+                match {
+                    it.contains("CREATE TABLE IF NOT EXISTS `run_dynamics_minutes`") &&
+                        it.contains("PRIMARY KEY(`device_id`, `minute_millis`)")
+                },
+            )
+        }
+        verify { db.execSQL(match { it.contains("index_run_dynamics_minutes_workout_start_millis") }) }
+        verify(exactly = 2) { db.execSQL(any()) }
+    }
 }

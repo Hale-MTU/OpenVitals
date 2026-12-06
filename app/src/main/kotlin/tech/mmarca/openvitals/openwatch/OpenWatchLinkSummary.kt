@@ -50,6 +50,7 @@ internal val CapabilityOrder = listOf(
     OpenLink.CAPABILITY_LIVE,
     OpenLink.CAPABILITY_SETTINGS,
     OpenLink.CAPABILITY_ELEVATION,
+    OpenLink.CAPABILITY_DYNAMICS,
 )
 
 internal fun openWatchLinkSummary(

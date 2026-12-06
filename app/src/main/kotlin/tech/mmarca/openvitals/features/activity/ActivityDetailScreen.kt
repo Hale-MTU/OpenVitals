@@ -209,6 +209,7 @@ internal fun ActivityDetailScreen(
             heartRateZones = state.heartRateZones,
             speedSamples = state.speedSamples,
             cadenceSamples = state.cadenceSamples,
+            runDynamics = state.runDynamics,
             markers = state.markers,
             coMapsSamples = state.coMapsSamples,
             splits = state.splits,
@@ -260,6 +261,7 @@ internal fun ActivityDetailContent(
     heartRateZones: ActivityHeartRateZoneTime?,
     speedSamples: List<SpeedSample>,
     cadenceSamples: List<ActivityCadenceSample>,
+    runDynamics: ActivityRunDynamics? = null,
     markers: List<ActivityRecordingMarker>,
     coMapsSamples: List<CoMapsNavigationSnapshot> = emptyList(),
     splits: ActivitySplits,
@@ -425,6 +427,16 @@ internal fun ActivityDetailContent(
                     sessionEnd = workout.endTime,
                     pauses = workout.segments.toSessionPauses(),
                     unitFormatter = unitFormatter,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
+        }
+        if (runDynamics != null) {
+            item(key = "run-dynamics") {
+                ActivityRunDynamicsCard(
+                    dynamics = runDynamics,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 4.dp),

@@ -8,6 +8,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -15,11 +16,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tech.mmarca.openlink.OpenLink
@@ -32,6 +35,7 @@ import tech.mmarca.openvitals.BuildConfig
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
 import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
+import tech.mmarca.openvitals.data.repository.contract.RunDynamicsRepository
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingController
 import tech.mmarca.openvitals.sensors.ble.BleSensorCoordinator
 
@@ -45,6 +49,8 @@ import tech.mmarca.openvitals.sensors.ble.BleSensorCoordinator
  * - the elevation tiles imported here, to OpenWatch only, while altitude correction is on
  *   ([OpenWatchElevationTiles]);
  * - the paired watches for the dashboard tile, and "sync now";
+ * - the runs' dynamics a watch worked out, read on connecting and when OpenWatch tells of a
+ *   workout's write, kept in [RunDynamicsRepository];
  * - while an activity records, a session that keeps the watch streaming, and its live
  *   heart rate into the recording as a sensor (a strap the user added still wins).
  *
@@ -60,6 +66,7 @@ class OpenWatchLink @Inject constructor(
     private val profiles: BodyProfilePreferences,
     private val sharedSettings: OpenWatchSharedSettings,
     private val elevationTiles: OpenWatchElevationTiles,
+    private val runDynamics: RunDynamicsRepository,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -156,6 +163,13 @@ class OpenWatchLink @Inject constructor(
                 .collect(::onRecordingChanged)
         }
         scope.launch {
+            // On each connection, and on each workout OpenWatch tells of: a run's new dynamics come as one.
+            merge(
+                client.status.filter { it is OpenLinkStatus.Connected }.map { },
+                client.dataWritten.filter { EXERCISE_SESSION in it.recordTypes }.map { },
+            ).collectLatest { readRunDynamics() }
+        }
+        scope.launch {
             client.liveBatches.collect { batch ->
                 val name = client.devices.value.firstOrNull { it.id == batch.deviceId }?.displayName ?: "OpenWatch"
                 batch.samples.filter { it.type == OpenLinkSampleType.HEART_RATE }.forEach { sample ->
@@ -171,6 +185,19 @@ class OpenWatchLink @Inject constructor(
     }
 
     fun requestSync(deviceId: String) = client.requestSync(deviceId)
+
+    /**
+     * Every run OpenWatch holds of the last [RunDynamicsRepository.READ_BACK], not only those after
+     * the newest kept: a run that reached OpenWatch late (a second watch, a later sync) or grew
+     * comes too. A minute kept before is replaced, so reading one twice costs nothing.
+     */
+    private suspend fun readRunDynamics() {
+        runCatching {
+            val runs = client.runDynamics(System.currentTimeMillis() - RunDynamicsRepository.READ_BACK.toMillis())
+            runDynamics.store(runs)
+            if (runs.isNotEmpty()) Log.i(TAG, "kept ${runs.size} run(s) of dynamics")
+        }.onFailure { if (it is CancellationException) throw it else Log.w(TAG, "run dynamics not kept", it) }
+    }
 
     fun startRecording(request: OpenLinkRecordingRequest) = client.startRecording(request)
 
@@ -250,6 +277,9 @@ class OpenWatchLink @Inject constructor(
         const val KEY_PROFILE_SIGNATURE = "profile_signature"
         const val KEY_PROFILE_SYNCED_AT = "profile_synced_at"
         const val SOURCE_PREFIX = "openwatch:"
+
+        /** The record type OpenWatch announces a workout's write with, and a run's new dynamics too. */
+        const val EXERCISE_SESSION = "ExerciseSession"
         val HostPackages = listOf("tech.mmarca.openwatch", "tech.mmarca.openwatch.debug")
     }
 }

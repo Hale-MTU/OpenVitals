@@ -3953,6 +3953,7 @@
     <string name="openwatch_capability_live">Používat tep z hodinek během záznamu</string>
     <string name="openwatch_capability_settings">Sdílet denní cíl hydratace, rychlé velikosti nápojů a jednotky</string>
     <string name="openwatch_capability_elevation">Předat OpenWatch vaše výškové dlaždice k opravě nadmořské výšky, kterou zaznamenají hodinky Garmin</string>
+    <string name="openwatch_capability_dynamics">Číst dynamiku tvých běhů z hodinek</string>
     <string name="openwatch_drink_sizes_title">Rychlé velikosti nápojů na hodinkách</string>
     <string name="openwatch_drink_sizes_body">Tři velikosti, které nabízí widget hydratace na hodinkách Garmin. Hodinky je převezmou při příští synchronizaci.</string>
     <string name="openwatch_drink_size_label">Velikost %1$d</string>
@@ -4245,4 +4246,17 @@
     <string name="backup_settings_restart_note">Obnovená nastavení se projeví po novém spuštění OpenVitals.</string>
     <string name="backup_restart_action">Restartovat OpenVitals</string>
     <string name="backup_restart_later">Později</string>
+    <string name="activity_run_dynamics_title">Dynamika běhu</string>
+    <string name="activity_run_dynamics_usual">Ø: průměr tvých dřívějších běhů za posledních 90 dní (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø se zobrazí po třech bězích s dynamikou běhu.</string>
+    <string name="activity_run_dynamics_cadence">Kadence</string>
+    <string name="activity_run_dynamics_contact">Kontakt se zemí (odhad)</string>
+    <string name="activity_run_dynamics_flight">Doba letu (odhad)</string>
+    <string name="activity_run_dynamics_step_variability">Variabilita doby kroku</string>
+    <string name="activity_run_dynamics_impact">Náraz na zápěstí</string>
+    <string name="activity_run_dynamics_swing">Švih paže</string>
+    <string name="activity_run_dynamics_forearm">Úhel předloktí</string>
+    <string name="activity_run_dynamics_impact_balance">Vyváženost nárazu vlevo/vpravo</string>
+    <string name="activity_run_dynamics_contact_balance">Vyváženost kontaktu vlevo/vpravo</string>
+    <string name="activity_run_dynamics_note">Vypočteno aplikací OpenWatch z pohybových senzorů hodinek. Kontakt se zemí a doba letu jsou odhadnuty na zápěstí; vyváženost odráží i ruku, na které hodinky nosíš.</string>
 </resources>

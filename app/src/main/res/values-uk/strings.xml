@@ -3952,6 +3952,7 @@
     <string name="openwatch_capability_live">Використовувати пульс вашого годинника під час запису</string>
     <string name="openwatch_capability_settings">Ділитися вашою денною ціллю водного балансу, швидкими обʼємами напоїв та одиницями</string>
     <string name="openwatch_capability_elevation">Передавати OpenWatch ваші плитки висоти, щоб коригувати висоту, записану годинником Garmin</string>
+    <string name="openwatch_capability_dynamics">Читати динаміку пробіжок із годинника</string>
     <string name="openwatch_drink_sizes_title">Швидкі обʼєми напоїв на годиннику</string>
     <string name="openwatch_drink_sizes_body">Три обʼєми, які пропонує віджет водного балансу на годиннику Garmin. Годинник отримає їх під час наступної синхронізації.</string>
     <string name="openwatch_drink_size_label">Обʼєм %1$d</string>
@@ -4244,4 +4245,17 @@
     <string name="backup_settings_restart_note">Відновлені налаштування почнуть діяти після перезапуску OpenVitals.</string>
     <string name="backup_restart_action">Перезапустити OpenVitals</string>
     <string name="backup_restart_later">Пізніше</string>
+    <string name="activity_run_dynamics_title">Динаміка бігу</string>
+    <string name="activity_run_dynamics_usual">Ø: середнє за попередніми пробіжками за 90 днів (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø з’явиться після трьох пробіжок із динамікою бігу.</string>
+    <string name="activity_run_dynamics_cadence">Каденс</string>
+    <string name="activity_run_dynamics_contact">Контакт із землею (оцінка)</string>
+    <string name="activity_run_dynamics_flight">Час польоту (оцінка)</string>
+    <string name="activity_run_dynamics_step_variability">Варіабельність часу кроку</string>
+    <string name="activity_run_dynamics_impact">Удар на зап’ясті</string>
+    <string name="activity_run_dynamics_swing">Мах рукою</string>
+    <string name="activity_run_dynamics_forearm">Кут передпліччя</string>
+    <string name="activity_run_dynamics_impact_balance">Баланс удару ліво/право</string>
+    <string name="activity_run_dynamics_contact_balance">Баланс контакту ліво/право</string>
+    <string name="activity_run_dynamics_note">Обчислено OpenWatch за датчиками руху годинника. Контакт із землею й час польоту оцінено на зап’ясті; баланс відображає й руку, на якій ви носите годинник.</string>
 </resources>

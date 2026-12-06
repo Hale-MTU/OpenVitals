@@ -30,6 +30,8 @@ import tech.mmarca.openvitals.data.local.medication.MedicationEntity
 import tech.mmarca.openvitals.data.local.medication.MedicationReminderSlotEntity
 import tech.mmarca.openvitals.data.local.medication.MedicationScheduleEntity
 import tech.mmarca.openvitals.data.local.medication.MedicationScheduleTimeEntity
+import tech.mmarca.openvitals.data.local.rundynamics.RunDynamicsDao
+import tech.mmarca.openvitals.data.local.rundynamics.RunDynamicsMinuteEntity
 import tech.mmarca.openvitals.data.local.syncorigin.SyncedRecordOriginDao
 import tech.mmarca.openvitals.data.local.syncorigin.SyncedRecordOriginEntity
 import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyChainCursorKey
@@ -56,6 +58,7 @@ import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyCursorEntity
         MedicationDoseEntity::class,
         MedicationReminderSlotEntity::class,
         VisitReminderEntity::class,
+        RunDynamicsMinuteEntity::class,
     ],
     version = OpenVitalsDatabase.VERSION,
     exportSchema = true,
@@ -83,10 +86,12 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
 
     abstract fun visitReminderDao(): VisitReminderDao
 
+    abstract fun runDynamicsDao(): RunDynamicsDao
+
 
     companion object {
         /** Raise it with a new migration in [ALL_MIGRATIONS], and commit the schema file Room then writes. */
-        const val VERSION = 24
+        const val VERSION = 25
 
         val MIGRATION_1_3 = beverageMigration(1)
         val MIGRATION_2_3 = beverageMigration(2)
@@ -300,6 +305,27 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
         }
 
         /**
+         * Only creates the table for the runs' dynamics OpenWatch hands over OpenLink: figures
+         * Health Connect has no record type for. Nothing to copy; the next read fills it.
+         */
+        val MIGRATION_24_25 = object : Migration(24, 25) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `run_dynamics_minutes` (`device_id` TEXT NOT NULL, " +
+                        "`minute_millis` INTEGER NOT NULL, `workout_start_millis` INTEGER NOT NULL, " +
+                        "`steps` INTEGER NOT NULL, `cadence_spm` REAL NOT NULL, `step_time_cv_percent` REAL NOT NULL, " +
+                        "`contact_ms` REAL, `flight_ms` REAL, `impact_g` REAL NOT NULL, `swing_deg` REAL, " +
+                        "`forearm_tilt_deg` REAL, `impact_asymmetry_percent` REAL, `contact_asymmetry_percent` REAL, " +
+                        "PRIMARY KEY(`device_id`, `minute_millis`))",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_run_dynamics_minutes_workout_start_millis` " +
+                        "ON `run_dynamics_minutes` (`workout_start_millis`)",
+                )
+            }
+        }
+
+        /**
          * Every migration, in one place. The database builder takes this list, so a migration
          * cannot be written and then left out of it.
          */
@@ -328,6 +354,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                 MIGRATION_21_22,
                 MIGRATION_22_23,
                 MIGRATION_23_24,
+                MIGRATION_24_25,
             )
 
         /** `ALTER TABLE ADD COLUMN`, skipped when an earlier creation already carries the column. */

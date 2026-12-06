@@ -3905,6 +3905,7 @@
     <string name="openwatch_capability_live">Usar a frequência cardíaca do relógio enquanto grava</string>
     <string name="openwatch_capability_settings">Partilhar o seu objetivo diário de hidratação, os seus tamanhos rápidos de bebida e as suas unidades</string>
     <string name="openwatch_capability_elevation">Dar ao OpenWatch os seus mosaicos de elevação para corrigir a altitude que um relógio Garmin regista</string>
+    <string name="openwatch_capability_dynamics">Ler a dinâmica das tuas corridas a partir do relógio</string>
     <string name="openwatch_drink_sizes_title">Tamanhos rápidos de bebida no relógio</string>
     <string name="openwatch_drink_sizes_body">Os três tamanhos que o widget de hidratação de um relógio Garmin oferece. O relógio recebe-os na próxima sincronização.</string>
     <string name="openwatch_drink_size_label">Tamanho %1$d</string>
@@ -4196,4 +4197,17 @@
     <string name="backup_settings_restart_note">As definições restauradas aplicam-se quando o OpenVitals iniciar de novo.</string>
     <string name="backup_restart_action">Reiniciar o OpenVitals</string>
     <string name="backup_restart_later">Mais tarde</string>
+    <string name="activity_run_dynamics_title">Dinâmica de corrida</string>
+    <string name="activity_run_dynamics_usual">Ø: média das tuas corridas anteriores nos últimos 90 dias (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø aparece após três corridas com dinâmica de corrida.</string>
+    <string name="activity_run_dynamics_cadence">Cadência</string>
+    <string name="activity_run_dynamics_contact">Contacto com o solo (estimativa)</string>
+    <string name="activity_run_dynamics_flight">Tempo de voo (estimativa)</string>
+    <string name="activity_run_dynamics_step_variability">Variabilidade do tempo de passo</string>
+    <string name="activity_run_dynamics_impact">Impacto no pulso</string>
+    <string name="activity_run_dynamics_swing">Balanço do braço</string>
+    <string name="activity_run_dynamics_forearm">Ângulo do antebraço</string>
+    <string name="activity_run_dynamics_impact_balance">Equilíbrio de impacto esq./dir.</string>
+    <string name="activity_run_dynamics_contact_balance">Equilíbrio de contacto esq./dir.</string>
+    <string name="activity_run_dynamics_note">Calculado pelo OpenWatch a partir dos sensores de movimento do relógio. O contacto com o solo e o voo são estimados no pulso; o equilíbrio também reflete o braço em que usas o relógio.</string>
 </resources>

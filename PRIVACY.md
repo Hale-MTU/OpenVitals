@@ -21,7 +21,7 @@ OpenVitals is designed to keep health data on your device.
 - OpenVitals reads Health Connect data only after you grant the relevant Android permissions.
 - OpenVitals writes to Health Connect only through something you start or switch on: saving an entry, recording an activity, running an import, adding a medical record, syncing from another phone, or the distance backfill setting.
 - Data leaves OpenVitals only over Bluetooth, to a second phone you paired yourself, in a file you choose to export or share, or to another app on your phone that you allowed to read it.
-- On the phone, OpenVitals shares your body profile with OpenWatch and receives your watch's state and heart rate from it, if you have OpenWatch (see "OpenWatch On The Same Phone").
+- On the phone, OpenVitals shares your body profile with OpenWatch and receives your watch's state, its heart rate and your runs' dynamics from it, if you have OpenWatch (see "OpenWatch On The Same Phone").
 
 ## Data OpenVitals Accesses
 
@@ -104,6 +104,12 @@ any part of this can be switched off.
   Switching the correction off, or deleting a tile, removes it from OpenWatch too.
 - OpenVitals shows the watch OpenWatch syncs on its dashboard (name, battery, last sync)
   and can ask OpenWatch to sync it.
+- Your runs' dynamics, which OpenWatch works out from a Wear OS watch's motion sensors
+  (cadence, step-time variation, estimated ground contact and flight time, the impact at the
+  wrist, arm swing and carriage, and the difference between the two feet, a row per minute),
+  are read from OpenWatch for the last 90 days and kept on the phone, so a run's detail shows
+  them beside your usual ones. Switching this off in OpenWatch stops new ones coming; what was
+  kept stays until you clear the app's data.
 - While you record an activity, OpenVitals asks OpenWatch to keep the watch streaming and
   receives its heart rate, which is recorded with the activity like a heart rate strap's.
   The stream stops when the recording ends.
@@ -142,6 +148,7 @@ Health Connect remains the source of truth for the health data it has a record t
 - App preferences, such as units, language, theme, widget order, goals, reminder settings, timer settings, your body profile, paired device settings, acknowledged permission prompts, and the cycle tracking contexts and age band you declare.
 - A local database with your drink catalog, the Body Energy timeline, and the cycle journal: the pain, mood, energy, symptoms, notes, pregnancy-test results, temperature disturbances and cervical sensation you log per day, and the cycles you exclude from estimates. Health Connect has no record type for these. It also holds the list of medical documents you chose to keep. The journal stays until you delete a day's entry, delete the journal in Settings, or clear the app's data. It moves to another phone only through Sync with another phone, when the cycle category is selected on both phones.
 - A local copy of the health records OpenVitals reads from Health Connect, medical records included, so screens open without waiting on Health Connect. It holds the records of the data types you allow OpenVitals to read, as Health Connect gave them, and nothing Health Connect did not give, apart from your heart rate added up by the minute from those records so long ranges open fast. While you pause Health Connect in OpenVitals, the copy is not updated and the app keeps showing what it holds. It is filled and kept up to date from Health Connect. When you take back read access to a data type, the copy of other apps' records of that type is removed. The copy is not part of a phone transfer: a new phone builds its own from Health Connect.
+- Your runs' dynamics read from OpenWatch, a row per minute of a run (see "OpenWatch On The Same Phone"). Health Connect has no record type for these. They stay until you clear the app's data.
 - The medications you track: each medication with the name, form, strength, colour, dates and note you gave it, every version of its schedule, each dose you marked as taken or skipped, and which reminders were shown. Health Connect has no record type for these. On Android 14 and newer, where Health Connect offers medical records, a medication you track is also written there as a medication record. The medications, their schedules and doses move to another phone only through Sync with another phone, when medications are selected on both phones; which reminders were shown stays on this phone. Deleting a medication deletes its doses, and its medical record when OpenVitals wrote one.
 - Files: a recording in progress or not yet saved, a staged Apple Health export, offline map packs and elevation tiles you imported, medical documents you chose to keep, the last sync report, the last Apple Health import report, and the last crash report.
 

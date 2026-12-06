@@ -3869,6 +3869,7 @@
     <string name="openwatch_capability_live">Die Herzfrequenz deiner Uhr beim Aufzeichnen nutzen</string>
     <string name="openwatch_capability_settings">Dein tägliches Hydrierungsziel, deine Schnellgrößen für Getränke und deine Einheiten teilen</string>
     <string name="openwatch_capability_elevation">OpenWatch deine Höhenkacheln geben, um die Höhe zu korrigieren, die eine Garmin-Uhr aufzeichnet</string>
+    <string name="openwatch_capability_dynamics">Laufdynamik deiner Läufe von der Uhr lesen</string>
     <string name="openwatch_drink_sizes_title">Schnellgrößen für Getränke auf der Uhr</string>
     <string name="openwatch_drink_sizes_body">Die drei Größen, die das Hydrierungs-Widget einer Garmin-Uhr anbietet. Die Uhr übernimmt sie bei der nächsten Synchronisierung.</string>
     <string name="openwatch_drink_size_label">Größe %1$d</string>
@@ -4159,4 +4160,17 @@
     <string name="backup_settings_restart_note">Wiederhergestellte Einstellungen gelten, sobald OpenVitals neu gestartet wurde.</string>
     <string name="backup_restart_action">OpenVitals neu starten</string>
     <string name="backup_restart_later">Später</string>
+    <string name="activity_run_dynamics_title">Laufdynamik</string>
+    <string name="activity_run_dynamics_usual">Ø: Mittel deiner früheren Läufe der letzten 90 Tage (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø erscheint nach drei Läufen mit Laufdynamik.</string>
+    <string name="activity_run_dynamics_cadence">Kadenz</string>
+    <string name="activity_run_dynamics_contact">Bodenkontakt (Schätzung)</string>
+    <string name="activity_run_dynamics_flight">Flugzeit (Schätzung)</string>
+    <string name="activity_run_dynamics_step_variability">Variabilität der Schrittzeit</string>
+    <string name="activity_run_dynamics_impact">Aufprall am Handgelenk</string>
+    <string name="activity_run_dynamics_swing">Armschwung</string>
+    <string name="activity_run_dynamics_forearm">Unterarmwinkel</string>
+    <string name="activity_run_dynamics_impact_balance">Aufprall-Balance links/rechts</string>
+    <string name="activity_run_dynamics_contact_balance">Kontakt-Balance links/rechts</string>
+    <string name="activity_run_dynamics_note">Von OpenWatch aus den Bewegungssensoren der Uhr berechnet. Bodenkontakt und Flugzeit sind am Handgelenk geschätzt; die Balance spiegelt auch den Arm wider, an dem die Uhr getragen wird.</string>
 </resources>

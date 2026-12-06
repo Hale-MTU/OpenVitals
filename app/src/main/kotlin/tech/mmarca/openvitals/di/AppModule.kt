@@ -23,6 +23,7 @@ import tech.mmarca.openvitals.data.local.medical.VisitReminderDao
 import tech.mmarca.openvitals.data.local.medication.MedicationDao
 import tech.mmarca.openvitals.data.local.food.FoodDao
 import tech.mmarca.openvitals.data.local.medical.MedicalDocumentDao
+import tech.mmarca.openvitals.data.local.rundynamics.RunDynamicsDao
 import tech.mmarca.openvitals.data.local.syncorigin.SyncedRecordOriginDao
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.domain.preferences.SystemUnitSystemProvider
@@ -78,6 +79,11 @@ object AppModule {
     @Singleton
     fun provideVisitReminderDao(database: OpenVitalsDatabase): VisitReminderDao =
         database.visitReminderDao()
+
+    @Provides
+    @Singleton
+    fun provideRunDynamicsDao(database: OpenVitalsDatabase): RunDynamicsDao =
+        database.runDynamicsDao()
 
     @Provides
     @Singleton

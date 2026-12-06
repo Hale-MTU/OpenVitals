@@ -3953,6 +3953,7 @@
     <string name="openwatch_capability_live">Używać tętna z zegarka podczas nagrywania</string>
     <string name="openwatch_capability_settings">Udostępniać dzienny cel nawodnienia, szybkie rozmiary napojów i jednostki</string>
     <string name="openwatch_capability_elevation">Przekazać OpenWatch kafelki wysokościowe, aby korygować wysokość zapisaną przez zegarek Garmin</string>
+    <string name="openwatch_capability_dynamics">Odczytuj dynamikę biegów z zegarka</string>
     <string name="openwatch_drink_sizes_title">Szybkie rozmiary napojów na zegarku</string>
     <string name="openwatch_drink_sizes_body">Trzy rozmiary, które oferuje widżet nawodnienia zegarka Garmin. Zegarek przejmie je przy następnej synchronizacji.</string>
     <string name="openwatch_drink_size_label">Rozmiar %1$d</string>
@@ -4245,4 +4246,17 @@
     <string name="backup_settings_restart_note">Przywrócone ustawienia zaczną działać po ponownym uruchomieniu OpenVitals.</string>
     <string name="backup_restart_action">Uruchom OpenVitals ponownie</string>
     <string name="backup_restart_later">Później</string>
+    <string name="activity_run_dynamics_title">Dynamika biegu</string>
+    <string name="activity_run_dynamics_usual">Ø: średnia twoich wcześniejszych biegów z ostatnich 90 dni (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø pojawi się po trzech biegach z dynamiką biegu.</string>
+    <string name="activity_run_dynamics_cadence">Kadencja</string>
+    <string name="activity_run_dynamics_contact">Kontakt z podłożem (szacunek)</string>
+    <string name="activity_run_dynamics_flight">Czas lotu (szacunek)</string>
+    <string name="activity_run_dynamics_step_variability">Zmienność czasu kroku</string>
+    <string name="activity_run_dynamics_impact">Uderzenie na nadgarstku</string>
+    <string name="activity_run_dynamics_swing">Wymach ręki</string>
+    <string name="activity_run_dynamics_forearm">Kąt przedramienia</string>
+    <string name="activity_run_dynamics_impact_balance">Balans uderzenia lewa/prawa</string>
+    <string name="activity_run_dynamics_contact_balance">Balans kontaktu lewa/prawa</string>
+    <string name="activity_run_dynamics_note">Obliczone przez OpenWatch z czujników ruchu zegarka. Kontakt z podłożem i czas lotu są szacowane na nadgarstku; balans odzwierciedla też rękę, na której nosisz zegarek.</string>
 </resources>

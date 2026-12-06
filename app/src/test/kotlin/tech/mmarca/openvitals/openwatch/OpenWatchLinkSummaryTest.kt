@@ -42,6 +42,7 @@ class OpenWatchLinkSummaryTest {
                 OpenLink.CAPABILITY_RECORDING,
                 OpenLink.CAPABILITY_SETTINGS,
                 OpenLink.CAPABILITY_ELEVATION,
+                OpenLink.CAPABILITY_DYNAMICS,
             ).inOrder()
         assertThat(summary.profileShared).isFalse()
         assertThat(summary.profileSyncedAtMillis).isEqualTo(42)

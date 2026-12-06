@@ -3869,6 +3869,7 @@
     <string name="openwatch_capability_live">Kasutada salvestamise ajal kella pulssi</string>
     <string name="openwatch_capability_settings">Jagada päevast vedelikueesmärki, jookide kiirsuurusi ja ühikuid</string>
     <string name="openwatch_capability_elevation">Anda OpenWatchile oma kõrguspaanid, et korrigeerida Garmini kella salvestatud kõrgust</string>
+    <string name="openwatch_capability_dynamics">Loe oma jooksude dünaamikat kellast</string>
     <string name="openwatch_drink_sizes_title">Jookide kiirsuurused kellas</string>
     <string name="openwatch_drink_sizes_body">Kolm suurust, mida Garmini kella vedelikuvidin pakub. Kell võtab need kasutusele järgmisel sünkroonimisel.</string>
     <string name="openwatch_drink_size_label">Suurus %1$d</string>
@@ -4159,4 +4160,17 @@
     <string name="backup_settings_restart_note">Taastatud seaded hakkavad kehtima, kui OpenVitals uuesti käivitub.</string>
     <string name="backup_restart_action">Taaskäivita OpenVitals</string>
     <string name="backup_restart_later">Hiljem</string>
+    <string name="activity_run_dynamics_title">Jooksudünaamika</string>
+    <string name="activity_run_dynamics_usual">Ø: sinu varasemate jooksude keskmine viimase 90 päeva jooksul (n = %1$d)</string>
+    <string name="activity_run_dynamics_no_usual">Ø ilmub pärast kolme jooksudünaamikaga jooksu.</string>
+    <string name="activity_run_dynamics_cadence">Kadents</string>
+    <string name="activity_run_dynamics_contact">Maakontakt (hinnang)</string>
+    <string name="activity_run_dynamics_flight">Lennuaeg (hinnang)</string>
+    <string name="activity_run_dynamics_step_variability">Sammuaja varieeruvus</string>
+    <string name="activity_run_dynamics_impact">Löök randmel</string>
+    <string name="activity_run_dynamics_swing">Käe õõtsumine</string>
+    <string name="activity_run_dynamics_forearm">Käsivarre nurk</string>
+    <string name="activity_run_dynamics_impact_balance">Löögi tasakaal vasak/parem</string>
+    <string name="activity_run_dynamics_contact_balance">Kontakti tasakaal vasak/parem</string>
+    <string name="activity_run_dynamics_note">OpenWatch arvutas selle kella liikumisanduritest. Maakontakt ja lennuaeg on hinnatud randmelt; tasakaal peegeldab ka kätt, millel kella kannad.</string>
 </resources>
