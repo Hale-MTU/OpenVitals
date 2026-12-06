@@ -29,6 +29,8 @@ No OpenVitals account is required, and the app has no `INTERNET` permission. Ope
 ## What you can do with OpenVitals
 
 - Review most metrics by day, week, month or year, with charts, history, source information and period statistics. Charts also expose summaries and navigation to screen readers.
+- Open screens without waiting on Health Connect: OpenVitals keeps a local copy of what it may read and reads that, so a rate limit does not empty a screen, and what you save or import reaches Health Connect as fast as it takes it.
+- Track medications: schedules, reminders, a dose log with counts and charts, names from public medicine registers as you type, a dashboard tile and a home-screen widget, and a record in medical records on Android 14 and newer.
 - Log by hand: drinks and hydration, food and nutrition, activities of every Health Connect exercise type, mindfulness, cycle records, a body analysis scale's whole weigh-in (weight, body fat, lean mass, body water, bone mass and BMR) in one form, height, blood pressure with the pulse the monitor shows, SpO2, respiratory rate, body temperature, HRV, blood glucose, VO2 max, and every kind of medical record Health Connect holds. Records with a matching Health Connect type are written there; some cycle-journal data stays local because Health Connect has no record type for it.
 - Record activities with GPS, offline maps and Bluetooth sensors. Routes and workouts can also be imported, and guided workout plans can be run from the phone.
 - Read recovery views derived on the phone: Daily Readiness, Body Energy and Training Readiness, together with HRV status, physiological stress, adaptive goals and explanation screens based on the data available.
@@ -75,7 +77,7 @@ While [CoMaps](https://hale.ngo/docs/openvitals/features/comaps-navigation-conte
 
 ### Sync with another phone
 
-OpenVitals can [copy selected Health Connect records](https://hale.ngo/docs/openvitals/features/device-sync/) between two nearby phones over Bluetooth. If the cycle category is selected, its local journal, excluded cycles and declared cycle context are carried with it too.
+OpenVitals can [copy selected Health Connect records](https://hale.ngo/docs/openvitals/features/device-sync/) between two nearby phones over Bluetooth. If the cycle category is selected, its local journal, excluded cycles and declared cycle context are carried with it too. Medications and their dose log, the drinks and foods you created and a workout's markers travel as well, and, when chosen, files: kept medical documents, offline maps and elevation tiles.
 
 Both phones show the same six-digit code before anything is transferred. The records are then encrypted for that sync session.
 
@@ -108,6 +110,7 @@ OpenVitals currently has screens or data handling for:
 - **Nutrition, hydration and caffeine:** drinks, hydration, meals, calories, macros, caffeine and the additional Health Connect nutrients present in the data.
 - **Mindfulness:** session history, totals, goals and timer/manual logging where the installed Health Connect provider supports mindfulness records.
 - **Cycle tracking:** periods and flow, ovulation tests, cervical mucus, basal body temperature, intermenstrual bleeding and sexual activity. The local journal also keeps data that Health Connect has no record type for, such as pain, mood, energy, desire, the cervix, symptoms and notes.
+- **Medications:** the medications you take, their schedules and reminders, and a log of each dose, kept in OpenVitals on every Android version.
 - **Goals:** configurable daily goals for supported activity metrics, workout minutes, hydration, sleep, nutrition and mindfulness.
 - **Achievements:** badges and progress for daily steps, lifetime distance, floors and other supported achievement categories.
 - **Medical records (beta):** the Health Connect medical-record categories available on Android 14 and newer with a recent Health Connect module. Records can be imported, typed in by hand and exported. They are shown as stored; OpenVitals does not interpret their clinical meaning. The area is still in development, so review what you import.
@@ -146,7 +149,9 @@ OpenVitals does keep some app-only data locally where Health Connect cannot repr
 
 This includes things such as:
 
-- derived summary caches and Body Energy history;
+- a local copy of the Health Connect records OpenVitals may read, medical records included, with heart rate added up by the minute; it is not part of a transfer to a new phone, which builds its own;
+- Body Energy history;
+- the medications you track, their schedules and dose log;
 - food and drink catalogues;
 - the parts of the cycle journal that Health Connect cannot store, along with cycle exclusions and pill intakes;
 - metadata used by device sync;
