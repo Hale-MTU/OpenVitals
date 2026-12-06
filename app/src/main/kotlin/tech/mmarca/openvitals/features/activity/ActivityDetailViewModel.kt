@@ -34,6 +34,7 @@ import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.healthcalculations.model.ActivityCadenceSample
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
 import tech.mmarca.openvitals.domain.model.CoMapsNavigationSnapshot
+import tech.mmarca.openvitals.domain.model.PowerSample
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
 import tech.mmarca.healthcalculations.model.HeartRateSample
@@ -60,6 +61,7 @@ internal data class ActivityDetailUiState(
     val heartRateSamples: List<HeartRateSample> = emptyList(),
     val speedSamples: List<SpeedSample> = emptyList(),
     val cadenceSamples: List<ActivityCadenceSample> = emptyList(),
+    val powerSamples: List<PowerSample> = emptyList(),
     val markers: List<ActivityRecordingMarker> = emptyList(),
 
     /** CoMaps guidance saved beside the activity; app-local, empty for most. */
@@ -155,7 +157,7 @@ internal class ActivityDetailViewModel @Inject constructor(
             ?: return ActivityDetailUiState(isLoading = false, error = ScreenError.NotFound)
                 .withSplitsCutAt(splitDistanceMeters)
         return coroutineScope {
-            // Speed, cadence, markers and recovery degrade to empty on failure.
+            // Speed, cadence, power, markers and recovery degrade to empty on failure.
             // The session and the heart-rate read do not.
             val heartRateSamples = async {
                 heartRepository?.loadHeartRateSamples(workout.startTime, workout.endTime).orEmpty()
@@ -168,6 +170,11 @@ internal class ActivityDetailViewModel @Inject constructor(
             val cadenceSamples = async {
                 runCatchingCancellable {
                     repository.loadActivityCadenceSamples(workout.startTime, workout.endTime)
+                }.getOrDefault(emptyList())
+            }
+            val powerSamples = async {
+                runCatchingCancellable {
+                    repository.loadPowerSamples(workout.startTime, workout.endTime)
                 }.getOrDefault(emptyList())
             }
             val markers = async {
@@ -198,6 +205,7 @@ internal class ActivityDetailViewModel @Inject constructor(
             val heartRate = heartRateSamples.await()
             val speed = speedSamples.await()
             val cadence = cadenceSamples.await()
+            val power = powerSamples.await()
             val loadedMarkers = markers.await()
             val loadedCoMapsSamples = coMapsSamples.await()
             val recovery = heartRateRecovery.await()
@@ -217,6 +225,7 @@ internal class ActivityDetailViewModel @Inject constructor(
                     heartRateSamples = heartRate,
                     speedSamples = speed,
                     cadenceSamples = cadence,
+                    powerSamples = power,
                     markers = loadedMarkers,
                     coMapsSamples = loadedCoMapsSamples,
                     elevationSamples = elevationProfile(backfilledWorkout.route),

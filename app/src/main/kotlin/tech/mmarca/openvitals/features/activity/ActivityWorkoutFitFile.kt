@@ -32,6 +32,7 @@ internal class ActivityWorkoutFitFile @Inject constructor(
         val heartRate = heartRepository.loadHeartRateSamples(workout.startTime, workout.endTime)
         val speed = activityRepository.loadSpeedSamples(workout.startTime, workout.endTime)
         val cadence = activityRepository.loadActivityCadenceSamples(workout.startTime, workout.endTime)
+        val power = activityRepository.loadPowerSamples(workout.startTime, workout.endTime)
         return withContext(dispatchers.default) {
             val backfilled = workout.withSampleBackfilledMetrics(
                 heartRateSamples = heartRate,
@@ -42,7 +43,7 @@ internal class ActivityWorkoutFitFile @Inject constructor(
             ByteArrayOutputStream().also { output ->
                 writeActivityWorkoutExport(
                     workout = backfilled,
-                    series = ActivityWorkoutSeries(heartRate, speed, cadence),
+                    series = ActivityWorkoutSeries(heartRate, speed, cadence, power),
                     format = if (withRoute && hasRoute) ActivityWorkoutExportFormat.FIT_WITH_ROUTE else ActivityWorkoutExportFormat.FIT,
                     output = output,
                 )

@@ -59,6 +59,7 @@ import tech.mmarca.openvitals.domain.model.PlannedExerciseCompletion
 import tech.mmarca.openvitals.domain.model.PlannedExerciseData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseStepData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseWriteRequest
+import tech.mmarca.openvitals.domain.model.PowerSample
 import tech.mmarca.openvitals.domain.model.deduplicateExerciseSessions
 import java.time.Duration
 import java.time.Instant
@@ -566,6 +567,15 @@ internal class ActivityHealthReader(
                             source = source,
                         ),
                     )
+                }
+            }
+        }
+
+    suspend fun readPowerSamples(start: Instant, end: Instant): List<PowerSample> =
+        support.withLogging("readPowerSamples[$start..$end]", emptyList()) {
+            support.client().readSeriesSamples(PowerRecord::class, start, end) { record ->
+                record.samples.map { sample ->
+                    TimedSample(sample.time, PowerSample(time = sample.time, watts = sample.power.inWatts))
                 }
             }
         }

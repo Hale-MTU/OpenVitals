@@ -20,6 +20,7 @@ import androidx.health.connect.client.records.WheelchairPushesRecord
 import tech.mmarca.healthcalculations.model.ActivityCadenceKind
 import tech.mmarca.healthcalculations.model.ActivityCadenceSample
 import tech.mmarca.openvitals.domain.model.ActivityWriteRequest
+import tech.mmarca.openvitals.domain.model.PowerSample
 import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
 import tech.mmarca.healthcalculations.model.ActivityProgressPoint
 import tech.mmarca.openvitals.domain.model.DailyNutrition
@@ -385,6 +386,14 @@ class ActivityRepositoryImpl @Inject constructor(
             return emptyList()
         }
         return hc.readSpeedSamples(start, end)
+    }
+
+    override suspend fun loadPowerSamples(start: Instant, end: Instant): List<PowerSample> {
+        if (readPowerPermission !in grantedPermissionsIfAvailable()) {
+            Log.w(TAG, "Skipping loadPowerSamples missingCount=1")
+            return emptyList()
+        }
+        return hc.readPowerSamples(start, end)
     }
 
     override suspend fun loadActivityCadenceSamples(start: Instant, end: Instant): List<ActivityCadenceSample> {

@@ -13,6 +13,7 @@ import tech.mmarca.healthcalculations.model.DailySteps
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseWriteRequest
+import tech.mmarca.openvitals.domain.model.PowerSample
 import tech.mmarca.healthcalculations.model.SpeedSample
 
 interface ActivityRepository {
@@ -56,6 +57,9 @@ interface ActivityRepository {
     suspend fun loadWorkoutForEdit(id: String): ExerciseData? = loadWorkout(id)
 
     suspend fun loadSpeedSamples(start: Instant, end: Instant): List<SpeedSample>
+
+    /** A power meter's series. Empty without power read access. */
+    suspend fun loadPowerSamples(start: Instant, end: Instant): List<PowerSample>
 
     suspend fun loadActivityCadenceSamples(start: Instant, end: Instant): List<ActivityCadenceSample>
 

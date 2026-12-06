@@ -20,6 +20,7 @@ internal object FitTestFiles {
         totalCaloriesKcal: Int? = null,
         totalAscentMeters: Int? = null,
         subSport: Int? = null,
+        maxPowerWatts: Int? = null,
     ): ByteArray {
         val data = ByteArrayOutputStream()
         data.writeFitFileId(fileType = 4)
@@ -36,7 +37,9 @@ internal object FitTestFiles {
                 FitTestFieldDefinition(number = 8, size = 4, baseType = 134),
                 FitTestFieldDefinition(number = 9, size = 4, baseType = 134),
                 FitTestFieldDefinition(number = 11, size = 2, baseType = 132),
+                // Session numbering: 21 is `max_power`, 22 `total_ascent`.
                 FitTestFieldDefinition(number = 21, size = 2, baseType = 132),
+                FitTestFieldDefinition(number = 22, size = 2, baseType = 132),
             ),
         )
         data.write(1)
@@ -49,10 +52,11 @@ internal object FitTestFiles {
         data.writeUInt32(elapsedSeconds * 1000L)
         data.writeNullableUInt32(totalDistanceMeters?.let { Math.round(it * 100.0) })
         data.writeNullableUInt16(totalCaloriesKcal)
+        data.writeNullableUInt16(maxPowerWatts)
         data.writeNullableUInt16(totalAscentMeters)
 
         val withSamples = points.any {
-            it.heartRateBpm != null || it.cadence != null || it.speedMetersPerSecond != null
+            it.heartRateBpm != null || it.cadence != null || it.speedMetersPerSecond != null || it.powerWatts != null
         }
         data.writeFitDefinition(
             localMessageType = 0,
@@ -66,6 +70,7 @@ internal object FitTestFiles {
                     add(FitTestFieldDefinition(number = 3, size = 1, baseType = 2))
                     add(FitTestFieldDefinition(number = 4, size = 1, baseType = 2))
                     add(FitTestFieldDefinition(number = 6, size = 2, baseType = 132))
+                    add(FitTestFieldDefinition(number = 7, size = 2, baseType = 132))
                 }
             },
         )
@@ -81,6 +86,7 @@ internal object FitTestFiles {
                 data.writeNullableUInt16(
                     point.speedMetersPerSecond?.let { Math.round(it * 1000.0).toInt() },
                 )
+                data.writeNullableUInt16(point.powerWatts)
             }
         }
 
@@ -288,4 +294,5 @@ internal data class FitTestPoint(
     val heartRateBpm: Int? = null,
     val cadence: Int? = null,
     val speedMetersPerSecond: Double? = null,
+    val powerWatts: Int? = null,
 )

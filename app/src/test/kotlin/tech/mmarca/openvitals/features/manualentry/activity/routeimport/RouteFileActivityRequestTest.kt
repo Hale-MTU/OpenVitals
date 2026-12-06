@@ -2,6 +2,7 @@ package tech.mmarca.openvitals.features.manualentry.activity.routeimport
 
 import tech.mmarca.openvitals.features.manualentry.activity.TestCalorieContext
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import java.time.Clock
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -9,7 +10,12 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 import tech.mmarca.openvitals.domain.model.ActivityRecordSource
+import tech.mmarca.openvitals.domain.preferences.UnitSystem
+import tech.mmarca.openvitals.features.manualentry.activity.ActivityEntryUiState
+import tech.mmarca.openvitals.features.manualentry.activity.ActivityEntryUnits
 import tech.mmarca.openvitals.features.manualentry.activity.DefaultActivityEntryTypes
+import tech.mmarca.openvitals.features.manualentry.activity.buildWriteRequest
+import tech.mmarca.openvitals.features.manualentry.activity.withRouteImport
 
 /** A file imported with nobody to review it must reach Health Connect as the file says, once. */
 class RouteFileActivityRequestTest {
@@ -49,6 +55,28 @@ class RouteFileActivityRequestTest {
         assertNotNull(first.importKey)
         assertEquals(first.importKey, again.importKey)
         assertNotEquals(first.importKey, other.importKey)
+    }
+
+    @Test
+    fun `a power meter's watts reach the write, with the form and without it`() {
+        val parsed = RouteFileParser.parseFile(
+            FitTestFiles.activity(
+                sport = 2,
+                points = listOf(
+                    FitTestPoint(Instant.parse("2026-05-26T08:30:17Z"), 59.5000, 24.5000, 10.0, powerWatts = 210),
+                    FitTestPoint(Instant.parse("2026-05-26T08:50:00Z"), 59.5050, 24.5100, 16.0, powerWatts = 0),
+                    FitTestPoint(Instant.parse("2026-05-26T09:12:43Z"), 59.5100, 24.5200, 22.0, powerWatts = 260),
+                ),
+            ),
+        )
+        val units = ActivityEntryUnits.uniform(UnitSystem.METRIC)
+        val form = ActivityEntryUiState().withRouteImport(parsed, units, Clock.systemDefaultZone(), TestCalorieContext)
+
+        val imported = parsed.toImportWriteRequest(cycling, ActivityRecordSource.FILE, TestCalorieContext)!!
+        val entered = buildWriteRequest(form, units)!!
+
+        assertEquals(listOf(210.0, 0.0, 260.0), imported.bleSamples.powerSamples.map { it.watts })
+        assertEquals(listOf(210.0, 0.0, 260.0), entered.bleSamples.powerSamples.map { it.watts })
     }
 
     @Test

@@ -38,6 +38,7 @@ import tech.mmarca.healthcalculations.insights.HeartRateRecoveryReading
 import tech.mmarca.healthcalculations.model.ActivityCadenceSample
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
 import tech.mmarca.openvitals.domain.model.CoMapsNavigationSnapshot
+import tech.mmarca.openvitals.domain.model.PowerSample
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
 import tech.mmarca.healthcalculations.model.HeartRateSample
@@ -115,6 +116,7 @@ internal fun ActivityDetailScreen(
             heartRate = state.heartRateSamples,
             speed = state.speedSamples,
             cadence = state.cadenceSamples,
+            power = state.powerSamples,
         ),
     )
     fun showWorkoutExportFailure() {
@@ -209,6 +211,7 @@ internal fun ActivityDetailScreen(
             heartRateZones = state.heartRateZones,
             speedSamples = state.speedSamples,
             cadenceSamples = state.cadenceSamples,
+            powerSamples = state.powerSamples,
             runDynamics = state.runDynamics,
             markers = state.markers,
             coMapsSamples = state.coMapsSamples,
@@ -261,6 +264,7 @@ internal fun ActivityDetailContent(
     heartRateZones: ActivityHeartRateZoneTime?,
     speedSamples: List<SpeedSample>,
     cadenceSamples: List<ActivityCadenceSample>,
+    powerSamples: List<PowerSample> = emptyList(),
     runDynamics: ActivityRunDynamics? = null,
     markers: List<ActivityRecordingMarker>,
     coMapsSamples: List<CoMapsNavigationSnapshot> = emptyList(),
@@ -423,6 +427,20 @@ internal fun ActivityDetailContent(
                 ActivityCadenceChartCard(
                     samples = cadenceSamples,
                     kind = cadenceKind,
+                    sessionStart = workout.startTime,
+                    sessionEnd = workout.endTime,
+                    pauses = workout.segments.toSessionPauses(),
+                    unitFormatter = unitFormatter,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
+        }
+        if (powerSamples.isNotEmpty()) {
+            item(key = "power") {
+                ActivityPowerChartCard(
+                    samples = powerSamples,
                     sessionStart = workout.startTime,
                     sessionEnd = workout.endTime,
                     pauses = workout.segments.toSessionPauses(),

@@ -8,6 +8,7 @@ import tech.mmarca.openvitals.core.fit.FitMessage
 import tech.mmarca.openvitals.core.fit.fitInstant
 import tech.mmarca.openvitals.domain.model.BleCyclingCadenceSample
 import tech.mmarca.openvitals.domain.model.BleHeartRateSample
+import tech.mmarca.openvitals.domain.model.BlePowerSample
 import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
 import tech.mmarca.openvitals.domain.model.BleSpeedSample
 import tech.mmarca.openvitals.domain.model.BleStepsCadenceSample
@@ -184,17 +185,20 @@ private data class FitSamples(
     val heartRate: List<BleHeartRateSample> = emptyList(),
     val speed: List<BleSpeedSample> = emptyList(),
     val cadence: List<Pair<Instant, Int>> = emptyList(),
+    val power: List<BlePowerSample> = emptyList(),
 ) {
     fun merge(other: FitSamples): FitSamples =
         FitSamples(
             heartRate = heartRate + other.heartRate,
             speed = speed + other.speed,
             cadence = cadence + other.cadence,
+            power = power + other.power,
         )
 
     fun resolve(isCycling: Boolean): BleRecordingSampleBuffer =
         BleRecordingSampleBuffer(
             heartRateSamples = heartRate,
+            powerSamples = power,
             speedSamples = speed.map { it.copy(isRunning = !isCycling) },
             cyclingCadenceSamples = if (isCycling) {
                 cadence.map { (time, rpm) -> BleCyclingCadenceSample(time = time, rpm = rpm.toLong()) }
@@ -304,6 +308,7 @@ private class FitActivityInterpreter {
     private val heartRateSamples = mutableListOf<BleHeartRateSample>()
     private val speedSamples = mutableListOf<BleSpeedSample>()
     private val cadenceSamples = mutableListOf<Pair<Instant, Int>>()
+    private val powerSamples = mutableListOf<BlePowerSample>()
     private var fileType: Int? = null
     private var metadataName: String? = null
     /** The `activity` message's name. Wins over the workout name. */
@@ -329,6 +334,7 @@ private class FitActivityInterpreter {
                 heartRate = heartRateSamples,
                 speed = speedSamples,
                 cadence = cadenceSamples,
+                power = powerSamples,
             ),
         )
     }
@@ -419,11 +425,15 @@ private class FitActivityInterpreter {
     }
 
     private fun addSessionSummary(values: Map<Int, Long>, timestampRaw: Long?) {
-        sessionSummary = sessionSummary.merge(values.toFitActivitySummary(timestampRaw))
+        sessionSummary = sessionSummary.merge(
+            values.toFitActivitySummary(timestampRaw, ascentField = FitSessionTotalAscentFieldNumber),
+        )
     }
 
     private fun addLapSummary(values: Map<Int, Long>, timestampRaw: Long?) {
-        lapSummary = lapSummary.merge(values.toFitActivitySummary(timestampRaw))
+        lapSummary = lapSummary.merge(
+            values.toFitActivitySummary(timestampRaw, ascentField = FitLapTotalAscentFieldNumber),
+        )
     }
 
     private fun rememberRecordTime(timestampRaw: Long?) {
@@ -469,9 +479,9 @@ private class FitActivityInterpreter {
     }
 
     /**
-     * Heart rate, cadence and speed off the `record` message. Speed is mm/s;
-     * `enhanced_speed` wins when present. Zero cadence is real, zero heart
-     * rate is not.
+     * Heart rate, cadence, speed and power off the `record` message. Speed is
+     * mm/s; `enhanced_speed` wins when present. Zero cadence and zero watts
+     * are real (coasting), zero heart rate is not.
      */
     private fun addSamples(values: Map<Int, Long>, timestamp: Instant) {
         val bpm = values[FitRecordHeartRateFieldNumber]
@@ -493,6 +503,12 @@ private class FitActivityInterpreter {
                 // Set from the session's sport once known; see [FitSamples.resolve].
                 isRunning = false,
             )
+        }
+
+        // Whole watts in a uint16; the decoder has already dropped the invalid 0xFFFF.
+        val watts = values[FitRecordPowerFieldNumber]
+        if (watts != null && watts >= 0L) {
+            powerSamples += BlePowerSample(time = timestamp, watts = watts.toDouble())
         }
     }
 
@@ -523,7 +539,12 @@ private class FitActivityInterpreter {
     }
 }
 
-private fun Map<Int, Long>.toFitActivitySummary(timestampRaw: Long?): FitActivitySummary {
+/**
+ * A lap's or a session's totals. They share most field numbers but not ascent:
+ * lap 21 is `total_ascent` where session 21 is `max_power`, so a ride with a
+ * power meter once imported its peak watts as metres climbed.
+ */
+private fun Map<Int, Long>.toFitActivitySummary(timestampRaw: Long?, ascentField: Int): FitActivitySummary {
     val startTime = this[FitStartTimeFieldNumber]?.let(::fitInstant)
     val durationSeconds = (this[FitTotalElapsedTimeFieldNumber] ?: this[FitTotalTimerTimeFieldNumber])
         ?.fitScaledDouble(FitTimeScale)
@@ -543,7 +564,7 @@ private fun Map<Int, Long>.toFitActivitySummary(timestampRaw: Long?): FitActivit
         endTime = endTime,
         durationSeconds = durationSeconds?.roundToLong(),
         distanceMeters = this[FitTotalDistanceFieldNumber]?.fitScaledDouble(FitDistanceScale),
-        elevationGainedMeters = this[FitTotalAscentFieldNumber]?.toDouble(),
+        elevationGainedMeters = this[ascentField]?.toDouble(),
         // Field 11 is total_calories. It was once written into active calories,
         // which made real rides fail validation. FIT has no active-calorie
         // field, so active stays null.
@@ -710,7 +731,8 @@ private const val FitTotalElapsedTimeFieldNumber = 7
 private const val FitTotalTimerTimeFieldNumber = 8
 private const val FitTotalDistanceFieldNumber = 9
 private const val FitTotalCaloriesFieldNumber = 11
-private const val FitTotalAscentFieldNumber = 21
+private const val FitLapTotalAscentFieldNumber = 21
+private const val FitSessionTotalAscentFieldNumber = 22
 private const val FitRecordPositionLatFieldNumber = 0
 private const val FitRecordPositionLongFieldNumber = 1
 private const val FitRecordAltitudeFieldNumber = 2
@@ -719,6 +741,7 @@ private const val FitRecordAltitudeFieldNumber = 2
 private const val FitRecordHeartRateFieldNumber = 3
 private const val FitRecordCadenceFieldNumber = 4
 private const val FitRecordSpeedFieldNumber = 6
+private const val FitRecordPowerFieldNumber = 7
 private const val FitRecordEnhancedSpeedFieldNumber = 73
 private const val FitRecordEnhancedAltitudeFieldNumber = 78
 

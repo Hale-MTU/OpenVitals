@@ -8,6 +8,7 @@ import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.data.repository.ActivityMarkerRepository
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
+import tech.mmarca.openvitals.domain.model.PowerSample
 import tech.mmarca.healthcalculations.insights.SplitSource
 import tech.mmarca.healthcalculations.model.ActivityCadenceKind
 import tech.mmarca.healthcalculations.model.ActivityCadenceSample
@@ -90,6 +91,22 @@ class ActivityDetailViewModelTest {
         assertEquals(heartSamples, vm.uiState.value.heartRateSamples)
         assertEquals(speedSamples, vm.uiState.value.speedSamples)
         assertEquals(cadenceSamples, vm.uiState.value.cadenceSamples)
+    }
+
+    @Test fun `the session's power series is loaded for its chart`() = runTest {
+        val workout = workout(id = "activity-1")
+        val repo = mockk<ActivityRepository>()
+        val power = listOf(
+            PowerSample(workout.startTime, 0.0),
+            PowerSample(workout.startTime.plusSeconds(1), 245.0),
+        )
+        coEvery { repo.loadWorkout("activity-1") } returns workout
+        stubMetricSamples(repo)
+        coEvery { repo.loadPowerSamples(workout.startTime, workout.endTime) } returns power
+
+        val vm = activityDetailViewModel(repo, "activity-1")
+
+        assertEquals(power, vm.uiState.value.powerSamples)
     }
 
     @Test fun `heart rate zones are placed on the profile's maximum and resting rate`() = runTest {
@@ -440,6 +457,7 @@ class ActivityDetailViewModelTest {
     private fun stubMetricSamples(repo: ActivityRepository) {
         coEvery { repo.loadSpeedSamples(any(), any()) } returns emptyList()
         coEvery { repo.loadActivityCadenceSamples(any(), any()) } returns emptyList()
+        coEvery { repo.loadPowerSamples(any(), any()) } returns emptyList()
     }
 
     private fun workout(

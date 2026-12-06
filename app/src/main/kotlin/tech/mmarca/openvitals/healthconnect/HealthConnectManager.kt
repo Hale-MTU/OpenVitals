@@ -55,6 +55,7 @@ import tech.mmarca.openvitals.domain.model.OnboardingPermissionCatalog
 import tech.mmarca.openvitals.domain.model.PermissionGrantMode
 import tech.mmarca.openvitals.domain.model.PlannedExerciseData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseWriteRequest
+import tech.mmarca.openvitals.domain.model.PowerSample
 import tech.mmarca.healthcalculations.model.RestingHeartRateSample
 import tech.mmarca.healthcalculations.model.RespiratoryRateEntry
 import tech.mmarca.healthcalculations.model.SexualActivityEntry
@@ -337,6 +338,9 @@ class HealthConnectManager @Inject constructor(
 
     suspend fun readSpeedSamples(start: Instant, end: Instant): List<SpeedSample> =
         activityReader.readSpeedSamples(start, end)
+
+    suspend fun readPowerSamples(start: Instant, end: Instant): List<PowerSample> =
+        activityReader.readPowerSamples(start, end)
 
     suspend fun readActivityCadenceSamples(start: Instant, end: Instant): List<ActivityCadenceSample> =
         activityReader.readActivityCadenceSamples(start, end)

@@ -6,6 +6,12 @@ import tech.mmarca.healthcalculations.model.ActivityPauseInterval
 import tech.mmarca.healthcalculations.model.ExerciseLapData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 
+/** One reading of a workout's power series, as Health Connect's `PowerRecord` holds it. */
+data class PowerSample(
+    val time: Instant,
+    val watts: Double,
+)
+
 data class ActivityRecordingMarker(
     val id: String,
     val time: Instant,

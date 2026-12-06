@@ -11,12 +11,14 @@ import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.SpeedSample
+import tech.mmarca.openvitals.domain.model.PowerSample
 
 /** The per-sample series the detail screen read for a workout, as the exports take them. */
 internal data class ActivityWorkoutSeries(
     val heartRate: List<HeartRateSample> = emptyList(),
     val speed: List<SpeedSample> = emptyList(),
     val cadence: List<ActivityCadenceSample> = emptyList(),
+    val power: List<PowerSample> = emptyList(),
 )
 
 /**
@@ -29,6 +31,7 @@ internal data class WorkoutExportPoint(
     val heartRateBpm: Long? = null,
     val speedMetersPerSecond: Double? = null,
     val cadence: Double? = null,
+    val powerWatts: Double? = null,
     val position: ExerciseRoutePoint? = null,
     val distanceMeters: Double? = null,
 )
@@ -60,6 +63,10 @@ internal fun ExerciseData.workoutExportTimeline(
         .filter { it.kind == cadenceKind && isInSession(it.time) && it.rate.isFinite() && it.rate >= 0.0 }
         .sortedBy { it.time }
         .forEach { sample -> update(sample.time) { it.copy(cadence = sample.rate) } }
+    series.power
+        .filter { isInSession(it.time) && it.watts.isFinite() && it.watts >= 0.0 }
+        .sortedBy { it.time }
+        .forEach { sample -> update(sample.time) { it.copy(powerWatts = sample.watts) } }
     var distanceMeters = 0.0
     routePoints.forEachIndexed { index, point ->
         routePoints.getOrNull(index - 1)?.let { previous ->
@@ -106,6 +113,11 @@ internal fun ExerciseData.averageHeartRateForExport(
 internal fun ExerciseData.averageSpeedForExport(timeline: List<WorkoutExportPoint>): Double? =
     averageSpeedMetersPerSecond
         ?: timeline.mapNotNull { it.speedMetersPerSecond }.takeIf { it.isNotEmpty() }?.average()
+
+/** The recorded average wins over the sampled one, as for heart rate. */
+internal fun ExerciseData.averagePowerForExport(timeline: List<WorkoutExportPoint>): Double? =
+    averagePowerWatts
+        ?: timeline.mapNotNull { it.powerWatts }.takeIf { it.isNotEmpty() }?.average()
 
 /** In the unit of [exportCadenceKind]. The recorded average wins over the sampled one. */
 internal fun ExerciseData.averageCadenceForExport(timeline: List<WorkoutExportPoint>): Double? {

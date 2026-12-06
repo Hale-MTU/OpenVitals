@@ -14,7 +14,7 @@ FIT files commonly come from fitness devices and activity platforms. OpenVitals 
 
 ## Imported Series
 
-An imported activity carries the per-second series the file recorded, not only its route: heart rate, cadence, and speed. This is what gives an imported FIT activity the same charts a recorded one has.
+An imported activity carries the per-second series the file recorded, not only its route: heart rate, cadence, speed, and a power meter's watts, where zero is coasting and is kept. This is what gives an imported FIT activity the same charts a recorded one has, and what a FIT or TCX export of it carries out again.
 
 It also means an indoor session, which has no positions at all, still imports as a complete activity with usable data rather than as an empty one.
 

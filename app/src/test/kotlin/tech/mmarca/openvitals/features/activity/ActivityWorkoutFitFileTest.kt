@@ -19,6 +19,7 @@ import tech.mmarca.healthcalculations.model.withSampleBackfilledMetrics
 import tech.mmarca.openvitals.core.performance.DefaultDispatcherProvider
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
+import tech.mmarca.openvitals.domain.model.PowerSample
 
 /** The file another app is given is the one "Save as FIT" writes. */
 class ActivityWorkoutFitFileTest {
@@ -29,6 +30,7 @@ class ActivityWorkoutFitFileTest {
         HeartRateSample(time = start.plusSeconds(1_200), beatsPerMinute = 172, source = "test"),
     )
     private val speed = listOf(SpeedSample(time = start.plusSeconds(600), metersPerSecond = 3.1, source = "test"))
+    private val power = listOf(PowerSample(time = start.plusSeconds(600), watts = 245.0))
     private val route = ExerciseRouteData(
         status = ExerciseRouteStatus.DATA,
         points = listOf(point(start.plusSeconds(60), 41.38), point(start.plusSeconds(120), 41.39)),
@@ -87,6 +89,7 @@ class ActivityWorkoutFitFileTest {
         coEvery { heartRepository.loadHeartRateSamples(start, end) } returns heartRate
         coEvery { activityRepository.loadSpeedSamples(start, end) } returns speed
         coEvery { activityRepository.loadActivityCadenceSamples(start, end) } returns emptyList()
+        coEvery { activityRepository.loadPowerSamples(start, end) } returns power
     }
 
     private fun export(workout: ExerciseData, format: ActivityWorkoutExportFormat): ByteArray =
@@ -97,7 +100,7 @@ class ActivityWorkoutFitFileTest {
                     speedSamples = speed,
                     cadenceSamples = emptyList(),
                 ),
-                series = ActivityWorkoutSeries(heartRate, speed, emptyList()),
+                series = ActivityWorkoutSeries(heartRate, speed, emptyList(), power),
                 format = format,
                 output = output,
             )

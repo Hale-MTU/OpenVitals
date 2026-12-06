@@ -16,15 +16,14 @@ import tech.mmarca.openvitals.core.fit.fitTimestamp
 /**
  * A FIT Activity file in the order Garmin's cookbook writes one: file_id, a
  * timer start, one record per second that has a sample, the timer stop, one
- * lap, one session, the activity. Records carry heart rate, speed and
- * cadence. Without [routePoints] no position field is defined anywhere,
+ * lap, one session, the activity. Records carry heart rate, speed, cadence
+ * and power. Without [routePoints] no position field is defined anywhere,
  * which is the routeless export's promise; with them the records also carry
  * position, altitude and the distance covered along the route.
  *
- * Ascent is written as session 22 (the FIT profile) and lap 21 (what
- * `FitRouteParser` reads on both). Session power fields (20/21) and lap
- * position fields (3-6) are never written: the parser reads session 21 as
- * ascent and lap 5 as the sport. Everything is a scaled integer.
+ * Ascent is lap 21 and session 22, power lap 19/20 and session 20/21, as the
+ * FIT profile numbers them. Lap position fields (3-6) are never written:
+ * `FitRouteParser` reads lap 5 as the sport. Everything is a scaled integer.
  */
 internal fun writeActivityWorkoutFit(
     workout: ExerciseData,
@@ -68,6 +67,8 @@ private class FitWorkoutTotals(
     val maximumSpeed: Long?,
     val averageCadence: Long?,
     val maximumCadence: Long?,
+    val averagePower: Long?,
+    val maximumPower: Long?,
 )
 
 private fun ExerciseData.fitTotals(
@@ -89,6 +90,8 @@ private fun ExerciseData.fitTotals(
         maximumSpeed = timeline.mapNotNull { it.speedMetersPerSecond }.maxOrNull()?.toFitSpeed(),
         averageCadence = averageCadenceForExport(timeline)?.toFitCadence(cadenceKind)?.toFitCadenceByte(),
         maximumCadence = timeline.mapNotNull { it.cadence }.maxOrNull()?.toFitCadence(cadenceKind)?.toFitCadenceByte(),
+        averagePower = averagePowerForExport(timeline)?.toFitPower(),
+        maximumPower = timeline.mapNotNull { it.powerWatts }.maxOrNull()?.toFitPower(),
     )
 }
 
@@ -150,6 +153,9 @@ private fun FitEncoder.writeFitRecords(
         if (timeline.any { it.speedMetersPerSecond != null }) {
             add(FitEncoderField(FitRecordSpeedField, FitBaseType.UINT16))
         }
+        if (timeline.any { it.powerWatts != null }) {
+            add(FitEncoderField(FitRecordPowerField, FitBaseType.UINT16))
+        }
     }
     defineMessage(FitLocalRecord, FitRecordMessage, fields)
     timeline.forEach { point ->
@@ -171,6 +177,7 @@ private fun FitEncoder.writeFitRecords(
                         .coerceIn(0, FitFractionalCadenceScale.toLong() - 1)
                 },
                 FitRecordSpeedField to point.speedMetersPerSecond?.toFitSpeed(),
+                FitRecordPowerField to point.powerWatts?.toFitPower(),
             ),
         )
     }
@@ -195,6 +202,8 @@ private fun FitEncoder.writeFitLap(totals: FitWorkoutTotals) {
             FitEncoderField(FitLapMaxHeartRateField, FitBaseType.UINT8),
             FitEncoderField(FitLapAvgCadenceField, FitBaseType.UINT8),
             FitEncoderField(FitLapMaxCadenceField, FitBaseType.UINT8),
+            FitEncoderField(FitLapAvgPowerField, FitBaseType.UINT16),
+            FitEncoderField(FitLapMaxPowerField, FitBaseType.UINT16),
             FitEncoderField(FitLapTotalAscentField, FitBaseType.UINT16),
         ),
     )
@@ -216,6 +225,8 @@ private fun FitEncoder.writeFitLap(totals: FitWorkoutTotals) {
             FitLapMaxHeartRateField to totals.maximumBpm,
             FitLapAvgCadenceField to totals.averageCadence,
             FitLapMaxCadenceField to totals.maximumCadence,
+            FitLapAvgPowerField to totals.averagePower,
+            FitLapMaxPowerField to totals.maximumPower,
             FitLapTotalAscentField to totals.ascentMeters,
         ),
     )
@@ -242,6 +253,8 @@ private fun FitEncoder.writeFitSession(totals: FitWorkoutTotals, sport: Pair<Lon
             FitEncoderField(FitSessionMaxHeartRateField, FitBaseType.UINT8),
             FitEncoderField(FitSessionAvgCadenceField, FitBaseType.UINT8),
             FitEncoderField(FitSessionMaxCadenceField, FitBaseType.UINT8),
+            FitEncoderField(FitSessionAvgPowerField, FitBaseType.UINT16),
+            FitEncoderField(FitSessionMaxPowerField, FitBaseType.UINT16),
             FitEncoderField(FitSessionTotalAscentField, FitBaseType.UINT16),
             FitEncoderField(FitSessionFirstLapIndexField, FitBaseType.UINT16),
             FitEncoderField(FitSessionNumLapsField, FitBaseType.UINT16),
@@ -267,6 +280,8 @@ private fun FitEncoder.writeFitSession(totals: FitWorkoutTotals, sport: Pair<Lon
             FitSessionMaxHeartRateField to totals.maximumBpm,
             FitSessionAvgCadenceField to totals.averageCadence,
             FitSessionMaxCadenceField to totals.maximumCadence,
+            FitSessionAvgPowerField to totals.averagePower,
+            FitSessionMaxPowerField to totals.maximumPower,
             FitSessionTotalAscentField to totals.ascentMeters,
             FitSessionFirstLapIndexField to 0L,
             FitSessionNumLapsField to 1L,
@@ -318,6 +333,9 @@ private fun Double.toFitCadence(kind: ActivityCadenceKind): Double = when (kind)
     ActivityCadenceKind.CYCLING -> this
     ActivityCadenceKind.STEPS -> this / 2.0
 }
+
+/** Whole watts in a uint16. */
+private fun Double.toFitPower(): Long = roundToLong().coerceIn(0, 0xFFFE)
 
 private fun Double.toFitCadenceByte(): Long = roundToLong().coerceIn(0, MaxFitCadence)
 
@@ -395,6 +413,7 @@ private const val FitRecordHeartRateField = 3
 private const val FitRecordCadenceField = 4
 private const val FitRecordDistanceField = 5
 private const val FitRecordSpeedField = 6
+private const val FitRecordPowerField = 7
 private const val FitRecordFractionalCadenceField = 53
 private const val FitEventField = 0
 private const val FitEventTypeField = 1
@@ -411,7 +430,8 @@ private const val FitLapAvgHeartRateField = 15
 private const val FitLapMaxHeartRateField = 16
 private const val FitLapAvgCadenceField = 17
 private const val FitLapMaxCadenceField = 18
-/** Lap numbering; also what our importer reads on both messages. */
+private const val FitLapAvgPowerField = 19
+private const val FitLapMaxPowerField = 20
 private const val FitLapTotalAscentField = 21
 private const val FitSessionAvgSpeedField = 14
 private const val FitSessionMaxSpeedField = 15
@@ -419,7 +439,8 @@ private const val FitSessionAvgHeartRateField = 16
 private const val FitSessionMaxHeartRateField = 17
 private const val FitSessionAvgCadenceField = 18
 private const val FitSessionMaxCadenceField = 19
-/** Session numbering. 21 there is max_power and must never be written. */
+private const val FitSessionAvgPowerField = 20
+private const val FitSessionMaxPowerField = 21
 private const val FitSessionTotalAscentField = 22
 private const val FitSessionFirstLapIndexField = 25
 private const val FitSessionNumLapsField = 26

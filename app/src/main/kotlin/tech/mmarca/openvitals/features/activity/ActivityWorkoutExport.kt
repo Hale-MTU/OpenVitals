@@ -111,10 +111,10 @@ internal fun writeActivityWorkoutExport(
 
 /**
  * A routeless TCX: one `Lap` with the session totals and a `Track` with a
- * trackpoint for every second that has heart rate, speed or cadence.
- * Speed and running cadence go in Garmin's `TPX` extension, pedal cadence
- * in `Cadence`. A single lap even when laps were recorded: TCX requires
- * `Calories` per lap, and splitting totals would invent data.
+ * trackpoint for every second that has heart rate, speed, cadence or
+ * power. Speed, running cadence and power go in Garmin's `TPX` extension,
+ * pedal cadence in `Cadence`. A single lap even when laps were recorded:
+ * TCX requires `Calories` per lap, and splitting totals would invent data.
  * [serializer] is a parameter only so a JVM test can supply one.
  */
 internal fun writeActivityWorkoutTcx(
@@ -246,11 +246,14 @@ private fun XmlSerializer.trackpoint(point: WorkoutExportPoint, isCycling: Boole
     if (isCycling && cadence != null) textElement("Cadence", cadence.toTcxCadence().toString())
     val runCadence = cadence?.takeUnless { isCycling }?.let { (it / 2.0).toTcxCadence() }
     val speed = point.speedMetersPerSecond
-    if (speed != null || runCadence != null) {
+    // `TPX` is a sequence: Speed, RunCadence, Watts. Watts is an unsignedShort.
+    val watts = point.powerWatts?.roundToInt()?.coerceIn(0, 0xFFFF)
+    if (speed != null || runCadence != null || watts != null) {
         startTag(null, "Extensions")
         startTag(null, "$TcxExtensionPrefix:TPX")
         speed?.let { textElement("$TcxExtensionPrefix:Speed", it.toSpeedDecimal()) }
         runCadence?.let { textElement("$TcxExtensionPrefix:RunCadence", it.toString()) }
+        watts?.let { textElement("$TcxExtensionPrefix:Watts", it.toString()) }
         endTag(null, "$TcxExtensionPrefix:TPX")
         endTag(null, "Extensions")
     }

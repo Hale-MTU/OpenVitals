@@ -26,6 +26,7 @@ import tech.mmarca.healthcalculations.model.ActivityCadenceSample
 import tech.mmarca.healthcalculations.model.SpeedSample
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
+import tech.mmarca.openvitals.domain.model.PowerSample
 import tech.mmarca.openvitals.ui.components.ChartXAxisWithYAxis
 import tech.mmarca.openvitals.ui.components.ChartZoom
 import tech.mmarca.openvitals.ui.components.MetricLinePlot
@@ -35,6 +36,7 @@ import tech.mmarca.openvitals.ui.components.SessionAxis
 import tech.mmarca.openvitals.ui.components.SessionAxisLabels
 import tech.mmarca.openvitals.ui.components.SessionPause
 import tech.mmarca.openvitals.ui.components.formatElapsedChartLabel
+import tech.mmarca.openvitals.ui.theme.ActiveCaloriesColor
 import tech.mmarca.openvitals.ui.theme.CycleColor
 import tech.mmarca.openvitals.ui.theme.DistanceColor
 import tech.mmarca.openvitals.ui.theme.ElevationColor
@@ -179,6 +181,31 @@ internal fun ActivityCadenceChartCard(
     )
 }
 
+/** A power meter's watts over the session. Zero is coasting, so it stays on the chart. */
+@Composable
+internal fun ActivityPowerChartCard(
+    samples: List<PowerSample>,
+    sessionStart: Instant,
+    sessionEnd: Instant,
+    unitFormatter: UnitFormatter,
+    modifier: Modifier = Modifier,
+    pauses: List<SessionPause> = emptyList(),
+) {
+    if (samples.isEmpty()) return
+
+    ActivitySessionMetricChartCard(
+        title = stringResource(R.string.activity_recording_live_power),
+        sortedValues = remember(samples) { samples.sortedBy { it.time }.map { it.time to it.watts } },
+        sessionStart = sessionStart,
+        sessionEnd = sessionEnd,
+        unitFormatter = unitFormatter,
+        accentColor = ActiveCaloriesColor,
+        valueFormatter = { unitFormatter.power(it).text },
+        modifier = modifier,
+        pauses = pauses,
+    )
+}
+
 @Composable
 private fun ActivitySessionMetricChartCard(
     title: String,
@@ -189,7 +216,7 @@ private fun ActivitySessionMetricChartCard(
     accentColor: Color,
     valueFormatter: (Double) -> String,
     modifier: Modifier = Modifier,
-    // Speed and cadence cannot be negative. Elevation is read against the
+    // Speed, cadence and power cannot be negative. Elevation is read against the
     // ground, not zero, and can be below it.
     floorAtZero: Boolean = true,
     // A stepped trace counts splits, not the corners of the steps.

@@ -20,6 +20,7 @@ import tech.mmarca.healthcalculations.model.SpeedSample
 import tech.mmarca.openvitals.core.fit.FitCrc
 import tech.mmarca.openvitals.core.fit.FitDecoder
 import tech.mmarca.openvitals.core.fit.FitMessage
+import tech.mmarca.openvitals.domain.model.PowerSample
 import tech.mmarca.openvitals.features.manualentry.activity.routeimport.FitRouteParser
 import tech.mmarca.openvitals.features.manualentry.activity.routeimport.TcxRouteParser
 
@@ -338,6 +339,56 @@ class ActivityWorkoutExportTest {
         assertTrue(samples.stepsCadenceSamples.isEmpty())
     }
 
+    @Test fun `fit ride carries power per record and as lap and session totals, and keeps the climb`() {
+        val output = ByteArrayOutputStream()
+
+        writeActivityWorkoutFit(
+            workout = workout(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_BIKING)
+                .copy(elevationGainedMeters = 120.0),
+            series = ActivityWorkoutSeries(
+                power = listOf(
+                    power("2026-05-26T08:40:00Z", 0.0),
+                    power("2026-05-26T08:40:01Z", 250.4),
+                    power("2026-05-26T08:40:02Z", 300.0),
+                ),
+            ),
+            output = output,
+        )
+
+        val parsed = FitRouteParser.parse(output.toByteArray())
+        // Zero is coasting, not a dropout.
+        assertEquals(listOf(0.0, 250.0, 300.0), parsed.bleSamples.powerSamples.map { it.watts })
+        // Session 21 is max_power now: the 300 W peak must not come back as metres climbed.
+        assertEquals(120.0, parsed.elevationGainedMeters, 0.001)
+        val messages = fitMessages(output)
+        val lap = messages.single { it.globalMessageNumber == FitLap }
+        val session = messages.single { it.globalMessageNumber == FitSession }
+        // No recorded average, so the samples': (0 + 250 + 300) / 3.
+        assertEquals(183L, lap.values[FitLapAvgPower])
+        assertEquals(300L, lap.values[FitLapMaxPower])
+        assertEquals(183L, session.values[FitSessionAvgPower])
+        assertEquals(300L, session.values[FitSessionMaxPower])
+        assertEquals(120L, session.values[FitSessionTotalAscent])
+    }
+
+    @Test fun `tcx trackpoints carry power back through the importer`() {
+        val output = ByteArrayOutputStream()
+
+        writeActivityWorkoutTcx(
+            workout = workout(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_BIKING),
+            series = ActivityWorkoutSeries(
+                cadence = listOf(cadence("2026-05-26T08:40:00Z", 88.0, ActivityCadenceKind.CYCLING)),
+                power = listOf(power("2026-05-26T08:40:00Z", 245.0), power("2026-05-26T08:40:01Z", 0.0)),
+            ),
+            output = output,
+            serializer = recordingXmlSerializer(),
+        )
+
+        val samples = TcxRouteParser.parse(output.toString(Charsets.UTF_8.name())).bleSamples
+        assertEquals(listOf(245.0, 0.0), samples.powerSamples.map { it.watts })
+        assertEquals(listOf(88L), samples.cyclingCadenceSamples.map { it.rpm })
+    }
+
     @Test fun `fit with the route carries position, altitude and distance beside heart rate`() {
         val output = ByteArrayOutputStream()
         val route = listOf(
@@ -455,6 +506,8 @@ class ActivityWorkoutExportTest {
     private fun cadence(time: String, rate: Double, kind: ActivityCadenceKind) =
         ActivityCadenceSample(time = Instant.parse(time), rate = rate, kind = kind, source = "test")
 
+    private fun power(time: String, watts: Double) = PowerSample(time = Instant.parse(time), watts = watts)
+
     private fun routePoint(time: String, latitude: Double, altitudeMeters: Double? = null) = ExerciseRoutePoint(
         time = Instant.parse(time),
         latitude = latitude,
@@ -491,6 +544,8 @@ class ActivityWorkoutExportTest {
 
     private companion object {
         // FIT profile numbers the assertions read.
+        const val FitSession = 18
+        const val FitLap = 19
         const val FitRecord = 20
         const val FitEvent = 21
         const val FitActivity = 34
@@ -500,5 +555,10 @@ class ActivityWorkoutExportTest {
         const val FitRecordFractionalCadence = 53
         const val FitEventType = 1
         const val FitActivityLocalTimestamp = 5
+        const val FitLapAvgPower = 19
+        const val FitLapMaxPower = 20
+        const val FitSessionAvgPower = 20
+        const val FitSessionMaxPower = 21
+        const val FitSessionTotalAscent = 22
     }
 }

@@ -19,6 +19,7 @@ import org.w3c.dom.Element
 import org.xml.sax.InputSource
 import tech.mmarca.openvitals.domain.model.BleCyclingCadenceSample
 import tech.mmarca.openvitals.domain.model.BleHeartRateSample
+import tech.mmarca.openvitals.domain.model.BlePowerSample
 import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
 import tech.mmarca.openvitals.domain.model.BleSpeedSample
 import tech.mmarca.openvitals.domain.model.BleStepsCadenceSample
@@ -50,6 +51,7 @@ internal object TcxRouteParser {
         val heartRates = mutableListOf<BleHeartRateSample>()
         val cadences = mutableListOf<Pair<Instant, Int>>()
         val speeds = mutableListOf<BleSpeedSample>()
+        val powers = mutableListOf<BlePowerSample>()
 
         val sport = activity.getAttribute("Sport").takeIf { it.isNotBlank() }
         // TCX's sport vocabulary is Running, Biking, Other. It cannot say treadmill.
@@ -82,7 +84,7 @@ internal object TcxRouteParser {
             val cadence = trackpoint.directChildText("Cadence")?.trim()?.toIntOrNull()
             if (cadence != null && cadence >= 0) cadences += time to cadence
 
-            // Speed and running cadence live in the `ns3:TPX` extension.
+            // Speed, running cadence and power live in the `ns3:TPX` extension.
             val speed = trackpoint.extensionValue("Speed")
             if (speed != null && speed >= 0.0) {
                 speeds += BleSpeedSample(
@@ -90,6 +92,10 @@ internal object TcxRouteParser {
                     metersPerSecond = speed,
                     isRunning = !isCycling,
                 )
+            }
+            val watts = trackpoint.extensionValue("Watts")
+            if (watts != null && watts >= 0.0) {
+                powers += BlePowerSample(time = time, watts = watts)
             }
             if (cadence == null) {
                 val runCadence = trackpoint.extensionValue("RunCadence")
@@ -117,6 +123,7 @@ internal object TcxRouteParser {
 
         val bleSamples = BleRecordingSampleBuffer(
             heartRateSamples = heartRates,
+            powerSamples = powers,
             speedSamples = speeds,
             // The sport decides which cadence record type, as in the FIT parser.
             cyclingCadenceSamples = if (isCycling) {

@@ -91,6 +91,8 @@ class AchievementsEmptyHistoryTest {
 
         override suspend fun loadSpeedSamples(start: Instant, end: Instant) = error("unused")
 
+        override suspend fun loadPowerSamples(start: Instant, end: Instant) = error("unused")
+
         override suspend fun loadActivityCadenceSamples(start: Instant, end: Instant) =
             error("unused")
 

@@ -183,6 +183,46 @@ class RouteFileParserTest {
         assertTrue(result.bleSamples.cyclingCadenceSamples.isEmpty())
     }
 
+    @Test fun `a FIT ride's power meter reaches the samples, coasting included`() {
+        val result = RouteFileParser.parseFile(
+            FitTestFiles.activity(
+                sport = 2,
+                points = listOf(
+                    FitTestPoint(Instant.parse("2026-05-26T08:30:00Z"), 59.0000, 24.0000, 10.0, powerWatts = 245),
+                    FitTestPoint(Instant.parse("2026-05-26T08:30:01Z"), 59.0001, 24.0001, 10.0, powerWatts = 0),
+                    // No reading this second: the invalid 0xFFFF, not a sample.
+                    FitTestPoint(Instant.parse("2026-05-26T08:30:02Z"), 59.0002, 24.0002, 10.0, heartRateBpm = 130),
+                ),
+            ),
+            fileName = "ride.fit",
+        )
+
+        assertEquals(listOf(245.0, 0.0), result.bleSamples.powerSamples.map { it.watts })
+        assertEquals(
+            listOf(Instant.parse("2026-05-26T08:30:00Z"), Instant.parse("2026-05-26T08:30:01Z")),
+            result.bleSamples.powerSamples.map { it.time },
+        )
+    }
+
+    @Test fun `a FIT session's max power is not read as the climb`() {
+        // Session 21 is `max_power`, 22 `total_ascent`. A Garmin ride with a power meter
+        // once imported its 850 W peak as 850 m climbed.
+        val result = RouteFileParser.parseFile(
+            FitTestFiles.activity(
+                sport = 2,
+                points = listOf(
+                    FitTestPoint(Instant.parse("2026-05-26T08:30:00Z"), 59.0000, 24.0000, 10.0),
+                    FitTestPoint(Instant.parse("2026-05-26T08:31:00Z"), 59.0010, 24.0020, 22.0),
+                ),
+                totalAscentMeters = 120,
+                maxPowerWatts = 850,
+            ),
+            fileName = "ride.fit",
+        )
+
+        assertEquals(120.0, result.elevationGainedMeters, 0.001)
+    }
+
     @Test fun `parseFile imports FIT activity and ignores unusable one point route`() {
         val result = RouteFileParser.parseFile(
             FitTestFiles.activity(

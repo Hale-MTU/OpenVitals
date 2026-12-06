@@ -21,7 +21,7 @@ The recording flow supports:
 - A high-contrast outdoor mode for better readability in bright conditions.
 - Keep-screen-on support when enabled.
 - Offline route maps when map packs have been imported.
-- Post-activity speed and cadence charts when compatible samples are available.
+- Post-activity speed, cadence and power charts when compatible samples are available.
 
 ## Repetition Activity
 

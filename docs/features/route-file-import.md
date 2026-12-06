@@ -22,7 +22,7 @@ The file's own content decides which parser is used, so a file with the wrong ex
 
 A route file does not have to contain a route. A treadmill run or an indoor ride is a complete activity that simply has no positions in it, and OpenVitals imports it as one.
 
-- TCX is the format that expresses this best: its laps carry total time, distance, and calories, and its track points carry heart rate, cadence, and speed with the position optional.
+- TCX is the format that expresses this best: its laps carry total time, distance, and calories, and its track points carry heart rate, cadence, speed, and power (Garmin's `Watts` extension) with the position optional.
 - A GPX whose track points carry timestamps but no coordinates is also accepted. It gives the start, the end, and the duration, plus whatever series the file recorded. Distance stays at zero because the file did not state one, and calories are left for the entry form to estimate.
 - A file with neither positions nor timestamps is refused, because there is nothing in it to import.
 
@@ -33,6 +33,7 @@ Imported activities carry the per-second series the file recorded, not just its 
 - Heart rate.
 - Cadence.
 - Speed.
+- Power.
 
 That is what gives an imported activity the same charts a recorded one has, and it is the only content an indoor file has to offer besides its timing.
 
@@ -55,7 +56,7 @@ The review can include:
 
 ## Saved Data
 
-When saved, OpenVitals writes supported Health Connect exercise session data and related records such as route, distance, elevation, heart rate, cadence, speed, active calories, and total calories where permissions and data allow.
+When saved, OpenVitals writes supported Health Connect exercise session data and related records such as route, distance, elevation, heart rate, cadence, speed, power, active calories, and total calories where permissions and data allow.
 
 Elevation gain from route points is smoothed before it is saved, using the same filter activity recording uses, so GPS noise does not inflate the figure. See [Recording of activity](activity-recording.md).
 
