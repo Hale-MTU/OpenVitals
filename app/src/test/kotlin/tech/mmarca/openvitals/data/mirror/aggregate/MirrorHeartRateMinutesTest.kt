@@ -144,6 +144,10 @@ class MirrorHeartRateMinutesTest {
         mirror.recordsChanged(MirrorRecordType.HeartRate, late.startTime.toEpochMilli(), late.endTime.toEpochMilli())
         assertThat(mirror.aggregateGroupByDuration(metrics, day0, end, Duration.ofHours(1)).heartRate())
             .isEqualTo(plain.aggregateGroupByDuration(metrics, day0, end, Duration.ofHours(1)).heartRate())
+        // Whole days from the day rows, the cut edges from minutes and records.
+        val days = day0.minusSeconds(86_400L - 37) to end.plusSeconds(3_600L + 11)
+        assertThat(mirror.aggregate(metrics, days.first, days.second).heartRate())
+            .isEqualTo(plain.aggregate(metrics, days.first, days.second).heartRate())
 
         val gone = database.recordDao().pageAscending(
             MirrorRecordType.HeartRate.code, Long.MIN_VALUE, Long.MAX_VALUE, Long.MIN_VALUE, 0, 100,
@@ -154,6 +158,8 @@ class MirrorHeartRateMinutesTest {
         mirror.recordsChanged(MirrorRecordType.HeartRate, gone.startMillis, gone.endMillis)
         assertThat(mirror.aggregateGroupByDuration(metrics, day0, end, Duration.ofHours(1)).heartRate())
             .isEqualTo(plain.aggregateGroupByDuration(metrics, day0, end, Duration.ofHours(1)).heartRate())
+        assertThat(mirror.aggregate(metrics, days.first, days.second).heartRate())
+            .isEqualTo(plain.aggregate(metrics, days.first, days.second).heartRate())
     }
 
     @Test

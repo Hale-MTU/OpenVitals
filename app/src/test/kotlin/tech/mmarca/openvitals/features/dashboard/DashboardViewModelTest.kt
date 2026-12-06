@@ -58,6 +58,7 @@ import tech.mmarca.openvitals.healthconnect.HealthConnectReadOutcome
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -755,6 +756,33 @@ class DashboardViewModelTest {
         vm.refresh()
         advanceUntilIdle()
         assertEquals(3, loads)
+    }
+
+    @Test fun `copy changes during a load reload the day once after it`() = runTest {
+        val loader = mockDashboardDataLoader()
+        var loads = 0
+        val gate = CompletableDeferred<Unit>()
+        coEvery { loader.loadDashboard(any<DashboardQuery>()) } coAnswers {
+            val query = firstArg<DashboardQuery>()
+            if (query.visibleMetrics == setOf(DashboardMetric.STEPS)) loads += 1
+            if (loads == 1) gate.await()
+            DashboardData(date = today, loadedMetrics = query.visibleMetrics)
+        }
+        val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
+        val sync = mockk<MirrorSync> { every { dataChanged } returns changes }
+
+        dashboardViewModel(loader, prefs(), mirrorSync = sync)
+        advanceUntilIdle()
+        // Two pulls land while the open load still reads.
+        changes.tryEmit(Unit)
+        advanceUntilIdle()
+        changes.tryEmit(Unit)
+        advanceUntilIdle()
+        assertEquals(1, loads)
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(2, loads)
     }
 
     @Test fun `a resume reloads a day whose last load failed`() = runTest {
@@ -1670,6 +1698,7 @@ class DashboardViewModelTest {
         writeEpoch: HealthDataWriteEpoch? = null,
         widgetSizePrefs: DashboardWidgetSizePreferences? = null,
         medications: tech.mmarca.openvitals.data.repository.contract.MedicationRepository? = null,
+        mirrorSync: MirrorSync? = null,
     ): DashboardViewModel =
         DashboardViewModel(
             loadDashboardDayUseCase = LoadDashboardDayUseCase(loader),
@@ -1689,6 +1718,7 @@ class DashboardViewModelTest {
             writeEpoch = writeEpoch,
             widgetSizePrefs = widgetSizePrefs,
             medications = medications,
+            mirrorSync = mirrorSync,
         )
 
     private fun mockDashboardDataLoader(configure: DashboardDataLoader.() -> Unit = {}): DashboardDataLoader =

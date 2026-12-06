@@ -18,6 +18,36 @@ interface MirrorHeartRateDao {
     @Query("DELETE FROM mirror_heart_rate_minutes")
     suspend fun clearMinutes()
 
+    @Query("DELETE FROM mirror_heart_rate_days WHERE day_millis >= :fromMillis AND day_millis < :toMillis")
+    suspend fun deleteDays(fromMillis: Long, toMillis: Long)
+
+    /** The days of `[fromMillis, toMillis)`, whole UTC days, added up again from their minutes. */
+    @Query(
+        """
+        INSERT INTO mirror_heart_rate_days (day_millis, origin_package, count, sum, min, max)
+        SELECT (minute_millis / 86400000) * 86400000, origin_package, SUM(count), SUM(sum), MIN(min), MAX(max)
+        FROM mirror_heart_rate_minutes
+        WHERE minute_millis >= :fromMillis AND minute_millis < :toMillis
+        GROUP BY 1, origin_package
+        """,
+    )
+    suspend fun insertDaysFromMinutes(fromMillis: Long, toMillis: Long)
+
+    @Query("DELETE FROM mirror_heart_rate_days")
+    suspend fun clearDays()
+
+    /** The days of `[fromMillis, toMillis)` added up as one bucket; none when they have no samples. */
+    @Query(
+        """
+        SELECT 0 AS bucket, SUM(count) AS count, SUM(sum) AS sum, MIN(min) AS min, MAX(max) AS max,
+               GROUP_CONCAT(DISTINCT origin_package) AS origins
+        FROM mirror_heart_rate_days
+        WHERE day_millis >= :fromMillis AND day_millis < :toMillis
+        GROUP BY bucket
+        """,
+    )
+    suspend fun daySpan(fromMillis: Long, toMillis: Long): List<MirrorHeartRateBucket>
+
     /**
      * The minutes of `[fromMillis, toMillis)` added up per bucket of [stepMillis] from [fromMillis];
      * a bucket without samples is absent.

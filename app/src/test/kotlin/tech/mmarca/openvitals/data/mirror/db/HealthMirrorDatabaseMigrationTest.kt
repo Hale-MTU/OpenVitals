@@ -51,6 +51,10 @@ class HealthMirrorDatabaseMigrationTest {
         BundledSQLiteDriver().open(file.path).use { connection -> statements.forEach(connection::execSQL) }
     }
 
+    private fun execute(vararg statements: String) {
+        BundledSQLiteDriver().open(file.path).use { connection -> statements.forEach(connection::execSQL) }
+    }
+
     private fun open(): HealthMirrorDatabase {
         val context = mockk<Context>(relaxed = true) {
             every { getDatabasePath(any()) } answers { File(folder, firstArg<String>()) }
@@ -74,6 +78,31 @@ class HealthMirrorDatabaseMigrationTest {
             assertThat(waiting?.toMillis).isEqualTo(Long.MAX_VALUE)
             assertThat(database.heartRateDao().buckets(0, Long.MAX_VALUE / 2, 60_000)).isEmpty()
             assertThat(database.recordDao().count()).isEqualTo(0L)
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun `version 2 gains heart rate by the day, added up from the minutes already built`() = runBlocking {
+        createAt(2)
+        val day = 20_000L * 86_400_000L
+        execute(
+            "INSERT INTO mirror_heart_rate_minutes VALUES (${day + 60_000}, 'watch', 60, 4200, 60, 80)",
+            "INSERT INTO mirror_heart_rate_minutes VALUES (${day + 86_340_000}, 'watch', 30, 3000, 90, 120)",
+            "INSERT INTO mirror_heart_rate_minutes VALUES (${day + 120_000}, 'phone', 2, 150, 70, 80)",
+            "INSERT INTO mirror_heart_rate_minutes VALUES (${day + 86_400_000}, 'watch', 10, 500, 45, 55)",
+        )
+
+        val database = open()
+        try {
+            val dao = database.heartRateDao()
+            val first = dao.daySpan(day, day + 86_400_000).single()
+            assertThat(listOf(first.count, first.sum, first.min, first.max)).containsExactly(92L, 7350L, 60L, 120L).inOrder()
+            assertThat(first.origins.split(',').toSet()).containsExactly("watch", "phone")
+            val both = dao.daySpan(day, day + 2 * 86_400_000).single()
+            assertThat(both.count).isEqualTo(102L)
+            assertThat(both.min).isEqualTo(45L)
         } finally {
             database.close()
         }

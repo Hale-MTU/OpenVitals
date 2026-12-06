@@ -1,0 +1,678 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 3,
+    "identityHash": "263901952875a8aa41198a68856cd074",
+    "entities": [
+      {
+        "tableName": "mirror_records",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`row_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `mirror_id` TEXT NOT NULL, `hc_id` TEXT, `type` INTEGER NOT NULL, `start_millis` INTEGER NOT NULL, `end_millis` INTEGER NOT NULL, `start_offset_seconds` INTEGER, `end_offset_seconds` INTEGER, `origin_package` TEXT NOT NULL, `last_modified_millis` INTEGER NOT NULL, `client_record_id` TEXT, `client_record_version` INTEGER NOT NULL, `recording_method` INTEGER NOT NULL, `device_type` INTEGER, `device_manufacturer` TEXT, `device_model` TEXT, `payload_version` INTEGER NOT NULL, `payload` BLOB NOT NULL, `sync_state` INTEGER NOT NULL DEFAULT 0, `push_error` INTEGER, `local_id` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "rowId",
+            "columnName": "row_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mirrorId",
+            "columnName": "mirror_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hcId",
+            "columnName": "hc_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "type",
+            "columnName": "type",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startMillis",
+            "columnName": "start_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endMillis",
+            "columnName": "end_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startOffsetSeconds",
+            "columnName": "start_offset_seconds",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "endOffsetSeconds",
+            "columnName": "end_offset_seconds",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastModifiedMillis",
+            "columnName": "last_modified_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "clientRecordId",
+            "columnName": "client_record_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "clientRecordVersion",
+            "columnName": "client_record_version",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "recordingMethod",
+            "columnName": "recording_method",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceType",
+            "columnName": "device_type",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "deviceManufacturer",
+            "columnName": "device_manufacturer",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "deviceModel",
+            "columnName": "device_model",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "payloadVersion",
+            "columnName": "payload_version",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "payload",
+            "columnName": "payload",
+            "affinity": "BLOB",
+            "notNull": true
+          },
+          {
+            "fieldPath": "syncState",
+            "columnName": "sync_state",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "pushError",
+            "columnName": "push_error",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "localId",
+            "columnName": "local_id",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "row_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_mirror_records_mirror_id",
+            "unique": true,
+            "columnNames": [
+              "mirror_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_mirror_records_mirror_id` ON `${TABLE_NAME}` (`mirror_id`)"
+          },
+          {
+            "name": "index_mirror_records_hc_id",
+            "unique": true,
+            "columnNames": [
+              "hc_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_mirror_records_hc_id` ON `${TABLE_NAME}` (`hc_id`)"
+          },
+          {
+            "name": "index_mirror_records_type_start_millis",
+            "unique": false,
+            "columnNames": [
+              "type",
+              "start_millis"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_mirror_records_type_start_millis` ON `${TABLE_NAME}` (`type`, `start_millis`)"
+          },
+          {
+            "name": "index_mirror_records_type_client_record_id",
+            "unique": false,
+            "columnNames": [
+              "type",
+              "client_record_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_mirror_records_type_client_record_id` ON `${TABLE_NAME}` (`type`, `client_record_id`)"
+          },
+          {
+            "name": "index_mirror_records_sync_state",
+            "unique": false,
+            "columnNames": [
+              "sync_state"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_mirror_records_sync_state` ON `${TABLE_NAME}` (`sync_state`)"
+          },
+          {
+            "name": "index_mirror_records_local_id",
+            "unique": false,
+            "columnNames": [
+              "local_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_mirror_records_local_id` ON `${TABLE_NAME}` (`local_id`)"
+          }
+        ]
+      },
+      {
+        "tableName": "mirror_type_state",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`type` INTEGER NOT NULL, `covered_from_millis` INTEGER, `complete` INTEGER NOT NULL, PRIMARY KEY(`type`))",
+        "fields": [
+          {
+            "fieldPath": "type",
+            "columnName": "type",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "coveredFromMillis",
+            "columnName": "covered_from_millis",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "complete",
+            "columnName": "complete",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "type"
+          ]
+        }
+      },
+      {
+        "tableName": "mirror_change_tokens",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`group_key` TEXT NOT NULL, `token` TEXT NOT NULL, `type_codes` TEXT NOT NULL, `issued_millis` INTEGER NOT NULL, PRIMARY KEY(`group_key`))",
+        "fields": [
+          {
+            "fieldPath": "groupKey",
+            "columnName": "group_key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "token",
+            "columnName": "token",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "typeCodes",
+            "columnName": "type_codes",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "issuedMillis",
+            "columnName": "issued_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "group_key"
+          ]
+        }
+      },
+      {
+        "tableName": "mirror_meta",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`key` TEXT NOT NULL, `value` TEXT NOT NULL, PRIMARY KEY(`key`))",
+        "fields": [
+          {
+            "fieldPath": "key",
+            "columnName": "key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "value",
+            "columnName": "value",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "key"
+          ]
+        }
+      },
+      {
+        "tableName": "mirror_aggregate_buckets",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`request_key` TEXT NOT NULL, `bucket_key` INTEGER NOT NULL, `start_millis` INTEGER NOT NULL, `end_millis` INTEGER NOT NULL, `type_codes` TEXT NOT NULL, `returned` INTEGER NOT NULL, `values_blob` BLOB NOT NULL, `origins` TEXT NOT NULL, `fetched_millis` INTEGER NOT NULL, `stale` INTEGER NOT NULL, PRIMARY KEY(`request_key`, `bucket_key`))",
+        "fields": [
+          {
+            "fieldPath": "requestKey",
+            "columnName": "request_key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bucketKey",
+            "columnName": "bucket_key",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startMillis",
+            "columnName": "start_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endMillis",
+            "columnName": "end_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "typeCodes",
+            "columnName": "type_codes",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "returned",
+            "columnName": "returned",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "valuesBlob",
+            "columnName": "values_blob",
+            "affinity": "BLOB",
+            "notNull": true
+          },
+          {
+            "fieldPath": "origins",
+            "columnName": "origins",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fetchedMillis",
+            "columnName": "fetched_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stale",
+            "columnName": "stale",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "request_key",
+            "bucket_key"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_mirror_aggregate_buckets_start_millis_end_millis",
+            "unique": false,
+            "columnNames": [
+              "start_millis",
+              "end_millis"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_mirror_aggregate_buckets_start_millis_end_millis` ON `${TABLE_NAME}` (`start_millis`, `end_millis`)"
+          }
+        ]
+      },
+      {
+        "tableName": "mirror_medical_sources",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`source_id` TEXT NOT NULL, `package_name` TEXT NOT NULL, `fhir_base_uri` TEXT NOT NULL, `display_name` TEXT NOT NULL, `fhir_version` TEXT NOT NULL, `last_data_update_millis` INTEGER, PRIMARY KEY(`source_id`))",
+        "fields": [
+          {
+            "fieldPath": "sourceId",
+            "columnName": "source_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "packageName",
+            "columnName": "package_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fhirBaseUri",
+            "columnName": "fhir_base_uri",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "displayName",
+            "columnName": "display_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fhirVersion",
+            "columnName": "fhir_version",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastDataUpdateMillis",
+            "columnName": "last_data_update_millis",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "source_id"
+          ]
+        }
+      },
+      {
+        "tableName": "mirror_medical_resources",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`source_id` TEXT NOT NULL, `resource_type` TEXT NOT NULL, `resource_id` TEXT NOT NULL, `category` INTEGER NOT NULL, `fhir_version` TEXT NOT NULL, `json` TEXT NOT NULL, PRIMARY KEY(`source_id`, `resource_type`, `resource_id`))",
+        "fields": [
+          {
+            "fieldPath": "sourceId",
+            "columnName": "source_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "resourceType",
+            "columnName": "resource_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "resourceId",
+            "columnName": "resource_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "category",
+            "columnName": "category",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fhirVersion",
+            "columnName": "fhir_version",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "json",
+            "columnName": "json",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "source_id",
+            "resource_type",
+            "resource_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_mirror_medical_resources_category_source_id",
+            "unique": false,
+            "columnNames": [
+              "category",
+              "source_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_mirror_medical_resources_category_source_id` ON `${TABLE_NAME}` (`category`, `source_id`)"
+          }
+        ]
+      },
+      {
+        "tableName": "mirror_tombstones",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`row_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `type` INTEGER NOT NULL, `hc_id` TEXT, `client_record_id` TEXT, `created_millis` INTEGER NOT NULL, `push_error` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "rowId",
+            "columnName": "row_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "type",
+            "columnName": "type",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hcId",
+            "columnName": "hc_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "clientRecordId",
+            "columnName": "client_record_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdMillis",
+            "columnName": "created_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pushError",
+            "columnName": "push_error",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "row_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_mirror_tombstones_hc_id",
+            "unique": false,
+            "columnNames": [
+              "hc_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_mirror_tombstones_hc_id` ON `${TABLE_NAME}` (`hc_id`)"
+          },
+          {
+            "name": "index_mirror_tombstones_type_client_record_id",
+            "unique": false,
+            "columnNames": [
+              "type",
+              "client_record_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_mirror_tombstones_type_client_record_id` ON `${TABLE_NAME}` (`type`, `client_record_id`)"
+          }
+        ]
+      },
+      {
+        "tableName": "mirror_heart_rate_minutes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`minute_millis` INTEGER NOT NULL, `origin_package` TEXT NOT NULL, `count` INTEGER NOT NULL, `sum` INTEGER NOT NULL, `min` INTEGER NOT NULL, `max` INTEGER NOT NULL, PRIMARY KEY(`minute_millis`, `origin_package`))",
+        "fields": [
+          {
+            "fieldPath": "minuteMillis",
+            "columnName": "minute_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "count",
+            "columnName": "count",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sum",
+            "columnName": "sum",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "min",
+            "columnName": "min",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "max",
+            "columnName": "max",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "minute_millis",
+            "origin_package"
+          ]
+        }
+      },
+      {
+        "tableName": "mirror_heart_rate_dirty",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `from_millis` INTEGER NOT NULL, `to_millis` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fromMillis",
+            "columnName": "from_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "toMillis",
+            "columnName": "to_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "mirror_heart_rate_days",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`day_millis` INTEGER NOT NULL, `origin_package` TEXT NOT NULL, `count` INTEGER NOT NULL, `sum` INTEGER NOT NULL, `min` INTEGER NOT NULL, `max` INTEGER NOT NULL, PRIMARY KEY(`day_millis`, `origin_package`))",
+        "fields": [
+          {
+            "fieldPath": "dayMillis",
+            "columnName": "day_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "count",
+            "columnName": "count",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sum",
+            "columnName": "sum",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "min",
+            "columnName": "min",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "max",
+            "columnName": "max",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "day_millis",
+            "origin_package"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '263901952875a8aa41198a68856cd074')"
+    ]
+  }
+}

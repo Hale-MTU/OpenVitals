@@ -14,6 +14,7 @@ import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.core.performance.LoadCoordinator
+import tech.mmarca.openvitals.core.performance.ResumeFreshness
 import tech.mmarca.openvitals.data.repository.BleDeviceRepository
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
 import tech.mmarca.openvitals.domain.model.RefreshMode
@@ -130,9 +131,12 @@ class DashboardViewModel @Inject constructor(
      */
     private var inFlightLoadDate: LocalDate? = null
 
+    /** The copy changed while a load ran, which may have read it before: one more load follows. */
+    private var mirrorReloadPending = false
+
     /** Lets a resume keep the day on screen. Absent without the write count, and then every resume reloads. */
     private val resumeFreshness = writeEpoch?.let { writes ->
-        DashboardResumeFreshness({ writes.value + prefs.changeEpoch })
+        ResumeFreshness({ writes.value + prefs.changeEpoch })
     }
 
     init {
@@ -150,7 +154,11 @@ class DashboardViewModel @Inject constructor(
         val sync = mirrorSync ?: return
         viewModelScope.launch {
             sync.dataChanged.collect {
-                if (inFlightLoadDate == null) forceLoad(_uiState.value.selectedDate, RefreshMode.NORMAL)
+                if (inFlightLoadDate == null) {
+                    forceLoad(_uiState.value.selectedDate, RefreshMode.NORMAL)
+                } else {
+                    mirrorReloadPending = true
+                }
             }
         }
     }
@@ -317,7 +325,7 @@ class DashboardViewModel @Inject constructor(
         // A dose may have come due while the screen was away, whether or not the day's readings are fresh.
         viewModelScope.launch { refreshMedicationsTile() }
         // A return to today reloads unless this app changed nothing since a recent load:
-        // see [DashboardResumeFreshness]. Other apps' writes arrive through the copy's pull.
+        // see [ResumeFreshness]. Other apps' writes arrive through the copy's pull.
         if (!userPinnedPastDay) {
             val today = LocalDate.now()
             if (_uiState.value.selectedDate == today && resumeFreshness?.isFresh(today) == true) return
@@ -358,7 +366,13 @@ class DashboardViewModel @Inject constructor(
                 if (clean && onlyWidgets == null && freshnessStamp != null) resumeFreshness.settle(freshnessStamp)
             } finally {
                 // A superseded job must not clear the newer load's marker.
-                if (isCurrent) inFlightLoadDate = null
+                if (isCurrent) {
+                    inFlightLoadDate = null
+                    if (mirrorReloadPending) {
+                        mirrorReloadPending = false
+                        forceLoad(_uiState.value.selectedDate, RefreshMode.NORMAL)
+                    }
+                }
             }
         }
     }

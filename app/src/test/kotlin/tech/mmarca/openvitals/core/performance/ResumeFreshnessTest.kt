@@ -1,17 +1,17 @@
-package tech.mmarca.openvitals.features.dashboard
+package tech.mmarca.openvitals.core.performance
 
 import java.time.LocalDate
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class DashboardResumeFreshnessTest {
+class ResumeFreshnessTest {
 
     private val today = LocalDate.of(2026, 3, 10)
     private var localChangeEpoch = 0L
     private var now = 0L
 
-    private val freshness = DashboardResumeFreshness(
+    private val freshness = ResumeFreshness(
         localChangeEpoch = { localChangeEpoch },
         nowMillis = { now },
     )
@@ -27,9 +27,9 @@ class DashboardResumeFreshnessTest {
     @Test fun `a settled load is fresh until it ages out`() {
         settledLoad()
 
-        now = DashboardResumeFreshMillis - 1
+        now = ResumeFreshMillis - 1
         assertTrue(freshness.isFresh(today))
-        now = DashboardResumeFreshMillis
+        now = ResumeFreshMillis
         assertFalse(freshness.isFresh(today))
     }
 

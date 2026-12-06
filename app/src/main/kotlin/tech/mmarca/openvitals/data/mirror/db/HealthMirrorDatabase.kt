@@ -32,6 +32,7 @@ import androidx.sqlite.execSQL
         MirrorTombstoneEntity::class,
         MirrorHeartRateMinuteEntity::class,
         MirrorHeartRateDirtyEntity::class,
+        MirrorHeartRateDayEntity::class,
     ],
     version = HealthMirrorDatabase.VERSION,
     exportSchema = true,
@@ -51,7 +52,7 @@ abstract class HealthMirrorDatabase : RoomDatabase() {
     abstract fun heartRateDao(): MirrorHeartRateDao
 
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
 
         /** The file name. `data_extraction_rules.xml` keeps it out of a phone transfer by this name. */
         const val FILE_NAME = "health_mirror.db"
@@ -73,8 +74,23 @@ abstract class HealthMirrorDatabase : RoomDatabase() {
                 "VALUES (${Long.MIN_VALUE}, ${Long.MAX_VALUE})",
         )
 
+        /**
+         * Heart rate by the day, added up from the minutes already built. A span still waiting to
+         * be built has no minutes, so it has no days either until it is built.
+         */
+        val MIGRATION_2_3: Migration = StatementsMigration(
+            2,
+            3,
+            "CREATE TABLE IF NOT EXISTS `mirror_heart_rate_days` (`day_millis` INTEGER NOT NULL, " +
+                "`origin_package` TEXT NOT NULL, `count` INTEGER NOT NULL, `sum` INTEGER NOT NULL, " +
+                "`min` INTEGER NOT NULL, `max` INTEGER NOT NULL, PRIMARY KEY(`day_millis`, `origin_package`))",
+            "INSERT INTO `mirror_heart_rate_days` (`day_millis`, `origin_package`, `count`, `sum`, `min`, `max`) " +
+                "SELECT (`minute_millis` / 86400000) * 86400000, `origin_package`, SUM(`count`), SUM(`sum`), " +
+                "MIN(`min`), MAX(`max`) FROM `mirror_heart_rate_minutes` GROUP BY 1, `origin_package`",
+        )
+
         /** Every migration, in order; the database builder takes them all. */
-        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
+        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
     }
 }
 

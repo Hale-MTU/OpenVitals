@@ -59,7 +59,11 @@ class MirrorSync @Inject internal constructor(
     private var running: Job? = null
     private val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    /** Emits after a pull that brought records, totals or medical records the copy did not have. */
+    /**
+     * Emits after a pull that brought records, totals or medical records the copy did not have, or
+     * a push Health Connect took. A [pullSoon] run emits once, at its end, after the heart rate
+     * minutes are built: each emit reloads whole screens, and a run is up to [MaxPassesPerRun] passes.
+     */
     val dataChanged: SharedFlow<Unit> = changes
 
     /** Starts pulling unless a run is already going. Returns at once. */
@@ -68,9 +72,10 @@ class MirrorSync @Inject internal constructor(
         if (running?.isActive == true) return
         running = scope.launch {
             // What waited for a grant or was refused is offered again once per visit.
-            push(retryErrors = true)
+            var changed = pushRounds(retryErrors = true)
             for (pass in 0 until MaxPassesPerRun) {
-                val result = pull()
+                val (result, passChanged) = pullOnce()
+                changed = changed || passChanged
                 val more = result is MirrorPullResult.Pulled && !result.backfillComplete
                 if (!more || !foregroundGate.isForeground) break
             }
@@ -82,6 +87,7 @@ class MirrorSync @Inject internal constructor(
                 rounds++
             }
             if (rounds > 1) Log.d(TAG, "Heart rate minutes: $rounds rounds, all built=$built")
+            if (changed) changes.tryEmit(Unit)
         }
     }
 
@@ -90,6 +96,11 @@ class MirrorSync @Inject internal constructor(
      * nothing is left or Health Connect stops taking: an import can leave many thousands.
      */
     internal suspend fun push(retryErrors: Boolean = false) {
+        if (pushRounds(retryErrors)) changes.tryEmit(Unit)
+    }
+
+    /** [push] without the emit. True when Health Connect took or deleted anything. */
+    private suspend fun pushRounds(retryErrors: Boolean): Boolean {
         var written = 0
         var deleted = 0
         for (round in 0 until MaxPushRounds) {
@@ -98,15 +109,20 @@ class MirrorSync @Inject internal constructor(
             deleted += result.deleted
             if (result.stopped || result.pushed + result.deleted == 0) break
         }
-        if (written > 0 || deleted > 0) {
-            Log.d(TAG, "Pushed: $written written, $deleted deleted")
-            changes.tryEmit(Unit)
-        }
+        if (written > 0 || deleted > 0) Log.d(TAG, "Pushed: $written written, $deleted deleted")
+        return written > 0 || deleted > 0
     }
 
     /** One push and one pull, waited for. The background worker's. */
     internal suspend fun pull(): MirrorPullResult {
-        push()
+        val (result, changed) = pullOnce()
+        if (changed) changes.tryEmit(Unit)
+        return result
+    }
+
+    /** [pull] without the emit. The flag is true when the push or the pull changed anything. */
+    private suspend fun pullOnce(): Pair<MirrorPullResult, Boolean> {
+        val pushed = pushRounds(retryErrors = false)
         val result = engine.pull()
         if (result is MirrorPullResult.Pulled) aggregates.buildHeartRate(HeartRateStepsPerRound)
         when (result) {
@@ -114,12 +130,12 @@ class MirrorSync @Inject internal constructor(
                 // Counts only: what changed is the user's.
                 Log.d(TAG, "Pulled: ${result.changesApplied} changes, ${result.windowsRead} history steps")
                 result.medicalFailure?.let { Log.w(TAG, "Medical records not brought level", it) }
-                if (result.changesApplied > 0 || result.windowsRead > 0) changes.tryEmit(Unit)
             }
             is MirrorPullResult.Skipped -> Log.d(TAG, "Pull skipped: ${result.reason}")
             is MirrorPullResult.Stopped -> Log.w(TAG, "Pull stopped, rate limited=${result.rateLimited}", result.cause)
         }
-        return result
+        val pulled = result is MirrorPullResult.Pulled && (result.changesApplied > 0 || result.windowsRead > 0)
+        return result to (pushed || pulled)
     }
 
     /** True when the copy holds every readable type's whole history: a read of it never asks Health Connect. */

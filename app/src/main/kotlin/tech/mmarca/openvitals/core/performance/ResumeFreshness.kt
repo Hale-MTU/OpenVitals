@@ -1,24 +1,24 @@
-package tech.mmarca.openvitals.features.dashboard
+package tech.mmarca.openvitals.core.performance
 
 import java.time.LocalDate
 
 /**
- * Whether a resume may keep what the dashboard shows instead of reading the day
- * again. A full reload is every tile's reads, and on a watch that writes heart
- * rate every second it takes minutes; coming back from Settings used to pay it
- * each time.
+ * Whether a resume may keep what a day screen shows (the dashboard, readiness)
+ * instead of reading the day again. A full reload is every tile's reads, and on
+ * a watch that writes heart rate every second it takes minutes; coming back
+ * from Settings used to pay it each time.
  *
  * The day on screen is kept when nothing this app knows of has changed since
  * its load began: it has written nothing to Health Connect and no setting has
  * changed ([localChangeEpoch]), and the load is no older than [maxAgeMillis].
  * Anything else reloads, as does a pull to refresh. What other apps wrote
- * while this one was away reaches the dashboard through the local copy: the
+ * while this one was away reaches the screen through the local copy: the
  * pull on its return reloads the day when it brings anything.
  */
-internal class DashboardResumeFreshness(
+internal class ResumeFreshness(
     private val localChangeEpoch: () -> Long,
     private val nowMillis: () -> Long = { System.nanoTime() / 1_000_000L },
-    private val maxAgeMillis: Long = DashboardResumeFreshMillis,
+    private val maxAgeMillis: Long = ResumeFreshMillis,
 ) {
     /** What a load began under. Taken before its first read, so a change during the load counts. */
     class Stamp internal constructor(
@@ -50,4 +50,4 @@ internal class DashboardResumeFreshness(
 }
 
 /** As long as Body Energy keeps today's timeline before it reads it again. */
-internal const val DashboardResumeFreshMillis = 15 * 60_000L
+internal const val ResumeFreshMillis = 15 * 60_000L

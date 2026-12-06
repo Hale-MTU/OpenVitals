@@ -24,6 +24,10 @@ import tech.mmarca.openvitals.healthconnect.HealthRecordInternals
  * A change to the records marks its minutes ([changed], in the change's transaction); they are
  * built again from the records in steps of a day, newest first ([build]), or before a read that
  * needs a few of them ([ready]). A span still waiting, or not copied yet, is not answered here.
+ *
+ * Each UTC day's minutes are also kept added up ([MirrorHeartRateDayEntity]), rebuilt in the
+ * transaction that rewrites any of its minutes, so [span] reads a long span's whole days from a
+ * row each and only its edges from minutes: a year's highest is ~365 rows, not ~500,000.
  */
 internal class MirrorHeartRateMinutes(
     private val database: HealthMirrorDatabase,
@@ -44,6 +48,7 @@ internal class MirrorHeartRateMinutes(
     suspend fun forgetAll() {
         database.inTransaction {
             dao.clearMinutes()
+            dao.clearDays()
             dao.clearDirty()
             dao.markDirty(MirrorHeartRateDirtyEntity(fromMillis = Long.MIN_VALUE, toMillis = Long.MAX_VALUE))
         }
@@ -91,10 +96,32 @@ internal class MirrorHeartRateMinutes(
         val wholeTo = floorMinute(toMillis)
         if (wholeFrom >= wholeTo) return samples(fromMillis, toMillis)
         val tally = Tally()
-        dao.buckets(wholeFrom, wholeTo, wholeTo - wholeFrom).forEach { tally.add(it.count, it.sum, it.min, it.max, it.origins) }
+        val dayFrom = ceilDay(wholeFrom)
+        val dayTo = floorDay(wholeTo)
+        if (dayFrom < dayTo) {
+            dao.daySpan(dayFrom, dayTo).forEach { tally.add(it.count, it.sum, it.min, it.max, it.origins) }
+            minuteSpan(wholeFrom, dayFrom, tally)
+            minuteSpan(dayTo, wholeTo, tally)
+        } else {
+            minuteSpan(wholeFrom, wholeTo, tally)
+        }
         if (fromMillis < wholeFrom) tally.add(samples(fromMillis, wholeFrom))
         if (wholeTo < toMillis) tally.add(samples(wholeTo, toMillis))
         return tally
+    }
+
+    /** The minutes of `[fromMillis, toMillis)`, whole minutes, added to [tally]. */
+    private suspend fun minuteSpan(fromMillis: Long, toMillis: Long, tally: Tally) {
+        if (fromMillis >= toMillis) return
+        dao.buckets(fromMillis, toMillis, toMillis - fromMillis).forEach { tally.add(it.count, it.sum, it.min, it.max, it.origins) }
+    }
+
+    /** The days touching `[fromMillis, toMillis)` added up again from their minutes. Run in the minutes' transaction. */
+    private suspend fun refreshDays(fromMillis: Long, toMillis: Long) {
+        val from = floorDay(fromMillis)
+        val to = ceilDay(toMillis)
+        dao.deleteDays(from, to)
+        dao.insertDaysFromMinutes(from, to)
     }
 
     /**
@@ -150,6 +177,7 @@ internal class MirrorHeartRateMinutes(
         if (hi <= lo) {
             database.inTransaction {
                 dao.deleteMinutes(span.fromMillis, span.toMillis)
+                refreshDays(span.fromMillis, span.toMillis)
                 dao.deleteDirty(span.id)
             }
             return null
@@ -160,8 +188,10 @@ internal class MirrorHeartRateMinutes(
             // A change made while this read the records left a span of its own: it is built again.
             dao.deleteMinutes(from, span.toMillis)
             if (built.isNotEmpty()) dao.putMinutes(built)
+            refreshDays(from, span.toMillis)
             if (from <= lo) {
                 dao.deleteMinutes(span.fromMillis, lo)
+                refreshDays(span.fromMillis, lo)
                 dao.deleteDirty(span.id)
             } else {
                 dao.shortenDirty(span.id, from)
@@ -295,5 +325,13 @@ internal class MirrorHeartRateMinutes(
         fun floorMinute(millis: Long): Long = Math.floorDiv(millis, MinuteMillis) * MinuteMillis
 
         fun ceilMinute(millis: Long): Long = -Math.floorDiv(-millis, MinuteMillis) * MinuteMillis
+
+        /** The UTC day holding [millis]; the day rows' key. [Long.MIN_VALUE] where that overflows. */
+        private fun floorDay(millis: Long): Long =
+            if (millis < Long.MIN_VALUE + DayMillis) Long.MIN_VALUE else Math.floorDiv(millis, DayMillis) * DayMillis
+
+        /** The first UTC day starting at or after [millis]; [Long.MAX_VALUE] where that overflows. */
+        private fun ceilDay(millis: Long): Long =
+            if (millis > Long.MAX_VALUE - DayMillis) Long.MAX_VALUE else -Math.floorDiv(-millis, DayMillis) * DayMillis
     }
 }
