@@ -340,6 +340,12 @@
             <action android:name="android.intent.action.SENDTO" />
             <data android:scheme="mailto" />
         </intent>
+        <!-- Text-to-speech engines, for the recording's voice. Without this the
+             installed engines are invisible from Android 11: TextToSpeech finds
+             none, reports an error and says nothing. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <!-- largeHeap: headroom for the phone-to-phone sync of data-dense datasets.

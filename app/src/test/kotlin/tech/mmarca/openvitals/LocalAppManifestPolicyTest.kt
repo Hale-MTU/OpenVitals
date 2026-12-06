@@ -62,6 +62,20 @@ class LocalAppManifestPolicyTest {
     }
 
     @Test
+    fun `text-to-speech engines are visible to the recording's voice`() {
+        // From Android 11 an engine the manifest does not ask for is hidden, and TextToSpeech
+        // starts nothing. The Kotlin app shipped without the query in 2.5.0, and every voice
+        // announcement and cue was silent from then on.
+        val manifest = File("src/main/AndroidManifest.xml").readText()
+        val queries = manifest.substringAfter("<queries>").substringBefore("</queries>")
+
+        assertTrue(
+            "<queries> must hold an intent with action android.intent.action.TTS_SERVICE.",
+            manifestTags(queries, "action").any { it.names("android.intent.action.TTS_SERVICE") },
+        )
+    }
+
+    @Test
     fun `the diagnostic files stay behind when the phone is transferred`() {
         // allowBackup="false" does not cover a device-to-device transfer from Android 12 on.
         val manifest = File("src/main/AndroidManifest.xml").readText()
