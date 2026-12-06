@@ -82,7 +82,13 @@ internal class MirrorOutbox(
         return taken
     }
 
-    /** Writes [pairs] in one call; when that is refused for one record, one at a time. */
+    /**
+     * Writes [pairs] in one call; when that is refused, each half on its own, down to one record.
+     * A refusal names no record and may be the batch's size: Health Connect caps a call's records
+     * in bytes ("Records chunk size exceeded the max chunk limit"), and an import's batch of
+     * workouts or heart rate can pass it. Halves find the bad record, or a size that fits, in a few
+     * calls; one record at a time spent a call on each of up to [BatchSize].
+     */
     private suspend fun write(
         type: MirrorRecordType,
         pairs: List<Pair<MirrorRecordEntity, Record>>,
@@ -101,7 +107,8 @@ internal class MirrorOutbox(
             outbox.markRowError(listOf(pairs.single().first.mirrorId), PushError.Refused)
             return 0
         }
-        return pairs.sumOf { pair -> write(type, listOf(pair), insert) }
+        val half = (pairs.size + 1) / 2
+        return write(type, pairs.subList(0, half), insert) + write(type, pairs.subList(half, pairs.size), insert)
     }
 
     private sealed interface Outcome {
