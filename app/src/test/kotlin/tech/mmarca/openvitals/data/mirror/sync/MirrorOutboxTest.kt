@@ -122,6 +122,31 @@ class MirrorOutboxTest {
     }
 
     @Test
+    fun `a batch too big for one call goes in halves, in a few calls`() = runTest {
+        waitingWeights(100)
+        healthConnect.maxPerCall = 30
+
+        outbox.push()
+
+        assertThat(inHealthConnect(WeightRecord::class)).hasSize(100)
+        // 100 refused, two 50s refused, four 25s taken: one call a record would have been 101.
+        assertThat(healthConnect.insertCalls).isEqualTo(7)
+    }
+
+    @Test
+    fun `one record Health Connect refuses is found in a few calls, and the rest go`() = runTest {
+        waitingWeights(64, kilograms = { if (it == 37) 999.0 else 70.0 })
+        healthConnect.refuseRecord = { (it as WeightRecord).weight.inKilograms == 999.0 }
+
+        outbox.push()
+
+        assertThat(inHealthConnect(WeightRecord::class)).hasSize(63)
+        assertThat(database.outboxDao().refusedCount()).isEqualTo(1)
+        // Halving down to the one record: 1 + 2 a level for six levels.
+        assertThat(healthConnect.insertCalls).isEqualTo(13)
+    }
+
+    @Test
     fun `a type without the write grant waits, and the others go`() = runTest {
         healthConnect.refuseWrites += WeightRecord::class
 
@@ -237,10 +262,31 @@ class MirrorOutboxTest {
     private class Refusing(private val inner: HealthConnectClient) : HealthConnectClient by inner {
         val refuseWrites = mutableSetOf<KClass<out Record>>()
 
+        /** Records one call may hold, as Health Connect caps a call's records in bytes. */
+        var maxPerCall = Int.MAX_VALUE
+
+        /** A record Health Connect will not take at all. */
+        var refuseRecord: (Record) -> Boolean = { false }
+
+        var insertCalls = 0
+
         override suspend fun insertRecords(records: List<Record>): InsertRecordsResponse {
+            insertCalls++
             if (records.any { it::class in refuseWrites }) throw SecurityException("Caller doesn't have permission")
+            if (records.size > maxPerCall) {
+                throw IllegalStateException("Records chunk size exceeded the max chunk limit: $maxPerCall, was: ${records.size}")
+            }
+            if (records.any(refuseRecord)) throw IllegalArgumentException("Invalid record")
             return inner.insertRecords(records)
         }
+    }
+
+    /** [count] weigh-ins saved while Health Connect refused, so they wait to go in one push. */
+    private suspend fun waitingWeights(count: Int, kilograms: (Int) -> Double = { 70.0 + it / 10.0 }) {
+        HealthConnectRateLimitBackoff.markRateLimited(IllegalStateException("rate limited"), { "rate limited" })
+        mirror.insertRecords(List(count) { weight(kilograms(it), clientId = "w$it", time = "2026-11-02T07:00:00Z") })
+        HealthConnectRateLimitBackoff.resetForTest()
+        healthConnect.insertCalls = 0
     }
 
     private companion object {
