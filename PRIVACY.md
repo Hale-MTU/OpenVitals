@@ -147,6 +147,8 @@ Health Connect remains the source of truth for the health data it has a record t
 
 If reminders are enabled, Android may restore the local reminder schedule after a device restart. OpenVitals uses the notification permission for reminders, active recording notifications and sync notifications.
 
+Settings, Backup can write a backup file to a place you pick in Android's file picker. It holds what Sync with another phone carries and, if you choose, the app's settings and the files listed above, encrypted with a key made from a password you set. OpenVitals does not store the password and cannot recover it. The file is made on your phone and OpenVitals sends it nowhere: where it goes after that is up to you. Restoring reads a file you pick and writes its records to Health Connect and to the app's storage on this phone.
+
 OpenVitals opts out of Android's cloud backup. When you move to a new phone, Android can copy the app's data across; the crash report and the import and sync reports stay behind. The shipping app manifest removes inherited Android network permissions, including `INTERNET`.
 
 ## Diagnostics
