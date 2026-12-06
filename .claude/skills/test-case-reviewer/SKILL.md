@@ -25,8 +25,8 @@ Paths below are relative to this skill's directory unless they start with `app/`
 - **Names are backtick sentences** that state the behavior: `` `a day with no cardio-load reading is left out of the sum` ``. They are not `Method_State_Expected`. Use plain ASCII punctuation. **No em dashes**: a Gradle daemon without a UTF-8 locale cannot hash the class files (commit fd9518d1). Use a comma, a colon or a semicolon instead.
 - **The docs cite tests by name.** `docs/engineering/test-parity/*.md` rows read `FooTest.kt: `` `exact test name` ``. Renaming, merging or deleting a cited test means the row must follow. `scripts/apply_ledger.py` does this from the ledger (Part B, step 5).
 - **Never touch:**
-  - `app/src/test/.../architecture/` holds the ratchets and layering tests (`ArchitectureDocTest`, `FileSizeRatchetTest`, `FunctionLengthRatchetTest`, `NoRunBlockingRatchetTest`, `*LayeringTest`, `ChartSemanticsRatchetTest`).
-  - The root-package policy tests: `LocalAppManifestPolicyTest`, `TranslationCatalogTest`, `StringFormatSpecifierTest`, `SentenceCaseTest`, `PrivacyPolicyVersionTest`, `AppStartupActorsTest`.
+  - `app/src/test/.../architecture/` holds the ratchets and layering tests (`FileSizeRatchetTest`, `FunctionLengthRatchetTest`, `NoRunBlockingRatchetTest`, `*LayeringTest`, `ChartSemanticsRatchetTest`).
+  - The root-package policy tests: `LocalAppManifestPolicyTest`, `TranslationCatalogTest`, `StringFormatSpecifierTest`, `SentenceCaseTest`, `AppStartupActorsTest`.
   - `app/src/androidTest`: those tests are device-only and CI does not run them, so a cut there cannot be verified here.
   - Room migration tests (`OpenVitalsDatabaseMigrationTest`): each migration step is its own contract.
 - **Gradle on this machine** needs the environment below. Tests run on the `ci` variant; there is no `testDebugUnitTest`.

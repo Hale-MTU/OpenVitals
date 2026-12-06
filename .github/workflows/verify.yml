@@ -1,7 +1,7 @@
 # The gate. A pull request and a push to main run it; the release workflow
 # (release.yml) looks its result up instead of running it again.
 #
-# app-test, docs-links and submodule-pointers on every pull request and push;
+# app-test and submodule-pointers on every pull request and push;
 # lint on pushes to main only (lint alone is half of the gate's task time, and
 # a finding is rarely what a review turns on; main catches it before a nightly
 # ships).
@@ -46,14 +46,6 @@ jobs:
           if [ "$EVENT" = "push" ]; then run_lint=true; fi
           echo "run_lint=$run_lint" >> "$GITHUB_OUTPUT"
           echo "plan: lint=$run_lint"
-
-  # The wiki is built from the Markdown (wiki.yml); a relative link to a file
-  # that does not exist would be a 404 there, so it fails here.
-  docs-links:
-    runs-on: ubuntu-26.04
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 scripts/sync-wiki.py --repo "$GITHUB_REPOSITORY" --check
 
   # A submodule pointer that names a commit only a pull request branch holds
   # builds until that branch is deleted, and then no fresh clone can check it

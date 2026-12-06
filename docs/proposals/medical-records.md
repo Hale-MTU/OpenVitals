@@ -414,7 +414,7 @@ Health Connect stays the source of truth, as everywhere else in the app. No Room
 - Round trip: export from the fake client, re-import into an empty one, and get the same sources, ids, and references back. Re-import into the same client and get no duplicates.
 - Patient check: a match, an empty store, a mismatch, a file with two patients, and no access to personal details.
 - Sync: two fake clients exchange medical records, a re-sync writes no duplicates, and a patient mismatch holds the records back.
-- `ArchitectureDocTest`: add the new packages to `docs/engineering/architecture.md` in the same change.
+- `docs/engineering/architecture.md`: add the new packages in the same change.
 - Instrumented: one golden for the records home, one for a detail screen, one for the tile.
 - On the Pixel: confirm Health Connect shows the medical records feature, grant permissions, import an HL7 sample bundle, and check the Health Connect browser shows the same records.
 
@@ -581,7 +581,7 @@ All thirteen permissions go in one declaration, per the decision above. It is fi
 
 ### Privacy and permission docs
 
-- `PRIVACY.md` and `docs/app/privacy.md`: a new "Medical Records" section, written in step 1.0 for all of phase 1, so the policy matches the declaration when it is filed. The `PRIVACY.md` date and `CURRENT_PRIVACY_POLICY_VERSION` change together, as `PrivacyPolicyVersionTest` requires, and every user sees one re-prompt. The existing "Health Records" heading in the privacy page means Health Connect fitness records and will become confusing. Rename it to "Health Connect Records".
+- `PRIVACY.md` and `docs/app/privacy.md`: a new "Medical Records" section, written in step 1.0 for all of phase 1, so the policy matches the declaration when it is filed. The `PRIVACY.md` date and `CURRENT_PRIVACY_POLICY_VERSION` change together, and every user sees one re-prompt. The existing "Health Records" heading in the privacy page means Health Connect fitness records and will become confusing. Rename it to "Health Connect Records".
 - `docs/app/permissions.md`: a new "Medical Records Permissions" group with the 13 strings and the point-of-use rule.
 - `docs/app/health-connect.md`: a "Medical Records" block under read and write coverage, plus the availability note.
 - `PermissionsRationaleActivity` strings: one paragraph on medical records.

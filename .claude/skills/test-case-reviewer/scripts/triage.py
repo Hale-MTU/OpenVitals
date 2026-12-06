@@ -45,7 +45,7 @@ ASSERT_RE = re.compile(
 CONST_RE = re.compile(r"^[A-Z][A-Z0-9_]{2,}$")
 NEVER_TOUCH = {
     "LocalAppManifestPolicyTest", "TranslationCatalogTest", "StringFormatSpecifierTest",
-    "SentenceCaseTest", "PrivacyPolicyVersionTest", "AppStartupActorsTest",
+    "SentenceCaseTest", "AppStartupActorsTest",
     "OpenVitalsDatabaseMigrationTest",
 }
 

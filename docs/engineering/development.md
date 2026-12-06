@@ -116,7 +116,7 @@ AGP 9 built-in Kotlin currently requires `android.disallowKotlinSourceSets=false
 
 The [wiki](https://github.com/Hale-MTU/OpenVitals/wiki) is a mirror of the repository's Markdown, rebuilt by `.github/workflows/wiki.yml` on every push to `main` that touches a `.md` file: `README.md` is Home, every other root Markdown file and every file under `docs/` is one page, named after its first heading, with a sidebar by `docs/` folder (each folder's `README.md` first, release notes newest first). Edit the files here, never the wiki: the next run overwrites it. The published site at hale.ngo/docs is separate and unchanged.
 
-`scripts/sync-wiki.py` rewrites each relative link to the page it points at, or to the file on GitHub for anything that is not a page. Its `--check` mode is the verify gate's `docs-links` job and fails on a relative link to a file that does not exist. To see the pages locally:
+`scripts/sync-wiki.py` rewrites each relative link to the page it points at, or to the file on GitHub for anything that is not a page. It checks nothing: a link to a file that does not exist is written as found. To see the pages locally:
 
 ```bash
 python3 scripts/sync-wiki.py --repo Hale-MTU/OpenVitals --out /tmp/openvitals-wiki
