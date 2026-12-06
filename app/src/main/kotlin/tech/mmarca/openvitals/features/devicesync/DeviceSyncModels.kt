@@ -13,6 +13,7 @@ import tech.mmarca.openvitals.features.devicesync.store.FileSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.MedicalHeldBack
 import tech.mmarca.openvitals.features.devicesync.store.MedicalRecordsSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.MedicationSyncTypes
+import tech.mmarca.openvitals.features.devicesync.store.VisitReminderSyncTypes
 
 /** How far back the user chose to sync. */
 enum class SyncRange { DAYS_30, MONTHS_6, YEAR_1, ALL }
@@ -179,8 +180,8 @@ enum class DeviceSyncCategory(val types: List<String>) {
         ),
     ),
 
-    /** FHIR records in Health Connect. They sync in full, whatever the range. */
-    MEDICAL(MedicalRecordsSyncTypes.all),
+    /** FHIR records in Health Connect, and the reminders to book planned visits, from Room. They sync in full, whatever the range. */
+    MEDICAL(MedicalRecordsSyncTypes.all + VisitReminderSyncTypes.all),
 
     /** The medications tracked in the app, in full, and their dose log for the range. Room, so no grant. */
     MEDICATIONS(MedicationSyncTypes.all),

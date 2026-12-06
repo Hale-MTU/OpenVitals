@@ -2046,7 +2046,41 @@
     <string name="medical_entry_clinic">Klinikka tai sairaala</string>
     <string name="medical_entry_reference_new">Tallennetaan uutena tietueena</string>
     <string name="medical_entry_qualification">Pätevyys</string>
-    <string name="medical_entry_contact">Puhelin tai sähköposti</string>
+    <string name="medical_entry_phone">Puhelin</string>
+    <string name="medical_entry_email">Sähköposti</string>
+    <string name="medical_entry_booking_link">Ajanvarauslinkki</string>
+    <string name="medical_entry_link_invalid">Anna verkko-osoite, esimerkiksi clinic.example/booking.</string>
+    <string name="medical_contact_link">Linkki</string>
+    <string name="medical_followup_plan_action">Suunnittele seurantakäynti</string>
+    <string name="medical_followup_title">Seurantakäynti</string>
+    <string name="medical_followup_remind">Muistuta ajan varaamisesta</string>
+    <string name="medical_followup_remind_none">Ei muistutusta</string>
+    <string name="medical_followup_remind_custom">Mukautettu</string>
+    <string name="medical_followup_days_before">Päiviä ennen käyntiä</string>
+    <string name="medical_followup_remind_on">Saat muistutuksen %1$s.</string>
+    <string name="medical_followup_remind_past">Tuo päivä on jo mennyt, joten muistutusta ei lähetetä.</string>
+    <string name="medical_followup_permission">Salli ilmoitukset, jotta saat tämän muistutuksen.</string>
+    <string name="medical_field_reminder">Muistutus</string>
+    <string name="visit_reminder_channel">Käyntimuistutukset</string>
+    <string name="visit_reminder_channel_desc">Kertoo, kun on aika varata suunniteltu käynti</string>
+    <string name="visit_reminder_title">Seurantakäynti</string>
+    <string name="visit_reminder_body">On aika varata suunniteltu käyntisi.</string>
+    <plurals name="medical_followup_in_months">
+        <item quantity="one">%d kuukauden kuluttua</item>
+        <item quantity="other">%d kuukauden kuluttua</item>
+    </plurals>
+    <plurals name="medical_followup_lead_days">
+        <item quantity="one">%d päivä ennen</item>
+        <item quantity="other">%d päivää ennen</item>
+    </plurals>
+    <plurals name="medical_followup_lead_weeks">
+        <item quantity="one">%d viikko ennen</item>
+        <item quantity="other">%d viikkoa ennen</item>
+    </plurals>
+    <plurals name="medical_followup_lead_months">
+        <item quantity="one">%d kuukausi ennen</item>
+        <item quantity="other">%d kuukautta ennen</item>
+    </plurals>
     <string name="medical_entry_address">Osoite</string>
     <string name="medical_entry_future_date">Vain tulossa olevalla, kuten suunnitellulla käynnillä, voi olla tämän päivän jälkeinen päivämäärä.</string>
     <string name="medical_visit_acute">Akuutti osastohoito</string>

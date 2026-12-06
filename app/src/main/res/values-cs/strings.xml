@@ -1700,7 +1700,49 @@
     <string name="medical_entry_clinic">Klinika nebo nemocnice</string>
     <string name="medical_entry_reference_new">Uloží se jako nový záznam</string>
     <string name="medical_entry_qualification">Kvalifikace</string>
-    <string name="medical_entry_contact">Telefon nebo e-mail</string>
+    <string name="medical_entry_phone">Telefon</string>
+    <string name="medical_entry_email">E-mail</string>
+    <string name="medical_entry_booking_link">Odkaz pro objednání</string>
+    <string name="medical_entry_link_invalid">Zadejte webovou adresu, například clinic.example/booking.</string>
+    <string name="medical_contact_link">Odkaz</string>
+    <string name="medical_followup_plan_action">Naplánovat kontrolu</string>
+    <string name="medical_followup_title">Kontrola</string>
+    <string name="medical_followup_remind">Připomenout objednání</string>
+    <string name="medical_followup_remind_none">Bez připomenutí</string>
+    <string name="medical_followup_remind_custom">Vlastní</string>
+    <string name="medical_followup_days_before">Počet dní před návštěvou</string>
+    <string name="medical_followup_remind_on">Připomenutí přijde %1$s.</string>
+    <string name="medical_followup_remind_past">Ten den už uplynul, takže žádné připomenutí nepřijde.</string>
+    <string name="medical_followup_permission">Povolte oznámení, aby toto připomenutí mohlo přijít.</string>
+    <string name="medical_field_reminder">Připomenutí</string>
+    <string name="visit_reminder_channel">Připomenutí návštěv</string>
+    <string name="visit_reminder_channel_desc">Upozorní, když je čas objednat se na plánovanou návštěvu</string>
+    <string name="visit_reminder_title">Kontrolní návštěva</string>
+    <string name="visit_reminder_body">Je čas objednat se na plánovanou návštěvu.</string>
+    <plurals name="medical_followup_in_months">
+        <item quantity="one">Za %d měsíc</item>
+        <item quantity="few">Za %d měsíce</item>
+        <item quantity="many">Za %d měsíce</item>
+        <item quantity="other">Za %d měsíců</item>
+    </plurals>
+    <plurals name="medical_followup_lead_days">
+        <item quantity="one">%d den předem</item>
+        <item quantity="few">%d dny předem</item>
+        <item quantity="many">%d dne předem</item>
+        <item quantity="other">%d dní předem</item>
+    </plurals>
+    <plurals name="medical_followup_lead_weeks">
+        <item quantity="one">%d týden předem</item>
+        <item quantity="few">%d týdny předem</item>
+        <item quantity="many">%d týdne předem</item>
+        <item quantity="other">%d týdnů předem</item>
+    </plurals>
+    <plurals name="medical_followup_lead_months">
+        <item quantity="one">%d měsíc předem</item>
+        <item quantity="few">%d měsíce předem</item>
+        <item quantity="many">%d měsíce předem</item>
+        <item quantity="other">%d měsíců předem</item>
+    </plurals>
     <string name="medical_entry_address">Adresa</string>
     <string name="medical_entry_future_date">Datum po dnešku může mít jen něco, co teprve přijde, třeba plánovaná návštěva.</string>
     <string name="medical_visit_acute">Akutní hospitalizace</string>

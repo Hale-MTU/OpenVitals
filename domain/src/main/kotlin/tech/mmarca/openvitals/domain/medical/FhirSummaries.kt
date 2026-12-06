@@ -23,6 +23,9 @@ data class FhirDate(val text: String) {
 sealed interface SummaryValue {
     data class Text(val text: String, val caption: String? = null) : SummaryValue
 
+    /** A phone number, an email address or a link, which the screen opens. [system] is null for any other way, shown as text. */
+    data class Contact(val system: ContactSystem?, val value: String) : SummaryValue
+
     /** Resolved to the referenced record's name on screen when it is readable. */
     data class Reference(val reference: String?, val display: String?) : SummaryValue
 
@@ -71,7 +74,7 @@ data class MedicalRecordSummary(
     val titleText: String? get() = when (title) {
         is SummaryValue.Text -> title.text
         is SummaryValue.Reference -> title.display
-        is SummaryValue.Timing, null -> null
+        is SummaryValue.Timing, is SummaryValue.Contact, null -> null
     }
 }
 
@@ -279,8 +282,13 @@ object FhirSummaries {
             json.codedList("type").map { SummaryDetail(SummaryField.TYPE, it) } +
             (if (json.resourceType == "PractitionerRole") json.codedList("code").map { SummaryDetail(SummaryField.TYPE, it) } else emptyList()) +
             listOfNotNull(json.reference("organization")?.let { SummaryDetail(SummaryField.SERVICE_PROVIDER, it) }) +
-            json.objects("telecom").mapNotNull { it.string("value") }.map { detail(SummaryField.CONTACT, it) },
+            contacts(json).map { SummaryDetail(SummaryField.CONTACT, it) },
     )
+
+    /** How a doctor, a clinic or a place is reached, in the order stored. */
+    fun contacts(json: JsonObject): List<SummaryValue.Contact> = json.objects("telecom").mapNotNull { entry ->
+        entry.string("value")?.takeIf { it.isNotBlank() }?.let { SummaryValue.Contact(ContactSystem.of(entry), it) }
+    }
 
     private val PlainPeriodUnits = setOf("h", "d", "wk", "mo")
 

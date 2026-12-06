@@ -8,11 +8,17 @@ import tech.mmarca.openvitals.core.presentation.ScreenError
 import java.time.Instant
 import java.time.LocalDate
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
+import tech.mmarca.openvitals.domain.medical.ContactSystem
 import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
 import tech.mmarca.openvitals.domain.medication.Medication
 import tech.mmarca.openvitals.domain.medication.MedicationOrigin
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicalRecordsRepository
+import tech.mmarca.openvitals.data.repository.contract.FakeVisitReminderRepository
+import tech.mmarca.openvitals.domain.medical.ReminderLeadUnit
+import tech.mmarca.openvitals.domain.medical.VisitReminder
+import tech.mmarca.openvitals.domain.medical.VisitReminderLead
+import tech.mmarca.openvitals.navigation.MEDICAL_MANUAL_SOURCE
 import tech.mmarca.openvitals.domain.medical.SummaryField
 import tech.mmarca.openvitals.domain.medical.SummaryValue
 import tech.mmarca.openvitals.domain.model.MedicalCategory
@@ -109,6 +115,68 @@ class MedicalRecordDetailViewModelTest {
         val performers = viewModel(immunization).uiState.value.details.filter { it.field == SummaryField.PERFORMER }
 
         assertThat(performers.map { it.value.text }).containsExactly("Sam Rivera", "Nurse Kim", "Practitioner/p3").inOrder()
+    }
+
+    @Test
+    fun `a visit shows how its doctor and its clinic are reached, and nothing for one it cannot read`() = runTest {
+        repository.add(
+            "clinic", "Encounter", "e1",
+            """{"resourceType":"Encounter","id":"e1","status":"finished","class":{"code":"AMB"},""" +
+                """"participant":[{"individual":{"reference":"Practitioner/p9"}},{"individual":{"reference":"Practitioner/p1"}},""" +
+                """{"individual":{"reference":"Practitioner/gone","display":"Dr Gone"}}],"serviceProvider":{"reference":"Organization/o9"}}""",
+        )
+        repository.add(
+            "clinic", "Practitioner", "p9",
+            """{"resourceType":"Practitioner","id":"p9","name":[{"text":"Dr Okafor"}],"telecom":[""" +
+                """{"system":"phone","value":"555 0100"},{"system":"url","value":"https://clinic.example/book"}]}""",
+        )
+        repository.add(
+            "clinic", "Organization", "o9",
+            """{"resourceType":"Organization","id":"o9","name":"St. Mary's","telecom":[{"system":"email","value":"desk@example.org"}]}""",
+        )
+
+        val state = viewModel(MedicalRecordRef("clinic", "Encounter", "e1")).uiState.value
+
+        assertThat(state.contacts).containsExactly(
+            MedicalContactGroup("St. Mary's", listOf(SummaryValue.Contact(ContactSystem.EMAIL, "desk@example.org"))),
+            MedicalContactGroup(
+                "Dr Okafor",
+                listOf(SummaryValue.Contact(ContactSystem.PHONE, "555 0100"), SummaryValue.Contact(ContactSystem.LINK, "https://clinic.example/book")),
+            ),
+        ).inOrder()
+        // The doctor's own record shows them as its rows.
+        val doctor = viewModel(MedicalRecordRef("clinic", "Practitioner", "p9")).uiState.value
+        assertThat(doctor.details.mapNotNull { it.value.contact?.system }).containsExactly(ContactSystem.PHONE, ContactSystem.LINK).inOrder()
+        assertThat(doctor.contacts).isEmpty()
+    }
+
+    @Test
+    fun `a visit typed here offers a follow-up, and a planned one shows its reminder, which goes with it when deleted`() = runTest {
+        repository.addSource("manual", "Entered in OpenVitals", baseUri = ManualFhirWriter.SourceBaseUri)
+        repository.add("manual", "Encounter", "seen", """{"resourceType":"Encounter","id":"seen","status":"finished","class":{"code":"AMB"}}""")
+        repository.add("manual", "Encounter", "ahead", """{"resourceType":"Encounter","id":"ahead","status":"planned","class":{"code":"AMB"}}""")
+        repository.add("clinic", "Encounter", "theirs", """{"resourceType":"Encounter","id":"theirs","status":"finished","class":{"code":"AMB"}}""")
+        val reminders = FakeVisitReminderRepository()
+        val reminder = VisitReminder.of("ahead", LocalDate.of(2027, 3, 15), VisitReminderLead(1, ReminderLeadUnit.MONTHS), Instant.parse("2026-09-01T10:00:00Z"))
+        reminders.stored["ahead"] = reminder
+        fun open(source: String, id: String) =
+            MedicalRecordDetailViewModel(repository, mainDispatcherRule.dispatcherProvider, MedicalRecordRef(source, "Encounter", id), reminders = reminders)
+
+        assertThat(open("manual", "seen").uiState.value.canPlanFollowUp).isTrue()
+        assertThat(open("clinic", "theirs").uiState.value.canPlanFollowUp).isFalse()
+        val ahead = open("manual", "ahead")
+        assertThat(ahead.uiState.value.canPlanFollowUp).isFalse()
+        assertThat(ahead.uiState.value.reminder).isEqualTo(reminder)
+
+        // A reminder's link names the manual source by a placeholder, which is looked up on this phone.
+        val linked = open(MEDICAL_MANUAL_SOURCE, "ahead")
+        assertThat(linked.uiState.value.ref).isEqualTo(MedicalRecordRef("manual", "Encounter", "ahead"))
+        assertThat(open(MEDICAL_MANUAL_SOURCE, "nowhere").uiState.value.error).isEqualTo(ScreenError.NotFound)
+
+        linked.delete()
+
+        assertThat(linked.uiState.value.deleted).isTrue()
+        assertThat(reminders.stored["ahead"]?.isRemoved).isTrue()
     }
 
     @Test

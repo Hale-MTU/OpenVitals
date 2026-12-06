@@ -1460,7 +1460,45 @@
     <string name="medical_entry_clinic">Ambulatorio o ospedale</string>
     <string name="medical_entry_reference_new">Verrà salvato come nuovo record</string>
     <string name="medical_entry_qualification">Qualifica</string>
-    <string name="medical_entry_contact">Telefono o email</string>
+    <string name="medical_entry_phone">Telefono</string>
+    <string name="medical_entry_email">Email</string>
+    <string name="medical_entry_booking_link">Link di prenotazione</string>
+    <string name="medical_entry_link_invalid">Inserisci un indirizzo web, ad esempio clinic.example/booking.</string>
+    <string name="medical_contact_link">Link</string>
+    <string name="medical_followup_plan_action">Pianifica controllo</string>
+    <string name="medical_followup_title">Controllo</string>
+    <string name="medical_followup_remind">Ricordami di prenotare</string>
+    <string name="medical_followup_remind_none">Nessun promemoria</string>
+    <string name="medical_followup_remind_custom">Personalizzato</string>
+    <string name="medical_followup_days_before">Giorni prima della visita</string>
+    <string name="medical_followup_remind_on">Riceverai il promemoria il %1$s.</string>
+    <string name="medical_followup_remind_past">Quel giorno è già passato, quindi non verrà inviato alcun promemoria.</string>
+    <string name="medical_followup_permission">Consenti le notifiche per ricevere questo promemoria.</string>
+    <string name="medical_field_reminder">Promemoria</string>
+    <string name="visit_reminder_channel">Promemoria delle visite</string>
+    <string name="visit_reminder_channel_desc">Ti avvisa quando è il momento di prenotare una visita pianificata</string>
+    <string name="visit_reminder_title">Visita di controllo</string>
+    <string name="visit_reminder_body">È il momento di prenotare la visita pianificata.</string>
+    <plurals name="medical_followup_in_months">
+        <item quantity="one">Tra %d mese</item>
+        <item quantity="many">Tra %d mesi</item>
+        <item quantity="other">Tra %d mesi</item>
+    </plurals>
+    <plurals name="medical_followup_lead_days">
+        <item quantity="one">%d giorno prima</item>
+        <item quantity="many">%d giorni prima</item>
+        <item quantity="other">%d giorni prima</item>
+    </plurals>
+    <plurals name="medical_followup_lead_weeks">
+        <item quantity="one">%d settimana prima</item>
+        <item quantity="many">%d settimane prima</item>
+        <item quantity="other">%d settimane prima</item>
+    </plurals>
+    <plurals name="medical_followup_lead_months">
+        <item quantity="one">%d mese prima</item>
+        <item quantity="many">%d mesi prima</item>
+        <item quantity="other">%d mesi prima</item>
+    </plurals>
     <string name="medical_entry_address">Indirizzo</string>
     <string name="medical_entry_future_date">Solo qualcosa ancora da venire, come una visita programmata, può avere una data successiva a oggi.</string>
     <string name="medical_visit_acute">Ricovero acuto</string>

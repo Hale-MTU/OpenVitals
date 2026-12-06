@@ -2028,7 +2028,37 @@
     <string name="medical_entry_clinic">医療機関・病院</string>
     <string name="medical_entry_reference_new">新しい記録として保存されます</string>
     <string name="medical_entry_qualification">資格</string>
-    <string name="medical_entry_contact">電話番号またはメール</string>
+    <string name="medical_entry_phone">電話番号</string>
+    <string name="medical_entry_email">メール</string>
+    <string name="medical_entry_booking_link">予約リンク</string>
+    <string name="medical_entry_link_invalid">clinic.example/booking のようなウェブアドレスを入力してください。</string>
+    <string name="medical_contact_link">リンク</string>
+    <string name="medical_followup_plan_action">フォローアップを予定</string>
+    <string name="medical_followup_title">フォローアップ</string>
+    <string name="medical_followup_remind">予約のリマインダー</string>
+    <string name="medical_followup_remind_none">リマインダーなし</string>
+    <string name="medical_followup_remind_custom">カスタム</string>
+    <string name="medical_followup_days_before">受診日の何日前</string>
+    <string name="medical_followup_remind_on">%1$s にお知らせします。</string>
+    <string name="medical_followup_remind_past">その日はすでに過ぎているため、リマインダーは送信されません。</string>
+    <string name="medical_followup_permission">このリマインダーを受け取るには通知を許可してください。</string>
+    <string name="medical_field_reminder">リマインダー</string>
+    <string name="visit_reminder_channel">受診リマインダー</string>
+    <string name="visit_reminder_channel_desc">予定している受診の予約時期をお知らせします</string>
+    <string name="visit_reminder_title">フォローアップ受診</string>
+    <string name="visit_reminder_body">予定している受診を予約する時期です。</string>
+    <plurals name="medical_followup_in_months">
+        <item quantity="other">%dか月後</item>
+    </plurals>
+    <plurals name="medical_followup_lead_days">
+        <item quantity="other">%d日前</item>
+    </plurals>
+    <plurals name="medical_followup_lead_weeks">
+        <item quantity="other">%d週間前</item>
+    </plurals>
+    <plurals name="medical_followup_lead_months">
+        <item quantity="other">%dか月前</item>
+    </plurals>
     <string name="medical_entry_address">住所</string>
     <string name="medical_entry_future_date">今日より後の日付は、予定されている受診など、これから行うものにのみ設定できます。</string>
     <string name="medical_visit_acute">急性期入院</string>

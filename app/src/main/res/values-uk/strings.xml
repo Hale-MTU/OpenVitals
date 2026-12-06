@@ -2058,7 +2058,49 @@
     <string name="medical_entry_clinic">Клініка або лікарня</string>
     <string name="medical_entry_reference_new">Збережено як новий запис</string>
     <string name="medical_entry_qualification">Кваліфікація</string>
-    <string name="medical_entry_contact">Телефон або пошта</string>
+    <string name="medical_entry_phone">Телефон</string>
+    <string name="medical_entry_email">Пошта</string>
+    <string name="medical_entry_booking_link">Посилання для запису</string>
+    <string name="medical_entry_link_invalid">Введіть вебадресу, наприклад clinic.example/booking.</string>
+    <string name="medical_contact_link">Посилання</string>
+    <string name="medical_followup_plan_action">Запланувати повторний візит</string>
+    <string name="medical_followup_title">Повторний візит</string>
+    <string name="medical_followup_remind">Нагадати про запис</string>
+    <string name="medical_followup_remind_none">Без нагадування</string>
+    <string name="medical_followup_remind_custom">Власне</string>
+    <string name="medical_followup_days_before">Днів до візиту</string>
+    <string name="medical_followup_remind_on">Нагадування надійде %1$s.</string>
+    <string name="medical_followup_remind_past">Цей день уже минув, тому нагадування не буде надіслано.</string>
+    <string name="medical_followup_permission">Дозвольте сповіщення, щоб отримати це нагадування.</string>
+    <string name="medical_field_reminder">Нагадування</string>
+    <string name="visit_reminder_channel">Нагадування про візити</string>
+    <string name="visit_reminder_channel_desc">Повідомляє, коли час записатися на запланований візит</string>
+    <string name="visit_reminder_title">Повторний візит</string>
+    <string name="visit_reminder_body">Час записатися на запланований візит.</string>
+    <plurals name="medical_followup_in_months">
+        <item quantity="one">Через %d місяць</item>
+        <item quantity="few">Через %d місяці</item>
+        <item quantity="many">Через %d місяців</item>
+        <item quantity="other">Через %d місяця</item>
+    </plurals>
+    <plurals name="medical_followup_lead_days">
+        <item quantity="one">За %d день</item>
+        <item quantity="few">За %d дні</item>
+        <item quantity="many">За %d днів</item>
+        <item quantity="other">За %d дня</item>
+    </plurals>
+    <plurals name="medical_followup_lead_weeks">
+        <item quantity="one">За %d тиждень</item>
+        <item quantity="few">За %d тижні</item>
+        <item quantity="many">За %d тижнів</item>
+        <item quantity="other">За %d тижня</item>
+    </plurals>
+    <plurals name="medical_followup_lead_months">
+        <item quantity="one">За %d місяць</item>
+        <item quantity="few">За %d місяці</item>
+        <item quantity="many">За %d місяців</item>
+        <item quantity="other">За %d місяця</item>
+    </plurals>
     <string name="medical_entry_address">Адреса</string>
     <string name="medical_entry_future_date">Дата після сьогоднішньої може бути лише в чомусь, що ще попереду, наприклад у запланованому візиті.</string>
     <string name="medical_visit_acute">Гострий стаціонар</string>

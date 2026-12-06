@@ -181,7 +181,7 @@ object ManualFhirWriter {
                 ManualRecordKind.ORGANIZATION,
                 ManualRecordKind.LOCATION,
                 ManualRecordKind.PATIENT,
-                -> putAll(directoryFields(draft))
+                -> putAll(directoryFields(draft, stored))
             }
         }
     }
@@ -310,10 +310,10 @@ object ManualFhirWriter {
 
     /**
      * A doctor, a doctor's role, a clinic, a place, or the owner. Each takes its name, what the
-     * form adds to it, and a phone number or email address. FHIR gives a place one address and
-     * the others a list.
+     * form adds to it, and how it is reached, merged into [stored]'s by [ManualTelecom]. FHIR gives
+     * a place one address and the others a list.
      */
-    private fun directoryFields(draft: ManualRecordDraft): Map<String, JsonElement> = buildMap {
+    private fun directoryFields(draft: ManualRecordDraft, stored: JsonObject): Map<String, JsonElement> = buildMap {
         val name = draft.name.trim()
         val detail = draft.detail.trim().takeIf { it.isNotEmpty() }
         when (draft.kind) {
@@ -351,14 +351,7 @@ object ManualFhirWriter {
                 detail?.let { put("address", buildJsonArray { add(text(it)) }) }
             }
         }
-        draft.contact.trim().takeIf { it.isNotEmpty() }?.let { contact ->
-            put(
-                "telecom",
-                buildJsonArray {
-                    add(buildJsonObject { put("system", if ('@' in contact) "email" else "phone"); put("value", contact) })
-                },
-            )
-        }
+        ManualTelecom.write(draft, stored)?.let { put("telecom", it) }
     }
 
     /**

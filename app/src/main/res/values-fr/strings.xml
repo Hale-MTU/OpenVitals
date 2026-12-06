@@ -1699,7 +1699,45 @@
     <string name="medical_entry_clinic">Cabinet ou hôpital</string>
     <string name="medical_entry_reference_new">Enregistré comme nouvel élément</string>
     <string name="medical_entry_qualification">Qualification</string>
-    <string name="medical_entry_contact">Téléphone ou e-mail</string>
+    <string name="medical_entry_phone">Téléphone</string>
+    <string name="medical_entry_email">E-mail</string>
+    <string name="medical_entry_booking_link">Lien de prise de rendez-vous</string>
+    <string name="medical_entry_link_invalid">Saisissez une adresse web, par exemple clinic.example/booking.</string>
+    <string name="medical_contact_link">Lien</string>
+    <string name="medical_followup_plan_action">Planifier un suivi</string>
+    <string name="medical_followup_title">Suivi</string>
+    <string name="medical_followup_remind">Me rappeler de prendre rendez-vous</string>
+    <string name="medical_followup_remind_none">Aucun rappel</string>
+    <string name="medical_followup_remind_custom">Personnalisé</string>
+    <string name="medical_followup_days_before">Jours avant la visite</string>
+    <string name="medical_followup_remind_on">Vous recevrez le rappel le %1$s.</string>
+    <string name="medical_followup_remind_past">Ce jour est déjà passé : aucun rappel ne sera envoyé.</string>
+    <string name="medical_followup_permission">Autorisez les notifications pour recevoir ce rappel.</string>
+    <string name="medical_field_reminder">Rappel</string>
+    <string name="visit_reminder_channel">Rappels de visites</string>
+    <string name="visit_reminder_channel_desc">Vous prévient quand il est temps de prendre rendez-vous pour une visite prévue</string>
+    <string name="visit_reminder_title">Visite de suivi</string>
+    <string name="visit_reminder_body">Il est temps de prendre rendez-vous pour votre visite prévue.</string>
+    <plurals name="medical_followup_in_months">
+        <item quantity="one">Dans %d mois</item>
+        <item quantity="many">Dans %d mois</item>
+        <item quantity="other">Dans %d mois</item>
+    </plurals>
+    <plurals name="medical_followup_lead_days">
+        <item quantity="one">%d jour avant</item>
+        <item quantity="many">%d jours avant</item>
+        <item quantity="other">%d jours avant</item>
+    </plurals>
+    <plurals name="medical_followup_lead_weeks">
+        <item quantity="one">%d semaine avant</item>
+        <item quantity="many">%d semaines avant</item>
+        <item quantity="other">%d semaines avant</item>
+    </plurals>
+    <plurals name="medical_followup_lead_months">
+        <item quantity="one">%d mois avant</item>
+        <item quantity="many">%d mois avant</item>
+        <item quantity="other">%d mois avant</item>
+    </plurals>
     <string name="medical_entry_address">Adresse</string>
     <string name="medical_entry_future_date">Seul un élément encore à venir, comme une consultation prévue, peut avoir une date postérieure à aujourd\'hui.</string>
     <string name="medical_visit_acute">Hospitalisation aiguë</string>

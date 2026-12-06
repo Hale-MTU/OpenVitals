@@ -83,6 +83,18 @@ fun MedicalRecordEntryScreen(viewModel: MedicalRecordEntryViewModel, onDone: () 
                         item { MedicalOwnerCard(state.owner, viewModel::updateOwner) }
                     }
                     item { MedicalRecordEntryFields(draft, state.directory, LocalDate.now(), viewModel::update) }
+                    if (state.takesReminder) {
+                        item {
+                            VisitFollowUpCard(
+                                date = draft.date,
+                                lead = state.reminderLead,
+                                followUpFrom = state.followUpFrom,
+                                today = LocalDate.now(),
+                                onDate = { date -> viewModel.update { it.copy(date = date) } },
+                                onLead = viewModel::updateReminder,
+                            )
+                        }
+                    }
                     state.error?.let { error ->
                         item { Text(text = error.resolve().orEmpty(), color = MaterialTheme.colorScheme.error) }
                     }

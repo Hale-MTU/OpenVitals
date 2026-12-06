@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.File
+import java.time.Instant
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +25,7 @@ import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.data.repository.contract.MedicalDocumentsRepository
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsRepository
 import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
+import tech.mmarca.openvitals.data.repository.contract.VisitReminderRepository
 import tech.mmarca.openvitals.domain.medical.Dstu2ToR4
 import tech.mmarca.openvitals.domain.medical.FhirDate
 import tech.mmarca.openvitals.domain.medical.FhirResourceTypes
@@ -32,27 +34,35 @@ import tech.mmarca.openvitals.domain.medical.FhirSummaries
 import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.medical.MedicalRecordRows
+import tech.mmarca.openvitals.domain.medical.MedicalRecordSummary
 import tech.mmarca.openvitals.domain.medical.SummaryField
 import tech.mmarca.openvitals.domain.medical.SummaryValue
+import tech.mmarca.openvitals.domain.medical.VisitReminder
 import tech.mmarca.openvitals.domain.medical.shc.SmartHealthCards
 import tech.mmarca.openvitals.domain.model.MedicalCategory
 import tech.mmarca.openvitals.domain.model.MedicalDocument
 import tech.mmarca.openvitals.domain.model.MedicalRecordRef
 import tech.mmarca.openvitals.navigation.MEDICAL_ID_ARG
+import tech.mmarca.openvitals.navigation.MEDICAL_MANUAL_SOURCE
 import tech.mmarca.openvitals.navigation.MEDICAL_SOURCE_ARG
 import tech.mmarca.openvitals.navigation.MEDICAL_TYPE_ARG
 
 /**
  * A value to show. [text] is null when it names a record this app may not read: the
  * screen then says access to [needsAccess] is needed. [caption] names a code system. [timing]
- * is how often a medication is taken, which the screen puts into words.
+ * is how often a medication is taken, which the screen puts into words. [contact] is a way to
+ * reach a doctor or a clinic, which the screen opens.
  */
 data class MedicalValue(
     val text: String?,
     val caption: String? = null,
     val needsAccess: MedicalCategory? = null,
     val timing: SummaryValue.Timing? = null,
+    val contact: SummaryValue.Contact? = null,
 )
+
+/** How one doctor, clinic or place a record names is reached. [name] is that record's title. */
+data class MedicalContactGroup(val name: String, val contacts: List<SummaryValue.Contact>)
 
 /** A detail row. [label] replaces the field's own label, as each part of a blood pressure reading does. */
 data class MedicalDetailRow(val field: SummaryField, val value: MedicalValue, val label: String? = null)
@@ -71,6 +81,8 @@ data class MedicalRecordDetailUiState(
     val value: String? = null,
     val flag: String? = null,
     val details: List<MedicalDetailRow> = emptyList(),
+    /** How each doctor, clinic and place the record names is reached, in the order it names them. */
+    val contacts: List<MedicalContactGroup> = emptyList(),
     val sourceName: String? = null,
     val sourceUri: String? = null,
     val writtenByThisApp: Boolean = false,
@@ -87,7 +99,16 @@ data class MedicalRecordDetailUiState(
     val isMedication: Boolean = false,
     /** The tracked medication this record belongs to, when there is one. Its page is then the place to edit it. */
     val trackedMedicationId: String? = null,
-)
+    /** The reminder to book this visit, when it is a planned one that has one. */
+    val reminder: VisitReminder? = null,
+) {
+    /** A visit typed in this app that has taken place, or was to: a follow-up can be planned from it. */
+    val canPlanFollowUp: Boolean
+        get() = typedHere && resourceType == ManualRecordKind.VISIT.resourceType && status !in ManualRecordKind.VISIT.futureStatuses
+
+    /** A record entered in this app's own forms, which they can edit. */
+    val typedHere: Boolean get() = writtenByThisApp && sourceUri == ManualFhirWriter.SourceBaseUri
+}
 
 /** One record: its curated fields, where it came from, and its raw FHIR. Nothing is computed from it. */
 @HiltViewModel
@@ -97,6 +118,7 @@ class MedicalRecordDetailViewModel(
     private val ref: MedicalRecordRef?,
     private val documents: MedicalDocumentsRepository? = null,
     private val medications: MedicationRepository? = null,
+    private val reminders: VisitReminderRepository? = null,
 ) : ViewModel() {
 
     @Inject
@@ -106,11 +128,13 @@ class MedicalRecordDetailViewModel(
         savedStateHandle: SavedStateHandle,
         documents: MedicalDocumentsRepository,
         medications: MedicationRepository,
+        reminders: VisitReminderRepository,
     ) : this(
         repository = repository,
         dispatchers = dispatchers,
         documents = documents,
         medications = medications,
+        reminders = reminders,
         ref = run {
             val source = savedStateHandle.get<String>(MEDICAL_SOURCE_ARG)
             val type = savedStateHandle.get<String>(MEDICAL_TYPE_ARG)
@@ -134,7 +158,7 @@ class MedicalRecordDetailViewModel(
         }
         loadCoordinator.launch(viewModelScope) load@{
             _uiState.update { it.copy(isLoading = true, error = null) }
-            runCatching { build(ref) }
+            runCatching { target(ref)?.let { build(it) } ?: notFound(ref) }
                 .onSuccess { state ->
                     if (isCurrent) _uiState.value = state
                 }
@@ -151,16 +175,22 @@ class MedicalRecordDetailViewModel(
         val current = _uiState.value
         if (current.isLoading || current.error != null || current.deleted) return
         loadCoordinator.launch(viewModelScope) refresh@{
-            val fresh = runCatching { build(ref) }.getOrElse { if (it is CancellationException) throw it else return@refresh }
+            val fresh = runCatching { target(ref)?.let { build(it) } }.getOrElse { if (it is CancellationException) throw it else null }
+                ?: return@refresh
             if (isCurrent) _uiState.value = fresh
         }
     }
 
     /** Only this app's records offer it: Health Connect refuses to delete another app's. */
     fun delete() {
-        val ref = ref ?: return
+        // The ref the record was read with: a link from a reminder names the manual source by a placeholder.
+        val ref = _uiState.value.ref ?: return
         viewModelScope.launch {
-            runCatching { repository.delete(listOf(ref)) }
+            runCatching {
+                repository.delete(listOf(ref))
+                // A deleted visit takes its reminder with it.
+                if (ref.resourceType == ManualRecordKind.VISIT.resourceType) reminders?.remove(ref.resourceId, Instant.now())
+            }
                 .onSuccess { _uiState.update { it.copy(deleted = true) } }
                 .onFailure { failure ->
                     if (failure is CancellationException) throw failure
@@ -175,16 +205,30 @@ class MedicalRecordDetailViewModel(
         _uiState.update { it.copy(deleteError = null) }
     }
 
+    /**
+     * Where [ref] is on this phone. A link from a reminder names the manual source by
+     * [MEDICAL_MANUAL_SOURCE], since Health Connect gives it a different id on each phone. Null
+     * when this phone has no manual source.
+     */
+    private suspend fun target(ref: MedicalRecordRef): MedicalRecordRef? {
+        if (ref.dataSourceId != MEDICAL_MANUAL_SOURCE) return ref
+        val manual = repository.ownSources().firstOrNull { FhirSourceGrouper.sameBase(it.fhirBaseUri, ManualFhirWriter.SourceBaseUri) }
+        return manual?.let { ref.copy(dataSourceId = it.id) }
+    }
+
+    private fun notFound(ref: MedicalRecordRef) =
+        MedicalRecordDetailUiState(ref = ref, isLoading = false, error = ScreenError.NotFound, resourceType = ref.resourceType)
+
     private suspend fun build(ref: MedicalRecordRef): MedicalRecordDetailUiState {
-        val record = repository.readRecords(listOf(ref)).firstOrNull()
-            ?: return MedicalRecordDetailUiState(ref = ref, isLoading = false, error = ScreenError.NotFound, resourceType = ref.resourceType)
+        val record = repository.readRecords(listOf(ref)).firstOrNull() ?: return notFound(ref)
         val summary = withContext(dispatchers.default) { FhirSummaries.summarize(record.json) }
         val readable = readOrNothing { repository.readableCategories() }.toSet()
         val references = (listOfNotNull(summary.title) + summary.details.map { it.value })
             .filterIsInstance<SummaryValue.Reference>()
             .mapNotNull { MedicalRecordRows.refOf(ref.dataSourceId, it.reference) }
             .distinct()
-        val names = namesOf(references)
+        val named = summariesOf(references)
+        val names = named.mapNotNull { (target, summary) -> summary.titleText?.let { target to it } }.toMap()
         val source = readOrNothing { repository.allSources() }.firstOrNull { it.id == ref.dataSourceId }
             ?: readOrNothing { repository.ownSources() }.firstOrNull { it.id == ref.dataSourceId }
         val own = readOrNothing { repository.ownSources() }.any { it.id == ref.dataSourceId }
@@ -203,6 +247,9 @@ class MedicalRecordDetailViewModel(
             value = summary.value,
             flag = summary.flag,
             details = summary.details.map { MedicalDetailRow(it.field, value(it.value), it.label) },
+            contacts = references.mapNotNull { target -> named[target]?.let(::contactGroup) },
+            reminder = reminders?.takeIf { ref.resourceType == ManualRecordKind.VISIT.resourceType && summary.status in ManualRecordKind.VISIT.futureStatuses }
+                ?.find(ref.resourceId),
             sourceName = source?.displayName,
             sourceUri = source?.fhirBaseUri,
             writtenByThisApp = own,
@@ -217,7 +264,6 @@ class MedicalRecordDetailViewModel(
     private fun tagged(json: String, check: (JsonObject) -> Boolean): Boolean =
         runCatching { check(Json.parseToJsonElement(json).jsonObject) }.getOrDefault(false)
 
-    /** The title of each named record that exists and can be read. One unreadable record does not hide the rest. */
     /**
      * The medication this record belongs to: the one that has its id, for a medication entered by
      * hand, which is the tracker's own copy; or the one that was tracked from it.
@@ -235,13 +281,21 @@ class MedicalRecordDetailViewModel(
         }?.id
     }
 
-    private suspend fun namesOf(refs: List<MedicalRecordRef>): Map<MedicalRecordRef, String> {
+    /** The summary of each named record that exists and can be read. One unreadable record does not hide the rest. */
+    private suspend fun summariesOf(refs: List<MedicalRecordRef>): Map<MedicalRecordRef, MedicalRecordSummary> {
         if (refs.isEmpty()) return emptyMap()
         val records = runCatching { repository.readRecords(refs) }.getOrElse { failure ->
             if (failure is CancellationException) throw failure
             refs.flatMap { ref -> readOrNothing { repository.readRecords(listOf(ref)) } }
         }
-        return records.mapNotNull { record -> FhirSummaries.summarize(record.json).titleText?.let { record.ref to it } }.toMap()
+        return withContext(dispatchers.default) { records.associate { it.ref to FhirSummaries.summarize(it.json) } }
+    }
+
+    /** How the doctor, clinic or place [named] is reached, or null when its record says no way. */
+    private fun contactGroup(named: MedicalRecordSummary): MedicalContactGroup? {
+        val contacts = named.details.mapNotNull { it.value as? SummaryValue.Contact }
+        val name = named.titleText ?: return null
+        return MedicalContactGroup(name, contacts).takeIf { contacts.isNotEmpty() }
     }
 
     private companion object {
@@ -261,6 +315,7 @@ internal fun medicalValue(
 ): MedicalValue = when (value) {
     is SummaryValue.Text -> MedicalValue(value.text, value.caption)
     is SummaryValue.Timing -> MedicalValue(text = null, timing = value)
+    is SummaryValue.Contact -> MedicalValue(value.value, contact = value)
     is SummaryValue.Reference -> {
         val target = MedicalRecordRows.refOf(dataSourceId, value.reference)
         val name = target?.let { names[it] } ?: value.display

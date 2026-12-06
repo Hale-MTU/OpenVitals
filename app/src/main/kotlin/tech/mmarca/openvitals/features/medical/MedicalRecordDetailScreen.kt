@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
@@ -38,6 +39,7 @@ import tech.mmarca.openvitals.core.presentation.resolve
 import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.medical.SummaryField
+import tech.mmarca.openvitals.domain.medical.VisitReminder
 import tech.mmarca.openvitals.domain.model.MedicalDocument
 import tech.mmarca.openvitals.domain.model.MedicalRecordRef
 import tech.mmarca.openvitals.domain.usecase.MedicalExportScope
@@ -72,6 +74,8 @@ fun MedicalRecordDetailScreen(
     onTrackMedication: ((MedicalRecordRef) -> Unit)? = null,
     onOpenMedication: ((String) -> Unit)? = null,
     onEditMedication: ((String) -> Unit)? = null,
+    /** Plans a visit that follows the one named. Null where a visit cannot be added. */
+    onPlanFollowUp: ((String) -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -111,7 +115,7 @@ fun MedicalRecordDetailScreen(
             else -> MedicalRecordDetailContent(
                 state = state,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
-                medicationAction = medicationAction(state, onTrackMedication, onOpenMedication),
+                medicationAction = medicationAction(state, onTrackMedication, onOpenMedication) ?: followUpAction(state, onPlanFollowUp),
             )
         }
     }
@@ -133,6 +137,12 @@ private fun medicationAction(
         tracked == null && onTrackMedication != null -> ({ MedicationTrackerButton(R.string.medications_track_this) { onTrackMedication(ref) } })
         else -> null
     }
+}
+
+/** A visit typed in this app offers the visit planned to follow it. */
+private fun followUpAction(state: MedicalRecordDetailUiState, onPlanFollowUp: ((String) -> Unit)?): (@Composable () -> Unit)? {
+    val ref = state.ref?.takeIf { state.canPlanFollowUp } ?: return null
+    return onPlanFollowUp?.let { plan -> ({ MedicationTrackerButton(R.string.medical_followup_plan_action) { plan(ref.resourceId) } }) }
 }
 
 @Composable
@@ -175,6 +185,7 @@ internal fun MedicalRecordDetailContent(
                     state.date?.let {
                         DetailRow(stringResource(R.string.medical_record_date), it.displayText(dateTimeFormatterProvider.mediumDate()))
                     }
+                    state.reminder?.let { reminder -> ReminderRow(reminder, dateTimeFormatterProvider) }
                     state.value?.let { value ->
                         // The flag is the one the source set. Nothing is computed here.
                         val flag = state.flag?.let { fhirCodeLabelRes(SummaryField.INTERPRETATION, it)?.let { res -> stringResource(res) } ?: it }
@@ -188,12 +199,22 @@ internal fun MedicalRecordDetailContent(
             item {
                 DetailSectionCard(title = stringResource(R.string.medical_record_details), modifier = sectionModifier) {
                     state.details.forEach { row ->
-                        DetailRow(
-                            label = row.label ?: stringResource(row.field.labelRes),
-                            value = valueText(row.field, row.value, dateTimeFormatterProvider),
-                        )
+                        val contact = row.value.contact
+                        if (contact != null) {
+                            MedicalContactRow(contact, typedHere = state.typedHere)
+                        } else {
+                            DetailRow(
+                                label = row.label ?: stringResource(row.field.labelRes),
+                                value = valueText(row.field, row.value, dateTimeFormatterProvider),
+                            )
+                        }
                     }
                 }
+            }
+        }
+        items(state.contacts, key = { it.name }) { group ->
+            DetailSectionCard(title = group.name, modifier = sectionModifier) {
+                group.contacts.forEach { MedicalContactRow(it, typedHere = state.typedHere) }
             }
         }
         item {
@@ -235,6 +256,14 @@ internal fun MedicalRecordDetailContent(
             }
         }
     }
+}
+
+/** "1 month before · 15 Feb 2027": how long before the visit its reminder comes, and the day that is. */
+@Composable
+private fun ReminderRow(reminder: VisitReminder, dateTimeFormatterProvider: DateTimeFormatterProvider) {
+    val lead = reminder.lead ?: return
+    val day = reminder.remindOn?.format(dateTimeFormatterProvider.mediumDate())
+    DetailRow(stringResource(R.string.medical_field_reminder), listOfNotNull(leadText(lead), day).joinToString(" · "))
 }
 
 /** Export once the record has loaded. Delete only for a record this app wrote; edit only for one typed in here. */

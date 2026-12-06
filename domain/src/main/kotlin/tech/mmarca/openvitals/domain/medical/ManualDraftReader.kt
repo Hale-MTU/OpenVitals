@@ -155,9 +155,14 @@ internal object ManualDraftReader {
         }
     }
 
-    /** A doctor, a role, a clinic, a place or the owner, with its first phone number or email address. */
+    /** A doctor, a role, a clinic, a place or the owner, with its first phone number, email address and link. */
     private fun directoryDraftOf(kind: ManualRecordKind, json: JsonObject): ManualRecordDraft {
-        val draft = ManualRecordDraft(kind = kind, contact = json.objects("telecom").firstOrNull()?.string("value").orEmpty())
+        val draft = ManualRecordDraft(
+            kind = kind,
+            phone = ManualTelecom.value(json, ContactSystem.PHONE),
+            email = ManualTelecom.value(json, ContactSystem.EMAIL),
+            bookingLink = ManualTelecom.value(json, ContactSystem.LINK),
+        )
         return when (kind) {
             ManualRecordKind.PRACTITIONER -> draft.copy(
                 name = practitionerName(json).orEmpty(),

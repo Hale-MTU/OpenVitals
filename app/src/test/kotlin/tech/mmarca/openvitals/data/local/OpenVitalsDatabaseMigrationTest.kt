@@ -85,6 +85,23 @@ class OpenVitalsDatabaseMigrationTest {
     }
 
     @Test
+    fun `version twenty-three adds the visit reminders, one a visit, whose lead may be empty for a removed one`() {
+        val statements = mutableListOf<String>()
+        val db = mockk<SupportSQLiteDatabase>(relaxed = true)
+        every { db.execSQL(any()) } answers { statements += firstArg<String>() }
+
+        OpenVitalsDatabase.MIGRATION_23_24.migrate(db)
+
+        val table = statements.single()
+        assertEquals(23, OpenVitalsDatabase.MIGRATION_23_24.startVersion)
+        assertEquals(24, OpenVitalsDatabase.MIGRATION_23_24.endVersion)
+        assertTrue(table.contains("CREATE TABLE IF NOT EXISTS `visit_reminders`"))
+        assertTrue(table.contains("PRIMARY KEY(`visit_id`)"))
+        assertTrue(table.contains("`lead_count` INTEGER,"))
+        assertTrue(table.contains("`updated_at_millis` INTEGER NOT NULL,"))
+    }
+
+    @Test
     fun `version eighteen adds the medication tables, each keyed so a dose or a time cannot be there twice`() {
         val statements = mutableListOf<String>()
         val db = mockk<SupportSQLiteDatabase>(relaxed = true)

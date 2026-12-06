@@ -39,6 +39,7 @@ internal fun NavGraphBuilder.medicalRecordsRoutes(
         arguments = listOf(
             navArgument(MEDICAL_ENTRY_KIND_ARG) { type = NavType.StringType },
             navArgument(MEDICAL_ENTRY_ID_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
+            navArgument(MEDICAL_ENTRY_FOLLOW_UP_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
         ),
     ) {
         MedicalRecordEntryScreen(viewModel = hiltViewModel(), onDone = { navController.popBackStack() })
@@ -88,6 +89,7 @@ internal fun NavGraphBuilder.medicalRecordsRoutes(
             dateTimeFormatterProvider = dateTimeFormatterProvider,
             onDeleted = { navController.popBackStack() },
             onEdit = { kind, id -> navController.navigate(Screen.MedicalRecordEntry.createRoute(kind, id)) { launchSingleTop = true } },
+            onPlanFollowUp = { id -> navController.navigate(Screen.MedicalRecordEntry.createFollowUpRoute(id)) { launchSingleTop = true } },
             onTrackMedication = { ref -> navController.navigate(Screen.MedicationEditor.createRouteFromRecord(ref)) { launchSingleTop = true } },
             onOpenMedication = { id -> navController.navigate(Screen.MedicationDetail.createRoute(id)) { launchSingleTop = true } },
             onEditMedication = { id -> navController.navigate(Screen.MedicationEditor.createRoute(id)) { launchSingleTop = true } },

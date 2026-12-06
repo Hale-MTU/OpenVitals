@@ -22,6 +22,8 @@ import tech.mmarca.openvitals.data.local.food.FoodNutrientEntity
 import tech.mmarca.openvitals.data.local.medical.MedicalDocumentDao
 import tech.mmarca.openvitals.data.local.medical.MedicalDocumentEntity
 import tech.mmarca.openvitals.data.local.medical.MedicalDocumentRecordEntity
+import tech.mmarca.openvitals.data.local.medical.VisitReminderDao
+import tech.mmarca.openvitals.data.local.medical.VisitReminderEntity
 import tech.mmarca.openvitals.data.local.medication.MedicationDao
 import tech.mmarca.openvitals.data.local.medication.MedicationDoseEntity
 import tech.mmarca.openvitals.data.local.medication.MedicationEntity
@@ -53,6 +55,7 @@ import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyCursorEntity
         MedicationScheduleTimeEntity::class,
         MedicationDoseEntity::class,
         MedicationReminderSlotEntity::class,
+        VisitReminderEntity::class,
     ],
     version = OpenVitalsDatabase.VERSION,
     exportSchema = true,
@@ -78,10 +81,12 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
 
     abstract fun medicationDao(): MedicationDao
 
+    abstract fun visitReminderDao(): VisitReminderDao
+
 
     companion object {
         /** Raise it with a new migration in [ALL_MIGRATIONS], and commit the schema file Room then writes. */
-        const val VERSION = 23
+        const val VERSION = 24
 
         val MIGRATION_1_3 = beverageMigration(1)
         val MIGRATION_2_3 = beverageMigration(2)
@@ -285,6 +290,16 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
         }
 
         /**
+         * The reminders to book planned visits. Creation only: no visit had a reminder before, so
+         * there is nothing to backfill.
+         */
+        val MIGRATION_23_24 = object : Migration(23, 24) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                createVisitRemindersTable(db)
+            }
+        }
+
+        /**
          * Every migration, in one place. The database builder takes this list, so a migration
          * cannot be written and then left out of it.
          */
@@ -312,6 +327,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                 MIGRATION_20_21,
                 MIGRATION_21_22,
                 MIGRATION_22_23,
+                MIGRATION_23_24,
             )
 
         /** `ALTER TABLE ADD COLUMN`, skipped when an earlier creation already carries the column. */
@@ -643,6 +659,22 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                     `follow_up_at_millis` INTEGER,
                     `snoozed_until_millis` INTEGER,
                     PRIMARY KEY(`medication_id`, `slot`)
+                )
+                """.trimIndent()
+            )
+        }
+
+        private fun createVisitRemindersTable(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `visit_reminders` (
+                    `visit_id` TEXT NOT NULL,
+                    `lead_count` INTEGER,
+                    `lead_unit` TEXT,
+                    `remind_on_epoch_day` INTEGER,
+                    `updated_at_millis` INTEGER NOT NULL,
+                    `notified_at_millis` INTEGER,
+                    PRIMARY KEY(`visit_id`)
                 )
                 """.trimIndent()
             )

@@ -1692,7 +1692,37 @@
     <string name="medical_entry_clinic">诊所或医院</string>
     <string name="medical_entry_reference_new">将另存为新记录</string>
     <string name="medical_entry_qualification">资质</string>
-    <string name="medical_entry_contact">电话或邮箱</string>
+    <string name="medical_entry_phone">电话</string>
+    <string name="medical_entry_email">邮箱</string>
+    <string name="medical_entry_booking_link">预约链接</string>
+    <string name="medical_entry_link_invalid">请输入网址，例如 clinic.example/booking。</string>
+    <string name="medical_contact_link">链接</string>
+    <string name="medical_followup_plan_action">安排复诊</string>
+    <string name="medical_followup_title">复诊</string>
+    <string name="medical_followup_remind">提醒我预约</string>
+    <string name="medical_followup_remind_none">不提醒</string>
+    <string name="medical_followup_remind_custom">自定义</string>
+    <string name="medical_followup_days_before">就诊前天数</string>
+    <string name="medical_followup_remind_on">将于 %1$s 提醒你。</string>
+    <string name="medical_followup_remind_past">该日期已过，因此不会发送提醒。</string>
+    <string name="medical_followup_permission">请允许通知以接收此提醒。</string>
+    <string name="medical_field_reminder">提醒</string>
+    <string name="visit_reminder_channel">就诊提醒</string>
+    <string name="visit_reminder_channel_desc">在该预约计划中的就诊时提醒你</string>
+    <string name="visit_reminder_title">复诊</string>
+    <string name="visit_reminder_body">该预约计划中的就诊了。</string>
+    <plurals name="medical_followup_in_months">
+        <item quantity="other">%d 个月后</item>
+    </plurals>
+    <plurals name="medical_followup_lead_days">
+        <item quantity="other">提前 %d 天</item>
+    </plurals>
+    <plurals name="medical_followup_lead_weeks">
+        <item quantity="other">提前 %d 周</item>
+    </plurals>
+    <plurals name="medical_followup_lead_months">
+        <item quantity="other">提前 %d 个月</item>
+    </plurals>
     <string name="medical_entry_address">地址</string>
     <string name="medical_entry_future_date">只有尚未发生的事项（如已预约的就诊）才能使用今天之后的日期。</string>
     <string name="medical_visit_acute">急症住院</string>

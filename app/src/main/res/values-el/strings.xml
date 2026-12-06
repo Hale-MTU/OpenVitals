@@ -2077,7 +2077,41 @@
     <string name="medical_entry_clinic">Κλινική ή νοσοκομείο</string>
     <string name="medical_entry_reference_new">Αποθηκεύτηκε ως νέα εγγραφή</string>
     <string name="medical_entry_qualification">Επαγγελματικός τίτλος</string>
-    <string name="medical_entry_contact">Τηλέφωνο ή email</string>
+    <string name="medical_entry_phone">Τηλέφωνο</string>
+    <string name="medical_entry_email">Email</string>
+    <string name="medical_entry_booking_link">Σύνδεσμος κράτησης</string>
+    <string name="medical_entry_link_invalid">Εισαγάγετε μια διεύθυνση ιστού, όπως clinic.example/booking.</string>
+    <string name="medical_contact_link">Σύνδεσμος</string>
+    <string name="medical_followup_plan_action">Προγραμματισμός επανεξέτασης</string>
+    <string name="medical_followup_title">Επανεξέταση</string>
+    <string name="medical_followup_remind">Υπενθύμιση για κράτηση</string>
+    <string name="medical_followup_remind_none">Χωρίς υπενθύμιση</string>
+    <string name="medical_followup_remind_custom">Προσαρμοσμένο</string>
+    <string name="medical_followup_days_before">Ημέρες πριν από την επίσκεψη</string>
+    <string name="medical_followup_remind_on">Θα λάβετε υπενθύμιση στις %1$s.</string>
+    <string name="medical_followup_remind_past">Αυτή η ημέρα έχει ήδη περάσει, οπότε δεν θα σταλεί υπενθύμιση.</string>
+    <string name="medical_followup_permission">Επιτρέψτε τις ειδοποιήσεις για να λάβετε αυτή την υπενθύμιση.</string>
+    <string name="medical_field_reminder">Υπενθύμιση</string>
+    <string name="visit_reminder_channel">Υπενθυμίσεις επισκέψεων</string>
+    <string name="visit_reminder_channel_desc">Σας ενημερώνει όταν είναι ώρα να κλείσετε μια προγραμματισμένη επίσκεψη</string>
+    <string name="visit_reminder_title">Επίσκεψη επανεξέτασης</string>
+    <string name="visit_reminder_body">Είναι ώρα να κλείσετε την προγραμματισμένη επίσκεψή σας.</string>
+    <plurals name="medical_followup_in_months">
+        <item quantity="one">Σε %d μήνα</item>
+        <item quantity="other">Σε %d μήνες</item>
+    </plurals>
+    <plurals name="medical_followup_lead_days">
+        <item quantity="one">%d ημέρα πριν</item>
+        <item quantity="other">%d ημέρες πριν</item>
+    </plurals>
+    <plurals name="medical_followup_lead_weeks">
+        <item quantity="one">%d εβδομάδα πριν</item>
+        <item quantity="other">%d εβδομάδες πριν</item>
+    </plurals>
+    <plurals name="medical_followup_lead_months">
+        <item quantity="one">%d μήνα πριν</item>
+        <item quantity="other">%d μήνες πριν</item>
+    </plurals>
     <string name="medical_entry_address">Διεύθυνση</string>
     <string name="medical_entry_future_date">Μόνο κάτι που πρόκειται να συμβεί, όπως μια προγραμματισμένη επίσκεψη, μπορεί να έχει ημερομηνία μετά τη σημερινή.</string>
     <string name="medical_visit_acute">Οξεία νοσηλεία</string>
