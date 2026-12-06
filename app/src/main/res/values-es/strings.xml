@@ -4155,4 +4155,13 @@
     <string name="backup_error_read">No se pudo leer el archivo.</string>
     <string name="backup_error_restore">La restauración se detuvo antes de terminar. Lo añadido se conserva. Vuelve a ejecutarla para añadir el resto.</string>
     <string name="backup_error_recording">Hay una grabación de actividad en curso. Termínala o descártala primero.</string>
+    <string name="backup_include_data_title">Datos de salud</string>
+    <string name="backup_include_data_body">Tus registros de Health Connect y lo que OpenVitals guarda por su cuenta: el diario del ciclo, los medicamentos, tus bebidas y alimentos y los marcadores de entrenamiento.</string>
+    <string name="backup_include_settings_title">Ajustes</string>
+    <string name="backup_include_settings_body">Unidades, apariencia, objetivos, la disposición del panel, recordatorios y tus perfiles. No incluye el bloqueo de la app, los dispositivos vinculados ni los widgets de la pantalla de inicio.</string>
+    <string name="backup_restore_data_body">Añade los registros de la copia a este teléfono.</string>
+    <string name="backup_restore_settings_body">Los ajustes de la copia sustituyen a los de este teléfono.</string>
+    <string name="backup_settings_restart_note">Los ajustes restaurados se aplican cuando OpenVitals se inicia de nuevo.</string>
+    <string name="backup_restart_action">Reiniciar OpenVitals</string>
+    <string name="backup_restart_later">Más tarde</string>
 </resources>

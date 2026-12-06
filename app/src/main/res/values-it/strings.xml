@@ -4152,4 +4152,13 @@
     <string name="backup_error_read">Impossibile leggere il file.</string>
     <string name="backup_error_restore">Il ripristino si è interrotto prima della fine. Ciò che è stato aggiunto resta. Eseguilo di nuovo per aggiungere il resto.</string>
     <string name="backup_error_recording">È in corso la registrazione di un\'attività. Prima terminala o scartala.</string>
+    <string name="backup_include_data_title">Dati sulla salute</string>
+    <string name="backup_include_data_body">I tuoi dati di Health Connect e ciò che OpenVitals conserva da sé: il diario del ciclo, i farmaci, le tue bevande e i tuoi alimenti e i marcatori degli allenamenti.</string>
+    <string name="backup_include_settings_title">Impostazioni</string>
+    <string name="backup_include_settings_body">Unità, aspetto, obiettivi, disposizione della dashboard, promemoria e i tuoi profili. Esclusi il blocco dell’app, i dispositivi associati e i widget della schermata Home.</string>
+    <string name="backup_restore_data_body">Aggiungi i dati del backup a questo telefono.</string>
+    <string name="backup_restore_settings_body">Le impostazioni del backup sostituiscono quelle di questo telefono.</string>
+    <string name="backup_settings_restart_note">Le impostazioni ripristinate valgono al prossimo avvio di OpenVitals.</string>
+    <string name="backup_restart_action">Riavvia OpenVitals</string>
+    <string name="backup_restart_later">Più tardi</string>
 </resources>

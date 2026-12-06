@@ -24,6 +24,8 @@ import tech.mmarca.openvitals.core.performance.DispatcherProvider
 import tech.mmarca.openvitals.features.devicesync.DeviceSyncStores
 import tech.mmarca.openvitals.features.devicesync.SyncRange
 import tech.mmarca.openvitals.features.devicesync.healthReadPermission
+import tech.mmarca.openvitals.features.devicesync.protocol.SyncRecordStore
+import tech.mmarca.openvitals.features.devicesync.store.CompositeSyncStore
 import tech.mmarca.openvitals.features.devicesync.store.FileSyncTypes
 import tech.mmarca.openvitals.features.devicesync.syncableTypePermissionSuffix
 import tech.mmarca.openvitals.features.devicesync.window
@@ -43,6 +45,7 @@ import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRe
 class BackupViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val stores: DeviceSyncStores,
+    private val settings: BackupSettings,
     private val documents: BackupDocuments,
     private val recordingController: ActivityRecordingController,
     private val dispatchers: DispatcherProvider,
@@ -71,14 +74,15 @@ class BackupViewModel @Inject constructor(
     fun refreshAccess() {
         viewModelScope.launch {
             val access = stores.typeAccess() ?: return@launch
-            val available = access.readWrite
+            // The settings are the app's own: no grant stands between them and a backup.
+            val available = access.readWrite + SettingsBackupTypes.all
             val asked = stores.healthPermissionsToRequest()
             // A type counts as missing when it can be asked for and one half is not held.
             val missing = syncableTypePermissionSuffix.any { (type, suffix) -> healthReadPermission(suffix) in asked && type !in available }
             val fileBytes = stores.heldFileBytes()
             _uiState.update { state ->
                 state.copy(
-                    exportableTypes = access.readable,
+                    exportableTypes = access.readable + SettingsBackupTypes.all,
                     availableTypes = available,
                     accessMissing = missing,
                     heldFileBytes = fileBytes,
@@ -93,7 +97,18 @@ class BackupViewModel @Inject constructor(
 
     fun beginExport() = _uiState.update { it.copy(step = BackupStep.EXPORT_PASSWORD, error = null) }
 
+    fun setIncludeData(include: Boolean) = _uiState.update { it.copy(includeData = include) }
+
+    fun setIncludeSettings(include: Boolean) = _uiState.update { it.copy(includeSettings = include) }
+
     fun setIncludeFiles(include: Boolean) = _uiState.update { it.copy(includeFiles = include) }
+
+    fun setRestoreData(restore: Boolean) = _uiState.update { it.copy(restoreData = restore) }
+
+    fun setRestoreSettings(restore: Boolean) = _uiState.update { it.copy(restoreSettings = restore) }
+
+    /** Starts the app again after a restore of settings. */
+    fun restartApp() = settings.restartApp()
 
     fun setOverwriteExisting(overwrite: Boolean) = _uiState.update { it.copy(overwriteExisting = overwrite) }
 
@@ -103,7 +118,14 @@ class BackupViewModel @Inject constructor(
         val state = _uiState.value
         // Whatever can be read goes in, also what this phone may not write: another phone may.
         val available = state.exportableTypes ?: return
-        val types = if (state.includeFiles) available else available - FileSyncTypes.all.toSet()
+        val types = available.filterTo(mutableSetOf()) { type ->
+            when (type) {
+                in SettingsBackupTypes.all -> state.includeSettings
+                in FileSyncTypes.all -> state.includeFiles
+                else -> state.includeData
+            }
+        }
+        if (types.isEmpty()) return
         if (!begin(BackupTask.EXPORTING, BackupStep.EXPORT_PASSWORD)) return
         val mine = run
         job = viewModelScope.launch {
@@ -122,7 +144,7 @@ class BackupViewModel @Inject constructor(
                             ),
                         )
                         val sessionStores = stores.create(window.first, window.second, rewriteExisting = false)
-                        exportBackup(sessionStores.all, sessionStores.files, types, writer, ::onProgress)
+                        exportBackup(withSettings(sessionStores.all, types), sessionStores.files, types, writer, ::onProgress)
                     }
                 }
                 Log.i(TAG, "export done: ${counts.values.sum()} items of ${counts.size} types")
@@ -192,7 +214,10 @@ class BackupViewModel @Inject constructor(
         val password = restorePassword ?: return
         val read = contents ?: return
         val state = _uiState.value
-        val available = state.availableTypes.orEmpty()
+        // What the user left out is not part of this restore, and not counted as not restored.
+        fun chosen(type: String) = if (type in SettingsBackupTypes.all) state.restoreSettings else state.restoreData
+        val available = state.availableTypes.orEmpty().filterTo(mutableSetOf(), ::chosen)
+        if (available.isEmpty()) return
         if (!begin(BackupTask.RESTORING, BackupStep.RESTORE_PREVIEW)) return
         val mine = run
         job = viewModelScope.launch {
@@ -201,19 +226,22 @@ class BackupViewModel @Inject constructor(
                 val sessionStores = stores.create(window.first, window.second, state.overwriteExisting)
                 val tallies = withContext(dispatchers.io) {
                     documents.read(uri).use { input ->
-                        restoreBackup(BackupReader.open(input, password), sessionStores.all, available, state.overwriteExisting, ::onProgress)
+                        restoreBackup(BackupReader.open(input, password), withSettings(sessionStores.all, available), available, state.overwriteExisting, ::onProgress)
                     }
                 }
                 Log.i(TAG, "restore done: added=${tallies.values.sumOf { it.added }} of ${read.countsByType.values.sum()}")
                 // Records just arrived; the widgets must not stay on the numbers from before.
                 runCatching { refreshPlacedHomeWidgets(context) }
+                val settingsRestored = (tallies[SettingsBackupTypes.SETTING]?.added ?: 0) > 0
+                if (settingsRestored) runCatching { settings.onRestored() }
                 forgetFile()
                 _uiState.update {
                     it.copy(
                         step = BackupStep.RESTORE_DONE,
                         task = null,
-                        rows = backupCategoryRows(read.countsByType, available, tallies),
+                        rows = backupCategoryRows(read.countsByType.filterKeys(::chosen), available, tallies.filterKeys(::chosen)),
                         medicalHeldBack = sessionStores.medical.heldBack != null,
+                        settingsRestored = settingsRestored,
                     )
                 }
             } catch (e: CancellationException) {
@@ -265,6 +293,11 @@ class BackupViewModel @Inject constructor(
         foregroundStartedByUs = BackupForegroundService.start(context, task)
         return true
     }
+
+    /** [all] with the settings beside it. Phone sync builds [all] and carries no settings. */
+    private fun withSettings(all: SyncRecordStore, types: Set<String>): SyncRecordStore = CompositeSyncStore(
+        listOf(SettingsBackupTypes.all to settings.store(), (types - SettingsBackupTypes.all) to all),
+    )
 
     private fun stopForegroundIfOurs() {
         if (!foregroundStartedByUs) return

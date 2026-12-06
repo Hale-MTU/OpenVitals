@@ -4116,4 +4116,13 @@
     <string name="backup_error_read">Tiedostoa ei voitu lukea.</string>
     <string name="backup_error_restore">Palautus pysähtyi ennen loppua. Lisätty säilyy. Suorita se uudelleen, niin loput lisätään.</string>
     <string name="backup_error_recording">Aktiviteetin tallennus on käynnissä. Lopeta tai hylkää se ensin.</string>
+    <string name="backup_include_data_title">Terveystiedot</string>
+    <string name="backup_include_data_body">Health Connect ‑tietosi ja se, mitä OpenVitals säilyttää itse: kiertopäiväkirja, lääkkeet, juomasi ja ruokasi sekä harjoitusten merkinnät.</string>
+    <string name="backup_include_settings_title">Asetukset</string>
+    <string name="backup_include_settings_body">Yksiköt, ulkoasu, tavoitteet, koontinäytön asettelu, muistutukset ja profiilisi. Ei sovelluksen lukitusta, laitepareja eikä aloitusnäytön widgettejä.</string>
+    <string name="backup_restore_data_body">Lisää varmuuskopion tiedot tähän puhelimeen.</string>
+    <string name="backup_restore_settings_body">Varmuuskopion asetukset korvaavat tämän puhelimen asetukset.</string>
+    <string name="backup_settings_restart_note">Palautetut asetukset tulevat voimaan, kun OpenVitals käynnistyy uudelleen.</string>
+    <string name="backup_restart_action">Käynnistä OpenVitals uudelleen</string>
+    <string name="backup_restart_later">Myöhemmin</string>
 </resources>

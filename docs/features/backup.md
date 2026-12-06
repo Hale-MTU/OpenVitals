@@ -21,7 +21,11 @@ A backup holds what [Sync with another phone](device-sync.md) carries, with noth
 - a workout's recording markers and CoMaps guidance;
 - when chosen, files: kept medical documents, offline map packs and elevation tiles. They are off unless ticked, because they can be large.
 
-It does not hold settings, dashboard layout, reminders, or the diagnostic reports.
+It also holds, when chosen, the app's settings: units, language and theme, goals, the dashboard's order and tile sizes, the reminders, the body and caffeine profiles, the recording options and the other choices made in Settings. Phone sync does not carry these; only a backup does.
+
+Some of what is stored beside the settings describes the phone and not the user, and stays out: the app lock, onboarding and the accepted privacy policy, notices already seen, permissions already asked for, paired watches and sensors, the home-screen widgets placed, and what is shared with other apps. The diagnostic reports stay out too.
+
+The export has three checkboxes: **Health data**, **Settings** and **Files**. Data and settings are ticked to start with, and any one can go in alone.
 
 Exporting needs only read access. A record type this phone may read and not write still goes in: the phone that restores it may have the write access this one lacks. Restoring a type needs both, to write it and to know what is already there. When some Health Connect access is missing the screen says so and offers to ask for it. Skin temperature, which the app otherwise only reads, has a write permission for this and for phone sync; it is asked for there and nowhere else.
 
@@ -30,7 +34,7 @@ Records start in 2000 at the earliest and end when the export starts, as in a sy
 ## Export
 
 1. **Export encrypted backup.**
-2. **Set a password**, twice. It must be at least 8 characters. The screen says that the password cannot be recovered. Files are a checkbox here.
+2. **Set a password**, twice. It must be at least 8 characters. The screen says that the password cannot be recovered. Health data, settings and files are checkboxes here; at least one must be ticked.
 3. **Choose where to save.** Android's file picker opens with the name `openvitals-2026-12-05.ovbk`. The phone's storage, a card, a USB drive and any app that offers a place there all work, and OpenVitals needs no storage permission.
 4. The file is written, and the screen counts the records. Switching to another app is fine; leaving the backup screen inside OpenVitals stops the export and deletes the half-written file.
 5. The result lists what went in, by category.
@@ -41,6 +45,7 @@ Records start in 2000 at the earliest and end when the export starts, as in a sy
 2. **Enter the password.**
 3. The whole file is read and checked before anything is written. A wrong password, a file that is not a backup, one from a later version, or one that is damaged or cut short ends here with its own message, and nothing has been restored.
 4. **The preview** shows the day the backup was saved, the app version that saved it, how many things each category holds, and what this phone will skip: a category it has no Health Connect access for, or data from a later version it does not know.
+   When the file holds both data and settings, two checkboxes let one be taken and the other left.
 5. **Restore.** The result shows what was added, what was already here, and what was not restored.
 
 ### A Restore Merges
@@ -50,6 +55,8 @@ A restore adds what the phone does not have. Nothing on the phone is deleted, an
 **Overwrite existing records** makes the restore write the records the phone already has, as the backup has them. It is the same option as in a sync and exists for the same case: records Health Connect lists but leaves out of its totals.
 
 There is no "replace" that wipes the phone first. OpenVitals can delete from Health Connect only what it wrote itself, so a wipe would be partial, and it cannot be undone.
+
+Settings do not merge: a setting in the backup replaces the phone's, and a setting the backup does not hold is left as it is. The reminders plan their alarms again from the restored settings. Because the app reads much of its settings once at start, the result offers **Restart OpenVitals**; until then some screens show the settings from before.
 
 Medical records go through the import checks. When the backup's Patient records name someone other than the people on this phone, or more than one person, none of its medical records is restored and the result says why.
 

@@ -18,8 +18,8 @@ class SessionDistancePreferencesRepository @Inject constructor(
         get() = prefs.getBoolean(KEY_PREFER_ROUTE_DISTANCE, false)
         set(value) = prefs.edit { putBoolean(KEY_PREFER_ROUTE_DISTANCE, value) }
 
-    private companion object {
+    companion object {
         const val PREFS_FILE = "openvitals_session_distance_preferences"
-        const val KEY_PREFER_ROUTE_DISTANCE = "prefer_route_distance"
+        private const val KEY_PREFER_ROUTE_DISTANCE = "prefer_route_distance"
     }
 }

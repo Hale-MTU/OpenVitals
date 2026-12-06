@@ -4194,4 +4194,13 @@
     <string name="backup_error_read">Soubor se nepodařilo přečíst.</string>
     <string name="backup_error_restore">Obnovení se zastavilo před dokončením. Co bylo přidáno, zůstává. Spusťte je znovu a přidá se zbytek.</string>
     <string name="backup_error_recording">Probíhá záznam aktivity. Nejprve jej dokončete nebo zahoďte.</string>
+    <string name="backup_include_data_title">Zdravotní data</string>
+    <string name="backup_include_data_body">Vaše záznamy z Health Connect a to, co si OpenVitals uchovává sám: deník cyklu, léky, vaše nápoje a potraviny a značky z tréninků.</string>
+    <string name="backup_include_settings_title">Nastavení</string>
+    <string name="backup_include_settings_body">Jednotky, vzhled, cíle, rozvržení přehledu, připomenutí a vaše profily. Bez zámku aplikace, spárovaných zařízení a widgetů na domovské obrazovce.</string>
+    <string name="backup_restore_data_body">Přidat záznamy ze zálohy do tohoto telefonu.</string>
+    <string name="backup_restore_settings_body">Nastavení ze zálohy nahradí nastavení v tomto telefonu.</string>
+    <string name="backup_settings_restart_note">Obnovená nastavení se projeví po novém spuštění OpenVitals.</string>
+    <string name="backup_restart_action">Restartovat OpenVitals</string>
+    <string name="backup_restart_later">Později</string>
 </resources>

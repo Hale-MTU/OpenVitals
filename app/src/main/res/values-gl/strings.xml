@@ -4187,4 +4187,13 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="backup_error_read">Non se puido ler o ficheiro.</string>
     <string name="backup_error_restore">A restauración detívose antes de rematar. O engadido consérvase. Vólvea executar para engadir o resto.</string>
     <string name="backup_error_recording">Hai unha gravación de actividade en curso. Remátaa ou descártaa primeiro.</string>
+    <string name="backup_include_data_title">Datos de saúde</string>
+    <string name="backup_include_data_body">Os teus rexistros de Health Connect e o que OpenVitals garda pola súa conta: o diario do ciclo, os medicamentos, as túas bebidas e alimentos e os marcadores de adestramento.</string>
+    <string name="backup_include_settings_title">Axustes</string>
+    <string name="backup_include_settings_body">Unidades, aparencia, obxectivos, a disposición do panel, recordatorios e os teus perfís. Non inclúe o bloqueo da app, os dispositivos vinculados nin os widgets da pantalla de inicio.</string>
+    <string name="backup_restore_data_body">Engade os rexistros da copia a este teléfono.</string>
+    <string name="backup_restore_settings_body">Os axustes da copia substitúen os deste teléfono.</string>
+    <string name="backup_settings_restart_note">Os axustes restaurados aplícanse cando OpenVitals se inicia de novo.</string>
+    <string name="backup_restart_action">Reiniciar OpenVitals</string>
+    <string name="backup_restart_later">Máis tarde</string>
 </resources>

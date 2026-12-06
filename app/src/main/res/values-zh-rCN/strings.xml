@@ -4111,4 +4111,13 @@
     <string name="backup_error_read">无法读取文件。</string>
     <string name="backup_error_restore">恢复在完成前停止。已添加的内容会保留。再次运行即可添加其余部分。</string>
     <string name="backup_error_recording">正在记录活动。请先完成或放弃该记录。</string>
+    <string name="backup_include_data_title">健康数据</string>
+    <string name="backup_include_data_body">你的 Health Connect 记录，以及 OpenVitals 自己保存的内容：周期日记、药物、你的饮品和食物，以及训练标记。</string>
+    <string name="backup_include_settings_title">设置</string>
+    <string name="backup_include_settings_body">单位、外观、目标、仪表盘布局、提醒和你的个人资料。不包括应用锁、已配对的设备和主屏幕小部件。</string>
+    <string name="backup_restore_data_body">将备份中的记录添加到这部手机。</string>
+    <string name="backup_restore_settings_body">备份中的设置将替换这部手机上的设置。</string>
+    <string name="backup_settings_restart_note">恢复的设置将在 OpenVitals 重新启动后生效。</string>
+    <string name="backup_restart_action">重新启动 OpenVitals</string>
+    <string name="backup_restart_later">稍后</string>
 </resources>

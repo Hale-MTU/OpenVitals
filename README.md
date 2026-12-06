@@ -87,7 +87,7 @@ Re-running a sync does not create duplicate records. An Overwrite existing recor
 
 ### Backup
 
-OpenVitals can save everything a phone sync carries to [one password-encrypted file](https://hale.ngo/docs/openvitals/features/backup/) in a place you choose: the phone, a card or a USB drive. The file is made on the phone and needs no account or cloud provider.
+OpenVitals can save everything a phone sync carries, and its own settings, to [one password-encrypted file](https://hale.ngo/docs/openvitals/features/backup/) in a place you choose: the phone, a card or a USB drive. The file is made on the phone and needs no account or cloud provider.
 
 Restoring shows what the file holds before anything is written, then adds what the phone does not have. Nothing is deleted, and restoring twice adds nothing twice. The password cannot be recovered.
 

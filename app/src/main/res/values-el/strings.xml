@@ -3473,4 +3473,13 @@
     <string name="backup_error_read">Δεν ήταν δυνατή η ανάγνωση του αρχείου.</string>
     <string name="backup_error_restore">Η επαναφορά σταμάτησε πριν ολοκληρωθεί. Όσα προστέθηκαν παραμένουν. Εκτελέστε την ξανά για να προστεθούν τα υπόλοιπα.</string>
     <string name="backup_error_recording">Γίνεται καταγραφή δραστηριότητας. Ολοκληρώστε την ή απορρίψτε την πρώτα.</string>
+    <string name="backup_include_data_title">Δεδομένα υγείας</string>
+    <string name="backup_include_data_body">Οι εγγραφές σας στο Health Connect και όσα κρατά το ίδιο το OpenVitals: το ημερολόγιο κύκλου, τα φάρμακα, τα ποτά και τα τρόφιμά σας και οι σημάνσεις προπόνησης.</string>
+    <string name="backup_include_settings_title">Ρυθμίσεις</string>
+    <string name="backup_include_settings_body">Μονάδες, εμφάνιση, στόχοι, η διάταξη του πίνακα, υπενθυμίσεις και τα προφίλ σας. Όχι το κλείδωμα της εφαρμογής, οι συζευγμένες συσκευές ή τα γραφικά στοιχεία της αρχικής οθόνης.</string>
+    <string name="backup_restore_data_body">Προσθήκη των εγγραφών του αντιγράφου σε αυτό το τηλέφωνο.</string>
+    <string name="backup_restore_settings_body">Οι ρυθμίσεις του αντιγράφου αντικαθιστούν εκείνες αυτού του τηλεφώνου.</string>
+    <string name="backup_settings_restart_note">Οι ρυθμίσεις που επαναφέρθηκαν ισχύουν όταν το OpenVitals ξεκινήσει ξανά.</string>
+    <string name="backup_restart_action">Επανεκκίνηση του OpenVitals</string>
+    <string name="backup_restart_later">Αργότερα</string>
 </resources>

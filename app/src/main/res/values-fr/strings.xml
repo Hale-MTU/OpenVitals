@@ -4155,4 +4155,13 @@
     <string name="backup_error_read">Le fichier n\'a pas pu être lu.</string>
     <string name="backup_error_restore">La restauration s\'est arrêtée avant la fin. Ce qui a été ajouté reste. Relancez-la pour ajouter le reste.</string>
     <string name="backup_error_recording">Un enregistrement d\'activité est en cours. Terminez-le ou abandonnez-le d\'abord.</string>
+    <string name="backup_include_data_title">Données de santé</string>
+    <string name="backup_include_data_body">Vos enregistrements Health Connect et ce qu’OpenVitals conserve lui-même : le journal du cycle, les médicaments, vos boissons et aliments, et les repères d’entraînement.</string>
+    <string name="backup_include_settings_title">Réglages</string>
+    <string name="backup_include_settings_body">Unités, apparence, objectifs, disposition du tableau de bord, rappels et vos profils. Sans le verrouillage de l’appli, les appareils associés ni les widgets de l’écran d’accueil.</string>
+    <string name="backup_restore_data_body">Ajouter les enregistrements de la sauvegarde à ce téléphone.</string>
+    <string name="backup_restore_settings_body">Les réglages de la sauvegarde remplacent ceux de ce téléphone.</string>
+    <string name="backup_settings_restart_note">Les réglages restaurés s’appliquent au prochain démarrage d’OpenVitals.</string>
+    <string name="backup_restart_action">Redémarrer OpenVitals</string>
+    <string name="backup_restart_later">Plus tard</string>
 </resources>

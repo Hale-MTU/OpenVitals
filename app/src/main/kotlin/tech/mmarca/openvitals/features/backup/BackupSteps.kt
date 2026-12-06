@@ -47,6 +47,8 @@ import tech.mmarca.openvitals.features.devicesync.labelRes
 @Composable
 internal fun BackupExportPasswordStep(
     state: BackupUiState,
+    onSetIncludeData: (Boolean) -> Unit,
+    onSetIncludeSettings: (Boolean) -> Unit,
     onSetIncludeFiles: (Boolean) -> Unit,
     onChooseLocation: (password: String) -> Unit,
     onCancel: () -> Unit,
@@ -79,6 +81,18 @@ internal fun BackupExportPasswordStep(
         error = if (repeated.isNotEmpty() && !same) stringResource(R.string.backup_password_mismatch) else null,
     )
     BackupCheckboxRow(
+        checked = state.includeData,
+        onCheckedChange = onSetIncludeData,
+        title = stringResource(R.string.backup_include_data_title),
+        body = stringResource(R.string.backup_include_data_body),
+    )
+    BackupCheckboxRow(
+        checked = state.includeSettings,
+        onCheckedChange = onSetIncludeSettings,
+        title = stringResource(R.string.backup_include_settings_title),
+        body = stringResource(R.string.backup_include_settings_body),
+    )
+    BackupCheckboxRow(
         checked = state.includeFiles,
         onCheckedChange = onSetIncludeFiles,
         title = stringResource(
@@ -90,7 +104,7 @@ internal fun BackupExportPasswordStep(
     state.error?.let { DeviceSyncBanner(backupErrorText(it), isError = true) }
     DeviceSyncBottomButton(
         label = stringResource(R.string.backup_choose_location),
-        enabled = longEnough && same,
+        enabled = longEnough && same && (state.includeData || state.includeSettings || state.includeFiles),
         onClick = { onChooseLocation(password) },
     )
     DeviceSyncCancelButton(onCancel)
@@ -128,6 +142,8 @@ internal fun BackupRestorePasswordStep(
 @Composable
 internal fun BackupPreviewStep(
     state: BackupUiState,
+    onSetRestoreData: (Boolean) -> Unit,
+    onSetRestoreSettings: (Boolean) -> Unit,
     onSetOverwrite: (Boolean) -> Unit,
     onRestore: () -> Unit,
     onGrant: () -> Unit,
@@ -151,6 +167,23 @@ internal fun BackupPreviewStep(
         )
     }
     if (state.accessMissing && preview.rows.any { it.skipped > 0 && it.category != null }) BackupAccessPrompt(onGrant)
+    // A file with both lets the user take one and leave the other.
+    if (preview.hasData && preview.hasSettings) {
+        BackupCheckboxRow(
+            checked = state.restoreData,
+            onCheckedChange = onSetRestoreData,
+            title = stringResource(R.string.backup_include_data_title),
+            body = stringResource(R.string.backup_restore_data_body),
+        )
+        BackupCheckboxRow(
+            checked = state.restoreSettings,
+            onCheckedChange = onSetRestoreSettings,
+            title = stringResource(R.string.backup_include_settings_title),
+            body = stringResource(R.string.backup_restore_settings_body),
+        )
+    } else if (preview.hasSettings) {
+        BackupNote(stringResource(R.string.backup_restore_settings_body))
+    }
     BackupNote(stringResource(R.string.backup_preview_merge_note))
     BackupCheckboxRow(
         checked = state.overwriteExisting,
@@ -161,7 +194,7 @@ internal fun BackupPreviewStep(
     state.error?.let { DeviceSyncBanner(backupErrorText(it), isError = true) }
     DeviceSyncBottomButton(
         label = stringResource(R.string.backup_restore_start),
-        enabled = preview.rows.any { it.count > it.skipped },
+        enabled = preview.rows.any { row -> row.count > row.skipped && if (row.isSettings) state.restoreSettings else state.restoreData },
         onClick = onRestore,
     )
     DeviceSyncCancelButton(onCancel)
@@ -169,7 +202,7 @@ internal fun BackupPreviewStep(
 
 @Composable
 internal fun backupRowLabel(row: BackupCategoryRow): String = when (row.category) {
-    null -> stringResource(R.string.backup_preview_unknown)
+    null -> if (row.isSettings) stringResource(R.string.backup_include_settings_title) else stringResource(R.string.backup_preview_unknown)
     DeviceSyncCategory.FILES -> stringResource(R.string.backup_category_files)
     else -> stringResource(row.category.labelRes())
 }

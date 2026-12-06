@@ -85,6 +85,8 @@ fun BackupScreen(
             )
             BackupStep.EXPORT_PASSWORD -> BackupExportPasswordStep(
                 state = state,
+                onSetIncludeData = viewModel::setIncludeData,
+                onSetIncludeSettings = viewModel::setIncludeSettings,
                 onSetIncludeFiles = viewModel::setIncludeFiles,
                 onChooseLocation = { password ->
                     pendingPassword = password
@@ -100,13 +102,19 @@ fun BackupScreen(
             BackupStep.WORKING -> BackupWorkingStep(state = state, onCancel = viewModel::reset)
             BackupStep.RESTORE_PREVIEW -> BackupPreviewStep(
                 state = state,
+                onSetRestoreData = viewModel::setRestoreData,
+                onSetRestoreSettings = viewModel::setRestoreSettings,
                 onSetOverwrite = viewModel::setOverwriteExisting,
                 onRestore = viewModel::restore,
                 onGrant = { permissionLauncher.launch(viewModel.healthPermissionsToRequest()) },
                 onCancel = viewModel::reset,
             )
             BackupStep.EXPORT_DONE -> BackupExportDoneStep(state = state, onDone = { viewModel.reset(); onDone() })
-            BackupStep.RESTORE_DONE -> BackupRestoreDoneStep(state = state, onDone = { viewModel.reset(); onDone() })
+            BackupStep.RESTORE_DONE -> BackupRestoreDoneStep(
+                state = state,
+                onRestart = viewModel::restartApp,
+                onDone = { viewModel.reset(); onDone() },
+            )
         }
     }
 }
@@ -185,7 +193,7 @@ private fun BackupExportDoneStep(state: BackupUiState, onDone: () -> Unit) {
 }
 
 @Composable
-private fun BackupRestoreDoneStep(state: BackupUiState, onDone: () -> Unit) {
+private fun BackupRestoreDoneStep(state: BackupUiState, onRestart: () -> Unit, onDone: () -> Unit) {
     DeviceSyncHero(
         icon = Icons.Outlined.TaskAlt,
         title = stringResource(R.string.backup_restore_done_heading),
@@ -199,7 +207,20 @@ private fun BackupRestoreDoneStep(state: BackupUiState, onDone: () -> Unit) {
     state.rows.filter { it.added > 0 }.forEach { row ->
         BackupLabelValueRow(label = backupRowLabel(row), value = "+${row.added}")
     }
-    DeviceSyncBottomButton(label = stringResource(R.string.device_sync_done), onClick = onDone)
+    if (state.settingsRestored) {
+        DeviceSyncBanner(stringResource(R.string.backup_settings_restart_note))
+        DeviceSyncBottomButton(label = stringResource(R.string.backup_restart_action), onClick = onRestart)
+        OpenVitalsOutlinedButton(
+            onClick = onDone,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.lg),
+        ) {
+            Text(stringResource(R.string.backup_restart_later))
+        }
+    } else {
+        DeviceSyncBottomButton(label = stringResource(R.string.device_sync_done), onClick = onDone)
+    }
 }
 
 /** The localized, user-facing sentence for an error. */

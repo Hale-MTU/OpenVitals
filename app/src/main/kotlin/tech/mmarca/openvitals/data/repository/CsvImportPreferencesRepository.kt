@@ -23,9 +23,9 @@ class CsvImportPreferencesRepository @Inject constructor(
         get() = prefs.getInt(KEY_DEFAULT_CUFF_LOCATION, BpRecordValues.MEASUREMENT_LOCATION_UNKNOWN)
         set(value) = prefs.edit { putInt(KEY_DEFAULT_CUFF_LOCATION, value) }
 
-    private companion object {
+    companion object {
         const val PREFS_FILE = "openvitals_csv_import_preferences"
-        const val KEY_DEFAULT_BODY_POSITION = "default_body_position"
-        const val KEY_DEFAULT_CUFF_LOCATION = "default_cuff_location"
+        private const val KEY_DEFAULT_BODY_POSITION = "default_body_position"
+        private const val KEY_DEFAULT_CUFF_LOCATION = "default_cuff_location"
     }
 }

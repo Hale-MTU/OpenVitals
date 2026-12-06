@@ -382,4 +382,13 @@
     <string name="backup_error_read">تعذّرت قراءة الملف.</string>
     <string name="backup_error_restore">توقفت الاستعادة قبل اكتمالها. ما أُضيف يبقى. شغّلها مرة أخرى لإضافة الباقي.</string>
     <string name="backup_error_recording">هناك تسجيل نشاط قيد التشغيل. أنهِه أو تجاهله أولًا.</string>
+    <string name="backup_include_data_title">البيانات الصحية</string>
+    <string name="backup_include_data_body">سجلاتك في Health Connect وما يحتفظ به OpenVitals نفسه: يوميات الدورة، والأدوية، ومشروباتك وأطعمتك، وعلامات التمارين.</string>
+    <string name="backup_include_settings_title">الإعدادات</string>
+    <string name="backup_include_settings_body">الوحدات، والمظهر، والأهداف، وتخطيط لوحة المعلومات، والتذكيرات، وملفاتك الشخصية. لا تشمل قفل التطبيق ولا الأجهزة المقترنة ولا أدوات الشاشة الرئيسية.</string>
+    <string name="backup_restore_data_body">إضافة سجلات النسخة الاحتياطية إلى هذا الهاتف.</string>
+    <string name="backup_restore_settings_body">إعدادات النسخة الاحتياطية تحل محل إعدادات هذا الهاتف.</string>
+    <string name="backup_settings_restart_note">تسري الإعدادات المستعادة عند تشغيل OpenVitals من جديد.</string>
+    <string name="backup_restart_action">إعادة تشغيل OpenVitals</string>
+    <string name="backup_restart_later">لاحقًا</string>
 </resources>

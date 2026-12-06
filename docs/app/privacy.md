@@ -47,7 +47,7 @@ Sync copies Health Connect records, and when the user chooses Files the kept med
 
 ## Backup
 
-Settings, Backup writes one file to a place the user picks in Android's file picker. It holds what a phone sync carries, encrypted with AES-256-GCM under a key made from the user's password (PBKDF2-HMAC-SHA256); nothing in it is readable without the password. The password is not stored or logged, and it cannot be recovered. The file is made on the phone and OpenVitals sends it nowhere. Restoring reads a file the user picks and writes its records into Health Connect and the app's own storage. See [Backup](../features/backup.md).
+Settings, Backup writes one file to a place the user picks in Android's file picker. It holds what a phone sync carries and, when chosen, the app's settings (not the app lock, pairings or permission state), encrypted with AES-256-GCM under a key made from the user's password (PBKDF2-HMAC-SHA256); nothing in it is readable without the password. The password is not stored or logged, and it cannot be recovered. The file is made on the phone and OpenVitals sends it nowhere. Restoring reads a file the user picks and writes its records into Health Connect and the app's own storage, and its settings into the app's preferences. See [Backup](../features/backup.md).
 
 ## Health Connect Records
 

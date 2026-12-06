@@ -33,6 +33,7 @@ import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRe
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingStatus
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncItem
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncRecordStore
+import tech.mmarca.openvitals.util.FakeSharedPreferences
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
 /** The backup screen's flow: a file out, the same file back in, and what a bad password or a bad file leaves behind. */
@@ -74,6 +75,15 @@ class BackupViewModelTest {
         }
     }
 
+    /** One settings file, and what was asked of it after a restore. */
+    private inner class Settings(private val preferences: FakeSharedPreferences) :
+        BackupSettings(mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true)) {
+        override fun store() = SettingsBackupStore(listOf(SettingsBackupFile("prefs", preferences) { it != "phone_state" }))
+        override fun onRestored() { remindersPlanned += 1 }
+        override fun restartApp() = Unit
+    }
+
+    private var remindersPlanned = 0
     private val files = Files()
     private val uri = mockk<Uri>()
 
@@ -93,6 +103,7 @@ class BackupViewModelTest {
         phone: Phone,
         available: Set<String> = setOf(Steps, Heart),
         readable: Set<String> = available,
+        preferences: FakeSharedPreferences = FakeSharedPreferences(),
     ): BackupViewModel {
         val stores = mockk<DeviceSyncStores>()
         coEvery { stores.typeAccess() } returns DeviceSyncTypeAccess(readable = readable, readWrite = available)
@@ -104,6 +115,7 @@ class BackupViewModelTest {
         return BackupViewModel(
             context = mockk<Context>(relaxed = true),
             stores = stores,
+            settings = Settings(preferences),
             documents = files,
             recordingController = mockk { every { state } returns recording },
             dispatchers = mainDispatcherRule.dispatcherProvider,
@@ -265,6 +277,59 @@ class BackupViewModelTest {
         assertNull(vm.uiState.value.preview)
         vm.restore()
         assertTrue(new.byKey.isEmpty())
+    }
+
+    @Test
+    fun `settings alone go into a backup and replace the ones on another phone`() = runTest {
+        val old = FakeSharedPreferences().apply {
+            edit().putString("unit_system", "IMPERIAL").putInt("goal", 9000).putBoolean("phone_state", true).commit()
+        }
+        val vm = viewModel(Phone(listOf(item("a"))), preferences = old)
+        vm.beginExport()
+        vm.setIncludeData(false)
+        vm.export(uri, Password)
+        assertEquals(listOf(true to 2), vm.uiState.value.rows.map { it.isSettings to it.count })
+
+        val phone = Phone()
+        val new = FakeSharedPreferences().apply { edit().putString("unit_system", "METRIC").putInt("goal", 9000).commit() }
+        val restoring = viewModel(phone, preferences = new)
+        restoring.chooseRestoreFile(uri)
+        restoring.openBackup(Password)
+        assertTrue(restoring.uiState.value.preview!!.hasSettings)
+        assertFalse(restoring.uiState.value.preview!!.hasData)
+        restoring.restore()
+
+        val state = restoring.uiState.value
+        assertEquals("IMPERIAL", new.getString("unit_system", null))
+        assertFalse(new.contains("phone_state"))
+        assertTrue(phone.byKey.isEmpty())
+        assertEquals(1, state.rows.sumOf { it.added })
+        assertEquals(1, state.rows.sumOf { it.alreadyHere })
+        assertTrue(state.settingsRestored)
+        assertEquals(1, remindersPlanned)
+    }
+
+    @Test
+    fun `a restore can take the data and leave the settings`() = runTest {
+        val old = FakeSharedPreferences().apply { edit().putString("unit_system", "IMPERIAL").commit() }
+        val vm = viewModel(Phone(listOf(item("a"))), preferences = old)
+        vm.beginExport()
+        vm.export(uri, Password)
+
+        val phone = Phone()
+        val new = FakeSharedPreferences()
+        val restoring = viewModel(phone, preferences = new)
+        restoring.chooseRestoreFile(uri)
+        restoring.openBackup(Password)
+        restoring.setRestoreSettings(false)
+        restoring.restore()
+
+        val state = restoring.uiState.value
+        assertEquals(setOf("a"), phone.byKey.keys)
+        assertFalse(new.contains("unit_system"))
+        assertFalse(state.settingsRestored)
+        assertEquals(0, state.rows.sumOf { it.notRestored })
+        assertEquals(0, remindersPlanned)
     }
 
     private companion object {

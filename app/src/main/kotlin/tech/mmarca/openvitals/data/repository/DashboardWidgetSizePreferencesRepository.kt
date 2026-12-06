@@ -43,10 +43,10 @@ class DashboardWidgetSizePreferencesRepository @Inject constructor(
         }
     }
 
-    private companion object {
+    companion object {
         const val PREFS_FILE = "openvitals_dashboard_layout_preferences"
-        const val KEY_WIDGET_SIZES = "dashboard_widget_sizes"
-        const val ENTRY_SEPARATOR = ","
-        const val VALUE_SEPARATOR = "="
+        private const val KEY_WIDGET_SIZES = "dashboard_widget_sizes"
+        private const val ENTRY_SEPARATOR = ","
+        private const val VALUE_SEPARATOR = "="
     }
 }

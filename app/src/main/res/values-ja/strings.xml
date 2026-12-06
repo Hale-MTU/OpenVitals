@@ -4178,4 +4178,13 @@
     <string name="backup_error_read">ファイルを読み取れませんでした。</string>
     <string name="backup_error_restore">復元が途中で止まりました。追加済みのものは残ります。もう一度実行すると残りが追加されます。</string>
     <string name="backup_error_recording">アクティビティを記録中です。先に終了するか破棄してください。</string>
+    <string name="backup_include_data_title">健康データ</string>
+    <string name="backup_include_data_body">Health Connect の記録と、OpenVitals 自身が保存しているもの（周期の記録、服薬、飲み物と食品、ワークアウトのマーカー）。</string>
+    <string name="backup_include_settings_title">設定</string>
+    <string name="backup_include_settings_body">単位、外観、目標、ダッシュボードの配置、リマインダー、プロフィール。アプリのロック、ペアリング済みのデバイス、ホーム画面のウィジェットは含まれません。</string>
+    <string name="backup_restore_data_body">バックアップの記録をこのスマートフォンに追加します。</string>
+    <string name="backup_restore_settings_body">バックアップの設定で、このスマートフォンの設定を置き換えます。</string>
+    <string name="backup_settings_restart_note">復元した設定は、OpenVitals を再起動すると反映されます。</string>
+    <string name="backup_restart_action">OpenVitals を再起動</string>
+    <string name="backup_restart_later">あとで</string>
 </resources>

@@ -364,4 +364,13 @@
     <string name="backup_error_read">לא ניתן היה לקרוא את הקובץ.</string>
     <string name="backup_error_restore">השחזור נעצר לפני שהסתיים. מה שנוסף נשאר. יש להריץ אותו שוב כדי להוסיף את השאר.</string>
     <string name="backup_error_recording">מתבצעת הקלטת פעילות. יש לסיים או לבטל אותה קודם.</string>
+    <string name="backup_include_data_title">נתוני בריאות</string>
+    <string name="backup_include_data_body">הרשומות שלך ב-Health Connect ומה ש-OpenVitals שומר בעצמו: יומן המחזור, תרופות, המשקאות והמזונות שלך וסימוני אימון.</string>
+    <string name="backup_include_settings_title">הגדרות</string>
+    <string name="backup_include_settings_body">יחידות, מראה, יעדים, פריסת לוח המחוונים, תזכורות והפרופילים שלך. ללא נעילת האפליקציה, מכשירים מותאמים ווידג׳טים של מסך הבית.</string>
+    <string name="backup_restore_data_body">הוספת הרשומות מהגיבוי לטלפון הזה.</string>
+    <string name="backup_restore_settings_body">ההגדרות מהגיבוי יחליפו את ההגדרות בטלפון הזה.</string>
+    <string name="backup_settings_restart_note">ההגדרות ששוחזרו ייכנסו לתוקף כש-OpenVitals יופעל מחדש.</string>
+    <string name="backup_restart_action">הפעלה מחדש של OpenVitals</string>
+    <string name="backup_restart_later">מאוחר יותר</string>
 </resources>

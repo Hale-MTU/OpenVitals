@@ -4116,4 +4116,13 @@
     <string name="backup_error_read">Die Datei konnte nicht gelesen werden.</string>
     <string name="backup_error_restore">Die Wiederherstellung wurde vorzeitig beendet. Was hinzugefügt wurde, bleibt. Starte sie erneut, um den Rest hinzuzufügen.</string>
     <string name="backup_error_recording">Eine Aktivitätsaufzeichnung läuft. Beende oder verwirf sie zuerst.</string>
+    <string name="backup_include_data_title">Gesundheitsdaten</string>
+    <string name="backup_include_data_body">Deine Health-Connect-Einträge und was OpenVitals selbst aufbewahrt: Zyklustagebuch, Medikamente, deine Getränke und Lebensmittel sowie Trainingsmarkierungen.</string>
+    <string name="backup_include_settings_title">Einstellungen</string>
+    <string name="backup_include_settings_body">Einheiten, Darstellung, Ziele, die Anordnung der Übersicht, Erinnerungen und deine Profile. Nicht die App-Sperre, gekoppelte Geräte oder Startbildschirm-Widgets.</string>
+    <string name="backup_restore_data_body">Die Einträge der Sicherung zu diesem Telefon hinzufügen.</string>
+    <string name="backup_restore_settings_body">Die Einstellungen der Sicherung ersetzen die auf diesem Telefon.</string>
+    <string name="backup_settings_restart_note">Wiederhergestellte Einstellungen gelten, sobald OpenVitals neu gestartet wurde.</string>
+    <string name="backup_restart_action">OpenVitals neu starten</string>
+    <string name="backup_restart_later">Später</string>
 </resources>

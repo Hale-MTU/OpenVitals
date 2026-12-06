@@ -4177,4 +4177,13 @@
     <string name="backup_error_read">The file could not be read.</string>
     <string name="backup_error_restore">The restore stopped before it finished. What was added stays. Run it again to add the rest.</string>
     <string name="backup_error_recording">An activity recording is running. Finish or discard it first.</string>
+    <string name="backup_include_data_title">Health data</string>
+    <string name="backup_include_data_body">Your Health Connect records and what OpenVitals keeps itself: the cycle journal, medications, your drinks and foods, and workout markers.</string>
+    <string name="backup_include_settings_title">Settings</string>
+    <string name="backup_include_settings_body">Units, appearance, goals, the dashboard layout, reminders and your profiles. Not the app lock, paired devices or home screen widgets.</string>
+    <string name="backup_restore_data_body">Add the backup\'s records to this phone.</string>
+    <string name="backup_restore_settings_body">The backup\'s settings replace the ones on this phone.</string>
+    <string name="backup_settings_restart_note">Restored settings take effect when OpenVitals starts again.</string>
+    <string name="backup_restart_action">Restart OpenVitals</string>
+    <string name="backup_restart_later">Later</string>
 </resources>

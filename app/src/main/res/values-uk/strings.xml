@@ -4193,4 +4193,13 @@
     <string name="backup_error_read">Не вдалося прочитати файл.</string>
     <string name="backup_error_restore">Відновлення зупинилося до завершення. Додане залишається. Запустіть його знову, щоб додати решту.</string>
     <string name="backup_error_recording">Триває запис активності. Спершу завершіть або скасуйте його.</string>
+    <string name="backup_include_data_title">Дані про здоров’я</string>
+    <string name="backup_include_data_body">Ваші записи Health Connect і те, що OpenVitals зберігає сам: щоденник циклу, ліки, ваші напої та продукти, а також мітки тренувань.</string>
+    <string name="backup_include_settings_title">Налаштування</string>
+    <string name="backup_include_settings_body">Одиниці, вигляд, цілі, розташування панелі, нагадування та ваші профілі. Без блокування застосунку, спарених пристроїв і віджетів головного екрана.</string>
+    <string name="backup_restore_data_body">Додати записи з копії на цей телефон.</string>
+    <string name="backup_restore_settings_body">Налаштування з копії замінять налаштування на цьому телефоні.</string>
+    <string name="backup_settings_restart_note">Відновлені налаштування почнуть діяти після перезапуску OpenVitals.</string>
+    <string name="backup_restart_action">Перезапустити OpenVitals</string>
+    <string name="backup_restart_later">Пізніше</string>
 </resources>

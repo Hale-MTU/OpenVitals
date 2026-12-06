@@ -4116,4 +4116,13 @@
     <string name="backup_error_read">Faili ei saanud lugeda.</string>
     <string name="backup_error_restore">Taastamine peatus enne lõppu. Lisatu jääb alles. Ülejäänu lisamiseks käivita see uuesti.</string>
     <string name="backup_error_recording">Tegevuse salvestamine käib. Lõpeta või hülga see enne.</string>
+    <string name="backup_include_data_title">Terviseandmed</string>
+    <string name="backup_include_data_body">Sinu Health Connecti kirjed ja see, mida OpenVitals ise hoiab: tsüklipäevik, ravimid, sinu joogid ja toidud ning treeningumärgised.</string>
+    <string name="backup_include_settings_title">Seaded</string>
+    <string name="backup_include_settings_body">Ühikud, välimus, eesmärgid, töölaua paigutus, meeldetuletused ja sinu profiilid. Ilma rakenduse lukuta, seotud seadmeteta ja avakuva vidinateta.</string>
+    <string name="backup_restore_data_body">Lisa varukoopia kirjed sellesse telefoni.</string>
+    <string name="backup_restore_settings_body">Varukoopia seaded asendavad selle telefoni seaded.</string>
+    <string name="backup_settings_restart_note">Taastatud seaded hakkavad kehtima, kui OpenVitals uuesti käivitub.</string>
+    <string name="backup_restart_action">Taaskäivita OpenVitals</string>
+    <string name="backup_restart_later">Hiljem</string>
 </resources>

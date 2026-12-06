@@ -40,11 +40,13 @@ enum class BackupError {
 }
 
 /**
- * One row of a backup's content or of a restore's outcome. [category] is null for record types
- * this version does not know: a backup from a later one.
+ * One row of a backup's content or of a restore's outcome. [category] is null for the settings
+ * and for record types this version does not know: a backup from a later one.
  */
 data class BackupCategoryRow(
     val category: DeviceSyncCategory?,
+    /** The row of the app's settings, which is no sync category. */
+    val isSettings: Boolean = false,
     /** In the file. */
     val count: Int,
     /** Of [count], what this phone cannot take: no Health Connect access, or an unknown type. */
@@ -59,7 +61,10 @@ data class BackupPreview(
     val createdAtMillis: Long,
     val appVersionName: String,
     val rows: List<BackupCategoryRow>,
-)
+) {
+    val hasSettings: Boolean get() = rows.any { it.isSettings }
+    val hasData: Boolean get() = rows.any { !it.isSettings }
+}
 
 data class BackupUiState(
     val step: BackupStep = BackupStep.HOME,
@@ -73,13 +78,23 @@ data class BackupUiState(
     /** Some Health Connect types are asked for and not granted, so they stay out of a backup or a restore. */
     val accessMissing: Boolean = false,
     val heldFileBytes: Long = 0L,
+    /** Export: health data goes in. */
+    val includeData: Boolean = true,
+    /** Export: the app's settings go in. */
+    val includeSettings: Boolean = true,
     val includeFiles: Boolean = false,
+    /** Restore: the file's health data is taken. */
+    val restoreData: Boolean = true,
+    /** Restore: the file's settings are taken. */
+    val restoreSettings: Boolean = true,
     val overwriteExisting: Boolean = false,
     val preview: BackupPreview? = null,
     /** After an export: what went in. After a restore: what happened to it. */
     val rows: List<BackupCategoryRow> = emptyList(),
     /** The backup's medical records name someone else, so none was restored. */
     val medicalHeldBack: Boolean = false,
+    /** Settings were restored. They show once the app has started again. */
+    val settingsRestored: Boolean = false,
     val error: BackupError? = null,
 )
 
@@ -89,13 +104,14 @@ internal fun backupCategoryRows(
     availableTypes: Set<String>,
     tallies: Map<String, BackupTypeTally> = emptyMap(),
 ): List<BackupCategoryRow> {
-    val known = DeviceSyncCategory.entries.flatMap { it.types }.toSet()
-    fun row(category: DeviceSyncCategory?, types: Collection<String>): BackupCategoryRow? {
+    val known = DeviceSyncCategory.entries.flatMap { it.types }.toSet() + SettingsBackupTypes.all
+    fun row(category: DeviceSyncCategory?, types: Collection<String>, isSettings: Boolean = false): BackupCategoryRow? {
         val mine = types.filter { it != FileSyncTypes.INVENTORY }
         val count = mine.sumOf { countsByType[it] ?: 0 }
         if (count == 0) return null
         return BackupCategoryRow(
             category = category,
+            isSettings = isSettings,
             count = count,
             skipped = mine.filter { it !in availableTypes }.sumOf { countsByType[it] ?: 0 },
             added = mine.sumOf { tallies[it]?.added ?: 0 },
@@ -104,5 +120,5 @@ internal fun backupCategoryRows(
         )
     }
     return DeviceSyncCategory.entries.mapNotNull { row(it, it.types) } +
-        listOfNotNull(row(null, countsByType.keys - known))
+        listOfNotNull(row(null, SettingsBackupTypes.all, isSettings = true), row(null, countsByType.keys - known))
 }

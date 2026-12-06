@@ -77,7 +77,7 @@ Settings, Sync with another phone opens the phone-to-phone sync wizard, which co
 
 ## Backup
 
-Settings, Backup exports everything phone sync can carry to one password-encrypted file in a place you pick, and restores from such a file after showing what it holds. A restore merges and deletes nothing. See [Backup](backup.md).
+Settings, Backup exports everything phone sync can carry, the settings themselves, or both, to one password-encrypted file in a place you pick, and restores from such a file after showing what it holds. A restore merges and deletes nothing. See [Backup](backup.md).
 
 ## Cycle
 
