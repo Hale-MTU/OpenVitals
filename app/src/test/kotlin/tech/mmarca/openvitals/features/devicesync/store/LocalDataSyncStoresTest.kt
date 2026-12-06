@@ -1,21 +1,21 @@
 package tech.mmarca.openvitals.features.devicesync.store
 
-import android.content.Context
 import android.util.Log
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.metadata.Metadata
-import androidx.room.Room
-import androidx.room.RoomDatabase
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.double
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -24,13 +24,18 @@ import org.junit.Test
 import tech.mmarca.openvitals.data.local.OpenVitalsDatabase
 import tech.mmarca.openvitals.data.local.beverage.BeverageEntity
 import tech.mmarca.openvitals.data.local.beverage.BeverageStore
+import tech.mmarca.openvitals.data.local.beverage.BeverageWithNutrients
 import tech.mmarca.openvitals.data.local.food.FoodEntity
 import tech.mmarca.openvitals.data.local.food.FoodNutrientEntity
+import tech.mmarca.openvitals.data.local.openOpenVitalsTestDatabase
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordCodec
 import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
 import tech.mmarca.openvitals.data.mirror.db.toRow
 import tech.mmarca.openvitals.data.mirror.openMirrorTestDatabase
+import tech.mmarca.openvitals.domain.model.CustomHydrationDrink
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.features.devicesync.protocol.SYNC_NONCE_BYTES
+import tech.mmarca.openvitals.features.devicesync.protocol.SyncItem
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncPipe
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncRecordStore
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncRole
@@ -47,11 +52,7 @@ import java.time.ZoneOffset
 class LocalDataSyncStoresTest {
 
     private class Phone {
-        val database: OpenVitalsDatabase = Room.inMemoryDatabaseBuilder(mockk<Context>(relaxed = true), OpenVitalsDatabase::class.java)
-            .setDriver(BundledSQLiteDriver())
-            .setQueryCoroutineContext(Dispatchers.IO)
-            .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
-            .build()
+        val database: OpenVitalsDatabase = openOpenVitalsTestDatabase()
         val mirror: HealthMirrorDatabase = openMirrorTestDatabase()
         val beverages = BeverageStore(database.beverageDao(), mockk(relaxed = true))
         val markers = FakeSharedPreferences()
@@ -110,24 +111,71 @@ class LocalDataSyncStoresTest {
         reports.forEach { check(it.completed) { "sync did not complete: ${it.abortReason}" } }
     }
 
-    private fun drink(name: String, updated: Long, deleted: Boolean = false) = BeverageEntity(
-        id = "custom-1", name = name, category = null, volumeMilliliters = 330.0, hydrationMultiplier = 1.0,
-        isPreloaded = false, isDeleted = deleted, sortOrder = 0, updatedAtMillis = updated,
+    private fun drink(name: String, updated: Long, deleted: Boolean = false) = BeverageWithNutrients(
+        BeverageEntity(
+            id = "custom-1", name = name, category = null, volumeMilliliters = 330.0, hydrationMultiplier = 1.0,
+            isPreloaded = false, isDeleted = deleted, sortOrder = 0, updatedAtMillis = updated,
+        ),
+        nutrients = emptyList(),
     )
 
     @Test
     fun `a newer drink edit wins both ways, and a deletion travels`() = runBlocking {
-        phoneA.database.beverageDao().upsert(drink("Tea", updated = 200))
-        phoneB.database.beverageDao().upsert(drink("Old tea", updated = 100))
+        phoneA.database.beverageDao().save(drink("Tea", updated = 200))
+        phoneB.database.beverageDao().save(drink("Old tea", updated = 100))
 
         sync()
         assertEquals("Tea", phoneB.database.beverageDao().beverageById("custom-1")?.name)
         assertEquals("Tea", phoneA.database.beverageDao().beverageById("custom-1")?.name)
 
-        // A replace, not Room's upsert: its fallback to an update needs Android's SQLite exception.
-        phoneB.database.beverageDao().insertAll(listOf(drink("Tea", updated = 300, deleted = true)))
+        phoneB.database.beverageDao().save(drink("Tea", updated = 300, deleted = true))
         sync()
         assertEquals(true, phoneA.database.beverageDao().beverageById("custom-1")?.isDeleted)
+    }
+
+    @Test
+    fun `a drink arrives with every nutrient it has`() = runBlocking {
+        val drink = CustomHydrationDrink(
+            id = "vitamin-water",
+            name = "Vitamin water",
+            volumeMilliliters = 500.0,
+            nutrientValues = NutritionNutrient.entries.mapIndexed { index, nutrient -> nutrient to (index + 1) * 0.25 }.toMap(),
+        )
+        phoneA.beverages.save(drink)
+
+        sync()
+
+        assertEquals(drink, phoneB.beverages.beverages().single { it.id == "vitamin-water" })
+    }
+
+    @Test
+    fun `a phone on 2_19_0 still gets the eleven nutrients it knows, and its drinks bring them`() = runBlocking {
+        val store = CatalogSyncStore(phoneA.beverages, phoneA.database.foodDao())
+        phoneA.beverages.save(
+            CustomHydrationDrink(
+                id = "mate",
+                name = "Mate",
+                volumeMilliliters = 300.0,
+                nutrientValues = mapOf(NutritionNutrient.CAFFEINE to 0.08, NutritionNutrient.VITAMIN_C to 0.01),
+            ),
+        )
+
+        val sent = store.readItemChunks(setOf(CatalogSyncTypes.BEVERAGE), chunkSize = 100).toList().flatten()
+            .map { Json.parseToJsonElement(it.payload.decodeToString()).jsonObject }
+            .single { it["id"]?.jsonPrimitive?.content == "mate" }
+        assertEquals(0.08, sent.getValue("caffeine").jsonPrimitive.double, 0.0)
+        assertEquals(0.01, sent.getValue("nutrients").jsonObject.getValue("VITAMIN_C").jsonPrimitive.double, 0.0)
+
+        val legacyPayload = """{"id":"cola","name":"Cola","category":"SODA","volume":330.0,"multiplier":1.0,""" +
+            """"preloaded":false,"deleted":false,"updated":10,"energy":139.0,"sugar":35.0,"caffeine":0.032,"protein":null}"""
+        store.writeItems(
+            listOf(SyncItem("catalog|beverage:cola|10", CatalogSyncTypes.BEVERAGE, legacyPayload.encodeToByteArray())),
+        )
+
+        assertEquals(
+            mapOf(NutritionNutrient.ENERGY to 139.0, NutritionNutrient.SUGAR to 35.0, NutritionNutrient.CAFFEINE to 0.032),
+            phoneA.beverages.beverages().single { it.id == "cola" }.nutrientValues,
+        )
     }
 
     @Test

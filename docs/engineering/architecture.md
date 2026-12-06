@@ -18,7 +18,7 @@ The repo now has one Android app module for the local app. The goal is to keep b
 - Feature repositories: in place for activity, sleep, heart, body, body energy, caffeine, hydration, nutrition, mindfulness, cycle, and vitals
 - Dashboard: still a dedicated day-based summary screen, not a period-detail screen
 - Manual entry: separate from the dashboard and writes explicit user-entered records directly to Health Connect
-- Room is at schema version 22. It holds the tables Health Connect cannot represent (`synced_record_origins`, the food catalog, the cycle journal, cycle exclusions, pill intakes, the index of kept medical documents, and tracked medications with their schedules and dose log); Health Connect remains the source of truth for everything it has a record type for
+- Room is at schema version 23. It holds the tables Health Connect cannot represent (`synced_record_origins`, the drink and food catalogs, the cycle journal, cycle exclusions, pill intakes, the index of kept medical documents, and tracked medications with their schedules and dose log); Health Connect remains the source of truth for everything it has a record type for
 - WorkManager is used for user-started Apple Health imports, offline map imports, and the home widget refresh
 - Phone-to-phone Health Connect sync lives under [`features/devicesync`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/devicesync) and runs over Bluetooth Classic RFCOMM
 - A one-time Flutter-to-Kotlin data migrator lives under [`data/migration`](../../app/src/main/kotlin/tech/mmarca/openvitals/data/migration) and runs from `OpenVitalsApp.onCreate()`
@@ -209,13 +209,13 @@ Some repositories are now split into a `data/repository/contract/` interface and
 
 ### Local storage
 
-[`OpenVitalsDatabase`](../../app/src/main/kotlin/tech/mmarca/openvitals/data/local/OpenVitalsDatabase.kt) is at `VERSION = 22`, with migrations declared in its companion object and listed once, in `ALL_MIGRATIONS`, which the database builder takes. Room exports the schema of each version to [`app/schemas`](../../app/schemas); the files are committed.
+[`OpenVitalsDatabase`](../../app/src/main/kotlin/tech/mmarca/openvitals/data/local/OpenVitalsDatabase.kt) is at `VERSION = 23`, with migrations declared in its companion object and listed once, in `ALL_MIGRATIONS`, which the database builder takes. Room exports the schema of each version to [`app/schemas`](../../app/schemas); the files are committed.
 
-To change the schema: raise `VERSION`, write the migration, add it to `ALL_MIGRATIONS`, build once, and commit the new schema file. `OpenVitalsDatabaseSchemaTest` fails until all of that is done: it replays every migration's statements and compares the tables they leave with the exported schema. It can do that on the JVM because the migrations only create and drop tables. A migration that alters a table needs a real database, so add `room-testing` and a `MigrationTestHelper` test with it; the exported schemas are what that helper reads.
+To change the schema: raise `VERSION`, write the migration, add it to `ALL_MIGRATIONS`, build once, and commit the new schema file. `OpenVitalsDatabaseSchemaTest` fails until all of that is done: it replays every migration's statements and compares the tables they leave with the exported schema. It can do that on the JVM because the migrations only create, drop and rename tables; to change a table's columns, build it again under another name, copy the rows and rename it, as 22 → 23 does for `beverages`. A migration that moves rows gets a test in `OpenVitalsDatabaseSqlTest`, which runs it on the desktop SQLite and compares the tables it leaves with the ones Room builds.
 
 | Table | Package | Purpose |
 |---|---|---|
-| `beverages` | `data/local/beverage` | user and preloaded beverage catalog; `updated_at_millis`, added in 19 → 20, says which phone's edit is newer when two phones sync it |
+| `beverages`, `beverage_nutrients` | `data/local/beverage` | user and preloaded beverage catalog and each drink's nutrients, one row per nutrient as for foods; `updated_at_millis`, added in 19 → 20, says which phone's edit is newer when two phones sync it. Up to 22 the table held eleven nutrients as columns and dropped the rest; 22 → 23 moves them into `beverage_nutrients` |
 | `body_energy_days`, `body_energy_buckets` | `data/local/bodyenergy` | the Body Energy chain, moved off SharedPreferences in migration 4 → 5 |
 | `vitals_sync_cursors` | `data/local/bodyenergy` | one row: where the Body Energy chain has reached. The table once also held the vitals daily cache's change tokens, beside `vitals_daily_aggregates`; migration 20 → 21 drops that table and those rows |
 | `synced_record_origins` | `data/local/syncorigin` | the source app of each record received from another phone, added in migration 6 → 7 |

@@ -8,11 +8,14 @@ import java.io.File
 import kotlinx.coroutines.runBlocking
 import tech.mmarca.openvitals.data.local.beverage.BeverageDao
 import tech.mmarca.openvitals.data.local.beverage.BeverageEntity
+import tech.mmarca.openvitals.data.local.beverage.BeverageWithNutrients
+import tech.mmarca.openvitals.data.local.beverage.LegacyBeverageNutrientColumns
 
 /**
  * Imports the beverage catalog from the Flutter drift database at
- * `app_flutter/openvitals.db`. The tables are column-identical and the
- * drift catalog is newer, so the Room table is replaced. Ids stay stable.
+ * `app_flutter/openvitals.db`. The drift table has the columns Room's had up to
+ * version 22, nutrients included, and the drift catalog is newer, so the Room
+ * catalog is replaced. Ids stay stable.
  *
  * The derived caches and the body-energy tables are left alone. The source is
  * opened read-only; a live WAL sidecar is handled via a cache copy.
@@ -76,37 +79,36 @@ class FlutterDatabaseImporter(private val context: Context) {
         }
     }
 
-    private fun queryBeverages(database: SQLiteDatabase): List<BeverageEntity> =
+    private fun queryBeverages(database: SQLiteDatabase): List<BeverageWithNutrients> =
         database.rawQuery("SELECT * FROM beverages", null).use { cursor ->
             buildList {
                 while (cursor.moveToNext()) {
-                    add(cursor.toBeverageEntity())
+                    add(cursor.toBeverage())
                 }
             }
         }
 
-    private fun Cursor.toBeverageEntity(): BeverageEntity =
-        BeverageEntity(
-            id = getString(getColumnIndexOrThrow("id")),
-            name = getString(getColumnIndexOrThrow("name")),
-            category = stringOrNull("category"),
-            volumeMilliliters = getDouble(getColumnIndexOrThrow("volume_milliliters")),
-            hydrationMultiplier = getDouble(getColumnIndexOrThrow("hydration_multiplier")),
-            isPreloaded = getInt(getColumnIndexOrThrow("is_preloaded")) != 0,
-            isDeleted = getInt(getColumnIndexOrThrow("is_deleted")) != 0,
-            sortOrder = getInt(getColumnIndexOrThrow("sort_order")),
-            energyKcal = doubleOrNull("energy_kcal"),
-            proteinGrams = doubleOrNull("protein_grams"),
-            totalCarbohydrateGrams = doubleOrNull("total_carbohydrate_grams"),
-            totalFatGrams = doubleOrNull("total_fat_grams"),
-            dietaryFiberGrams = doubleOrNull("dietary_fiber_grams"),
-            sugarGrams = doubleOrNull("sugar_grams"),
-            saturatedFatGrams = doubleOrNull("saturated_fat_grams"),
-            sodiumGrams = doubleOrNull("sodium_grams"),
-            potassiumGrams = doubleOrNull("potassium_grams"),
-            calciumGrams = doubleOrNull("calcium_grams"),
-            caffeineGrams = doubleOrNull("caffeine_grams"),
+    private fun Cursor.toBeverage(): BeverageWithNutrients {
+        val id = getString(getColumnIndexOrThrow("id"))
+        return BeverageWithNutrients(
+            beverage = BeverageEntity(
+                id = id,
+                name = getString(getColumnIndexOrThrow("name")),
+                category = stringOrNull("category"),
+                volumeMilliliters = getDouble(getColumnIndexOrThrow("volume_milliliters")),
+                hydrationMultiplier = getDouble(getColumnIndexOrThrow("hydration_multiplier")),
+                isPreloaded = getInt(getColumnIndexOrThrow("is_preloaded")) != 0,
+                isDeleted = getInt(getColumnIndexOrThrow("is_deleted")) != 0,
+                sortOrder = getInt(getColumnIndexOrThrow("sort_order")),
+            ),
+            nutrients = BeverageWithNutrients.nutrientRows(
+                id,
+                LegacyBeverageNutrientColumns.entries
+                    .mapNotNull { (column, nutrient) -> doubleOrNull(column)?.let { nutrient to it } }
+                    .toMap(),
+            ),
         )
+    }
 
     private fun Cursor.stringOrNull(column: String): String? {
         val index = getColumnIndex(column)
