@@ -26,6 +26,7 @@ class AppStartupActors @Inject constructor(
     private val openWatchLink: tech.mmarca.openvitals.openwatch.OpenWatchLink,
     private val medicationsWidgetUpdater: tech.mmarca.openvitals.features.homewidgets.HomeMedicationsWidgetUpdater,
     private val mirrorSyncTriggers: MirrorSyncTriggers,
+    private val homeWidgetAppRefresher: tech.mmarca.openvitals.features.homewidgets.HomeWidgetAppRefresher,
 ) {
     /** [observeProcessLifecycle] must add its observer on the main thread. This runs off it. */
     fun start(observeProcessLifecycle: (LifecycleObserver) -> Unit) {
@@ -37,6 +38,9 @@ class AppStartupActors @Inject constructor(
         syncedRecordOriginRepository.warmOverlay()
         // Widgets placed before this schedule existed, or a missed onEnabled.
         homeWidgetRefreshScheduler.reconcile()
+        // While the app is in use the widgets follow it: on coming to the front and on each pull.
+        observeProcessLifecycle(homeWidgetAppRefresher)
+        homeWidgetAppRefresher.start()
         // A health export copied for an analysis the user never finished.
         appleHealthImportWorkController.clearAbandonedStagedExport()
         // OpenLink to OpenWatch: bound while in the foreground or recording.

@@ -57,15 +57,25 @@ internal val HealthConnectBackedWidgetReceivers: Set<Class<*>> = setOf(
 )
 
 /**
- * The tiles a background refresh may redraw. When Health Connect would only show this app's
- * own records, a Health Connect tile keeps what it shows: a fresh "0 steps" is worse than an
- * hour-old number.
+ * The tiles a background refresh may redraw. When a read would reach Health Connect and be
+ * shown this app's own records only, a Health Connect tile keeps what it shows: a fresh
+ * "0 steps" is worse than an hour-old number.
  */
 internal fun homeWidgetsToRefresh(
     placed: Map<Class<*>, IntArray>,
-    readsOtherAppsData: Boolean,
+    readsAreWhole: Boolean,
 ): Map<Class<*>, IntArray> =
-    if (readsOtherAppsData) placed else placed.filterKeys { it !in HealthConnectBackedWidgetReceivers }
+    if (readsAreWhole) placed else placed.filterKeys { it !in HealthConnectBackedWidgetReceivers }
+
+/**
+ * Whether a tile read now shows everything: Health Connect answers in full ([readsOtherAppsData]),
+ * or the local copy holds the whole history ([copyIsWhole]) and the read never leaves it. The
+ * second is what lets a widget just placed draw without the background-read grant.
+ */
+internal suspend fun homeWidgetReadsAreWhole(
+    readsOtherAppsData: suspend () -> Boolean,
+    copyIsWhole: suspend () -> Boolean,
+): Boolean = readsOtherAppsData() || copyIsWhole()
 
 /** The placed widget ids per receiver. Receivers with no placed widget are absent. */
 internal fun placedHomeWidgetIds(context: Context): Map<Class<*>, IntArray> {
@@ -109,14 +119,15 @@ fun refreshPlacedHomeWidgets(context: Context) {
  */
 suspend fun refreshPlacedHomeWidgetsInProcess(context: Context) {
     val appContext = context.applicationContext
-    val readsOtherAppsData = EntryPointAccessors
-        .fromApplication(appContext, HomeWidgetRefreshWorkerEntryPoint::class.java)
-        .healthConnectManager()
-        .readsOtherAppsDataNow()
-    if (!readsOtherAppsData) {
-        Log.i(HomeWidgetLogTag, "Health Connect tiles kept: background read is not granted")
+    val entryPoint = EntryPointAccessors.fromApplication(appContext, HomeWidgetRefreshWorkerEntryPoint::class.java)
+    val readsAreWhole = homeWidgetReadsAreWhole(
+        readsOtherAppsData = entryPoint.healthConnectManager()::readsOtherAppsDataNow,
+        copyIsWhole = { runCatching { entryPoint.mirrorSync().historyComplete() }.getOrDefault(false) },
+    )
+    if (!readsAreWhole) {
+        Log.i(HomeWidgetLogTag, "Health Connect tiles kept: no background read, and the local copy is still filling")
     }
-    for ((receiver, ids) in homeWidgetsToRefresh(placedHomeWidgetIds(appContext), readsOtherAppsData)) {
+    for ((receiver, ids) in homeWidgetsToRefresh(placedHomeWidgetIds(appContext), readsAreWhole)) {
         val refresh = HomeWidgetRefreshers[receiver] ?: continue
         for (id in ids) {
             try {

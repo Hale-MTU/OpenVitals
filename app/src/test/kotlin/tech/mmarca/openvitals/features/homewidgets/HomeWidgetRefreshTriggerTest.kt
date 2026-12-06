@@ -91,9 +91,9 @@ class HomeWidgetRefreshTriggerTest {
         )
 
         // The worker used to redraw a metric tile as "0" and "Today" here.
-        assertThat(homeWidgetsToRefresh(placed, readsOtherAppsData = false).keys)
+        assertThat(homeWidgetsToRefresh(placed, readsAreWhole = false).keys)
             .containsExactly(HomeQuickBeverageWidgetReceiver::class.java)
-        assertThat(homeWidgetsToRefresh(placed, readsOtherAppsData = true).keys)
+        assertThat(homeWidgetsToRefresh(placed, readsAreWhole = true).keys)
             .containsExactlyElementsIn(placed.keys)
     }
 

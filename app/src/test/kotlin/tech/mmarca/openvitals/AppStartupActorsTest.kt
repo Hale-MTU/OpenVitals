@@ -24,7 +24,9 @@ class AppStartupActorsTest {
 
     private val medicationsWidget = mockk<tech.mmarca.openvitals.features.homewidgets.HomeMedicationsWidgetUpdater>(relaxed = true)
 
-    private fun subject() = AppStartupActors(reminders, origins, widgets, appleHealth, openWatch, medicationsWidget, mirror)
+    private val widgetsInApp = mockk<tech.mmarca.openvitals.features.homewidgets.HomeWidgetAppRefresher>(relaxed = true)
+
+    private fun subject() = AppStartupActors(reminders, origins, widgets, appleHealth, openWatch, medicationsWidget, mirror, widgetsInApp)
 
     @Test
     fun `every actor is started once`() {
@@ -36,6 +38,7 @@ class AppStartupActorsTest {
         verify(exactly = 1) { openWatch.start() }
         verify(exactly = 1) { medicationsWidget.start() }
         verify(exactly = 1) { mirror.schedule() }
+        verify(exactly = 1) { widgetsInApp.start() }
     }
 
     @Test
@@ -45,7 +48,7 @@ class AppStartupActorsTest {
 
         subject().start { handedOver += it }
 
-        assertEquals(listOf<LifecycleObserver>(reminders, mirror), handedOver)
+        assertEquals(listOf<LifecycleObserver>(reminders, mirror, widgetsInApp), handedOver)
     }
 
     @Test

@@ -51,6 +51,12 @@ Widgets read from Health Connect-backed repositories and local derived calculati
 
 ## Refresh Behavior
 
+A widget is not bound to its refresh interval alone:
+
+- **When it is placed**, it is drawn from the local copy of Health Connect at once. This needs no background-read grant once the copy holds the whole history; while the copy is still filling and the grant is missing, the tile waits for the app to be opened.
+- **While the app is in use**, every placed widget is redrawn when the app comes to the front, which a tap on a widget also does, and each time the copy takes something new from Health Connect. So a tile and the screen behind it show the same number.
+- **While the app is closed**, the widgets are redrawn at the interval chosen in Settings and at local midnight.
+
 Widgets refresh from the same app-local data paths used by the dashboard and detail screens. If permissions are missing, data is unavailable, or Health Connect cannot be reached, widgets show a limited state instead of inventing values.
 
 ## Privacy
