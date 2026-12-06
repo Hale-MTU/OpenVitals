@@ -57,6 +57,11 @@ enum class SettingsSection(
         titleRes = R.string.settings_device_sync_group_title,
         summaryRes = R.string.settings_device_sync_group_body,
     ),
+    /** Opens the backup screen: one encrypted file out, one back in. */
+    BACKUP(
+        titleRes = R.string.settings_backup_group_title,
+        summaryRes = R.string.settings_backup_group_body,
+    ),
 
     DATA_SHARING(
         titleRes = R.string.settings_data_sharing_group_title,

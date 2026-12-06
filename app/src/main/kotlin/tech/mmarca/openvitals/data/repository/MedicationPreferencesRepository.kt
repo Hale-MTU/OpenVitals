@@ -31,12 +31,12 @@ class MedicationPreferencesRepository @Inject constructor(
         get() = prefs.getBoolean(KEY_FOLLOW_UP_ENABLED, true)
         set(value) = prefs.edit { putBoolean(KEY_FOLLOW_UP_ENABLED, value) }
 
-    private companion object {
+    companion object {
         const val PREFS_FILE = "openvitals_medication_preferences"
-        const val KEY_BETA_NOTICE_SEEN = "beta_notice_seen"
-        const val KEY_REMINDERS_ENABLED = "reminders_enabled"
-        const val KEY_REMINDERS_SINCE = "reminders_since_millis"
-        const val KEY_FOLLOW_UP_ENABLED = "follow_up_enabled"
-        const val NOT_SET = Long.MIN_VALUE
+        private const val KEY_BETA_NOTICE_SEEN = "beta_notice_seen"
+        private const val KEY_REMINDERS_ENABLED = "reminders_enabled"
+        private const val KEY_REMINDERS_SINCE = "reminders_since_millis"
+        private const val KEY_FOLLOW_UP_ENABLED = "follow_up_enabled"
+        private const val NOT_SET = Long.MIN_VALUE
     }
 }

@@ -79,9 +79,8 @@ class DeviceSyncViewModelTest {
         unmockkStatic(Log::class)
     }
 
-    private fun viewModel(medicalRecords: FakeMedicalRecordsRepository = FakeMedicalRecordsRepository()) = DeviceSyncViewModel(
+    private fun stores(medicalRecords: FakeMedicalRecordsRepository = FakeMedicalRecordsRepository()) = DeviceSyncStores(
         context = mockk<Context>(relaxed = true),
-        bluetooth = bluetooth,
         healthConnectManager = mockk(relaxed = true),
         importRepository = mockk(relaxed = true),
         originRepository = mockk(relaxed = true),
@@ -90,15 +89,24 @@ class DeviceSyncViewModelTest {
         pillIntakeRepository = FakePillIntakeRepository(),
         medicalRecords = medicalRecords,
         medications = FakeMedicationRepository(),
-        reportStore = mockk(relaxed = true),
-        recordingController = recordingController,
-        dispatchers = mainDispatcherRule.dispatcherProvider,
         beverageStore = mockk(relaxed = true),
         foodDao = mockk(relaxed = true),
         mirrorDatabase = mockk(relaxed = true),
         medicalDocuments = mockk(relaxed = true),
         offlineMaps = mockk(relaxed = true),
         elevationTiles = mockk(relaxed = true),
+    )
+
+    private fun viewModel(
+        medicalRecords: FakeMedicalRecordsRepository = FakeMedicalRecordsRepository(),
+        dispatchers: DispatcherProvider = mainDispatcherRule.dispatcherProvider,
+    ) = DeviceSyncViewModel(
+        context = mockk<Context>(relaxed = true),
+        bluetooth = bluetooth,
+        stores = stores(medicalRecords),
+        reportStore = mockk(relaxed = true),
+        recordingController = recordingController,
+        dispatchers = dispatchers,
     )
 
     // Medical records.
@@ -235,27 +243,7 @@ class DeviceSyncViewModelTest {
                 ),
             ).run()
         }
-        val viewModel = DeviceSyncViewModel(
-            context = mockk<Context>(relaxed = true),
-            bluetooth = bluetooth,
-            healthConnectManager = mockk(relaxed = true),
-            importRepository = mockk(relaxed = true),
-            originRepository = mockk(relaxed = true),
-            cycleJournalRepository = FakeCycleJournalRepository(),
-            cyclePreferences = FakePreferences(),
-            pillIntakeRepository = FakePillIntakeRepository(),
-            medicalRecords = FakeMedicalRecordsRepository(),
-            medications = FakeMedicationRepository(),
-            reportStore = mockk(relaxed = true),
-            recordingController = recordingController,
-            dispatchers = dispatchers,
-            beverageStore = mockk(relaxed = true),
-            foodDao = mockk(relaxed = true),
-            mirrorDatabase = mockk(relaxed = true),
-            medicalDocuments = mockk(relaxed = true),
-            offlineMaps = mockk(relaxed = true),
-            elevationTiles = mockk(relaxed = true),
-        )
+        val viewModel = viewModel(dispatchers = dispatchers)
         viewModel.startHosting(grantedSeconds = 120)
         viewModel.startSync()
         runCurrent()

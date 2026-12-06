@@ -239,6 +239,18 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 - Include the medications in the PDF health report, or export their list as a PDF of its own.
 - Sync medications and their dose log with another phone.
 
+### Backup
+
+- Export everything a phone sync carries to one file encrypted with a password, saved where the system file picker says: the phone, a card, a USB drive.
+- Choose whether kept medical documents, offline maps and elevation tiles go in.
+- Back up every record type the app may read, also one it may not write on this phone.
+- Keep running behind a notification while another app is in front; refuse to start during an activity recording.
+- Choose what goes in: health data, the app's settings, or both, and optionally files.
+- Restore from a backup file after entering its password, with a preview of the day it was saved, the app version, the count per category and what this phone will skip.
+- A restore merges: it adds what the phone lacks, deletes nothing, and a second restore adds nothing twice. Overwrite existing records writes the backup's copy of records the phone already has.
+- A wrong password, a damaged file and a file from a later version each say so before anything is restored.
+- The password is not stored and cannot be recovered.
+
 ### Medical Records
 
 - View the medical records Health Connect holds, where Health Connect offers them (Android 14 and newer with a recent Health Connect module).

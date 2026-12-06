@@ -73,6 +73,7 @@ internal fun LazyListScope.settingsScreenContent(
         SettingsSection.CYCLE,
         SettingsSection.DATA_IMPORT,
         SettingsSection.DEVICE_SYNC,
+        SettingsSection.BACKUP,
         SettingsSection.OPENWATCH,
         SettingsSection.DATA_SHARING,
         SettingsSection.MEDICATIONS,

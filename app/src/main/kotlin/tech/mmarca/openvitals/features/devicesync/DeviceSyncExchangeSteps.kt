@@ -203,7 +203,7 @@ internal fun DeviceSyncTypesStep(
     }
 }
 
-private fun DeviceSyncCategory.labelRes(): Int = when (this) {
+internal fun DeviceSyncCategory.labelRes(): Int = when (this) {
     DeviceSyncCategory.ACTIVITY -> R.string.device_sync_category_activity
     DeviceSyncCategory.WORKOUTS -> R.string.device_sync_category_workouts
     DeviceSyncCategory.HEART -> R.string.device_sync_category_heart

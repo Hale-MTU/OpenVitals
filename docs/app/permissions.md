@@ -93,6 +93,7 @@ Declared for explicit save, edit/delete, recording, and supported import workflo
 - `android.permission.health.WRITE_BODY_TEMPERATURE`
 - `android.permission.health.WRITE_VO2_MAX`
 - `android.permission.health.WRITE_BLOOD_GLUCOSE`
+- `android.permission.health.WRITE_SKIN_TEMPERATURE` — asked for only by a phone sync or a backup, which write back what another phone or a backup file holds
 - `android.permission.health.WRITE_MENSTRUATION`
 - `android.permission.health.WRITE_OVULATION_TEST`
 - `android.permission.health.WRITE_CERVICAL_MUCUS`

@@ -233,6 +233,7 @@ sealed class Screen(
         val medicationListRoute: String = "$route?$REPORT_ONLY_ARG=$REPORT_ONLY_MEDICATIONS"
     }
     data object SettingsDeviceSync : Screen("settings/device_sync", R.string.settings_device_sync_group_title)
+    data object SettingsBackup : Screen("settings/backup", R.string.settings_backup_group_title)
     data object SettingsOpenWatch : Screen("settings/openwatch", R.string.settings_openwatch_group_title)
     data object SettingsDataSharing : Screen("settings/data_sharing", R.string.settings_data_sharing_group_title)
     data object SettingsHealthConnect : Screen("settings/health_connect", R.string.settings_health_connect_group_title)
@@ -344,6 +345,7 @@ sealed class Screen(
                 SettingsCsvImport,
                 SettingsReportExport,
                 SettingsDeviceSync,
+                SettingsBackup,
                 SettingsOpenWatch,
                 SettingsDataSharing,
                 SettingsHealthConnect,

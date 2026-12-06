@@ -340,6 +340,7 @@ Current feature packages:
 - [`features/sleep`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/sleep)
 - [`features/heart`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/heart)
 - [`features/vitals`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/vitals)
+- [`features/backup`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/backup)
 - [`features/body`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/body)
 - [`features/bodyenergy`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/bodyenergy)
 - [`features/caffeine`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/caffeine)
@@ -357,7 +358,7 @@ Current feature packages:
 - [`features/settings`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/settings)
 - [`features/workoutplans`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/workoutplans) — plan list/builder; `WorkoutPlanStepMapping.kt` is the one seam between Health Connect plans and the activity form's step rows
 
-Two of these are not metric features and follow their own shape: `features/devicesync` is a phone-to-phone sync wizard, and `features/imports/*` are import workflows.
+Three of these are not metric features and follow their own shape: `features/devicesync` is a phone-to-phone sync wizard, `features/backup` writes and reads an encrypted backup file through the same stores, and `features/imports/*` are import workflows.
 
 One practical note: `features/activity` currently contains two screen families:
 
@@ -422,6 +423,18 @@ Three sub-packages, in dependency order:
 There is no Room table and no DataStore here. What sync persists is Health Connect itself, plus that one report file.
 
 `DeviceSyncForegroundService` is an inert keep-alive: the RFCOMM pumps run in the wizard's ViewModel, and the service exists only to hold the foreground slot for the duration of a transfer. `start()` is best-effort and `stop()` only ever stops its own class, so a sync that never got the slot cannot tear down someone else's service.
+
+## Backup
+
+[`features/backup`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/backup) is phone sync with a file for the other phone. It owns the file and the screen and no data access of its own.
+
+- `DeviceSyncStores` (in `features/devicesync`) builds the session's `SyncRecordStore`s: one per data home behind a `CompositeSyncStore`. The sync wizard and the backup both ask it, so a new kind of data is added once and both carry it. It also answers which types this phone may read (what a backup can hold) and which it may read and write (what a sync exchanges and a restore takes).
+- `SettingsBackupStore` is the one store the backup adds: the app's settings, one item per preference, from the files `BackupSettings` lists with the keys each holds back. It is composed beside the sync's stores in `BackupViewModel` and is not in `DeviceSyncStores`, so a phone sync never carries settings. A new preference file whose settings should be backed up is one line in `BackupSettings`.
+- `BackupContainer.kt` is the file, plain Kotlin over a stream: a clear header naming the key derivation (PBKDF2-HMAC-SHA256, salt, rounds) and the nonce prefix, then AES-256-GCM chunks whose nonce is the prefix, the chunk's index and its kind, each bound to the header. The first chunk is the manifest, record chunks are `SyncBatch`es, the last closes the file with its totals. `BackupFormat.ContainerVersion` moves only when that layout does; new record types and manifest fields do not move it.
+- `BackupArchive.kt` is the two directions. `exportBackup` reads the stores as a sync's sender does. `readBackupContents` reads a whole file and writes nothing, so the preview is shown only for a file known to be good. `restoreBackup` takes batches as a sync's receiver does: a key this phone holds is skipped, the rest is written, so a restore merges.
+- `BackupViewModel` runs both in its own scope: leaving the screen stops the work, and an export that stops deletes its file through `BackupDocuments`, the seam over the system file picker's URIs. `BackupForegroundService` is an inert keep-alive like the sync's: it holds the foreground slot while a file is written, checked or restored, and nothing starts while a recording holds it. The password lives in the ViewModel only between opening a file and restoring it; it is never in `BackupUiState`, a log line or the saved state.
+
+There is no Room table and no DataStore here, and nothing is cached: a backup is read from the file each time. See [Backup](../features/backup.md) for the format and the behaviour.
 
 ## Screen Families
 
@@ -555,13 +568,14 @@ These five rules hold app-wide. Breaking one is not a local decision.
 
 ### 1. Exactly one foreground service at a time
 
-The app treats the Android foreground slot as effectively single. Activity recording, the Apple Health import, and a phone-to-phone sync contend for it, and the app does not run them concurrently:
+The app treats the Android foreground slot as effectively single. Activity recording, the Apple Health import, a phone-to-phone sync and a backup contend for it, and the app does not run them concurrently:
 
 - [`ActivityRecordingService`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/manualentry/activity/recording/ActivityRecordingService.kt) — `location|health|connectedDevice`.
 - [`DeviceSyncForegroundService`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/devicesync/DeviceSyncForegroundService.kt) — `connectedDevice`.
+- [`BackupForegroundService`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/backup/BackupForegroundService.kt) — `dataSync`.
 - WorkManager's `SystemForegroundService` — `dataSync`, used by the Apple Health and offline map import workers.
 
-The contention is resolved by refusing, not by queueing: the sync wizard reports `RECORDING_ACTIVE` while a recording is live. A new long-running workflow must either reuse one of these or state which one it excludes. No service starts without a tap: the scheduled workers (the home widget refresh) are plain `CoroutineWorker`s, never expedited or foreground ones, because work the user did not start must not be able to take the single slot, and it has no business posting a notification about itself.
+The contention is resolved by refusing, not by queueing: the sync wizard and the backup screen report `RECORDING_ACTIVE` while a recording is live. A new long-running workflow must either reuse one of these or state which one it excludes. No service starts without a tap: the scheduled workers (the home widget refresh) are plain `CoroutineWorker`s, never expedited or foreground ones, because work the user did not start must not be able to take the single slot, and it has no business posting a notification about itself.
 
 Live BLE sensor streaming during activity recording lives in `sensors/ble`; it runs while the recording holds the slot and takes none of its own.
 
@@ -580,7 +594,7 @@ Two bounded exceptions exist today and should stay bounded:
 
 **A long read takes one permit, and a resume does not always read.** A raw heart-rate read of six hours or more pages through a day of samples and holds its permit until it ends; `HealthConnectReaderSupport.withLongReadLogging` lets one such read run at a time, so the heart rate tile and Body Energy cannot hold both permits while every other tile waits. The dashboard reloads on `ON_RESUME` unless `DashboardResumeFreshness` keeps the day on screen: since its last full, clean load the app has written nothing (`HealthDataWriteEpoch`, bumped by the local copy on every record write) and changed no setting (`PreferencesRepository.changeEpoch`), and the load is under fifteen minutes old. A trip to the background no longer counts: what other apps wrote meanwhile comes in with the copy's pull on the return, which reloads the day (`MirrorSync.dataChanged`) when it brings anything. A pull to refresh always reads.
 
-**A writer checks that it can see other apps' data.** In the background, without the background-read grant, Health Connect answers a read with this app's own records only and raises nothing. `HealthConnectManager.readsOtherAppsDataNow()` is the test: a started Activity, or the grant. Code that saves or shows what it read while no Activity is up (a cache rebuild, a reconcile, a widget refresh) calls it first and skips the pass when it is false. A reminder that only needs this app's own entries does not need it.
+**A writer checks that it can see other apps' data.** In the background, without the background-read grant, Health Connect answers a read with this app's own records only and raises nothing. `HealthConnectManager.readsOtherAppsDataNow()` is the test: a started Activity, or the grant. Code that saves or shows what it read while no Activity is up (a cache rebuild, a reconcile, a widget refresh) calls it first and skips the pass when it is false. A widget refresh also goes ahead when the local copy holds the whole history (`MirrorSync.historyComplete`), since its reads then never leave the copy; that is what draws a widget placed while the app is closed. While the app is in use, `HomeWidgetAppRefresher` redraws the placed widgets in the process when the app comes to the front and on every `MirrorSync.dataChanged`, one redraw for a burst of asks. A reminder that only needs this app's own entries does not need it.
 
 ### 3. A missing permission is a type, not a message
 

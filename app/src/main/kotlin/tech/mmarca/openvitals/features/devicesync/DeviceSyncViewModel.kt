@@ -1,25 +1,6 @@
 package tech.mmarca.openvitals.features.devicesync
 
-import tech.mmarca.openvitals.data.local.medical.MedicalDocumentDao
-import tech.mmarca.openvitals.data.repository.MedicalDocumentsDirectory
-import tech.mmarca.openvitals.features.activity.elevation.ElevationTileRepository
-import tech.mmarca.openvitals.features.activity.maps.OfflineMapRepository
-import tech.mmarca.openvitals.features.devicesync.store.ElevationTileFileKind
-import tech.mmarca.openvitals.features.devicesync.store.FileSyncStore
 import tech.mmarca.openvitals.features.devicesync.store.FileSyncTypes
-import tech.mmarca.openvitals.features.devicesync.store.MedicalDocumentFileKind
-import tech.mmarca.openvitals.features.devicesync.store.OfflineMapFileKind
-import tech.mmarca.openvitals.features.devicesync.store.SyncFileKind
-import java.io.File
-import tech.mmarca.openvitals.data.local.beverage.BeverageStore
-import tech.mmarca.openvitals.data.local.food.FoodDao
-import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
-import tech.mmarca.openvitals.data.repository.ActivityMarkerRepository
-import tech.mmarca.openvitals.data.repository.CoMapsNavigationRepositoryImpl
-import tech.mmarca.openvitals.features.devicesync.store.ActivityExtrasSyncStore
-import tech.mmarca.openvitals.features.devicesync.store.ActivityExtrasSyncTypes
-import tech.mmarca.openvitals.features.devicesync.store.CatalogSyncStore
-import tech.mmarca.openvitals.features.devicesync.store.CatalogSyncTypes
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -28,19 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import tech.mmarca.openvitals.data.repository.contract.CycleJournalRepository
-import tech.mmarca.openvitals.data.repository.contract.CyclePreferences
-import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsRepository
-import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
-import tech.mmarca.openvitals.data.repository.contract.PillIntakeRepository
-import tech.mmarca.openvitals.features.devicesync.store.CompositeSyncStore
-import tech.mmarca.openvitals.features.devicesync.store.CycleJournalSyncStore
-import tech.mmarca.openvitals.features.devicesync.store.CycleJournalSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.MedicalHeldBack
-import tech.mmarca.openvitals.features.devicesync.store.MedicalRecordsSyncStore
-import tech.mmarca.openvitals.features.devicesync.store.MedicalRecordsSyncTypes
-import tech.mmarca.openvitals.features.devicesync.store.MedicationSyncStore
-import tech.mmarca.openvitals.features.devicesync.store.MedicationSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.medicalSyncReportText
 import tech.mmarca.openvitals.features.homewidgets.refreshPlacedHomeWidgets
 import javax.inject.Inject
@@ -56,8 +25,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import tech.mmarca.openvitals.core.performance.DispatcherProvider
-import tech.mmarca.openvitals.data.repository.AppleHealthImportRepository
-import tech.mmarca.openvitals.data.repository.SyncedRecordOriginRepository
 import tech.mmarca.openvitals.features.devicesync.bluetooth.BluetoothSyncManager
 import tech.mmarca.openvitals.features.devicesync.bluetooth.DiscoveredSyncDevice
 import tech.mmarca.openvitals.features.devicesync.bluetooth.SyncConnectionState
@@ -68,9 +35,7 @@ import tech.mmarca.openvitals.features.devicesync.protocol.SyncSession
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncSessionConfig
 import tech.mmarca.openvitals.features.devicesync.protocol.buildSyncReportText
 import tech.mmarca.openvitals.features.devicesync.store.DeviceSyncReportStore
-import tech.mmarca.openvitals.features.devicesync.store.HealthConnectSyncStore
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingController
-import tech.mmarca.openvitals.healthconnect.HealthConnectManager
 import java.time.Instant
 
 /**
@@ -82,32 +47,11 @@ import java.time.Instant
 class DeviceSyncViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val bluetooth: BluetoothSyncManager,
-    private val healthConnectManager: HealthConnectManager,
-    private val importRepository: AppleHealthImportRepository,
-    private val originRepository: SyncedRecordOriginRepository,
-    private val cycleJournalRepository: CycleJournalRepository,
-    private val cyclePreferences: CyclePreferences,
-    private val pillIntakeRepository: PillIntakeRepository,
-    private val medicalRecords: MedicalRecordsRepository,
-    private val medications: MedicationRepository,
+    private val stores: DeviceSyncStores,
     private val reportStore: DeviceSyncReportStore,
     private val recordingController: ActivityRecordingController,
     private val dispatchers: DispatcherProvider,
-    private val beverageStore: BeverageStore,
-    private val foodDao: FoodDao,
-    private val mirrorDatabase: HealthMirrorDatabase,
-    private val medicalDocuments: MedicalDocumentDao,
-    private val offlineMaps: OfflineMapRepository,
-    private val elevationTiles: ElevationTileRepository,
 ) : ViewModel() {
-
-    private val fileKinds: List<SyncFileKind> by lazy {
-        listOf(
-            MedicalDocumentFileKind(medicalDocuments, { File(context.filesDir, MedicalDocumentsDirectory) }, mirrorDatabase.medicalDao()),
-            OfflineMapFileKind(offlineMaps),
-            ElevationTileFileKind(elevationTiles),
-        )
-    }
 
     private val _uiState = MutableStateFlow(DeviceSyncState())
     val uiState: StateFlow<DeviceSyncState> = _uiState.asStateFlow()
@@ -132,44 +76,14 @@ class DeviceSyncViewModel @Inject constructor(
 
     // Permission plumbing, driven by the screen's launchers.
 
-    /**
-     * The Health Connect permissions the wizard asks for: read and write for
-     * every syncable type. The guest must be able to write received records.
-     */
-    fun healthPermissionsToRequest(): Set<String> = buildSet {
-        for ((type, suffix) in syncableTypePermissionSuffix) {
-            when (type) {
-                "MindfulnessSessionRecord" ->
-                    if (!healthConnectManager.isMindfulnessSessionAvailable()) continue
-                "PlannedExerciseSessionRecord" ->
-                    if (!healthConnectManager.isPlannedExerciseAvailable()) continue
-                "SkinTemperatureRecord" -> {
-                    // WRITE_SKIN_TEMPERATURE is not in the manifest, so only the read half is requestable.
-                    if (healthConnectManager.isSkinTemperatureAvailable()) {
-                        add(healthReadPermission(suffix))
-                    }
-                    continue
-                }
-            }
-            add(healthReadPermission(suffix))
-            add(healthWritePermission(suffix))
-        }
-    }
+    /** The Health Connect permissions the wizard asks for. */
+    fun healthPermissionsToRequest(): Set<String> = stores.healthPermissionsToRequest()
 
     /** Re-reads granted Health Connect permissions; call after a request returns. */
     fun refreshHealthPermissions() {
         viewModelScope.launch {
-            val granted = runCatching { healthConnectManager.grantedPermissions() }
-                .getOrNull() ?: return@launch
-            // Syncable here only with both a read and a write grant. The journal and the medications are the app's own and need none.
-            val available = syncableTypePermissionSuffix
-                .filterValues { suffix ->
-                    healthReadPermission(suffix) in granted &&
-                        healthWritePermission(suffix) in granted
-                }
-                .keys + CycleJournalSyncTypes.all + MedicationSyncTypes.all + CatalogSyncTypes.all + ActivityExtrasSyncTypes.all + medicalTypes() +
-                FileSyncTypes.all
-            val fileBytes = runCatching { fileKinds.sumOf { kind -> kind.held().sumOf { it.file.length() } } }.getOrDefault(0L)
+            val available = stores.availableTypes() ?: return@launch
+            val fileBytes = stores.heldFileBytes()
             _uiState.update { state ->
                 state.copy(
                     availableTypes = available,
@@ -181,19 +95,6 @@ class DeviceSyncViewModel @Inject constructor(
                 )
             }
         }
-    }
-
-    /**
-     * Medical records need write access and one readable category. The wizard never asks
-     * for them: the medical area does, the first time it opens.
-     */
-    private suspend fun medicalTypes(): List<String> = try {
-        val ready = medicalRecords.isAvailable() && medicalRecords.canWrite() && medicalRecords.readableCategories().isNotEmpty()
-        if (ready) MedicalRecordsSyncTypes.all else emptyList()
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        emptyList()
     }
 
     fun onBluetoothPermissionsDenied() {
@@ -368,51 +269,11 @@ class DeviceSyncViewModel @Inject constructor(
             }
 
             val window = state.range.window()
-            val healthConnectStore = HealthConnectSyncStore(
-                healthConnectManager = healthConnectManager,
-                importRepository = importRepository,
-                originRepository = originRepository,
-                localPackageName = context.packageName,
-                windowStart = window.first,
-                windowEnd = window.second,
-                // Now in millis: above the version of any record an earlier sync wrote.
-                rewriteVersion = if (state.rewriteExisting) System.currentTimeMillis() else null,
-            )
-            val journalStore = CycleJournalSyncStore(
-                journal = cycleJournalRepository,
-                preferences = cyclePreferences,
-                pillIntakes = pillIntakeRepository,
-                windowStart = window.first,
-                windowEnd = window.second,
-            )
-            val medicalStore = MedicalRecordsSyncStore(medicalRecords)
-            val catalogStore = CatalogSyncStore(beverageStore, foodDao)
-            val extrasStore = ActivityExtrasSyncStore(
-                markers = context.getSharedPreferences(ActivityMarkerRepository.PreferencesName, Context.MODE_PRIVATE),
-                markersPrefix = ActivityMarkerRepository.KeyPrefix,
-                coMaps = context.getSharedPreferences(CoMapsNavigationRepositoryImpl.PreferencesName, Context.MODE_PRIVATE),
-                coMapsPrefix = CoMapsNavigationRepositoryImpl.KeyPrefix,
-                records = mirrorDatabase.recordDao(),
-            )
-            // Under device_sync/, which a phone transfer leaves behind.
-            val fileStore = FileSyncStore(fileKinds, { File(context.filesDir, "device_sync/incoming") })
-            // Files first, so the two inventories cross before anything else and neither phone waits
-            // for the other's behind its records. Workouts before what is kept beside them: a marker is
-            // filed under a workout that has arrived.
-            val store = CompositeSyncStore(
-                listOf(
-                    FileSyncTypes.all.toSet() to fileStore,
-                    syncableRecordTypes.toSet() to healthConnectStore,
-                    CycleJournalSyncTypes.all.toSet() to journalStore,
-                    MedicationSyncTypes.all.toSet() to MedicationSyncStore(medications, window.first, window.second),
-                    MedicalRecordsSyncTypes.all.toSet() to medicalStore,
-                    CatalogSyncTypes.all.toSet() to catalogStore,
-                    ActivityExtrasSyncTypes.all.toSet() to extrasStore,
-                ),
-            )
+            val sessionStores = stores.create(window.first, window.second, state.rewriteExisting)
+            val medicalStore = sessionStores.medical
             val session = SyncSession(
                 transport = bluetooth.transport(),
-                store = store,
+                store = sessionStores.all,
                 config = SyncSessionConfig(
                     role = role,
                     // The session runs off the main thread. The wizard's state is the main thread's.
