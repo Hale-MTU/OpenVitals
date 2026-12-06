@@ -60,6 +60,7 @@ class ActivityRecordingService : Service() {
     @Inject lateinit var controller: ActivityRecordingController
     @Inject lateinit var unitFormatter: UnitFormatter
     @Inject lateinit var preferencesRepository: PreferencesRepository
+    @Inject lateinit var recordingVoice: RecordingVoice
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val locationManager: LocationManager by lazy {
@@ -267,7 +268,7 @@ class ActivityRecordingService : Service() {
         }
 
     private fun voiceAnnouncer(): ActivityRecordingVoiceAnnouncer =
-        voiceAnnouncer ?: ActivityRecordingVoiceAnnouncer(this, unitFormatter).also {
+        voiceAnnouncer ?: ActivityRecordingVoiceAnnouncer(this, unitFormatter, recordingVoice).also {
             voiceAnnouncer = it
         }
 
