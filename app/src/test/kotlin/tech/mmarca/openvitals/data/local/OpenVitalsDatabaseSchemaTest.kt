@@ -15,9 +15,10 @@ import org.junit.Test
 
 /**
  * Four of these tables hold the only copy of user data, and no test ran the migrations
- * against the schema Room checks at start-up. There is no SQLite on the JVM here, so this
- * replays every migration's statements and compares the tables they leave with the schema
- * Room exported. That works because the migrations only create and drop tables.
+ * against the schema Room checks at start-up. This replays every migration's statements and
+ * compares the tables they leave with the schema Room exported. That works because the
+ * migrations only create, drop and rename tables; what a migration does to the rows is
+ * tested on a real SQLite in [OpenVitalsDatabaseSqlTest].
  */
 class OpenVitalsDatabaseSchemaTest {
 
@@ -119,7 +120,10 @@ class OpenVitalsDatabaseSchemaTest {
     /** What a chain of migrations leaves: each table's CREATE statement, and each index's, by name. */
     private class Replayed(val tables: Map<String, String>, val indices: Map<String, String>)
 
-    /** Runs the chain from [start] on a database that only records. An index goes with its table when that is dropped. */
+    /**
+     * Runs the chain from [start] on a database that only records. An index goes with its table
+     * when that is dropped, and follows it when it is renamed.
+     */
     private fun replayMigrationsFrom(start: Int): Replayed {
         val tables = linkedMapOf<String, String>()
         val indices = linkedMapOf<String, String>()
@@ -136,6 +140,14 @@ class OpenVitalsDatabaseSchemaTest {
             DropTable.find(sql)?.let { dropped ->
                 tables.remove(dropped.groupValues[1])
                 indexTables.filterValues { it == dropped.groupValues[1] }.keys.forEach(indices::remove)
+            }
+            RenameTable.find(sql)?.let { renamed ->
+                val (from, to) = renamed.destructured
+                tables.remove(from)?.let { tables[to] = it.replaceFirst("`$from`", "`$to`") }
+                indexTables.filterValues { it == from }.keys.forEach { index ->
+                    indexTables[index] = to
+                    indices[index] = indices.getValue(index).replaceFirst(" ON `$from`", " ON `$to`")
+                }
             }
             Unit
         }
@@ -160,5 +172,6 @@ class OpenVitalsDatabaseSchemaTest {
         val DropTable = Regex("^DROP TABLE IF EXISTS `([^`]+)`")
         val CreateIndex = Regex("^CREATE (?:UNIQUE )?INDEX IF NOT EXISTS `([^`]+)` ON `([^`]+)`")
         val DropIndex = Regex("^DROP INDEX IF EXISTS `([^`]+)`")
+        val RenameTable = Regex("^ALTER TABLE `([^`]+)` RENAME TO `([^`]+)`")
     }
 }

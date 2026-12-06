@@ -18,9 +18,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import tech.mmarca.openvitals.data.local.beverage.BeverageDao
-import tech.mmarca.openvitals.data.local.beverage.BeverageEntity
+import tech.mmarca.openvitals.data.local.OpenVitalsDatabase
 import tech.mmarca.openvitals.data.local.beverage.BeverageStore
+import tech.mmarca.openvitals.data.local.openOpenVitalsTestDatabase
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.repository.contract.HydrationRepository
 import tech.mmarca.openvitals.util.FakeSharedPreferences
@@ -30,51 +30,6 @@ import tech.mmarca.healthcalculations.model.CaffeineSourceCategory
 import tech.mmarca.openvitals.domain.model.CustomHydrationDrink
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
-/** In-memory stand-in for [BeverageDao]; each `@Query`'s SQL is reimplemented over a map. */
-private class InMemoryBeverageDao : BeverageDao {
-    private val rows = linkedMapOf<String, BeverageEntity>()
-
-    override suspend fun activeBeverages(): List<BeverageEntity> =
-        rows.values
-            .filterNot { it.isDeleted }
-            .sortedWith(compareBy({ it.sortOrder }, { it.name.lowercase() }))
-
-    override suspend fun beverageById(id: String): BeverageEntity? = rows[id]
-
-    override suspend fun nextSortOrder(): Int =
-        (rows.values.maxOfOrNull { it.sortOrder } ?: -1) + 1
-
-    override suspend fun insertDefaults(beverages: List<BeverageEntity>) {
-        beverages.forEach { entity -> rows.putIfAbsent(entity.id, entity) }
-    }
-
-    override suspend fun upsert(beverage: BeverageEntity) {
-        rows[beverage.id] = beverage
-    }
-
-    override suspend fun softDelete(id: String, nowMillis: Long) {
-        rows[id]?.let { rows[id] = it.copy(isDeleted = true, updatedAtMillis = nowMillis) }
-    }
-
-    override suspend fun updateCategory(id: String, category: String?, nowMillis: Long) {
-        rows[id]?.let { rows[id] = it.copy(category = category, updatedAtMillis = nowMillis) }
-    }
-
-    override suspend fun allBeverages(): List<BeverageEntity> = rows.values.toList()
-
-    override suspend fun updateSortOrder(id: String, sortOrder: Int) {
-        rows[id]?.let { rows[id] = it.copy(sortOrder = sortOrder) }
-    }
-
-    override suspend fun deleteAll() {
-        rows.clear()
-    }
-
-    override suspend fun insertAll(beverages: List<BeverageEntity>) {
-        beverages.forEach { rows[it.id] = it }
-    }
-}
-
 /** Exercises the real [BeverageStore]: the seeded drinks only exist because it seeds them on first read. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class HydrationSeededCatalogTest {
@@ -82,6 +37,7 @@ class HydrationSeededCatalogTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private lateinit var database: OpenVitalsDatabase
     private lateinit var store: BeverageStore
 
     @Before fun setUp() {
@@ -94,10 +50,12 @@ class HydrationSeededCatalogTest {
                 getSharedPreferences(PreferencesRepository.PREFS_FILE, Context.MODE_PRIVATE)
             } returns prefs as SharedPreferences
         }
-        store = BeverageStore(InMemoryBeverageDao(), PreferencesRepository(context), mainDispatcherRule.dispatcherProvider)
+        database = openOpenVitalsTestDatabase()
+        store = BeverageStore(database.beverageDao(), PreferencesRepository(context), mainDispatcherRule.dispatcherProvider)
     }
 
     @After fun tearDown() {
+        database.close()
         unmockkStatic(Log::class)
     }
 
@@ -155,8 +113,10 @@ class HydrationSeededCatalogTest {
         every { repository.lastCustomHydrationAmountMilliliters() } returns null
         every { repository.recentHydrationAmountsMilliliters() } returns emptyList()
         every { repository.hydrationDailyGoalLiters() } returns 2.0
-        // The one call under test: the catalog comes off the real seeded store.
-        coEvery { repository.customHydrationDrinks() } coAnswers { store.beverages() }
+        // The one call under test: the catalog comes off the real seeded store. Read here, as the
+        // view model's own read would run on Room's thread, where advanceUntilIdle does not wait.
+        val seeded = store.beverages()
+        coEvery { repository.customHydrationDrinks() } returns seeded
 
         val viewModel = HydrationEntryViewModel(repository)
         advanceUntilIdle()

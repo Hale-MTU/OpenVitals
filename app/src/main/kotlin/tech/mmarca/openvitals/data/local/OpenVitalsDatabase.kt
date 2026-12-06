@@ -6,6 +6,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import tech.mmarca.openvitals.data.local.beverage.BeverageDao
 import tech.mmarca.openvitals.data.local.beverage.BeverageEntity
+import tech.mmarca.openvitals.data.local.beverage.BeverageNutrientEntity
+import tech.mmarca.openvitals.data.local.beverage.LegacyBeverageNutrientColumns
 import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyBucketEntity
 import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyDayEntity
 import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyTimelineDao
@@ -34,6 +36,7 @@ import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyCursorEntity
 @Database(
     entities = [
         BeverageEntity::class,
+        BeverageNutrientEntity::class,
         BodyEnergyCursorEntity::class,
         BodyEnergyDayEntity::class,
         BodyEnergyBucketEntity::class,
@@ -78,7 +81,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
 
     companion object {
         /** Raise it with a new migration in [ALL_MIGRATIONS], and commit the schema file Room then writes. */
-        const val VERSION = 22
+        const val VERSION = 23
 
         val MIGRATION_1_3 = beverageMigration(1)
         val MIGRATION_2_3 = beverageMigration(2)
@@ -244,6 +247,44 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
         }
 
         /**
+         * A drink keeps every nutrient, one row each in `beverage_nutrients`, as a food does; the
+         * eleven columns of `beverages` had no room for the other 31. Their values become rows, and
+         * the columns leave the table, which SQLite can only do by building it again.
+         */
+        val MIGRATION_22_23 = object : Migration(22, 23) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                createBeverageNutrientsTable(db)
+                LegacyBeverageNutrientColumns.forEach { (column, nutrient) ->
+                    db.execSQL(
+                        "INSERT INTO `beverage_nutrients` (`beverage_id`, `nutrient`, `value`) " +
+                            "SELECT `id`, '${nutrient.name}', `$column` FROM `beverages` WHERE `$column` > 0"
+                    )
+                }
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `beverages_23` (
+                        `id` TEXT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `category` TEXT,
+                        `volume_milliliters` REAL NOT NULL,
+                        `hydration_multiplier` REAL NOT NULL,
+                        `is_preloaded` INTEGER NOT NULL,
+                        `is_deleted` INTEGER NOT NULL,
+                        `sort_order` INTEGER NOT NULL,
+                        `updated_at_millis` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                val kept = "`id`, `name`, `category`, `volume_milliliters`, `hydration_multiplier`, " +
+                    "`is_preloaded`, `is_deleted`, `sort_order`, `updated_at_millis`"
+                db.execSQL("INSERT INTO `beverages_23` ($kept) SELECT $kept FROM `beverages`")
+                db.execSQL("DROP TABLE IF EXISTS `beverages`")
+                db.execSQL("ALTER TABLE `beverages_23` RENAME TO `beverages`")
+            }
+        }
+
+        /**
          * Every migration, in one place. The database builder takes this list, so a migration
          * cannot be written and then left out of it.
          */
@@ -270,6 +311,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                 MIGRATION_19_20,
                 MIGRATION_20_21,
                 MIGRATION_21_22,
+                MIGRATION_22_23,
             )
 
         /** `ALTER TABLE ADD COLUMN`, skipped when an earlier creation already carries the column. */
@@ -291,6 +333,19 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                     createBeveragesTable(db)
                 }
             }
+
+        private fun createBeverageNutrientsTable(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `beverage_nutrients` (
+                    `beverage_id` TEXT NOT NULL,
+                    `nutrient` TEXT NOT NULL,
+                    `value` REAL NOT NULL,
+                    PRIMARY KEY(`beverage_id`, `nutrient`)
+                )
+                """.trimIndent()
+            )
+        }
 
         private fun createVitalsCacheTables(db: SupportSQLiteDatabase) {
             db.execSQL(
@@ -639,6 +694,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
             )
         }
 
+        /** The table with its nutrient columns, as [MIGRATION_22_23] expects to find it. */
         private fun createBeveragesTable(db: SupportSQLiteDatabase) {
             db.execSQL(
                 """

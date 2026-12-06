@@ -12,11 +12,14 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import tech.mmarca.openvitals.data.local.beverage.BeverageEntity
+import tech.mmarca.openvitals.data.local.beverage.BeverageNutrientEntity
 import tech.mmarca.openvitals.data.local.beverage.BeverageStore
+import tech.mmarca.openvitals.data.local.beverage.BeverageWithNutrients
 import tech.mmarca.openvitals.data.local.food.FoodDao
 import tech.mmarca.openvitals.data.local.food.FoodEntity
 import tech.mmarca.openvitals.data.local.food.FoodNutrientEntity
 import tech.mmarca.openvitals.data.local.food.FoodWithNutrients
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncItem
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncRecordStore
 
@@ -95,7 +98,7 @@ class CatalogSyncStore(
     }
 
     private suspend fun loadLocal(): Map<String, Long> = local ?: buildMap {
-        beverages.allForSync().forEach { put(BeveragePrefix + it.id, it.updatedAtMillis) }
+        beverages.allForSync().forEach { put(BeveragePrefix + it.beverage.id, it.beverage.updatedAtMillis) }
         foods.allFoods().forEach { put(FoodPrefix + it.food.id, it.food.updatedAtMillis) }
     }.also { local = it }
 
@@ -117,31 +120,26 @@ class CatalogSyncStore(
         foods.replace(food, nutrients)
     }
 
-    private fun beverageItem(row: BeverageEntity) = SyncItem(
-        key = key(BeveragePrefix, row.id, row.updatedAtMillis),
-        recordType = CatalogSyncTypes.BEVERAGE,
-        payload = buildJsonObject {
-            put("id", row.id)
-            put("name", row.name)
-            put("category", row.category)
-            put("volume", row.volumeMilliliters)
-            put("multiplier", row.hydrationMultiplier)
-            put("preloaded", row.isPreloaded)
-            put("deleted", row.isDeleted)
-            put("updated", row.updatedAtMillis)
-            put("energy", row.energyKcal)
-            put("protein", row.proteinGrams)
-            put("carbs", row.totalCarbohydrateGrams)
-            put("fat", row.totalFatGrams)
-            put("fiber", row.dietaryFiberGrams)
-            put("sugar", row.sugarGrams)
-            put("saturated", row.saturatedFatGrams)
-            put("sodium", row.sodiumGrams)
-            put("potassium", row.potassiumGrams)
-            put("calcium", row.calciumGrams)
-            put("caffeine", row.caffeineGrams)
-        }.toString().toByteArray(Charsets.UTF_8),
-    )
+    private fun beverageItem(drink: BeverageWithNutrients): SyncItem {
+        val row = drink.beverage
+        val values = drink.nutrients.associate { it.nutrient to it.value }
+        return SyncItem(
+            key = key(BeveragePrefix, row.id, row.updatedAtMillis),
+            recordType = CatalogSyncTypes.BEVERAGE,
+            payload = buildJsonObject {
+                put("id", row.id)
+                put("name", row.name)
+                put("category", row.category)
+                put("volume", row.volumeMilliliters)
+                put("multiplier", row.hydrationMultiplier)
+                put("preloaded", row.isPreloaded)
+                put("deleted", row.isDeleted)
+                put("updated", row.updatedAtMillis)
+                put("nutrients", buildJsonObject { values.forEach { (name, value) -> put(name, value) } })
+                LegacyBeverageNutrientKeys.forEach { (key, nutrient) -> put(key, values[nutrient.name]) }
+            }.toString().toByteArray(Charsets.UTF_8),
+        )
+    }
 
     private fun foodItem(row: FoodWithNutrients) = SyncItem(
         key = key(FoodPrefix, row.food.id, row.food.updatedAtMillis),
@@ -178,28 +176,46 @@ class CatalogSyncStore(
     }
 }
 
-private fun JsonObject.toBeverage() = BeverageEntity(
-    id = string("id") ?: error("drink without id"),
-    name = string("name") ?: error("drink without name"),
-    category = string("category"),
-    volumeMilliliters = double("volume") ?: error("drink without volume"),
-    hydrationMultiplier = double("multiplier") ?: 1.0,
-    isPreloaded = bool("preloaded") ?: false,
-    isDeleted = bool("deleted") ?: false,
-    sortOrder = 0,
-    energyKcal = double("energy"),
-    proteinGrams = double("protein"),
-    totalCarbohydrateGrams = double("carbs"),
-    totalFatGrams = double("fat"),
-    dietaryFiberGrams = double("fiber"),
-    sugarGrams = double("sugar"),
-    saturatedFatGrams = double("saturated"),
-    sodiumGrams = double("sodium"),
-    potassiumGrams = double("potassium"),
-    calciumGrams = double("calcium"),
-    caffeineGrams = double("caffeine"),
-    updatedAtMillis = long("updated") ?: 0L,
+/**
+ * The eleven nutrients a drink carried as fields of its own before `nutrients` carried them all.
+ * They are still sent, as a phone on 2.19.0 reads nothing else, and read when `nutrients` is absent.
+ */
+private val LegacyBeverageNutrientKeys: Map<String, NutritionNutrient> = linkedMapOf(
+    "energy" to NutritionNutrient.ENERGY,
+    "protein" to NutritionNutrient.PROTEIN,
+    "carbs" to NutritionNutrient.TOTAL_CARBOHYDRATE,
+    "fat" to NutritionNutrient.TOTAL_FAT,
+    "fiber" to NutritionNutrient.DIETARY_FIBER,
+    "sugar" to NutritionNutrient.SUGAR,
+    "saturated" to NutritionNutrient.SATURATED_FAT,
+    "sodium" to NutritionNutrient.SODIUM,
+    "potassium" to NutritionNutrient.POTASSIUM,
+    "calcium" to NutritionNutrient.CALCIUM,
+    "caffeine" to NutritionNutrient.CAFFEINE,
 )
+
+private fun JsonObject.toBeverage(): BeverageWithNutrients {
+    val id = string("id") ?: error("drink without id")
+    val beverage = BeverageEntity(
+        id = id,
+        name = string("name") ?: error("drink without name"),
+        category = string("category"),
+        volumeMilliliters = double("volume") ?: error("drink without volume"),
+        hydrationMultiplier = double("multiplier") ?: 1.0,
+        isPreloaded = bool("preloaded") ?: false,
+        isDeleted = bool("deleted") ?: false,
+        sortOrder = 0,
+        updatedAtMillis = long("updated") ?: 0L,
+    )
+    // Kept by name, as a food's are: one this version does not know waits for a version that does.
+    val values = (this["nutrients"] as? JsonObject)
+        ?.mapNotNull { (name, value) -> (value as? JsonPrimitive)?.doubleOrNull?.let { name to it } }
+        ?: LegacyBeverageNutrientKeys.mapNotNull { (key, nutrient) -> double(key)?.let { nutrient.name to it } }
+    val nutrients = values
+        .filter { (_, value) -> value > 0.0 && value.isFinite() }
+        .map { (name, value) -> BeverageNutrientEntity(beverageId = id, nutrient = name, value = value) }
+    return BeverageWithNutrients(beverage, nutrients)
+}
 
 private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
 private fun JsonObject.double(key: String): Double? = (this[key] as? JsonPrimitive)?.doubleOrNull
