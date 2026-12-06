@@ -14,6 +14,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -27,6 +28,9 @@ import org.junit.Test
 import tech.mmarca.openvitals.features.devicesync.DeviceSyncCategory
 import tech.mmarca.openvitals.features.devicesync.DeviceSyncStoreSet
 import tech.mmarca.openvitals.features.devicesync.DeviceSyncStores
+import tech.mmarca.openvitals.features.devicesync.DeviceSyncTypeAccess
+import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingState
+import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingStatus
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncItem
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncRecordStore
 import tech.mmarca.openvitals.util.MainDispatcherRule
@@ -83,9 +87,15 @@ class BackupViewModelTest {
     @After
     fun tearDown() = unmockkStatic(Log::class)
 
-    private fun viewModel(phone: Phone, available: Set<String> = setOf(Steps, Heart)): BackupViewModel {
+    private val recording = MutableStateFlow(ActivityRecordingState())
+
+    private fun viewModel(
+        phone: Phone,
+        available: Set<String> = setOf(Steps, Heart),
+        readable: Set<String> = available,
+    ): BackupViewModel {
         val stores = mockk<DeviceSyncStores>()
-        coEvery { stores.availableTypes() } returns available
+        coEvery { stores.typeAccess() } returns DeviceSyncTypeAccess(readable = readable, readWrite = available)
         coEvery { stores.heldFileBytes() } returns 0L
         every { stores.healthPermissionsToRequest() } returns emptySet()
         every { stores.create(any(), any(), any()) } answers {
@@ -95,6 +105,7 @@ class BackupViewModelTest {
             context = mockk<Context>(relaxed = true),
             stores = stores,
             documents = files,
+            recordingController = mockk { every { state } returns recording },
             dispatchers = mainDispatcherRule.dispatcherProvider,
         )
     }
@@ -196,6 +207,39 @@ class BackupViewModelTest {
         assertEquals(BackupStep.EXPORT_PASSWORD, vm.uiState.value.step)
         assertEquals(BackupError.WRITE_FAILED, vm.uiState.value.error)
         assertEquals(listOf(uri), files.discarded)
+    }
+
+    @Test
+    fun `a type this phone may read and not write still goes into the backup`() = runTest {
+        val old = Phone(listOf(item("a"), item("h", Heart)))
+        val vm = viewModel(old, available = setOf(Steps), readable = setOf(Steps, Heart))
+        vm.beginExport()
+        vm.export(uri, Password)
+
+        assertEquals(
+            listOf(BackupCategoryRow(DeviceSyncCategory.ACTIVITY, count = 1), BackupCategoryRow(DeviceSyncCategory.HEART, count = 1)),
+            vm.uiState.value.rows,
+        )
+        // A phone that may write it takes it.
+        val new = Phone()
+        val restoring = viewModel(new)
+        restoring.chooseRestoreFile(uri)
+        restoring.openBackup(Password)
+        restoring.restore()
+        assertEquals(setOf("a", "h"), new.byKey.keys)
+    }
+
+    @Test
+    fun `nothing starts while an activity recording holds the foreground slot`() = runTest {
+        val phone = Phone(listOf(item("a")))
+        val vm = viewModel(phone)
+        recording.value = ActivityRecordingState(status = ActivityRecordingStatus.RECORDING)
+        vm.beginExport()
+        vm.export(uri, Password)
+
+        assertEquals(BackupStep.EXPORT_PASSWORD, vm.uiState.value.step)
+        assertEquals(BackupError.RECORDING_ACTIVE, vm.uiState.value.error)
+        assertTrue(files.saved.isEmpty())
     }
 
     @Test

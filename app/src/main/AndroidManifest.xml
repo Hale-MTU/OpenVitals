@@ -77,6 +77,8 @@
     <uses-permission android:name="android.permission.health.READ_BLOOD_GLUCOSE" />
     <uses-permission android:name="android.permission.health.WRITE_BLOOD_GLUCOSE" />
     <uses-permission android:name="android.permission.health.READ_SKIN_TEMPERATURE" />
+    <!-- Written only by a phone sync or a backup restore, which ask for it then. -->
+    <uses-permission android:name="android.permission.health.WRITE_SKIN_TEMPERATURE" />
 
     <!-- Health Connect permissions - Phase 4 (cycle tracking opt-in) -->
     <uses-permission android:name="android.permission.health.READ_MENSTRUATION" />
@@ -477,6 +479,13 @@
             android:name=".features.devicesync.DeviceSyncForegroundService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
+
+        <!-- Inert keep-alive while a backup is written or restored; the work
+             itself runs in-process (see BackupForegroundService). -->
+        <service
+            android:name=".features.backup.BackupForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <receiver
             android:name=".features.hydration.reminders.HydrationReminderReceiver"

@@ -4194,4 +4194,5 @@
     <string name="backup_error_write">Не удалось сохранить копию.</string>
     <string name="backup_error_read">Не удалось прочитать файл.</string>
     <string name="backup_error_restore">Восстановление остановилось до завершения. Добавленное сохранено. Запустите его снова, чтобы добавить остальное.</string>
+    <string name="backup_error_recording">Идёт запись активности. Сначала завершите или отмените её.</string>
 </resources>

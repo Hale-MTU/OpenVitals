@@ -24,15 +24,17 @@ import tech.mmarca.openvitals.core.performance.DispatcherProvider
 import tech.mmarca.openvitals.features.devicesync.DeviceSyncStores
 import tech.mmarca.openvitals.features.devicesync.SyncRange
 import tech.mmarca.openvitals.features.devicesync.healthReadPermission
-import tech.mmarca.openvitals.features.devicesync.healthWritePermission
 import tech.mmarca.openvitals.features.devicesync.store.FileSyncTypes
 import tech.mmarca.openvitals.features.devicesync.syncableTypePermissionSuffix
 import tech.mmarca.openvitals.features.devicesync.window
 import tech.mmarca.openvitals.features.homewidgets.refreshPlacedHomeWidgets
+import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingController
 
 /**
  * The backup screen: one encrypted file out, one back in. The work runs in this screen's scope,
  * so leaving the screen stops it; an export that stops takes its half-written file with it.
+ * [BackupForegroundService] holds the foreground slot meanwhile, so switching to another app
+ * does not end it. A live recording holds that slot, and the backup refuses to start.
  *
  * The password is held here only between opening a file and restoring it, and is never logged,
  * saved, or put in the screen's state.
@@ -42,6 +44,7 @@ class BackupViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val stores: DeviceSyncStores,
     private val documents: BackupDocuments,
+    private val recordingController: ActivityRecordingController,
     private val dispatchers: DispatcherProvider,
 ) : ViewModel() {
 
@@ -52,6 +55,10 @@ class BackupViewModel @Inject constructor(
     private var restoreUri: Uri? = null
     private var restorePassword: String? = null
     private var contents: BackupContents? = null
+    private var foregroundStartedByUs = false
+
+    // Bumped by each start and each reset, so a run that is winding down cannot stop the next one's service.
+    private var run = 0
 
     init {
         refreshAccess()
@@ -63,15 +70,15 @@ class BackupViewModel @Inject constructor(
     /** Re-reads what this phone may read and write; call after a permission request returns. */
     fun refreshAccess() {
         viewModelScope.launch {
-            val available = stores.availableTypes() ?: return@launch
+            val access = stores.typeAccess() ?: return@launch
+            val available = access.readWrite
             val asked = stores.healthPermissionsToRequest()
-            // A type counts as missing only when both halves can be asked for and one is not held.
-            val missing = syncableTypePermissionSuffix.any { (type, suffix) ->
-                healthReadPermission(suffix) in asked && healthWritePermission(suffix) in asked && type !in available
-            }
+            // A type counts as missing when it can be asked for and one half is not held.
+            val missing = syncableTypePermissionSuffix.any { (type, suffix) -> healthReadPermission(suffix) in asked && type !in available }
             val fileBytes = stores.heldFileBytes()
             _uiState.update { state ->
                 state.copy(
+                    exportableTypes = access.readable,
                     availableTypes = available,
                     accessMissing = missing,
                     heldFileBytes = fileBytes,
@@ -94,9 +101,11 @@ class BackupViewModel @Inject constructor(
     fun export(uri: Uri, password: String) {
         if (job?.isActive == true) return
         val state = _uiState.value
-        val available = state.availableTypes ?: return
+        // Whatever can be read goes in, also what this phone may not write: another phone may.
+        val available = state.exportableTypes ?: return
         val types = if (state.includeFiles) available else available - FileSyncTypes.all.toSet()
-        _uiState.update { it.copy(step = BackupStep.WORKING, task = BackupTask.EXPORTING, processed = 0, error = null) }
+        if (!begin(BackupTask.EXPORTING, BackupStep.EXPORT_PASSWORD)) return
+        val mine = run
         job = viewModelScope.launch {
             try {
                 val window = SyncRange.ALL.window()
@@ -118,7 +127,7 @@ class BackupViewModel @Inject constructor(
                 }
                 Log.i(TAG, "export done: ${counts.values.sum()} items of ${counts.size} types")
                 _uiState.update {
-                    it.copy(step = BackupStep.EXPORT_DONE, task = null, rows = backupCategoryRows(counts, available))
+                    it.copy(step = BackupStep.EXPORT_DONE, task = null, rows = backupCategoryRows(counts, counts.keys))
                 }
             } catch (e: CancellationException) {
                 withContext(NonCancellable + dispatchers.io) { documents.discard(uri) }
@@ -127,6 +136,8 @@ class BackupViewModel @Inject constructor(
                 Log.w(TAG, "export failed: ${e.javaClass.simpleName}")
                 withContext(dispatchers.io) { documents.discard(uri) }
                 _uiState.update { it.copy(step = BackupStep.EXPORT_PASSWORD, task = null, error = BackupError.WRITE_FAILED) }
+            } finally {
+                if (mine == run) stopForegroundIfOurs()
             }
         }
     }
@@ -149,7 +160,8 @@ class BackupViewModel @Inject constructor(
     fun openBackup(password: String) {
         if (job?.isActive == true) return
         val uri = restoreUri ?: return
-        _uiState.update { it.copy(step = BackupStep.WORKING, task = BackupTask.CHECKING, processed = 0, error = null) }
+        if (!begin(BackupTask.CHECKING, BackupStep.RESTORE_PASSWORD)) return
+        val mine = run
         job = viewModelScope.launch {
             try {
                 val read = withContext(dispatchers.io) {
@@ -167,6 +179,8 @@ class BackupViewModel @Inject constructor(
             } catch (e: Exception) {
                 Log.w(TAG, "open failed: ${e.javaClass.simpleName}")
                 _uiState.update { it.copy(step = BackupStep.RESTORE_PASSWORD, task = null, error = BackupError.READ_FAILED) }
+            } finally {
+                if (mine == run) stopForegroundIfOurs()
             }
         }
     }
@@ -179,7 +193,8 @@ class BackupViewModel @Inject constructor(
         val read = contents ?: return
         val state = _uiState.value
         val available = state.availableTypes.orEmpty()
-        _uiState.update { it.copy(step = BackupStep.WORKING, task = BackupTask.RESTORING, processed = 0, error = null) }
+        if (!begin(BackupTask.RESTORING, BackupStep.RESTORE_PREVIEW)) return
+        val mine = run
         job = viewModelScope.launch {
             try {
                 val window = SyncRange.ALL.window()
@@ -206,6 +221,8 @@ class BackupViewModel @Inject constructor(
             } catch (e: Exception) {
                 Log.w(TAG, "restore failed: ${e.javaClass.simpleName}")
                 _uiState.update { it.copy(step = BackupStep.RESTORE_PREVIEW, task = null, error = BackupError.RESTORE_STOPPED) }
+            } finally {
+                if (mine == run) stopForegroundIfOurs()
             }
         }
     }
@@ -214,15 +231,45 @@ class BackupViewModel @Inject constructor(
     fun reset() {
         job?.cancel()
         job = null
+        run += 1
+        stopForegroundIfOurs()
         forgetFile()
         _uiState.update {
-            BackupUiState(availableTypes = it.availableTypes, accessMissing = it.accessMissing, heldFileBytes = it.heldFileBytes)
+            BackupUiState(
+                exportableTypes = it.exportableTypes,
+                availableTypes = it.availableTypes,
+                accessMissing = it.accessMissing,
+                heldFileBytes = it.heldFileBytes,
+            )
         }
     }
 
     override fun onCleared() {
+        stopForegroundIfOurs()
         forgetFile()
         super.onCleared()
+    }
+
+    /**
+     * Moves to the working step for [task] and takes the foreground slot. False, with the
+     * reason on [stayOn], while an activity recording holds that slot.
+     */
+    private fun begin(task: BackupTask, stayOn: BackupStep): Boolean {
+        if (recordingController.state.value.isActive) {
+            _uiState.update { it.copy(step = stayOn, error = BackupError.RECORDING_ACTIVE) }
+            return false
+        }
+        run += 1
+        _uiState.update { it.copy(step = BackupStep.WORKING, task = task, processed = 0, error = null) }
+        // Best effort: without it the work still runs, and stops if Android stops the app.
+        foregroundStartedByUs = BackupForegroundService.start(context, task)
+        return true
+    }
+
+    private fun stopForegroundIfOurs() {
+        if (!foregroundStartedByUs) return
+        foregroundStartedByUs = false
+        BackupForegroundService.stop(context)
     }
 
     private fun forgetFile() {

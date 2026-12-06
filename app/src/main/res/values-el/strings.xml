@@ -3472,4 +3472,5 @@
     <string name="backup_error_write">Δεν ήταν δυνατή η αποθήκευση του αντιγράφου.</string>
     <string name="backup_error_read">Δεν ήταν δυνατή η ανάγνωση του αρχείου.</string>
     <string name="backup_error_restore">Η επαναφορά σταμάτησε πριν ολοκληρωθεί. Όσα προστέθηκαν παραμένουν. Εκτελέστε την ξανά για να προστεθούν τα υπόλοιπα.</string>
+    <string name="backup_error_recording">Γίνεται καταγραφή δραστηριότητας. Ολοκληρώστε την ή απορρίψτε την πρώτα.</string>
 </resources>

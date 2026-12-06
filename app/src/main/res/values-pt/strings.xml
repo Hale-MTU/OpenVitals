@@ -4148,4 +4148,5 @@
     <string name="backup_error_write">Não foi possível guardar a cópia.</string>
     <string name="backup_error_read">Não foi possível ler o ficheiro.</string>
     <string name="backup_error_restore">O restauro parou antes de terminar. O que foi adicionado mantém-se. Execute-o novamente para adicionar o resto.</string>
+    <string name="backup_error_recording">Está a decorrer uma gravação de atividade. Termine-a ou descarte-a primeiro.</string>
 </resources>

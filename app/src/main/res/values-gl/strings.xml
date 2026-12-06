@@ -4186,4 +4186,5 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="backup_error_write">Non se puido gardar a copia.</string>
     <string name="backup_error_read">Non se puido ler o ficheiro.</string>
     <string name="backup_error_restore">A restauración detívose antes de rematar. O engadido consérvase. Vólvea executar para engadir o resto.</string>
+    <string name="backup_error_recording">Hai unha gravación de actividade en curso. Remátaa ou descártaa primeiro.</string>
 </resources>

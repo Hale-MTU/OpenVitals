@@ -4110,4 +4110,5 @@
     <string name="backup_error_write">无法保存备份。</string>
     <string name="backup_error_read">无法读取文件。</string>
     <string name="backup_error_restore">恢复在完成前停止。已添加的内容会保留。再次运行即可添加其余部分。</string>
+    <string name="backup_error_recording">正在记录活动。请先完成或放弃该记录。</string>
 </resources>

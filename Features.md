@@ -243,6 +243,8 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 
 - Export everything a phone sync carries to one file encrypted with a password, saved where the system file picker says: the phone, a card, a USB drive.
 - Choose whether kept medical documents, offline maps and elevation tiles go in.
+- Back up every record type the app may read, also one it may not write on this phone.
+- Keep running behind a notification while another app is in front; refuse to start during an activity recording.
 - Restore from a backup file after entering its password, with a preview of the day it was saved, the app version, the count per category and what this phone will skip.
 - A restore merges: it adds what the phone lacks, deletes nothing, and a second restore adds nothing twice. Overwrite existing records writes the backup's copy of records the phone already has.
 - A wrong password, a damaged file and a file from a later version each say so before anything is restored.

@@ -124,9 +124,10 @@ private fun BackupHomeStep(
         body = stringResource(R.string.backup_home_body),
     )
     if (state.accessMissing) BackupAccessPrompt(onGrant)
+    state.error?.let { DeviceSyncBanner(backupErrorText(it), isError = true) }
     DeviceSyncBottomButton(
         label = stringResource(R.string.backup_export_action),
-        enabled = state.availableTypes != null,
+        enabled = state.exportableTypes != null,
         onClick = onExport,
     )
     OpenVitalsOutlinedButton(
@@ -212,6 +213,7 @@ internal fun backupErrorText(error: BackupError): String = stringResource(
         BackupError.WRONG_PASSWORD -> R.string.backup_error_wrong_password
         BackupError.DAMAGED -> R.string.backup_error_damaged
         BackupError.RESTORE_STOPPED -> R.string.backup_error_restore
+        BackupError.RECORDING_ACTIVE -> R.string.backup_error_recording
     },
 )
 

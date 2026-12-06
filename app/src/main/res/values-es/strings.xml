@@ -4154,4 +4154,5 @@
     <string name="backup_error_write">No se pudo guardar la copia.</string>
     <string name="backup_error_read">No se pudo leer el archivo.</string>
     <string name="backup_error_restore">La restauración se detuvo antes de terminar. Lo añadido se conserva. Vuelve a ejecutarla para añadir el resto.</string>
+    <string name="backup_error_recording">Hay una grabación de actividad en curso. Termínala o descártala primero.</string>
 </resources>

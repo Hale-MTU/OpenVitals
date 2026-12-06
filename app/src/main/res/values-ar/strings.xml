@@ -381,4 +381,5 @@
     <string name="backup_error_write">تعذّر حفظ النسخة الاحتياطية.</string>
     <string name="backup_error_read">تعذّرت قراءة الملف.</string>
     <string name="backup_error_restore">توقفت الاستعادة قبل اكتمالها. ما أُضيف يبقى. شغّلها مرة أخرى لإضافة الباقي.</string>
+    <string name="backup_error_recording">هناك تسجيل نشاط قيد التشغيل. أنهِه أو تجاهله أولًا.</string>
 </resources>

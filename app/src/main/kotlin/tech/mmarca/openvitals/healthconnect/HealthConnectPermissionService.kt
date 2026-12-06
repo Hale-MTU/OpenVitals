@@ -336,7 +336,7 @@ internal class HealthConnectPermissionService(
             addAll(readWrite(BasalBodyTemperatureRecord::class))
             addAll(readWrite(BloodGlucoseRecord::class))
             if (isSkinTemperatureAvailable()) {
-                // Read-only: the app never writes skin temperature.
+                // Read only here: a phone sync and a backup restore are the one writers, and ask then.
                 add(HealthPermission.getReadPermission(SkinTemperatureRecord::class))
             }
         }

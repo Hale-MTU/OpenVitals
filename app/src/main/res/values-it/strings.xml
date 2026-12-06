@@ -4151,4 +4151,5 @@
     <string name="backup_error_write">Impossibile salvare il backup.</string>
     <string name="backup_error_read">Impossibile leggere il file.</string>
     <string name="backup_error_restore">Il ripristino si è interrotto prima della fine. Ciò che è stato aggiunto resta. Eseguilo di nuovo per aggiungere il resto.</string>
+    <string name="backup_error_recording">È in corso la registrazione di un\'attività. Prima terminala o scartala.</string>
 </resources>

@@ -14,14 +14,16 @@ It is reached from Settings, Backup.
 
 A backup holds what [Sync with another phone](device-sync.md) carries, with nothing left out by a date range:
 
-- the Health Connect records OpenVitals may both read and write, medical records among them;
+- the Health Connect records OpenVitals may read, medical records among them;
 - the cycle journal, the excluded cycles, the declared contexts, the pill scheme and its taken days;
 - the tracked medications with their schedule history, and the dose log;
 - the drinks and foods the user made;
 - a workout's recording markers and CoMaps guidance;
 - when chosen, files: kept medical documents, offline map packs and elevation tiles. They are off unless ticked, because they can be large.
 
-It does not hold settings, dashboard layout, reminders, or the diagnostic reports. A record type OpenVitals may read but not write stays out, since it could not be restored. When some Health Connect access is missing the screen says so and offers to ask for it.
+It does not hold settings, dashboard layout, reminders, or the diagnostic reports.
+
+Exporting needs only read access. A record type this phone may read and not write still goes in: the phone that restores it may have the write access this one lacks. Restoring a type needs both, to write it and to know what is already there. When some Health Connect access is missing the screen says so and offers to ask for it. Skin temperature, which the app otherwise only reads, has a write permission for this and for phone sync; it is asked for there and nowhere else.
 
 Records start in 2000 at the earliest and end when the export starts, as in a sync of "Everything".
 
@@ -30,7 +32,7 @@ Records start in 2000 at the earliest and end when the export starts, as in a sy
 1. **Export encrypted backup.**
 2. **Set a password**, twice. It must be at least 8 characters. The screen says that the password cannot be recovered. Files are a checkbox here.
 3. **Choose where to save.** Android's file picker opens with the name `openvitals-2026-12-05.ovbk`. The phone's storage, a card, a USB drive and any app that offers a place there all work, and OpenVitals needs no storage permission.
-4. The file is written. The screen counts the records and must stay open: leaving it stops the export and deletes the half-written file.
+4. The file is written, and the screen counts the records. Switching to another app is fine; leaving the backup screen inside OpenVitals stops the export and deletes the half-written file.
 5. The result lists what went in, by category.
 
 ## Restore
@@ -52,6 +54,12 @@ There is no "replace" that wipes the phone first. OpenVitals can delete from Hea
 Medical records go through the import checks. When the backup's Patient records name someone other than the people on this phone, or more than one person, none of its medical records is restored and the result says why.
 
 A restore that stops part-way leaves what it had added. Running it again adds the rest.
+
+## While It Runs
+
+A quiet ongoing notification says what is running: writing, checking or restoring a backup. It exists so Android does not stop the app half-way through a file while the user is looking at something else.
+
+The work belongs to the backup screen, as a sync belongs to its wizard: switching apps is fine, navigating away inside OpenVitals ends it. A backup or a restore will not start while an activity recording is running; the recording has to be finished or discarded first.
 
 ## The File
 

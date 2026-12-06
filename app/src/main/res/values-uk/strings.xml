@@ -4192,4 +4192,5 @@
     <string name="backup_error_write">Не вдалося зберегти копію.</string>
     <string name="backup_error_read">Не вдалося прочитати файл.</string>
     <string name="backup_error_restore">Відновлення зупинилося до завершення. Додане залишається. Запустіть його знову, щоб додати решту.</string>
+    <string name="backup_error_recording">Триває запис активності. Спершу завершіть або скасуйте його.</string>
 </resources>

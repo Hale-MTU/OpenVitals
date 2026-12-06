@@ -4154,4 +4154,5 @@
     <string name="backup_error_write">La sauvegarde n\'a pas pu être enregistrée.</string>
     <string name="backup_error_read">Le fichier n\'a pas pu être lu.</string>
     <string name="backup_error_restore">La restauration s\'est arrêtée avant la fin. Ce qui a été ajouté reste. Relancez-la pour ajouter le reste.</string>
+    <string name="backup_error_recording">Un enregistrement d\'activité est en cours. Terminez-le ou abandonnez-le d\'abord.</string>
 </resources>

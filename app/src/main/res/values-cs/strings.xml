@@ -4193,4 +4193,5 @@
     <string name="backup_error_write">Zálohu se nepodařilo uložit.</string>
     <string name="backup_error_read">Soubor se nepodařilo přečíst.</string>
     <string name="backup_error_restore">Obnovení se zastavilo před dokončením. Co bylo přidáno, zůstává. Spusťte je znovu a přidá se zbytek.</string>
+    <string name="backup_error_recording">Probíhá záznam aktivity. Nejprve jej dokončete nebo zahoďte.</string>
 </resources>

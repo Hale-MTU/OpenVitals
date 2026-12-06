@@ -4177,4 +4177,5 @@
     <string name="backup_error_write">バックアップを保存できませんでした。</string>
     <string name="backup_error_read">ファイルを読み取れませんでした。</string>
     <string name="backup_error_restore">復元が途中で止まりました。追加済みのものは残ります。もう一度実行すると残りが追加されます。</string>
+    <string name="backup_error_recording">アクティビティを記録中です。先に終了するか破棄してください。</string>
 </resources>

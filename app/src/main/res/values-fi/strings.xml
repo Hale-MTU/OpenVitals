@@ -4115,4 +4115,5 @@
     <string name="backup_error_write">Varmuuskopiota ei voitu tallentaa.</string>
     <string name="backup_error_read">Tiedostoa ei voitu lukea.</string>
     <string name="backup_error_restore">Palautus pysähtyi ennen loppua. Lisätty säilyy. Suorita se uudelleen, niin loput lisätään.</string>
+    <string name="backup_error_recording">Aktiviteetin tallennus on käynnissä. Lopeta tai hylkää se ensin.</string>
 </resources>

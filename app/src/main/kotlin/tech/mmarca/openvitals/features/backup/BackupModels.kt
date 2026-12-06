@@ -32,6 +32,9 @@ enum class BackupError {
     WRONG_PASSWORD,
     DAMAGED,
 
+    /** An activity recording holds the foreground slot. Nothing started. */
+    RECORDING_ACTIVE,
+
     /** The file was good and the restore still stopped part-way. What was written stays. */
     RESTORE_STOPPED,
 }
@@ -63,7 +66,9 @@ data class BackupUiState(
     val task: BackupTask? = null,
     /** Things written or read so far, for the working step. */
     val processed: Int = 0,
-    /** Null until Health Connect answered. */
+    /** What can be read and so backed up. Null until Health Connect answered. */
+    val exportableTypes: Set<String>? = null,
+    /** What can also be written and so restored. */
     val availableTypes: Set<String>? = null,
     /** Some Health Connect types are asked for and not granted, so they stay out of a backup or a restore. */
     val accessMissing: Boolean = false,

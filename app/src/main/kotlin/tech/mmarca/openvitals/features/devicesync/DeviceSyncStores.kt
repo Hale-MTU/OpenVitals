@@ -51,6 +51,17 @@ class DeviceSyncStoreSet(
 )
 
 /**
+ * What this phone's grants allow. Sending needs a read; taking what arrives needs a write
+ * too, and a read to know what is already here.
+ */
+class DeviceSyncTypeAccess(
+    /** Types that can be read out: what a backup can hold. */
+    val readable: Set<String>,
+    /** Types that can be read and written: what a sync exchanges and a restore takes. */
+    val readWrite: Set<String>,
+)
+
+/**
  * Everything the app can hand to another copy of itself, as one [SyncRecordStore] per data home.
  * Phone sync sends it over Bluetooth and a backup writes it to a file, so both carry the same
  * things and a new kind of data is added once, here.
@@ -91,13 +102,8 @@ class DeviceSyncStores @Inject constructor(
                     if (!healthConnectManager.isMindfulnessSessionAvailable()) continue
                 "PlannedExerciseSessionRecord" ->
                     if (!healthConnectManager.isPlannedExerciseAvailable()) continue
-                "SkinTemperatureRecord" -> {
-                    // WRITE_SKIN_TEMPERATURE is not in the manifest, so only the read half is requestable.
-                    if (healthConnectManager.isSkinTemperatureAvailable()) {
-                        add(healthReadPermission(suffix))
-                    }
-                    continue
-                }
+                "SkinTemperatureRecord" ->
+                    if (!healthConnectManager.isSkinTemperatureAvailable()) continue
             }
             add(healthReadPermission(suffix))
             add(healthWritePermission(suffix))
@@ -105,35 +111,42 @@ class DeviceSyncStores @Inject constructor(
     }
 
     /**
-     * The types this phone can both read and write, or null when Health Connect could not say.
-     * The journal, the medications, the catalogs and the files are the app's own and need no grant.
+     * What this phone may read, and what it may also write, or null when Health Connect could
+     * not say. The journal, the medications, the catalogs and the files are the app's own and
+     * need no grant.
      */
-    suspend fun availableTypes(): Set<String>? {
+    suspend fun typeAccess(): DeviceSyncTypeAccess? {
         val granted = runCatching { healthConnectManager.grantedPermissions() }.getOrNull() ?: return null
-        return syncableTypePermissionSuffix
-            .filterValues { suffix ->
-                healthReadPermission(suffix) in granted &&
-                    healthWritePermission(suffix) in granted
-            }
-            .keys + CycleJournalSyncTypes.all + MedicationSyncTypes.all + CatalogSyncTypes.all + ActivityExtrasSyncTypes.all + medicalTypes() +
-            FileSyncTypes.all
+        val own = CycleJournalSyncTypes.all + MedicationSyncTypes.all + CatalogSyncTypes.all + ActivityExtrasSyncTypes.all + FileSyncTypes.all
+        val readable = syncableTypePermissionSuffix.filterValues { healthReadPermission(it) in granted }.keys
+        val writable = syncableTypePermissionSuffix.filterValues { healthWritePermission(it) in granted }.keys
+        val medical = medicalAccess()
+        return DeviceSyncTypeAccess(
+            readable = readable + own + if (medical.readable) MedicalRecordsSyncTypes.all else emptyList(),
+            readWrite = (readable intersect writable) + own + if (medical.readable && medical.writable) MedicalRecordsSyncTypes.all else emptyList(),
+        )
     }
+
+    /** The types this phone can both read and write: what a sync exchanges and a restore takes. */
+    suspend fun availableTypes(): Set<String>? = typeAccess()?.readWrite
 
     /** Bytes of the files this phone holds. */
     suspend fun heldFileBytes(): Long =
         runCatching { fileKinds.sumOf { kind -> kind.held().sumOf { it.file.length() } } }.getOrDefault(0L)
 
+    private class MedicalAccess(val readable: Boolean, val writable: Boolean)
+
     /**
-     * Medical records need write access and one readable category. Nothing here asks
-     * for them: the medical area does, the first time it opens.
+     * Medical records are read with one readable category and written with write access.
+     * Nothing here asks for them: the medical area does, the first time it opens.
      */
-    private suspend fun medicalTypes(): List<String> = try {
-        val ready = medicalRecords.isAvailable() && medicalRecords.canWrite() && medicalRecords.readableCategories().isNotEmpty()
-        if (ready) MedicalRecordsSyncTypes.all else emptyList()
+    private suspend fun medicalAccess(): MedicalAccess = try {
+        val readable = medicalRecords.isAvailable() && medicalRecords.readableCategories().isNotEmpty()
+        MedicalAccess(readable = readable, writable = readable && medicalRecords.canWrite())
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        emptyList()
+        MedicalAccess(readable = false, writable = false)
     }
 
     /** The stores for one session over `[windowStart, windowEnd]`. Not reusable: a file store waits once. */

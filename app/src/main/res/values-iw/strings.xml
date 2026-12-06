@@ -363,4 +363,5 @@
     <string name="backup_error_write">לא ניתן היה לשמור את הגיבוי.</string>
     <string name="backup_error_read">לא ניתן היה לקרוא את הקובץ.</string>
     <string name="backup_error_restore">השחזור נעצר לפני שהסתיים. מה שנוסף נשאר. יש להריץ אותו שוב כדי להוסיף את השאר.</string>
+    <string name="backup_error_recording">מתבצעת הקלטת פעילות. יש לסיים או לבטל אותה קודם.</string>
 </resources>

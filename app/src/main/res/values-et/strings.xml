@@ -4115,4 +4115,5 @@
     <string name="backup_error_write">Varukoopiat ei saanud salvestada.</string>
     <string name="backup_error_read">Faili ei saanud lugeda.</string>
     <string name="backup_error_restore">Taastamine peatus enne lõppu. Lisatu jääb alles. Ülejäänu lisamiseks käivita see uuesti.</string>
+    <string name="backup_error_recording">Tegevuse salvestamine käib. Lõpeta või hülga see enne.</string>
 </resources>

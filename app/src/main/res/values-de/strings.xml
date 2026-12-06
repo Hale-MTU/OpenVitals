@@ -4115,4 +4115,5 @@
     <string name="backup_error_write">Die Sicherung konnte nicht gespeichert werden.</string>
     <string name="backup_error_read">Die Datei konnte nicht gelesen werden.</string>
     <string name="backup_error_restore">Die Wiederherstellung wurde vorzeitig beendet. Was hinzugefügt wurde, bleibt. Starte sie erneut, um den Rest hinzuzufügen.</string>
+    <string name="backup_error_recording">Eine Aktivitätsaufzeichnung läuft. Beende oder verwirf sie zuerst.</string>
 </resources>
