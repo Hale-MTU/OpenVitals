@@ -9,6 +9,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import tech.mmarca.openvitals.BuildConfig
+import tech.mmarca.openvitals.features.backup.BackupScreen
 import tech.mmarca.openvitals.features.devicesync.DeviceSyncScreen
 import tech.mmarca.openvitals.features.imports.csv.CsvImportScreen
 import tech.mmarca.openvitals.features.reports.ReportBuilderScreen
@@ -138,6 +139,10 @@ internal fun NavGraphBuilder.settingsRoutes(
         DeviceSyncScreen(onDone = { navController.popBackStack() })
     }
 
+    composable(Screen.SettingsBackup.route) {
+        BackupScreen(onDone = { navController.popBackStack() })
+    }
+
     composable(Screen.SettingsOpenWatch.route) {
         OpenWatchSettingsScreen(viewModel = hiltViewModel())
     }
@@ -173,6 +178,7 @@ private fun settingsSectionRoute(section: SettingsSection): String =
         SettingsSection.DATA_IMPORT -> Screen.SettingsDataImport.route
         SettingsSection.OPENWATCH -> Screen.SettingsOpenWatch.route
         SettingsSection.DEVICE_SYNC -> Screen.SettingsDeviceSync.route
+        SettingsSection.BACKUP -> Screen.SettingsBackup.route
         SettingsSection.DATA_SHARING -> Screen.SettingsDataSharing.route
         SettingsSection.HEALTH_CONNECT -> Screen.SettingsHealthConnect.route
         SettingsSection.DEBUG_DIAGNOSTICS -> Screen.SettingsDebugDiagnostics.route

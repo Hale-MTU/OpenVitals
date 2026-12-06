@@ -340,6 +340,7 @@ Current feature packages:
 - [`features/sleep`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/sleep)
 - [`features/heart`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/heart)
 - [`features/vitals`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/vitals)
+- [`features/backup`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/backup)
 - [`features/body`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/body)
 - [`features/bodyenergy`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/bodyenergy)
 - [`features/caffeine`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/caffeine)
@@ -357,7 +358,7 @@ Current feature packages:
 - [`features/settings`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/settings)
 - [`features/workoutplans`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/workoutplans) — plan list/builder; `WorkoutPlanStepMapping.kt` is the one seam between Health Connect plans and the activity form's step rows
 
-Two of these are not metric features and follow their own shape: `features/devicesync` is a phone-to-phone sync wizard, and `features/imports/*` are import workflows.
+Three of these are not metric features and follow their own shape: `features/devicesync` is a phone-to-phone sync wizard, `features/backup` writes and reads an encrypted backup file through the same stores, and `features/imports/*` are import workflows.
 
 One practical note: `features/activity` currently contains two screen families:
 
@@ -422,6 +423,17 @@ Three sub-packages, in dependency order:
 There is no Room table and no DataStore here. What sync persists is Health Connect itself, plus that one report file.
 
 `DeviceSyncForegroundService` is an inert keep-alive: the RFCOMM pumps run in the wizard's ViewModel, and the service exists only to hold the foreground slot for the duration of a transfer. `start()` is best-effort and `stop()` only ever stops its own class, so a sync that never got the slot cannot tear down someone else's service.
+
+## Backup
+
+[`features/backup`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/backup) is phone sync with a file for the other phone. It owns the file and the screen and no data access of its own.
+
+- `DeviceSyncStores` (in `features/devicesync`) builds the session's `SyncRecordStore`s: one per data home behind a `CompositeSyncStore`. The sync wizard and the backup both ask it, so a new kind of data is added once and both carry it. It also answers which types this phone may read and write.
+- `BackupContainer.kt` is the file, plain Kotlin over a stream: a clear header naming the key derivation (PBKDF2-HMAC-SHA256, salt, rounds) and the nonce prefix, then AES-256-GCM chunks whose nonce is the prefix, the chunk's index and its kind, each bound to the header. The first chunk is the manifest, record chunks are `SyncBatch`es, the last closes the file with its totals. `BackupFormat.ContainerVersion` moves only when that layout does; new record types and manifest fields do not move it.
+- `BackupArchive.kt` is the two directions. `exportBackup` reads the stores as a sync's sender does. `readBackupContents` reads a whole file and writes nothing, so the preview is shown only for a file known to be good. `restoreBackup` takes batches as a sync's receiver does: a key this phone holds is skipped, the rest is written, so a restore merges.
+- `BackupViewModel` runs both in its own scope, with no foreground service: leaving the screen stops the work, and an export that stops deletes its file through `BackupDocuments`, the seam over the system file picker's URIs. The password lives in the ViewModel only between opening a file and restoring it; it is never in `BackupUiState`, a log line or the saved state.
+
+There is no Room table and no DataStore here, and nothing is cached: a backup is read from the file each time. See [Backup](../features/backup.md) for the format and the behaviour.
 
 ## Screen Families
 

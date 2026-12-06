@@ -100,6 +100,14 @@ class FileSyncStore(
         }
     }
 
+    /**
+     * For a reader that holds nothing and takes every kind: a backup file. Every held file is
+     * then read out, with no inventory to wait for.
+     */
+    fun sendEverything() {
+        peerInventory.complete(PeerInventory(takes = kinds.map { it.type }.toSet(), holds = emptySet()))
+    }
+
     override suspend fun writeItems(items: List<SyncItem>): Set<String> {
         val landed = mutableSetOf<String>()
         for (item in items) {
@@ -195,6 +203,13 @@ class FileSyncStore(
         const val InventoryWaitMillis = 30_000L
 
         private const val Newline: Byte = '\n'.code.toByte()
+
+        /** True for the piece that completes its file: the one to count a file by. */
+        fun isLastPiece(item: SyncItem): Boolean = runCatching {
+            val header = Json.parseToJsonElement(item.payload.copyOfRange(0, item.payload.indexOf(Newline)).toString(Charsets.UTF_8)).jsonObject
+            header.getValue("index").jsonPrimitive.int == header.getValue("count").jsonPrimitive.int - 1
+        }.getOrDefault(false)
+
         private val HexSha = Regex("[0-9a-f]{64}")
 
         fun sha256Of(file: File): String {

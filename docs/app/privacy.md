@@ -45,6 +45,10 @@ With OpenWatch installed, the two apps also talk on the phone through [OpenLink]
 
 Sync copies Health Connect records, and when the user chooses Files the kept medical documents, offline maps and elevation tiles, from one phone to another over a paired Bluetooth Classic link. One phone is made discoverable and the other scans for it. The user chooses how far back to sync and which data categories to accept. Before any record moves, the phones agree on a fresh key and both show the same six digits; the user confirms on both that they match, which rules out a device in between. The records then travel encrypted with that key (AES-256-GCM), on top of Bluetooth's own encryption. The key is never stored. No server or account is involved at any point. See [Sync with another phone](../features/device-sync.md).
 
+## Backup
+
+Settings, Backup writes one file to a place the user picks in Android's file picker. It holds what a phone sync carries, encrypted with AES-256-GCM under a key made from the user's password (PBKDF2-HMAC-SHA256); nothing in it is readable without the password. The password is not stored or logged, and it cannot be recovered. The file is made on the phone and OpenVitals sends it nowhere. Restoring reads a file the user picks and writes its records into Health Connect and the app's own storage. See [Backup](../features/backup.md).
+
 ## Health Connect Records
 
 Health Connect is the source of truth. OpenVitals reads Health Connect records to show dashboard summaries, detail screens, readiness, statistics, achievements, and insights.

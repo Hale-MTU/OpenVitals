@@ -85,6 +85,12 @@ You choose the time range and data categories to copy. Medical records are an ex
 
 Re-running a sync does not create duplicate records. An Overwrite existing records option writes the other phone's records again under OpenVitals, for records Health Connect lists but leaves out of its totals, as after a backup restore or a phone transfer.
 
+### Backup
+
+OpenVitals can save everything a phone sync carries to [one password-encrypted file](https://hale.ngo/docs/openvitals/features/backup/) in a place you choose: the phone, a card or a USB drive. The file is made on the phone and needs no account or cloud provider.
+
+Restoring shows what the file holds before anything is written, then adds what the phone does not have. Nothing is deleted, and restoring twice adds nothing twice. The password cannot be recovered.
+
 ## Current coverage
 
 OpenVitals currently has screens or data handling for:
@@ -278,7 +284,7 @@ Watch and scale support is not in this repository: it lives in [OpenWatch](https
 
 Live Bluetooth LE sensor streaming during activity recording is separate under `sensors/ble/`.
 
-Phone-to-phone Health Connect sync lives under `features/devicesync/` and uses Bluetooth Classic RFCOMM. The CoMaps provider lives under `comaps/` and reads guidance through Android's `ContentResolver`.
+Phone-to-phone Health Connect sync lives under `features/devicesync/` and uses Bluetooth Classic RFCOMM. The encrypted backup file lives under `features/backup/` and reads and writes through the same stores. The CoMaps provider lives under `comaps/` and reads guidance through Android's `ContentResolver`.
 
 See the [architecture documentation](docs/engineering/architecture.md) for the current structure and development direction.
 
