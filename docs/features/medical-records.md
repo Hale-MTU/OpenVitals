@@ -179,7 +179,7 @@ The **Saved documents** row on the records home lists each file with its date, s
 - Each record keeps its source. The receiving phone files it into its own source for the same origin and runs the import checks. A source another app keeps there is left alone.
 - An unchanged record counts as already present. When the two phones hold different versions of a record, the one with the later edit time wins. A version with no edit time never replaces another.
 - Patient records go first. When they name someone other than the people on the receiving phone, or more than one person, that phone keeps none of the medical records from the sync, and the report says why. Export and import them to move them anyway: the import checks the person with you.
-- Saved documents stay on their phone.
+- Saved documents travel only with the Files category of phone-to-phone sync, not with the medical records.
 
 ## Added by OpenVitals
 
@@ -187,4 +187,4 @@ This screen lists the sources OpenVitals added, each with its record count, FHIR
 
 ## Privacy
 
-Records stay in Health Connect. OpenVitals keeps no copy of them, and the only value it stores about them is that its first permission request has happened. A file you choose to keep from an import is the one thing OpenVitals stores itself. A file leaves the phone only when the user saves or shares it. See [Privacy](../app/privacy.md).
+Records stay in Health Connect, and OpenVitals reads them from its local copy of Health Connect, like every other record. A file you choose to keep from an import is stored by OpenVitals itself. A file leaves the phone only when the user saves or shares it, or sends it with the Files category of phone-to-phone sync. See [Privacy](../app/privacy.md).

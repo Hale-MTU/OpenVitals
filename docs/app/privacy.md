@@ -62,7 +62,7 @@ Health Connect stores medical records as FHIR resources, on Android 14 and newer
 - Imports and exports are file based. Nothing is fetched from a server. The import report counts what was written, held back or refused by record type and reason, and holds no record's content or id, no file, source or app name and no address.
 - A SMART Health Card can also be scanned with the camera. `CAMERA` is asked for only when Scan is tapped; frames are analysed in memory and never stored. A card's signature is not checked, since that needs the issuer's keys from the network, and its records are tagged as not verified.
 - Medical records are in the local copy of Health Connect like every other record (see above). Besides that, a saved document is kept: an imported file the user chose to keep, in app-private storage with a Room index, not backed up.
-- Phone-to-phone sync carries medical records in full when the category is selected on both phones. Saved documents stay on the phone.
+- Phone-to-phone sync carries medical records in full when the category is selected on both phones. Saved documents travel only with the Files category, and only those the other phone lacks.
 
 ## Sensitive Data
 

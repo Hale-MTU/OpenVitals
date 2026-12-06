@@ -108,7 +108,7 @@ The medical records category carries the FHIR records in Health Connect. It appe
 - Each record travels as it would in a FHIR export, with its source's address, name, and FHIR version. The receiving phone files it into its own source for the same origin, making one when needed, and runs the import checks. A source another app keeps on the receiving phone is left alone, as in an import.
 - A record is identified by its source, type, id, and content. An unchanged record counts as already present. When the phones hold two versions of one record, the one with the later edit time (`meta.lastUpdated`) wins, and a version without one never replaces the other. Records typed in OpenVitals carry that time.
 - Patient records go first. When they name someone other than the people on the receiving phone, or more than one person, that phone keeps none of the medical records from this sync, and the report says why. To move them anyway, export them on one phone and import them on the other, where the import checks the person with the user.
-- Saved documents stay on their phone.
+- Saved documents travel only with the Files category, not with the medical records.
 - The report's medical line counts records added, already here, skipped, and not added.
 
 See [Medical records](medical-records.md).
