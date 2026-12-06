@@ -19,6 +19,7 @@ import tech.mmarca.openvitals.data.local.beverage.BeverageDao
 import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyTimelineDao
 import tech.mmarca.openvitals.data.local.cycle.CycleJournalDao
 import tech.mmarca.openvitals.data.local.cycle.PillIntakeDao
+import tech.mmarca.openvitals.data.local.medical.VisitReminderDao
 import tech.mmarca.openvitals.data.local.medication.MedicationDao
 import tech.mmarca.openvitals.data.local.food.FoodDao
 import tech.mmarca.openvitals.data.local.medical.MedicalDocumentDao
@@ -72,6 +73,11 @@ object AppModule {
     @Singleton
     fun provideMedicationDao(database: OpenVitalsDatabase): MedicationDao =
         database.medicationDao()
+
+    @Provides
+    @Singleton
+    fun provideVisitReminderDao(database: OpenVitalsDatabase): VisitReminderDao =
+        database.visitReminderDao()
 
     @Provides
     @Singleton

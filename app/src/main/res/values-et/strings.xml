@@ -1451,7 +1451,41 @@
     <string name="medical_entry_clinic">Kliinik või haigla</string>
     <string name="medical_entry_reference_new">Salvestatakse uue kirjena</string>
     <string name="medical_entry_qualification">Kvalifikatsioon</string>
-    <string name="medical_entry_contact">Telefon või e-post</string>
+    <string name="medical_entry_phone">Telefon</string>
+    <string name="medical_entry_email">E-post</string>
+    <string name="medical_entry_booking_link">Broneerimislink</string>
+    <string name="medical_entry_link_invalid">Sisesta veebiaadress, näiteks clinic.example/booking.</string>
+    <string name="medical_contact_link">Link</string>
+    <string name="medical_followup_plan_action">Plaani järelvisiit</string>
+    <string name="medical_followup_title">Järelvisiit</string>
+    <string name="medical_followup_remind">Tuleta meelde aeg broneerida</string>
+    <string name="medical_followup_remind_none">Meeldetuletust pole</string>
+    <string name="medical_followup_remind_custom">Kohandatud</string>
+    <string name="medical_followup_days_before">Päevi enne visiiti</string>
+    <string name="medical_followup_remind_on">Meeldetuletus tuleb %1$s.</string>
+    <string name="medical_followup_remind_past">See päev on juba möödas, seega meeldetuletust ei saadeta.</string>
+    <string name="medical_followup_permission">Selle meeldetuletuse saamiseks luba teavitused.</string>
+    <string name="medical_field_reminder">Meeldetuletus</string>
+    <string name="visit_reminder_channel">Visiitide meeldetuletused</string>
+    <string name="visit_reminder_channel_desc">Annab teada, kui on aeg plaanitud visiidile aeg broneerida</string>
+    <string name="visit_reminder_title">Järelvisiit</string>
+    <string name="visit_reminder_body">On aeg oma plaanitud visiidile aeg broneerida.</string>
+    <plurals name="medical_followup_in_months">
+        <item quantity="one">%d kuu pärast</item>
+        <item quantity="other">%d kuu pärast</item>
+    </plurals>
+    <plurals name="medical_followup_lead_days">
+        <item quantity="one">%d päev enne</item>
+        <item quantity="other">%d päeva enne</item>
+    </plurals>
+    <plurals name="medical_followup_lead_weeks">
+        <item quantity="one">%d nädal enne</item>
+        <item quantity="other">%d nädalat enne</item>
+    </plurals>
+    <plurals name="medical_followup_lead_months">
+        <item quantity="one">%d kuu enne</item>
+        <item quantity="other">%d kuud enne</item>
+    </plurals>
     <string name="medical_entry_address">Aadress</string>
     <string name="medical_entry_future_date">Tänasest hilisem kuupäev saab olla ainult millelgi, mis on veel ees, näiteks plaanitud visiidil.</string>
     <string name="medical_visit_acute">Akuutravi statsionaaris</string>

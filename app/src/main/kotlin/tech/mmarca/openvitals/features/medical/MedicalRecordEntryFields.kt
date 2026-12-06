@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -157,12 +158,7 @@ internal fun MedicalRecordEntryFields(
             }
             ReferenceFields(draft, directory, onChange)
             if (kind.isDirectory) {
-                EntryTextField(
-                    label = stringResource(R.string.medical_entry_contact),
-                    value = draft.contact,
-                    capitalization = KeyboardCapitalization.None,
-                    onValueChange = { contact -> onChange { it.copy(contact = contact) } },
-                )
+                ContactFields(draft, onChange)
             }
             if (kind.codeSystems.isNotEmpty()) {
                 CodeFields(draft, onChange)
@@ -291,12 +287,48 @@ private fun CodeFields(draft: ManualRecordDraft, onChange: ((ManualRecordDraft) 
     }
 }
 
+/** How a doctor, a clinic, a place or the owner is reached. Only the first three can be booked. */
+@Composable
+private fun ContactFields(draft: ManualRecordDraft, onChange: ((ManualRecordDraft) -> ManualRecordDraft) -> Unit) {
+    EntryTextField(
+        label = stringResource(R.string.medical_entry_phone),
+        value = draft.phone,
+        capitalization = KeyboardCapitalization.None,
+        keyboardType = KeyboardType.Phone,
+        onValueChange = { phone -> onChange { it.copy(phone = phone) } },
+    )
+    EntryTextField(
+        label = stringResource(R.string.medical_entry_email),
+        value = draft.email,
+        capitalization = KeyboardCapitalization.None,
+        keyboardType = KeyboardType.Email,
+        onValueChange = { email -> onChange { it.copy(email = email) } },
+    )
+    if (draft.kind.hasBookingLink) {
+        EntryTextField(
+            label = stringResource(R.string.medical_entry_booking_link),
+            value = draft.bookingLink,
+            capitalization = KeyboardCapitalization.None,
+            keyboardType = KeyboardType.Uri,
+            onValueChange = { link -> onChange { it.copy(bookingLink = link) } },
+        )
+        if (draft.hasBadBookingLink) {
+            Text(
+                text = stringResource(R.string.medical_entry_link_invalid),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+    }
+}
+
 @Composable
 internal fun EntryTextField(
     label: String,
     value: String,
     singleLine: Boolean = true,
     capitalization: KeyboardCapitalization = KeyboardCapitalization.Sentences,
+    keyboardType: KeyboardType = KeyboardType.Text,
     onValueChange: (String) -> Unit,
 ) {
     OutlinedTextField(
@@ -305,7 +337,7 @@ internal fun EntryTextField(
         label = { Text(label) },
         singleLine = singleLine,
         minLines = if (singleLine) 1 else 3,
-        keyboardOptions = KeyboardOptions(capitalization = capitalization),
+        keyboardOptions = KeyboardOptions(capitalization = capitalization, keyboardType = keyboardType),
         modifier = Modifier.fillMaxWidth(),
     )
 }

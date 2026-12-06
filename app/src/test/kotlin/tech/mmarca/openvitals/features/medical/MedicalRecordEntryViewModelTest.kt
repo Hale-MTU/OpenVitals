@@ -7,8 +7,13 @@ import org.junit.Rule
 import org.junit.Test
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicalRecordsRepository
+import tech.mmarca.openvitals.data.repository.contract.FakeVisitReminderRepository
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsPreferences
+import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
+import tech.mmarca.openvitals.domain.medical.ReminderLeadUnit
+import tech.mmarca.openvitals.domain.medical.VisitReminder
+import tech.mmarca.openvitals.domain.medical.VisitReminderLead
 import tech.mmarca.openvitals.domain.medical.ObservationMeasure
 import tech.mmarca.openvitals.domain.model.MedicalCategory
 import tech.mmarca.openvitals.domain.usecase.SaveManualMedicalRecordUseCase
@@ -28,8 +33,69 @@ class MedicalRecordEntryViewModelTest {
     private val preferences = FakePreferences()
     private val today = LocalDate.of(2026, 9, 29)
 
-    private fun viewModel(kind: ManualRecordKind?, editId: String? = null) =
-        MedicalRecordEntryViewModel(repository, preferences, SaveManualMedicalRecordUseCase(repository), kind, editId) { today }
+    private val reminders = FakeVisitReminderRepository()
+
+    private fun viewModel(kind: ManualRecordKind?, editId: String? = null, followUpOf: String? = null) =
+        MedicalRecordEntryViewModel(repository, preferences, SaveManualMedicalRecordUseCase(repository), kind, editId, followUpOf, reminders) { today }
+
+    /** A manual source with the owner, a doctor and a visit to that doctor a month ago. */
+    private fun seedVisit() {
+        repository.addSource("manual", "Entered in OpenVitals", baseUri = ManualFhirWriter.SourceBaseUri)
+        repository.add("manual", "Patient", "self", """{"resourceType":"Patient","id":"self","name":[{"family":"Lee"}]}""")
+        repository.add("manual", "Practitioner", "p1", """{"resourceType":"Practitioner","id":"p1","name":[{"text":"Dr Okafor"}]}""")
+        repository.add(
+            "manual", "Encounter", "e1",
+            """{"resourceType":"Encounter","id":"e1","status":"finished","class":{"code":"AMB"},"type":[{"text":"Cardiology check"}],""" +
+                """"period":{"start":"2026-08-29"},"participant":[{"individual":{"reference":"Practitioner/p1","display":"Dr Okafor"}}]}""",
+        )
+    }
+
+    @Test
+    fun `a follow-up starts as a planned visit to the same doctor six months on, and saves with its reminder`() = runTest {
+        seedVisit()
+        val vm = viewModel(ManualRecordKind.VISIT, followUpOf = "e1")
+        val draft = vm.uiState.value.draft
+
+        assertThat(draft?.status).isEqualTo("planned")
+        assertThat(draft?.date).isEqualTo(LocalDate.of(2027, 2, 28))
+        assertThat(draft?.doctor?.id).isEqualTo("p1")
+        assertThat(vm.uiState.value.followUpFrom).isEqualTo(LocalDate.of(2026, 8, 29))
+        assertThat(vm.uiState.value.takesReminder).isTrue()
+
+        // A custom lead with no days typed yet holds the save back.
+        vm.updateReminder(VisitReminderLead(0, ReminderLeadUnit.DAYS))
+        assertThat(vm.uiState.value.canSave(today)).isFalse()
+
+        vm.updateReminder(VisitReminderLead(1, ReminderLeadUnit.MONTHS))
+        vm.save("Entered in OpenVitals")
+
+        assertThat(vm.uiState.value.saved).isTrue()
+        val planned = repository.records.single { it.ref.resourceType == "Encounter" && it.ref.resourceId != "e1" }
+        val reminder = reminders.stored.values.single()
+        assertThat(reminder.visitId).isEqualTo(planned.ref.resourceId)
+        assertThat(reminder.remindOn).isEqualTo(LocalDate.of(2027, 1, 28))
+    }
+
+    @Test
+    fun `an edit shows the visit's reminder, and a visit that is no longer ahead loses it`() = runTest {
+        seedVisit()
+        repository.add(
+            "manual", "Encounter", "e2",
+            """{"resourceType":"Encounter","id":"e2","status":"planned","class":{"code":"AMB"},"type":[{"text":"Check"}],"period":{"start":"2026-09-20"}}""",
+        )
+        val lead = VisitReminderLead(2, ReminderLeadUnit.WEEKS)
+        reminders.stored["e2"] = VisitReminder.of("e2", LocalDate.of(2026, 9, 20), lead, java.time.Instant.parse("2026-09-01T10:00:00Z"))
+        val vm = viewModel(ManualRecordKind.VISIT, editId = "e2")
+
+        assertThat(vm.uiState.value.reminderLead).isEqualTo(lead)
+
+        vm.update { it.copy(status = "finished") }
+        assertThat(vm.uiState.value.takesReminder).isFalse()
+        vm.save("Entered in OpenVitals")
+
+        assertThat(vm.uiState.value.saved).isTrue()
+        assertThat(reminders.stored["e2"]?.isRemoved).isTrue()
+    }
 
     @Test
     fun `a new vaccine starts dated today and cannot be saved without a name`() = runTest {

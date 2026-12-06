@@ -20,6 +20,7 @@ import tech.mmarca.openvitals.data.repository.HealthRepositoryImpl
 import tech.mmarca.openvitals.data.repository.HeartRepositoryImpl
 import tech.mmarca.openvitals.data.repository.HydrationRepositoryImpl
 import tech.mmarca.openvitals.data.repository.MedicalDocumentsRepositoryImpl
+import tech.mmarca.openvitals.data.repository.VisitReminderRepositoryImpl
 import tech.mmarca.openvitals.data.repository.MedicalRecordsRepositoryImpl
 import tech.mmarca.openvitals.data.repository.MindfulnessRepositoryImpl
 import tech.mmarca.openvitals.data.repository.NutritionRepositoryImpl
@@ -42,6 +43,7 @@ import tech.mmarca.openvitals.data.repository.contract.HealthRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.HydrationRepository
 import tech.mmarca.openvitals.data.repository.contract.MedicalDocumentsRepository
+import tech.mmarca.openvitals.data.repository.contract.VisitReminderRepository
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsRepository
 import tech.mmarca.openvitals.data.repository.contract.MindfulnessRepository
 import tech.mmarca.openvitals.data.repository.contract.NutritionRepository
@@ -108,6 +110,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindMedicalDocumentsRepository(impl: MedicalDocumentsRepositoryImpl): MedicalDocumentsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindVisitReminderRepository(impl: VisitReminderRepositoryImpl): VisitReminderRepository
 
     @Binds
     @Singleton

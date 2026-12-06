@@ -6,6 +6,7 @@ import io.mockk.verify
 import org.junit.Test
 import tech.mmarca.openvitals.features.cycle.reminders.CycleReminderController
 import tech.mmarca.openvitals.features.hydration.reminders.HydrationReminderController
+import tech.mmarca.openvitals.features.medical.reminders.VisitReminderController
 import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderController
 import tech.mmarca.openvitals.features.mindfulness.reminders.MindfulnessReminderController
 
@@ -20,6 +21,7 @@ class ReminderRestoreBootstrapTest {
     private val mindfulness = mockk<MindfulnessReminderController>(relaxed = true)
     private val cycle = mockk<CycleReminderController>(relaxed = true)
     private val medication = mockk<MedicationReminderController>(relaxed = true)
+    private val visit = mockk<VisitReminderController>(relaxed = true)
 
     @Test
     fun `coming to the foreground restores every schedule`() {
@@ -42,6 +44,8 @@ class ReminderRestoreBootstrapTest {
 
         verify(exactly = 1) { cycle.restoreSchedule(any()) }
         verify(exactly = 1) { medication.restoreSchedule(any(), any()) }
+        // In the foreground the visit reminders may check their visits.
+        verify(exactly = 1) { visit.restoreSchedule(checkVisits = true, any()) }
     }
 
     @Test
@@ -63,5 +67,6 @@ class ReminderRestoreBootstrapTest {
         mindfulnessReminderController = mindfulness,
         cycleReminderController = cycle,
         medicationReminderController = medication,
+        visitReminderController = visit,
     )
 }

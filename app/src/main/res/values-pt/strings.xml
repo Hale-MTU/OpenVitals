@@ -1583,7 +1583,45 @@
     <string name="medical_entry_clinic">Clínica ou hospital</string>
     <string name="medical_entry_reference_new">Será guardado como um novo registo</string>
     <string name="medical_entry_qualification">Qualificação</string>
-    <string name="medical_entry_contact">Telefone ou email</string>
+    <string name="medical_entry_phone">Telefone</string>
+    <string name="medical_entry_email">Email</string>
+    <string name="medical_entry_booking_link">Ligação para marcação</string>
+    <string name="medical_entry_link_invalid">Introduza um endereço web, como clinic.example/booking.</string>
+    <string name="medical_contact_link">Ligação</string>
+    <string name="medical_followup_plan_action">Planear seguimento</string>
+    <string name="medical_followup_title">Seguimento</string>
+    <string name="medical_followup_remind">Lembrar-me de marcar</string>
+    <string name="medical_followup_remind_none">Sem lembrete</string>
+    <string name="medical_followup_remind_custom">Personalizado</string>
+    <string name="medical_followup_days_before">Dias antes da consulta</string>
+    <string name="medical_followup_remind_on">Receberá o lembrete a %1$s.</string>
+    <string name="medical_followup_remind_past">Esse dia já passou, por isso não será enviado nenhum lembrete.</string>
+    <string name="medical_followup_permission">Permita as notificações para receber este lembrete.</string>
+    <string name="medical_field_reminder">Lembrete</string>
+    <string name="visit_reminder_channel">Lembretes de consultas</string>
+    <string name="visit_reminder_channel_desc">Avisa quando é altura de marcar uma consulta planeada</string>
+    <string name="visit_reminder_title">Consulta de seguimento</string>
+    <string name="visit_reminder_body">É altura de marcar a sua consulta planeada.</string>
+    <plurals name="medical_followup_in_months">
+        <item quantity="one">Dentro de %d mês</item>
+        <item quantity="many">Dentro de %d meses</item>
+        <item quantity="other">Dentro de %d meses</item>
+    </plurals>
+    <plurals name="medical_followup_lead_days">
+        <item quantity="one">%d dia antes</item>
+        <item quantity="many">%d dias antes</item>
+        <item quantity="other">%d dias antes</item>
+    </plurals>
+    <plurals name="medical_followup_lead_weeks">
+        <item quantity="one">%d semana antes</item>
+        <item quantity="many">%d semanas antes</item>
+        <item quantity="other">%d semanas antes</item>
+    </plurals>
+    <plurals name="medical_followup_lead_months">
+        <item quantity="one">%d mês antes</item>
+        <item quantity="many">%d meses antes</item>
+        <item quantity="other">%d meses antes</item>
+    </plurals>
     <string name="medical_entry_address">Morada</string>
     <string name="medical_entry_future_date">Só algo ainda por acontecer, como uma consulta marcada, pode ter uma data depois de hoje.</string>
     <string name="medical_visit_acute">Internamento agudo</string>

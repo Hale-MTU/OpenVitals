@@ -218,6 +218,7 @@ internal fun migratedOpenVitalsRoute(route: String): String =
     }
 
 private const val LegacyDailyReadinessRoute = "daily_readiness"
+private val FhirId = Regex("""[A-Za-z0-9\-.]{1,64}""")
 
 internal fun isSupportedOpenVitalsRoute(route: String): Boolean {
     if (route == Screen.Dashboard.route) return true
@@ -231,6 +232,10 @@ internal fun isSupportedOpenVitalsRoute(route: String): Boolean {
     // The cycle widget asks what to log today; a dated route would go stale after midnight.
     // Widgets drawn before the chooser existed still carry the day-log route.
     if (route == Screen.CycleEntryChooser.route || route == Screen.CycleEntry.route) return true
+    // A visit reminder opens its planned visit. Only a visit typed in this app, and only a FHIR id.
+    if (route.startsWith(Screen.MedicalRecordDetail.ManualVisitRoutePrefix)) {
+        return FhirId.matches(Uri.decode(route.removePrefix(Screen.MedicalRecordDetail.ManualVisitRoutePrefix)))
+    }
     val hydrationDrinkLogPrefix = "manual_entry/hydration/log/"
     if (route.startsWith(hydrationDrinkLogPrefix)) {
         return Uri.decode(route.removePrefix(hydrationDrinkLogPrefix)).isNotBlank()

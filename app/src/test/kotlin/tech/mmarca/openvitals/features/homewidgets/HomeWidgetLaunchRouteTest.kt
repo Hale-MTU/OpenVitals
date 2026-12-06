@@ -75,6 +75,17 @@ class HomeWidgetLaunchRouteTest {
     }
 
     @Test
+    fun `a visit reminder opens its visit in the manual source and no other record`() {
+        assertTrue(isSupportedOpenVitalsRoute(Screen.MedicalRecordDetail.createManualVisitRoute("0b8f6a1e-52c4-4a0e-9d57-1f2a3b4c5d6e")))
+        // Not a FHIR id, no id, another type, another source.
+        assertFalse(isSupportedOpenVitalsRoute(Screen.MedicalRecordDetail.createManualVisitRoute("a/b")))
+        assertFalse(isSupportedOpenVitalsRoute(Screen.MedicalRecordDetail.ManualVisitRoutePrefix))
+        assertFalse(isSupportedOpenVitalsRoute("medical_records/record/openvitals-manual-source/Patient/self"))
+        assertFalse(isSupportedOpenVitalsRoute("medical_records/record/source-1/Encounter/e1"))
+        assertFalse(isSupportedOpenVitalsRoute(Screen.MedicalRecords.route))
+    }
+
+    @Test
     fun `rejects a route that is not on the allow-list`() {
         assertFalse(isSupportedOpenVitalsRoute(Screen.Settings.route))
         assertFalse(isSupportedOpenVitalsRoute("settings/permissions"))

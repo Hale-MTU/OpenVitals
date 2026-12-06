@@ -72,7 +72,7 @@ class ManualFhirWriterTest {
                     unit = "mg",
                     interpretation = "H",
                     referenceRange = "1-2",
-                    contact = "+34 600 000 000",
+                    phone = "+34 600 000 000",
                     place = ManualReference(ManualReference.Location, "Room 4", "l-1"),
                     familyName = "Moss",
                     gender = "female",
@@ -289,11 +289,76 @@ class ManualFhirWriterTest {
                 referenceRange = "4.0-5.6 %",
                 organization = ManualReference(ManualReference.Organization, "Central Lab", "o-2"),
             ),
-            ManualRecordDraft(ManualRecordKind.PRACTITIONER, name = "Dr Okafor", detail = "MD", contact = "okafor@example.org"),
-            ManualRecordDraft(ManualRecordKind.ORGANIZATION, name = "St. Mary's", detail = "1 Main St", contact = "+44 20 0000 0000"),
+            ManualRecordDraft(ManualRecordKind.PRACTITIONER, name = "Dr Okafor", detail = "MD", email = "okafor@example.org"),
+            ManualRecordDraft(ManualRecordKind.ORGANIZATION, name = "St. Mary's", detail = "1 Main St", phone = "+44 20 0000 0000"),
         )
 
         drafts.forEach { draft -> assertThat(ManualFhirWriter.draftOf(draft.kind, write(draft))).isEqualTo(draft) }
+    }
+
+    @Test
+    fun `a doctor's phone, email and booking link are three contact points and read back into their fields`() {
+        val draft = ManualRecordDraft(
+            ManualRecordKind.PRACTITIONER,
+            name = "Dr Okafor",
+            phone = "+44 20 0000 0000",
+            email = "okafor@example.org",
+            bookingLink = "https://clinic.example/book",
+        )
+
+        val record = write(draft)
+
+        assertThat(record.objects("telecom").map { it.string("system") to it.string("value") }).containsExactly(
+            "phone" to "+44 20 0000 0000",
+            "email" to "okafor@example.org",
+            "url" to "https://clinic.example/book",
+        ).inOrder()
+        assertThat(ManualFhirWriter.draftOf(ManualRecordKind.PRACTITIONER, record)).isEqualTo(draft)
+    }
+
+    @Test
+    fun `a contact stored without its system reads back as an email address or a phone number`() {
+        fun stored(value: String) = json("""{"resourceType":"Practitioner","id":"p","name":[{"text":"Dr A"}],"telecom":[{"value":"$value"}]}""")
+
+        val email = ManualFhirWriter.draftOf(ManualRecordKind.PRACTITIONER, stored("a@example.org"))
+        val phone = ManualFhirWriter.draftOf(ManualRecordKind.PRACTITIONER, stored("555 0100"))
+
+        assertThat(email.email to email.phone).isEqualTo("a@example.org" to "")
+        assertThat(phone.phone to phone.email).isEqualTo("555 0100" to "")
+    }
+
+    @Test
+    fun `an edit keeps the contact points the form does not hold, and what stands beside the ones it does`() {
+        val stored = json(
+            """{"resourceType":"Organization","id":"o","name":"Clinic","telecom":[""" +
+                """{"system":"fax","value":"555 0199"},{"system":"phone","value":"555 0100","use":"work"},{"system":"phone","value":"555 0101"}]}""",
+        )
+        val draft = ManualFhirWriter.draftOf(ManualRecordKind.ORGANIZATION, stored).copy(phone = "555 0111", email = "desk@example.org")
+
+        val telecom = write(draft, stored).objects("telecom")
+
+        assertThat(telecom.map { it.string("system") to it.string("value") }).containsExactly(
+            "phone" to "555 0111",
+            "email" to "desk@example.org",
+            "fax" to "555 0199",
+            "phone" to "555 0101",
+        ).inOrder()
+        assertThat(telecom.first().string("use")).isEqualTo("work")
+        assertThat(write(draft.copy(phone = "", email = ""), stored).objects("telecom").map { it.string("value") })
+            .containsExactly("555 0199", "555 0101").inOrder()
+    }
+
+    @Test
+    fun `a booking link is a web address, with https put before one typed without a scheme`() {
+        fun doctor(link: String) = ManualRecordDraft(ManualRecordKind.PRACTITIONER, name = "Dr A", bookingLink = link)
+
+        assertThat(bookingLinkOf(" clinic.example/book ")).isEqualTo("https://clinic.example/book")
+        assertThat(bookingLinkOf("http://clinic.example")).isEqualTo("http://clinic.example")
+        assertThat(listOf("", "tel://5550100", "javascript://x.y", "not a link", "clinic").map(::bookingLinkOf)).containsExactly(null, null, null, null, null)
+        assertThat(doctor("clinic.example").isComplete(today)).isTrue()
+        assertThat(doctor("not a link").isComplete(today)).isFalse()
+        assertThat(write(doctor("clinic.example")).objects("telecom").single().string("value")).isEqualTo("https://clinic.example")
+        assertThat(write(doctor("")).keys).doesNotContain("telecom")
     }
 
     @Test
@@ -499,9 +564,9 @@ class ManualFhirWriterTest {
                 doctor = ManualReference(ManualReference.Practitioner, "Dr Lee", "p-1"),
                 organization = ManualReference(ManualReference.Organization, "City Clinic", "o-1"),
                 place = ManualReference(ManualReference.Location, "Imaging wing", "l-1"),
-                contact = "+44 20 0000 0000",
+                phone = "+44 20 0000 0000",
             ),
-            ManualRecordDraft(ManualRecordKind.LOCATION, name = "Imaging wing", detail = "2 Hill Rd", contact = "wing@example.org"),
+            ManualRecordDraft(ManualRecordKind.LOCATION, name = "Imaging wing", detail = "2 Hill Rd", email = "wing@example.org"),
             ManualRecordDraft(
                 ManualRecordKind.PATIENT,
                 name = "Robin Ann",
@@ -509,7 +574,7 @@ class ManualFhirWriterTest {
                 date = LocalDate.of(1990, 1, 1),
                 gender = "female",
                 detail = "1 Main St",
-                contact = "+44 20 1111 1111",
+                phone = "+44 20 1111 1111",
                 doctor = ManualReference(ManualReference.Practitioner, "Dr Lee", "p-1"),
             ),
         )

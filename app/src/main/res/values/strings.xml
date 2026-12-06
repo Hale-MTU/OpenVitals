@@ -2046,7 +2046,41 @@
     <string name="medical_entry_clinic">Clinic or hospital</string>
     <string name="medical_entry_reference_new">Saved as a new record</string>
     <string name="medical_entry_qualification">Qualification</string>
-    <string name="medical_entry_contact">Phone or email</string>
+    <string name="medical_entry_phone">Phone</string>
+    <string name="medical_entry_email">Email</string>
+    <string name="medical_entry_booking_link">Booking link</string>
+    <string name="medical_entry_link_invalid">Enter a web address, such as clinic.example/booking.</string>
+    <string name="medical_contact_link">Link</string>
+    <string name="medical_followup_plan_action">Plan follow-up</string>
+    <string name="medical_followup_title">Follow-up</string>
+    <string name="medical_followup_remind">Remind me to book it</string>
+    <string name="medical_followup_remind_none">No reminder</string>
+    <string name="medical_followup_remind_custom">Custom</string>
+    <string name="medical_followup_days_before">Days before the visit</string>
+    <string name="medical_followup_remind_on">You will be reminded on %1$s.</string>
+    <string name="medical_followup_remind_past">That day has already passed, so no reminder will be sent.</string>
+    <string name="medical_followup_permission">Allow notifications to get this reminder.</string>
+    <string name="medical_field_reminder">Reminder</string>
+    <string name="visit_reminder_channel">Visit reminders</string>
+    <string name="visit_reminder_channel_desc">Tells you when it is time to book a planned visit</string>
+    <string name="visit_reminder_title">Follow-up visit</string>
+    <string name="visit_reminder_body">It is time to book your planned visit.</string>
+    <plurals name="medical_followup_in_months">
+        <item quantity="one">In %d month</item>
+        <item quantity="other">In %d months</item>
+    </plurals>
+    <plurals name="medical_followup_lead_days">
+        <item quantity="one">%d day before</item>
+        <item quantity="other">%d days before</item>
+    </plurals>
+    <plurals name="medical_followup_lead_weeks">
+        <item quantity="one">%d week before</item>
+        <item quantity="other">%d weeks before</item>
+    </plurals>
+    <plurals name="medical_followup_lead_months">
+        <item quantity="one">%d month before</item>
+        <item quantity="other">%d months before</item>
+    </plurals>
     <string name="medical_entry_address">Address</string>
     <string name="medical_entry_future_date">Only something still ahead, such as a planned visit, can have a date after today.</string>
     <string name="medical_visit_acute">Acute inpatient</string>

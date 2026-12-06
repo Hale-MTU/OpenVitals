@@ -134,7 +134,7 @@ private fun titleOf(
     is SummaryValue.Reference ->
         MedicalRecordRows.refOf(dataSourceId, title.reference)?.let { summaries[it]?.titleText } ?: title.display
     is SummaryValue.Text -> title.text
-    is SummaryValue.Timing, null -> null
+    is SummaryValue.Timing, is SummaryValue.Contact, null -> null
 }
 
 internal fun sourceNames(sources: Collection<MedicalRecordSource>): Map<String, String> =

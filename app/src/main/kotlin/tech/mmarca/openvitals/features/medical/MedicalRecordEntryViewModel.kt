@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -17,13 +18,18 @@ import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsPreferences
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsRepository
+import tech.mmarca.openvitals.data.repository.contract.VisitReminderRepository
 import tech.mmarca.openvitals.domain.medical.ManualDirectory
 import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
 import tech.mmarca.openvitals.domain.medical.ManualRecordDraft
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.medical.PatientIdentity
+import tech.mmarca.openvitals.domain.medical.VisitReminder
+import tech.mmarca.openvitals.domain.medical.VisitReminderLead
+import tech.mmarca.openvitals.domain.medical.followUp
 import tech.mmarca.openvitals.domain.usecase.ManualSaveResult
 import tech.mmarca.openvitals.domain.usecase.SaveManualMedicalRecordUseCase
+import tech.mmarca.openvitals.navigation.MEDICAL_ENTRY_FOLLOW_UP_ARG
 import tech.mmarca.openvitals.navigation.MEDICAL_ENTRY_ID_ARG
 import tech.mmarca.openvitals.navigation.MEDICAL_ENTRY_KIND_ARG
 
@@ -53,9 +59,18 @@ data class MedicalRecordEntryUiState(
     val isSaving: Boolean = false,
     val saved: Boolean = false,
     val error: ScreenError? = null,
+    /** How long before a planned visit its reminder comes, or null for none. */
+    val reminderLead: VisitReminderLead? = null,
+    /** The day of the visit a new planned visit follows, or null when it follows none. */
+    val followUpFrom: LocalDate? = null,
 ) {
+    /** A visit still ahead: the only record that takes a reminder. */
+    val takesReminder: Boolean
+        get() = draft?.let { it.kind == ManualRecordKind.VISIT && it.status in it.kind.futureStatuses } == true
+
     fun canSave(today: LocalDate): Boolean =
-        !isLoading && !isSaving && canWrite && draft?.isComplete(today) == true && (!needsIdentity || owner.hasName)
+        !isLoading && !isSaving && canWrite && draft?.isComplete(today) == true && (!needsIdentity || owner.hasName) &&
+            (!takesReminder || reminderLead?.isValid != false)
 }
 
 /** Adds or edits one manual record of any [ManualRecordKind]. */
@@ -66,6 +81,9 @@ class MedicalRecordEntryViewModel(
     private val saveRecord: SaveManualMedicalRecordUseCase,
     private val kind: ManualRecordKind?,
     private val editId: String?,
+    /** The visit a new one follows: the form starts from its doctor and clinic. */
+    private val followUpOf: String? = null,
+    private val reminders: VisitReminderRepository? = null,
     private val today: () -> LocalDate = LocalDate::now,
 ) : ViewModel() {
 
@@ -74,8 +92,11 @@ class MedicalRecordEntryViewModel(
         repository: MedicalRecordsRepository,
         preferences: MedicalRecordsPreferences,
         saveRecord: SaveManualMedicalRecordUseCase,
+        reminders: VisitReminderRepository,
         savedStateHandle: SavedStateHandle,
     ) : this(
+        followUpOf = savedStateHandle.get<String>(MEDICAL_ENTRY_FOLLOW_UP_ARG)?.takeIf { it.isNotBlank() },
+        reminders = reminders,
         repository = repository,
         preferences = preferences,
         saveRecord = saveRecord,
@@ -103,10 +124,15 @@ class MedicalRecordEntryViewModel(
             runCatching {
                 val canWrite = repository.canWrite()
                 val needsIdentity = canWrite && saveRecord.needsIdentity()
+                val followed = followUpOf?.takeIf { editId == null && kind == ManualRecordKind.VISIT }
+                    ?.let { id -> saveRecord.stored(kind, id) }
+                    ?.let { ManualFhirWriter.draftOf(kind, it) }
                 val draft = _uiState.value.draft ?: editId?.let { id -> saveRecord.stored(kind, id)?.let { ManualFhirWriter.draftOf(kind, it) } }
+                    ?: followed?.followUp(today())
                     ?: ManualRecordDraft(kind, date = today().takeIf { kind.needsDate })
                 val directory = saveRecord.directory()
-                Loaded(canWrite, needsIdentity, draft, directory)
+                val lead = editId?.takeIf { kind == ManualRecordKind.VISIT }?.let { reminders?.find(it)?.lead }
+                Loaded(canWrite, needsIdentity, draft, directory, lead, followed?.let { it.date ?: today() })
             }.onSuccess { loaded ->
                 if (!isCurrent) return@load
                 _uiState.update {
@@ -116,6 +142,9 @@ class MedicalRecordEntryViewModel(
                         needsIdentity = loaded.needsIdentity,
                         draft = loaded.draft,
                         directory = loaded.directory,
+                        // A load after access was granted keeps what the user has chosen since.
+                        reminderLead = if (it.draft == null) loaded.reminderLead else it.reminderLead,
+                        followUpFrom = loaded.followUpFrom,
                         error = null,
                     )
                 }
@@ -129,6 +158,10 @@ class MedicalRecordEntryViewModel(
 
     fun update(change: (ManualRecordDraft) -> ManualRecordDraft) {
         _uiState.update { state -> state.copy(draft = state.draft?.let(change)) }
+    }
+
+    fun updateReminder(lead: VisitReminderLead?) {
+        _uiState.update { it.copy(reminderLead = lead) }
     }
 
     fun updateOwner(change: (MedicalOwnerFields) -> MedicalOwnerFields) {
@@ -163,6 +196,7 @@ class MedicalRecordEntryViewModel(
         viewModelScope.launch {
             runCatching {
                 saveRecord(draft, today(), sourceName, identity = state.owner.identity().takeIf { state.needsIdentity }, editId = editId)
+                    .also { result -> if (result is ManualSaveResult.Saved) saveReminder(result.ref.resourceId, draft, state) }
             }.onSuccess { result ->
                 _uiState.update {
                     when (result) {
@@ -177,11 +211,28 @@ class MedicalRecordEntryViewModel(
         }
     }
 
+    /**
+     * A planned visit keeps the reminder the form says; a visit that is no longer ahead, or whose
+     * reminder was taken off, loses the one it had.
+     */
+    private suspend fun saveReminder(visitId: String, draft: ManualRecordDraft, state: MedicalRecordEntryUiState) {
+        val reminders = reminders?.takeIf { draft.kind == ManualRecordKind.VISIT } ?: return
+        val lead = state.reminderLead?.takeIf { state.takesReminder }
+        val date = draft.date
+        if (lead != null && date != null) {
+            reminders.save(VisitReminder.of(visitId, date, lead, Instant.now()))
+        } else {
+            reminders.remove(visitId, Instant.now())
+        }
+    }
+
     private data class Loaded(
         val canWrite: Boolean,
         val needsIdentity: Boolean,
         val draft: ManualRecordDraft,
         val directory: ManualDirectory,
+        val reminderLead: VisitReminderLead?,
+        val followUpFrom: LocalDate?,
     )
 
     private companion object {

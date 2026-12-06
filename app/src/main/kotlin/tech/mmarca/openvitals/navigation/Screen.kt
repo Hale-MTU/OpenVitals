@@ -44,6 +44,10 @@ const val MEDICAL_TYPE_ARG = "resourceType"
 const val MEDICAL_ID_ARG = "resourceId"
 const val MEDICAL_ENTRY_KIND_ARG = "kind"
 const val MEDICAL_ENTRY_ID_ARG = "id"
+const val MEDICAL_ENTRY_FOLLOW_UP_ARG = "followUpOf"
+
+/** Stands for the id of the manual source in a route that must mean the same on every phone. Health Connect names a source by a UUID, never by this. */
+const val MEDICAL_MANUAL_SOURCE = "openvitals-manual-source"
 const val MEDICAL_IMPORT_URI_ARG = "uri"
 const val MEDICATION_ID_ARG = "medicationId"
 const val MEDICATION_RECORD_SOURCE_ARG = "recordSource"
@@ -251,16 +255,29 @@ sealed class Screen(
     ) {
         fun createRoute(ref: MedicalRecordRef): String =
             "medical_records/record/${Uri.encode(ref.dataSourceId)}/${Uri.encode(ref.resourceType)}/${Uri.encode(ref.resourceId)}"
+
+        /**
+         * The route of a visit typed in this app, for a notification, which outlives a sync to
+         * another phone: Health Connect gives the manual source a different id on each, so
+         * [MEDICAL_MANUAL_SOURCE] stands for it and the screen looks the source up.
+         */
+        fun createManualVisitRoute(visitId: String): String = "$ManualVisitRoutePrefix${Uri.encode(visitId)}"
+
+        const val ManualVisitRoutePrefix = "medical_records/record/$MEDICAL_MANUAL_SOURCE/Encounter/"
     }
     data object MedicalSources : Screen("medical_records/sources", R.string.medical_sources_title)
     data object MedicalDocuments : Screen("medical_records/documents", R.string.medical_documents_title)
 
     /** Adds a manual record, or edits one when [MEDICAL_ENTRY_ID_ARG] names it. The screen titles itself. */
     data object MedicalRecordEntry : Screen("medical_records/entry/{$MEDICAL_ENTRY_KIND_ARG}", R.string.medical_entry_add_action) {
-        val routePattern: String = "$route?$MEDICAL_ENTRY_ID_ARG={$MEDICAL_ENTRY_ID_ARG}"
+        val routePattern: String = "$route?$MEDICAL_ENTRY_ID_ARG={$MEDICAL_ENTRY_ID_ARG}&$MEDICAL_ENTRY_FOLLOW_UP_ARG={$MEDICAL_ENTRY_FOLLOW_UP_ARG}"
 
         fun createRoute(kind: ManualRecordKind, id: String? = null): String =
             "medical_records/entry/${kind.name}" + (id?.let { "?$MEDICAL_ENTRY_ID_ARG=${Uri.encode(it)}" } ?: "")
+
+        /** A new planned visit that follows the visit [visitId], and starts from its doctor and clinic. */
+        fun createFollowUpRoute(visitId: String): String =
+            "medical_records/entry/${ManualRecordKind.VISIT.name}?$MEDICAL_ENTRY_FOLLOW_UP_ARG=${Uri.encode(visitId)}"
     }
 
     /** A day's doses and the way to log them, or a longer period's counts, and the list of medications. */

@@ -391,4 +391,55 @@
     <string name="backup_settings_restart_note">تسري الإعدادات المستعادة عند تشغيل OpenVitals من جديد.</string>
     <string name="backup_restart_action">إعادة تشغيل OpenVitals</string>
     <string name="backup_restart_later">لاحقًا</string>
+    <string name="medical_entry_phone">الهاتف</string>
+    <string name="medical_entry_email">البريد الإلكتروني</string>
+    <string name="medical_entry_booking_link">رابط الحجز</string>
+    <string name="medical_entry_link_invalid">أدخل عنوان موقع، مثل clinic.example/booking.</string>
+    <string name="medical_contact_link">رابط</string>
+    <string name="medical_followup_plan_action">التخطيط لزيارة متابعة</string>
+    <string name="medical_followup_title">المتابعة</string>
+    <string name="medical_followup_remind">ذكّرني بحجزها</string>
+    <string name="medical_followup_remind_none">بدون تذكير</string>
+    <string name="medical_followup_remind_custom">مخصص</string>
+    <string name="medical_followup_days_before">عدد الأيام قبل الزيارة</string>
+    <string name="medical_followup_remind_on">سيتم تذكيرك في %1$s.</string>
+    <string name="medical_followup_remind_past">لقد مضى ذلك اليوم، لذا لن يُرسل أي تذكير.</string>
+    <string name="medical_followup_permission">اسمح بالإشعارات لتصلك هذه التذكرة.</string>
+    <string name="medical_field_reminder">تذكير</string>
+    <string name="visit_reminder_channel">تذكيرات الزيارات</string>
+    <string name="visit_reminder_channel_desc">تخبرك عندما يحين وقت حجز زيارة مخطط لها</string>
+    <string name="visit_reminder_title">زيارة متابعة</string>
+    <string name="visit_reminder_body">حان وقت حجز زيارتك المخطط لها.</string>
+    <plurals name="medical_followup_in_months">
+        <item quantity="zero">بعد %d شهر</item>
+        <item quantity="one">بعد %d شهر</item>
+        <item quantity="two">بعد %d شهر</item>
+        <item quantity="few">بعد %d أشهر</item>
+        <item quantity="many">بعد %d شهرًا</item>
+        <item quantity="other">بعد %d شهر</item>
+    </plurals>
+    <plurals name="medical_followup_lead_days">
+        <item quantity="zero">قبل %d يوم</item>
+        <item quantity="one">قبل %d يوم</item>
+        <item quantity="two">قبل %d يوم</item>
+        <item quantity="few">قبل %d أيام</item>
+        <item quantity="many">قبل %d يومًا</item>
+        <item quantity="other">قبل %d يوم</item>
+    </plurals>
+    <plurals name="medical_followup_lead_weeks">
+        <item quantity="zero">قبل %d أسبوع</item>
+        <item quantity="one">قبل %d أسبوع</item>
+        <item quantity="two">قبل %d أسبوع</item>
+        <item quantity="few">قبل %d أسابيع</item>
+        <item quantity="many">قبل %d أسبوعًا</item>
+        <item quantity="other">قبل %d أسبوع</item>
+    </plurals>
+    <plurals name="medical_followup_lead_months">
+        <item quantity="zero">قبل %d شهر</item>
+        <item quantity="one">قبل %d شهر</item>
+        <item quantity="two">قبل %d شهر</item>
+        <item quantity="few">قبل %d أشهر</item>
+        <item quantity="many">قبل %d شهرًا</item>
+        <item quantity="other">قبل %d شهر</item>
+    </plurals>
 </resources>

@@ -19,6 +19,7 @@ import tech.mmarca.openvitals.data.repository.contract.CycleJournalRepository
 import tech.mmarca.openvitals.data.repository.contract.CyclePreferences
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsRepository
 import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
+import tech.mmarca.openvitals.data.repository.contract.VisitReminderRepository
 import tech.mmarca.openvitals.data.repository.contract.PillIntakeRepository
 import tech.mmarca.openvitals.features.activity.elevation.ElevationTileRepository
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapRepository
@@ -41,6 +42,8 @@ import tech.mmarca.openvitals.features.devicesync.store.MedicationSyncStore
 import tech.mmarca.openvitals.features.devicesync.store.MedicationSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.OfflineMapFileKind
 import tech.mmarca.openvitals.features.devicesync.store.SyncFileKind
+import tech.mmarca.openvitals.features.devicesync.store.VisitReminderSyncStore
+import tech.mmarca.openvitals.features.devicesync.store.VisitReminderSyncTypes
 import tech.mmarca.openvitals.healthconnect.HealthConnectManager
 
 /** The stores of one session: the one records go through, and the two a report asks afterwards. */
@@ -76,6 +79,7 @@ class DeviceSyncStores @Inject constructor(
     private val pillIntakeRepository: PillIntakeRepository,
     private val medicalRecords: MedicalRecordsRepository,
     private val medications: MedicationRepository,
+    private val visitReminders: VisitReminderRepository,
     private val beverageStore: BeverageStore,
     private val foodDao: FoodDao,
     private val mirrorDatabase: HealthMirrorDatabase,
@@ -113,7 +117,7 @@ class DeviceSyncStores @Inject constructor(
     /**
      * What this phone may read, and what it may also write, or null when Health Connect could
      * not say. The journal, the medications, the catalogs and the files are the app's own and
-     * need no grant.
+     * need no grant. A visit's reminder is the app's own too, but goes only where its visit can.
      */
     suspend fun typeAccess(): DeviceSyncTypeAccess? {
         val granted = runCatching { healthConnectManager.grantedPermissions() }.getOrNull() ?: return null
@@ -121,9 +125,10 @@ class DeviceSyncStores @Inject constructor(
         val readable = syncableTypePermissionSuffix.filterValues { healthReadPermission(it) in granted }.keys
         val writable = syncableTypePermissionSuffix.filterValues { healthWritePermission(it) in granted }.keys
         val medical = medicalAccess()
+        val medicalTypes = MedicalRecordsSyncTypes.all + VisitReminderSyncTypes.all
         return DeviceSyncTypeAccess(
-            readable = readable + own + if (medical.readable) MedicalRecordsSyncTypes.all else emptyList(),
-            readWrite = (readable intersect writable) + own + if (medical.readable && medical.writable) MedicalRecordsSyncTypes.all else emptyList(),
+            readable = readable + own + if (medical.readable) medicalTypes else emptyList(),
+            readWrite = (readable intersect writable) + own + if (medical.readable && medical.writable) medicalTypes else emptyList(),
         )
     }
 
@@ -189,6 +194,8 @@ class DeviceSyncStores @Inject constructor(
                 CycleJournalSyncTypes.all.toSet() to journalStore,
                 MedicationSyncTypes.all.toSet() to MedicationSyncStore(medications, windowStart, windowEnd),
                 MedicalRecordsSyncTypes.all.toSet() to medicalStore,
+                // After the visits they are for, though a reminder waits for its visit either way.
+                VisitReminderSyncTypes.all.toSet() to VisitReminderSyncStore(visitReminders),
                 CatalogSyncTypes.all.toSet() to catalogStore,
                 ActivityExtrasSyncTypes.all.toSet() to extrasStore,
             ),

@@ -77,6 +77,10 @@ enum class ManualRecordKind(
     val hasNote: Boolean
         get() = this != VISIT && !isDirectory
 
+    /** A doctor, a role, a clinic or a place: where an appointment can be booked. The owner has no booking link. */
+    val hasBookingLink: Boolean
+        get() = isDirectory && this != PATIENT
+
     /** A medication or a prescription: what says how much is taken, how often, and why. */
     val hasDosage: Boolean
         get() = this == MEDICATION || this == PRESCRIPTION
@@ -167,8 +171,9 @@ data class ManualDosage(
  * medication's dosage, the reason for a visit or procedure, a doctor's qualification, or a
  * clinic's address. [criticality] is an allergy's only. [doctor] and [organization] are who saw
  * the person, did the procedure or ran the test. [setting] is a visit's FHIR encounter class
- * code. [result], [unit], [interpretation] and [referenceRange] are a lab result's. [contact] is a
- * doctor's, clinic's, place's or the owner's phone number or email address. [place] is where a
+ * code. [result], [unit], [interpretation] and [referenceRange] are a lab result's. [phone] and
+ * [email] are a doctor's, clinic's, place's or the owner's, and [bookingLink] is the web address
+ * where an appointment with a doctor, a clinic or a place is booked. [place] is where a
  * visit or procedure took place, or where a doctor works. For the owner's own record, [name] is
  * the given name, [familyName] the family name, [date] the birth date, [gender] FHIR's code, and
  * [doctor] the family doctor. A vital sign, social history or pregnancy
@@ -193,7 +198,9 @@ data class ManualRecordDraft(
     val unit: String = "",
     val interpretation: String? = null,
     val referenceRange: String = "",
-    val contact: String = "",
+    val phone: String = "",
+    val email: String = "",
+    val bookingLink: String = "",
     val measure: ObservationMeasure? = ObservationMeasure.of(kind).firstOrNull(),
     val secondResult: String = "",
     val answer: String? = null,
@@ -208,6 +215,9 @@ data class ManualRecordDraft(
     /** True when the date lies after [today] for a status that is not still ahead. */
     fun hasFutureDate(today: LocalDate): Boolean = date != null && date.isAfter(today) && status !in kind.futureStatuses
 
+    /** True when a booking link is typed and is not a web address. */
+    val hasBadBookingLink: Boolean get() = bookingLink.isNotBlank() && bookingLinkOf(bookingLink) == null
+
     /** True when a medication is said to have ended before it started. */
     val endsBeforeStart: Boolean get() = date != null && endDate != null && endDate.isBefore(date)
 
@@ -215,7 +225,7 @@ data class ManualRecordDraft(
      * A name is needed, except where a measure names the record; a dated kind needs its date, a lab
      * result its result, and a measured kind a value its measure can take. Only what is still
      * ahead may be dated ahead. A medication ends after it starts, and a dosage that is typed is
-     * one FHIR can hold.
+     * one FHIR can hold. A booking link is a web address.
      */
     fun isComplete(today: LocalDate): Boolean =
         (name.isNotBlank() || (kind.isMeasured && measure != null && measure.value != MeasureValue.TEXT) ||
@@ -225,6 +235,7 @@ data class ManualRecordDraft(
             (kind != ManualRecordKind.LAB_RESULT || result.isNotBlank()) &&
             (!kind.isMeasured || hasMeasuredValue()) &&
             (!kind.hasDosage || (dosage.isValid && !endsBeforeStart)) &&
+            !hasBadBookingLink &&
             !hasFutureDate(today)
 
     private fun hasMeasuredValue(): Boolean = when (measure?.value) {

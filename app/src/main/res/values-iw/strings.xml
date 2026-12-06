@@ -373,4 +373,43 @@
     <string name="backup_settings_restart_note">ההגדרות ששוחזרו ייכנסו לתוקף כש-OpenVitals יופעל מחדש.</string>
     <string name="backup_restart_action">הפעלה מחדש של OpenVitals</string>
     <string name="backup_restart_later">מאוחר יותר</string>
+    <string name="medical_entry_phone">טלפון</string>
+    <string name="medical_entry_email">אימייל</string>
+    <string name="medical_entry_booking_link">קישור לקביעת תור</string>
+    <string name="medical_entry_link_invalid">יש להזין כתובת אתר, למשל clinic.example/booking.</string>
+    <string name="medical_contact_link">קישור</string>
+    <string name="medical_followup_plan_action">תכנון ביקור מעקב</string>
+    <string name="medical_followup_title">מעקב</string>
+    <string name="medical_followup_remind">להזכיר לי לקבוע תור</string>
+    <string name="medical_followup_remind_none">ללא תזכורת</string>
+    <string name="medical_followup_remind_custom">מותאם אישית</string>
+    <string name="medical_followup_days_before">ימים לפני הביקור</string>
+    <string name="medical_followup_remind_on">התזכורת תגיע בתאריך %1$s.</string>
+    <string name="medical_followup_remind_past">היום הזה כבר עבר, ולכן לא תישלח תזכורת.</string>
+    <string name="medical_followup_permission">יש לאפשר התראות כדי לקבל את התזכורת הזו.</string>
+    <string name="medical_field_reminder">תזכורת</string>
+    <string name="visit_reminder_channel">תזכורות לביקורים</string>
+    <string name="visit_reminder_channel_desc">מודיע כשהגיע הזמן לקבוע תור לביקור מתוכנן</string>
+    <string name="visit_reminder_title">ביקור מעקב</string>
+    <string name="visit_reminder_body">הגיע הזמן לקבוע תור לביקור המתוכנן שלך.</string>
+    <plurals name="medical_followup_in_months">
+        <item quantity="one">בעוד %d חודש</item>
+        <item quantity="two">בעוד %d חודשים</item>
+        <item quantity="other">בעוד %d חודשים</item>
+    </plurals>
+    <plurals name="medical_followup_lead_days">
+        <item quantity="one">%d יום לפני</item>
+        <item quantity="two">%d ימים לפני</item>
+        <item quantity="other">%d ימים לפני</item>
+    </plurals>
+    <plurals name="medical_followup_lead_weeks">
+        <item quantity="one">%d שבוע לפני</item>
+        <item quantity="two">%d שבועות לפני</item>
+        <item quantity="other">%d שבועות לפני</item>
+    </plurals>
+    <plurals name="medical_followup_lead_months">
+        <item quantity="one">%d חודש לפני</item>
+        <item quantity="two">%d חודשים לפני</item>
+        <item quantity="other">%d חודשים לפני</item>
+    </plurals>
 </resources>

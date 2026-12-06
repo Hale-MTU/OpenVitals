@@ -193,4 +193,20 @@ class FhirSummariesTest {
         assertThat(FhirDate("2020").sortKey).isEqualTo("2020-01-01")
         assertThat(FhirDate("2020").text).isEqualTo("2020")
     }
+
+    @Test
+    fun `a doctor's contact points keep their system, and one the app does not act on has none`() {
+        val summary = FhirSummaries.summarize(
+            """{"resourceType":"Practitioner","id":"p","name":[{"text":"Dr A"}],"telecom":[""" +
+                """{"system":"phone","value":"555 0100"},{"system":"url","value":"https://clinic.example/book"},""" +
+                """{"system":"fax","value":"555 0199"},{"value":"a@example.org"},{"system":"sms"}]}""",
+        )
+
+        assertThat(summary.details.filter { it.field == SummaryField.CONTACT }.map { it.value }).containsExactly(
+            SummaryValue.Contact(ContactSystem.PHONE, "555 0100"),
+            SummaryValue.Contact(ContactSystem.LINK, "https://clinic.example/book"),
+            SummaryValue.Contact(null, "555 0199"),
+            SummaryValue.Contact(ContactSystem.EMAIL, "a@example.org"),
+        ).inOrder()
+    }
 }
