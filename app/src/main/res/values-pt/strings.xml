@@ -1853,6 +1853,13 @@
     <string name="settings_activity_recording_voice_idle_body">Dizer quando a inatividade automática começa e quando a gravação é retomada.</string>
     <string name="settings_activity_recording_voice_lap_title">Anúncios de volta</string>
     <string name="settings_activity_recording_voice_lap_body">Dizer um resumo do progresso quando marcar uma volta.</string>
+    <string name="settings_activity_recording_voice_check">Testar voz</string>
+    <string name="settings_activity_recording_voice_check_spoken">Dito. Não ouviu nada? Verifique o volume e a saída de áudio.</string>
+    <string name="settings_activity_recording_voice_check_muted">Dito, mas o volume multimédia está desligado. Aumente-o para ouvir os anúncios.</string>
+    <string name="settings_activity_recording_voice_check_no_engine">Nenhum motor de texto para voz respondeu. Instale um ou ative um nas definições de texto para voz do Android.</string>
+    <string name="settings_activity_recording_voice_check_language">O motor de texto para voz não tem voz para este idioma. Adicione uma nas definições de texto para voz do Android.</string>
+    <string name="settings_activity_recording_voice_check_failed">O motor de texto para voz não disse nada. Verifique as definições de texto para voz do Android.</string>
+    <string name="settings_activity_recording_voice_check_settings">Definições de texto para voz</string>
     <string name="settings_activity_recording_seconds">%1$d s</string>
     <string name="settings_activity_recording_half_second">0,5 s</string>
     <string name="settings_activity_recording_meters">%1$d m</string>

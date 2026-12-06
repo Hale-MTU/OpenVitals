@@ -1692,6 +1692,13 @@
     <string name="settings_activity_recording_voice_idle_body">Ansage, wenn Auto-Leerlauf startet und die Aufzeichnung fortgesetzt wird.</string>
     <string name="settings_activity_recording_voice_lap_title">Rundenansagen</string>
     <string name="settings_activity_recording_voice_lap_body">Spricht eine Zusammenfassung, wenn du eine Runde markierst.</string>
+    <string name="settings_activity_recording_voice_check">Stimme testen</string>
+    <string name="settings_activity_recording_voice_check_spoken">Gesprochen. Nichts gehört? Prüfe die Lautstärke und die Audioausgabe.</string>
+    <string name="settings_activity_recording_voice_check_muted">Gesprochen, aber die Medienlautstärke ist aus. Stell sie lauter, um die Ansagen zu hören.</string>
+    <string name="settings_activity_recording_voice_check_no_engine">Keine Sprachausgabe-Engine hat geantwortet. Installiere eine oder schalte eine in den Android-Einstellungen für die Sprachausgabe ein.</string>
+    <string name="settings_activity_recording_voice_check_language">Die Sprachausgabe-Engine hat keine Stimme für diese Sprache. Füge eine in den Android-Einstellungen für die Sprachausgabe hinzu.</string>
+    <string name="settings_activity_recording_voice_check_failed">Die Sprachausgabe-Engine hat nichts gesprochen. Prüfe die Android-Einstellungen für die Sprachausgabe.</string>
+    <string name="settings_activity_recording_voice_check_settings">Sprachausgabe-Einstellungen</string>
     <string name="settings_activity_recording_seconds">%1$d s</string>
     <string name="settings_activity_recording_half_second">0,5 s</string>
     <string name="settings_activity_recording_meters">%1$d m</string>

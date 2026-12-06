@@ -2326,6 +2326,13 @@
     <string name="settings_activity_recording_voice_idle_body">Mów, gdy zaczyna się automatyczna bezczynność i gdy rejestrowanie jest wznawiane.</string>
     <string name="settings_activity_recording_voice_lap_title">Komunikaty o okrążeniach</string>
     <string name="settings_activity_recording_voice_lap_body">Wypowiadaj podsumowanie postępu, gdy oznaczysz okrążenie.</string>
+    <string name="settings_activity_recording_voice_check">Testuj głos</string>
+    <string name="settings_activity_recording_voice_check_spoken">Wypowiedziano. Nic nie słychać? Sprawdź głośność i wyjście audio.</string>
+    <string name="settings_activity_recording_voice_check_muted">Wypowiedziano, ale głośność multimediów jest wyłączona. Zwiększ ją, aby słyszeć komunikaty.</string>
+    <string name="settings_activity_recording_voice_check_no_engine">Żaden mechanizm zamiany tekstu na mowę nie odpowiedział. Zainstaluj jakiś lub włącz go w ustawieniach zamiany tekstu na mowę w Androidzie.</string>
+    <string name="settings_activity_recording_voice_check_language">Mechanizm zamiany tekstu na mowę nie ma głosu dla tego języka. Dodaj go w ustawieniach zamiany tekstu na mowę w Androidzie.</string>
+    <string name="settings_activity_recording_voice_check_failed">Mechanizm zamiany tekstu na mowę nic nie wypowiedział. Sprawdź ustawienia zamiany tekstu na mowę w Androidzie.</string>
+    <string name="settings_activity_recording_voice_check_settings">Ustawienia zamiany tekstu na mowę</string>
     <string name="settings_activity_recording_seconds">%1$d s</string>
     <string name="settings_activity_recording_half_second">0,5 s</string>
     <string name="settings_activity_recording_meters">%1$d m</string>

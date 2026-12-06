@@ -31,6 +31,8 @@ import tech.mmarca.openvitals.features.activity.maps.OfflineMapImportWorkControl
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapPack
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapPackFormat
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapRepository
+import tech.mmarca.openvitals.features.manualentry.activity.recording.RecordingVoiceCheck
+import tech.mmarca.openvitals.features.manualentry.activity.recording.VoiceCheckResult
 
 @Immutable
 data class ActivitiesSettingsUiState(
@@ -53,7 +55,16 @@ data class ActivitiesSettingsUiState(
     val isImportingElevationTile: Boolean = false,
     val elevationTileImportResult: ElevationTile? = null,
     val elevationTileImportError: String? = null,
+    val voiceCheck: VoiceCheckState = VoiceCheckState.Idle,
 )
+
+/** Settings' Test voice button: not pressed yet, saying the sample line, or what came of it. */
+@Immutable
+sealed interface VoiceCheckState {
+    data object Idle : VoiceCheckState
+    data object Running : VoiceCheckState
+    data class Done(val result: VoiceCheckResult) : VoiceCheckState
+}
 
 /** The Activities section: recording, the step-distance backfill, offline maps and elevation tiles. */
 @HiltViewModel
@@ -65,6 +76,7 @@ class ActivitiesSettingsViewModel @Inject constructor(
     private val elevationTileRepository: ElevationTileRepository,
     private val coMapsNavigationRepository: CoMapsNavigationRepository,
     private val sessionDistancePreferences: SessionDistancePreferences,
+    private val voiceCheck: RecordingVoiceCheck,
 ) : ViewModel() {
     companion object {
         private const val TAG = "ActivitiesSettingsViewModel"
@@ -130,6 +142,16 @@ class ActivitiesSettingsViewModel @Inject constructor(
         val normalized = preferences.normalized()
         preferencesRepository.setActivityRecordingPreferences(normalized)
         _uiState.value = _uiState.value.copy(activityRecordingPreferences = normalized)
+    }
+
+    /** Says a sample announcement through the recording's voice and keeps what came of it. */
+    fun checkVoice() {
+        if (_uiState.value.voiceCheck == VoiceCheckState.Running) return
+        _uiState.value = _uiState.value.copy(voiceCheck = VoiceCheckState.Running)
+        viewModelScope.launch {
+            val result = voiceCheck.run()
+            _uiState.value = _uiState.value.copy(voiceCheck = VoiceCheckState.Done(result))
+        }
     }
 
     /** The flavour-specific CoMaps permission to request, null without a CoMaps installed. */

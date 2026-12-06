@@ -110,6 +110,19 @@ private fun ActivityRecordingState.summaryAnnouncement(
     lap = manualLaps.size + 1,
 )
 
+/** A run announcement as a recording says it, for Settings' voice check: 5 minutes, 1 km, first lap. */
+internal fun sampleVoiceAnnouncement(context: Context, unitFormatter: UnitFormatter): String = voiceSummary(
+    context = context,
+    unitFormatter = unitFormatter,
+    elapsed = SampleElapsed,
+    distanceMeters = SampleDistanceMeters,
+    movingMillis = SampleElapsed.toMillis(),
+    lap = 1,
+)
+
+private val SampleElapsed: Duration = Duration.ofMinutes(5)
+private const val SampleDistanceMeters = 1_000.0
+
 private fun voiceSummary(
     context: Context,
     unitFormatter: UnitFormatter,

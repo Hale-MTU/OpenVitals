@@ -1972,6 +1972,13 @@
     <string name="settings_activity_recording_voice_idle_body">Annoncer le début de la pause automatique et la reprise de l\'enregistrement.</string>
     <string name="settings_activity_recording_voice_lap_title">Annonces de tour</string>
     <string name="settings_activity_recording_voice_lap_body">Annoncer un résumé de la progression lorsque vous marquez un tour.</string>
+    <string name="settings_activity_recording_voice_check">Tester la voix</string>
+    <string name="settings_activity_recording_voice_check_spoken">Énoncé. Rien entendu ? Vérifiez le volume et la sortie audio.</string>
+    <string name="settings_activity_recording_voice_check_muted">Énoncé, mais le volume multimédia est coupé. Montez-le pour entendre les annonces.</string>
+    <string name="settings_activity_recording_voice_check_no_engine">Aucun moteur de synthèse vocale n’a répondu. Installez-en un ou activez-en un dans les paramètres de synthèse vocale d’Android.</string>
+    <string name="settings_activity_recording_voice_check_language">Le moteur de synthèse vocale n’a pas de voix pour cette langue. Ajoutez-en une dans les paramètres de synthèse vocale d’Android.</string>
+    <string name="settings_activity_recording_voice_check_failed">Le moteur de synthèse vocale n’a rien énoncé. Vérifiez les paramètres de synthèse vocale d’Android.</string>
+    <string name="settings_activity_recording_voice_check_settings">Paramètres de synthèse vocale</string>
     <string name="settings_activity_recording_seconds">%1$d s</string>
     <string name="settings_activity_recording_half_second">0,5 s</string>
     <string name="settings_activity_recording_meters">%1$d m</string>

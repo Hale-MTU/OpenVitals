@@ -2286,6 +2286,13 @@
     <string name="settings_activity_recording_voice_idle_body">自動アイドルの開始と記録の再開を読み上げます。</string>
     <string name="settings_activity_recording_voice_lap_title">ラップのアナウンス</string>
     <string name="settings_activity_recording_voice_lap_body">ラップを記録したときに進捗の要約を読み上げます。</string>
+    <string name="settings_activity_recording_voice_check">音声をテスト</string>
+    <string name="settings_activity_recording_voice_check_spoken">読み上げました。聞こえない場合は、音量と音声の出力先を確認してください。</string>
+    <string name="settings_activity_recording_voice_check_muted">読み上げましたが、メディアの音量がオフです。アナウンスを聞くには音量を上げてください。</string>
+    <string name="settings_activity_recording_voice_check_no_engine">テキスト読み上げエンジンが応答しませんでした。エンジンをインストールするか、Android のテキスト読み上げ設定で有効にしてください。</string>
+    <string name="settings_activity_recording_voice_check_language">テキスト読み上げエンジンにこの言語の音声がありません。Android のテキスト読み上げ設定で追加してください。</string>
+    <string name="settings_activity_recording_voice_check_failed">テキスト読み上げエンジンが読み上げませんでした。Android のテキスト読み上げ設定を確認してください。</string>
+    <string name="settings_activity_recording_voice_check_settings">テキスト読み上げの設定</string>
     <string name="settings_activity_recording_seconds">%1$d 秒</string>
     <string name="settings_activity_recording_half_second">0.5 秒</string>
     <string name="settings_activity_recording_meters">%1$d m</string>

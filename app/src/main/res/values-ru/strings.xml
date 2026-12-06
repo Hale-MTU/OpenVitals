@@ -2278,6 +2278,13 @@
     <string name="settings_activity_recording_voice_idle_body">Сообщать о начале автоматической паузы и возобновлении записи.</string>
     <string name="settings_activity_recording_voice_lap_title">Объявления по кругам</string>
     <string name="settings_activity_recording_voice_lap_body">Сообщать сводку прогресса при отметке круга.</string>
+    <string name="settings_activity_recording_voice_check">Проверить голос</string>
+    <string name="settings_activity_recording_voice_check_spoken">Произнесено. Ничего не слышно? Проверьте громкость и аудиовыход.</string>
+    <string name="settings_activity_recording_voice_check_muted">Произнесено, но громкость мультимедиа выключена. Увеличьте её, чтобы слышать объявления.</string>
+    <string name="settings_activity_recording_voice_check_no_engine">Ни один движок синтеза речи не ответил. Установите его или включите в настройках синтеза речи Android.</string>
+    <string name="settings_activity_recording_voice_check_language">У движка синтеза речи нет голоса для этого языка. Добавьте его в настройках синтеза речи Android.</string>
+    <string name="settings_activity_recording_voice_check_failed">Движок синтеза речи ничего не произнёс. Проверьте настройки синтеза речи Android.</string>
+    <string name="settings_activity_recording_voice_check_settings">Настройки синтеза речи</string>
     <string name="settings_activity_recording_seconds">%1$d с</string>
     <string name="settings_activity_recording_half_second">0,5 с</string>
     <string name="settings_activity_recording_meters">%1$d м</string>

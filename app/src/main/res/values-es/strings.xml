@@ -1714,6 +1714,13 @@
     <string name="settings_activity_recording_voice_idle_body">Avisar cuando empieza la pausa automática y cuando se reanuda la grabación.</string>
     <string name="settings_activity_recording_voice_lap_title">Anuncios de vuelta</string>
     <string name="settings_activity_recording_voice_lap_body">Lee un resumen cuando marques una vuelta.</string>
+    <string name="settings_activity_recording_voice_check">Probar voz</string>
+    <string name="settings_activity_recording_voice_check_spoken">Leído. ¿No oíste nada? Revisa el volumen y la salida de audio.</string>
+    <string name="settings_activity_recording_voice_check_muted">Leído, pero el volumen multimedia está apagado. Súbelo para oír los anuncios.</string>
+    <string name="settings_activity_recording_voice_check_no_engine">Ningún motor de texto a voz respondió. Instala uno o activa uno en los ajustes de texto a voz de Android.</string>
+    <string name="settings_activity_recording_voice_check_language">El motor de texto a voz no tiene una voz para este idioma. Añade una en los ajustes de texto a voz de Android.</string>
+    <string name="settings_activity_recording_voice_check_failed">El motor de texto a voz no lo leyó. Revisa los ajustes de texto a voz de Android.</string>
+    <string name="settings_activity_recording_voice_check_settings">Ajustes de texto a voz</string>
     <string name="settings_activity_recording_seconds">%1$d s</string>
     <string name="settings_activity_recording_half_second">0,5 s</string>
     <string name="settings_activity_recording_meters">%1$d m</string>

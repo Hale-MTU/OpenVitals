@@ -1720,6 +1720,13 @@
     <string name="settings_activity_recording_voice_idle_body">Comunica quando la pausa automatica si attiva e quando la registrazione riprende.</string>
     <string name="settings_activity_recording_voice_lap_title">Annunci di giro</string>
     <string name="settings_activity_recording_voice_lap_body">Pronuncia un riepilogo del progresso quando segni un giro.</string>
+    <string name="settings_activity_recording_voice_check">Prova la voce</string>
+    <string name="settings_activity_recording_voice_check_spoken">Pronunciato. Non hai sentito nulla? Controlla il volume e l’uscita audio.</string>
+    <string name="settings_activity_recording_voice_check_muted">Pronunciato, ma il volume multimediale è a zero. Alzalo per sentire gli annunci.</string>
+    <string name="settings_activity_recording_voice_check_no_engine">Nessun motore di sintesi vocale ha risposto. Installane uno o attivane uno nelle impostazioni di sintesi vocale di Android.</string>
+    <string name="settings_activity_recording_voice_check_language">Il motore di sintesi vocale non ha una voce per questa lingua. Aggiungine una nelle impostazioni di sintesi vocale di Android.</string>
+    <string name="settings_activity_recording_voice_check_failed">Il motore di sintesi vocale non ha pronunciato nulla. Controlla le impostazioni di sintesi vocale di Android.</string>
+    <string name="settings_activity_recording_voice_check_settings">Impostazioni di sintesi vocale</string>
     <string name="settings_activity_recording_seconds">%1$d s</string>
     <string name="settings_activity_recording_half_second">0,5 s</string>
     <string name="settings_activity_recording_meters">%1$d m</string>

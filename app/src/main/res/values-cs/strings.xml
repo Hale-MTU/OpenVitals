@@ -1984,6 +1984,13 @@
     <string name="settings_activity_recording_voice_idle_body">Ohlásí začátek automatické pauzy a obnovení záznamu.</string>
     <string name="settings_activity_recording_voice_lap_title">Hlášení kol</string>
     <string name="settings_activity_recording_voice_lap_body">Ohlásí shrnutí průběhu, když označíte kolo.</string>
+    <string name="settings_activity_recording_voice_check">Vyzkoušet hlas</string>
+    <string name="settings_activity_recording_voice_check_spoken">Přečteno. Nic jste neslyšeli? Zkontrolujte hlasitost a zvukový výstup.</string>
+    <string name="settings_activity_recording_voice_check_muted">Přečteno, ale hlasitost médií je vypnutá. Zesilte ji, abyste hlášení slyšeli.</string>
+    <string name="settings_activity_recording_voice_check_no_engine">Žádný modul převodu textu na řeč neodpověděl. Nainstalujte nějaký nebo jej zapněte v nastavení převodu textu na řeč v Androidu.</string>
+    <string name="settings_activity_recording_voice_check_language">Modul převodu textu na řeč nemá hlas pro tento jazyk. Přidejte jej v nastavení převodu textu na řeč v Androidu.</string>
+    <string name="settings_activity_recording_voice_check_failed">Modul převodu textu na řeč nic nepřečetl. Zkontrolujte nastavení převodu textu na řeč v Androidu.</string>
+    <string name="settings_activity_recording_voice_check_settings">Nastavení převodu textu na řeč</string>
     <string name="settings_activity_recording_seconds">%1$d s</string>
     <string name="settings_activity_recording_half_second">0,5 s</string>
     <string name="settings_activity_recording_meters">%1$d m</string>
