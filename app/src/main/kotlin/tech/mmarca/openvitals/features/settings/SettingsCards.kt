@@ -853,6 +853,8 @@ internal fun ActivityRecordingPreferencesCard(
     modifier: Modifier = Modifier,
     coMapsPermissionName: () -> String? = { null },
     onCoMapsPermissionResult: () -> Unit = {},
+    voiceCheck: VoiceCheckState = VoiceCheckState.Idle,
+    onCheckVoice: () -> Unit = {},
 ) {
     // CoMaps' own permission, named after the installed flavour. Requested when
     // the integration is switched on.
@@ -978,6 +980,8 @@ internal fun ActivityRecordingPreferencesCard(
                 onCheckedChange = { enabled -> onChange(preferences.copy(voiceLapAnnouncementsEnabled = enabled)) },
                 modifier = Modifier.padding(start = 8.dp),
             )
+
+            VoiceCheckRow(state = voiceCheck, onCheck = onCheckVoice, modifier = Modifier.padding(start = Spacing.sm))
 
             SettingsSwitchRow(
                 title = stringResource(R.string.settings_activity_recording_comaps_title),

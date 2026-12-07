@@ -40,6 +40,9 @@ import tech.mmarca.openvitals.features.activity.elevation.ElevationTileRepositor
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapImportWorkController
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapLibraryState
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapRepository
+import tech.mmarca.openvitals.features.manualentry.activity.recording.RecordingVoiceCheck
+import tech.mmarca.openvitals.features.manualentry.activity.recording.SpeechOutcome
+import tech.mmarca.openvitals.features.manualentry.activity.recording.VoiceCheckResult
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -61,6 +64,24 @@ class ActivitiesSettingsViewModelTest {
     @After
     fun tearDown() {
         unmockkStatic(Log::class)
+    }
+
+    @Test fun `the voice check runs once at a time and keeps what came of it`() = runTest {
+        val result = VoiceCheckResult(SpeechOutcome.NO_ENGINE, mediaVolumeOff = false)
+        val check = mockk<RecordingVoiceCheck>()
+        coEvery { check.run() } coAnswers {
+            delay(1_000)
+            result
+        }
+        val vm = viewModel(voiceCheck = check)
+
+        vm.checkVoice()
+        vm.checkVoice()
+        assertEquals(VoiceCheckState.Running, vm.uiState.value.voiceCheck)
+        advanceUntilIdle()
+
+        assertEquals(VoiceCheckState.Done(result), vm.uiState.value.voiceCheck)
+        coVerify(exactly = 1) { check.run() }
     }
 
     @Test fun `saving the step distance backfill normalizes and kicks a sync`() = runTest {
@@ -223,6 +244,7 @@ class ActivitiesSettingsViewModelTest {
         offlineMapImportWorkController: OfflineMapImportWorkController = offlineMapImportController(),
         elevationTileRepository: ElevationTileRepository = elevationTileRepository(),
         sessionDistancePreferences: SessionDistancePreferences = mockk(relaxed = true),
+        voiceCheck: RecordingVoiceCheck = mockk(),
     ): ActivitiesSettingsViewModel =
         ActivitiesSettingsViewModel(
             preferencesRepository = preferencesRepository,
@@ -232,6 +254,7 @@ class ActivitiesSettingsViewModelTest {
             elevationTileRepository = elevationTileRepository,
             coMapsNavigationRepository = mockk(relaxed = true),
             sessionDistancePreferences = sessionDistancePreferences,
+            voiceCheck = voiceCheck,
         )
 
     private fun prefs(): PreferencesRepository =

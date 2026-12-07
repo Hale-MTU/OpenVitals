@@ -2349,6 +2349,13 @@
     <string name="settings_activity_recording_voice_idle_body">Сповіщати, коли починається авто-пауза і коли запис відновлюється.</string>
     <string name="settings_activity_recording_voice_lap_title">Оголошення про кола</string>
     <string name="settings_activity_recording_voice_lap_body">Промовляти підсумок прогресу, коли ви позначаєте коло.</string>
+    <string name="settings_activity_recording_voice_check">Перевірити голос</string>
+    <string name="settings_activity_recording_voice_check_spoken">Промовлено. Нічого не чути? Перевірте гучність і аудіовихід.</string>
+    <string name="settings_activity_recording_voice_check_muted">Промовлено, але гучність медіа вимкнено. Збільште її, щоб чути оголошення.</string>
+    <string name="settings_activity_recording_voice_check_no_engine">Жоден рушій синтезу мовлення не відповів. Установіть його або увімкніть у налаштуваннях синтезу мовлення Android.</string>
+    <string name="settings_activity_recording_voice_check_language">Рушій синтезу мовлення не має голосу для цієї мови. Додайте його в налаштуваннях синтезу мовлення Android.</string>
+    <string name="settings_activity_recording_voice_check_failed">Рушій синтезу мовлення нічого не промовив. Перевірте налаштування синтезу мовлення Android.</string>
+    <string name="settings_activity_recording_voice_check_settings">Налаштування синтезу мовлення</string>
     <string name="settings_activity_recording_seconds">%1$d с</string>
     <string name="settings_activity_recording_half_second">0.5 с</string>
     <string name="settings_activity_recording_meters">%1$d м</string>

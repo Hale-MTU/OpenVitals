@@ -2313,6 +2313,13 @@
     <string name="settings_activity_recording_voice_idle_body">Kerro, kun automaattinen paikallaanolo alkaa ja kun tallennus jatkuu.</string>
     <string name="settings_activity_recording_voice_lap_title">Kierrosilmoitukset</string>
     <string name="settings_activity_recording_voice_lap_body">Kerro edistymisen yhteenveto, kun merkitset kierroksen.</string>
+    <string name="settings_activity_recording_voice_check">Testaa ääni</string>
+    <string name="settings_activity_recording_voice_check_spoken">Sanottu. Etkö kuullut mitään? Tarkista äänenvoimakkuus ja äänen ulostulo.</string>
+    <string name="settings_activity_recording_voice_check_muted">Sanottu, mutta median äänenvoimakkuus on pois. Nosta sitä, jotta kuulet ilmoitukset.</string>
+    <string name="settings_activity_recording_voice_check_no_engine">Mikään tekstistä puheeksi -moottori ei vastannut. Asenna jokin tai ota se käyttöön Androidin tekstistä puheeksi -asetuksissa.</string>
+    <string name="settings_activity_recording_voice_check_language">Tekstistä puheeksi -moottorilla ei ole ääntä tälle kielelle. Lisää se Androidin tekstistä puheeksi -asetuksissa.</string>
+    <string name="settings_activity_recording_voice_check_failed">Tekstistä puheeksi -moottori ei sanonut mitään. Tarkista Androidin tekstistä puheeksi -asetukset.</string>
+    <string name="settings_activity_recording_voice_check_settings">Tekstistä puheeksi -asetukset</string>
     <string name="settings_activity_recording_seconds">%1$d s</string>
     <string name="settings_activity_recording_half_second">0,5 s</string>
     <string name="settings_activity_recording_meters">%1$d m</string>

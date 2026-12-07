@@ -1700,6 +1700,13 @@
     <string name="settings_activity_recording_voice_idle_body">Ütle, millal automaatne passiivsus algab ja millal salvestamine jätkub.</string>
     <string name="settings_activity_recording_voice_lap_title">Ringiteated</string>
     <string name="settings_activity_recording_voice_lap_body">Ütle edenemise kokkuvõte, kui märgid ringi.</string>
+    <string name="settings_activity_recording_voice_check">Testi häält</string>
+    <string name="settings_activity_recording_voice_check_spoken">Öeldud. Ei kuulnud midagi? Kontrolli helitugevust ja heliväljundit.</string>
+    <string name="settings_activity_recording_voice_check_muted">Öeldud, kuid meedia helitugevus on väljas. Keera see üles, et teateid kuulda.</string>
+    <string name="settings_activity_recording_voice_check_no_engine">Ükski kõnesünteesi mootor ei vastanud. Paigalda mõni või lülita see sisse Androidi kõnesünteesi seadetes.</string>
+    <string name="settings_activity_recording_voice_check_language">Kõnesünteesi mootoril pole selle keele häält. Lisa see Androidi kõnesünteesi seadetes.</string>
+    <string name="settings_activity_recording_voice_check_failed">Kõnesünteesi mootor ei öelnud midagi. Kontrolli Androidi kõnesünteesi seadeid.</string>
+    <string name="settings_activity_recording_voice_check_settings">Kõnesünteesi seaded</string>
     <string name="settings_activity_recording_seconds">%1$d s</string>
     <string name="settings_activity_recording_half_second">0,5 s</string>
     <string name="settings_activity_recording_meters">%1$d m</string>

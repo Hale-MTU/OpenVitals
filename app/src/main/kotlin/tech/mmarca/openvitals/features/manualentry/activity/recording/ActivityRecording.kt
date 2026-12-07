@@ -31,7 +31,6 @@ import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.speech.tts.TextToSpeech
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.health.connect.client.records.ExerciseSessionRecord
@@ -60,7 +59,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.comaps.CoMapsGuidanceFeed
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
@@ -289,6 +287,7 @@ class ActivityRecordingController @Inject constructor(
     private val coMapsNavigationRepository: CoMapsNavigationRepository,
     private val coMapsGuidanceFeed: CoMapsGuidanceFeed,
     private val recordingStore: ActivityRecordingStore = ActivityRecordingStore(context),
+    private val voice: RecordingVoice = RecordingVoice(context),
 ) {
     private val persistenceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -813,28 +812,9 @@ class ActivityRecordingController @Inject constructor(
         }
     }
 
-    private var hrrCueTts: TextToSpeech? = null
-    private val cueAudioFocus = SpeechAudioFocus(context)
-
+    /** A cue cuts off whatever the voice was saying: it is the one that matters now. */
     private fun speakCue(text: String) {
-        runCatching {
-            // A shut-down engine reports nothing back, so drop its focus here.
-            cueAudioFocus.release()
-            hrrCueTts?.shutdown()
-            var tts: TextToSpeech? = null
-            tts = TextToSpeech(context.applicationContext) { status ->
-                if (status == TextToSpeech.SUCCESS) {
-                    tts?.language = Locale.getDefault()
-                    tts?.speakDucking(
-                        cueAudioFocus,
-                        text,
-                        TextToSpeech.QUEUE_FLUSH,
-                        "openvitals_hrr_${System.nanoTime()}",
-                    )
-                }
-            }
-            hrrCueTts = tts
-        }
+        voice.say(text, flush = true)
     }
 
     private fun vibrate(millis: Long) {
@@ -1419,6 +1399,8 @@ class ActivityRecordingController @Inject constructor(
     private fun resetRecording() {
         persistenceScope.coroutineContext.cancelChildren()
         cancelTimers()
+        // A last cue ("plan complete") is still being said; the engine goes once it is.
+        voice.shutdownWhenDone()
         hrrTargetHits = 0
         recordingGeneration += 1
         _state.value = ActivityRecordingState()

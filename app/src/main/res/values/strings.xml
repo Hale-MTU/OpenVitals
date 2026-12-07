@@ -2318,6 +2318,13 @@
     <string name="settings_activity_recording_voice_idle_body">Say when auto-idle starts and when recording resumes.</string>
     <string name="settings_activity_recording_voice_lap_title">Lap announcements</string>
     <string name="settings_activity_recording_voice_lap_body">Say a progress summary when you mark a lap.</string>
+    <string name="settings_activity_recording_voice_check">Test voice</string>
+    <string name="settings_activity_recording_voice_check_spoken">Spoken. Nothing heard? Check the volume and the audio output.</string>
+    <string name="settings_activity_recording_voice_check_muted">Spoken, but the media volume is off. Turn it up to hear announcements.</string>
+    <string name="settings_activity_recording_voice_check_no_engine">No text-to-speech engine answered. Install one, or turn one on in Android’s text-to-speech settings.</string>
+    <string name="settings_activity_recording_voice_check_language">The text-to-speech engine has no voice for this language. Add one in Android’s text-to-speech settings.</string>
+    <string name="settings_activity_recording_voice_check_failed">The text-to-speech engine did not speak. Check Android’s text-to-speech settings.</string>
+    <string name="settings_activity_recording_voice_check_settings">Text-to-speech settings</string>
     <string name="settings_activity_recording_seconds">%1$d s</string>
     <string name="settings_activity_recording_half_second">0.5 s</string>
     <string name="settings_activity_recording_meters">%1$d m</string>

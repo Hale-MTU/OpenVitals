@@ -88,6 +88,8 @@ private fun LazyListScope.activitiesSettingsCards(
             modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
             coMapsPermissionName = viewModel::coMapsPermissionName,
             onCoMapsPermissionResult = viewModel::onCoMapsPermissionChanged,
+            voiceCheck = state.voiceCheck,
+            onCheckVoice = viewModel::checkVoice,
         )
     }
     item { SettingsCardSpacer() }

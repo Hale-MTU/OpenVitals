@@ -1950,6 +1950,13 @@
     <string name="settings_activity_recording_voice_idle_body">在自动空闲开始和记录恢复时播报。</string>
     <string name="settings_activity_recording_voice_lap_title">圈数播报</string>
     <string name="settings_activity_recording_voice_lap_body">标记圈数时播报进度摘要。</string>
+    <string name="settings_activity_recording_voice_check">测试语音</string>
+    <string name="settings_activity_recording_voice_check_spoken">已播报。没有听到？请检查音量和音频输出。</string>
+    <string name="settings_activity_recording_voice_check_muted">已播报，但媒体音量已关闭。调高音量才能听到播报。</string>
+    <string name="settings_activity_recording_voice_check_no_engine">没有文字转语音引擎响应。请安装一个，或在 Android 的文字转语音设置中启用。</string>
+    <string name="settings_activity_recording_voice_check_language">文字转语音引擎没有此语言的语音。请在 Android 的文字转语音设置中添加。</string>
+    <string name="settings_activity_recording_voice_check_failed">文字转语音引擎未能播报。请检查 Android 的文字转语音设置。</string>
+    <string name="settings_activity_recording_voice_check_settings">文字转语音设置</string>
     <string name="settings_activity_recording_seconds">%1$d 秒</string>
     <string name="settings_activity_recording_half_second">0.5 秒</string>
     <string name="settings_activity_recording_meters">%1$d 米</string>

@@ -2346,6 +2346,13 @@
     <string name="settings_activity_recording_voice_idle_body">Ειδοποίηση όταν ξεκινά η αυτόματη αδράνεια και όταν συνεχίζεται η καταγραφή.</string>
     <string name="settings_activity_recording_voice_lap_title">Ανακοινώσεις γύρων</string>
     <string name="settings_activity_recording_voice_lap_body">Εκφώνηση σύνοψης προόδου όταν καταγράφετε έναν γύρο.</string>
+    <string name="settings_activity_recording_voice_check">Δοκιμή φωνής</string>
+    <string name="settings_activity_recording_voice_check_spoken">Εκφωνήθηκε. Δεν ακούσατε τίποτα; Ελέγξτε την ένταση και την έξοδο ήχου.</string>
+    <string name="settings_activity_recording_voice_check_muted">Εκφωνήθηκε, αλλά η ένταση πολυμέσων είναι κλειστή. Αυξήστε την για να ακούτε τις ανακοινώσεις.</string>
+    <string name="settings_activity_recording_voice_check_no_engine">Καμία μηχανή μετατροπής κειμένου σε ομιλία δεν απάντησε. Εγκαταστήστε μία ή ενεργοποιήστε μία στις ρυθμίσεις μετατροπής κειμένου σε ομιλία του Android.</string>
+    <string name="settings_activity_recording_voice_check_language">Η μηχανή μετατροπής κειμένου σε ομιλία δεν έχει φωνή για αυτή τη γλώσσα. Προσθέστε μία στις ρυθμίσεις μετατροπής κειμένου σε ομιλία του Android.</string>
+    <string name="settings_activity_recording_voice_check_failed">Η μηχανή μετατροπής κειμένου σε ομιλία δεν εκφώνησε τίποτα. Ελέγξτε τις ρυθμίσεις μετατροπής κειμένου σε ομιλία του Android.</string>
+    <string name="settings_activity_recording_voice_check_settings">Ρυθμίσεις μετατροπής κειμένου σε ομιλία</string>
     <string name="settings_activity_recording_seconds">%1$d δευτ</string>
     <string name="settings_activity_recording_half_second">0.5 δ</string>
     <string name="settings_activity_recording_meters">%1$d λεπ</string>

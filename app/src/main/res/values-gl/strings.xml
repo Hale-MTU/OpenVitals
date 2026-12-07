@@ -2298,6 +2298,13 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="settings_activity_recording_voice_idle_body">Di cando comeza a pausa automática e cando se retoma a gravación.</string>
     <string name="settings_activity_recording_voice_lap_title">Avisos de volta</string>
     <string name="settings_activity_recording_voice_lap_body">Di un resumo do progreso cando marcas unha volta.</string>
+    <string name="settings_activity_recording_voice_check">Probar a voz</string>
+    <string name="settings_activity_recording_voice_check_spoken">Lido. Non escoitaches nada? Revisa o volume e a saída de audio.</string>
+    <string name="settings_activity_recording_voice_check_muted">Lido, pero o volume multimedia está apagado. Súbeo para escoitar os avisos.</string>
+    <string name="settings_activity_recording_voice_check_no_engine">Ningún motor de texto a voz respondeu. Instala un ou activa un nos axustes de texto a voz de Android.</string>
+    <string name="settings_activity_recording_voice_check_language">O motor de texto a voz non ten voz para este idioma. Engade unha nos axustes de texto a voz de Android.</string>
+    <string name="settings_activity_recording_voice_check_failed">O motor de texto a voz non o leu. Revisa os axustes de texto a voz de Android.</string>
+    <string name="settings_activity_recording_voice_check_settings">Axustes de texto a voz</string>
     <string name="settings_activity_recording_seconds">%1$d s</string>
     <string name="settings_activity_recording_half_second">0,5 s</string>
     <string name="settings_activity_recording_meters">%1$d m</string>
