@@ -5,28 +5,39 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import java.time.LocalTime
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.medical.LabInterpretations
 import tech.mmarca.openvitals.domain.medical.ManualRecordDraft
 import tech.mmarca.openvitals.domain.medical.ManualReference
 import tech.mmarca.openvitals.domain.medical.SummaryField
 import tech.mmarca.openvitals.domain.medical.VisitSettings
+import tech.mmarca.openvitals.features.manualentry.ManualEntryTimePickerDialog
+import tech.mmarca.openvitals.features.manualentry.localizedTimeText
+import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OptionDropdown
 import tech.mmarca.openvitals.ui.theme.Spacing
 
@@ -43,6 +54,36 @@ internal fun VisitSettingField(selected: String, onSelect: (String) -> Unit) {
         allowNone = false,
     )
 }
+
+/** The time of a visit: a button that opens the clock, and a way to clear it, as it may not be known yet. */
+@Composable
+internal fun EntryTimeField(time: LocalTime?, onChange: (LocalTime?) -> Unit) {
+    var picking by rememberSaveable { mutableStateOf(false) }
+    Text(text = stringResource(R.string.medical_entry_time), style = MaterialTheme.typography.labelLarge)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        OpenVitalsOutlinedButton(onClick = { picking = true }, modifier = Modifier.weight(1f)) {
+            Text(time?.localizedTimeText() ?: stringResource(R.string.medical_entry_date_not_set))
+        }
+        if (time != null) {
+            IconButton(onClick = { onChange(null) }) {
+                Icon(imageVector = Icons.Outlined.Close, contentDescription = stringResource(R.string.medical_entry_clear_time))
+            }
+        }
+    }
+    if (picking) {
+        ManualEntryTimePickerDialog(
+            selectedTime = time ?: DefaultVisitTime,
+            onDismiss = { picking = false },
+            onConfirm = { picked ->
+                picking = false
+                onChange(picked)
+            },
+        )
+    }
+}
+
+/** Where the clock opens for a visit with no time yet: a morning appointment. */
+private val DefaultVisitTime: LocalTime = LocalTime.of(9, 0)
 
 /** The result as the report prints it, with its unit, flag and range. A number can carry a bound, such as `<0.5`. */
 @Composable

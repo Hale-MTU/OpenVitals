@@ -1,6 +1,10 @@
 package tech.mmarca.openvitals.domain.medical
 
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import kotlinx.serialization.json.JsonObject
 
 /** Reads what [ManualFhirWriter] wrote back into the form that wrote it. */
@@ -8,7 +12,7 @@ internal object ManualDraftReader {
     private const val SystolicLoinc = "8480-6"
     private const val DiastolicLoinc = "8462-4"
 
-    fun draftOf(kind: ManualRecordKind, json: JsonObject): ManualRecordDraft = when (kind) {
+    fun draftOf(kind: ManualRecordKind, json: JsonObject, zone: ZoneId): ManualRecordDraft = when (kind) {
         ManualRecordKind.VACCINE,
         ManualRecordKind.ALLERGY,
         ManualRecordKind.MEDICATION,
@@ -18,7 +22,7 @@ internal object ManualDraftReader {
         ManualRecordKind.VISIT,
         ManualRecordKind.PROCEDURE,
         ManualRecordKind.LAB_RESULT,
-        -> eventDraftOf(kind, json)
+        -> eventDraftOf(kind, json, zone)
         ManualRecordKind.VITAL_SIGN,
         ManualRecordKind.SOCIAL_HISTORY,
         ManualRecordKind.PREGNANCY,
@@ -74,7 +78,7 @@ internal object ManualDraftReader {
     }
 
     /** A visit, a procedure or a lab result: something that took place on a day, and who was there. */
-    private fun eventDraftOf(kind: ManualRecordKind, json: JsonObject): ManualRecordDraft {
+    private fun eventDraftOf(kind: ManualRecordKind, json: JsonObject, zone: ZoneId): ManualRecordDraft {
         val concept = if (kind == ManualRecordKind.VISIT) json.objects("type").firstOrNull() else json.obj("code")
         val dateText = when (kind) {
             ManualRecordKind.VISIT -> json.obj("period")?.string("start")
@@ -85,12 +89,17 @@ internal object ManualDraftReader {
             detail = json.objects("reasonCode").firstOrNull()?.codeableLabel().orEmpty(),
         )
         return when (kind) {
-            ManualRecordKind.VISIT -> draft.copy(
-                setting = json.obj("class")?.string("code")?.takeIf { it in VisitSettings } ?: VisitSettings.first(),
-                doctor = json.objects("participant").firstOrNull()?.obj("individual").toReference(ManualReference.Practitioner),
-                organization = json.obj("serviceProvider").toReference(ManualReference.Organization),
-                place = json.objects("location").firstOrNull()?.obj("location").toReference(ManualReference.Location),
-            )
+            ManualRecordKind.VISIT -> {
+                val moment = dateText.toMoment(zone)
+                draft.copy(
+                    date = moment?.toLocalDate() ?: draft.date,
+                    time = moment?.toLocalTime()?.truncatedTo(ChronoUnit.MINUTES),
+                    setting = json.obj("class")?.string("code")?.takeIf { it in VisitSettings } ?: VisitSettings.first(),
+                    doctor = json.objects("participant").firstOrNull()?.obj("individual").toReference(ManualReference.Practitioner),
+                    organization = json.obj("serviceProvider").toReference(ManualReference.Organization),
+                    place = json.objects("location").firstOrNull()?.obj("location").toReference(ManualReference.Location),
+                )
+            }
             ManualRecordKind.PROCEDURE -> {
                 val performer = json.objects("performer").firstOrNull()
                 val actor = performer?.obj("actor").toReference(ManualReference.Practitioner)
@@ -223,6 +232,16 @@ internal object ManualDraftReader {
 
     /** The day a FHIR date or dateTime names. A partial date, such as a year alone, names none. */
     private fun String?.toDay(): LocalDate? = this?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+    /**
+     * The moment a FHIR dateTime with a time names, on [zone]'s clock. One written without an
+     * offset, which FHIR does not allow but a file may hold, is read as written. Null for a date alone.
+     */
+    private fun String?.toMoment(zone: ZoneId): LocalDateTime? {
+        if (this == null || length <= 10) return null
+        return runCatching { OffsetDateTime.parse(this).atZoneSameInstant(zone).toLocalDateTime() }.getOrNull()
+            ?: runCatching { LocalDateTime.parse(this) }.getOrNull()
+    }
 
     /** A reference read back. The type comes from `Type/id` when there is one, else [fallbackType]. */
     private fun JsonObject?.toReference(fallbackType: String): ManualReference? {

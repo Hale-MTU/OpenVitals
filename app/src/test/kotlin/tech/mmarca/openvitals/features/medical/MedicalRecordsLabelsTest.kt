@@ -57,4 +57,16 @@ class MedicalRecordsLabelsTest {
         assertThat(dateFieldText(SummaryField.PERIOD, "$start – 2024", formatters)).isEqualTo("$expected – 2024")
         assertThat(dateFieldText(SummaryField.LOT_NUMBER, "2024-01-20", formatters)).isEqualTo("2024-01-20")
     }
+
+    @Test
+    fun `a visit's date shows its time on the phone's clock, and another record keeps the day as written`() {
+        val start = "2024-01-20T00:00:00Z"
+        val local = OffsetDateTime.parse(start).atZoneSameInstant(ZoneId.systemDefault())
+
+        assertThat(FhirDate(start).recordDateText("Encounter", formatters)).isEqualTo(formatters.mediumDateTime().format(local))
+        assertThat(FhirDate("2024-01-20").recordDateText("Encounter", formatters))
+            .isEqualTo(formatters.mediumDate().format(LocalDate.of(2024, 1, 20)))
+        assertThat(FhirDate(start).recordDateText("Observation", formatters))
+            .isEqualTo(formatters.mediumDate().format(LocalDate.of(2024, 1, 20)))
+    }
 }

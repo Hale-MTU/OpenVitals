@@ -1999,6 +1999,8 @@
     <string name="medical_period_unit_months">Miesiące</string>
     <string name="medical_entry_date_not_set">Nie ustawiono</string>
     <string name="medical_entry_clear_date">Wyczyść datę</string>
+    <string name="medical_entry_time">Godzina</string>
+    <string name="medical_entry_clear_time">Wyczyść godzinę</string>
     <string name="medical_entry_code_system">System kodów</string>
     <string name="medical_entry_code">Kod (opcjonalnie)</string>
     <string name="medical_entry_owner_title">O Tobie</string>

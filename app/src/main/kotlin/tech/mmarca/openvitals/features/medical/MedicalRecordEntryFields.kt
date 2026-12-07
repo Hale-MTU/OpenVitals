@@ -97,6 +97,9 @@ internal fun MedicalRecordEntryFields(
                     allowFuture = draft.status in kind.futureStatuses,
                     onChange = { date -> onChange { it.copy(date = date) } },
                 )
+                if (kind.hasTime) {
+                    EntryTimeField(time = draft.time, onChange = { time -> onChange { it.copy(time = time) } })
+                }
                 if (draft.hasFutureDate(today)) {
                     Text(
                         text = stringResource(R.string.medical_entry_future_date),

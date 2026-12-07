@@ -138,7 +138,8 @@ object FhirSummaries {
             value = null,
             flag = null,
             details = listOfNotNull(
-                json.obj("period")?.period()?.let { detail(SummaryField.PERIOD, it) },
+                // A start alone is the record's date above; an end makes it a period worth its own row.
+                json.obj("period")?.takeIf { it.string("end") != null }?.period()?.let { detail(SummaryField.PERIOD, it) },
                 json.reference("serviceProvider")?.let { SummaryDetail(SummaryField.SERVICE_PROVIDER, it) },
             ) + json.objects("participant").mapNotNull { it.reference("individual") }.map { SummaryDetail(SummaryField.PARTICIPANT, it) } +
                 json.codedList("reasonCode").map { SummaryDetail(SummaryField.REASON, it) } +

@@ -1956,6 +1956,8 @@
     <string name="medical_period_unit_months">Месяцы</string>
     <string name="medical_entry_date_not_set">Не указана</string>
     <string name="medical_entry_clear_date">Очистить дату</string>
+    <string name="medical_entry_time">Время</string>
+    <string name="medical_entry_clear_time">Очистить время</string>
     <string name="medical_entry_code_system">Система кодов</string>
     <string name="medical_entry_code">Код (необязательно)</string>
     <string name="medical_entry_owner_title">О вас</string>

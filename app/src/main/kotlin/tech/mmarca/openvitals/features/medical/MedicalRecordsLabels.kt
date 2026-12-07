@@ -23,6 +23,7 @@ import java.time.format.DateTimeFormatter
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.domain.medical.FhirDate
+import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.medical.SummaryField
 import tech.mmarca.openvitals.domain.model.MedicalCategory
 import tech.mmarca.openvitals.domain.model.MedicalCategoryBlock
@@ -211,6 +212,18 @@ private fun dateTimeText(text: String, formatters: DateTimeFormatterProvider): S
         .getOrElse { FhirDate(text).displayText(formatters.mediumDate()) }
 
 private const val PeriodSeparator = " – "
+
+/**
+ * A record's date as its list row and its page show it. A visit's time shows beside its day, on
+ * the phone's clock, as an appointment is booked for a time. Other records show their day as
+ * written: a time some files stamp on a bare day, such as midnight UTC, would move it a day.
+ */
+internal fun FhirDate.recordDateText(resourceType: String, formatters: DateTimeFormatterProvider): String =
+    if (resourceType == ManualRecordKind.VISIT.resourceType && text.length > FullDateLength) {
+        dateTimeText(text, formatters)
+    } else {
+        displayText(formatters.mediumDate())
+    }
 
 /** A full date in the locale's format. A partial one, such as "2020", shows as written. */
 internal fun FhirDate.displayText(formatter: DateTimeFormatter): String =

@@ -2020,6 +2020,8 @@
     <string name="medical_period_unit_months">Місяці</string>
     <string name="medical_entry_date_not_set">Не встановлено</string>
     <string name="medical_entry_clear_date">Очистити дату</string>
+    <string name="medical_entry_time">Час</string>
+    <string name="medical_entry_clear_time">Очистити час</string>
     <string name="medical_entry_code_system">Система кодів</string>
     <string name="medical_entry_code">Код (необовʼязково)</string>
     <string name="medical_entry_owner_title">Про вас</string>

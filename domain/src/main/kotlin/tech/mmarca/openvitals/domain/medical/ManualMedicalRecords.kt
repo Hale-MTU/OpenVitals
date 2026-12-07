@@ -61,6 +61,10 @@ enum class ManualRecordKind(
     PATIENT("Patient", MedicalCategory.PERSONAL_DETAILS, emptyList(), emptyList()),
     ;
 
+    /** A visit can say the time of day as well: an appointment is booked for one. */
+    val hasTime: Boolean
+        get() = this == VISIT
+
     /** A record of something that happened on a day: without the day it says little. */
     val needsDate: Boolean
         get() = this == VACCINE || this == VISIT || this == PROCEDURE || this == LAB_RESULT || isMeasured
@@ -167,7 +171,8 @@ data class ManualDosage(
 /**
  * What a manual entry form holds. [date] is when a vaccine was given, a visit or procedure took
  * place or a lab sample was taken (all required), when a medication was started, or when an
- * allergy or condition began. [detail] is a vaccine's lot number, an allergy's reaction, a
+ * allergy or condition began. [time] is the time of a visit on the phone's clock, or null when
+ * it is not known. [detail] is a vaccine's lot number, an allergy's reaction, a
  * medication's dosage, the reason for a visit or procedure, a doctor's qualification, or a
  * clinic's address. [criticality] is an allergy's only. [doctor] and [organization] are who saw
  * the person, did the procedure or ran the test. [setting] is a visit's FHIR encounter class
@@ -187,6 +192,7 @@ data class ManualRecordDraft(
     val name: String = "",
     val status: String = kind.statuses.firstOrNull().orEmpty(),
     val date: LocalDate? = null,
+    val time: LocalTime? = null,
     val detail: String = "",
     val criticality: String? = null,
     val code: ManualCode? = null,

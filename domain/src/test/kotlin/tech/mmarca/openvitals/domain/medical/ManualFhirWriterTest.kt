@@ -4,6 +4,8 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -190,6 +192,30 @@ class ManualFhirWriterTest {
         assertThat(record.objects("participant").single())
             .isEqualTo(json("""{"individual":{"reference":"Practitioner/p-1","display":"Dr Rivera"}}"""))
         assertThat(record.obj("serviceProvider")).isEqualTo(json("""{"reference":"Organization/o-1","display":"Heart Centre"}"""))
+    }
+
+    @Test
+    fun `a visit's time is written with the offset of that day and read back on the phone's clock`() {
+        val madrid = ZoneId.of("Europe/Madrid")
+        val visit = ManualRecordDraft(
+            ManualRecordKind.VISIT,
+            name = "Annual check-up",
+            status = "planned",
+            date = LocalDate.of(2027, 3, 10),
+            time = LocalTime.of(9, 30),
+        )
+
+        val winter = ManualFhirWriter.resource(visit, "id-1", today, zone = madrid)
+        val summer = ManualFhirWriter.resource(visit.copy(date = LocalDate.of(2027, 7, 10)), "id-1", today, zone = madrid)
+
+        assertThat(winter.obj("period")).isEqualTo(json("""{"start":"2027-03-10T09:30:00+01:00"}"""))
+        assertThat(summer.obj("period")).isEqualTo(json("""{"start":"2027-07-10T09:30:00+02:00"}"""))
+        assertThat(ManualFhirWriter.draftOf(ManualRecordKind.VISIT, winter, madrid)).isEqualTo(visit)
+        // An evening visit seen from a zone already in the next day is on that day.
+        val evening = ManualFhirWriter.resource(visit.copy(time = LocalTime.of(20, 0)), "id-1", today, zone = madrid)
+        val tokyo = ManualFhirWriter.draftOf(ManualRecordKind.VISIT, evening, ZoneId.of("Asia/Tokyo"))
+        assertThat(tokyo.date).isEqualTo(LocalDate.of(2027, 3, 11))
+        assertThat(tokyo.time).isEqualTo(LocalTime.of(4, 0))
     }
 
     @Test

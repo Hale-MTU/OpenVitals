@@ -1424,6 +1424,8 @@
     <string name="medical_period_unit_months">Meses</string>
     <string name="medical_entry_date_not_set">Sin indicar</string>
     <string name="medical_entry_clear_date">Borrar fecha</string>
+    <string name="medical_entry_time">Hora</string>
+    <string name="medical_entry_clear_time">Borrar hora</string>
     <string name="medical_entry_code_system">Sistema de códigos</string>
     <string name="medical_entry_code">Código (opcional)</string>
     <string name="medical_entry_owner_title">Sobre ti</string>

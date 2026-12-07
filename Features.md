@@ -451,6 +451,7 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 - Add a vaccine, an allergy, a medication or a condition by hand, from the records home or the matching category, with free-text names and an optional code.
 - Write the owner's Patient record once, with the first entry: from a Patient record the app can read, or from a name typed once.
 - Edit a record typed in, keeping any fields the form does not show.
+- Give a visit the time it is booked for, beside its day; the visit and the visits list show it.
 - Save a phone number, an email address and a booking link for each doctor, role, clinic and place typed in.
 - Call, email or open the booking link of a visit's doctor and clinic from the visit's record; another app does the calling, so OpenVitals still uses no network.
 - Plan a follow-up from a visit typed in: a planned visit with the same doctor and clinic, one, three, six or twelve months on, or on any date.

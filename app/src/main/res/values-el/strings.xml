@@ -2039,6 +2039,8 @@
     <string name="medical_period_unit_months">Μήνες</string>
     <string name="medical_entry_date_not_set">Δεν έχει οριστεί</string>
     <string name="medical_entry_clear_date">Εκκαθάριση ημερομηνίας</string>
+    <string name="medical_entry_time">Ώρα</string>
+    <string name="medical_entry_clear_time">Εκκαθάριση ώρας</string>
     <string name="medical_entry_code_system">Σύστημα κωδικοποίησης</string>
     <string name="medical_entry_code">Κωδικός (προαιρετικό)</string>
     <string name="medical_entry_owner_title">Σχετικά με εσάς</string>

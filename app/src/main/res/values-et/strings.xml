@@ -1413,6 +1413,8 @@
     <string name="medical_period_unit_months">Kuud</string>
     <string name="medical_entry_date_not_set">Määramata</string>
     <string name="medical_entry_clear_date">Kustuta kuupäev</string>
+    <string name="medical_entry_time">Kellaaeg</string>
+    <string name="medical_entry_clear_time">Kustuta kellaaeg</string>
     <string name="medical_entry_code_system">Koodisüsteem</string>
     <string name="medical_entry_code">Kood (valikuline)</string>
     <string name="medical_entry_owner_title">Sinust</string>

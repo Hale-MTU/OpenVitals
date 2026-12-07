@@ -183,7 +183,7 @@ internal fun MedicalRecordDetailContent(
                     )
                     state.status?.let { DetailRow(stringResource(R.string.medical_record_status), statusText(it)) }
                     state.date?.let {
-                        DetailRow(stringResource(R.string.medical_record_date), it.displayText(dateTimeFormatterProvider.mediumDate()))
+                        DetailRow(stringResource(R.string.medical_record_date), it.recordDateText(state.resourceType, dateTimeFormatterProvider))
                     }
                     state.reminder?.let { reminder -> ReminderRow(reminder, dateTimeFormatterProvider) }
                     state.value?.let { value ->

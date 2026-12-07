@@ -1422,6 +1422,8 @@
     <string name="medical_period_unit_months">Mesi</string>
     <string name="medical_entry_date_not_set">Non impostata</string>
     <string name="medical_entry_clear_date">Cancella data</string>
+    <string name="medical_entry_time">Ora</string>
+    <string name="medical_entry_clear_time">Cancella ora</string>
     <string name="medical_entry_code_system">Sistema di codifica</string>
     <string name="medical_entry_code">Codice (facoltativo)</string>
     <string name="medical_entry_owner_title">Su di te</string>
