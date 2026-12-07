@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.reports.pdf
 
+import tech.mmarca.openvitals.domain.model.ReportEcgRecording
+
 /** The page geometry in PDF points: A4 at 72 dpi, with room for the footer. */
 object PdfPageMetrics {
     const val PageWidth = 595f
@@ -49,6 +51,9 @@ sealed interface ReportBlock {
 
     /** One-line status body for EMPTY / FAILED / SKIPPED / MISSING_PERMISSION. */
     data class StatusLine(val text: String) : ReportBlock
+
+    /** A row of an ECG's trace on ECG paper: [count] samples from [from] ([EcgPaper]). */
+    data class EcgStrip(val recording: ReportEcgRecording, val from: Int, val count: Int) : ReportBlock
 }
 
 /** The generic bucket table's column split: period wide, three value columns. */

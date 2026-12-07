@@ -82,6 +82,7 @@ data class ReportPdfLabels(
     val medical: ReportPdfMedicalLabels? = null,
     val medications: ReportPdfMedicationLabels? = null,
     val bpTime: ReportPdfBpTimeLabels? = null,
+    val ecg: ReportPdfEcgLabels? = null,
 )
 
 /** Locale- and unit-aware number rendering, provided by the caller. */
@@ -343,6 +344,12 @@ class ReportPdfWriter(
             val title = LayoutItem(ReportBlock.MetricTitle(labels.medications.title), lineHeight(metricTitlePaint) + 8f, keepWithNext = true)
             val notice = { text: String -> LayoutItem(ReportBlock.Notice(text), staticLayout(text, noticePaint, width - 10).height + 8f) }
             items += medicationItems(medications, labels.medications, title, notice, headerHeight(), rowHeight())
+        }
+        val ecg = data.ecg
+        if (ecg != null && labels.ecg != null) {
+            val title = LayoutItem(ReportBlock.MetricTitle(labels.ecg.title), lineHeight(metricTitlePaint) + 8f, keepWithNext = true)
+            val notice = { text: String -> LayoutItem(ReportBlock.Notice(text), staticLayout(text, noticePaint, width - 10).height + 8f) }
+            items += ecgItems(ecg, labels.ecg, title, notice) { LayoutItem(ReportBlock.StatusLine(it), lineHeight(statusPaint) + 6f) }
         }
         return items
     }
@@ -673,6 +680,7 @@ class ReportPdfWriter(
                 is ReportBlock.TableHeader -> drawTableHeader(canvas, block, placed.y)
                 is ReportBlock.TableRow -> drawTableRow(canvas, block, placed.y)
                 is ReportBlock.StatusLine -> drawText(canvas, block.text, statusPaint, placed.y)
+                is ReportBlock.EcgStrip -> drawEcgStrip(canvas, block, PdfPageMetrics.MarginHorizontal, placed.y)
             }
         }
     }

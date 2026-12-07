@@ -456,6 +456,31 @@ data class ReportMedicationSection(val inUse: List<ReportMedicationRow>, val end
 }
 
 /**
+ * An ECG a watch recorded, as OpenWatch hands it on: the trace in microvolts ([MISSING_SAMPLE] for
+ * one not got), the heart rate counted on it and the watch's description of its rhythm, one of
+ * `SINUS_LIKE`, `REGULAR`, `IRREGULAR`, `UNCLEAR` or null. One lead; a description, not a finding.
+ */
+data class ReportEcgRecording(
+    val start: Instant,
+    val sampleRateHz: Int,
+    val microvolts: ShortArray,
+    val bpm: Int?,
+    val rhythm: String?,
+) {
+    override fun equals(other: Any?): Boolean = other is ReportEcgRecording && start == other.start &&
+        sampleRateHz == other.sampleRateHz && microvolts.contentEquals(other.microvolts) && bpm == other.bpm && rhythm == other.rhythm
+
+    override fun hashCode(): Int = start.hashCode() * 31 + microvolts.contentHashCode()
+
+    companion object {
+        const val MISSING_SAMPLE: Short = Short.MIN_VALUE
+    }
+}
+
+/** The ECGs recorded in the range, oldest first. */
+data class ReportEcgSection(val recordings: List<ReportEcgRecording>)
+
+/**
  * Everything the PDF renderer consumes. [effectiveStart] is later than the
  * requested start when the history permission clamps reads.
  */
@@ -470,7 +495,8 @@ data class ReportData(
     val generatedAt: Instant,
     val medical: ReportMedicalSection? = null,
     val medications: ReportMedicationSection? = null,
+    val ecg: ReportEcgSection? = null,
 ) {
     /** Nothing was asked for but the medications: the report is then their list. */
-    val isMedicationListOnly: Boolean get() = medications != null && medical == null && request.metrics.isEmpty()
+    val isMedicationListOnly: Boolean get() = medications != null && medical == null && ecg == null && request.metrics.isEmpty()
 }

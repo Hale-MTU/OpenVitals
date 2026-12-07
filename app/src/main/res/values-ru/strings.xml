@@ -4009,6 +4009,7 @@
     <string name="openwatch_capability_settings">Обмениваться дневной целью по гидратации, быстрыми объёмами напитков и единицами измерения</string>
     <string name="openwatch_capability_elevation">Передавать OpenWatch ваши тайлы высот, чтобы корректировать высоту, записанную часами Garmin</string>
     <string name="openwatch_capability_dynamics">Читать динамику пробежек с часов</string>
+    <string name="openwatch_capability_ecg">Читать ЭКГ, записанные на часах</string>
     <string name="openwatch_drink_sizes_title">Быстрые объёмы напитков на часах</string>
     <string name="openwatch_drink_sizes_body">Три объёма, которые предлагает виджет гидратации на часах Garmin. Часы получат их при следующей синхронизации.</string>
     <string name="openwatch_drink_size_label">Объём %1$d</string>
@@ -4384,4 +4385,18 @@
     <string name="recording_goal_kcal">%1$d ккал</string>
     <string name="recording_goal_done">Цель достигнута</string>
     <string name="recording_goal_voice">Цель достигнута.</string>
+    <string name="report_ecg_title">Записи ЭКГ</string>
+    <string name="report_ecg_option_body">ЭКГ, записанные часами за период, прочитанные из OpenWatch, каждая лента при 25 мм/с и 10 мм/мВ.</string>
+    <string name="report_ecg_scope">Одноканальные ЭКГ с часов, от пальца к запястью, напечатаны при 25 мм/с и 10 мм/мВ на сетке 1 мм (в натуральную величину при печати в масштабе 100 %). Пульс и описание ритма даны часами, не сверены с клиническими записями и не являются медицинским заключением.</string>
+    <string name="report_ecg_none">За этот период ЭКГ не записывались.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d уд./мин</item>
+        <item quantity="few">%d уд./мин</item>
+        <item quantity="many">%d уд./мин</item>
+        <item quantity="other">%d уд./мин</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">ровные сокращения с предшествующим зубцом P</string>
+    <string name="report_ecg_rhythm_regular">ровные сокращения, зубец P не выделен</string>
+    <string name="report_ecg_rhythm_irregular">неровные интервалы между сокращениями</string>
+    <string name="report_ecg_rhythm_unclear">ритм неясен</string>
 </resources>

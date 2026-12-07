@@ -3962,6 +3962,7 @@
     <string name="openwatch_capability_settings">Compartir tu objetivo diario de hidratación, tus tamaños rápidos de bebida y tus unidades</string>
     <string name="openwatch_capability_elevation">Dar a OpenWatch tus teselas de elevación para corregir la altitud que registra un reloj Garmin</string>
     <string name="openwatch_capability_dynamics">Leer la dinámica de tus carreras desde el reloj</string>
+    <string name="openwatch_capability_ecg">Leer los ECG que registraste en el reloj</string>
     <string name="openwatch_drink_sizes_title">Tamaños rápidos de bebida en el reloj</string>
     <string name="openwatch_drink_sizes_body">Los tres tamaños que ofrece el widget de hidratación de un reloj Garmin. El reloj los toma en su próxima sincronización.</string>
     <string name="openwatch_drink_size_label">Tamaño %1$d</string>
@@ -4337,4 +4338,16 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Objetivo cumplido</string>
     <string name="recording_goal_voice">Objetivo cumplido.</string>
+    <string name="report_ecg_title">Registros de ECG</string>
+    <string name="report_ecg_option_body">Los ECG que tu reloj registró en el periodo, leídos de OpenWatch, cada tira a 25 mm/s y 10 mm/mV.</string>
+    <string name="report_ecg_scope">ECG de una derivación de un reloj, del dedo a la muñeca, impresos a 25 mm/s y 10 mm/mV sobre una cuadrícula de 1 mm (a tamaño real al imprimir al 100 %). La frecuencia cardiaca y la descripción del ritmo son del reloj, no contrastadas con registros clínicos, y no son un hallazgo médico.</string>
+    <string name="report_ecg_none">No se registró ningún ECG en este periodo.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d lpm</item>
+        <item quantity="other">%d lpm</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">latidos regulares con una onda P antes</string>
+    <string name="report_ecg_rhythm_regular">latidos regulares, sin onda P apreciable</string>
+    <string name="report_ecg_rhythm_irregular">intervalos irregulares entre latidos</string>
+    <string name="report_ecg_rhythm_unclear">ritmo poco claro</string>
 </resources>

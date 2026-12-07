@@ -67,6 +67,7 @@ class ReportExportService @Inject constructor(
     private val bloodPressureTimePreferences: BloodPressureTimeOfDayPreferences,
     private val medicalReport: ReportMedicalLoader,
     private val medicationReport: ReportMedicationLoader,
+    private val ecgReport: ReportEcgLoader,
 ) {
     fun supportedMetrics(): Set<ReportMetric> = loader.supportedReportMetrics()
 
@@ -75,6 +76,9 @@ class ReportExportService @Inject constructor(
 
     /** Whether any medication is tracked in the app, so the builder can offer their section. */
     suspend fun medicationsAvailable(): Boolean = medicationReport.isAvailable()
+
+    /** Whether OpenWatch lets this app read its watches' ECGs, so the builder can offer them. */
+    fun ecgAvailable(): Boolean = ecgReport.isAvailable()
 
     fun requestablePermissionsFor(metrics: Set<ReportMetric>): Set<String> =
         loader.requestablePermissionsFor(metrics)
@@ -92,6 +96,7 @@ class ReportExportService @Inject constructor(
         includeMedicalRecords: Boolean = false,
         includeMedications: Boolean = false,
         bloodPressureTimeFilter: BloodPressureTimeFilter = BloodPressureTimeFilter.ALL_DAY,
+        includeEcg: Boolean = false,
     ): File {
         val request = ReportRequest(
             metrics = metrics,
@@ -114,7 +119,9 @@ class ReportExportService @Inject constructor(
         }
         // The app's own tables, read for the same range. Doses still ahead of this moment are in no count.
         val medications = if (includeMedications && !loaded.cancelled) medicationReport.load(loaded.effectiveStart, end, ZonedDateTime.now()) else null
-        val data = loaded.copy(medical = medical, medications = medications)
+        // Read from OpenWatch now; the app keeps no ECG.
+        val ecg = if (includeEcg && !loaded.cancelled) ecgReport.load(loaded.effectiveStart, end) else null
+        val data = loaded.copy(medical = medical, medications = medications, ecg = ecg)
         return withContext(Dispatchers.IO) {
             val writer = ReportPdfWriter(
                 labels = buildLabels(data),
@@ -243,6 +250,7 @@ class ReportExportService @Inject constructor(
             medical = medicalLabels(context).takeIf { data.medical != null },
             medications = medicationLabels(context).takeIf { data.medications != null },
             bpTime = bloodPressureTimeLabels(context, data.request),
+            ecg = ecgLabels(context).takeIf { data.ecg != null },
         )
     }
 

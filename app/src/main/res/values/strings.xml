@@ -3982,6 +3982,7 @@
     <string name="openwatch_capability_settings">Share your daily hydration goal, your quick drink sizes and your units</string>
     <string name="openwatch_capability_elevation">Give OpenWatch your elevation tiles, to correct the altitude a Garmin watch records</string>
     <string name="openwatch_capability_dynamics">Read your runs\' dynamics from the watch</string>
+    <string name="openwatch_capability_ecg">Read the ECGs you recorded on the watch</string>
     <string name="openwatch_drink_sizes_title">Quick drink sizes on the watch</string>
     <string name="openwatch_drink_sizes_body">The three sizes the hydration widget of a Garmin watch offers. The watch takes them at its next sync.</string>
     <string name="openwatch_drink_size_label">Size %1$d</string>
@@ -4353,4 +4354,16 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Goal reached</string>
     <string name="recording_goal_voice">Goal reached.</string>
+    <string name="report_ecg_title">ECG recordings</string>
+    <string name="report_ecg_option_body">The ECGs your watch recorded in the range, read from OpenWatch, each strip at 25 mm/s and 10 mm/mV.</string>
+    <string name="report_ecg_scope">Single-lead ECGs from a watch, finger to wrist, printed at 25 mm/s and 10 mm/mV on a 1 mm grid (true size when printed at 100 %). The heart rate and the rhythm description are the watch\'s own, not checked against clinical recordings, and not a medical finding.</string>
+    <string name="report_ecg_none">No ECG was recorded in this range.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d bpm</item>
+        <item quantity="other">%d bpm</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">even beats with a P wave before them</string>
+    <string name="report_ecg_rhythm_regular">even beats, no P wave made out</string>
+    <string name="report_ecg_rhythm_irregular">uneven beat-to-beat times</string>
+    <string name="report_ecg_rhythm_unclear">rhythm unclear</string>
 </resources>

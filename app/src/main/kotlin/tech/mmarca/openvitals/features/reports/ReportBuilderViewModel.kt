@@ -55,12 +55,15 @@ data class ReportBuilderState(
     val bloodPressureTimeFilter: BloodPressureTimeFilter = BloodPressureTimeFilter.ALL_DAY,
     /** The hours Settings, Vitals sets, named beside that choice. */
     val bloodPressureTimeWindows: BloodPressureTimeWindows = BloodPressureTimeWindows.Default,
+    /** OpenWatch lets this app read its watches' ECGs, so their section can be added. */
+    val ecgAvailable: Boolean = false,
+    val includeEcg: Boolean = false,
 ) {
     val customRangeValid: Boolean get() = !customStart.isAfter(customEnd)
 
     /** A medical section alone makes a report too, and so do the medications. */
     val canBuild: Boolean
-        get() = (selectedMetrics.isNotEmpty() || (includeMedical && medicalAvailable) || (includeMedications && medicationsAvailable)) &&
+        get() = (selectedMetrics.isNotEmpty() || (includeMedical && medicalAvailable) || (includeMedications && medicationsAvailable) || (includeEcg && ecgAvailable)) &&
             (lookbackDays != null || customRangeValid)
 
     val metricsBySection: Map<ReportSection, List<ReportMetric>>
@@ -103,6 +106,7 @@ class ReportBuilderViewModel @Inject constructor(
         val supported = exportService.supportedMetrics()
             .sortedWith(compareBy({ it.section.ordinal }, { it.ordinal }))
         val medicalAvailable = exportService.medicalRecordsAvailable()
+        val ecgAvailable = exportService.ecgAvailable()
         _uiState.update { state ->
             state.copy(
                 supportedMetrics = supported,
@@ -110,6 +114,7 @@ class ReportBuilderViewModel @Inject constructor(
                 medicalAvailable = medicalAvailable,
                 includeMedical = state.includeMedical && medicalAvailable,
                 bloodPressureTimeWindows = exportService.bloodPressureTimeWindows(),
+                ecgAvailable = ecgAvailable,
             )
         }
     }
@@ -142,6 +147,9 @@ class ReportBuilderViewModel @Inject constructor(
 
     /** Kept apart from the metrics too: "Select all" never adds the medications. */
     fun toggleMedications() = configure { it.copy(includeMedications = !it.includeMedications) }
+
+    /** Kept apart from the metrics as well. */
+    fun toggleEcg() = configure { it.copy(includeEcg = !it.includeEcg) }
 
     /** Every metric but the nutrient breakdown, which stays as the user ticked it. */
     fun selectAllMetrics() = configure { state ->
@@ -220,6 +228,7 @@ class ReportBuilderViewModel @Inject constructor(
                     includeMedicalRecords = state.includeMedical && state.medicalAvailable,
                     includeMedications = state.includeMedications && state.medicationsAvailable,
                     bloodPressureTimeFilter = state.bloodPressureTimeFilter,
+                    includeEcg = state.includeEcg && state.ecgAvailable,
                 )
                 _uiState.update { it.copy(step = ReportBuilderStep.DONE, stagedFile = file) }
             } catch (error: CancellationException) {

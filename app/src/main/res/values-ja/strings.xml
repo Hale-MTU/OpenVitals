@@ -3977,6 +3977,7 @@
     <string name="openwatch_capability_settings">1日の水分目標、クイック追加の量、単位を共有する</string>
     <string name="openwatch_capability_elevation">標高タイルを OpenWatch に渡し、Garmin ウォッチが記録した高度を補正する</string>
     <string name="openwatch_capability_dynamics">ウォッチからランニングダイナミクスを読み取る</string>
+    <string name="openwatch_capability_ecg">時計で記録した心電図を読み込む</string>
     <string name="openwatch_drink_sizes_title">ウォッチのクイック追加の量</string>
     <string name="openwatch_drink_sizes_body">Garmin ウォッチの水分補給ウィジェットに表示される3つの量です。次回の同期でウォッチに反映されます。</string>
     <string name="openwatch_drink_size_label">量 %1$d</string>
@@ -4346,4 +4347,15 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">目標達成</string>
     <string name="recording_goal_voice">目標を達成しました。</string>
+    <string name="report_ecg_title">心電図の記録</string>
+    <string name="report_ecg_option_body">この期間に時計が記録した心電図を OpenWatch から読み込み、各波形を 25 mm/s・10 mm/mV で示します。</string>
+    <string name="report_ecg_scope">時計による単一誘導の心電図（指から手首）を、1 mm 方眼上に 25 mm/s・10 mm/mV で印刷しています（100 % で印刷すると実寸）。心拍数とリズムの説明は時計によるもので、臨床記録との照合は行っておらず、医学的な所見ではありません。</string>
+    <string name="report_ecg_none">この期間に記録された心電図はありません。</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="other">%d bpm</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">P 波が先行する規則的な拍動</string>
+    <string name="report_ecg_rhythm_regular">規則的な拍動、P 波は認められず</string>
+    <string name="report_ecg_rhythm_irregular">拍動の間隔が不規則</string>
+    <string name="report_ecg_rhythm_unclear">リズム不明</string>
 </resources>

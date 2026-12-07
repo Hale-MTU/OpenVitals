@@ -3920,6 +3920,7 @@
     <string name="openwatch_capability_settings">Jakaa päivittäisen nesteytystavoitteesi, juomien pikakokosi ja yksikkösi</string>
     <string name="openwatch_capability_elevation">Antaa OpenWatchille korkeusruutusi Garmin-kellon tallentaman korkeuden korjaamiseen</string>
     <string name="openwatch_capability_dynamics">Lue juoksujesi dynamiikka kellosta</string>
+    <string name="openwatch_capability_ecg">Lukea kellolla tallennetut EKG:t</string>
     <string name="openwatch_drink_sizes_title">Juomien pikakoot kellossa</string>
     <string name="openwatch_drink_sizes_body">Kolme kokoa, joita Garmin-kellon nesteytyswidget tarjoaa. Kello ottaa ne käyttöön seuraavassa synkronoinnissa.</string>
     <string name="openwatch_drink_size_label">Koko %1$d</string>
@@ -4291,4 +4292,16 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Tavoite saavutettu</string>
     <string name="recording_goal_voice">Tavoite saavutettu.</string>
+    <string name="report_ecg_title">EKG-tallenteet</string>
+    <string name="report_ecg_option_body">Kellosi jaksolla tallentamat EKG:t OpenWatchista luettuina, jokainen nauha nopeudella 25 mm/s ja 10 mm/mV.</string>
+    <string name="report_ecg_scope">Kellon yksikanavaisia EKG:itä, sormesta ranteeseen, tulostettu nopeudella 25 mm/s ja 10 mm/mV 1 mm:n ruudukolle (oikeassa koossa, kun tulostetaan 100 %:n koossa). Syke ja rytmin kuvaus ovat kellon omia, niitä ei ole verrattu kliinisiin tallenteisiin, eivätkä ne ole lääketieteellinen löydös.</string>
+    <string name="report_ecg_none">Tällä jaksolla ei tallennettu EKG:tä.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d lyöntiä/min</item>
+        <item quantity="other">%d lyöntiä/min</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">tasaiset lyönnit, joita edeltää P-aalto</string>
+    <string name="report_ecg_rhythm_regular">tasaiset lyönnit, P-aaltoa ei erotettu</string>
+    <string name="report_ecg_rhythm_irregular">lyöntien väliset ajat vaihtelevat</string>
+    <string name="report_ecg_rhythm_unclear">rytmi epäselvä</string>
 </resources>

@@ -3920,6 +3920,7 @@
     <string name="openwatch_capability_settings">Dein tägliches Hydrierungsziel, deine Schnellgrößen für Getränke und deine Einheiten teilen</string>
     <string name="openwatch_capability_elevation">OpenWatch deine Höhenkacheln geben, um die Höhe zu korrigieren, die eine Garmin-Uhr aufzeichnet</string>
     <string name="openwatch_capability_dynamics">Laufdynamik deiner Läufe von der Uhr lesen</string>
+    <string name="openwatch_capability_ecg">Die auf der Uhr aufgezeichneten EKGs lesen</string>
     <string name="openwatch_drink_sizes_title">Schnellgrößen für Getränke auf der Uhr</string>
     <string name="openwatch_drink_sizes_body">Die drei Größen, die das Hydrierungs-Widget einer Garmin-Uhr anbietet. Die Uhr übernimmt sie bei der nächsten Synchronisierung.</string>
     <string name="openwatch_drink_size_label">Größe %1$d</string>
@@ -4291,4 +4292,16 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Ziel erreicht</string>
     <string name="recording_goal_voice">Ziel erreicht.</string>
+    <string name="report_ecg_title">EKG-Aufnahmen</string>
+    <string name="report_ecg_option_body">Die EKGs, die deine Uhr im Zeitraum aufgezeichnet hat, aus OpenWatch gelesen, jeder Streifen mit 25 mm/s und 10 mm/mV.</string>
+    <string name="report_ecg_scope">Einkanal-EKGs einer Uhr, Finger zum Handgelenk, gedruckt mit 25 mm/s und 10 mm/mV auf 1-mm-Raster (in Originalgröße bei Druck mit 100 %). Herzfrequenz und Rhythmusbeschreibung stammen von der Uhr, sind nicht an klinischen Aufnahmen geprüft und kein medizinischer Befund.</string>
+    <string name="report_ecg_none">In diesem Zeitraum wurde kein EKG aufgezeichnet.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d Schläge/min</item>
+        <item quantity="other">%d Schläge/min</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">gleichmäßige Schläge mit vorausgehender P-Welle</string>
+    <string name="report_ecg_rhythm_regular">gleichmäßige Schläge, keine P-Welle erkannt</string>
+    <string name="report_ecg_rhythm_irregular">ungleichmäßige Abstände zwischen den Schlägen</string>
+    <string name="report_ecg_rhythm_unclear">Rhythmus unklar</string>
 </resources>

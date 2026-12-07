@@ -4008,6 +4008,7 @@
     <string name="openwatch_capability_settings">Udostępniać dzienny cel nawodnienia, szybkie rozmiary napojów i jednostki</string>
     <string name="openwatch_capability_elevation">Przekazać OpenWatch kafelki wysokościowe, aby korygować wysokość zapisaną przez zegarek Garmin</string>
     <string name="openwatch_capability_dynamics">Odczytuj dynamikę biegów z zegarka</string>
+    <string name="openwatch_capability_ecg">Odczytywać EKG zarejestrowane na zegarku</string>
     <string name="openwatch_drink_sizes_title">Szybkie rozmiary napojów na zegarku</string>
     <string name="openwatch_drink_sizes_body">Trzy rozmiary, które oferuje widżet nawodnienia zegarka Garmin. Zegarek przejmie je przy następnej synchronizacji.</string>
     <string name="openwatch_drink_size_label">Rozmiar %1$d</string>
@@ -4383,4 +4384,18 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Cel osiągnięty</string>
     <string name="recording_goal_voice">Cel osiągnięty.</string>
+    <string name="report_ecg_title">Zapisy EKG</string>
+    <string name="report_ecg_option_body">EKG zarejestrowane przez zegarek w tym okresie, odczytane z OpenWatch, każdy pasek przy 25 mm/s i 10 mm/mV.</string>
+    <string name="report_ecg_scope">Jednoodprowadzeniowe EKG z zegarka, od palca do nadgarstka, wydrukowane przy 25 mm/s i 10 mm/mV na siatce 1 mm (w rzeczywistym rozmiarze przy wydruku 100 %). Tętno i opis rytmu pochodzą z zegarka, nie były sprawdzane z zapisami klinicznymi i nie są wynikiem medycznym.</string>
+    <string name="report_ecg_none">W tym okresie nie zarejestrowano żadnego EKG.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d ud./min</item>
+        <item quantity="few">%d ud./min</item>
+        <item quantity="many">%d ud./min</item>
+        <item quantity="other">%d ud./min</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">miarowe uderzenia poprzedzone załamkiem P</string>
+    <string name="report_ecg_rhythm_regular">miarowe uderzenia, nie wyróżniono załamka P</string>
+    <string name="report_ecg_rhythm_irregular">nieregularne odstępy między uderzeniami</string>
+    <string name="report_ecg_rhythm_unclear">rytm niejasny</string>
 </resources>

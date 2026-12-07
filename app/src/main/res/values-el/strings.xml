@@ -3625,4 +3625,16 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Ο στόχος επιτεύχθηκε</string>
     <string name="recording_goal_voice">Ο στόχος επιτεύχθηκε.</string>
+    <string name="report_ecg_title">Καταγραφές ΗΚΓ</string>
+    <string name="report_ecg_option_body">Τα ΗΚΓ που κατέγραψε το ρολόι σας στο διάστημα, από το OpenWatch, κάθε λωρίδα στα 25 mm/s και 10 mm/mV.</string>
+    <string name="report_ecg_scope">ΗΚΓ μίας απαγωγής από ρολόι, από το δάχτυλο στον καρπό, τυπωμένα στα 25 mm/s και 10 mm/mV σε πλέγμα 1 mm (σε πραγματικό μέγεθος όταν τυπώνονται στο 100 %). Ο καρδιακός ρυθμός και η περιγραφή του ρυθμού είναι του ρολογιού, δεν έχουν ελεγχθεί με κλινικές καταγραφές και δεν αποτελούν ιατρικό εύρημα.</string>
+    <string name="report_ecg_none">Δεν καταγράφηκε ΗΚΓ σε αυτό το διάστημα.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d bpm</item>
+        <item quantity="other">%d bpm</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">κανονικοί παλμοί με κύμα P πριν από αυτούς</string>
+    <string name="report_ecg_rhythm_regular">κανονικοί παλμοί, δεν διακρίθηκε κύμα P</string>
+    <string name="report_ecg_rhythm_irregular">ακανόνιστα διαστήματα μεταξύ παλμών</string>
+    <string name="report_ecg_rhythm_unclear">ασαφής ρυθμός</string>
 </resources>

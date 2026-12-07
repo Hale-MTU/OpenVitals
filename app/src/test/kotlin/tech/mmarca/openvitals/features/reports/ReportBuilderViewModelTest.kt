@@ -54,6 +54,7 @@ class ReportBuilderViewModelTest {
         every { service.medicalRecordsAvailable() } returns false
         coEvery { service.medicationsAvailable() } returns false
         every { service.bloodPressureTimeWindows() } returns BloodPressureTimeWindows.Default
+        every { service.ecgAvailable() } returns false
     }
 
     @After

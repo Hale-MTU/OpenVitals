@@ -111,6 +111,10 @@ any part of this can be switched off.
   are read from OpenWatch for the last 90 days and kept on the phone, so a run's detail shows
   them beside your usual ones. Switching this off in OpenWatch stops new ones coming; what was
   kept stays until you clear the app's data.
+- The ECGs you recorded on a Wear OS watch, with their traces, heart rate and the watch's
+  description of the rhythm, are read from OpenWatch only while you build a report that
+  includes them, and only into that report's PDF. OpenVitals keeps none of them, and needs
+  OpenWatch's separate ECG permission for it.
 - While you record an activity, OpenVitals asks OpenWatch to keep the watch streaming and
   receives its heart rate, which is recorded with the activity like a heart rate strap's.
   The stream stops when the recording ends.

@@ -3920,6 +3920,7 @@
     <string name="openwatch_capability_settings">Jagada päevast vedelikueesmärki, jookide kiirsuurusi ja ühikuid</string>
     <string name="openwatch_capability_elevation">Anda OpenWatchile oma kõrguspaanid, et korrigeerida Garmini kella salvestatud kõrgust</string>
     <string name="openwatch_capability_dynamics">Loe oma jooksude dünaamikat kellast</string>
+    <string name="openwatch_capability_ecg">Lugeda kellal salvestatud EKG-sid</string>
     <string name="openwatch_drink_sizes_title">Jookide kiirsuurused kellas</string>
     <string name="openwatch_drink_sizes_body">Kolm suurust, mida Garmini kella vedelikuvidin pakub. Kell võtab need kasutusele järgmisel sünkroonimisel.</string>
     <string name="openwatch_drink_size_label">Suurus %1$d</string>
@@ -4291,4 +4292,16 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Eesmärk täidetud</string>
     <string name="recording_goal_voice">Eesmärk täidetud.</string>
+    <string name="report_ecg_title">EKG salvestused</string>
+    <string name="report_ecg_option_body">EKG-d, mille su kell perioodil salvestas, loetud OpenWatchist, iga riba kiirusel 25 mm/s ja 10 mm/mV.</string>
+    <string name="report_ecg_scope">Kella ühekanalilised EKG-d, sõrmest randmeni, prinditud kiirusel 25 mm/s ja 10 mm/mV 1 mm ruudustikule (tegelikus suuruses, kui prinditakse 100 %). Pulss ja rütmi kirjeldus on kella omad, kliiniliste salvestustega võrdlemata, ega ole meditsiiniline leid.</string>
+    <string name="report_ecg_none">Sel perioodil EKG-d ei salvestatud.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d lööki/min</item>
+        <item quantity="other">%d lööki/min</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">ühtlased löögid, millele eelneb P-laine</string>
+    <string name="report_ecg_rhythm_regular">ühtlased löögid, P-lainet ei tuvastatud</string>
+    <string name="report_ecg_rhythm_irregular">löökidevahelised ajad on ebaühtlased</string>
+    <string name="report_ecg_rhythm_unclear">rütm ebaselge</string>
 </resources>

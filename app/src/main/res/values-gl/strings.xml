@@ -3991,6 +3991,7 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="openwatch_capability_settings">Compartir o teu obxectivo diario de hidratación, os teus tamaños rápidos de bebida e as túas unidades</string>
     <string name="openwatch_capability_elevation">Dar a OpenWatch as túas teselas de elevación para corrixir a altitude que rexistra un reloxo Garmin</string>
     <string name="openwatch_capability_dynamics">Ler a dinámica das túas carreiras desde o reloxo</string>
+    <string name="openwatch_capability_ecg">Ler os ECG que rexistraches no reloxo</string>
     <string name="openwatch_drink_sizes_title">Tamaños rápidos de bebida no reloxo</string>
     <string name="openwatch_drink_sizes_body">Os tres tamaños que ofrece o widget de hidratación dun reloxo Garmin. O reloxo tómaos na súa próxima sincronización.</string>
     <string name="openwatch_drink_size_label">Tamaño %1$d</string>
@@ -4362,4 +4363,16 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Obxectivo cumprido</string>
     <string name="recording_goal_voice">Obxectivo cumprido.</string>
+    <string name="report_ecg_title">Rexistros de ECG</string>
+    <string name="report_ecg_option_body">Os ECG que o teu reloxo rexistrou no período, lidos de OpenWatch, cada tira a 25 mm/s e 10 mm/mV.</string>
+    <string name="report_ecg_scope">ECG dunha derivación dun reloxo, do dedo ao pulso, impresos a 25 mm/s e 10 mm/mV sobre unha grade de 1 mm (a tamaño real ao imprimir ao 100 %). A frecuencia cardíaca e a descrición do ritmo son do reloxo, non contrastadas con rexistros clínicos, e non son un achado médico.</string>
+    <string name="report_ecg_none">Non se rexistrou ningún ECG neste período.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d lpm</item>
+        <item quantity="other">%d lpm</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">latexos regulares cunha onda P antes</string>
+    <string name="report_ecg_rhythm_regular">latexos regulares, sen onda P apreciable</string>
+    <string name="report_ecg_rhythm_irregular">intervalos irregulares entre latexos</string>
+    <string name="report_ecg_rhythm_unclear">ritmo pouco claro</string>
 </resources>

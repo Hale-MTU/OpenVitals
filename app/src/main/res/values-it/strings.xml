@@ -3961,6 +3961,7 @@
     <string name="openwatch_capability_settings">Condividere l\'obiettivo di idratazione giornaliero, le quantità rapide delle bevande e le unità di misura</string>
     <string name="openwatch_capability_elevation">Dare a OpenWatch i tuoi riquadri di elevazione per correggere l\'altitudine registrata da un orologio Garmin</string>
     <string name="openwatch_capability_dynamics">Leggere la dinamica delle tue corse dall\'orologio</string>
+    <string name="openwatch_capability_ecg">Leggere gli ECG registrati sull\'orologio</string>
     <string name="openwatch_drink_sizes_title">Quantità rapide delle bevande sull\'orologio</string>
     <string name="openwatch_drink_sizes_body">Le tre quantità che offre il widget dell\'idratazione di un orologio Garmin. L\'orologio le riceve alla prossima sincronizzazione.</string>
     <string name="openwatch_drink_size_label">Quantità %1$d</string>
@@ -4334,4 +4335,16 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Obiettivo raggiunto</string>
     <string name="recording_goal_voice">Obiettivo raggiunto.</string>
+    <string name="report_ecg_title">Registrazioni ECG</string>
+    <string name="report_ecg_option_body">Gli ECG registrati dal tuo orologio nel periodo, letti da OpenWatch, ogni tracciato a 25 mm/s e 10 mm/mV.</string>
+    <string name="report_ecg_scope">ECG a una derivazione da un orologio, dal dito al polso, stampati a 25 mm/s e 10 mm/mV su una griglia da 1 mm (a grandezza reale se stampati al 100 %). La frequenza cardiaca e la descrizione del ritmo sono dell’orologio, non verificate su registrazioni cliniche, e non sono un reperto medico.</string>
+    <string name="report_ecg_none">Nessun ECG registrato in questo periodo.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d bpm</item>
+        <item quantity="other">%d bpm</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">battiti regolari preceduti da un’onda P</string>
+    <string name="report_ecg_rhythm_regular">battiti regolari, nessuna onda P riconosciuta</string>
+    <string name="report_ecg_rhythm_irregular">intervalli irregolari tra i battiti</string>
+    <string name="report_ecg_rhythm_unclear">ritmo non chiaro</string>
 </resources>

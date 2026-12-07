@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tech.mmarca.openlink.OpenLink
+import tech.mmarca.openlink.OpenLinkEcgRecording
 import tech.mmarca.openlink.OpenLinkLiveSubscription
 import tech.mmarca.openlink.OpenLinkRecordingRequest
 import tech.mmarca.openlink.OpenLinkSampleType
@@ -198,6 +199,16 @@ class OpenWatchLink @Inject constructor(
             if (runs.isNotEmpty()) Log.i(TAG, "kept ${runs.size} run(s) of dynamics")
         }.onFailure { if (it is CancellationException) throw it else Log.w(TAG, "run dynamics not kept", it) }
     }
+
+    /** Whether OpenWatch lets this app read the ECGs its watches recorded (OpenLink version 5). */
+    fun ecgGranted(): Boolean =
+        (client.status.value as? OpenLinkStatus.Connected)?.state?.grantedCapabilities?.contains(OpenLink.CAPABILITY_ECG) == true
+
+    /**
+     * The ECGs OpenWatch holds that were recorded after [sinceMillis], oldest first, with their
+     * traces; empty without the grant or a connection. Read when a report asks, never kept here.
+     */
+    suspend fun ecgRecordings(sinceMillis: Long): List<OpenLinkEcgRecording> = client.ecgRecordings(sinceMillis)
 
     fun startRecording(request: OpenLinkRecordingRequest) = client.startRecording(request)
 

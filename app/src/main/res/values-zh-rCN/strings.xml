@@ -3910,6 +3910,7 @@
     <string name="openwatch_capability_settings">共享你的每日饮水目标、快捷饮水量和单位</string>
     <string name="openwatch_capability_elevation">将你的海拔瓦片交给 OpenWatch，用于校正 Garmin 手表记录的海拔</string>
     <string name="openwatch_capability_dynamics">从手表读取跑步动态</string>
+    <string name="openwatch_capability_ecg">读取手表上记录的心电图</string>
     <string name="openwatch_drink_sizes_title">手表上的快捷饮水量</string>
     <string name="openwatch_drink_sizes_body">Garmin 手表的饮水小组件提供的三个容量。手表会在下次同步时采用。</string>
     <string name="openwatch_drink_size_label">容量 %1$d</string>
@@ -4279,4 +4280,15 @@
     <string name="recording_goal_kcal">%1$d 千卡</string>
     <string name="recording_goal_done">已达成目标</string>
     <string name="recording_goal_voice">已达成目标。</string>
+    <string name="report_ecg_title">心电图记录</string>
+    <string name="report_ecg_option_body">手表在此期间记录的心电图，从 OpenWatch 读取，每条波形按 25 mm/s 和 10 mm/mV 显示。</string>
+    <string name="report_ecg_scope">手表的单导联心电图（手指到手腕），以 25 mm/s 和 10 mm/mV 打印在 1 mm 网格上（按 100% 打印时为实际尺寸）。心率和节律描述来自手表，未与临床记录比对，不是医学结论。</string>
+    <string name="report_ecg_none">此期间未记录心电图。</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="other">%d 次/分</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">规则心搏，前有 P 波</string>
+    <string name="report_ecg_rhythm_regular">规则心搏，未辨认出 P 波</string>
+    <string name="report_ecg_rhythm_irregular">心搏间隔不规则</string>
+    <string name="report_ecg_rhythm_unclear">节律不明确</string>
 </resources>
