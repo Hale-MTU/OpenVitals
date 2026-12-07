@@ -16,6 +16,7 @@ import tech.mmarca.openvitals.data.repository.contract.VisitReminderRepository
 import tech.mmarca.openvitals.domain.medical.ReminderLeadUnit
 import tech.mmarca.openvitals.domain.medical.VisitReminder
 import tech.mmarca.openvitals.domain.medical.VisitReminderLead
+import tech.mmarca.openvitals.domain.medical.VisitRepeats
 
 @Singleton
 class VisitReminderRepositoryImpl @Inject constructor(
@@ -33,7 +34,8 @@ class VisitReminderRepositoryImpl @Inject constructor(
     override suspend fun save(reminder: VisitReminder) = withContext(dispatchers.io) {
         val stored = dao.byId(reminder.visitId)?.toReminder()
         if (stored == null && reminder.isRemoved) return@withContext
-        if (stored != null && stored.lead == reminder.lead && stored.remindOn == reminder.remindOn) return@withContext
+        // Only what the form sets counts: the edit time and whether this phone showed it do not.
+        if (stored != null && stored.copy(updatedAt = reminder.updatedAt, notifiedAt = reminder.notifiedAt) == reminder) return@withContext
         dao.upsert(reminder.toEntity())
     }
 
@@ -51,7 +53,7 @@ class VisitReminderRepositoryImpl @Inject constructor(
     }
 }
 
-/** A row whose lead cannot be read, as a later version might write, is a removed reminder here. */
+/** A lead or a repeat that cannot be read, as a later version might write, is none here. */
 internal fun VisitReminderEntity.toReminder(): VisitReminder {
     val lead = ReminderLeadUnit.of(leadUnit)?.let { unit -> leadCount?.let { VisitReminderLead(it, unit) } }?.takeIf { it.isValid }
     return VisitReminder(
@@ -60,14 +62,16 @@ internal fun VisitReminderEntity.toReminder(): VisitReminder {
         remindOn = remindOnEpochDay?.takeIf { lead != null }?.let(LocalDate::ofEpochDay),
         updatedAt = Instant.ofEpochMilli(updatedAtMillis),
         notifiedAt = notifiedAtMillis?.let(Instant::ofEpochMilli),
+        repeatMonths = repeatMonths?.takeIf(VisitRepeats::isValid),
     )
 }
 
 internal fun VisitReminder.toEntity(): VisitReminderEntity = VisitReminderEntity(
     visitId = visitId,
-    leadCount = lead?.count.takeIf { !isRemoved },
-    leadUnit = lead?.unit?.code.takeIf { !isRemoved },
-    remindOnEpochDay = remindOn?.toEpochDay().takeIf { !isRemoved },
+    leadCount = lead?.count.takeIf { hasReminder },
+    leadUnit = lead?.unit?.code.takeIf { hasReminder },
+    remindOnEpochDay = remindOn?.toEpochDay().takeIf { hasReminder },
     updatedAtMillis = updatedAt.toEpochMilli(),
     notifiedAtMillis = notifiedAt?.toEpochMilli(),
+    repeatMonths = repeatMonths,
 )

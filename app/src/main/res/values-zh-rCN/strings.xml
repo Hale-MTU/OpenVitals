@@ -1725,6 +1725,16 @@
     <plurals name="medical_followup_lead_months">
         <item quantity="other">提前 %d 个月</item>
     </plurals>
+    <string name="medical_repeat_title">重复</string>
+    <string name="medical_repeat_none">不重复</string>
+    <string name="medical_repeat_yearly">每年</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="other">每 %d 个月</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="other">每 %d 年</item>
+    </plurals>
+    <string name="medical_repeat_note">此次就诊日过后，将以相同的提醒安排下一次就诊。</string>
     <string name="medical_entry_address">地址</string>
     <string name="medical_entry_future_date">只有尚未发生的事项（如已预约的就诊）才能使用今天之后的日期。</string>
     <string name="medical_visit_acute">急症住院</string>

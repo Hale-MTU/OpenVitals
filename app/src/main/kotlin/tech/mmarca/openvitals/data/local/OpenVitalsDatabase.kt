@@ -91,7 +91,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
 
     companion object {
         /** Raise it with a new migration in [ALL_MIGRATIONS], and commit the schema file Room then writes. */
-        const val VERSION = 25
+        const val VERSION = 26
 
         val MIGRATION_1_3 = beverageMigration(1)
         val MIGRATION_2_3 = beverageMigration(2)
@@ -326,6 +326,17 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
         }
 
         /**
+         * How often a visit repeats, beside its reminder. A column added and left empty: no
+         * visit repeated before, so there is nothing to copy. A database that creates the table
+         * on the way up, in 23 → 24, already has it.
+         */
+        val MIGRATION_25_26 = object : Migration(25, 26) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                addColumnIfMissing(db, "visit_reminders", "repeat_months", "INTEGER")
+            }
+        }
+
+        /**
          * Every migration, in one place. The database builder takes this list, so a migration
          * cannot be written and then left out of it.
          */
@@ -355,6 +366,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                 MIGRATION_22_23,
                 MIGRATION_23_24,
                 MIGRATION_24_25,
+                MIGRATION_25_26,
             )
 
         /** `ALTER TABLE ADD COLUMN`, skipped when an earlier creation already carries the column. */
@@ -701,6 +713,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                     `remind_on_epoch_day` INTEGER,
                     `updated_at_millis` INTEGER NOT NULL,
                     `notified_at_millis` INTEGER,
+                    `repeat_months` INTEGER,
                     PRIMARY KEY(`visit_id`)
                 )
                 """.trimIndent()

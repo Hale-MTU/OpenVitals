@@ -2082,6 +2082,22 @@
         <item quantity="many">%d miesięcy wcześniej</item>
         <item quantity="other">%d miesiąca wcześniej</item>
     </plurals>
+    <string name="medical_repeat_title">Powtarzanie</string>
+    <string name="medical_repeat_none">Nie powtarza się</string>
+    <string name="medical_repeat_yearly">Co roku</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">Co %d miesiąc</item>
+        <item quantity="few">Co %d miesiące</item>
+        <item quantity="many">Co %d miesięcy</item>
+        <item quantity="other">Co %d miesiąca</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">Co %d rok</item>
+        <item quantity="few">Co %d lata</item>
+        <item quantity="many">Co %d lat</item>
+        <item quantity="other">Co %d roku</item>
+    </plurals>
+    <string name="medical_repeat_note">Gdy dzień tej wizyty minie, zostanie zaplanowana kolejna, z tym samym przypomnieniem.</string>
     <string name="medical_entry_address">Adres</string>
     <string name="medical_entry_future_date">Datę późniejszą niż dziś może mieć tylko coś, co dopiero nastąpi, np. zaplanowana wizyta.</string>
     <string name="medical_visit_acute">Hospitalizacja ostra</string>

@@ -91,10 +91,25 @@ class VisitReminderSyncStoreTest {
             item("""{"visitId":"v1","leadCount":0,"leadUnit":"d","remindOn":"2027-01-01","updatedAt":${later.toEpochMilli()}}"""),
             item("""{"leadCount":1,"leadUnit":"d"}"""),
             item("not json"),
+            item("""{"visitId":"v1","repeatMonths":0,"updatedAt":${later.toEpochMilli()}}"""),
         )
 
         assertThat(VisitReminderSyncStore(phoneB).writeItems(odd)).isEmpty()
         assertThat(phoneB.stored["v1"]).isEqualTo(reminder)
         assertThat(decodeVisitReminder(encodeVisitReminder(VisitReminder.removed("v1", later)))).isEqualTo(VisitReminder.removed("v1", later))
+    }
+
+    @Test
+    fun `a repeat travels with its reminder, and alone when the visit has no reminder`() = runTest {
+        val yearly = reminder.copy(repeatMonths = 12)
+        val repeatOnly = VisitReminder.of("v2", visit, lead = null, now = setAt, repeatMonths = 6)
+        phoneA.stored["v1"] = yearly
+        phoneA.stored["v2"] = repeatOnly
+
+        send(phoneA, phoneB)
+
+        assertThat(phoneB.stored["v1"]).isEqualTo(yearly)
+        assertThat(phoneB.stored["v2"]).isEqualTo(repeatOnly)
+        assertThat(phoneB.stored["v2"]?.isRemoved).isFalse()
     }
 }

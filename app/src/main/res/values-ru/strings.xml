@@ -2039,6 +2039,22 @@
         <item quantity="many">За %d месяцев</item>
         <item quantity="other">За %d месяца</item>
     </plurals>
+    <string name="medical_repeat_title">Повтор</string>
+    <string name="medical_repeat_none">Не повторяется</string>
+    <string name="medical_repeat_yearly">Каждый год</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">Каждый %d месяц</item>
+        <item quantity="few">Каждые %d месяца</item>
+        <item quantity="many">Каждые %d месяцев</item>
+        <item quantity="other">Каждые %d месяца</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">Каждый %d год</item>
+        <item quantity="few">Каждые %d года</item>
+        <item quantity="many">Каждые %d лет</item>
+        <item quantity="other">Каждые %d года</item>
+    </plurals>
+    <string name="medical_repeat_note">Когда день этого визита пройдёт, будет запланирован следующий с тем же напоминанием.</string>
     <string name="medical_entry_address">Адрес</string>
     <string name="medical_entry_future_date">Дата позже сегодняшней возможна только для того, что ещё предстоит, например для запланированного визита.</string>
     <string name="medical_visit_acute">Острый стационар</string>

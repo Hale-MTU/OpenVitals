@@ -2073,6 +2073,18 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
         <item quantity="one">%d mes antes</item>
         <item quantity="other">%d meses antes</item>
     </plurals>
+    <string name="medical_repeat_title">Repítese</string>
+    <string name="medical_repeat_none">Non se repite</string>
+    <string name="medical_repeat_yearly">Cada ano</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">Cada %d mes</item>
+        <item quantity="other">Cada %d meses</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">Cada %d ano</item>
+        <item quantity="other">Cada %d anos</item>
+    </plurals>
+    <string name="medical_repeat_note">Cando pase o día desta visita, planificarase a seguinte, co mesmo recordatorio.</string>
     <string name="medical_entry_address">Enderezo</string>
     <string name="medical_entry_future_date">Só algo que aínda está por chegar, como unha visita programada, pode ter unha data posterior a hoxe.</string>
     <string name="medical_visit_acute">Hospitalización aguda</string>

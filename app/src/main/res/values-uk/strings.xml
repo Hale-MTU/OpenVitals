@@ -2103,6 +2103,22 @@
         <item quantity="many">За %d місяців</item>
         <item quantity="other">За %d місяця</item>
     </plurals>
+    <string name="medical_repeat_title">Повторення</string>
+    <string name="medical_repeat_none">Не повторюється</string>
+    <string name="medical_repeat_yearly">Щороку</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">Кожен %d місяць</item>
+        <item quantity="few">Кожні %d місяці</item>
+        <item quantity="many">Кожні %d місяців</item>
+        <item quantity="other">Кожні %d місяця</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">Кожен %d рік</item>
+        <item quantity="few">Кожні %d роки</item>
+        <item quantity="many">Кожні %d років</item>
+        <item quantity="other">Кожні %d року</item>
+    </plurals>
+    <string name="medical_repeat_note">Коли день цього візиту мине, буде заплановано наступний із тим самим нагадуванням.</string>
     <string name="medical_entry_address">Адреса</string>
     <string name="medical_entry_future_date">Дата після сьогоднішньої може бути лише в чомусь, що ще попереду, наприклад у запланованому візиті.</string>
     <string name="medical_visit_acute">Гострий стаціонар</string>

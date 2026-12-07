@@ -2083,6 +2083,18 @@
         <item quantity="one">%d kuukausi ennen</item>
         <item quantity="other">%d kuukautta ennen</item>
     </plurals>
+    <string name="medical_repeat_title">Toistuu</string>
+    <string name="medical_repeat_none">Ei toistu</string>
+    <string name="medical_repeat_yearly">Joka vuosi</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">%d kuukauden välein</item>
+        <item quantity="other">%d kuukauden välein</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">%d vuoden välein</item>
+        <item quantity="other">%d vuoden välein</item>
+    </plurals>
+    <string name="medical_repeat_note">Kun tämän käynnin päivä on ohi, seuraava suunnitellaan samalla muistutuksella.</string>
     <string name="medical_entry_address">Osoite</string>
     <string name="medical_entry_future_date">Vain tulossa olevalla, kuten suunnitellulla käynnillä, voi olla tämän päivän jälkeinen päivämäärä.</string>
     <string name="medical_visit_acute">Akuutti osastohoito</string>

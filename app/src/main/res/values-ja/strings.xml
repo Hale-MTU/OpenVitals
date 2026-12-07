@@ -2061,6 +2061,16 @@
     <plurals name="medical_followup_lead_months">
         <item quantity="other">%dか月前</item>
     </plurals>
+    <string name="medical_repeat_title">繰り返し</string>
+    <string name="medical_repeat_none">繰り返さない</string>
+    <string name="medical_repeat_yearly">毎年</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="other">%dか月ごと</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="other">%d年ごと</item>
+    </plurals>
+    <string name="medical_repeat_note">この受診日が過ぎると、同じリマインダー付きで次の受診が予定されます。</string>
     <string name="medical_entry_address">住所</string>
     <string name="medical_entry_future_date">今日より後の日付は、予定されている受診など、これから行うものにのみ設定できます。</string>
     <string name="medical_visit_acute">急性期入院</string>

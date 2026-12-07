@@ -326,4 +326,17 @@ class OpenVitalsDatabaseMigrationTest {
         verify { db.execSQL(match { it.contains("index_run_dynamics_minutes_workout_start_millis") }) }
         verify(exactly = 2) { db.execSQL(any()) }
     }
+
+    @Test
+    fun `migration 25 to 26 adds an empty repeat to the visit reminders`() {
+        // A relaxed cursor finds no column, so it is added.
+        val db = mockk<SupportSQLiteDatabase>(relaxed = true)
+
+        OpenVitalsDatabase.MIGRATION_25_26.migrate(db)
+
+        assertEquals(25, OpenVitalsDatabase.MIGRATION_25_26.startVersion)
+        assertEquals(26, OpenVitalsDatabase.MIGRATION_25_26.endVersion)
+        verify { db.execSQL("ALTER TABLE `visit_reminders` ADD COLUMN `repeat_months` INTEGER") }
+        verify(exactly = 1) { db.execSQL(any()) }
+    }
 }

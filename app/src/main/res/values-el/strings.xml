@@ -2114,6 +2114,18 @@
         <item quantity="one">%d μήνα πριν</item>
         <item quantity="other">%d μήνες πριν</item>
     </plurals>
+    <string name="medical_repeat_title">Επανάληψη</string>
+    <string name="medical_repeat_none">Δεν επαναλαμβάνεται</string>
+    <string name="medical_repeat_yearly">Κάθε χρόνο</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">Κάθε %d μήνα</item>
+        <item quantity="other">Κάθε %d μήνες</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">Κάθε %d χρόνο</item>
+        <item quantity="other">Κάθε %d χρόνια</item>
+    </plurals>
+    <string name="medical_repeat_note">Όταν περάσει η ημέρα αυτής της επίσκεψης, προγραμματίζεται η επόμενη, με την ίδια υπενθύμιση.</string>
     <string name="medical_entry_address">Διεύθυνση</string>
     <string name="medical_entry_future_date">Μόνο κάτι που πρόκειται να συμβεί, όπως μια προγραμματισμένη επίσκεψη, μπορεί να έχει ημερομηνία μετά τη σημερινή.</string>
     <string name="medical_visit_acute">Οξεία νοσηλεία</string>

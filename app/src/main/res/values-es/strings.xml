@@ -1503,6 +1503,20 @@
         <item quantity="many">%d meses antes</item>
         <item quantity="other">%d meses antes</item>
     </plurals>
+    <string name="medical_repeat_title">Se repite</string>
+    <string name="medical_repeat_none">No se repite</string>
+    <string name="medical_repeat_yearly">Cada año</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">Cada %d mes</item>
+        <item quantity="many">Cada %d meses</item>
+        <item quantity="other">Cada %d meses</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">Cada %d año</item>
+        <item quantity="many">Cada %d años</item>
+        <item quantity="other">Cada %d años</item>
+    </plurals>
+    <string name="medical_repeat_note">Cuando pase el día de esta visita, se planificará la siguiente, con el mismo recordatorio.</string>
     <string name="medical_entry_address">Dirección</string>
     <string name="medical_entry_future_date">Solo algo que aún está por llegar, como una visita programada, puede tener una fecha posterior a hoy.</string>
     <string name="medical_visit_acute">Hospitalización aguda</string>

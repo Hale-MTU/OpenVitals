@@ -1624,6 +1624,20 @@
         <item quantity="many">%d meses antes</item>
         <item quantity="other">%d meses antes</item>
     </plurals>
+    <string name="medical_repeat_title">Repete-se</string>
+    <string name="medical_repeat_none">Não se repete</string>
+    <string name="medical_repeat_yearly">Todos os anos</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">A cada %d mês</item>
+        <item quantity="many">A cada %d meses</item>
+        <item quantity="other">A cada %d meses</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">A cada %d ano</item>
+        <item quantity="many">A cada %d anos</item>
+        <item quantity="other">A cada %d anos</item>
+    </plurals>
+    <string name="medical_repeat_note">Quando o dia desta consulta passar, a seguinte é planeada, com o mesmo lembrete.</string>
     <string name="medical_entry_address">Morada</string>
     <string name="medical_entry_future_date">Só algo ainda por acontecer, como uma consulta marcada, pode ter uma data depois de hoje.</string>
     <string name="medical_visit_acute">Internamento agudo</string>

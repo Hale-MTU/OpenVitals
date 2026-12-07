@@ -185,7 +185,8 @@ internal fun MedicalRecordDetailContent(
                     state.date?.let {
                         DetailRow(stringResource(R.string.medical_record_date), it.recordDateText(state.resourceType, dateTimeFormatterProvider))
                     }
-                    state.reminder?.let { reminder -> ReminderRow(reminder, dateTimeFormatterProvider) }
+                    state.reminder?.takeIf { state.showsReminder }?.let { reminder -> ReminderRow(reminder, dateTimeFormatterProvider) }
+                    state.reminder?.repeatMonths?.let { months -> DetailRow(stringResource(R.string.medical_repeat_title), repeatText(months)) }
                     state.value?.let { value ->
                         // The flag is the one the source set. Nothing is computed here.
                         val flag = state.flag?.let { fhirCodeLabelRes(SummaryField.INTERPRETATION, it)?.let { res -> stringResource(res) } ?: it }

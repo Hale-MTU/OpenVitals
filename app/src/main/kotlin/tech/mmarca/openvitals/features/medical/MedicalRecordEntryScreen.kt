@@ -88,10 +88,12 @@ fun MedicalRecordEntryScreen(viewModel: MedicalRecordEntryViewModel, onDone: () 
                             VisitFollowUpCard(
                                 date = draft.date,
                                 lead = state.reminderLead,
+                                repeatMonths = state.repeatMonths,
                                 followUpFrom = state.followUpFrom,
                                 today = LocalDate.now(),
                                 onDate = { date -> viewModel.update { it.copy(date = date) } },
                                 onLead = viewModel::updateReminder,
+                                onRepeat = viewModel::updateRepeat,
                             )
                         }
                     }

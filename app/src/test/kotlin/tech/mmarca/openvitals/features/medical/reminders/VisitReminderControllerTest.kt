@@ -33,6 +33,7 @@ class VisitReminderControllerTest {
     private var canNotify = true
     private var planned: Set<String>? = null
     private var asked = 0
+    private val repeatsPlanned = mutableListOf<LocalDate>()
 
     private fun at(text: String): ZonedDateTime = ZonedDateTime.of(java.time.LocalDateTime.parse(text), zone)
 
@@ -43,6 +44,7 @@ class VisitReminderControllerTest {
         dispatcherProvider = mainDispatcherRule.dispatcherProvider,
         canNotify = { canNotify },
         plannedVisits = { asked++; planned },
+        planRepeats = { today, _ -> repeatsPlanned += today },
         clock = { now },
     )
 
@@ -130,8 +132,25 @@ class VisitReminderControllerTest {
         val controller = controller()
 
         controller.restoreSchedule()
+        controller.handleAlarm()
 
         assertThat(asked).isEqualTo(0)
+        assertThat(repeatsPlanned).isEmpty()
         verify { alarms.schedule(at("2027-02-15T09:00:00").toInstant().toEpochMilli()) }
+    }
+
+    @Test
+    fun `in the foreground repeats are planned from today, and a visit no longer planned keeps its repeat but not its reminder`() = runTest {
+        repository.stored["seen"] = VisitReminder.of("seen", LocalDate.of(2027, 3, 15), month, setAt, repeatMonths = 12)
+        val controller = controller()
+        planned = emptySet()
+
+        controller.restoreSchedule(checkVisits = true)
+
+        assertThat(repeatsPlanned).containsExactly(LocalDate.of(2026, 9, 1))
+        val kept = repository.stored["seen"]
+        assertThat(kept?.hasReminder).isFalse()
+        assertThat(kept?.repeatMonths).isEqualTo(12)
+        verify { notifications.cancel("seen") }
     }
 }

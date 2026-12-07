@@ -1745,6 +1745,22 @@
         <item quantity="many">%d měsíce předem</item>
         <item quantity="other">%d měsíců předem</item>
     </plurals>
+    <string name="medical_repeat_title">Opakování</string>
+    <string name="medical_repeat_none">Neopakuje se</string>
+    <string name="medical_repeat_yearly">Každý rok</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">Každý %d měsíc</item>
+        <item quantity="few">Každé %d měsíce</item>
+        <item quantity="many">Každých %d měsíce</item>
+        <item quantity="other">Každých %d měsíců</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">Každý %d rok</item>
+        <item quantity="few">Každé %d roky</item>
+        <item quantity="many">Každých %d roku</item>
+        <item quantity="other">Každých %d let</item>
+    </plurals>
+    <string name="medical_repeat_note">Jakmile den této návštěvy uplyne, naplánuje se další se stejným připomenutím.</string>
     <string name="medical_entry_address">Adresa</string>
     <string name="medical_entry_future_date">Datum po dnešku může mít jen něco, co teprve přijde, třeba plánovaná návštěva.</string>
     <string name="medical_visit_acute">Akutní hospitalizace</string>

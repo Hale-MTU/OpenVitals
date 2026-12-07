@@ -92,4 +92,44 @@ class VisitReminderScheduleTest {
         )
         assertThat(followUp.isComplete(LocalDate.of(2026, 9, 1))).isTrue()
     }
+
+    @Test
+    fun `a repeating visit's next one comes once its day is over, on the first date not already past`() {
+        val checkUp = LocalDate.of(2026, 1, 31)
+
+        assertThat(VisitRepeats.nextDate(checkUp, 12, today = checkUp)).isNull()
+        assertThat(VisitRepeats.nextDate(checkUp, 12, today = checkUp.plusDays(1))).isEqualTo(LocalDate.of(2027, 1, 31))
+        // Months away from the app skip the dates already gone, counted from the first, so the 31st is kept.
+        assertThat(VisitRepeats.nextDate(checkUp, 3, today = LocalDate.of(2026, 8, 1))).isEqualTo(LocalDate.of(2026, 10, 31))
+        assertThat(VisitRepeats.nextDate(checkUp, 0, today = LocalDate.of(2026, 8, 1))).isNull()
+    }
+
+    @Test
+    fun `the next visit is the same one planned anew, with no time, under an id every phone agrees on`() {
+        val seen = ManualRecordDraft(
+            ManualRecordKind.VISIT,
+            name = "Annual check-up",
+            status = "finished",
+            date = LocalDate.of(2026, 3, 10),
+            time = java.time.LocalTime.of(9, 30),
+            detail = "Yearly",
+            doctor = ManualReference(ManualReference.Practitioner, "Dr Okafor", "p-1"),
+        )
+
+        assertThat(VisitRepeats.next(seen, LocalDate.of(2027, 3, 10)))
+            .isEqualTo(seen.copy(status = "planned", date = LocalDate.of(2027, 3, 10), time = null))
+        assertThat(VisitRepeats.nextId("v1")).isEqualTo(VisitRepeats.nextId("v1"))
+        assertThat(VisitRepeats.nextId("v1")).isNotEqualTo(VisitRepeats.nextId("v2"))
+    }
+
+    @Test
+    fun `a row that only repeats is kept, and loses nothing when its reminder goes`() {
+        val repeating = VisitReminder.of("v1", visit, lead = null, now = setAt, repeatMonths = 12)
+        val both = VisitReminder.of("v1", visit, VisitReminderLead(1, ReminderLeadUnit.MONTHS), setAt, repeatMonths = 12)
+
+        assertThat(repeating.isRemoved).isFalse()
+        assertThat(repeating.hasReminder).isFalse()
+        assertThat(both.withoutReminder(setAt)).isEqualTo(repeating)
+        assertThat(VisitReminderSchedule.nextAt(listOf(repeating), at("2026-09-01T12:00:00"))).isNull()
+    }
 }

@@ -19,7 +19,7 @@ class FakeVisitReminderRepository : VisitReminderRepository {
     override suspend fun save(reminder: VisitReminder) {
         val current = stored[reminder.visitId]
         if (current == null && reminder.isRemoved) return
-        if (current != null && current.lead == reminder.lead && current.remindOn == reminder.remindOn) return
+        if (current != null && current.copy(updatedAt = reminder.updatedAt, notifiedAt = reminder.notifiedAt) == reminder) return
         stored[reminder.visitId] = reminder
         changed.tryEmit(Unit)
     }

@@ -454,9 +454,10 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 - Give a visit the time it is booked for, beside its day; the visit and the visits list show it.
 - Save a phone number, an email address and a booking link for each doctor, role, clinic and place typed in.
 - Call, email or open the booking link of a visit's doctor and clinic from the visit's record; another app does the calling, so OpenVitals still uses no network.
-- Plan a follow-up from a visit typed in: a planned visit with the same doctor and clinic, one, three, six or twelve months on, or on any date.
+- Plan a follow-up from a visit typed in, planned or already seen: a planned visit with the same doctor and clinic, one, three, six or twelve months on, or on any date.
 - Set a reminder to book a planned visit, one or two weeks, a month or any number of days before it. The notification names no doctor and no visit, and opens the visit.
-- Carry visit reminders in phone-to-phone sync and in a backup, with the medical records.
+- Make a planned visit repeat every three or six months, every year or every two years. Once its day is over, the next one is planned with the same doctor, clinic, reason and reminder.
+- Carry visit reminders and repeats in phone-to-phone sync and in a backup, with the medical records.
 - Keep a copy of the imported file on the phone, chosen per import and off by default; an Apple Health export keeps only its clinical records, packed as one zip.
 - List saved documents with their date, size and record count, and open, save, share or delete each; deleting a file keeps its records.
 - Open the original document from a record that came from a kept file.

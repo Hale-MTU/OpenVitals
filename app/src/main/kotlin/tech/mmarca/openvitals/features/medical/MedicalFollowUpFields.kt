@@ -34,23 +34,26 @@ import tech.mmarca.openvitals.core.reminders.hasNotificationPermission
 import tech.mmarca.openvitals.domain.medical.FollowUpMonths
 import tech.mmarca.openvitals.domain.medical.ReminderLeadUnit
 import tech.mmarca.openvitals.domain.medical.VisitReminderLead
+import tech.mmarca.openvitals.domain.medical.VisitRepeats
 import tech.mmarca.openvitals.ui.components.InlineGrantPrompt
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 /**
  * What a planned visit adds to the form: when it follows another visit, how long after it; and
- * for every planned visit, how long before it the reminder to book it comes. [followUpFrom] is
- * the day of the visit this one follows, or null when it follows none.
+ * for every planned visit, how often it repeats and how long before it the reminder to book it
+ * comes. [followUpFrom] is the day of the visit this one follows, or null when it follows none.
  */
 @Composable
 internal fun VisitFollowUpCard(
     date: LocalDate?,
     lead: VisitReminderLead?,
+    repeatMonths: Int?,
     followUpFrom: LocalDate?,
     today: LocalDate,
     onDate: (LocalDate) -> Unit,
     onLead: (VisitReminderLead?) -> Unit,
+    onRepeat: (Int?) -> Unit,
 ) {
     OpenVitalsCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -67,12 +70,40 @@ internal fun VisitFollowUpCard(
                     }
                 }
             }
+            RepeatField(repeatMonths, onRepeat)
             ReminderLeadField(lead, onLead)
             val remindOn = date?.let { day -> lead?.takeIf { it.isValid }?.before(day) }
             if (remindOn != null) {
                 ReminderNote(remindOn, today)
             }
         }
+    }
+}
+
+/** How often the visit comes back. A repeat this build does not offer, from a sync, shows as its own chip. */
+@Composable
+private fun RepeatField(months: Int?, onRepeat: (Int?) -> Unit) {
+    Text(text = stringResource(R.string.medical_repeat_title), style = MaterialTheme.typography.labelLarge)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        FilterChip(
+            selected = months == null,
+            onClick = { onRepeat(null) },
+            label = { Text(stringResource(R.string.medical_repeat_none)) },
+        )
+        (VisitRepeats.Presets + listOfNotNull(months?.takeIf { it !in VisitRepeats.Presets })).forEach { option ->
+            FilterChip(
+                selected = months == option,
+                onClick = { onRepeat(option) },
+                label = { Text(repeatText(option)) },
+            )
+        }
+    }
+    if (months != null) {
+        Text(
+            text = stringResource(R.string.medical_repeat_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -154,6 +185,16 @@ private fun ReminderNote(remindOn: LocalDate, today: LocalDate) {
         )
     }
 }
+
+/** "Every year", "Every 6 months", in the user's language. */
+@Composable
+internal fun repeatText(months: Int): String = when {
+    months == MonthsInYear -> stringResource(R.string.medical_repeat_yearly)
+    months % MonthsInYear == 0 -> pluralStringResource(R.plurals.medical_repeat_every_years, months / MonthsInYear, months / MonthsInYear)
+    else -> pluralStringResource(R.plurals.medical_repeat_every_months, months, months)
+}
+
+private const val MonthsInYear = 12
 
 /** "2 weeks before", in the user's language. */
 @Composable

@@ -77,6 +77,28 @@ class MedicalRecordEntryViewModelTest {
     }
 
     @Test
+    fun `a planned visit saves how often it repeats, and keeps it once marked as seen while its reminder goes`() = runTest {
+        seedVisit()
+        val vm = viewModel(ManualRecordKind.VISIT)
+        vm.update { it.copy(name = "Annual check-up", status = "planned", date = LocalDate.of(2027, 3, 10)) }
+        vm.updateRepeat(12)
+        vm.updateReminder(VisitReminderLead(1, ReminderLeadUnit.MONTHS))
+        vm.save("Entered in OpenVitals")
+
+        val id = repository.records.single { it.ref.resourceType == "Encounter" && it.ref.resourceId != "e1" }.ref.resourceId
+        assertThat(reminders.stored[id]?.repeatMonths).isEqualTo(12)
+        assertThat(reminders.stored[id]?.remindOn).isEqualTo(LocalDate.of(2027, 2, 10))
+
+        val edit = viewModel(ManualRecordKind.VISIT, editId = id)
+        assertThat(edit.uiState.value.repeatMonths).isEqualTo(12)
+        edit.update { it.copy(status = "finished", date = today) }
+        edit.save("Entered in OpenVitals")
+
+        assertThat(reminders.stored[id]?.hasReminder).isFalse()
+        assertThat(reminders.stored[id]?.repeatMonths).isEqualTo(12)
+    }
+
+    @Test
     fun `an edit shows the visit's reminder, and a visit that is no longer ahead loses it`() = runTest {
         seedVisit()
         repository.add(

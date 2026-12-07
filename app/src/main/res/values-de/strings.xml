@@ -1488,6 +1488,18 @@
         <item quantity="one">%d Monat vorher</item>
         <item quantity="other">%d Monate vorher</item>
     </plurals>
+    <string name="medical_repeat_title">Wiederholung</string>
+    <string name="medical_repeat_none">Keine Wiederholung</string>
+    <string name="medical_repeat_yearly">Jedes Jahr</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">Alle %d Monate</item>
+        <item quantity="other">Alle %d Monate</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">Alle %d Jahre</item>
+        <item quantity="other">Alle %d Jahre</item>
+    </plurals>
+    <string name="medical_repeat_note">Ist der Tag dieses Termins vorbei, wird der nächste geplant, mit derselben Erinnerung.</string>
     <string name="medical_entry_address">Adresse</string>
     <string name="medical_entry_future_date">Nur etwas, das noch bevorsteht, etwa ein geplanter Besuch, kann ein Datum nach heute haben.</string>
     <string name="medical_visit_acute">Akutstationär</string>
