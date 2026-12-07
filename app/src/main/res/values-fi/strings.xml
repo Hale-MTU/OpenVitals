@@ -2047,6 +2047,9 @@
     <string name="medical_entry_doctor">Lääkäri</string>
     <string name="medical_entry_clinic">Klinikka tai sairaala</string>
     <string name="medical_entry_reference_new">Tallennetaan uutena tietueena</string>
+    <string name="medical_entry_reference_remove">Poista luettelosta</string>
+    <string name="medical_entry_reference_remove_title">Poistetaanko luettelosta?</string>
+    <string name="medical_entry_reference_remove_body">”%1$s” ei enää näy ehdotuksissa. Sen tietue puhelinnumeroineen, sähköposteineen ja varauslinkkeineen poistetaan Health Connectista. Käynnit ja muut tietueet, joissa se mainitaan, säilyttävät nimen.</string>
     <string name="medical_entry_qualification">Pätevyys</string>
     <string name="medical_entry_phone">Puhelin</string>
     <string name="medical_entry_email">Sähköposti</string>

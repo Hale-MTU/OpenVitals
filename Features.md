@@ -453,6 +453,7 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 - Edit a record typed in, keeping any fields the form does not show.
 - Give a visit the time it is booked for, beside its day; the visit and the visits list show it.
 - Save a phone number, an email address and a booking link for each doctor, role, clinic and place typed in.
+- Remove a saved doctor, clinic or place from the form's suggestions, after a confirmation; it is deleted from Health Connect, and records that name it keep the name.
 - Call, email or open the booking link of a visit's doctor and clinic from the visit's record; another app does the calling, so OpenVitals still uses no network.
 - Plan a follow-up from a visit typed in, planned or already seen: a planned visit with the same doctor and clinic, one, three, six or twelve months on, or on any date.
 - Set a reminder to book a planned visit, one or two weeks, a month or any number of days before it. The notification names no doctor and no visit, and opens the visit.

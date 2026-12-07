@@ -1701,6 +1701,9 @@
     <string name="medical_entry_doctor">Lékař</string>
     <string name="medical_entry_clinic">Klinika nebo nemocnice</string>
     <string name="medical_entry_reference_new">Uloží se jako nový záznam</string>
+    <string name="medical_entry_reference_remove">Odebrat ze seznamu</string>
+    <string name="medical_entry_reference_remove_title">Odebrat ze seznamu?</string>
+    <string name="medical_entry_reference_remove_body">„%1$s“ se už nebude nabízet. Jeho záznam i s telefonem, e-mailem a odkazem pro objednání se smaže z Health Connect. Návštěvy a další záznamy, které ho uvádějí, si jméno ponechají.</string>
     <string name="medical_entry_qualification">Kvalifikace</string>
     <string name="medical_entry_phone">Telefon</string>
     <string name="medical_entry_email">E-mail</string>

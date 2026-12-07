@@ -1995,6 +1995,9 @@
     <string name="medical_entry_doctor">Врач</string>
     <string name="medical_entry_clinic">Клиника или больница</string>
     <string name="medical_entry_reference_new">Будет сохранено как новая запись</string>
+    <string name="medical_entry_reference_remove">Убрать из списка</string>
+    <string name="medical_entry_reference_remove_title">Убрать из списка?</string>
+    <string name="medical_entry_reference_remove_body">«%1$s» больше не будет предлагаться. Его запись с телефоном, почтой и ссылкой для записи удаляется из Health Connect. Визиты и другие записи, где он указан, сохранят имя.</string>
     <string name="medical_entry_qualification">Квалификация</string>
     <string name="medical_entry_phone">Телефон</string>
     <string name="medical_entry_email">E-mail</string>

@@ -2047,6 +2047,9 @@
     <string name="medical_entry_doctor">Doctor</string>
     <string name="medical_entry_clinic">Clinic or hospital</string>
     <string name="medical_entry_reference_new">Saved as a new record</string>
+    <string name="medical_entry_reference_remove">Remove from the list</string>
+    <string name="medical_entry_reference_remove_title">Remove from the list?</string>
+    <string name="medical_entry_reference_remove_body">“%1$s” will no longer be suggested. Its record, with any phone number, email and booking link, is deleted from Health Connect. Visits and other records that name it keep the name.</string>
     <string name="medical_entry_qualification">Qualification</string>
     <string name="medical_entry_phone">Phone</string>
     <string name="medical_entry_email">Email</string>

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import java.time.LocalTime
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.medical.LabInterpretations
@@ -38,6 +40,7 @@ import tech.mmarca.openvitals.domain.medical.VisitSettings
 import tech.mmarca.openvitals.features.manualentry.ManualEntryTimePickerDialog
 import tech.mmarca.openvitals.features.manualentry.localizedTimeText
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
+import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
 import tech.mmarca.openvitals.ui.components.OptionDropdown
 import tech.mmarca.openvitals.ui.theme.Spacing
 
@@ -123,7 +126,8 @@ internal fun LabResultFields(draft: ManualRecordDraft, onChange: ((ManualRecordD
 
 /**
  * A doctor or a clinic: one of the user's own, picked from the list as they type, or a new name,
- * which the save writes as a record of its own.
+ * which the save writes as a record of its own. Each one in the list can be removed from it,
+ * after a confirmation: [onForget] deletes its record.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -133,8 +137,20 @@ internal fun ReferenceField(
     options: List<ManualReference>,
     type: String,
     onChange: (ManualReference?) -> Unit,
+    onForget: (ManualReference) -> Unit = {},
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var forgetting by remember { mutableStateOf<ManualReference?>(null) }
+    forgetting?.let { option ->
+        ForgetReferenceDialog(
+            name = option.display,
+            onDismiss = { forgetting = null },
+            onConfirm = {
+                forgetting = null
+                onForget(option)
+            },
+        )
+    }
     val text = value?.display.orEmpty()
     val matches = remember(options, text) {
         options.filter { text.isBlank() || it.display.contains(text.trim(), ignoreCase = true) }
@@ -161,10 +177,21 @@ internal fun ReferenceField(
         ExposedDropdownMenu(expanded = showMenu, onDismissRequest = { expanded = false }) {
             matches.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option.display) },
+                    // A long text pasted by mistake must not fill the menu.
+                    text = { Text(option.display, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     onClick = {
                         onChange(option)
                         expanded = false
+                    },
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
+                                expanded = false
+                                forgetting = option
+                            },
+                        ) {
+                            Icon(imageVector = Icons.Outlined.Close, contentDescription = stringResource(R.string.medical_entry_reference_remove))
+                        }
                     },
                     contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                 )
@@ -172,6 +199,21 @@ internal fun ReferenceField(
         }
     }
 }
+
+/** Asks before a saved name's record is deleted. The name is cut short, as it may be a long text pasted by mistake. */
+@Composable
+private fun ForgetReferenceDialog(name: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    val shown = if (name.length > ForgetNameLength) name.take(ForgetNameLength).trimEnd() + "…" else name
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.medical_entry_reference_remove_title)) },
+        text = { Text(stringResource(R.string.medical_entry_reference_remove_body, shown)) },
+        confirmButton = { OpenVitalsTextButton(onClick = onConfirm) { Text(stringResource(R.string.action_remove)) } },
+        dismissButton = { OpenVitalsTextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+private const val ForgetNameLength = 80
 
 @StringRes
 private fun visitSettingLabelRes(setting: String): Int = when (setting) {

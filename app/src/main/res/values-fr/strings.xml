@@ -1700,6 +1700,9 @@
     <string name="medical_entry_doctor">Médecin</string>
     <string name="medical_entry_clinic">Cabinet ou hôpital</string>
     <string name="medical_entry_reference_new">Enregistré comme nouvel élément</string>
+    <string name="medical_entry_reference_remove">Retirer de la liste</string>
+    <string name="medical_entry_reference_remove_title">Retirer de la liste ?</string>
+    <string name="medical_entry_reference_remove_body">« %1$s » ne sera plus proposé. Sa fiche, avec téléphone, e-mail et lien de réservation, est supprimée de Health Connect. Les visites et autres dossiers qui le citent gardent le nom.</string>
     <string name="medical_entry_qualification">Qualification</string>
     <string name="medical_entry_phone">Téléphone</string>
     <string name="medical_entry_email">E-mail</string>

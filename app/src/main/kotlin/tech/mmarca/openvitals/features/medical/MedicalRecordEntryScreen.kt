@@ -82,7 +82,7 @@ fun MedicalRecordEntryScreen(viewModel: MedicalRecordEntryViewModel, onDone: () 
                     if (state.needsIdentity) {
                         item { MedicalOwnerCard(state.owner, viewModel::updateOwner) }
                     }
-                    item { MedicalRecordEntryFields(draft, state.directory, LocalDate.now(), viewModel::update) }
+                    item { MedicalRecordEntryFields(draft, state.directory, LocalDate.now(), viewModel::update, viewModel::forget) }
                     if (state.takesReminder) {
                         item {
                             VisitFollowUpCard(

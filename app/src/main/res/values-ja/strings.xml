@@ -2029,6 +2029,9 @@
     <string name="medical_entry_doctor">医師</string>
     <string name="medical_entry_clinic">医療機関・病院</string>
     <string name="medical_entry_reference_new">新しい記録として保存されます</string>
+    <string name="medical_entry_reference_remove">リストから削除</string>
+    <string name="medical_entry_reference_remove_title">リストから削除しますか？</string>
+    <string name="medical_entry_reference_remove_body">「%1$s」は今後候補に表示されません。電話番号、メール、予約リンクを含むその記録は Health Connect から削除されます。それを記載した受診などの記録には名前が残ります。</string>
     <string name="medical_entry_qualification">資格</string>
     <string name="medical_entry_phone">電話番号</string>
     <string name="medical_entry_email">メール</string>

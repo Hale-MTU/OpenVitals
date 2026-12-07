@@ -1584,6 +1584,9 @@
     <string name="medical_entry_doctor">Médico</string>
     <string name="medical_entry_clinic">Clínica ou hospital</string>
     <string name="medical_entry_reference_new">Será guardado como um novo registo</string>
+    <string name="medical_entry_reference_remove">Remover da lista</string>
+    <string name="medical_entry_reference_remove_title">Remover da lista?</string>
+    <string name="medical_entry_reference_remove_body">«%1$s» deixará de ser sugerido. O seu registo, com telefone, email e ligação de marcação, é eliminado do Health Connect. As consultas e outros registos que o referem mantêm o nome.</string>
     <string name="medical_entry_qualification">Qualificação</string>
     <string name="medical_entry_phone">Telefone</string>
     <string name="medical_entry_email">Email</string>

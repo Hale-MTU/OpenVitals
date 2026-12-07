@@ -73,6 +73,14 @@ class SaveManualMedicalRecordUseCase @Inject constructor(
             .firstOrNull()?.let { Json.parseToJsonElement(it.json).jsonObject }
     }
 
+    /**
+     * Deletes a record typed in, such as a doctor the form should no longer offer. Records that
+     * name it keep the name they carry beside the reference.
+     */
+    suspend fun delete(kind: ManualRecordKind, id: String) {
+        refOf(kind, id)?.let { repository.delete(listOf(it)) }
+    }
+
     /** Where a manual record with [id] is, or would be. Null while there is no manual source. */
     suspend fun refOf(kind: ManualRecordKind, id: String): MedicalRecordRef? =
         manualSource()?.let { MedicalRecordRef(it.id, kind.resourceType, id) }

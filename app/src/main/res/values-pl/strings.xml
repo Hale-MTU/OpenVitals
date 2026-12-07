@@ -2038,6 +2038,9 @@
     <string name="medical_entry_doctor">Lekarz</string>
     <string name="medical_entry_clinic">Przychodnia lub szpital</string>
     <string name="medical_entry_reference_new">Zostanie zapisany jako nowy wpis</string>
+    <string name="medical_entry_reference_remove">Usuń z listy</string>
+    <string name="medical_entry_reference_remove_title">Usunąć z listy?</string>
+    <string name="medical_entry_reference_remove_body">„%1$s” nie będzie już podpowiadane. Jego wpis wraz z telefonem, e-mailem i linkiem do rezerwacji zostanie usunięty z Health Connect. Wizyty i inne wpisy, które go wymieniają, zachowają nazwę.</string>
     <string name="medical_entry_qualification">Kwalifikacje</string>
     <string name="medical_entry_phone">Telefon</string>
     <string name="medical_entry_email">E-mail</string>

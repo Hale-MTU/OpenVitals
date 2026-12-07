@@ -1452,6 +1452,9 @@
     <string name="medical_entry_doctor">Arst</string>
     <string name="medical_entry_clinic">Kliinik või haigla</string>
     <string name="medical_entry_reference_new">Salvestatakse uue kirjena</string>
+    <string name="medical_entry_reference_remove">Eemalda loendist</string>
+    <string name="medical_entry_reference_remove_title">Kas eemaldada loendist?</string>
+    <string name="medical_entry_reference_remove_body">„%1$s“ ei ole enam soovitusena näha. Selle kirje koos telefoni, e-posti ja broneerimislingiga kustutatakse Health Connectist. Visiidid ja muud kirjed, mis seda nimetavad, säilitavad nime.</string>
     <string name="medical_entry_qualification">Kvalifikatsioon</string>
     <string name="medical_entry_phone">Telefon</string>
     <string name="medical_entry_email">E-post</string>

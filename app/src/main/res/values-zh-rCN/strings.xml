@@ -1693,6 +1693,9 @@
     <string name="medical_entry_doctor">医生</string>
     <string name="medical_entry_clinic">诊所或医院</string>
     <string name="medical_entry_reference_new">将另存为新记录</string>
+    <string name="medical_entry_reference_remove">从列表中移除</string>
+    <string name="medical_entry_reference_remove_title">要从列表中移除吗？</string>
+    <string name="medical_entry_reference_remove_body">将不再建议“%1$s”。其记录（包括电话、电子邮件和预约链接）将从 Health Connect 中删除。提及它的就诊和其他记录会保留该名称。</string>
     <string name="medical_entry_qualification">资质</string>
     <string name="medical_entry_phone">电话</string>
     <string name="medical_entry_email">邮箱</string>

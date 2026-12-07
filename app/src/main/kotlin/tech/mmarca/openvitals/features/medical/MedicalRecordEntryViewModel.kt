@@ -23,6 +23,7 @@ import tech.mmarca.openvitals.domain.medical.ManualDirectory
 import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
 import tech.mmarca.openvitals.domain.medical.ManualRecordDraft
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
+import tech.mmarca.openvitals.domain.medical.ManualReference
 import tech.mmarca.openvitals.domain.medical.PatientIdentity
 import tech.mmarca.openvitals.domain.medical.VisitReminder
 import tech.mmarca.openvitals.domain.medical.VisitReminderLead
@@ -171,6 +172,27 @@ class MedicalRecordEntryViewModel(
         _uiState.update { it.copy(repeatMonths = months) }
     }
 
+    /**
+     * Deletes a saved doctor, clinic or place, so the form no longer offers it, as after a name
+     * typed or pasted by mistake. A field of this form that named it is emptied; other records
+     * keep the name.
+     */
+    fun forget(reference: ManualReference) {
+        val id = reference.id ?: return
+        val kind = ManualRecordKind.of(reference.type, category = null)?.takeIf { it.isDirectory } ?: return
+        viewModelScope.launch {
+            runCatching {
+                saveRecord.delete(kind, id)
+                saveRecord.directory()
+            }.onSuccess { directory ->
+                _uiState.update { state -> state.copy(directory = directory, draft = state.draft?.forgetting(id), error = null) }
+            }.onFailure { failure ->
+                if (failure is CancellationException) throw failure
+                _uiState.update { it.copy(error = failure.toScreenError(logTag = TAG)) }
+            }
+        }
+    }
+
     fun updateOwner(change: (MedicalOwnerFields) -> MedicalOwnerFields) {
         _uiState.update { it.copy(owner = change(it.owner)) }
     }
@@ -249,3 +271,10 @@ class MedicalRecordEntryViewModel(
         const val TAG = "MedicalRecordEntry"
     }
 }
+
+/** The draft without the doctor, clinic or place whose record is [id]. */
+private fun ManualRecordDraft.forgetting(id: String): ManualRecordDraft = copy(
+    doctor = doctor?.takeIf { it.id != id },
+    organization = organization?.takeIf { it.id != id },
+    place = place?.takeIf { it.id != id },
+)

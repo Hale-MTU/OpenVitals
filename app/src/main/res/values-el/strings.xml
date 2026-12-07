@@ -2078,6 +2078,9 @@
     <string name="medical_entry_doctor">Γιατρός</string>
     <string name="medical_entry_clinic">Κλινική ή νοσοκομείο</string>
     <string name="medical_entry_reference_new">Αποθηκεύτηκε ως νέα εγγραφή</string>
+    <string name="medical_entry_reference_remove">Αφαίρεση από τη λίστα</string>
+    <string name="medical_entry_reference_remove_title">Αφαίρεση από τη λίστα;</string>
+    <string name="medical_entry_reference_remove_body">Το «%1$s» δεν θα προτείνεται πλέον. Η εγγραφή του, με τηλέφωνο, email και σύνδεσμο κράτησης, διαγράφεται από το Health Connect. Οι επισκέψεις και οι άλλες εγγραφές που το αναφέρουν κρατούν το όνομα.</string>
     <string name="medical_entry_qualification">Επαγγελματικός τίτλος</string>
     <string name="medical_entry_phone">Τηλέφωνο</string>
     <string name="medical_entry_email">Email</string>

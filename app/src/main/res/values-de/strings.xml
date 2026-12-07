@@ -1452,6 +1452,9 @@
     <string name="medical_entry_doctor">Arzt</string>
     <string name="medical_entry_clinic">Praxis oder Krankenhaus</string>
     <string name="medical_entry_reference_new">Wird als neuer Eintrag gespeichert</string>
+    <string name="medical_entry_reference_remove">Aus der Liste entfernen</string>
+    <string name="medical_entry_reference_remove_title">Aus der Liste entfernen?</string>
+    <string name="medical_entry_reference_remove_body">„%1$s“ wird nicht mehr vorgeschlagen. Der Eintrag wird mit Telefonnummer, E-Mail und Buchungslink aus Health Connect gelöscht. Termine und andere Einträge, die ihn nennen, behalten den Namen.</string>
     <string name="medical_entry_qualification">Qualifikation</string>
     <string name="medical_entry_phone">Telefon</string>
     <string name="medical_entry_email">E-Mail</string>

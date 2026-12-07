@@ -2059,6 +2059,9 @@
     <string name="medical_entry_doctor">Лікар</string>
     <string name="medical_entry_clinic">Клініка або лікарня</string>
     <string name="medical_entry_reference_new">Збережено як новий запис</string>
+    <string name="medical_entry_reference_remove">Прибрати зі списку</string>
+    <string name="medical_entry_reference_remove_title">Прибрати зі списку?</string>
+    <string name="medical_entry_reference_remove_body">«%1$s» більше не пропонуватиметься. Його запис із телефоном, поштою та посиланням для запису видаляється з Health Connect. Візити й інші записи, де його вказано, збережуть ім’я.</string>
     <string name="medical_entry_qualification">Кваліфікація</string>
     <string name="medical_entry_phone">Телефон</string>
     <string name="medical_entry_email">Пошта</string>

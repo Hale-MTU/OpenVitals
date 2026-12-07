@@ -11,6 +11,7 @@ import tech.mmarca.openvitals.data.repository.contract.FakeVisitReminderReposito
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsPreferences
 import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
+import tech.mmarca.openvitals.domain.medical.ManualReference
 import tech.mmarca.openvitals.domain.medical.ReminderLeadUnit
 import tech.mmarca.openvitals.domain.medical.VisitReminder
 import tech.mmarca.openvitals.domain.medical.VisitReminderLead
@@ -96,6 +97,26 @@ class MedicalRecordEntryViewModelTest {
 
         assertThat(reminders.stored[id]?.hasReminder).isFalse()
         assertThat(reminders.stored[id]?.repeatMonths).isEqualTo(12)
+    }
+
+    @Test
+    fun `a saved doctor removed from the list is deleted, leaves the field, and is offered no more`() = runTest {
+        seedVisit()
+        val vm = viewModel(ManualRecordKind.VISIT)
+        val doctor = vm.uiState.value.directory.practitioners.single()
+        vm.update { it.copy(doctor = doctor) }
+
+        // A name typed but never saved has no record to delete.
+        vm.forget(ManualReference(ManualReference.Practitioner, "Dr New"))
+        assertThat(vm.uiState.value.directory.practitioners).containsExactly(doctor)
+
+        vm.forget(doctor)
+
+        assertThat(vm.uiState.value.directory.practitioners).isEmpty()
+        assertThat(vm.uiState.value.draft?.doctor).isNull()
+        assertThat(repository.records.none { it.ref.resourceType == "Practitioner" }).isTrue()
+        // The visit that named the doctor keeps the name it carries.
+        assertThat(repository.records.single { it.ref.resourceId == "e1" }.json).contains("Dr Okafor")
     }
 
     @Test

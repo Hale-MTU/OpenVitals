@@ -1463,6 +1463,9 @@
     <string name="medical_entry_doctor">Médico</string>
     <string name="medical_entry_clinic">Centro médico u hospital</string>
     <string name="medical_entry_reference_new">Se guardará como un registro nuevo</string>
+    <string name="medical_entry_reference_remove">Quitar de la lista</string>
+    <string name="medical_entry_reference_remove_title">¿Quitar de la lista?</string>
+    <string name="medical_entry_reference_remove_body">«%1$s» ya no se sugerirá. Su registro, con su teléfono, correo y enlace de citas, se borra de Health Connect. Las visitas y otros registros que lo nombran conservan el nombre.</string>
     <string name="medical_entry_qualification">Titulación</string>
     <string name="medical_entry_phone">Teléfono</string>
     <string name="medical_entry_email">Correo electrónico</string>

@@ -1461,6 +1461,9 @@
     <string name="medical_entry_doctor">Medico</string>
     <string name="medical_entry_clinic">Ambulatorio o ospedale</string>
     <string name="medical_entry_reference_new">Verrà salvato come nuovo record</string>
+    <string name="medical_entry_reference_remove">Rimuovi dall\'elenco</string>
+    <string name="medical_entry_reference_remove_title">Rimuovere dall\'elenco?</string>
+    <string name="medical_entry_reference_remove_body">«%1$s» non verrà più suggerito. La sua scheda, con telefono, email e link di prenotazione, viene eliminata da Health Connect. Le visite e gli altri dati che lo citano mantengono il nome.</string>
     <string name="medical_entry_qualification">Qualifica</string>
     <string name="medical_entry_phone">Telefono</string>
     <string name="medical_entry_email">Email</string>
