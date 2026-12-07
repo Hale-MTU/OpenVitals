@@ -120,7 +120,7 @@ OpenVitals currently has screens or data handling for:
 - **Medications:** the medications you take, their schedules and reminders, and a log of each dose, kept in OpenVitals on every Android version.
 - **Goals:** configurable daily goals for supported activity metrics, workout minutes, hydration, sleep, nutrition and mindfulness.
 - **Achievements:** badges and progress for daily steps, lifetime distance, floors and other supported achievement categories.
-- **Medical records (beta):** the Health Connect medical-record categories available on Android 14 and newer with a recent Health Connect module. Records can be imported, typed in by hand and exported, and a visit shows its doctor's phone, email and booking link and can plan a follow-up with a reminder. They are shown as stored; OpenVitals does not interpret their clinical meaning. The area is still in development, so review what you import.
+- **Medical records (beta):** the Health Connect medical-record categories available on Android 14 and newer with a recent Health Connect module. Records can be imported, typed in by hand and exported, and a visit holds the time it is booked for, shows its doctor's phone, email and booking link, and can plan a follow-up or repeat, with a reminder to book it. They are shown as stored; OpenVitals does not interpret their clinical meaning. The area is still in development, so review what you import.
 
 </details>
 

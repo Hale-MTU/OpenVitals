@@ -1,5 +1,49 @@
 # Changelog
 
+## 2.20.1 - 2026-12-07
+
+### English
+
+- **Voice announcements speak again.** Run announcements, workout-plan cues and the heart rate recovery test's cues had been silent since 2.5.0, because the app could not see the phone's text-to-speech engine. They speak again, in the app's language, and a line due while the engine starts is no longer dropped. Settings, Activities, Voice announcements has a Test voice button that says a sample and, when nothing is heard, why: the volume, no engine, or no voice for the language.
+- **Visits in medical records:** a visit holds the time it is booked for, shown beside its day; Plan follow-up is offered on a planned visit too; and a planned visit can repeat every 3 or 6 months, every year or every 2 years. Once its day is over, the next one is planned with the same doctor, clinic, reason and reminder.
+- **Saved doctors, clinics and places** can be removed from a visit's suggestions, for a name typed or pasted by mistake. Visits that name it keep the name.
+- **Fixes:** a visit's page no longer shows its day twice.
+
+### Espanol
+
+- **Los avisos de voz vuelven a hablar.** Los avisos de carrera, las indicaciones de los planes de entrenamiento y las de la prueba de recuperacion de la frecuencia cardiaca estaban en silencio desde 2.5.0, porque la app no veia el motor de texto a voz del telefono. Vuelven a hablar, en el idioma de la app, y un aviso que llega mientras arranca el motor ya no se pierde. Ajustes, Actividades, Anuncios de voz tiene un boton Probar voz que dice una muestra y, si no se oye nada, por que: el volumen, ningun motor o ninguna voz para el idioma.
+- **Visitas en el historial medico:** una visita guarda la hora de la cita, que se muestra junto al dia; Planificar revision tambien aparece en una visita planificada; y una visita planificada puede repetirse cada 3 o 6 meses, cada ano o cada 2 anos. Cuando pasa su dia, se planifica la siguiente con el mismo medico, centro, motivo y recordatorio.
+- **Los medicos, centros y lugares guardados** se pueden quitar de las sugerencias de una visita, para un nombre escrito o pegado por error. Las visitas que lo nombran conservan el nombre.
+- **Correcciones:** la pagina de una visita ya no muestra su dia dos veces.
+
+### Deutsch
+
+- **Sprachansagen sprechen wieder.** Laufansagen, die Hinweise der Trainingsplaene und die des Herzfrequenz-Erholungstests waren seit 2.5.0 stumm, weil die App die Sprachausgabe des Telefons nicht sah. Sie sprechen wieder, in der Sprache der App, und eine Ansage, die faellig wird, waehrend die Sprachausgabe startet, geht nicht mehr verloren. Einstellungen, Aktivitaeten, Sprachansagen hat eine Schaltflaeche Stimme testen, die ein Beispiel spricht und, wenn nichts zu hoeren ist, sagt warum: die Lautstaerke, keine Sprachausgabe oder keine Stimme fuer die Sprache.
+- **Besuche in den medizinischen Unterlagen:** ein Besuch speichert die Uhrzeit, fuer die er gebucht ist, neben dem Tag; Folgetermin planen gibt es auch bei einem geplanten Besuch; und ein geplanter Besuch kann sich alle 3 oder 6 Monate, jedes Jahr oder alle 2 Jahre wiederholen. Ist sein Tag vorbei, wird der naechste mit demselben Arzt, derselben Praxis, demselben Grund und derselben Erinnerung geplant.
+- **Gespeicherte Aerzte, Praxen und Orte** lassen sich aus den Vorschlaegen eines Besuchs entfernen, fuer einen versehentlich eingegebenen oder eingefuegten Namen. Besuche, die ihn nennen, behalten den Namen.
+- **Korrekturen:** die Seite eines Besuchs zeigt seinen Tag nicht mehr doppelt.
+
+### Italiano
+
+- **Gli annunci vocali tornano a parlare.** Gli annunci di corsa, le indicazioni dei piani di allenamento e quelle del test di recupero della frequenza cardiaca erano muti dalla 2.5.0, perche l'app non vedeva il motore di sintesi vocale del telefono. Tornano a parlare, nella lingua dell'app, e un annuncio che arriva mentre il motore si avvia non va piu perso. Impostazioni, Attivita, Annunci vocali ha un pulsante Prova la voce che pronuncia un esempio e, se non si sente nulla, dice perche: il volume, nessun motore o nessuna voce per la lingua.
+- **Visite nella cartella clinica:** una visita conserva l'ora della prenotazione, mostrata accanto al giorno; Pianifica controllo compare anche su una visita pianificata; e una visita pianificata puo ripetersi ogni 3 o 6 mesi, ogni anno o ogni 2 anni. Passato il suo giorno, viene pianificata la successiva con lo stesso medico, la stessa struttura, lo stesso motivo e lo stesso promemoria.
+- **Medici, strutture e luoghi salvati** si possono rimuovere dai suggerimenti di una visita, per un nome scritto o incollato per errore. Le visite che lo citano mantengono il nome.
+- **Correzioni:** la pagina di una visita non mostra piu il suo giorno due volte.
+
+### Eesti
+
+- **Haalteated raagivad jalle.** Jooksuteated, treeningkavade juhised ja pulsi taastumise testi juhised olid alates versioonist 2.5.0 vait, sest rakendus ei naeinud telefoni konesunteesi mootorit. Need raagivad jalle, rakenduse keeles, ja teade, mis tuleb mootori kaivitumise ajal, ei lahe enam kaotsi. Seaded, Treeningud, Haalteated sisaldab nuppu Testi haalt, mis utleb naidise ja, kui midagi kuulda pole, ka pohjuse: helitugevus, mootor puudub voi keele jaoks pole haalt.
+- **Visiidid meditsiinilistes andmetes:** visiit hoiab broneeritud kellaaega, mida naidatakse paeva korval; Plaani jarelvisiit on olemas ka planeeritud visiidil; ja planeeritud visiit voib korduda iga 3 voi 6 kuu jarel, iga aasta voi iga 2 aasta jarel. Kui selle paev on moodas, planeeritakse jargmine sama arsti, kliiniku, pohjuse ja meeldetuletusega.
+- **Salvestatud arste, kliinikuid ja kohti** saab visiidi soovitustest eemaldada, kui nimi sai kogemata sisestatud voi kleebitud. Visiidid, mis seda nimetavad, sailitavad nime.
+- **Parandused:** visiidi lehel ei ole paev enam kaks korda.
+
+### Portugues
+
+- **Os anuncios de voz voltam a falar.** Os anuncios de corrida, as indicacoes dos planos de treino e as do teste de recuperacao da frequencia cardiaca estavam em silencio desde a 2.5.0, porque a app nao via o motor de sintese de voz do telemovel. Voltam a falar, no idioma da app, e um anuncio que chega enquanto o motor arranca ja nao se perde. Definicoes, Atividades, Anuncios de voz tem um botao Testar voz que diz um exemplo e, se nada se ouvir, porque: o volume, nenhum motor ou nenhuma voz para o idioma.
+- **Consultas nos registos medicos:** uma consulta guarda a hora marcada, mostrada ao lado do dia; Planear seguimento tambem aparece numa consulta planeada; e uma consulta planeada pode repetir-se a cada 3 ou 6 meses, todos os anos ou a cada 2 anos. Quando o seu dia passa, a seguinte e planeada com o mesmo medico, clinica, motivo e lembrete.
+- **Medicos, clinicas e locais guardados** podem ser removidos das sugestoes de uma consulta, para um nome escrito ou colado por engano. As consultas que o referem mantem o nome.
+- **Correcoes:** a pagina de uma consulta ja nao mostra o dia duas vezes.
+
 ## 2.20.0 - 2026-12-06
 
 ### English
