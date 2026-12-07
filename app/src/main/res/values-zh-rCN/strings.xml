@@ -1654,6 +1654,8 @@
     <string name="medical_period_unit_months">月</string>
     <string name="medical_entry_date_not_set">未设置</string>
     <string name="medical_entry_clear_date">清除日期</string>
+    <string name="medical_entry_time">时间</string>
+    <string name="medical_entry_clear_time">清除时间</string>
     <string name="medical_entry_code_system">编码系统</string>
     <string name="medical_entry_code">编码（可选）</string>
     <string name="medical_entry_owner_title">关于你</string>
@@ -1691,6 +1693,9 @@
     <string name="medical_entry_doctor">医生</string>
     <string name="medical_entry_clinic">诊所或医院</string>
     <string name="medical_entry_reference_new">将另存为新记录</string>
+    <string name="medical_entry_reference_remove">从列表中移除</string>
+    <string name="medical_entry_reference_remove_title">要从列表中移除吗？</string>
+    <string name="medical_entry_reference_remove_body">将不再建议“%1$s”。其记录（包括电话、电子邮件和预约链接）将从 Health Connect 中删除。提及它的就诊和其他记录会保留该名称。</string>
     <string name="medical_entry_qualification">资质</string>
     <string name="medical_entry_phone">电话</string>
     <string name="medical_entry_email">邮箱</string>
@@ -1723,6 +1728,16 @@
     <plurals name="medical_followup_lead_months">
         <item quantity="other">提前 %d 个月</item>
     </plurals>
+    <string name="medical_repeat_title">重复</string>
+    <string name="medical_repeat_none">不重复</string>
+    <string name="medical_repeat_yearly">每年</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="other">每 %d 个月</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="other">每 %d 年</item>
+    </plurals>
+    <string name="medical_repeat_note">此次就诊日过后，将以相同的提醒安排下一次就诊。</string>
     <string name="medical_entry_address">地址</string>
     <string name="medical_entry_future_date">只有尚未发生的事项（如已预约的就诊）才能使用今天之后的日期。</string>
     <string name="medical_visit_acute">急症住院</string>

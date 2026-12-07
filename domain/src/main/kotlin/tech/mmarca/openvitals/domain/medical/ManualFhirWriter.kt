@@ -2,6 +2,9 @@ package tech.mmarca.openvitals.domain.medical
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -26,6 +29,7 @@ object ManualFhirWriter {
      * controls are replaced and every other field is kept, so an edit loses nothing. A medication's
      * dosage, period and reason are merged part by part, by [ManualDosageWriter].
      * [savedAt] becomes `meta.lastUpdated`, so phone-to-phone sync can tell the newer edit.
+     * A visit's time is written with the offset [zone] has on that day.
      */
     fun resource(
         draft: ManualRecordDraft,
@@ -33,6 +37,7 @@ object ManualFhirWriter {
         today: LocalDate,
         base: JsonObject? = null,
         savedAt: Instant? = null,
+        zone: ZoneId = ZoneId.systemDefault(),
     ): JsonObject {
         val start = (base ?: JsonObject(emptyMap())).without(*managedFields(draft.kind))
         val fields = LinkedHashMap<String, JsonElement>()
@@ -41,7 +46,7 @@ object ManualFhirWriter {
         val meta = (start.obj("meta") ?: JsonObject(emptyMap())).with("source", JsonPrimitive(SourceBaseUri))
         fields["meta"] = savedAt?.let { meta.with("lastUpdated", JsonPrimitive(it.truncatedTo(ChronoUnit.SECONDS).toString())) } ?: meta
         start.forEach { (key, value) -> if (key !in fields) fields[key] = value }
-        kindFields(draft, today, start, base ?: start).forEach { (key, value) -> fields[key] = value }
+        kindFields(draft, today, start, base ?: start, zone).forEach { (key, value) -> fields[key] = value }
         if (draft.kind.hasNote) {
             draft.note.trim().takeIf { it.isNotEmpty() }?.let { fields["note"] = buildJsonArray { add(text(it)) } }
         }
@@ -90,8 +95,12 @@ object ManualFhirWriter {
         identity.birthDate?.takeIf { it.isNotBlank() }?.let { put("birthDate", it) }
     }
 
-    /** A stored record read back into a form. Fields the form does not show stay in the record. */
-    fun draftOf(kind: ManualRecordKind, json: JsonObject): ManualRecordDraft = ManualDraftReader.draftOf(kind, json)
+    /**
+     * A stored record read back into a form. Fields the form does not show stay in the record. A
+     * visit's time is read on [zone]'s clock, so its day is that clock's too.
+     */
+    fun draftOf(kind: ManualRecordKind, json: JsonObject, zone: ZoneId = ZoneId.systemDefault()): ManualRecordDraft =
+        ManualDraftReader.draftOf(kind, json, zone)
 
     private fun managedFields(kind: ManualRecordKind): Array<String> = when (kind) {
         ManualRecordKind.VACCINE -> arrayOf("status", "vaccineCode", "patient", "occurrenceDateTime", "occurrenceString", "lotNumber", "note")
@@ -123,7 +132,13 @@ object ManualFhirWriter {
     }
 
     /** [start] is the stored record without the fields a form controls; [stored] still has them, for the ones merged. */
-    private fun kindFields(draft: ManualRecordDraft, today: LocalDate, start: JsonObject, stored: JsonObject): Map<String, JsonElement> {
+    private fun kindFields(
+        draft: ManualRecordDraft,
+        today: LocalDate,
+        start: JsonObject,
+        stored: JsonObject,
+        zone: ZoneId,
+    ): Map<String, JsonElement> {
         val detail = draft.detail.trim().takeIf { it.isNotEmpty() }
         val date = draft.date?.toString()
         return buildMap {
@@ -173,7 +188,7 @@ object ManualFhirWriter {
                     if (start.string("recordedDate") == null) put("recordedDate", JsonPrimitive(today.toString()))
                 }
                 ManualRecordKind.VISIT, ManualRecordKind.PROCEDURE, ManualRecordKind.LAB_RESULT ->
-                    putAll(eventFields(draft, date ?: today.toString()))
+                    putAll(eventFields(draft, visitStart(draft, zone) ?: date ?: today.toString()))
                 ManualRecordKind.VITAL_SIGN, ManualRecordKind.SOCIAL_HISTORY, ManualRecordKind.PREGNANCY ->
                     putAll(measuredFields(draft, date ?: today.toString()))
                 ManualRecordKind.PRACTITIONER,
@@ -184,6 +199,16 @@ object ManualFhirWriter {
                 -> putAll(directoryFields(draft, stored))
             }
         }
+    }
+
+    /**
+     * The start of a visit with a time: a FHIR dateTime, which needs its seconds and its offset,
+     * such as `2027-03-10T09:30:00+01:00`. Null without a day or a time.
+     */
+    private fun visitStart(draft: ManualRecordDraft, zone: ZoneId): String? {
+        val date = draft.date?.takeIf { draft.kind.hasTime } ?: return null
+        val time = draft.time ?: return null
+        return DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(ZonedDateTime.of(date, time.truncatedTo(ChronoUnit.MINUTES), zone))
     }
 
     /**

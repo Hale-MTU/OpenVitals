@@ -99,12 +99,16 @@ data class MedicalRecordDetailUiState(
     val isMedication: Boolean = false,
     /** The tracked medication this record belongs to, when there is one. Its page is then the place to edit it. */
     val trackedMedicationId: String? = null,
-    /** The reminder to book this visit, when it is a planned one that has one. */
+    /** What the app keeps for a visit: the reminder to book it and how often it repeats, when it has either. */
     val reminder: VisitReminder? = null,
 ) {
-    /** A visit typed in this app that has taken place, or was to: a follow-up can be planned from it. */
+    /** A visit typed in this app, planned or not: a follow-up can be planned from it, counted from its day. */
     val canPlanFollowUp: Boolean
-        get() = typedHere && resourceType == ManualRecordKind.VISIT.resourceType && status !in ManualRecordKind.VISIT.futureStatuses
+        get() = typedHere && resourceType == ManualRecordKind.VISIT.resourceType
+
+    /** A reminder only means something while the visit is still ahead. */
+    val showsReminder: Boolean
+        get() = reminder?.hasReminder == true && status in ManualRecordKind.VISIT.futureStatuses
 
     /** A record entered in this app's own forms, which they can edit. */
     val typedHere: Boolean get() = writtenByThisApp && sourceUri == ManualFhirWriter.SourceBaseUri
@@ -248,8 +252,7 @@ class MedicalRecordDetailViewModel(
             flag = summary.flag,
             details = summary.details.map { MedicalDetailRow(it.field, value(it.value), it.label) },
             contacts = references.mapNotNull { target -> named[target]?.let(::contactGroup) },
-            reminder = reminders?.takeIf { ref.resourceType == ManualRecordKind.VISIT.resourceType && summary.status in ManualRecordKind.VISIT.futureStatuses }
-                ?.find(ref.resourceId),
+            reminder = reminders?.takeIf { ref.resourceType == ManualRecordKind.VISIT.resourceType }?.find(ref.resourceId),
             sourceName = source?.displayName,
             sourceUri = source?.fhirBaseUri,
             writtenByThisApp = own,

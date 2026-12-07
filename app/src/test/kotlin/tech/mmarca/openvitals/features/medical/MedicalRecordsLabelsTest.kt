@@ -57,4 +57,25 @@ class MedicalRecordsLabelsTest {
         assertThat(dateFieldText(SummaryField.PERIOD, "$start – 2024", formatters)).isEqualTo("$expected – 2024")
         assertThat(dateFieldText(SummaryField.LOT_NUMBER, "2024-01-20", formatters)).isEqualTo("2024-01-20")
     }
+
+    @Test
+    fun `a visit's date shows its time on the phone's clock, and another record keeps the day as written`() {
+        val start = "2024-01-20T09:30:00+01:00"
+        val local = OffsetDateTime.parse(start).atZoneSameInstant(ZoneId.systemDefault())
+        val day = formatters.mediumDate().format(LocalDate.of(2024, 1, 20))
+
+        assertThat(FhirDate(start).recordDateText("Encounter", formatters)).isEqualTo(formatters.mediumDateTime().format(local))
+        assertThat(FhirDate("2024-01-20").recordDateText("Encounter", formatters)).isEqualTo(day)
+        assertThat(FhirDate(start).recordDateText("Observation", formatters)).isEqualTo(day)
+    }
+
+    @Test
+    fun `a visit stamped at midnight by its own clock shows the day it names, never the day before`() {
+        val day = formatters.mediumDate().format(LocalDate.of(2026, 8, 14))
+
+        // As an Estonian clinic stamps a visit: west of Tallinn this instant falls on the 13th.
+        assertThat(FhirDate("2026-08-14T00:00:00+03:00").recordDateText("Encounter", formatters)).isEqualTo(day)
+        assertThat(FhirDate("2026-08-14T00:00:00Z").recordDateText("Encounter", formatters)).isEqualTo(day)
+        assertThat(FhirDate("2026-08-14T00:00").recordDateText("Encounter", formatters)).isEqualTo(day)
+    }
 }

@@ -2008,6 +2008,8 @@
     <string name="medical_period_unit_months">Kuukaudet</string>
     <string name="medical_entry_date_not_set">Ei asetettu</string>
     <string name="medical_entry_clear_date">Tyhjennä päivämäärä</string>
+    <string name="medical_entry_time">Kellonaika</string>
+    <string name="medical_entry_clear_time">Tyhjennä kellonaika</string>
     <string name="medical_entry_code_system">Koodisto</string>
     <string name="medical_entry_code">Koodi (valinnainen)</string>
     <string name="medical_entry_owner_title">Sinusta</string>
@@ -2045,6 +2047,9 @@
     <string name="medical_entry_doctor">Lääkäri</string>
     <string name="medical_entry_clinic">Klinikka tai sairaala</string>
     <string name="medical_entry_reference_new">Tallennetaan uutena tietueena</string>
+    <string name="medical_entry_reference_remove">Poista luettelosta</string>
+    <string name="medical_entry_reference_remove_title">Poistetaanko luettelosta?</string>
+    <string name="medical_entry_reference_remove_body">”%1$s” ei enää näy ehdotuksissa. Sen tietue puhelinnumeroineen, sähköposteineen ja varauslinkkeineen poistetaan Health Connectista. Käynnit ja muut tietueet, joissa se mainitaan, säilyttävät nimen.</string>
     <string name="medical_entry_qualification">Pätevyys</string>
     <string name="medical_entry_phone">Puhelin</string>
     <string name="medical_entry_email">Sähköposti</string>
@@ -2081,6 +2086,18 @@
         <item quantity="one">%d kuukausi ennen</item>
         <item quantity="other">%d kuukautta ennen</item>
     </plurals>
+    <string name="medical_repeat_title">Toistuu</string>
+    <string name="medical_repeat_none">Ei toistu</string>
+    <string name="medical_repeat_yearly">Joka vuosi</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">%d kuukauden välein</item>
+        <item quantity="other">%d kuukauden välein</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">%d vuoden välein</item>
+        <item quantity="other">%d vuoden välein</item>
+    </plurals>
+    <string name="medical_repeat_note">Kun tämän käynnin päivä on ohi, seuraava suunnitellaan samalla muistutuksella.</string>
     <string name="medical_entry_address">Osoite</string>
     <string name="medical_entry_future_date">Vain tulossa olevalla, kuten suunnitellulla käynnillä, voi olla tämän päivän jälkeinen päivämäärä.</string>
     <string name="medical_visit_acute">Akuutti osastohoito</string>

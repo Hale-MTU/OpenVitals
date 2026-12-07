@@ -49,7 +49,7 @@ private val Criticalities = listOf("low", "high", "unable-to-assess")
 
 /**
  * One kind's fields. Names are free text; a code is optional and nothing is looked up. A doctor
- * or clinic is picked from [directory] or typed as a new name.
+ * or clinic is picked from [directory] or typed as a new name, and [onForget] removes one from it.
  */
 @Composable
 internal fun MedicalRecordEntryFields(
@@ -57,6 +57,7 @@ internal fun MedicalRecordEntryFields(
     directory: ManualDirectory,
     today: LocalDate,
     onChange: ((ManualRecordDraft) -> ManualRecordDraft) -> Unit,
+    onForget: (ManualReference) -> Unit = {},
 ) {
     val kind = draft.kind
     val measureLabel = draft.measure?.let { stringResource(measureLabelRes(it)) }
@@ -97,6 +98,9 @@ internal fun MedicalRecordEntryFields(
                     allowFuture = draft.status in kind.futureStatuses,
                     onChange = { date -> onChange { it.copy(date = date) } },
                 )
+                if (kind.hasTime) {
+                    EntryTimeField(time = draft.time, onChange = { time -> onChange { it.copy(time = time) } })
+                }
                 if (draft.hasFutureDate(today)) {
                     Text(
                         text = stringResource(R.string.medical_entry_future_date),
@@ -156,7 +160,7 @@ internal fun MedicalRecordEntryFields(
                     onSelect = { criticality -> onChange { it.copy(criticality = criticality) } },
                 )
             }
-            ReferenceFields(draft, directory, onChange)
+            ReferenceFields(draft, directory, onChange, onForget)
             if (kind.isDirectory) {
                 ContactFields(draft, onChange)
             }
@@ -222,6 +226,7 @@ private fun ReferenceFields(
     draft: ManualRecordDraft,
     directory: ManualDirectory,
     onChange: ((ManualRecordDraft) -> ManualRecordDraft) -> Unit,
+    onForget: (ManualReference) -> Unit,
 ) {
     doctorLabelRes(draft.kind)?.let { labelRes ->
         ReferenceField(
@@ -230,6 +235,7 @@ private fun ReferenceFields(
             options = directory.practitioners,
             type = ManualReference.Practitioner,
             onChange = { doctor -> onChange { it.copy(doctor = doctor) } },
+            onForget = onForget,
         )
     }
     organizationLabelRes(draft.kind)?.let { labelRes ->
@@ -239,6 +245,7 @@ private fun ReferenceFields(
             options = directory.organizations,
             type = ManualReference.Organization,
             onChange = { organization -> onChange { it.copy(organization = organization) } },
+            onForget = onForget,
         )
     }
     placeLabelRes(draft.kind)?.let { labelRes ->
@@ -248,6 +255,7 @@ private fun ReferenceFields(
             options = directory.locations,
             type = ManualReference.Location,
             onChange = { place -> onChange { it.copy(place = place) } },
+            onForget = onForget,
         )
     }
 }

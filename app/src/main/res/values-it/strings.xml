@@ -1422,6 +1422,8 @@
     <string name="medical_period_unit_months">Mesi</string>
     <string name="medical_entry_date_not_set">Non impostata</string>
     <string name="medical_entry_clear_date">Cancella data</string>
+    <string name="medical_entry_time">Ora</string>
+    <string name="medical_entry_clear_time">Cancella ora</string>
     <string name="medical_entry_code_system">Sistema di codifica</string>
     <string name="medical_entry_code">Codice (facoltativo)</string>
     <string name="medical_entry_owner_title">Su di te</string>
@@ -1459,6 +1461,9 @@
     <string name="medical_entry_doctor">Medico</string>
     <string name="medical_entry_clinic">Ambulatorio o ospedale</string>
     <string name="medical_entry_reference_new">Verrà salvato come nuovo record</string>
+    <string name="medical_entry_reference_remove">Rimuovi dall\'elenco</string>
+    <string name="medical_entry_reference_remove_title">Rimuovere dall\'elenco?</string>
+    <string name="medical_entry_reference_remove_body">«%1$s» non verrà più suggerito. La sua scheda, con telefono, email e link di prenotazione, viene eliminata da Health Connect. Le visite e gli altri dati che lo citano mantengono il nome.</string>
     <string name="medical_entry_qualification">Qualifica</string>
     <string name="medical_entry_phone">Telefono</string>
     <string name="medical_entry_email">Email</string>
@@ -1499,6 +1504,20 @@
         <item quantity="many">%d mesi prima</item>
         <item quantity="other">%d mesi prima</item>
     </plurals>
+    <string name="medical_repeat_title">Ripetizione</string>
+    <string name="medical_repeat_none">Non si ripete</string>
+    <string name="medical_repeat_yearly">Ogni anno</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">Ogni %d mese</item>
+        <item quantity="many">Ogni %d mesi</item>
+        <item quantity="other">Ogni %d mesi</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">Ogni %d anno</item>
+        <item quantity="many">Ogni %d anni</item>
+        <item quantity="other">Ogni %d anni</item>
+    </plurals>
+    <string name="medical_repeat_note">Passato il giorno di questa visita, viene pianificata la successiva, con lo stesso promemoria.</string>
     <string name="medical_entry_address">Indirizzo</string>
     <string name="medical_entry_future_date">Solo qualcosa ancora da venire, come una visita programmata, può avere una data successiva a oggi.</string>
     <string name="medical_visit_acute">Ricovero acuto</string>

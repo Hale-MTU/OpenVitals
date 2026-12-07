@@ -1998,6 +1998,8 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medical_period_unit_months">Meses</string>
     <string name="medical_entry_date_not_set">Sen indicar</string>
     <string name="medical_entry_clear_date">Borrar data</string>
+    <string name="medical_entry_time">Hora</string>
+    <string name="medical_entry_clear_time">Borrar hora</string>
     <string name="medical_entry_code_system">Sistema de códigos</string>
     <string name="medical_entry_code">Código (opcional)</string>
     <string name="medical_entry_owner_title">Sobre ti</string>
@@ -2035,6 +2037,9 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medical_entry_doctor">Médico</string>
     <string name="medical_entry_clinic">Centro médico ou hospital</string>
     <string name="medical_entry_reference_new">Gardarase como un rexistro novo</string>
+    <string name="medical_entry_reference_remove">Quitar da lista</string>
+    <string name="medical_entry_reference_remove_title">Quitar da lista?</string>
+    <string name="medical_entry_reference_remove_body">«%1$s» xa non se suxerirá. O seu rexistro, co teléfono, o correo e a ligazón de citas, bórrase de Health Connect. As visitas e outros rexistros que o nomean conservan o nome.</string>
     <string name="medical_entry_qualification">Titulación</string>
     <string name="medical_entry_phone">Teléfono</string>
     <string name="medical_entry_email">Correo electrónico</string>
@@ -2071,6 +2076,18 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
         <item quantity="one">%d mes antes</item>
         <item quantity="other">%d meses antes</item>
     </plurals>
+    <string name="medical_repeat_title">Repítese</string>
+    <string name="medical_repeat_none">Non se repite</string>
+    <string name="medical_repeat_yearly">Cada ano</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">Cada %d mes</item>
+        <item quantity="other">Cada %d meses</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">Cada %d ano</item>
+        <item quantity="other">Cada %d anos</item>
+    </plurals>
+    <string name="medical_repeat_note">Cando pase o día desta visita, planificarase a seguinte, co mesmo recordatorio.</string>
     <string name="medical_entry_address">Enderezo</string>
     <string name="medical_entry_future_date">Só algo que aínda está por chegar, como unha visita programada, pode ter unha data posterior a hoxe.</string>
     <string name="medical_visit_acute">Hospitalización aguda</string>

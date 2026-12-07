@@ -23,6 +23,7 @@ import java.time.format.DateTimeFormatter
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.domain.medical.FhirDate
+import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.medical.SummaryField
 import tech.mmarca.openvitals.domain.model.MedicalCategory
 import tech.mmarca.openvitals.domain.model.MedicalCategoryBlock
@@ -211,6 +212,24 @@ private fun dateTimeText(text: String, formatters: DateTimeFormatterProvider): S
         .getOrElse { FhirDate(text).displayText(formatters.mediumDate()) }
 
 private const val PeriodSeparator = " – "
+
+/**
+ * A record's date as its list row and its page show it. A visit's time shows beside its day, on
+ * the phone's clock, as an appointment is booked for a time. A visit stamped at midnight by its
+ * own clock, as many clinics stamp a bare day, shows its day as written: on the phone's clock it
+ * could fall on the day before. Other records always show their day as written.
+ */
+internal fun FhirDate.recordDateText(resourceType: String, formatters: DateTimeFormatterProvider): String =
+    if (resourceType == ManualRecordKind.VISIT.resourceType && text.length > FullDateLength && !isMidnightStamp()) {
+        dateTimeText(text, formatters)
+    } else {
+        displayText(formatters.mediumDate())
+    }
+
+/** A dateTime whose time, by its own clock, is midnight: a day written with a time. */
+private fun FhirDate.isMidnightStamp(): Boolean = MidnightStamp.matches(text.drop(FullDateLength))
+
+private val MidnightStamp = Regex("T00:00(:00(\\.0+)?)?(Z|[+-]\\d{2}:\\d{2})?")
 
 /** A full date in the locale's format. A partial one, such as "2020", shows as written. */
 internal fun FhirDate.displayText(formatter: DateTimeFormatter): String =

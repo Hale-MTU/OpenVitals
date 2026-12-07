@@ -9,9 +9,11 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 /**
- * The reminder to book one planned visit. Health Connect holds the visit and has no field for a
- * reminder. The lead and the day are null once the reminder is removed: the row stays, so a sync
- * does not bring it back. `notified_at_millis` is this phone's own and never travels.
+ * The reminder to book one planned visit, and how often the visit repeats. Health Connect holds
+ * the visit and has no field for either. The lead and the day are null when there is no
+ * reminder, and `repeat_months` when the visit does not repeat; a row with neither is removed,
+ * and stays, so a sync does not bring it back. `notified_at_millis` is this phone's own and
+ * never travels.
  */
 @Entity(tableName = "visit_reminders")
 data class VisitReminderEntity(
@@ -21,6 +23,7 @@ data class VisitReminderEntity(
     @ColumnInfo(name = "remind_on_epoch_day") val remindOnEpochDay: Long?,
     @ColumnInfo(name = "updated_at_millis") val updatedAtMillis: Long,
     @ColumnInfo(name = "notified_at_millis") val notifiedAtMillis: Long?,
+    @ColumnInfo(name = "repeat_months") val repeatMonths: Int? = null,
 )
 
 @Dao

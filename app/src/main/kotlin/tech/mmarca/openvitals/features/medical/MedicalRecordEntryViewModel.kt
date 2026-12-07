@@ -23,6 +23,7 @@ import tech.mmarca.openvitals.domain.medical.ManualDirectory
 import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
 import tech.mmarca.openvitals.domain.medical.ManualRecordDraft
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
+import tech.mmarca.openvitals.domain.medical.ManualReference
 import tech.mmarca.openvitals.domain.medical.PatientIdentity
 import tech.mmarca.openvitals.domain.medical.VisitReminder
 import tech.mmarca.openvitals.domain.medical.VisitReminderLead
@@ -61,6 +62,8 @@ data class MedicalRecordEntryUiState(
     val error: ScreenError? = null,
     /** How long before a planned visit its reminder comes, or null for none. */
     val reminderLead: VisitReminderLead? = null,
+    /** How many months after a visit the next one is planned, or null when it does not repeat. */
+    val repeatMonths: Int? = null,
     /** The day of the visit a new planned visit follows, or null when it follows none. */
     val followUpFrom: LocalDate? = null,
 ) {
@@ -131,8 +134,8 @@ class MedicalRecordEntryViewModel(
                     ?: followed?.followUp(today())
                     ?: ManualRecordDraft(kind, date = today().takeIf { kind.needsDate })
                 val directory = saveRecord.directory()
-                val lead = editId?.takeIf { kind == ManualRecordKind.VISIT }?.let { reminders?.find(it)?.lead }
-                Loaded(canWrite, needsIdentity, draft, directory, lead, followed?.let { it.date ?: today() })
+                val kept = editId?.takeIf { kind == ManualRecordKind.VISIT }?.let { reminders?.find(it) }
+                Loaded(canWrite, needsIdentity, draft, directory, kept, followed?.let { it.date ?: today() })
             }.onSuccess { loaded ->
                 if (!isCurrent) return@load
                 _uiState.update {
@@ -143,7 +146,8 @@ class MedicalRecordEntryViewModel(
                         draft = loaded.draft,
                         directory = loaded.directory,
                         // A load after access was granted keeps what the user has chosen since.
-                        reminderLead = if (it.draft == null) loaded.reminderLead else it.reminderLead,
+                        reminderLead = if (it.draft == null) loaded.kept?.lead else it.reminderLead,
+                        repeatMonths = if (it.draft == null) loaded.kept?.repeatMonths else it.repeatMonths,
                         followUpFrom = loaded.followUpFrom,
                         error = null,
                     )
@@ -162,6 +166,31 @@ class MedicalRecordEntryViewModel(
 
     fun updateReminder(lead: VisitReminderLead?) {
         _uiState.update { it.copy(reminderLead = lead) }
+    }
+
+    fun updateRepeat(months: Int?) {
+        _uiState.update { it.copy(repeatMonths = months) }
+    }
+
+    /**
+     * Deletes a saved doctor, clinic or place, so the form no longer offers it, as after a name
+     * typed or pasted by mistake. A field of this form that named it is emptied; other records
+     * keep the name.
+     */
+    fun forget(reference: ManualReference) {
+        val id = reference.id ?: return
+        val kind = ManualRecordKind.of(reference.type, category = null)?.takeIf { it.isDirectory } ?: return
+        viewModelScope.launch {
+            runCatching {
+                saveRecord.delete(kind, id)
+                saveRecord.directory()
+            }.onSuccess { directory ->
+                _uiState.update { state -> state.copy(directory = directory, draft = state.draft?.forgetting(id), error = null) }
+            }.onFailure { failure ->
+                if (failure is CancellationException) throw failure
+                _uiState.update { it.copy(error = failure.toScreenError(logTag = TAG)) }
+            }
+        }
     }
 
     fun updateOwner(change: (MedicalOwnerFields) -> MedicalOwnerFields) {
@@ -213,14 +242,16 @@ class MedicalRecordEntryViewModel(
 
     /**
      * A planned visit keeps the reminder the form says; a visit that is no longer ahead, or whose
-     * reminder was taken off, loses the one it had.
+     * reminder was taken off, loses the one it had. The repeat stays whatever the status: a visit
+     * marked as seen still plans the next one once its day is over.
      */
     private suspend fun saveReminder(visitId: String, draft: ManualRecordDraft, state: MedicalRecordEntryUiState) {
         val reminders = reminders?.takeIf { draft.kind == ManualRecordKind.VISIT } ?: return
         val lead = state.reminderLead?.takeIf { state.takesReminder }
+        val repeat = state.repeatMonths
         val date = draft.date
-        if (lead != null && date != null) {
-            reminders.save(VisitReminder.of(visitId, date, lead, Instant.now()))
+        if ((lead != null || repeat != null) && date != null) {
+            reminders.save(VisitReminder.of(visitId, date, lead, Instant.now(), repeatMonths = repeat))
         } else {
             reminders.remove(visitId, Instant.now())
         }
@@ -231,7 +262,8 @@ class MedicalRecordEntryViewModel(
         val needsIdentity: Boolean,
         val draft: ManualRecordDraft,
         val directory: ManualDirectory,
-        val reminderLead: VisitReminderLead?,
+        /** What the app keeps for the visit being edited: its reminder and its repeat. */
+        val kept: VisitReminder?,
         val followUpFrom: LocalDate?,
     )
 
@@ -239,3 +271,10 @@ class MedicalRecordEntryViewModel(
         const val TAG = "MedicalRecordEntry"
     }
 }
+
+/** The draft without the doctor, clinic or place whose record is [id]. */
+private fun ManualRecordDraft.forgetting(id: String): ManualRecordDraft = copy(
+    doctor = doctor?.takeIf { it.id != id },
+    organization = organization?.takeIf { it.id != id },
+    place = place?.takeIf { it.id != id },
+)

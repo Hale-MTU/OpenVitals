@@ -442,4 +442,24 @@
         <item quantity="many">قبل %d شهرًا</item>
         <item quantity="other">قبل %d شهر</item>
     </plurals>
+    <string name="medical_repeat_title">التكرار</string>
+    <string name="medical_repeat_none">لا يتكرر</string>
+    <string name="medical_repeat_yearly">كل سنة</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="zero">كل %d شهر</item>
+        <item quantity="one">كل %d شهر</item>
+        <item quantity="two">كل %d شهر</item>
+        <item quantity="few">كل %d أشهر</item>
+        <item quantity="many">كل %d شهرًا</item>
+        <item quantity="other">كل %d شهر</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="zero">كل %d سنة</item>
+        <item quantity="one">كل %d سنة</item>
+        <item quantity="two">كل %d سنة</item>
+        <item quantity="few">كل %d سنوات</item>
+        <item quantity="many">كل %d سنة</item>
+        <item quantity="other">كل %d سنة</item>
+    </plurals>
+    <string name="medical_repeat_note">عند انقضاء يوم هذه الزيارة، تُخطَّط الزيارة التالية بالتذكير نفسه.</string>
 </resources>

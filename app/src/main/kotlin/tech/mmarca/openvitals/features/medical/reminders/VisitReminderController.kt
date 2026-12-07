@@ -3,6 +3,8 @@ package tech.mmarca.openvitals.features.medical.reminders
 import android.content.Context
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.Instant
+import java.time.LocalDate
 import java.time.ZonedDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -21,6 +23,7 @@ import tech.mmarca.openvitals.data.repository.contract.VisitReminderRepository
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.medical.VisitReminderSchedule
 import tech.mmarca.openvitals.domain.medical.string
+import tech.mmarca.openvitals.domain.usecase.PlanRepeatingVisitsUseCase
 import tech.mmarca.openvitals.domain.usecase.SaveManualMedicalRecordUseCase
 
 /**
@@ -33,7 +36,9 @@ import tech.mmarca.openvitals.domain.usecase.SaveManualMedicalRecordUseCase
  * form, a deleted visit, a sync. Every path runs behind one mutex, so two looks never overlap.
  *
  * [plannedVisits] says which of the given visits are still there and still planned, or null when
- * that cannot be said. It reads medical records, so only the foreground path asks it.
+ * that cannot be said. [planRepeats] plans the next visit of each repeating one whose day is
+ * over, from that day and that moment. Both read medical records, so only the foreground path
+ * asks them.
  */
 @Singleton
 class VisitReminderController(
@@ -43,6 +48,7 @@ class VisitReminderController(
     dispatcherProvider: DispatcherProvider,
     private val canNotify: () -> Boolean,
     private val plannedVisits: suspend (List<String>) -> Set<String>?,
+    private val planRepeats: suspend (LocalDate, Instant) -> Unit = { _, _ -> },
     private val clock: () -> ZonedDateTime = ZonedDateTime::now,
 ) {
 
@@ -55,6 +61,7 @@ class VisitReminderController(
         dispatcherProvider: DispatcherProvider,
         medicalRecords: MedicalRecordsRepository,
         manualRecords: SaveManualMedicalRecordUseCase,
+        repeats: PlanRepeatingVisitsUseCase,
     ) : this(
         repository = repository,
         notifications = notifications,
@@ -62,6 +69,7 @@ class VisitReminderController(
         dispatcherProvider = dispatcherProvider,
         canNotify = { hasNotificationPermission(context) },
         plannedVisits = { ids -> plannedVisits(ids, medicalRecords, manualRecords) },
+        planRepeats = { today, now -> repeats(today, now) },
     )
 
     private val scope = CoroutineScope(SupervisorJob() + dispatcherProvider.io)
@@ -75,11 +83,16 @@ class VisitReminderController(
 
     /**
      * Arms the alarm again from what is stored. With [checkVisits], as when the app comes to the
-     * foreground, a reminder whose visit is gone or no longer planned is removed first. A receiver
-     * leaves it off: it does not hold a broadcast for a read of medical records.
+     * foreground, the visits are looked at first: a repeating one whose day is over plans the next,
+     * and a reminder whose visit is gone or no longer planned is removed. A receiver leaves it off:
+     * it does not hold a broadcast for a read of medical records.
      */
     fun restoreSchedule(checkVisits: Boolean = false, onComplete: () -> Unit = {}) = run(onComplete) {
-        if (checkVisits) removeForChangedVisits()
+        if (checkVisits) {
+            // A repeat that cannot be planned now is tried again next time; the reminders still get their look.
+            safely { clock().let { now -> planRepeats(now.toLocalDate(), now.toInstant()) } }
+            removeForChangedVisits()
+        }
         look()
     }
 
@@ -124,14 +137,19 @@ class VisitReminderController(
         if (next == null) alarms.cancel() else alarms.schedule(next.toInstant().toEpochMilli())
     }
 
+    /** A visit that repeats keeps its repeat: only the reminder goes. */
     private suspend fun removeForChangedVisits() {
         val now = clock()
-        val pending = repository.all().filter { VisitReminderSchedule.isPending(it, now) }.map { it.visitId }
+        val pending = repository.all().filter { VisitReminderSchedule.isPending(it, now) }.associateBy { it.visitId }
         if (pending.isEmpty()) return
-        val planned = plannedVisits(pending) ?: return
-        (pending - planned).forEach { visitId ->
-            repository.remove(visitId, now.toInstant())
-            notifications.cancel(visitId)
+        val planned = plannedVisits(pending.keys.toList()) ?: return
+        (pending - planned).values.forEach { reminder ->
+            if (reminder.repeatMonths != null) {
+                repository.save(reminder.withoutReminder(now.toInstant()))
+            } else {
+                repository.remove(reminder.visitId, now.toInstant())
+            }
+            notifications.cancel(reminder.visitId)
         }
     }
 

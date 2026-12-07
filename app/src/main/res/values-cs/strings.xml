@@ -1662,6 +1662,8 @@
     <string name="medical_period_unit_months">Měsíce</string>
     <string name="medical_entry_date_not_set">Nezadáno</string>
     <string name="medical_entry_clear_date">Vymazat datum</string>
+    <string name="medical_entry_time">Čas</string>
+    <string name="medical_entry_clear_time">Vymazat čas</string>
     <string name="medical_entry_code_system">Systém kódu</string>
     <string name="medical_entry_code">Kód (nepovinné)</string>
     <string name="medical_entry_owner_title">O vás</string>
@@ -1699,6 +1701,9 @@
     <string name="medical_entry_doctor">Lékař</string>
     <string name="medical_entry_clinic">Klinika nebo nemocnice</string>
     <string name="medical_entry_reference_new">Uloží se jako nový záznam</string>
+    <string name="medical_entry_reference_remove">Odebrat ze seznamu</string>
+    <string name="medical_entry_reference_remove_title">Odebrat ze seznamu?</string>
+    <string name="medical_entry_reference_remove_body">„%1$s“ se už nebude nabízet. Jeho záznam i s telefonem, e-mailem a odkazem pro objednání se smaže z Health Connect. Návštěvy a další záznamy, které ho uvádějí, si jméno ponechají.</string>
     <string name="medical_entry_qualification">Kvalifikace</string>
     <string name="medical_entry_phone">Telefon</string>
     <string name="medical_entry_email">E-mail</string>
@@ -1743,6 +1748,22 @@
         <item quantity="many">%d měsíce předem</item>
         <item quantity="other">%d měsíců předem</item>
     </plurals>
+    <string name="medical_repeat_title">Opakování</string>
+    <string name="medical_repeat_none">Neopakuje se</string>
+    <string name="medical_repeat_yearly">Každý rok</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">Každý %d měsíc</item>
+        <item quantity="few">Každé %d měsíce</item>
+        <item quantity="many">Každých %d měsíce</item>
+        <item quantity="other">Každých %d měsíců</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">Každý %d rok</item>
+        <item quantity="few">Každé %d roky</item>
+        <item quantity="many">Každých %d roku</item>
+        <item quantity="other">Každých %d let</item>
+    </plurals>
+    <string name="medical_repeat_note">Jakmile den této návštěvy uplyne, naplánuje se další se stejným připomenutím.</string>
     <string name="medical_entry_address">Adresa</string>
     <string name="medical_entry_future_date">Datum po dnešku může mít jen něco, co teprve přijde, třeba plánovaná návštěva.</string>
     <string name="medical_visit_acute">Akutní hospitalizace</string>

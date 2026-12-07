@@ -2039,6 +2039,8 @@
     <string name="medical_period_unit_months">Μήνες</string>
     <string name="medical_entry_date_not_set">Δεν έχει οριστεί</string>
     <string name="medical_entry_clear_date">Εκκαθάριση ημερομηνίας</string>
+    <string name="medical_entry_time">Ώρα</string>
+    <string name="medical_entry_clear_time">Εκκαθάριση ώρας</string>
     <string name="medical_entry_code_system">Σύστημα κωδικοποίησης</string>
     <string name="medical_entry_code">Κωδικός (προαιρετικό)</string>
     <string name="medical_entry_owner_title">Σχετικά με εσάς</string>
@@ -2076,6 +2078,9 @@
     <string name="medical_entry_doctor">Γιατρός</string>
     <string name="medical_entry_clinic">Κλινική ή νοσοκομείο</string>
     <string name="medical_entry_reference_new">Αποθηκεύτηκε ως νέα εγγραφή</string>
+    <string name="medical_entry_reference_remove">Αφαίρεση από τη λίστα</string>
+    <string name="medical_entry_reference_remove_title">Αφαίρεση από τη λίστα;</string>
+    <string name="medical_entry_reference_remove_body">Το «%1$s» δεν θα προτείνεται πλέον. Η εγγραφή του, με τηλέφωνο, email και σύνδεσμο κράτησης, διαγράφεται από το Health Connect. Οι επισκέψεις και οι άλλες εγγραφές που το αναφέρουν κρατούν το όνομα.</string>
     <string name="medical_entry_qualification">Επαγγελματικός τίτλος</string>
     <string name="medical_entry_phone">Τηλέφωνο</string>
     <string name="medical_entry_email">Email</string>
@@ -2112,6 +2117,18 @@
         <item quantity="one">%d μήνα πριν</item>
         <item quantity="other">%d μήνες πριν</item>
     </plurals>
+    <string name="medical_repeat_title">Επανάληψη</string>
+    <string name="medical_repeat_none">Δεν επαναλαμβάνεται</string>
+    <string name="medical_repeat_yearly">Κάθε χρόνο</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">Κάθε %d μήνα</item>
+        <item quantity="other">Κάθε %d μήνες</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">Κάθε %d χρόνο</item>
+        <item quantity="other">Κάθε %d χρόνια</item>
+    </plurals>
+    <string name="medical_repeat_note">Όταν περάσει η ημέρα αυτής της επίσκεψης, προγραμματίζεται η επόμενη, με την ίδια υπενθύμιση.</string>
     <string name="medical_entry_address">Διεύθυνση</string>
     <string name="medical_entry_future_date">Μόνο κάτι που πρόκειται να συμβεί, όπως μια προγραμματισμένη επίσκεψη, μπορεί να έχει ημερομηνία μετά τη σημερινή.</string>
     <string name="medical_visit_acute">Οξεία νοσηλεία</string>

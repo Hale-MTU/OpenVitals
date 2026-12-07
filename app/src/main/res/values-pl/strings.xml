@@ -1999,6 +1999,8 @@
     <string name="medical_period_unit_months">Miesiące</string>
     <string name="medical_entry_date_not_set">Nie ustawiono</string>
     <string name="medical_entry_clear_date">Wyczyść datę</string>
+    <string name="medical_entry_time">Godzina</string>
+    <string name="medical_entry_clear_time">Wyczyść godzinę</string>
     <string name="medical_entry_code_system">System kodów</string>
     <string name="medical_entry_code">Kod (opcjonalnie)</string>
     <string name="medical_entry_owner_title">O Tobie</string>
@@ -2036,6 +2038,9 @@
     <string name="medical_entry_doctor">Lekarz</string>
     <string name="medical_entry_clinic">Przychodnia lub szpital</string>
     <string name="medical_entry_reference_new">Zostanie zapisany jako nowy wpis</string>
+    <string name="medical_entry_reference_remove">Usuń z listy</string>
+    <string name="medical_entry_reference_remove_title">Usunąć z listy?</string>
+    <string name="medical_entry_reference_remove_body">„%1$s” nie będzie już podpowiadane. Jego wpis wraz z telefonem, e-mailem i linkiem do rezerwacji zostanie usunięty z Health Connect. Wizyty i inne wpisy, które go wymieniają, zachowają nazwę.</string>
     <string name="medical_entry_qualification">Kwalifikacje</string>
     <string name="medical_entry_phone">Telefon</string>
     <string name="medical_entry_email">E-mail</string>
@@ -2080,6 +2085,22 @@
         <item quantity="many">%d miesięcy wcześniej</item>
         <item quantity="other">%d miesiąca wcześniej</item>
     </plurals>
+    <string name="medical_repeat_title">Powtarzanie</string>
+    <string name="medical_repeat_none">Nie powtarza się</string>
+    <string name="medical_repeat_yearly">Co roku</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">Co %d miesiąc</item>
+        <item quantity="few">Co %d miesiące</item>
+        <item quantity="many">Co %d miesięcy</item>
+        <item quantity="other">Co %d miesiąca</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">Co %d rok</item>
+        <item quantity="few">Co %d lata</item>
+        <item quantity="many">Co %d lat</item>
+        <item quantity="other">Co %d roku</item>
+    </plurals>
+    <string name="medical_repeat_note">Gdy dzień tej wizyty minie, zostanie zaplanowana kolejna, z tym samym przypomnieniem.</string>
     <string name="medical_entry_address">Adres</string>
     <string name="medical_entry_future_date">Datę późniejszą niż dziś może mieć tylko coś, co dopiero nastąpi, np. zaplanowana wizyta.</string>
     <string name="medical_visit_acute">Hospitalizacja ostra</string>

@@ -151,7 +151,7 @@ class MedicalRecordDetailViewModelTest {
     }
 
     @Test
-    fun `a visit typed here offers a follow-up, and a planned one shows its reminder, which goes with it when deleted`() = runTest {
+    fun `a visit typed here offers a follow-up, planned or not, and a planned one shows its reminder, which goes with it when deleted`() = runTest {
         repository.addSource("manual", "Entered in OpenVitals", baseUri = ManualFhirWriter.SourceBaseUri)
         repository.add("manual", "Encounter", "seen", """{"resourceType":"Encounter","id":"seen","status":"finished","class":{"code":"AMB"}}""")
         repository.add("manual", "Encounter", "ahead", """{"resourceType":"Encounter","id":"ahead","status":"planned","class":{"code":"AMB"}}""")
@@ -165,8 +165,14 @@ class MedicalRecordDetailViewModelTest {
         assertThat(open("manual", "seen").uiState.value.canPlanFollowUp).isTrue()
         assertThat(open("clinic", "theirs").uiState.value.canPlanFollowUp).isFalse()
         val ahead = open("manual", "ahead")
-        assertThat(ahead.uiState.value.canPlanFollowUp).isFalse()
+        assertThat(ahead.uiState.value.canPlanFollowUp).isTrue()
         assertThat(ahead.uiState.value.reminder).isEqualTo(reminder)
+        assertThat(ahead.uiState.value.showsReminder).isTrue()
+        // A visit already seen shows its repeat, but a reminder to book it no longer means anything.
+        reminders.stored["seen"] = VisitReminder.of("seen", LocalDate.of(2026, 9, 1), VisitReminderLead(1, ReminderLeadUnit.MONTHS), Instant.parse("2026-08-01T10:00:00Z"), repeatMonths = 12)
+        val seen = open("manual", "seen").uiState.value
+        assertThat(seen.reminder?.repeatMonths).isEqualTo(12)
+        assertThat(seen.showsReminder).isFalse()
 
         // A reminder's link names the manual source by a placeholder, which is looked up on this phone.
         val linked = open(MEDICAL_MANUAL_SOURCE, "ahead")

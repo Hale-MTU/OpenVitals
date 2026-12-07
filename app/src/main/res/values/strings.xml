@@ -2008,6 +2008,8 @@
     <string name="medical_period_unit_months">Months</string>
     <string name="medical_entry_date_not_set">Not set</string>
     <string name="medical_entry_clear_date">Clear date</string>
+    <string name="medical_entry_time">Time</string>
+    <string name="medical_entry_clear_time">Clear time</string>
     <string name="medical_entry_code_system">Code system</string>
     <string name="medical_entry_code">Code (optional)</string>
     <string name="medical_entry_owner_title">About you</string>
@@ -2045,6 +2047,9 @@
     <string name="medical_entry_doctor">Doctor</string>
     <string name="medical_entry_clinic">Clinic or hospital</string>
     <string name="medical_entry_reference_new">Saved as a new record</string>
+    <string name="medical_entry_reference_remove">Remove from the list</string>
+    <string name="medical_entry_reference_remove_title">Remove from the list?</string>
+    <string name="medical_entry_reference_remove_body">“%1$s” will no longer be suggested. Its record, with any phone number, email and booking link, is deleted from Health Connect. Visits and other records that name it keep the name.</string>
     <string name="medical_entry_qualification">Qualification</string>
     <string name="medical_entry_phone">Phone</string>
     <string name="medical_entry_email">Email</string>
@@ -2081,6 +2086,18 @@
         <item quantity="one">%d month before</item>
         <item quantity="other">%d months before</item>
     </plurals>
+    <string name="medical_repeat_title">Repeats</string>
+    <string name="medical_repeat_none">Does not repeat</string>
+    <string name="medical_repeat_yearly">Every year</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">Every %d month</item>
+        <item quantity="other">Every %d months</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">Every %d year</item>
+        <item quantity="other">Every %d years</item>
+    </plurals>
+    <string name="medical_repeat_note">When this visit\'s day is over, the next one is planned, with the same reminder.</string>
     <string name="medical_entry_address">Address</string>
     <string name="medical_entry_future_date">Only something still ahead, such as a planned visit, can have a date after today.</string>
     <string name="medical_visit_acute">Acute inpatient</string>

@@ -1545,6 +1545,8 @@
     <string name="medical_period_unit_months">Meses</string>
     <string name="medical_entry_date_not_set">Não definida</string>
     <string name="medical_entry_clear_date">Limpar data</string>
+    <string name="medical_entry_time">Hora</string>
+    <string name="medical_entry_clear_time">Limpar hora</string>
     <string name="medical_entry_code_system">Sistema de códigos</string>
     <string name="medical_entry_code">Código (opcional)</string>
     <string name="medical_entry_owner_title">Sobre ti</string>
@@ -1582,6 +1584,9 @@
     <string name="medical_entry_doctor">Médico</string>
     <string name="medical_entry_clinic">Clínica ou hospital</string>
     <string name="medical_entry_reference_new">Será guardado como um novo registo</string>
+    <string name="medical_entry_reference_remove">Remover da lista</string>
+    <string name="medical_entry_reference_remove_title">Remover da lista?</string>
+    <string name="medical_entry_reference_remove_body">«%1$s» deixará de ser sugerido. O seu registo, com telefone, email e ligação de marcação, é eliminado do Health Connect. As consultas e outros registos que o referem mantêm o nome.</string>
     <string name="medical_entry_qualification">Qualificação</string>
     <string name="medical_entry_phone">Telefone</string>
     <string name="medical_entry_email">Email</string>
@@ -1622,6 +1627,20 @@
         <item quantity="many">%d meses antes</item>
         <item quantity="other">%d meses antes</item>
     </plurals>
+    <string name="medical_repeat_title">Repete-se</string>
+    <string name="medical_repeat_none">Não se repete</string>
+    <string name="medical_repeat_yearly">Todos os anos</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">A cada %d mês</item>
+        <item quantity="many">A cada %d meses</item>
+        <item quantity="other">A cada %d meses</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">A cada %d ano</item>
+        <item quantity="many">A cada %d anos</item>
+        <item quantity="other">A cada %d anos</item>
+    </plurals>
+    <string name="medical_repeat_note">Quando o dia desta consulta passar, a seguinte é planeada, com o mesmo lembrete.</string>
     <string name="medical_entry_address">Morada</string>
     <string name="medical_entry_future_date">Só algo ainda por acontecer, como uma consulta marcada, pode ter uma data depois de hoje.</string>
     <string name="medical_visit_acute">Internamento agudo</string>

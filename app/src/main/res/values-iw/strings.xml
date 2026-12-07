@@ -412,4 +412,18 @@
         <item quantity="two">%d חודשים לפני</item>
         <item quantity="other">%d חודשים לפני</item>
     </plurals>
+    <string name="medical_repeat_title">חזרה</string>
+    <string name="medical_repeat_none">ללא חזרה</string>
+    <string name="medical_repeat_yearly">כל שנה</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">כל %d חודש</item>
+        <item quantity="two">כל %d חודשים</item>
+        <item quantity="other">כל %d חודשים</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">כל %d שנה</item>
+        <item quantity="two">כל %d שנים</item>
+        <item quantity="other">כל %d שנים</item>
+    </plurals>
+    <string name="medical_repeat_note">כשיום הביקור הזה עובר, הביקור הבא מתוכנן עם אותה תזכורת.</string>
 </resources>

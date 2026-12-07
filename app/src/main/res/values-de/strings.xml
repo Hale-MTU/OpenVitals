@@ -1413,6 +1413,8 @@
     <string name="medical_period_unit_months">Monate</string>
     <string name="medical_entry_date_not_set">Nicht angegeben</string>
     <string name="medical_entry_clear_date">Datum löschen</string>
+    <string name="medical_entry_time">Uhrzeit</string>
+    <string name="medical_entry_clear_time">Uhrzeit löschen</string>
     <string name="medical_entry_code_system">Codesystem</string>
     <string name="medical_entry_code">Code (optional)</string>
     <string name="medical_entry_owner_title">Über dich</string>
@@ -1450,6 +1452,9 @@
     <string name="medical_entry_doctor">Arzt</string>
     <string name="medical_entry_clinic">Praxis oder Krankenhaus</string>
     <string name="medical_entry_reference_new">Wird als neuer Eintrag gespeichert</string>
+    <string name="medical_entry_reference_remove">Aus der Liste entfernen</string>
+    <string name="medical_entry_reference_remove_title">Aus der Liste entfernen?</string>
+    <string name="medical_entry_reference_remove_body">„%1$s“ wird nicht mehr vorgeschlagen. Der Eintrag wird mit Telefonnummer, E-Mail und Buchungslink aus Health Connect gelöscht. Termine und andere Einträge, die ihn nennen, behalten den Namen.</string>
     <string name="medical_entry_qualification">Qualifikation</string>
     <string name="medical_entry_phone">Telefon</string>
     <string name="medical_entry_email">E-Mail</string>
@@ -1486,6 +1491,18 @@
         <item quantity="one">%d Monat vorher</item>
         <item quantity="other">%d Monate vorher</item>
     </plurals>
+    <string name="medical_repeat_title">Wiederholung</string>
+    <string name="medical_repeat_none">Keine Wiederholung</string>
+    <string name="medical_repeat_yearly">Jedes Jahr</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">Alle %d Monate</item>
+        <item quantity="other">Alle %d Monate</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">Alle %d Jahre</item>
+        <item quantity="other">Alle %d Jahre</item>
+    </plurals>
+    <string name="medical_repeat_note">Ist der Tag dieses Termins vorbei, wird der nächste geplant, mit derselben Erinnerung.</string>
     <string name="medical_entry_address">Adresse</string>
     <string name="medical_entry_future_date">Nur etwas, das noch bevorsteht, etwa ein geplanter Besuch, kann ein Datum nach heute haben.</string>
     <string name="medical_visit_acute">Akutstationär</string>

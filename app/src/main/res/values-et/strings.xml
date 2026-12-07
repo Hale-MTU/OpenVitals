@@ -1413,6 +1413,8 @@
     <string name="medical_period_unit_months">Kuud</string>
     <string name="medical_entry_date_not_set">Määramata</string>
     <string name="medical_entry_clear_date">Kustuta kuupäev</string>
+    <string name="medical_entry_time">Kellaaeg</string>
+    <string name="medical_entry_clear_time">Kustuta kellaaeg</string>
     <string name="medical_entry_code_system">Koodisüsteem</string>
     <string name="medical_entry_code">Kood (valikuline)</string>
     <string name="medical_entry_owner_title">Sinust</string>
@@ -1450,6 +1452,9 @@
     <string name="medical_entry_doctor">Arst</string>
     <string name="medical_entry_clinic">Kliinik või haigla</string>
     <string name="medical_entry_reference_new">Salvestatakse uue kirjena</string>
+    <string name="medical_entry_reference_remove">Eemalda loendist</string>
+    <string name="medical_entry_reference_remove_title">Kas eemaldada loendist?</string>
+    <string name="medical_entry_reference_remove_body">„%1$s“ ei ole enam soovitusena näha. Selle kirje koos telefoni, e-posti ja broneerimislingiga kustutatakse Health Connectist. Visiidid ja muud kirjed, mis seda nimetavad, säilitavad nime.</string>
     <string name="medical_entry_qualification">Kvalifikatsioon</string>
     <string name="medical_entry_phone">Telefon</string>
     <string name="medical_entry_email">E-post</string>
@@ -1486,6 +1491,18 @@
         <item quantity="one">%d kuu enne</item>
         <item quantity="other">%d kuud enne</item>
     </plurals>
+    <string name="medical_repeat_title">Kordub</string>
+    <string name="medical_repeat_none">Ei kordu</string>
+    <string name="medical_repeat_yearly">Iga aasta</string>
+    <plurals name="medical_repeat_every_months">
+        <item quantity="one">Iga %d kuu järel</item>
+        <item quantity="other">Iga %d kuu järel</item>
+    </plurals>
+    <plurals name="medical_repeat_every_years">
+        <item quantity="one">Iga %d aasta järel</item>
+        <item quantity="other">Iga %d aasta järel</item>
+    </plurals>
+    <string name="medical_repeat_note">Kui selle visiidi päev on möödas, planeeritakse järgmine sama meeldetuletusega.</string>
     <string name="medical_entry_address">Aadress</string>
     <string name="medical_entry_future_date">Tänasest hilisem kuupäev saab olla ainult millelgi, mis on veel ees, näiteks plaanitud visiidil.</string>
     <string name="medical_visit_acute">Akuutravi statsionaaris</string>

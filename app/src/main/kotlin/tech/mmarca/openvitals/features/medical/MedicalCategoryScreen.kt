@@ -124,7 +124,7 @@ fun MedicalCategoryScreen(
 private fun supportingText(row: MedicalRecordRow, dateTimeFormatterProvider: DateTimeFormatterProvider): String =
     listOfNotNull(
         row.ref.resourceType.takeIf { row.title == null },
-        row.date?.displayText(dateTimeFormatterProvider.mediumDate()),
+        row.date?.recordDateText(row.ref.resourceType, dateTimeFormatterProvider),
         row.sourceName,
         row.status?.let { statusText(it) },
     ).joinToString(" · ")
