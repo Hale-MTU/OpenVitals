@@ -130,64 +130,60 @@ private fun SplitRow(
     fastestPaceSeconds: Double?,
     showBar: Boolean,
 ) {
-    val muted = MaterialTheme.typography.bodySmall
     val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
-
     val pace = unitFormatter.averagePace(split.distanceMeters, split.elapsedMs)
     val delta = split.paceDeltaSecondsPerUnit(unitMeters)
-
-    // A partial split is short on purpose; say so.
-    val distance = unitFormatter.distance(split.distanceMeters).text
-    val distanceText = if (split.isPartial) {
-        "$distance (${stringResource(R.string.activity_splits_partial)})"
-    } else {
-        distance
+    val paceKm = split.paceSecondsPerUnit(1000.0)
+    val isFastest = showBar && paceKm != null && fastestPaceSeconds != null &&
+        slowestPaceSeconds != null && slowestPaceSeconds > fastestPaceSeconds &&
+        paceKm <= fastestPaceSeconds + 0.5
+    val deltaText = delta?.takeIf { it.roundToInt() != 0 }?.let {
+        val magnitude = formatSplitDeltaSeconds(abs(it))
+        if (it < 0) "−$magnitude" else "+$magnitude"
     }
+    val deltaColor = if (delta != null && delta < 0) WorkoutColor else mutedColor
 
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.width(24.dp)) {
-                Text(
-                    text = split.index.toString(),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-            }
-            Text(
-                text = distanceText,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = unitFormatter.duration(split.elapsedMs),
-                style = muted,
-                color = mutedColor,
-            )
-            Spacer(Modifier.width(12.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = split.index.toString(),
+            style = MaterialTheme.typography.labelLarge,
+            color = mutedColor,
+            modifier = Modifier.width(24.dp),
+        )
+        Column(modifier = Modifier.width(112.dp)) {
             Text(
                 text = pace?.text ?: "--",
-                textAlign = TextAlign.End,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.width(92.dp),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = if (isFastest) FontWeight.Bold else FontWeight.SemiBold,
+                color = if (isFastest) WorkoutColor else MaterialTheme.colorScheme.onSurface,
+            )
+            val distance = unitFormatter.distance(split.distanceMeters).text
+            Text(
+                text = if (split.isPartial) "$distance (${stringResource(R.string.activity_splits_partial)})" else distance,
+                style = MaterialTheme.typography.labelSmall,
+                color = mutedColor,
             )
         }
-        if (showBar) {
-            Spacer(Modifier.height(4.dp))
-            PaceBar(
-                // Per kilometre, like the scale it is measured against.
-                paceSeconds = split.paceSecondsPerUnit(1000.0),
-                slowestPaceSeconds = slowestPaceSeconds,
-                fastestPaceSeconds = fastestPaceSeconds,
-                fasterThanAverage = delta != null && delta < 0,
-                modifier = Modifier.padding(start = 24.dp),
-            )
+        Column(modifier = Modifier.weight(1f).padding(horizontal = 8.dp)) {
+            if (showBar) {
+                PaceBar(
+                    paceSeconds = paceKm,
+                    slowestPaceSeconds = slowestPaceSeconds,
+                    fastestPaceSeconds = fastestPaceSeconds,
+                    highlight = isFastest || (delta != null && delta < 0),
+                )
+            }
+            val extra = splitDetailLine(split, null, unitFormatter)
+            if (extra.isNotEmpty()) {
+                Text(text = extra, style = MaterialTheme.typography.labelSmall, color = mutedColor)
+            }
         }
-        Spacer(Modifier.height(4.dp))
         Text(
-            text = splitDetailLine(split, delta, unitFormatter),
-            style = muted,
-            color = mutedColor,
-            modifier = Modifier.padding(start = 24.dp),
+            text = deltaText ?: "",
+            style = MaterialTheme.typography.labelLarge,
+            color = deltaColor,
+            textAlign = TextAlign.End,
+            modifier = Modifier.width(44.dp),
         )
     }
 }
@@ -232,7 +228,7 @@ private fun formatSplitDeltaSeconds(seconds: Double): String {
 }
 
 /**
- * A pace bar: the slowest split fills the track. Not zero-based, or the few
+ * A pace bar: the fastest split fills the track, so longer is faster. Not zero-based, or the few
  * percent between fastest and slowest vanish. Floor at 25% of the track.
  */
 @Composable
@@ -240,7 +236,7 @@ private fun PaceBar(
     paceSeconds: Double?,
     slowestPaceSeconds: Double?,
     fastestPaceSeconds: Double?,
-    fasterThanAverage: Boolean,
+    highlight: Boolean,
     modifier: Modifier = Modifier,
 ) {
     if (paceSeconds == null || slowestPaceSeconds == null || fastestPaceSeconds == null) {
@@ -253,9 +249,9 @@ private fun PaceBar(
     val fraction = if (span <= 0) {
         1.0
     } else {
-        minFraction + (1 - minFraction) * ((paceSeconds - fastestPaceSeconds) / span)
+        minFraction + (1 - minFraction) * ((slowestPaceSeconds - paceSeconds) / span)
     }
-    val color = if (fasterThanAverage) {
+    val color = if (highlight) {
         WorkoutColor
     } else {
         MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
