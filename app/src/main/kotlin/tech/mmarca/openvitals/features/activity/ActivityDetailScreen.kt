@@ -460,7 +460,7 @@ internal fun ActivityDetailContent(
                         .padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
-            RunDynamicsFigure.entries.forEach { figure ->
+            RunDynamicsChartFigure.entries.forEach { figure ->
                 item(key = "run-dynamics-${figure.name}") {
                     ActivityRunDynamicsChartCard(
                         dynamics = runDynamics,

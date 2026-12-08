@@ -19,7 +19,7 @@ import tech.mmarca.openvitals.ui.theme.StepsColor
  * A figure of a run's dynamics drawn over the run, a point a minute: the figure's name, its unit
  * and how a [DynamicsMinute] gives it (null where the watch could not work it out that minute).
  */
-internal enum class RunDynamicsFigure(
+internal enum class RunDynamicsChartFigure(
     val label: Int,
     val unit: String,
     val decimals: Int,
@@ -46,14 +46,14 @@ internal enum class RunDynamicsFigure(
 }
 
 /** The points of [figure] over [minutes], the minutes it has no value for left out; empty for none. */
-internal fun runDynamicsPoints(minutes: List<DynamicsMinute>, figure: RunDynamicsFigure): List<Pair<Instant, Double>> =
+internal fun runDynamicsPoints(minutes: List<DynamicsMinute>, figure: RunDynamicsChartFigure): List<Pair<Instant, Double>> =
     minutes.sortedBy { it.minuteStart }.mapNotNull { minute -> figure.value(minute)?.let { minute.minuteStart to it } }
 
 /** One figure of the run's dynamics as a chart over the run; nothing where the watch gave no minute of it. */
 @Composable
 internal fun ActivityRunDynamicsChartCard(
     dynamics: ActivityRunDynamics,
-    figure: RunDynamicsFigure,
+    figure: RunDynamicsChartFigure,
     sessionStart: Instant,
     sessionEnd: Instant,
     unitFormatter: UnitFormatter,
