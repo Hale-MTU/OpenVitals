@@ -4276,8 +4276,8 @@
     <string name="activity_run_dynamics_guide_contact_balance" formatted="false">The difference in ground contact between your two sides. Under 5 % is even. A cambered road or the bend of a track raises it for a while; if it stays high on flat ground, strengthen the weaker leg with single-leg exercises.</string>
     <string name="workout_comparison_title">Against your usual</string>
     <plurals name="workout_comparison_basis">
-        <item quantity="one">The mean of %d similar workout in the last 90 days.</item>
-        <item quantity="other">The mean of %d similar workouts in the last 90 days.</item>
+        <item quantity="one">The mean of your last %d similar workout (within 90 days).</item>
+        <item quantity="other">The mean of your last %d similar workouts (within 90 days).</item>
     </plurals>
     <string name="workout_comparison_usual">Usually %1$s</string>
     <string name="workout_comparison_steady">as usual</string>

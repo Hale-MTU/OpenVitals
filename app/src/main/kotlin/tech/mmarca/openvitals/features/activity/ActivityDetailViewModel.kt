@@ -145,6 +145,7 @@ internal class ActivityDetailViewModel @Inject constructor(
                 .onSuccess { loaded ->
                     if (!isCurrent) return@load
                     _uiState.value = loaded
+                    loaded.workout?.let { launchComparison(it) }
                 }
                 .onFailure {
                     if (!isCurrent) return@load
@@ -203,16 +204,6 @@ internal class ActivityDetailViewModel @Inject constructor(
                     runCatchingCancellable { loadActivityRunDynamics(repo, workout.startTime) }.getOrNull()
                 }
             }
-            // The usual workout: what the same kind of session did before this one. It degrades to none.
-            val earlierWorkouts = async {
-                runCatchingCancellable {
-                    val zone = java.time.ZoneId.systemDefault()
-                    repository.loadWorkoutsWithMetrics(
-                        comparisonWindowStart(workout).atZone(zone).toLocalDate(),
-                        workout.startTime.atZone(zone).toLocalDate(),
-                    )
-                }.getOrDefault(emptyList())
-            }
             val linkedPlan = async {
                 workout.plannedExerciseSessionId?.let { planId ->
                     runCatchingCancellable { repository.loadPlannedWorkout(planId) }.getOrNull()
@@ -235,7 +226,6 @@ internal class ActivityDetailViewModel @Inject constructor(
                     speedSamples = speed,
                     cadenceSamples = cadence,
                 )
-                val comparison = compareWithUsual(backfilledWorkout, earlierWorkouts.await())
                 val zoneTime = heartRateZoneTime(heartRate, profile, calibration, zoneHeartRates.await())
                 ActivityDetailUiState(
                     isLoading = false,
@@ -249,12 +239,53 @@ internal class ActivityDetailViewModel @Inject constructor(
                     elevationSamples = elevationProfile(backfilledWorkout.route),
                     heartRateRecovery = recovery,
                     heartRateZones = zoneTime,
-                    comparison = comparison,
                     linkedPlan = plan,
                     runDynamics = runDynamics.await(),
-                ).withSplitsCutAt(splitDistanceMeters).let { it.copy(insights = workoutInsights(it.splits, zoneTime, comparison)) }
+                ).withSplitsCutAt(splitDistanceMeters).let { it.copy(insights = workoutInsights(it.splits, zoneTime, null)) }
             }
         }
+    }
+
+    /**
+     * The comparison with the usual workout, after the screen has opened: it reads a heart rate for
+     * each earlier workout, which takes seconds the screen should not wait for. A failure leaves
+     * the screen as it is, without the comparison.
+     */
+    private fun launchComparison(workout: ExerciseData) {
+        viewModelScope.launch {
+            val comparison = runCatchingCancellable {
+                compareWithUsual(workout, loadComparableWorkouts(workout))
+            }.getOrNull() ?: return@launch
+            val current = _uiState.value
+            if (current.workout?.id != workout.id) return@launch
+            _uiState.value = current.copy(
+                comparison = comparison,
+                insights = workoutInsights(current.splits, current.heartRateZones, comparison),
+            )
+        }
+    }
+
+    /**
+     * The latest [COMPARED_WORKOUTS] workouts like [workout] before it, each with its mean heart
+     * rate: the list read carries distance and speed but no heart rate, which is read per workout
+     * here, so the number of workouts it is read for is bounded. A heart rate that cannot be read
+     * leaves that workout without one, never without the rest.
+     */
+    private suspend fun loadComparableWorkouts(workout: ExerciseData): List<ExerciseData> = coroutineScope {
+        val zone = java.time.ZoneId.systemDefault()
+        val like = repository.loadWorkoutsWithMetrics(
+            comparisonWindowStart(workout).atZone(zone).toLocalDate(),
+            workout.startTime.atZone(zone).toLocalDate(),
+        ).filter(workout::isComparable).sortedByDescending { it.startTime }.take(COMPARED_WORKOUTS)
+        like.map { earlier ->
+            async(dispatchers.io) {
+                if (earlier.averageHeartRateBpm != null) return@async earlier
+                val mean = runCatchingCancellable {
+                    heartRepository?.loadHeartRateSamples(earlier.startTime, earlier.endTime)
+                }.getOrNull()?.map { it.beatsPerMinute }?.average()?.takeIf { !it.isNaN() }
+                earlier.copy(averageHeartRateBpm = mean?.let { Math.round(it) })
+            }
+        }.map { it.await() }
     }
 
     fun deleteActivity(onDeleted: () -> Unit = {}) {
@@ -398,3 +429,6 @@ private fun heartRateZoneTime(
     val bounds = HeartRateZones.boundsOf(manual, basis) ?: return null
     return ActivityHeartRateZoneTime(bounds, HeartRateZones.timeInZones(samples, bounds.lowerBpm))
 }
+
+/** How many earlier workouts the comparison reads a heart rate for. */
+private const val COMPARED_WORKOUTS = 8

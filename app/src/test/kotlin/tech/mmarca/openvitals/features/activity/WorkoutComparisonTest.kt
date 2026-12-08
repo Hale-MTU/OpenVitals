@@ -56,7 +56,7 @@ class WorkoutComparisonTest {
         val deltas = compareWithUsual(today, earlier)!!.deltas.associateBy { it.figure }
 
         assertEquals(true, deltas.getValue(WorkoutFigure.HEART_RATE).better)
-        assertNull(deltas.getValue(WorkoutFigure.DURATION).better)
+        assertNull("a duration is what the workouts were matched on", deltas[WorkoutFigure.DURATION])
         assertNull("1.7 % is inside the noise", deltas.getValue(WorkoutFigure.SPEED).better)
     }
 
@@ -68,5 +68,24 @@ class WorkoutComparisonTest {
 
         assertTrue(today.isComparable(like.first()))
         assertFalse(today.isComparable(tooLong))
+    }
+
+    @Test
+    fun `a heart rate without a pace is a number, not a good or a bad`() {
+        val today = workout("today", 0, meters = null, minutes = 45, heartRate = 140)
+        val like = (1L..3L).map { workout("e$it", it * 4, meters = null, minutes = 45, heartRate = 120) }
+
+        val heartRate = compareWithUsual(today, like)!!.deltas.single { it.figure == WorkoutFigure.HEART_RATE }
+
+        assertEquals(0.1667, heartRate.change, 0.001)
+        assertNull(heartRate.better)
+    }
+
+    @Test
+    fun `a comparison of only duration and distance is no comparison`() {
+        val today = workout("today", 0, meters = null, minutes = 45, heartRate = null)
+        val like = (1L..3L).map { workout("e$it", it * 4, meters = null, minutes = 45, heartRate = null) }
+
+        assertNull(compareWithUsual(today, like))
     }
 }

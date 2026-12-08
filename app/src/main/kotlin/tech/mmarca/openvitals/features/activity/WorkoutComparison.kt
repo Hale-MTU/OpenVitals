@@ -27,7 +27,7 @@ internal data class WorkoutDelta(
 )
 
 /**
- * A workout compared with the usual one: the mean of the workouts of its type in the [WINDOW]
+ * A workout compared with the usual one: the mean of the latest workouts of its type in the [WINDOW]
  * before it that are like it in size (see [isComparable]). Null with fewer than [MIN_WORKOUTS],
  * since a mean of one or two is the last workout, not the usual one.
  */
@@ -88,7 +88,10 @@ private fun betterWhenHigher(figure: WorkoutFigure): Boolean? = when (figure) {
 internal fun compareWithUsual(workout: ExerciseData, earlier: List<ExerciseData>): WorkoutComparison? {
     val like = earlier.filter(workout::isComparable)
     if (like.size < WorkoutComparison.MIN_WORKOUTS) return null
-    val deltas = WorkoutFigure.entries.mapNotNull { figure ->
+    // Duration and distance are what the workouts were matched on, so they are never a finding.
+    val shown = WorkoutFigure.entries.filter { it != WorkoutFigure.DURATION && it != WorkoutFigure.DISTANCE }
+    val hasPace = workout.figure(WorkoutFigure.SPEED) != null
+    val deltas = shown.mapNotNull { figure ->
         val value = workout.figure(figure) ?: return@mapNotNull null
         val usual = like.mapNotNull { it.figure(figure) }.takeIf { it.size >= WorkoutComparison.MIN_WORKOUTS }
             ?.average() ?: return@mapNotNull null
@@ -96,6 +99,8 @@ internal fun compareWithUsual(workout: ExerciseData, earlier: List<ExerciseData>
         val higherIsBetter = betterWhenHigher(figure)
         val better = when {
             higherIsBetter == null || kotlin.math.abs(change) < WorkoutComparison.NOISE -> null
+            // A heart rate is only good or bad at the same work: without a pace it is just a number.
+            figure == WorkoutFigure.HEART_RATE && !hasPace -> null
             else -> (change > 0) == higherIsBetter
         }
         WorkoutDelta(figure, value, usual, change, better)

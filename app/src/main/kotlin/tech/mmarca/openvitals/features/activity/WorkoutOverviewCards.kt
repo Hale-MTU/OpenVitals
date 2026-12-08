@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.TrendingDown
@@ -35,7 +34,7 @@ import tech.mmarca.openvitals.ui.components.InsightStat
 import tech.mmarca.openvitals.ui.components.InsightStatGrid
 import tech.mmarca.openvitals.ui.theme.WorkoutColor
 
-/** The workout's headline figures as large tiles, ahead of the table of every metric. */
+/** The workout's headline figures as large tiles, ahead of the table of every metric; its duration is the summary card's. */
 @Composable
 internal fun WorkoutKeyStats(workout: ExerciseData, unitFormatter: UnitFormatter, modifier: Modifier = Modifier) {
     val distance = workout.totalDistanceMeters?.takeIf { it > 0.0 }?.let(unitFormatter::distance)
@@ -44,7 +43,6 @@ internal fun WorkoutKeyStats(workout: ExerciseData, unitFormatter: UnitFormatter
     val heartRate = workout.averageHeartRateBpm?.takeIf { it > 0 }?.let(unitFormatter::heartRate)
     val calories = (workout.totalCaloriesKcal ?: workout.activeCaloriesKcal)?.takeIf { it > 0.0 }
     val stats = buildList {
-        add(InsightStat(stringResource(R.string.detail_duration), unitFormatter.duration(workout.durationMs), "", Icons.Outlined.Schedule, WorkoutColor))
         distance?.let { add(InsightStat(stringResource(R.string.metric_distance), it.value, it.unit, Icons.Outlined.Straighten, WorkoutColor)) }
         (pace ?: speed)?.let {
             val label = if (pace != null) R.string.metric_average_pace else R.string.metric_average_speed
