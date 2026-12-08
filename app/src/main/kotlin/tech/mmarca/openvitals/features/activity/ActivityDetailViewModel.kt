@@ -95,6 +95,12 @@ internal data class ActivityDetailUiState(
     /** The run's dynamics from a watch's motion sensors (OpenWatch); null for most sessions. */
     val runDynamics: ActivityRunDynamics? = null,
 
+    /** The workout against the mean of the ones like it before it; null with fewer than three. */
+    val comparison: WorkoutComparison? = null,
+
+    /** What the workout's own data says, a few plain observations. */
+    val insights: List<WorkoutInsight> = emptyList(),
+
     val error: ScreenError? = null,
 )
 
@@ -197,6 +203,16 @@ internal class ActivityDetailViewModel @Inject constructor(
                     runCatchingCancellable { loadActivityRunDynamics(repo, workout.startTime) }.getOrNull()
                 }
             }
+            // The usual workout: what the same kind of session did before this one. It degrades to none.
+            val earlierWorkouts = async {
+                runCatchingCancellable {
+                    val zone = java.time.ZoneId.systemDefault()
+                    repository.loadWorkoutsWithMetrics(
+                        comparisonWindowStart(workout).atZone(zone).toLocalDate(),
+                        workout.startTime.atZone(zone).toLocalDate(),
+                    )
+                }.getOrDefault(emptyList())
+            }
             val linkedPlan = async {
                 workout.plannedExerciseSessionId?.let { planId ->
                     runCatchingCancellable { repository.loadPlannedWorkout(planId) }.getOrNull()
@@ -219,6 +235,8 @@ internal class ActivityDetailViewModel @Inject constructor(
                     speedSamples = speed,
                     cadenceSamples = cadence,
                 )
+                val comparison = compareWithUsual(backfilledWorkout, earlierWorkouts.await())
+                val zoneTime = heartRateZoneTime(heartRate, profile, calibration, zoneHeartRates.await())
                 ActivityDetailUiState(
                     isLoading = false,
                     workout = backfilledWorkout,
@@ -230,10 +248,11 @@ internal class ActivityDetailViewModel @Inject constructor(
                     coMapsSamples = loadedCoMapsSamples,
                     elevationSamples = elevationProfile(backfilledWorkout.route),
                     heartRateRecovery = recovery,
-                    heartRateZones = heartRateZoneTime(heartRate, profile, calibration, zoneHeartRates.await()),
+                    heartRateZones = zoneTime,
+                    comparison = comparison,
                     linkedPlan = plan,
                     runDynamics = runDynamics.await(),
-                ).withSplitsCutAt(splitDistanceMeters)
+                ).withSplitsCutAt(splitDistanceMeters).let { it.copy(insights = workoutInsights(it.splits, zoneTime, comparison)) }
             }
         }
     }

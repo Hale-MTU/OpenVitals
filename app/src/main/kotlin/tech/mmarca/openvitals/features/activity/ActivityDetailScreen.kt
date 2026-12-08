@@ -213,6 +213,8 @@ internal fun ActivityDetailScreen(
             cadenceSamples = state.cadenceSamples,
             powerSamples = state.powerSamples,
             runDynamics = state.runDynamics,
+            comparison = state.comparison,
+            insights = state.insights,
             markers = state.markers,
             coMapsSamples = state.coMapsSamples,
             splits = state.splits,
@@ -266,6 +268,8 @@ internal fun ActivityDetailContent(
     cadenceSamples: List<ActivityCadenceSample>,
     powerSamples: List<PowerSample> = emptyList(),
     runDynamics: ActivityRunDynamics? = null,
+    comparison: WorkoutComparison? = null,
+    insights: List<WorkoutInsight> = emptyList(),
     markers: List<ActivityRecordingMarker>,
     coMapsSamples: List<CoMapsNavigationSnapshot> = emptyList(),
     splits: ActivitySplits,
@@ -307,6 +311,36 @@ internal fun ActivityDetailContent(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             )
+        }
+        item(key = "key-stats") {
+            WorkoutKeyStats(
+                workout = workout,
+                unitFormatter = unitFormatter,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+        }
+        if (comparison != null) {
+            item(key = "comparison") {
+                WorkoutComparisonCard(
+                    comparison = comparison,
+                    unitFormatter = unitFormatter,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
+        }
+        if (insights.isNotEmpty()) {
+            item(key = "insights") {
+                WorkoutInsightsCard(
+                    insights = insights,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
         }
         item {
             MetricsCard(

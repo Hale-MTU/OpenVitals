@@ -1,0 +1,166 @@
+package tech.mmarca.openvitals.features.activity
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.outlined.TrendingDown
+import androidx.compose.material.icons.outlined.TrendingFlat
+import androidx.compose.material.icons.outlined.TrendingUp
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import tech.mmarca.healthcalculations.model.ExerciseData
+import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.presentation.UnitFormatter
+import tech.mmarca.openvitals.ui.components.DetailSectionCard
+import tech.mmarca.openvitals.ui.components.InsightStat
+import tech.mmarca.openvitals.ui.components.InsightStatGrid
+import tech.mmarca.openvitals.ui.theme.WorkoutColor
+
+/** The workout's headline figures as large tiles, ahead of the table of every metric. */
+@Composable
+internal fun WorkoutKeyStats(workout: ExerciseData, unitFormatter: UnitFormatter, modifier: Modifier = Modifier) {
+    val distance = workout.totalDistanceMeters?.takeIf { it > 0.0 }?.let(unitFormatter::distance)
+    val pace = workout.averagePace(unitFormatter)
+    val speed = workout.averageSpeed(unitFormatter)
+    val heartRate = workout.averageHeartRateBpm?.takeIf { it > 0 }?.let(unitFormatter::heartRate)
+    val calories = (workout.totalCaloriesKcal ?: workout.activeCaloriesKcal)?.takeIf { it > 0.0 }
+    val stats = buildList {
+        add(InsightStat(stringResource(R.string.detail_duration), unitFormatter.duration(workout.durationMs), "", Icons.Outlined.Schedule, WorkoutColor))
+        distance?.let { add(InsightStat(stringResource(R.string.metric_distance), it.value, it.unit, Icons.Outlined.Straighten, WorkoutColor)) }
+        (pace ?: speed)?.let {
+            val label = if (pace != null) R.string.metric_average_pace else R.string.metric_average_speed
+            add(InsightStat(stringResource(label), it.value, it.unit, Icons.Outlined.Speed, WorkoutColor))
+        }
+        heartRate?.let { add(InsightStat(stringResource(R.string.metric_average_heart_rate), it.value, it.unit, Icons.Outlined.Favorite, WorkoutColor)) }
+        calories?.let {
+            add(InsightStat(stringResource(R.string.metric_calories_burned), it.roundToInt().toString(), "kcal", Icons.Outlined.LocalFireDepartment, WorkoutColor))
+        }
+    }
+    InsightStatGrid(stats = stats, modifier = modifier)
+}
+
+/** How a figure is shown: its label and the value in the user's units. */
+private data class FigureText(val label: Int, val show: (Double) -> String)
+
+private fun figureText(figure: WorkoutFigure, unitFormatter: UnitFormatter): FigureText = when (figure) {
+    WorkoutFigure.DURATION -> FigureText(R.string.detail_duration) { unitFormatter.duration(it.toLong()) }
+    WorkoutFigure.DISTANCE -> FigureText(R.string.metric_distance) { unitFormatter.distance(it).text }
+    WorkoutFigure.SPEED -> FigureText(R.string.metric_average_speed) { unitFormatter.speed(it).text }
+    WorkoutFigure.HEART_RATE -> FigureText(R.string.metric_average_heart_rate) { unitFormatter.heartRate(it.roundToInt().toLong()).text }
+    WorkoutFigure.CALORIES -> FigureText(R.string.metric_calories_burned) { "${it.roundToInt()} kcal" }
+}
+
+/** The workout against the mean of the ones like it before it: each figure, its change, and whether that is better. */
+@Composable
+internal fun WorkoutComparisonCard(comparison: WorkoutComparison, unitFormatter: UnitFormatter, modifier: Modifier = Modifier) {
+    DetailSectionCard(title = stringResource(R.string.workout_comparison_title), modifier = modifier) {
+        Text(
+            text = pluralStringResource(R.plurals.workout_comparison_basis, comparison.workouts, comparison.workouts),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        comparison.deltas.forEach { delta ->
+            val text = figureText(delta.figure, unitFormatter)
+            ComparisonRow(stringResource(text.label), text.show(delta.value), text.show(delta.usual), delta)
+        }
+    }
+}
+
+@Composable
+private fun ComparisonRow(label: String, value: String, usual: String, delta: WorkoutDelta) {
+    val steady = abs(delta.change) < WorkoutComparison.NOISE
+    val color = when {
+        steady || delta.better == null -> MaterialTheme.colorScheme.onSurfaceVariant
+        delta.better -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.error
+    }
+    val icon = when {
+        steady -> Icons.Outlined.TrendingFlat
+        delta.change > 0 -> Icons.Outlined.TrendingUp
+        else -> Icons.Outlined.TrendingDown
+    }
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = stringResource(R.string.workout_comparison_usual, usual),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.Icon(icon, contentDescription = null, tint = color, modifier = Modifier.padding(end = 4.dp))
+                Text(
+                    text = if (steady) stringResource(R.string.workout_comparison_steady) else changeText(delta.change),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = color,
+                )
+            }
+        }
+    }
+}
+
+private fun changeText(change: Double, locale: Locale = Locale.getDefault()): String =
+    String.format(locale, "%+.0f%%", change * 100.0)
+
+/** What a workout's own data says, one plain sentence each, with one thing to try. */
+@Composable
+internal fun WorkoutInsightsCard(insights: List<WorkoutInsight>, modifier: Modifier = Modifier) {
+    DetailSectionCard(title = stringResource(R.string.workout_insights_title), modifier = modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            insights.forEach { insight ->
+                val (said, tip) = insightText(insight)
+                Column {
+                    Text(said, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = stringResource(R.string.workout_insights_try, tip),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
+        }
+        Text(
+            text = stringResource(R.string.workout_insights_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun insightText(insight: WorkoutInsight): Pair<String, String> {
+    val percent = (insight.value ?: 0.0).roundToInt()
+    return when (insight.kind) {
+        WorkoutInsightKind.PACE_FADED -> stringResource(R.string.workout_insight_pace_faded, percent) to stringResource(R.string.workout_tip_pace_faded)
+        WorkoutInsightKind.PACE_NEGATIVE_SPLIT -> stringResource(R.string.workout_insight_pace_negative, percent) to stringResource(R.string.workout_tip_pace_negative)
+        WorkoutInsightKind.PACE_EVEN -> stringResource(R.string.workout_insight_pace_even) to stringResource(R.string.workout_tip_pace_even)
+        WorkoutInsightKind.ZONES_EASY -> stringResource(R.string.workout_insight_zones_easy, percent) to stringResource(R.string.workout_tip_zones_easy)
+        WorkoutInsightKind.ZONES_MIDDLE -> stringResource(R.string.workout_insight_zones_middle, percent) to stringResource(R.string.workout_tip_zones_middle)
+        WorkoutInsightKind.ZONES_HARD -> stringResource(R.string.workout_insight_zones_hard, percent) to stringResource(R.string.workout_tip_zones_hard)
+        WorkoutInsightKind.FITNESS_UP -> stringResource(R.string.workout_insight_fitness_up, percent) to stringResource(R.string.workout_tip_fitness_up)
+        WorkoutInsightKind.FATIGUE_SIGN -> stringResource(R.string.workout_insight_fatigue, percent) to stringResource(R.string.workout_tip_fatigue)
+    }
+}

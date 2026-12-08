@@ -4258,4 +4258,46 @@
     <string name="activity_run_dynamics_impact_balance">Impact balance left/right</string>
     <string name="activity_run_dynamics_contact_balance">Contact balance left/right</string>
     <string name="activity_run_dynamics_note">Worked out by OpenWatch from the watch\'s motion sensors. Ground contact and flight are estimated at the wrist; the balance also reflects the arm the watch is worn on.</string>
+    <string name="activity_run_dynamics_tap_hint">Tap a figure for what it means, how to change it and what that does.</string>
+    <string name="activity_run_dynamics_cadence_chart">Cadence over the run</string>
+    <string name="activity_run_dynamics_legend_guide">Guide range</string>
+    <string name="activity_run_dynamics_legend_usual">Your usual</string>
+    <string name="activity_run_dynamics_legend_run">This run</string>
+    <string name="activity_run_dynamics_target">Guide %1$s</string>
+    <string name="activity_run_dynamics_guide_note">Guide ranges are rules of thumb from running research for recreational runners, not medical advice. Change one thing at a time, in small steps, over weeks; with pain, ask a professional.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Steps per minute. Most recreational runners run at 160–180, easy runs lower than fast ones. If you are often sore or land with your foot far ahead of you, raise it by 5–10 % at the same pace (a metronome helps): shorter, quicker steps lower the load on knees and hips with each step.</string>
+    <string name="activity_run_dynamics_guide_contact">How long each foot stays on the ground, estimated from the wrist, so the trend says more than one value. It drops as you speed up. Springy legs shorten it: strides, skipping, hill sprints and calf strength make each step cheaper over weeks.</string>
+    <string name="activity_run_dynamics_guide_flight">The time with neither foot on the ground; it grows with pace. A lot of it at an easy pace means bouncing up rather than moving forward: a slightly higher cadence turns that height into distance.</string>
+    <string name="activity_run_dynamics_guide_variability" formatted="false">How evenly your steps follow each other. Under 4 % is steady; trails, crossings and tiredness raise it. A rise on your usual route at your usual pace is a sign of fatigue: an easy day or more sleep brings it down.</string>
+    <string name="activity_run_dynamics_guide_impact">How hard each landing reaches the wrist, in g. There is no norm, so compare it with your usual. Landing under your hips instead of ahead of them, a slightly higher cadence and softer ground lower it; a sudden rise can come from new shoes or tired legs.</string>
+    <string name="activity_run_dynamics_guide_swing">How far your arm swings with each step. Relaxed arms swinging forward and back balance the legs; a wide swing at an easy pace costs energy, a very small one often means tense shoulders. Drop your shoulders and let your hands brush past your hips.</string>
+    <string name="activity_run_dynamics_guide_forearm">The angle of your forearm from horizontal. An elbow bent at about 90° keeps the forearm near horizontal and the swing easy; a low forearm lengthens the swing, a high one tenses the shoulders.</string>
+    <string name="activity_run_dynamics_guide_impact_balance" formatted="false">The difference in landing force between your two sides (which side is which is not known). Under 5 % is even. If it stays higher, an old injury or a weaker leg may be behind it: single-leg exercises such as step-ups, lunges and single-leg squats even it out over weeks.</string>
+    <string name="activity_run_dynamics_guide_contact_balance" formatted="false">The difference in ground contact between your two sides. Under 5 % is even. A cambered road or the bend of a track raises it for a while; if it stays high on flat ground, strengthen the weaker leg with single-leg exercises.</string>
+    <string name="workout_comparison_title">Against your usual</string>
+    <plurals name="workout_comparison_basis">
+        <item quantity="one">The mean of %d similar workout in the last 90 days.</item>
+        <item quantity="other">The mean of %d similar workouts in the last 90 days.</item>
+    </plurals>
+    <string name="workout_comparison_usual">Usually %1$s</string>
+    <string name="workout_comparison_steady">as usual</string>
+    <string name="workout_insights_title">What this workout says</string>
+    <string name="workout_insights_try">Try: %1$s</string>
+    <string name="workout_insights_note">Read from this workout\'s own data. A single workout says little; look for what repeats over weeks.</string>
+    <string name="workout_insight_pace_faded">You ran the second half %1$d%% slower than the first.</string>
+    <string name="workout_tip_pace_faded">start a little slower, so the last kilometres hold the pace of the first.</string>
+    <string name="workout_insight_pace_negative">You ran the second half %1$d%% faster than the first.</string>
+    <string name="workout_tip_pace_negative">a gentle start that you build on is a good way to run most workouts. For a race, check you did not hold back too much.</string>
+    <string name="workout_insight_pace_even">Your pace was even from start to finish.</string>
+    <string name="workout_tip_pace_even">an even pace is efficient. Keep it for steady runs and vary it only on purpose.</string>
+    <string name="workout_insight_zones_easy">%1$d%% of the time was in the two easiest heart rate zones.</string>
+    <string name="workout_tip_zones_easy">this is the base that most of your training should be. If you want to improve, add one hard session a week, not more easy time.</string>
+    <string name="workout_insight_zones_middle">%1$d%% of the time was in the middle zone, neither easy nor hard.</string>
+    <string name="workout_tip_zones_middle">the middle zone tires you without the full gain of either. Make easy runs easier, and hard ones harder.</string>
+    <string name="workout_insight_zones_hard">%1$d%% of the time was in the two hardest zones.</string>
+    <string name="workout_tip_zones_hard">hard work needs recovery. Follow it with an easy day or a rest day.</string>
+    <string name="workout_insight_fitness_up">You were %1$d%% faster than usual at no higher heart rate.</string>
+    <string name="workout_tip_fitness_up">a sign your fitness is up. Keep your training steady and let it build.</string>
+    <string name="workout_insight_fatigue">Your heart rate was %1$d%% higher than usual while you were slower.</string>
+    <string name="workout_tip_fatigue">this can be tiredness, heat, illness or poor sleep. Take an easy day before you judge your fitness.</string>
 </resources>

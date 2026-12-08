@@ -1,0 +1,73 @@
+package tech.mmarca.openvitals.features.activity
+
+import java.time.Duration
+import java.time.Instant
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import tech.mmarca.healthcalculations.insights.ActivitySplit
+import tech.mmarca.healthcalculations.insights.ActivitySplits
+import tech.mmarca.healthcalculations.insights.SplitSource
+import tech.mmarca.healthcalculations.insights.HeartRateZones
+
+class WorkoutInsightsTest {
+
+    private val start = Instant.parse("2026-12-08T08:00:00Z")
+
+    private fun splits(vararg seconds: Long, source: SplitSource = SplitSource.ROUTE) = ActivitySplits(
+        source,
+        seconds.mapIndexed { i, s ->
+            ActivitySplit(
+                index = i + 1, distanceMeters = 1000.0, elapsedMs = s * 1000,
+                startTime = start.plusSeconds(i * 300L), endTime = start.plusSeconds(i * 300L + s), isPartial = false,
+            )
+        },
+    )
+
+    private fun zones(vararg minutes: Long) = ActivityHeartRateZoneTime(
+        bounds = HeartRateZones.Bounds(listOf(100, 120, 140, 160, 175), 190),
+        durations = minutes.map(Duration::ofMinutes),
+    )
+
+    @Test
+    fun `a slower second half is a fade, a faster one a negative split, an even one even`() {
+        assertEquals(WorkoutInsightKind.PACE_FADED, workoutInsights(splits(300, 300, 330, 330), null, null).single().kind)
+        assertEquals(WorkoutInsightKind.PACE_NEGATIVE_SPLIT, workoutInsights(splits(330, 330, 300, 300), null, null).single().kind)
+        assertEquals(WorkoutInsightKind.PACE_EVEN, workoutInsights(splits(300, 302, 299, 301), null, null).single().kind)
+        assertEquals(10.0, paceChangePercent(splits(300, 300, 330, 330))!!, 0.001)
+    }
+
+    @Test
+    fun `no pacing from too few splits or from splits nobody measured`() {
+        assertNull(paceChangePercent(splits(300, 330, 360)))
+        assertNull(paceChangePercent(splits(300, 300, 330, 330, source = SplitSource.ESTIMATED)))
+    }
+
+    @Test
+    fun `the zones say easy, middle or hard by where most of the time went`() {
+        assertEquals(WorkoutInsightKind.ZONES_EASY, workoutInsights(ActivitySplits.none(), zones(30, 20, 5, 3, 2), null).single().kind)
+        assertEquals(WorkoutInsightKind.ZONES_MIDDLE, workoutInsights(ActivitySplits.none(), zones(5, 10, 30, 10, 5), null).single().kind)
+        assertEquals(WorkoutInsightKind.ZONES_HARD, workoutInsights(ActivitySplits.none(), zones(2, 5, 10, 25, 18), null).single().kind)
+        assertEquals(emptyList<WorkoutInsight>(), workoutInsights(ActivitySplits.none(), zones(10, 15, 20, 15, 10), null))
+    }
+
+    @Test
+    fun `faster than usual at no higher heart rate is fitness, slower at a higher one a sign of fatigue`() {
+        fun comparison(speed: Double, heartRate: Double) = WorkoutComparison(
+            3,
+            listOf(
+                WorkoutDelta(WorkoutFigure.SPEED, 3.0, 3.0 / (1 + speed), speed, null),
+                WorkoutDelta(WorkoutFigure.HEART_RATE, 150.0, 150.0 / (1 + heartRate), heartRate, null),
+            ),
+        )
+        assertEquals(WorkoutInsightKind.FITNESS_UP, workoutInsights(ActivitySplits.none(), null, comparison(0.05, -0.01)).single().kind)
+        assertEquals(WorkoutInsightKind.FATIGUE_SIGN, workoutInsights(ActivitySplits.none(), null, comparison(-0.05, 0.05)).single().kind)
+        assertEquals(emptyList<WorkoutInsight>(), workoutInsights(ActivitySplits.none(), null, comparison(0.05, 0.08)))
+    }
+
+    @Test
+    fun `at most the limit are returned`() {
+        val all = workoutInsights(splits(300, 300, 330, 330), zones(30, 20, 5, 3, 2), null, limit = 1)
+        assertEquals(1, all.size)
+    }
+}
