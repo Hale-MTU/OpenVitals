@@ -241,7 +241,7 @@ internal class ActivityDetailViewModel @Inject constructor(
                     heartRateZones = zoneTime,
                     linkedPlan = plan,
                     runDynamics = runDynamics.await(),
-                ).withSplitsCutAt(splitDistanceMeters).let { it.copy(insights = workoutInsights(it.splits, zoneTime, null)) }
+                ).withSplitsCutAt(splitDistanceMeters).let { it.copy(insights = workoutInsights(it.splits, zoneTime, null, workout.runCadenceSpm())) }
             }
         }
     }
@@ -260,7 +260,7 @@ internal class ActivityDetailViewModel @Inject constructor(
             if (current.workout?.id != workout.id) return@launch
             _uiState.value = current.copy(
                 comparison = comparison,
-                insights = workoutInsights(current.splits, current.heartRateZones, comparison),
+                insights = workoutInsights(current.splits, current.heartRateZones, comparison, workout.runCadenceSpm()),
             )
         }
     }
@@ -432,3 +432,10 @@ private fun heartRateZoneTime(
 
 /** How many earlier workouts the comparison reads a heart rate for. */
 private const val COMPARED_WORKOUTS = 8
+
+/** The step rate of a run, for the cadence hint; null for anything that is not on foot. */
+private fun ExerciseData.runCadenceSpm(): Double? =
+    averageStepsCadenceRate?.takeIf {
+        exerciseType == androidx.health.connect.client.records.ExerciseSessionRecord.EXERCISE_TYPE_RUNNING ||
+            exerciseType == androidx.health.connect.client.records.ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL
+    }

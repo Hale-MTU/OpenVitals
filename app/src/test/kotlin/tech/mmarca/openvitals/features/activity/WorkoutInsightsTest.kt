@@ -71,3 +71,35 @@ class WorkoutInsightsTest {
         assertEquals(1, all.size)
     }
 }
+
+class HeartRateDriftTest {
+    private val start = java.time.Instant.parse("2026-12-08T16:00:00Z")
+
+    private fun split(index: Int, bpm: Double) = ActivitySplit(
+        index = index, distanceMeters = 1000.0, elapsedMs = 330_000,
+        startTime = start.plusSeconds(index * 330L), endTime = start.plusSeconds(index * 330L + 330), isPartial = false,
+        averageHeartRateBpm = bpm,
+    )
+
+    private fun splits(vararg rows: Pair<Double, Double>) = ActivitySplits(
+        SplitSource.DEVICE_LAPS,
+        rows.mapIndexed { i, (_, bpm) -> split(i + 1, bpm) },
+    )
+
+    @org.junit.Test
+    fun `a heart rate that climbs at one pace is a drift`() {
+        val drift = heartRateDriftPercent(splits(0.33 to 140.0, 0.33 to 141.0, 0.33 to 150.0, 0.33 to 152.0))
+        org.junit.Assert.assertTrue(drift!! > 5.0)
+    }
+
+    @org.junit.Test
+    fun `a steady heart rate at one pace is no drift`() {
+        val drift = heartRateDriftPercent(splits(0.33 to 140.0, 0.33 to 141.0, 0.33 to 141.0, 0.33 to 142.0))
+        org.junit.Assert.assertTrue(drift!! < 3.0)
+    }
+
+    @org.junit.Test
+    fun `too few splits give no answer`() {
+        org.junit.Assert.assertNull(heartRateDriftPercent(splits(0.33 to 140.0, 0.33 to 150.0)))
+    }
+}

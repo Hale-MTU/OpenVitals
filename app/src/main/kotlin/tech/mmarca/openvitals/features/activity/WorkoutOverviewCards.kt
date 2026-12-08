@@ -158,6 +158,9 @@ private fun insightText(insight: WorkoutInsight): Pair<String, String> {
         WorkoutInsightKind.ZONES_EASY -> stringResource(R.string.workout_insight_zones_easy, percent) to stringResource(R.string.workout_tip_zones_easy)
         WorkoutInsightKind.ZONES_MIDDLE -> stringResource(R.string.workout_insight_zones_middle, percent) to stringResource(R.string.workout_tip_zones_middle)
         WorkoutInsightKind.ZONES_HARD -> stringResource(R.string.workout_insight_zones_hard, percent) to stringResource(R.string.workout_tip_zones_hard)
+        WorkoutInsightKind.HEART_RATE_DRIFT -> stringResource(R.string.workout_insight_drift, percent) to stringResource(R.string.workout_tip_drift)
+        WorkoutInsightKind.HEART_RATE_STEADY -> stringResource(R.string.workout_insight_steady) to stringResource(R.string.workout_tip_steady)
+        WorkoutInsightKind.CADENCE_LOW -> stringResource(R.string.workout_insight_cadence, percent) to stringResource(R.string.workout_tip_cadence)
         WorkoutInsightKind.FITNESS_UP -> stringResource(R.string.workout_insight_fitness_up, percent) to stringResource(R.string.workout_tip_fitness_up)
         WorkoutInsightKind.FATIGUE_SIGN -> stringResource(R.string.workout_insight_fatigue, percent) to stringResource(R.string.workout_tip_fatigue)
     }

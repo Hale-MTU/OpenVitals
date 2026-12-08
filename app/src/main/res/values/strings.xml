@@ -4300,4 +4300,10 @@
     <string name="workout_tip_fitness_up">a sign your fitness is up. Keep your training steady and let it build.</string>
     <string name="workout_insight_fatigue">Your heart rate was %1$d%% higher than usual while you were slower.</string>
     <string name="workout_tip_fatigue">this can be tiredness, heat, illness or poor sleep. Take an easy day before you judge your fitness.</string>
+    <string name="workout_insight_drift">Your heart rate rose %1$d%% at the same pace from the first half to the second.</string>
+    <string name="workout_tip_drift">that is the sign of an aerobic base still building, or of heat and thirst. Drink, and keep long runs easy enough to talk.</string>
+    <string name="workout_insight_steady">Your heart rate held steady at your pace.</string>
+    <string name="workout_tip_steady">a steady heart rate at an even pace means the pace suits your aerobic base. When that is easy, a little more distance is the next step.</string>
+    <string name="workout_insight_cadence">Your step rate was %1$d a minute, under the 160 to 185 most runners settle in.</string>
+    <string name="workout_tip_cadence">try 5 percent more steps a minute for a few weeks, with shorter steps. It tends to lower the impact on every stride.</string>
 </resources>

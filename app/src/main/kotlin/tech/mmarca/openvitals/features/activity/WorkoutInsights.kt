@@ -28,6 +28,15 @@ internal enum class WorkoutInsightKind {
     /** A large share ([WorkoutInsight.value] %) in the two hardest zones. */
     ZONES_HARD,
 
+    /** Heart rate rose by [WorkoutInsight.value] % at the same pace from the first half to the second (aerobic decoupling). */
+    HEART_RATE_DRIFT,
+
+    /** Heart rate held at the same pace, decoupling under [DRIFT_STEADY_PERCENT] %. */
+    HEART_RATE_STEADY,
+
+    /** A run's step rate, [WorkoutInsight.value] steps a minute, is under the usual range for easy running. */
+    CADENCE_LOW,
+
     /** Faster than usual at no higher heart rate. */
     FITNESS_UP,
 
@@ -45,6 +54,29 @@ private const val EASY_SHARE = 0.7
 private const val MIDDLE_SHARE = 0.4
 private const val HARD_SHARE = 0.4
 private const val ZONE_COUNT = 5
+private const val DRIFT_HIGH_PERCENT = 5.0
+private const val DRIFT_STEADY_PERCENT = 3.0
+private const val CADENCE_LOW_SPM = 160.0
+
+/**
+ * Pace-to-heart-rate decoupling in percent, as trainers read it (Friel's Pa:Hr): how much less speed each
+ * beat bought in the second half than in the first. Positive is the heart working harder for the same
+ * speed. Null without enough splits that carry both, or where the pace itself changed by more than the
+ * drift would, since then it is the pace and not the heart that moved.
+ */
+internal fun heartRateDriftPercent(splits: ActivitySplits): Double? {
+    if (splits.source == SplitSource.ESTIMATED) return null
+    val rows = splits.splits.filterNot { it.isPartial }.mapNotNull { split ->
+        val pace = split.paceSecondsPerMeter?.takeIf { it.isFinite() && it > 0.0 } ?: return@mapNotNull null
+        val bpm = split.averageHeartRateBpm?.takeIf { it > 0.0 } ?: return@mapNotNull null
+        (1.0 / pace) / bpm
+    }
+    if (rows.size < MIN_SPLITS) return null
+    val half = rows.size / 2
+    val first = rows.take(half).average()
+    val second = rows.takeLast(half).average()
+    return (first - second) / first * 100.0
+}
 
 /** The second half's mean pace against the first's, in percent: positive is slower. Null without enough measured splits. */
 internal fun paceChangePercent(splits: ActivitySplits): Double? {
@@ -63,7 +95,8 @@ internal fun workoutInsights(
     splits: ActivitySplits,
     zoneTime: ActivityHeartRateZoneTime?,
     comparison: WorkoutComparison?,
-    limit: Int = 3,
+    runCadenceSpm: Double? = null,
+    limit: Int = 4,
 ): List<WorkoutInsight> {
     val found = mutableListOf<WorkoutInsight>()
 
@@ -78,6 +111,17 @@ internal fun workoutInsights(
     }
 
     zoneInsight(zoneTime)?.let(found::add)
+
+    heartRateDriftPercent(splits)?.let { drift ->
+        when {
+            drift >= DRIFT_HIGH_PERCENT -> found += WorkoutInsight(WorkoutInsightKind.HEART_RATE_DRIFT, drift)
+            drift <= DRIFT_STEADY_PERCENT -> found += WorkoutInsight(WorkoutInsightKind.HEART_RATE_STEADY, drift)
+        }
+    }
+
+    runCadenceSpm?.takeIf { it in 100.0..CADENCE_LOW_SPM }?.let {
+        found += WorkoutInsight(WorkoutInsightKind.CADENCE_LOW, it)
+    }
 
     comparison?.let { c ->
         val speed = c.deltas.firstOrNull { it.figure == WorkoutFigure.SPEED }
