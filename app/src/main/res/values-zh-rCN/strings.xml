@@ -4283,4 +4283,20 @@
     <string name="recording_goal_kcal">%1$d 千卡</string>
     <string name="recording_goal_done">已达成目标</string>
     <string name="recording_goal_voice">已达成目标。</string>
+    <string name="activity_run_dynamics_tap_hint">点按某项数值,查看它的含义、如何改变以及改变后的效果。</string>
+    <string name="activity_run_dynamics_cadence_chart">跑步过程中的步频</string>
+    <string name="activity_run_dynamics_legend_guide">参考范围</string>
+    <string name="activity_run_dynamics_legend_usual">你的平常值</string>
+    <string name="activity_run_dynamics_legend_run">本次跑步</string>
+    <string name="activity_run_dynamics_target">参考 %1$s</string>
+    <string name="activity_run_dynamics_guide_note">参考范围是跑步研究中面向业余跑者的经验法则,不是医疗建议。一次只改变一件事,小步调整,持续数周;如有疼痛,请咨询专业人士。</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">每分钟步数。大多数业余跑者的步频在 160–180,轻松跑低于快跑。如果你经常酸痛,或落脚点远在身体前方,可在配速不变的情况下提高 5–10 %(节拍器有帮助):更短更快的步子会降低每一步对膝盖和髋部的负荷。</string>
+    <string name="activity_run_dynamics_guide_contact">每只脚在地面上停留的时间,由手腕估算,因此趋势比单个数值更有意义。速度越快,时间越短。富有弹性的腿能缩短它:加速跑、垫步跳、上坡冲刺和小腿力量训练,数周后让每一步更省力。</string>
+    <string name="activity_run_dynamics_guide_flight">双脚都离地的时间;随配速增加而变长。轻松配速下腾空时间长,说明你在向上弹跳而不是向前移动:稍高的步频能把这份高度转化为距离。</string>
+    <string name="activity_run_dynamics_guide_variability" formatted="false">你的步伐衔接有多均匀。低于 4 % 为平稳;越野路、过路口和疲劳会使其升高。在常跑路线以常用配速跑时它升高,是疲劳的信号:安排轻松日或多睡一些可使其下降。</string>
+    <string name="activity_run_dynamics_guide_impact">每次着地传到手腕的冲击力度,单位 g。没有标准值,请与自己的平常值比较。落脚在髋部下方而非前方、稍高的步频和较软的路面都能降低它;突然升高可能来自新跑鞋或腿部疲劳。</string>
+    <string name="activity_run_dynamics_guide_swing">每一步手臂摆动的幅度。放松地前后摆臂能平衡双腿;轻松配速下摆幅过大消耗能量,摆幅很小则常意味着肩膀紧张。沉肩,让双手从髋部旁边掠过。</string>
+    <string name="activity_run_dynamics_guide_forearm">前臂与水平面的夹角。肘部弯曲约 90° 时前臂接近水平,摆臂轻松;前臂过低会拉长摆臂,过高会使肩膀紧张。</string>
+    <string name="activity_run_dynamics_guide_impact_balance" formatted="false">左右两侧着地力量的差异(无法得知哪侧是哪侧)。低于 5 % 为均衡。如果一直较高,可能源于旧伤或一侧腿较弱:台阶登步、弓步和单腿深蹲等单腿练习可在数周内使其均衡。</string>
+    <string name="activity_run_dynamics_guide_contact_balance" formatted="false">左右两侧触地时间的差异。低于 5 % 为均衡。路面倾斜或跑道弯道会使其暂时升高;如果在平地上仍然较高,请用单腿练习加强较弱的那条腿。</string>
 </resources>

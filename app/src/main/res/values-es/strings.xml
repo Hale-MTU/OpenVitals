@@ -4341,4 +4341,20 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Objetivo cumplido</string>
     <string name="recording_goal_voice">Objetivo cumplido.</string>
+    <string name="activity_run_dynamics_tap_hint">Toca un valor para ver qué significa, cómo cambiarlo y qué consigues.</string>
+    <string name="activity_run_dynamics_cadence_chart">Cadencia durante la carrera</string>
+    <string name="activity_run_dynamics_legend_guide">Rango orientativo</string>
+    <string name="activity_run_dynamics_legend_usual">Tu habitual</string>
+    <string name="activity_run_dynamics_legend_run">Esta carrera</string>
+    <string name="activity_run_dynamics_target">Referencia %1$s</string>
+    <string name="activity_run_dynamics_guide_note">Los rangos orientativos son reglas prácticas de la investigación en carrera para corredores populares, no consejo médico. Cambia una cosa cada vez, en pasos pequeños, durante semanas; si hay dolor, consulta a un profesional.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Pasos por minuto. La mayoría de corredores populares corre a 160–180, más bajo en rodajes suaves que en ritmos rápidos. Si a menudo acabas dolorido o apoyas el pie muy por delante, súbela un 5–10 % al mismo ritmo (un metrónomo ayuda): pasos más cortos y rápidos reducen la carga en rodillas y caderas en cada paso.</string>
+    <string name="activity_run_dynamics_guide_contact">Cuánto tiempo pasa cada pie en el suelo, estimado desde la muñeca, así que la tendencia dice más que un solo valor. Baja al acelerar. Unas piernas reactivas lo acortan: progresivos, skipping, sprints en cuesta y fuerza de gemelos hacen cada paso más económico en semanas.</string>
+    <string name="activity_run_dynamics_guide_flight">El tiempo sin ningún pie en el suelo; crece con el ritmo. Mucho vuelo a ritmo suave significa rebotar hacia arriba en vez de avanzar: una cadencia algo mayor convierte esa altura en distancia.</string>
+    <string name="activity_run_dynamics_guide_variability" formatted="false">La regularidad con que se suceden tus pasos. Por debajo del 4 % es estable; senderos, cruces y cansancio la suben. Si sube en tu ruta habitual a tu ritmo habitual, es señal de fatiga: un día suave o más sueño la bajan.</string>
+    <string name="activity_run_dynamics_guide_impact">Con qué fuerza llega cada apoyo a la muñeca, en g. No hay norma, compárala con tu habitual. Apoyar bajo la cadera en vez de por delante, una cadencia algo mayor y un suelo más blando la reducen; una subida repentina puede venir de zapatillas nuevas o piernas cansadas.</string>
+    <string name="activity_run_dynamics_guide_swing">Cuánto oscila tu brazo en cada paso. Unos brazos relajados que van adelante y atrás equilibran las piernas; una oscilación amplia a ritmo suave gasta energía, una muy pequeña suele indicar hombros tensos. Baja los hombros y deja que las manos rocen las caderas.</string>
+    <string name="activity_run_dynamics_guide_forearm">El ángulo del antebrazo respecto a la horizontal. Un codo flexionado unos 90° mantiene el antebrazo casi horizontal y el braceo fácil; un antebrazo bajo alarga el braceo, uno alto tensa los hombros.</string>
+    <string name="activity_run_dynamics_guide_impact_balance" formatted="false">La diferencia de fuerza de apoyo entre tus dos lados (no se sabe cuál es cuál). Por debajo del 5 % es equilibrado. Si se mantiene más alta, puede deberse a una lesión antigua o a una pierna más débil: ejercicios a una pierna como subidas al cajón, zancadas y sentadillas a una pierna la igualan en semanas.</string>
+    <string name="activity_run_dynamics_guide_contact_balance" formatted="false">La diferencia de tiempo de contacto entre tus dos lados. Por debajo del 5 % es equilibrado. Una carretera peraltada o la curva de una pista la suben un rato; si sigue alta en llano, fortalece la pierna más débil con ejercicios a una pierna.</string>
 </resources>

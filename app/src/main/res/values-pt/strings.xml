@@ -4335,4 +4335,20 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Objetivo cumprido</string>
     <string name="recording_goal_voice">Objetivo cumprido.</string>
+    <string name="activity_run_dynamics_tap_hint">Toque num valor para ver o que significa, como o mudar e o que isso traz.</string>
+    <string name="activity_run_dynamics_cadence_chart">Cadência ao longo da corrida</string>
+    <string name="activity_run_dynamics_legend_guide">Faixa de referência</string>
+    <string name="activity_run_dynamics_legend_usual">O seu habitual</string>
+    <string name="activity_run_dynamics_legend_run">Esta corrida</string>
+    <string name="activity_run_dynamics_target">Referência %1$s</string>
+    <string name="activity_run_dynamics_guide_note">As faixas de referência são regras práticas da investigação sobre corrida para corredores amadores, não aconselhamento médico. Mude uma coisa de cada vez, em pequenos passos, ao longo de semanas; com dor, consulte um profissional.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Passos por minuto. A maioria dos corredores amadores corre a 160–180, mais baixo em corridas leves do que em rápidas. Se fica muitas vezes dorido ou apoia o pé muito à frente, aumente-a 5–10 % ao mesmo ritmo (um metrónomo ajuda): passos mais curtos e rápidos reduzem a carga nos joelhos e ancas em cada passo.</string>
+    <string name="activity_run_dynamics_guide_contact">Quanto tempo cada pé fica no chão, estimado a partir do pulso, por isso a tendência diz mais do que um valor. Desce quando acelera. Pernas reativas encurtam-no: acelerações, skipping, sprints em subida e força dos gémeos tornam cada passo mais económico em semanas.</string>
+    <string name="activity_run_dynamics_guide_flight">O tempo sem nenhum pé no chão; cresce com o ritmo. Muito voo a ritmo leve significa saltar para cima em vez de avançar: uma cadência um pouco mais alta transforma essa altura em distância.</string>
+    <string name="activity_run_dynamics_guide_variability" formatted="false">Quão regularmente os seus passos se sucedem. Abaixo de 4 % é estável; trilhos, travessias e cansaço aumentam-na. Uma subida no seu percurso habitual ao seu ritmo habitual é sinal de fadiga: um dia leve ou mais sono baixam-na.</string>
+    <string name="activity_run_dynamics_guide_impact">Com que força cada apoio chega ao pulso, em g. Não há norma, compare com o seu habitual. Apoiar sob a anca em vez de à frente, uma cadência um pouco mais alta e um piso mais macio reduzem-no; uma subida súbita pode vir de sapatilhas novas ou pernas cansadas.</string>
+    <string name="activity_run_dynamics_guide_swing">Quanto o braço oscila em cada passo. Braços descontraídos a ir para a frente e para trás equilibram as pernas; uma oscilação ampla a ritmo leve gasta energia, uma muito pequena indica muitas vezes ombros tensos. Baixe os ombros e deixe as mãos passar junto às ancas.</string>
+    <string name="activity_run_dynamics_guide_forearm">O ângulo do antebraço em relação à horizontal. Um cotovelo dobrado a cerca de 90° mantém o antebraço quase horizontal e a oscilação fácil; um antebraço baixo alonga a oscilação, um alto tensiona os ombros.</string>
+    <string name="activity_run_dynamics_guide_impact_balance" formatted="false">A diferença de força de apoio entre os dois lados (não se sabe qual é qual). Abaixo de 5 % é equilibrado. Se se mantiver mais alta, pode dever-se a uma lesão antiga ou a uma perna mais fraca: exercícios a uma perna como subidas ao banco, afundos e agachamentos a uma perna equilibram-na em semanas.</string>
+    <string name="activity_run_dynamics_guide_contact_balance" formatted="false">A diferença de tempo de contacto entre os dois lados. Abaixo de 5 % é equilibrado. Uma estrada inclinada ou a curva de uma pista aumentam-na durante algum tempo; se continuar alta em terreno plano, fortaleça a perna mais fraca com exercícios a uma perna.</string>
 </resources>

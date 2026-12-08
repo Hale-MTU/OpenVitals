@@ -4387,4 +4387,20 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Cíl splněn</string>
     <string name="recording_goal_voice">Cíl splněn.</string>
+    <string name="activity_run_dynamics_tap_hint">Klepněte na hodnotu: co znamená, jak ji změnit a co to přinese.</string>
+    <string name="activity_run_dynamics_cadence_chart">Kadence během běhu</string>
+    <string name="activity_run_dynamics_legend_guide">Orientační rozsah</string>
+    <string name="activity_run_dynamics_legend_usual">Vaše obvyklá</string>
+    <string name="activity_run_dynamics_legend_run">Tento běh</string>
+    <string name="activity_run_dynamics_target">Vodítko %1$s</string>
+    <string name="activity_run_dynamics_guide_note">Orientační rozsahy jsou praktická pravidla z výzkumu běhu pro rekreační běžce, ne lékařská rada. Měňte jednu věc po druhé, po malých krocích, během týdnů; při bolesti se obraťte na odborníka.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Kroky za minutu. Většina rekreačních běžců běhá na 160–180, volné běhy níž než rychlé. Pokud vás často něco bolí nebo došlapujete daleko před sebe, zvyšte ji při stejném tempu o 5–10 % (pomůže metronom): kratší a rychlejší kroky snižují zátěž kolen a kyčlí při každém kroku.</string>
+    <string name="activity_run_dynamics_guide_contact">Jak dlouho každá noha zůstává na zemi, odhadnuto ze zápěstí, takže vývoj řekne víc než jedna hodnota. S rychlostí klesá. Pružné nohy ho zkracují: rovinky, skipping, sprinty do kopce a síla lýtek zlevní každý krok během týdnů.</string>
+    <string name="activity_run_dynamics_guide_flight">Čas, kdy se žádná noha nedotýká země; roste s tempem. Hodně letu ve volném tempu znamená skákat nahoru místo dopředu: o něco vyšší kadence promění tu výšku ve vzdálenost.</string>
+    <string name="activity_run_dynamics_guide_variability" formatted="false">Jak pravidelně jdou vaše kroky po sobě. Pod 4 % je to pravidelné; stezky, přechody a únava ji zvyšují. Nárůst na obvyklé trase v obvyklém tempu je známkou únavy: lehký den nebo víc spánku ji sníží.</string>
+    <string name="activity_run_dynamics_guide_impact">Jak silně každý dopad dorazí na zápěstí, v g. Norma neexistuje, porovnávejte se svou obvyklou hodnotou. Došlap pod boky místo před ně, o něco vyšší kadence a měkčí povrch ho snižují; náhlý nárůst může způsobit nová obuv nebo unavené nohy.</string>
+    <string name="activity_run_dynamics_guide_swing">Jak daleko vám paže při každém kroku kmitá. Uvolněné paže kmitající dopředu a dozadu vyvažují nohy; velký švih ve volném tempu stojí energii, velmi malý často znamená ztuhlá ramena. Spusťte ramena a nechte ruce míjet boky.</string>
+    <string name="activity_run_dynamics_guide_forearm">Úhel předloktí od vodorovné roviny. Loket pokrčený asi na 90° drží předloktí téměř vodorovně a švih lehký; nízko svěšené předloktí švih prodlužuje, vysoko držené napíná ramena.</string>
+    <string name="activity_run_dynamics_guide_impact_balance" formatted="false">Rozdíl síly dopadu mezi vašimi dvěma stranami (která je která, není známo). Pod 5 % je to vyrovnané. Zůstává-li vyšší, může za tím být staré zranění nebo slabší noha: cviky na jedné noze jako výstupy na bednu, výpady a dřepy na jedné noze ho během týdnů vyrovnají.</string>
+    <string name="activity_run_dynamics_guide_contact_balance" formatted="false">Rozdíl doby kontaktu se zemí mezi vašimi dvěma stranami. Pod 5 % je to vyrovnané. Klopená silnice nebo zatáčka dráhy ho na čas zvýší; zůstává-li vysoký i na rovině, posilujte slabší nohu cviky na jedné noze.</string>
 </resources>

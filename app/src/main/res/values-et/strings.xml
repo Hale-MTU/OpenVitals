@@ -4295,4 +4295,20 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Eesmärk täidetud</string>
     <string name="recording_goal_voice">Eesmärk täidetud.</string>
+    <string name="activity_run_dynamics_tap_hint">Puuduta väärtust: mida see tähendab, kuidas seda muuta ja mida see annab.</string>
+    <string name="activity_run_dynamics_cadence_chart">Sammusagedus jooksu jooksul</string>
+    <string name="activity_run_dynamics_legend_guide">Suunisvahemik</string>
+    <string name="activity_run_dynamics_legend_usual">Sinu tavaline</string>
+    <string name="activity_run_dynamics_legend_run">See jooks</string>
+    <string name="activity_run_dynamics_target">Suunis %1$s</string>
+    <string name="activity_run_dynamics_guide_note">Suunisvahemikud on jooksuuuringute rusikareeglid harrastusjooksjatele, mitte meditsiiniline nõuanne. Muuda ühte asja korraga, väikeste sammudega, nädalate jooksul; valu korral küsi spetsialistilt.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Sammu minutis. Enamik harrastusjooksjaid jookseb 160–180, kerged jooksud madalamalt kui kiired. Kui sul on sageli valus või astud jalaga kaugele ette, tõsta seda sama tempo juures 5–10 % (metronoom aitab): lühemad ja kiiremad sammud vähendavad iga sammuga põlvede ja puusade koormust.</string>
+    <string name="activity_run_dynamics_guide_contact">Kui kaua iga jalg maas püsib, randmelt hinnatud, nii et suundumus ütleb rohkem kui üks väärtus. Kiiruse kasvades see lüheneb. Vetruvad jalad lühendavad seda: kiirendused, skipping, mäespurdid ja säärelihaste jõud muudavad iga sammu nädalatega säästlikumaks.</string>
+    <string name="activity_run_dynamics_guide_flight">Aeg, mil kumbki jalg maad ei puuduta; see kasvab tempoga. Palju lendu kerges tempos tähendab üles hüppamist edasi liikumise asemel: veidi kõrgem sammusagedus muudab selle kõrguse vahemaaks.</string>
+    <string name="activity_run_dynamics_guide_variability" formatted="false">Kui ühtlaselt su sammud üksteisele järgnevad. Alla 4 % on ühtlane; rajad, ristmikud ja väsimus tõstavad seda. Tõus su tavalisel ringil tavalises tempos on väsimuse märk: kerge päev või rohkem und langetab seda.</string>
+    <string name="activity_run_dynamics_guide_impact">Kui tugevalt iga maandumine randmeni jõuab, g-des. Normi pole, võrdle oma tavalisega. Maandumine puusade alla, mitte ette, veidi kõrgem sammusagedus ja pehmem pinnas vähendavad seda; järsk tõus võib tulla uutest jalanõudest või väsinud jalgadest.</string>
+    <string name="activity_run_dynamics_guide_swing">Kui kaugele su käsi iga sammuga kõigub. Lõdvad, ette-taha kõikuvad käed tasakaalustavad jalgu; lai kõige kerges tempos kulutab energiat, väga väike viitab sageli pinges õlgadele. Lase õlad alla ja käed puusadest mööda libiseda.</string>
+    <string name="activity_run_dynamics_guide_forearm">Su küünarvarre nurk horisontaalist. Umbes 90° kõverdatud küünarnukk hoiab küünarvarre peaaegu horisontaalsena ja kõike kergena; madalal küünarvars pikendab kõiget, kõrgel pingutab õlgu.</string>
+    <string name="activity_run_dynamics_guide_impact_balance" formatted="false">Maandumisjõu erinevus su kahe poole vahel (kumb on kumb, pole teada). Alla 5 % on tasakaalus. Kui see püsib suuremana, võib põhjus olla vana vigastus või nõrgem jalg: ühe jala harjutused nagu pingile astumised, väljaasted ja ühe jala kükid tasandavad seda nädalatega.</string>
+    <string name="activity_run_dynamics_guide_contact_balance" formatted="false">Maakontakti aja erinevus su kahe poole vahel. Alla 5 % on tasakaalus. Kaldus tee või staadioni kurv tõstab seda mõneks ajaks; kui see püsib tasasel maal kõrge, tugevda nõrgemat jalga ühe jala harjutustega.</string>
 </resources>

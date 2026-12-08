@@ -4350,4 +4350,20 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">目標達成</string>
     <string name="recording_goal_voice">目標を達成しました。</string>
+    <string name="activity_run_dynamics_tap_hint">値をタップすると、その意味、変え方、変えた効果が表示されます。</string>
+    <string name="activity_run_dynamics_cadence_chart">ラン中のケイデンス</string>
+    <string name="activity_run_dynamics_legend_guide">目安の範囲</string>
+    <string name="activity_run_dynamics_legend_usual">いつもの値</string>
+    <string name="activity_run_dynamics_legend_run">このラン</string>
+    <string name="activity_run_dynamics_target">目安 %1$s</string>
+    <string name="activity_run_dynamics_guide_note">目安の範囲は市民ランナー向けのランニング研究による経験則で、医学的な助言ではありません。一度に一つだけ、少しずつ、数週間かけて変えましょう。痛みがあるときは専門家に相談してください。</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">1分あたりの歩数。市民ランナーの多くは160–180で走り、ゆっくり走るときは速いときより低めです。よく痛みが出る、または足を体のずっと前に着いているなら、同じペースのまま5–10 %上げてみましょう(メトロノームが役立ちます)。短く速い歩幅は一歩ごとの膝と股関節への負担を減らします。</string>
+    <string name="activity_run_dynamics_guide_contact">片足が地面に着いている時間で、手首からの推定値なので、1つの値より傾向に意味があります。速く走るほど短くなります。バネのある脚で短くなります。流し、スキップ、坂ダッシュ、ふくらはぎの筋力で、数週間かけて一歩一歩が楽になります。</string>
+    <string name="activity_run_dynamics_guide_flight">両足が地面から離れている時間で、ペースとともに長くなります。楽なペースでこれが長いのは、前に進むより上に跳ねているということです。ケイデンスを少し上げると、その高さが距離に変わります。</string>
+    <string name="activity_run_dynamics_guide_variability" formatted="false">歩と歩の間隔がどれだけ均一か。4 %未満なら安定しています。トレイル、横断、疲れで上がります。いつものコースをいつものペースで走って上がっているなら疲労のサインです。楽な日を入れるか、よく眠ると下がります。</string>
+    <string name="activity_run_dynamics_guide_impact">着地の衝撃が手首にどれだけ強く届くか(g)。基準値はないので、いつもの値と比べてください。足を体の前ではなく腰の下に着く、ケイデンスを少し上げる、柔らかい路面を選ぶと下がります。急に上がった場合は、新しいシューズや脚の疲れが原因のことがあります。</string>
+    <string name="activity_run_dynamics_guide_swing">一歩ごとの腕の振り幅。力を抜いて前後に振る腕は脚とのバランスを取ります。楽なペースで振りが大きすぎるとエネルギーを使い、非常に小さいと肩に力が入っていることがよくあります。肩を下ろし、手が腰の横を通るようにしましょう。</string>
+    <string name="activity_run_dynamics_guide_forearm">前腕の水平からの角度。肘を約90°に曲げると前腕がほぼ水平になり、腕振りが楽になります。前腕が下がると振りが長くなり、上がりすぎると肩に力が入ります。</string>
+    <string name="activity_run_dynamics_guide_impact_balance" formatted="false">左右の着地の強さの差(どちらがどちらかは分かりません)。5 %未満なら左右均等です。高いままなら、古いけがや弱い方の脚が原因かもしれません。ステップアップ、ランジ、片脚スクワットなどの片脚トレーニングで数週間かけて整います。</string>
+    <string name="activity_run_dynamics_guide_contact_balance" formatted="false">左右の接地時間の差。5 %未満なら左右均等です。傾いた道やトラックのカーブでは一時的に上がります。平らな場所でも高いままなら、片脚トレーニングで弱い方の脚を鍛えましょう。</string>
 </resources>

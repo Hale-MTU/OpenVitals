@@ -4387,4 +4387,20 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Cel osiągnięty</string>
     <string name="recording_goal_voice">Cel osiągnięty.</string>
+    <string name="activity_run_dynamics_tap_hint">Dotknij wartości, aby zobaczyć, co oznacza, jak ją zmienić i co to daje.</string>
+    <string name="activity_run_dynamics_cadence_chart">Kadencja w trakcie biegu</string>
+    <string name="activity_run_dynamics_legend_guide">Zakres orientacyjny</string>
+    <string name="activity_run_dynamics_legend_usual">Twoja zwykła</string>
+    <string name="activity_run_dynamics_legend_run">Ten bieg</string>
+    <string name="activity_run_dynamics_target">Wskazówka %1$s</string>
+    <string name="activity_run_dynamics_guide_note">Zakresy orientacyjne to praktyczne reguły z badań nad bieganiem dla biegaczy amatorów, nie porada medyczna. Zmieniaj jedną rzecz naraz, małymi krokami, przez tygodnie; przy bólu skonsultuj się ze specjalistą.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Kroki na minutę. Większość biegaczy amatorów biega z kadencją 160–180, spokojne biegi niżej niż szybkie. Jeśli często coś cię boli albo stawiasz stopę daleko przed sobą, podnieś ją o 5–10 % przy tym samym tempie (metronom pomaga): krótsze, szybsze kroki zmniejszają obciążenie kolan i bioder przy każdym kroku.</string>
+    <string name="activity_run_dynamics_guide_contact">Jak długo każda stopa pozostaje na ziemi, szacowane z nadgarstka, więc trend mówi więcej niż pojedyncza wartość. Spada wraz z prędkością. Sprężyste nogi go skracają: przebieżki, skipy, sprinty pod górę i siła łydek sprawiają, że każdy krok staje się tańszy w ciągu tygodni.</string>
+    <string name="activity_run_dynamics_guide_flight">Czas, gdy żadna stopa nie dotyka ziemi; rośnie z tempem. Dużo lotu w spokojnym tempie oznacza podskakiwanie w górę zamiast ruchu do przodu: nieco wyższa kadencja zamienia tę wysokość w dystans.</string>
+    <string name="activity_run_dynamics_guide_variability" formatted="false">Jak równo następują po sobie twoje kroki. Poniżej 4 % to równo; szlaki, przejścia i zmęczenie ją podnoszą. Wzrost na zwykłej trasie przy zwykłym tempie to oznaka zmęczenia: lżejszy dzień albo więcej snu ją obniżą.</string>
+    <string name="activity_run_dynamics_guide_impact">Jak mocno każde lądowanie dociera do nadgarstka, w g. Nie ma normy, porównuj ze swoją zwykłą wartością. Lądowanie pod biodrami zamiast przed nimi, nieco wyższa kadencja i miękkie podłoże ją zmniejszają; nagły wzrost może wynikać z nowych butów lub zmęczonych nóg.</string>
+    <string name="activity_run_dynamics_guide_swing">Jak daleko ramię wychyla się przy każdym kroku. Rozluźnione ręce pracujące w przód i w tył równoważą nogi; szeroki wymach w spokojnym tempie kosztuje energię, bardzo mały często oznacza spięte barki. Opuść barki i pozwól dłoniom mijać biodra.</string>
+    <string name="activity_run_dynamics_guide_forearm">Kąt przedramienia względem poziomu. Łokieć zgięty pod kątem około 90° utrzymuje przedramię blisko poziomu i lekki wymach; nisko opuszczone przedramię wydłuża wymach, wysoko uniesione napina barki.</string>
+    <string name="activity_run_dynamics_guide_impact_balance" formatted="false">Różnica siły lądowania między twoimi dwiema stronami (nie wiadomo, która jest która). Poniżej 5 % to równowaga. Jeśli utrzymuje się wyżej, przyczyną może być dawna kontuzja lub słabsza noga: ćwiczenia na jednej nodze, takie jak wejścia na skrzynię, wykroki i przysiady na jednej nodze, wyrównują ją w ciągu tygodni.</string>
+    <string name="activity_run_dynamics_guide_contact_balance" formatted="false">Różnica czasu kontaktu z podłożem między twoimi dwiema stronami. Poniżej 5 % to równowaga. Pochylona droga lub łuk bieżni podnoszą ją na jakiś czas; jeśli zostaje wysoka na płaskim terenie, wzmacniaj słabszą nogę ćwiczeniami na jednej nodze.</string>
 </resources>

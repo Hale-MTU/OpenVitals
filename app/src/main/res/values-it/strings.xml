@@ -4338,4 +4338,20 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Obiettivo raggiunto</string>
     <string name="recording_goal_voice">Obiettivo raggiunto.</string>
+    <string name="activity_run_dynamics_tap_hint">Tocca un valore per sapere cosa significa, come cambiarlo e cosa ottieni.</string>
+    <string name="activity_run_dynamics_cadence_chart">Cadenza durante la corsa</string>
+    <string name="activity_run_dynamics_legend_guide">Intervallo di riferimento</string>
+    <string name="activity_run_dynamics_legend_usual">Il tuo solito</string>
+    <string name="activity_run_dynamics_legend_run">Questa corsa</string>
+    <string name="activity_run_dynamics_target">Riferimento %1$s</string>
+    <string name="activity_run_dynamics_guide_note">Gli intervalli di riferimento sono regole pratiche della ricerca sulla corsa per runner amatoriali, non consigli medici. Cambia una cosa alla volta, a piccoli passi, nell\'arco di settimane; in caso di dolore, rivolgiti a un professionista.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Passi al minuto. La maggior parte dei runner amatoriali corre a 160–180, più bassa nelle uscite lente che in quelle veloci. Se spesso hai dolori o appoggi il piede molto avanti, aumentala del 5–10 % allo stesso passo (un metronomo aiuta): passi più corti e rapidi riducono il carico su ginocchia e anche a ogni passo.</string>
+    <string name="activity_run_dynamics_guide_contact">Quanto tempo ogni piede resta a terra, stimato dal polso, quindi l\'andamento dice più di un singolo valore. Cala aumentando la velocità. Gambe reattive lo accorciano: allunghi, skip, sprint in salita e forza dei polpacci rendono ogni passo più economico in qualche settimana.</string>
+    <string name="activity_run_dynamics_guide_flight">Il tempo senza nessun piede a terra; cresce con l\'andatura. Molto volo a ritmo lento significa rimbalzare in alto invece di avanzare: una cadenza un po\' più alta trasforma quell\'altezza in distanza.</string>
+    <string name="activity_run_dynamics_guide_variability" formatted="false">Quanto regolarmente si susseguono i tuoi passi. Sotto il 4 % è regolare; sentieri, attraversamenti e stanchezza la alzano. Un aumento sul tuo solito percorso al tuo solito passo è segno di fatica: un giorno facile o più sonno la riducono.</string>
+    <string name="activity_run_dynamics_guide_impact">Quanto forte ogni appoggio arriva al polso, in g. Non c\'è una norma: confrontalo con il tuo solito. Appoggiare sotto le anche invece che davanti, una cadenza un po\' più alta e un fondo più morbido lo riducono; un aumento improvviso può dipendere da scarpe nuove o gambe stanche.</string>
+    <string name="activity_run_dynamics_guide_swing">Quanto oscilla il braccio a ogni passo. Braccia rilassate che vanno avanti e indietro bilanciano le gambe; un\'oscillazione ampia a ritmo lento costa energia, una molto piccola indica spesso spalle contratte. Abbassa le spalle e lascia che le mani sfiorino i fianchi.</string>
+    <string name="activity_run_dynamics_guide_forearm">L\'angolo dell\'avambraccio rispetto all\'orizzontale. Un gomito piegato a circa 90° tiene l\'avambraccio quasi orizzontale e l\'oscillazione facile; un avambraccio basso allunga l\'oscillazione, uno alto irrigidisce le spalle.</string>
+    <string name="activity_run_dynamics_guide_impact_balance" formatted="false">La differenza di forza d\'appoggio tra i due lati (non si sa quale sia quale). Sotto il 5 % è equilibrato. Se resta più alta, può dipendere da un vecchio infortunio o da una gamba più debole: esercizi su una gamba come step-up, affondi e squat monopodalici la riequilibrano in qualche settimana.</string>
+    <string name="activity_run_dynamics_guide_contact_balance" formatted="false">La differenza di tempo di contatto tra i due lati. Sotto il 5 % è equilibrato. Una strada inclinata o la curva di una pista la alzano per un po\'; se resta alta in piano, rinforza la gamba più debole con esercizi su una gamba.</string>
 </resources>
