@@ -37,6 +37,15 @@ internal enum class WorkoutInsightKind {
     /** A run's step rate, [WorkoutInsight.value] steps a minute, is under the usual range for easy running. */
     CADENCE_LOW,
 
+    /** The fastest split was [WorkoutInsight.value] % faster than the mean. */
+    BEST_SPLIT,
+
+    /** The splits' paces vary by [WorkoutInsight.value] % around their mean. */
+    PACE_UNEVEN,
+
+    /** Left and right impact differ by [WorkoutInsight.value] %. */
+    IMPACT_ASYMMETRY,
+
     /** Faster than usual at no higher heart rate. */
     FITNESS_UP,
 
@@ -57,6 +66,13 @@ private const val ZONE_COUNT = 5
 private const val DRIFT_HIGH_PERCENT = 5.0
 private const val DRIFT_STEADY_PERCENT = 3.0
 private const val CADENCE_LOW_SPM = 160.0
+private const val BEST_SPLIT_PERCENT = 6.0
+private const val PACE_UNEVEN_PERCENT = 6.0
+private const val ASYMMETRY_PERCENT = 5.0
+
+private fun measuredPaces(splits: ActivitySplits): List<Double> =
+    if (splits.source == SplitSource.ESTIMATED) emptyList()
+    else splits.splits.filterNot { it.isPartial }.mapNotNull { it.paceSecondsPerMeter }.filter { it.isFinite() && it > 0.0 }
 
 /**
  * Pace-to-heart-rate decoupling in percent, as trainers read it (Friel's Pa:Hr): how much less speed each
@@ -96,7 +112,8 @@ internal fun workoutInsights(
     zoneTime: ActivityHeartRateZoneTime?,
     comparison: WorkoutComparison?,
     runCadenceSpm: Double? = null,
-    limit: Int = 4,
+    impactAsymmetryPercent: Double? = null,
+    limit: Int = 5,
 ): List<WorkoutInsight> {
     val found = mutableListOf<WorkoutInsight>()
 
@@ -117,6 +134,21 @@ internal fun workoutInsights(
             drift >= DRIFT_HIGH_PERCENT -> found += WorkoutInsight(WorkoutInsightKind.HEART_RATE_DRIFT, drift)
             drift <= DRIFT_STEADY_PERCENT -> found += WorkoutInsight(WorkoutInsightKind.HEART_RATE_STEADY, drift)
         }
+    }
+
+    val paces = measuredPaces(splits)
+    if (paces.size >= MIN_SPLITS) {
+        val mean = paces.average()
+        val spread = kotlin.math.sqrt(paces.sumOf { (it - mean) * (it - mean) } / paces.size) / mean * 100.0
+        val best = (mean - paces.min()) / mean * 100.0
+        when {
+            best >= BEST_SPLIT_PERCENT -> found += WorkoutInsight(WorkoutInsightKind.BEST_SPLIT, best)
+            spread >= PACE_UNEVEN_PERCENT -> found += WorkoutInsight(WorkoutInsightKind.PACE_UNEVEN, spread)
+        }
+    }
+
+    impactAsymmetryPercent?.takeIf { it > ASYMMETRY_PERCENT }?.let {
+        found += WorkoutInsight(WorkoutInsightKind.IMPACT_ASYMMETRY, it)
     }
 
     runCadenceSpm?.takeIf { it in 100.0..CADENCE_LOW_SPM }?.let {

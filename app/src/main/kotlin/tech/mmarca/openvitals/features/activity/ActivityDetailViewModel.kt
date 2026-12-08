@@ -241,7 +241,7 @@ internal class ActivityDetailViewModel @Inject constructor(
                     heartRateZones = zoneTime,
                     linkedPlan = plan,
                     runDynamics = runDynamics.await(),
-                ).withSplitsCutAt(splitDistanceMeters).let { it.copy(insights = workoutInsights(it.splits, zoneTime, null, workout.runCadenceSpm())) }
+                ).withSplitsCutAt(splitDistanceMeters).let { it.copy(insights = workoutInsights(it.splits, zoneTime, null, workout.runCadenceSpm(), it.runDynamics?.summary?.impactAsymmetryPercent)) }
             }
         }
     }
@@ -260,7 +260,7 @@ internal class ActivityDetailViewModel @Inject constructor(
             if (current.workout?.id != workout.id) return@launch
             _uiState.value = current.copy(
                 comparison = comparison,
-                insights = workoutInsights(current.splits, current.heartRateZones, comparison, workout.runCadenceSpm()),
+                insights = workoutInsights(current.splits, current.heartRateZones, comparison, workout.runCadenceSpm(), current.runDynamics?.summary?.impactAsymmetryPercent),
             )
         }
     }

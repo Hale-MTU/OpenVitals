@@ -103,3 +103,37 @@ class HeartRateDriftTest {
         org.junit.Assert.assertNull(heartRateDriftPercent(splits(0.33 to 140.0, 0.33 to 150.0)))
     }
 }
+
+class WorkoutInsightsMoreTest {
+    private val start = java.time.Instant.parse("2026-12-08T16:00:00Z")
+
+    private fun splits(vararg seconds: Long) = ActivitySplits(
+        SplitSource.DEVICE_LAPS,
+        seconds.mapIndexed { i, s ->
+            ActivitySplit(
+                index = i + 1, distanceMeters = 1000.0, elapsedMs = s * 1000,
+                startTime = start.plusSeconds(i * 300L), endTime = start.plusSeconds(i * 300L + s), isPartial = false,
+            )
+        },
+    )
+
+    private fun kinds(vararg seconds: Long, asymmetry: Double? = null) =
+        workoutInsights(splits(*seconds), null, null, impactAsymmetryPercent = asymmetry).map { it.kind }
+
+    @org.junit.Test
+    fun `one much faster stretch is named`() {
+        org.junit.Assert.assertTrue(WorkoutInsightKind.BEST_SPLIT in kinds(330, 330, 330, 330, 280, 330))
+    }
+
+    @org.junit.Test
+    fun `an even run names neither a best stretch nor an uneven pace`() {
+        val found = kinds(330, 331, 330, 329)
+        org.junit.Assert.assertFalse(WorkoutInsightKind.BEST_SPLIT in found || WorkoutInsightKind.PACE_UNEVEN in found)
+    }
+
+    @org.junit.Test
+    fun `an impact imbalance over five percent is named, under it is not`() {
+        org.junit.Assert.assertTrue(WorkoutInsightKind.IMPACT_ASYMMETRY in kinds(330, 330, 330, 330, asymmetry = 6.1))
+        org.junit.Assert.assertFalse(WorkoutInsightKind.IMPACT_ASYMMETRY in kinds(330, 330, 330, 330, asymmetry = 4.0))
+    }
+}

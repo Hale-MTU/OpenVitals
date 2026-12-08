@@ -4245,4 +4245,10 @@
     <string name="workout_tip_steady">wenn sich das Tempo leicht anfühlte, ist etwas mehr Strecke der nächste Schritt. Stabiler Puls bei gleichmäßigem Tempo heißt, es passt zu deiner aeroben Basis.</string>
     <string name="workout_insight_cadence">Deine Schrittfrequenz lag bei %1$d pro Minute, unter den 160 bis 185, in denen sich die meisten Läufer einpendeln.</string>
     <string name="workout_tip_cadence">einige Wochen lang 5 Prozent mehr Schritte pro Minute, mit kürzeren Schritten. Das senkt meist den Aufprall bei jedem Schritt.</string>
+    <string name="workout_insight_best_split">Dein schnellster Abschnitt war %1$d%% schneller als dein Schnitt.</string>
+    <string name="workout_tip_best_split">du hast noch einen schnelleren Gang. Eine kurze Einheit pro Woche mit 4 bis 6 Steigerungsläufen oder Intervallen trainiert ihn mit wenig zusätzlicher Belastung.</string>
+    <string name="workout_insight_uneven">Dein Tempo schwankte von Abschnitt zu Abschnitt um %1$d%%.</string>
+    <string name="workout_tip_uneven">schau bei gleichmäßigen Läufen seltener auf die Uhr und laufe nach Gefühl und Atmung. Gleichmäßiges Tempo kostet weniger als Antritte.</string>
+    <string name="workout_insight_asymmetry">Dein Aufprall links und rechts unterschied sich um %1$d%%.</string>
+    <string name="workout_tip_asymmetry">der Arm mit der Uhr trägt dazu bei, achte deshalb auf den Trend über mehrere Läufe. Bleibt er hoch oder schmerzt eine Seite, lass deinen Laufstil von einer Physiotherapeutin oder einem Physiotherapeuten prüfen.</string>
 </resources>

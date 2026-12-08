@@ -4306,4 +4306,10 @@
     <string name="workout_tip_steady">when this pace felt easy, a little more distance is the next step. A steady heart rate at an even pace means it suits your aerobic base.</string>
     <string name="workout_insight_cadence">Your step rate was %1$d a minute, under the 160 to 185 most runners settle in.</string>
     <string name="workout_tip_cadence">5 percent more steps a minute for a few weeks, with shorter steps. It tends to lower the impact on every stride.</string>
+    <string name="workout_insight_best_split">Your fastest stretch was %1$d%% faster than your average.</string>
+    <string name="workout_tip_best_split">you have a faster gear. One short session a week of 4 to 6 strides or intervals trains it without much extra load.</string>
+    <string name="workout_insight_uneven">Your pace varied by %1$d%% from stretch to stretch.</string>
+    <string name="workout_tip_uneven">for steady runs, check your watch less and run by feel and breathing. Even pacing is cheaper than surging.</string>
+    <string name="workout_insight_asymmetry">Your left and right impact differed by %1$d%%.</string>
+    <string name="workout_tip_asymmetry">the watch arm adds to this, so look for a trend over several runs. If it stays high or one side hurts, ask a physio for a running check.</string>
 </resources>
