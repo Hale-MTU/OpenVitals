@@ -4240,9 +4240,9 @@
     <string name="workout_insight_fatigue">Deine Herzfrequenz war %1$d%% höher als üblich, bei langsamerem Tempo.</string>
     <string name="workout_tip_fatigue">das kann Müdigkeit, Hitze, Krankheit oder schlechter Schlaf sein. Lege einen lockeren Tag ein, bevor du deine Fitness beurteilst.</string>
     <string name="workout_insight_drift">Deine Herzfrequenz stieg bei gleichem Tempo von der ersten zur zweiten Hälfte um %1$d%%.</string>
-    <string name="workout_tip_drift">das deutet auf eine noch wachsende aerobe Basis hin, oder auf Hitze und Durst. Trinke und halte lange Läufe so locker, dass du reden kannst.</string>
+    <string name="workout_tip_drift">trinke genug und halte lange Läufe so locker, dass du reden kannst. Ein steigender Puls bei gleichem Tempo deutet auf eine noch wachsende aerobe Basis hin, oder auf Hitze und Durst.</string>
     <string name="workout_insight_steady">Deine Herzfrequenz blieb bei deinem Tempo stabil.</string>
-    <string name="workout_tip_steady">stabiler Puls bei gleichmäßigem Tempo heißt: das Tempo passt zu deiner aeroben Basis. Fühlt es sich leicht an, ist etwas mehr Strecke der nächste Schritt.</string>
+    <string name="workout_tip_steady">wenn sich das Tempo leicht anfühlte, ist etwas mehr Strecke der nächste Schritt. Stabiler Puls bei gleichmäßigem Tempo heißt, es passt zu deiner aeroben Basis.</string>
     <string name="workout_insight_cadence">Deine Schrittfrequenz lag bei %1$d pro Minute, unter den 160 bis 185, in denen sich die meisten Läufer einpendeln.</string>
-    <string name="workout_tip_cadence">versuche einige Wochen lang 5 Prozent mehr Schritte pro Minute, mit kürzeren Schritten. Das senkt meist den Aufprall bei jedem Schritt.</string>
+    <string name="workout_tip_cadence">einige Wochen lang 5 Prozent mehr Schritte pro Minute, mit kürzeren Schritten. Das senkt meist den Aufprall bei jedem Schritt.</string>
 </resources>
