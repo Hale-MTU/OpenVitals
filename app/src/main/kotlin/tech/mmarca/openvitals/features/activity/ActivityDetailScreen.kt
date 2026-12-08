@@ -332,6 +332,17 @@ internal fun ActivityDetailContent(
                 )
             }
         }
+        WorkoutGoalResult.parse(workout.notes)?.let { goal ->
+            item(key = "goal") {
+                WorkoutGoalCard(
+                    goal = goal,
+                    zoneSharePercent = if (goal.kind == WorkoutGoalResult.Kind.ZONE) zoneSharePercent(heartRateZones, goal.target) else null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
+        }
         if (insights.isNotEmpty()) {
             item(key = "insights") {
                 WorkoutInsightsCard(

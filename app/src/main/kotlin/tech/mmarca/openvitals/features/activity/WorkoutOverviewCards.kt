@@ -168,3 +168,30 @@ private fun insightText(insight: WorkoutInsight): Pair<String, String> {
         WorkoutInsightKind.FATIGUE_SIGN -> stringResource(R.string.workout_insight_fatigue, percent) to stringResource(R.string.workout_tip_fatigue)
     }
 }
+
+/** The goal set on the watch before the start, and whether it was met. */
+@Composable
+internal fun WorkoutGoalCard(goal: WorkoutGoalResult, zoneSharePercent: Int?, modifier: Modifier = Modifier) {
+    val what = when (goal.kind) {
+        WorkoutGoalResult.Kind.TIME_MINUTES -> stringResource(R.string.workout_goal_time, goal.target)
+        WorkoutGoalResult.Kind.DISTANCE_KM -> stringResource(R.string.workout_goal_distance, goal.target)
+        WorkoutGoalResult.Kind.CALORIES -> stringResource(R.string.workout_goal_calories, goal.target)
+        WorkoutGoalResult.Kind.ZONE -> stringResource(R.string.workout_goal_zone, goal.target)
+        WorkoutGoalResult.Kind.INTERVAL -> stringResource(R.string.workout_goal_intervals, goal.target, goal.extra)
+    }
+    DetailSectionCard(title = stringResource(R.string.workout_goal_title), modifier = modifier) {
+        Text(what, style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = stringResource(if (goal.reached) R.string.workout_goal_reached else R.string.workout_goal_missed),
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (goal.reached) WorkoutColor else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        zoneSharePercent?.let {
+            Text(
+                text = stringResource(R.string.workout_goal_zone_share, it, goal.target),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}

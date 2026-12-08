@@ -4312,4 +4312,13 @@
     <string name="workout_tip_uneven">for steady runs, check your watch less and run by feel and breathing. Even pacing is cheaper than surging.</string>
     <string name="workout_insight_asymmetry">Your left and right impact differed by %1$d%%.</string>
     <string name="workout_tip_asymmetry">the watch arm adds to this, so look for a trend over several runs. If it stays high or one side hurts, ask a physio for a running check.</string>
+    <string name="workout_goal_title">Goal</string>
+    <string name="workout_goal_time">%1$d minutes</string>
+    <string name="workout_goal_distance">%1$d km</string>
+    <string name="workout_goal_calories">%1$d kcal</string>
+    <string name="workout_goal_zone">Stay in zone %1$d</string>
+    <string name="workout_goal_intervals">%1$d rounds of %2$d s hard</string>
+    <string name="workout_goal_reached">Reached</string>
+    <string name="workout_goal_missed">Not reached</string>
+    <string name="workout_goal_zone_share">%1$d%% of the time was in zone %2$d.</string>
 </resources>
