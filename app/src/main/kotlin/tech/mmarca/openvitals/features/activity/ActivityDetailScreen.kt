@@ -460,6 +460,21 @@ internal fun ActivityDetailContent(
                         .padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
+            RunDynamicsFigure.entries.forEach { figure ->
+                item(key = "run-dynamics-${figure.name}") {
+                    ActivityRunDynamicsChartCard(
+                        dynamics = runDynamics,
+                        figure = figure,
+                        sessionStart = workout.startTime,
+                        sessionEnd = workout.endTime,
+                        unitFormatter = unitFormatter,
+                        pauses = workout.segments.toSessionPauses(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
+            }
         }
         item {
             SessionDetailsCard(

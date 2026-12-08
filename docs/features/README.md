@@ -24,6 +24,7 @@ Use the [feature map](feature-map.md) when you need the route/widget/package map
 - [Body Energy](body-energy.md): selected-day energy timeline, calibration, confidence, dashboard support, and widgets.
 - [Heart and vitals](heart-and-vitals.md): heart rate, resting heart rate, HRV, blood pressure, SpO2, VO2 max, respiratory rate, body temperature, blood glucose, skin temperature, and Today Vitals.
 - [Heart rate recovery](heart-rate-recovery.md): the guided test, the marks, quality verdicts, and how effort is judged.
+- [Running dynamics](running-dynamics.md): a watch-recorded run's cadence, contact, impact, arm swing and balance as a card and charts, and a guide to using them in training, with the research behind it.
 - [Body metrics](body-metrics.md): weight, height, BMI, body fat, lean mass, BMR, bone mass, body water mass, and FFMI context.
 - [Nutrition](nutrition.md): calories in, protein, carbohydrates, fat, and selected nutrient totals.
 - [Hydration](hydration.md): hydration period detail, entry history, goals, and reminder controls.
