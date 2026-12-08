@@ -4,10 +4,10 @@ import java.time.Duration
 
 /** What a workout's note says about the goal OpenWatch's watch set before the start ("Goal 30 min, reached"). */
 internal data class WorkoutGoalResult(val kind: Kind, val target: Int, val reached: Boolean, val extra: Int = 0) {
-    enum class Kind { TIME_MINUTES, DISTANCE_KM, CALORIES, ZONE, INTERVAL }
+    enum class Kind { TIME_MINUTES, DISTANCE_KM, CALORIES, ZONE, INTERVAL, PACE }
 
     companion object {
-        private val NOTE = Regex("""Goal (\d+) min, (reached|not reached)|Goal (\d+) km, (reached|not reached)|Goal (\d+) kcal, (reached|not reached)|Goal stay in zone (\d), (reached|not reached)|Goal (\d+) x (\d+) s hard, (\d+) s easy, (reached|not reached)""")
+        private val NOTE = Regex("""Goal (\d+) min, (reached|not reached)|Goal (\d+) km, (reached|not reached)|Goal (\d+) kcal, (reached|not reached)|Goal stay in zone (\d), (reached|not reached)|Goal (\d+) x (\d+) s hard, (\d+) s easy, (reached|not reached)|Goal (\d+) km in (\d+) min, (reached|not reached)""")
 
         fun parse(notes: String?): WorkoutGoalResult? {
             val m = NOTE.find(notes ?: return null) ?: return null
@@ -17,6 +17,7 @@ internal data class WorkoutGoalResult(val kind: Kind, val target: Int, val reach
                 g[3].isNotEmpty() -> WorkoutGoalResult(Kind.DISTANCE_KM, g[3].toInt(), g[4] == "reached")
                 g[5].isNotEmpty() -> WorkoutGoalResult(Kind.CALORIES, g[5].toInt(), g[6] == "reached")
                 g[7].isNotEmpty() -> WorkoutGoalResult(Kind.ZONE, g[7].toInt(), g[8] == "reached")
+                g[13].isNotEmpty() -> WorkoutGoalResult(Kind.PACE, g[13].toInt(), g[15] == "reached", extra = g[14].toInt())
                 else -> WorkoutGoalResult(Kind.INTERVAL, g[9].toInt(), g[12] == "reached", extra = g[10].toInt())
             }
         }

@@ -4318,6 +4318,7 @@
     <string name="workout_goal_calories">%1$d kcal</string>
     <string name="workout_goal_zone">Stay in zone %1$d</string>
     <string name="workout_goal_intervals">%1$d rounds of %2$d s hard</string>
+    <string name="workout_goal_pace">%1$d km in %2$d minutes</string>
     <string name="workout_goal_reached">Reached</string>
     <string name="workout_goal_missed">Not reached</string>
     <string name="workout_goal_zone_share">%1$d%% of the time was in zone %2$d.</string>

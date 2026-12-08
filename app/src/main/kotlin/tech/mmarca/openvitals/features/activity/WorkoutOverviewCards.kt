@@ -177,6 +177,7 @@ internal fun WorkoutGoalCard(goal: WorkoutGoalResult, zoneSharePercent: Int?, mo
         WorkoutGoalResult.Kind.DISTANCE_KM -> stringResource(R.string.workout_goal_distance, goal.target)
         WorkoutGoalResult.Kind.CALORIES -> stringResource(R.string.workout_goal_calories, goal.target)
         WorkoutGoalResult.Kind.ZONE -> stringResource(R.string.workout_goal_zone, goal.target)
+        WorkoutGoalResult.Kind.PACE -> stringResource(R.string.workout_goal_pace, goal.target, goal.extra)
         WorkoutGoalResult.Kind.INTERVAL -> stringResource(R.string.workout_goal_intervals, goal.target, goal.extra)
     }
     DetailSectionCard(title = stringResource(R.string.workout_goal_title), modifier = modifier) {

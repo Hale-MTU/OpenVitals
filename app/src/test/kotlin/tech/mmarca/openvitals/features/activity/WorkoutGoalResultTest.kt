@@ -13,6 +13,7 @@ class WorkoutGoalResultTest {
         assertEquals(WorkoutGoalResult(WorkoutGoalResult.Kind.CALORIES, 400, true), WorkoutGoalResult.parse("Goal 400 kcal, reached. TRIMP 3"))
         assertEquals(WorkoutGoalResult(WorkoutGoalResult.Kind.ZONE, 2, true), WorkoutGoalResult.parse("Goal stay in zone 2, reached"))
         assertEquals(WorkoutGoalResult(WorkoutGoalResult.Kind.INTERVAL, 8, false, 60), WorkoutGoalResult.parse("Goal 8 x 60 s hard, 60 s easy, not reached"))
+        assertEquals(WorkoutGoalResult(WorkoutGoalResult.Kind.PACE, 10, true, 55), WorkoutGoalResult.parse("Goal 10 km in 55 min, reached"))
         assertNull(WorkoutGoalResult.parse("no goal here"))
         assertNull(WorkoutGoalResult.parse(null))
     }
