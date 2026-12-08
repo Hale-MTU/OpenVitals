@@ -124,6 +124,13 @@ internal fun MetricsCard(
 ) {
     val movingDurationMs = workout.movingDurationMs()
     val exerciseType = workout.exerciseType
+    val notAvailable = stringResource(R.string.not_available)
+    val cells = mutableListOf<Pair<String, String>>()
+    fun MetricRow(label: String, value: String?, metric: ActivityDetailMetric, exerciseType: Int) {
+        if (showsMetricRow(hasValue = value != null, metric = metric, exerciseType = exerciseType)) {
+            cells += label to (value ?: notAvailable)
+        }
+    }
     DetailSectionCard(title = stringResource(R.string.detail_metrics), modifier = modifier) {
         MetricRow(
             label = stringResource(R.string.detail_duration),
@@ -219,7 +226,7 @@ internal fun MetricsCard(
         )
         MetricRow(
             label = stringResource(R.string.metric_wheelchair_pushes),
-            value = workout.wheelchairPushes?.let { unitFormatter.count(it) },
+            value = workout.wheelchairPushes?.takeIf { it > 0 }?.let { unitFormatter.count(it) },
             metric = ActivityDetailMetric.WHEELCHAIR_PUSHES,
             exerciseType = exerciseType,
         )
@@ -235,19 +242,22 @@ internal fun MetricsCard(
             metric = ActivityDetailMetric.ELEVATION_GAINED,
             exerciseType = exerciseType,
         )
+        cells.chunked(3).forEach { pair ->
+            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                pair.forEach { (label, value) ->
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                repeat(3 - pair.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
     }
-}
-
-/** One metrics row, or nothing: shown with a value, or when its absence matters; see [isMetricRelevant]. */
-@Composable
-private fun MetricRow(
-    label: String,
-    value: String?,
-    metric: ActivityDetailMetric,
-    exerciseType: Int,
-) {
-    if (!showsMetricRow(hasValue = value != null, metric = metric, exerciseType = exerciseType)) return
-    DetailRow(label, value ?: stringResource(R.string.not_available))
 }
 
 @Composable
