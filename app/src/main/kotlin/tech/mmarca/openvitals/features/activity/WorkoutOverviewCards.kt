@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.activity
 
+import tech.mmarca.openvitals.ui.theme.Spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -108,7 +109,7 @@ private fun ComparisonRow(label: String, value: String, usual: String, delta: Wo
         Column(horizontalAlignment = Alignment.End) {
             Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                androidx.compose.material3.Icon(icon, contentDescription = null, tint = color, modifier = Modifier.padding(end = 4.dp))
+                androidx.compose.material3.Icon(icon, contentDescription = null, tint = color, modifier = Modifier.padding(end = Spacing.xs))
                 Text(
                     text = if (steady) stringResource(R.string.workout_comparison_steady) else changeText(delta.change),
                     style = MaterialTheme.typography.labelLarge,
@@ -126,7 +127,7 @@ private fun changeText(change: Double, locale: Locale = Locale.getDefault()): St
 @Composable
 internal fun WorkoutInsightsCard(insights: List<WorkoutInsight>, modifier: Modifier = Modifier) {
     DetailSectionCard(title = stringResource(R.string.workout_insights_title), modifier = modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             insights.forEach { insight ->
                 val (said, tip) = insightText(insight)
                 Column {
@@ -135,7 +136,7 @@ internal fun WorkoutInsightsCard(insights: List<WorkoutInsight>, modifier: Modif
                         text = stringResource(R.string.workout_insights_try, tip),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 2.dp),
+                        modifier = Modifier.padding(top = Dp2),
                     )
                 }
             }
@@ -196,3 +197,5 @@ internal fun WorkoutGoalCard(goal: WorkoutGoalResult, zoneSharePercent: Int?, mo
         }
     }
 }
+
+private val Dp2 = 2.dp

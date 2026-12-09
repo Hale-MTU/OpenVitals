@@ -555,7 +555,7 @@ internal fun ActivityOverviewWorkoutRowContent(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
-                    modifier = Modifier.padding(top = 2.dp),
+                    modifier = Modifier.padding(top = Dp2),
                 )
             }
             if (workout.source.isNotBlank()) {
@@ -1157,3 +1157,5 @@ internal fun ExerciseData.deleteAction(onDeleteActivity: (String) -> Unit): (() 
 
 /** Above this speed (m/s, about 15 km/h) a pace in minutes per kilometre reads oddly, so a ride shows distance and heart rate only. */
 private const val PACE_MAX_SPEED = 4.2
+
+private val Dp2 = 2.dp

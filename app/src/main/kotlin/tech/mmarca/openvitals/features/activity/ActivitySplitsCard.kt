@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.activity
 
+import tech.mmarca.openvitals.ui.theme.Spacing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -148,9 +149,9 @@ private fun SplitRow(
             text = split.index.toString(),
             style = MaterialTheme.typography.labelLarge,
             color = mutedColor,
-            modifier = Modifier.width(24.dp),
+            modifier = Modifier.width(Spacing.xxl),
         )
-        Column(modifier = Modifier.width(112.dp)) {
+        Column(modifier = Modifier.width(Dp112)) {
             Text(
                 text = pace?.text ?: "--",
                 style = MaterialTheme.typography.titleSmall,
@@ -164,7 +165,7 @@ private fun SplitRow(
                 color = mutedColor,
             )
         }
-        Column(modifier = Modifier.weight(1f).padding(horizontal = 8.dp)) {
+        Column(modifier = Modifier.weight(1f).padding(horizontal = Spacing.sm)) {
             if (showBar) {
                 PaceBar(
                     paceSeconds = paceKm,
@@ -183,7 +184,7 @@ private fun SplitRow(
             style = MaterialTheme.typography.labelLarge,
             color = deltaColor,
             textAlign = TextAlign.End,
-            modifier = Modifier.width(44.dp),
+            modifier = Modifier.width(Dp44),
         )
     }
 }
@@ -271,3 +272,7 @@ private fun PaceBar(
         )
     }
 }
+
+private val Dp112 = 112.dp
+
+private val Dp44 = 44.dp

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.activity
 
+import tech.mmarca.openvitals.ui.theme.Spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -243,7 +244,7 @@ internal fun MetricsCard(
             exerciseType = exerciseType,
         )
         cells.chunked(3).forEach { pair ->
-            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Row(modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xs)) {
                 pair.forEach { (label, value) ->
                     Column(modifier = Modifier.weight(1f)) {
                         Text(text = value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)

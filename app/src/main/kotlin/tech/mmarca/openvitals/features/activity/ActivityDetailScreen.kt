@@ -318,7 +318,7 @@ internal fun ActivityDetailContent(
                 unitFormatter = unitFormatter,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                    .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
             )
         }
         if (comparison != null) {
@@ -328,7 +328,7 @@ internal fun ActivityDetailContent(
                     unitFormatter = unitFormatter,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                        .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
                 )
             }
         }
@@ -339,7 +339,7 @@ internal fun ActivityDetailContent(
                     zoneSharePercent = if (goal.kind == WorkoutGoalResult.Kind.ZONE) zoneSharePercent(heartRateZones, goal.target) else null,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                        .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
                 )
             }
         }
@@ -349,7 +349,7 @@ internal fun ActivityDetailContent(
                     insights = insights,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                        .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
                 )
             }
         }
