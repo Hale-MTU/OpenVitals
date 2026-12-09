@@ -541,6 +541,23 @@ internal fun ActivityOverviewWorkoutRowContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )
+            val figures = listOfNotNull(
+                workout.totalDistanceMeters?.takeIf { it > 0.0 }?.let { unitFormatter.distance(it).text },
+                workout.totalDistanceMeters?.takeIf { it > 0.0 && workout.durationMs > 0 }
+                    ?.let { unitFormatter.averagePace(it, workout.durationMs)?.text }
+                    ?.takeIf { workout.averageSpeedMetersPerSecond == null || workout.averageSpeedMetersPerSecond!! < PACE_MAX_SPEED },
+                workout.averageHeartRateBpm?.takeIf { it > 0 }?.let { "$it bpm" },
+                (workout.activeCaloriesKcal ?: workout.totalCaloriesKcal)?.takeIf { it >= 1.0 }?.let { "${it.toInt()} kcal" },
+            )
+            if (figures.isNotEmpty()) {
+                Text(
+                    text = figures.joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
             if (workout.source.isNotBlank()) {
                 SourceChip(
                     source = workout.source,
@@ -1137,3 +1154,6 @@ internal fun ExerciseData.deleteAction(onDeleteActivity: (String) -> Unit): (() 
     } else {
         null
     }
+
+/** Above this speed (m/s, about 15 km/h) a pace in minutes per kilometre reads oddly, so a ride shows distance and heart rate only. */
+private const val PACE_MAX_SPEED = 4.2
