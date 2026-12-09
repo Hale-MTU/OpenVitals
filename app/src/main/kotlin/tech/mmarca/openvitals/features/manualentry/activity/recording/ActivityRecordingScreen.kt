@@ -356,6 +356,16 @@ internal fun ActivityRecordingScreen(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
+                    state.goalPercent(now)?.let { percent ->
+                        androidx.compose.material3.Text(
+                            text = stringResource(
+                                if (percent >= 100) R.string.recording_goal_done else R.string.recording_goal_progress,
+                                percent,
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (percent >= 100) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     if (state.isPlanRun) {
                         ActivityPlanStepBanner(state = state, now = now, unitFormatter = unitFormatter)
                         val step = state.currentPlanStep

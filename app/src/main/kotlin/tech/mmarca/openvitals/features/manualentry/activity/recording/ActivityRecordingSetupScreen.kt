@@ -81,6 +81,7 @@ internal fun ActivityRecordingSetupScreen(
     unitFormatter: UnitFormatter,
     onSelectActivityType: (ActivityEntryType) -> Unit,
     onStartRecording: (Location?, Long, Boolean) -> Unit,
+    onSelectGoal: (String?) -> Unit = {},
     onStartHeartRateRecoveryTest: (HeartRateRecoveryTestConfig) -> Unit,
     onRequestLocationPermission: () -> Unit,
     onStartPlan: () -> Unit = {},
@@ -168,6 +169,13 @@ internal fun ActivityRecordingSetupScreen(
 
             if (watchDevice != null && state.guidedPlan == null) {
                 RecordOnWatchSwitch(watchDevice.displayName, onWatch, onCheckedChange = { onWatch = it })
+            }
+            if (!watchMode && !hrrTest && guidedPlan == null) {
+                RecordingGoalChips(
+                    gps = selectedType.supportsGpsRoute && !recordingWithoutGps,
+                    onSelect = onSelectGoal,
+                    typeKey = selectedType.id,
+                )
             }
             if (!watchMode) RecordingGuidancePanel(
                 activityType = selectedType,

@@ -177,6 +177,8 @@ data class ActivityRecordingState(
     val accumulatedRestMillis: Long = 0L,
     /** The plan being walked through, if any. */
     val planId: String? = null,
+    /** The goal set before the start, as [RecordingGoal] names it; null for none. */
+    val goal: String? = null,
     val planTitle: String? = null,
     val planSteps: List<ActivityPlanRunStep> = emptyList(),
     /** Index of the step in progress; == planSteps.size once every step is done. */
@@ -374,12 +376,28 @@ class ActivityRecordingController @Inject constructor(
     fun startRecording(activityType: ActivityEntryType, initialFix: Location?): Boolean =
         startRecording(activityType, initialFix, repetitionRestSeconds = 0L)
 
+    /** The goal for the next start; taken by it, and gone after. */
+    var pendingGoal: String? = null
+
     fun startRecording(
         activityType: ActivityEntryType,
         initialFix: Location?,
         repetitionRestSeconds: Long,
         // Record a GPS-capable activity without GPS: duration and heart rate only.
         withoutGps: Boolean = false,
+    ): Boolean {
+        val goal = pendingGoal
+        pendingGoal = null
+        val started = startRecordingOf(activityType, initialFix, repetitionRestSeconds, withoutGps)
+        if (started && goal != null) updateAndPersist(_state.value.copy(goal = goal))
+        return started
+    }
+
+    private fun startRecordingOf(
+        activityType: ActivityEntryType,
+        initialFix: Location?,
+        repetitionRestSeconds: Long,
+        withoutGps: Boolean,
     ): Boolean =
         if (activityType.supportsGpsRoute && !withoutGps) {
             startGpsRecording(activityType, initialFix)
@@ -1769,6 +1787,7 @@ internal const val KeyRestStartedAt = "rest_started_at"
 internal const val KeyAccumulatedRestMillis = "accumulated_rest_millis"
 internal const val KeyPlanId = "plan_id"
 internal const val KeyPlanTitle = "plan_title"
+internal const val KeyGoal = "goal"
 internal const val KeyPlanSteps = "plan_steps"
 internal const val KeyPlanStepIndex = "plan_step_index"
 internal const val KeyLastAccuracyMeters = "last_accuracy_meters"

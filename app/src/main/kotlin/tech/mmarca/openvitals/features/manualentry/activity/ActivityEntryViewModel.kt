@@ -982,6 +982,11 @@ class ActivityEntryViewModel(
         recorder.prepareRecordingDashboard(currentState.selectedActivityType)
     }
 
+    /** The goal chosen on the setup screen, taken by the next start. */
+    fun selectRecordingGoal(goal: String?) {
+        activityRecorder?.pendingGoal = goal
+    }
+
     fun startGpsRecording(
         initialFix: Location? = null,
         repetitionRestSeconds: Long = 0L,

@@ -178,11 +178,25 @@ class ActivityRecordingService : Service() {
         super.onDestroy()
     }
 
+    private var goalSignalled = false
+
+    /** A pattern of its own, and the voice where announcements are on: the goal was reached. */
+    private fun signalGoalReached() {
+        runCatching {
+            val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator
+            vibrator.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 250, 120, 80, 120, 250), -1))
+        }
+        if (preferencesRepository.activityRecordingPreferences().voiceAnnouncementsEnabled) {
+            recordingVoice.say(getString(R.string.recording_goal_voice))
+        }
+    }
+
     private fun observeRecordingState() {
         controller.state
             .onEach { state ->
                 if (state.status.needsCpuAwake()) holdWakeLock() else releaseWakeLock()
                 if (!state.isActive) {
+                    goalSignalled = false
                     stopLocationUpdates()
                     stopSensorUpdates()
                     stopPressureUpdates()
@@ -213,6 +227,10 @@ class ActivityRecordingService : Service() {
                 }
                 updateNotification(state)
                 syncNotificationTicker(state)
+                if (state.goal != null && !goalSignalled && state.status == ActivityRecordingStatus.RECORDING && state.goalReached(Instant.now())) {
+                    goalSignalled = true
+                    signalGoalReached()
+                }
                 voiceAnnouncer()
                     .onRecordingState(
                         state = state,

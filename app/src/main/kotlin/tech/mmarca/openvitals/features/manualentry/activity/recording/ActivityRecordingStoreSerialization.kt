@@ -84,6 +84,7 @@ internal fun SharedPreferences.restoreRecordingState(): ActivityRecordingState {
         accumulatedRestMillis = getLong(KeyAccumulatedRestMillis, 0L),
         planId = getString(KeyPlanId, null),
         planTitle = getString(KeyPlanTitle, null),
+        goal = getString(KeyGoal, null),
         planSteps = getString(KeyPlanSteps, null).orEmpty().decodePlanRunSteps(),
         planStepIndex = getInt(KeyPlanStepIndex, 0).coerceAtLeast(0),
         lastAccuracyMeters = getFloat(KeyLastAccuracyMeters, MissingFloat)
@@ -135,6 +136,7 @@ internal fun SharedPreferences.storeRecordingMetadata(state: ActivityRecordingSt
         putLong(KeyAccumulatedRestMillis, state.accumulatedRestMillis)
         putString(KeyPlanId, state.planId)
         putString(KeyPlanTitle, state.planTitle)
+        putString(KeyGoal, state.goal)
         putString(KeyPlanSteps, state.planSteps.encodePlanRunSteps())
         putInt(KeyPlanStepIndex, state.planStepIndex)
         putFloat(KeyLastAccuracyMeters, state.lastAccuracyMeters?.toFloat() ?: MissingFloat)
