@@ -42,6 +42,16 @@ internal sealed interface RecordingGoal {
 internal fun ActivityRecordingState.goalPercent(now: Instant): Int? =
     RecordingGoal.fromId(goal)?.progress(this, now)?.let { (it * 100).toInt().coerceIn(0, 100) }
 
+/** The goal as a note for the saved workout, in the words the watch writes: "Goal 30 min, reached". Null without a goal. */
+internal fun ActivityRecordingState.goalNote(end: Instant): String? {
+    val what = when (val goal = RecordingGoal.fromId(goal)) {
+        is RecordingGoal.Time -> "${goal.seconds / 60} min"
+        is RecordingGoal.Distance -> "${goal.metres / 1000} km"
+        null -> return null
+    }
+    return "Goal $what, ${if (goalReached(end)) "reached" else "not reached"}"
+}
+
 /** True once the goal is met: the service signals then, one time. */
 internal fun ActivityRecordingState.goalReached(now: Instant): Boolean =
     RecordingGoal.fromId(goal)?.progress(this, now)?.let { it >= 1.0 } == true

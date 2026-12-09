@@ -279,6 +279,8 @@ data class ActivityRecordingSnapshot(
     val hrrEffortEndedAt: Instant? = null,
     /** CoMaps guidance banked during the recording. App-local only; empty unless enabled. */
     val coMapsNavigationSamples: List<CoMapsNavigationSnapshot> = emptyList(),
+    /** The goal and whether it was met, as a note ("Goal 30 min, reached"); null for no goal. */
+    val goalNote: String? = null,
 )
 
 @Singleton
@@ -1049,6 +1051,7 @@ class ActivityRecordingController @Inject constructor(
             // Only with heart rate behind it, or the rest segment claims a measurement never taken.
             hrrEffortEndedAt = if (bleSamples.heartRateSamples.isEmpty()) null else hrrEffortEndedAt,
             coMapsNavigationSamples = coMapsSamples,
+            goalNote = goalNote(end),
         )
     }
 

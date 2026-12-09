@@ -34,3 +34,15 @@ class RecordingGoalTest {
         assertFalse(state("nonsense").goalReached(start.plusSeconds(9999)))
     }
 }
+
+class RecordingGoalNoteTest {
+    private val start = Instant.parse("2026-12-09T10:00:00Z")
+    private fun state(goal: String?) = ActivityRecordingState(status = ActivityRecordingStatus.RECORDING, startTime = start, goal = goal)
+
+    @Test
+    fun `the note says reached or not, in the watch's words`() {
+        assertEquals("Goal 30 min, reached", state("time:1800").goalNote(start.plusSeconds(1900)))
+        assertEquals("Goal 30 min, not reached", state("time:1800").goalNote(start.plusSeconds(600)))
+        assertNull(state(null).goalNote(start))
+    }
+}

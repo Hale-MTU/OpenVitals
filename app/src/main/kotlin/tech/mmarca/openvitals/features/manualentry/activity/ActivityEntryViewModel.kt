@@ -1498,6 +1498,7 @@ class ActivityEntryViewModel(
             repetitionSets = recordedSets.takeIf { it.isNotEmpty() } ?: listOf(ActivityRepetitionSetInput()),
             recordedBleSamples = snapshot.bleSamples,
             recordedRecoveryStartTime = snapshot.hrrEffortEndedAt,
+            notesText = listOfNotNull(currentState.notesText.trim().takeIf { it.isNotEmpty() }, snapshot.goalNote).joinToString("\n\n"),
             entryError = null,
             detailError = null,
             validationErrors = emptySet(),
