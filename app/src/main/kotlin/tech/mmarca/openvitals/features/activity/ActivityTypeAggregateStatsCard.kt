@@ -39,6 +39,7 @@ internal fun ActivityTypeAggregateStatsCard(
 ) {
     if (aggregates.isEmpty()) return
 
+    val totalMs = aggregates.sumOf { it.totalDurationMs.coerceAtLeast(0L) }.coerceAtLeast(1L)
     Column(modifier = Modifier.fillMaxWidth()) {
         SectionHeader(text = stringResource(R.string.section_activity_type_stats))
         OpenVitalsCard(
@@ -48,6 +49,7 @@ internal fun ActivityTypeAggregateStatsCard(
                 ActivityTypeAggregateRow(
                     aggregate = aggregate,
                     unitFormatter = unitFormatter,
+                    timeShare = (aggregate.totalDurationMs.coerceAtLeast(0L).toFloat() / totalMs).coerceIn(0f, 1f),
                 )
                 if (index < aggregates.lastIndex) {
                     HorizontalDivider(
@@ -69,6 +71,7 @@ private fun activityTypeAggregateModifier(): Modifier =
 private fun ActivityTypeAggregateRow(
     aggregate: ActivityTypeAggregate,
     unitFormatter: UnitFormatter,
+    timeShare: Float,
 ) {
     val usePace = aggregate.prefersPace()
     val noData = stringResource(R.string.no_data)
@@ -115,7 +118,19 @@ private fun ActivityTypeAggregateRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            Text(
+                text = "${(timeShare * 100).toInt()}%",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = WorkoutColor,
+            )
         }
+        androidx.compose.material3.LinearProgressIndicator(
+            progress = { timeShare },
+            modifier = Modifier.fillMaxWidth(),
+            color = WorkoutColor,
+            trackColor = WorkoutColor.copy(alpha = 0.16f),
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
