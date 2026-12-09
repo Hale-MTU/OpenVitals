@@ -4215,7 +4215,7 @@
     <string name="activity_run_dynamics_guide_contact_balance" formatted="false">Der Unterschied der Bodenkontaktzeit zwischen deinen beiden Seiten. Unter 5 % ist ausgeglichen. Eine schräge Straße oder die Kurve einer Bahn erhöhen ihn eine Weile; bleibt er auf ebenem Boden hoch, stärke das schwächere Bein mit einbeinigen Übungen.</string>
     <string name="workout_comparison_title">Im Vergleich zu deinem Üblichen</string>
     <plurals name="workout_comparison_basis">
-        <item quantity="one">Der Mittelwert deines letzten ähnlichen Trainings (innerhalb von 90 Tagen).</item>
+        <item quantity="one">Der Mittelwert aus %d ähnlichem Training (innerhalb von 90 Tagen).</item>
         <item quantity="other">Der Mittelwert deiner letzten %d ähnlichen Trainings (innerhalb von 90 Tagen).</item>
     </plurals>
     <string name="workout_comparison_usual">Üblich: %1$s</string>
