@@ -546,7 +546,7 @@
     <string name="body_composition_entry_permission_needed">Näiden arvojen tallentamiseen OpenVitals tarvitsee Health Connectin kirjoitusoikeuden jokaiselle niistä. Sovellus ei tallenna näitä tietoja; merkinnät tallennetaan Health Connectiin.</string>
     <string name="body_composition_entry_save">Tallenna mittaukset</string>
     <string name="body_composition_entry_invalid_values">Tarkista korostetut arvot.</string>
-    <string name="body_composition_entry_water_needs_weight">Syötä painosi, jotta kehon vesi voidaan tallentaa prosentteina.</string>
+    <string name="body_composition_entry_percent_needs_weight">Syötä painosi, jotta arvo voidaan tallentaa prosentteina.</string>
     <string name="nutrition_entry_subtitle">Merkinnät tallennetaan suoraan Health Connectiin. Täytä vain tiedossasi olevat määrät.</string>
     <string name="nutrition_entry_permission_needed">Ravintomerkintöjen lisäämiseen OpenVitals tarvitsee Health Connectin kirjoitusoikeuden. Sovellus ei tallenna näitä tietoja; merkinnät tallennetaan Health Connectiin.</string>
     <string name="nutrition_entry_add">Kirjaa ravintomerkintä</string>

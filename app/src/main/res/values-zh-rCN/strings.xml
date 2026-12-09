@@ -412,7 +412,7 @@
     <string name="body_composition_entry_permission_needed">要保存这些数值，OpenVitals 需要每一项的 Health Connect 写入权限。应用不会存储此数据；记录保存在 Health Connect 中。</string>
     <string name="body_composition_entry_save">保存测量值</string>
     <string name="body_composition_entry_invalid_values">请检查标出的数值。</string>
-    <string name="body_composition_entry_water_needs_weight">请输入体重，以便按百分比保存体水分。</string>
+    <string name="body_composition_entry_percent_needs_weight">请输入体重，以便按百分比保存数值。</string>
     <string name="nutrition_entry_subtitle">记录直接保存在 Health Connect 中。只需填写你知道的数量。</string>
     <string name="nutrition_entry_permission_needed">要添加营养记录，OpenVitals 需要 Health Connect 写入权限。应用不会存储此数据；记录保存在 Health Connect 中。</string>
     <string name="nutrition_entry_add">保存营养记录</string>

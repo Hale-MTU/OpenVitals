@@ -355,7 +355,7 @@
     <string name="body_composition_entry_permission_needed">Nende väärtuste salvestamiseks vajab OpenVitals igaühe jaoks Health Connecti kirjutamisõigust. Rakendus ei salvesta neid andmeid ise; kirjed salvestatakse Health Connectisse.</string>
     <string name="body_composition_entry_save">Salvesta mõõtmised</string>
     <string name="body_composition_entry_invalid_values">Kontrolli esiletõstetud väärtusi.</string>
-    <string name="body_composition_entry_water_needs_weight">Sisesta oma kaal, et salvestada keha vesi protsendina.</string>
+    <string name="body_composition_entry_percent_needs_weight">Sisesta oma kaal, et salvestada väärtus protsendina.</string>
     <string name="nutrition_entry_subtitle">Kirjed salvestatakse otse Health Connectisse. Täida ainult need kogused, mida tead.</string>
     <string name="nutrition_entry_permission_needed">Toitumise kirjete lisamiseks vajab OpenVitals Health Connecti kirjutamisõigust. Rakendus ei salvesta neid andmeid ise; kirjed salvestatakse Health Connectisse.</string>
     <string name="nutrition_entry_add">Salvesta toitumise kirje</string>

@@ -515,7 +515,7 @@
     <string name="body_composition_entry_permission_needed">Aby zapisać te wartości, OpenVitals potrzebuje uprawnienia zapisu Health Connect dla każdej z nich. Aplikacja nie przechowuje tych danych; wpisy są zapisywane w Health Connect.</string>
     <string name="body_composition_entry_save">Zapisz pomiary</string>
     <string name="body_composition_entry_invalid_values">Sprawdź wyróżnione wartości.</string>
-    <string name="body_composition_entry_water_needs_weight">Podaj swoją masę ciała, aby zapisać wodę w organizmie jako procent.</string>
+    <string name="body_composition_entry_percent_needs_weight">Podaj swoją masę ciała, aby zapisać wartość jako procent.</string>
     <string name="nutrition_entry_subtitle">Wpisy są zapisywane bezpośrednio w Health Connect. Wypełnij tylko znane ci ilości.</string>
     <string name="nutrition_entry_permission_needed">Aby dodawać wpisy odżywiania, OpenVitals potrzebuje uprawnienia zapisu Health Connect. Aplikacja nie przechowuje tych danych; wpisy są zapisywane w Health Connect.</string>
     <string name="nutrition_entry_add">Zapisz wpis odżywiania</string>

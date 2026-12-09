@@ -517,7 +517,7 @@
     <string name="body_composition_entry_permission_needed">Щоб зберегти ці значення, OpenVitals потрібен дозвіл на запис у Health Connect для кожного з них. Застосунок не зберігає ці дані; записи зберігаються у Health Connect.</string>
     <string name="body_composition_entry_save">Зберегти вимірювання</string>
     <string name="body_composition_entry_invalid_values">Перевірте виділені значення.</string>
-    <string name="body_composition_entry_water_needs_weight">Введіть вагу, щоб зберегти воду у тілі у відсотках.</string>
+    <string name="body_composition_entry_percent_needs_weight">Введіть вагу, щоб зберегти значення у відсотках.</string>
     <string name="nutrition_entry_subtitle">Записи зберігаються безпосередньо у Health Connect. Заповнюйте лише ті кількості, які маєте.</string>
     <string name="nutrition_entry_permission_needed">Щоб додавати записи харчування, OpenVitals потрібен дозвіл на запис у Health Connect. Застосунок не зберігає ці дані; записи зберігаються у Health Connect.</string>
     <string name="nutrition_entry_add">Записати запис харчування</string>

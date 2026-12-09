@@ -79,7 +79,14 @@ class BodyMeasurementEntryViewModelTest {
 
         assertEquals(BodyCompositionTypes, vm.uiState.value.types)
         assertTrue(vm.uiState.value.isComposition)
-        assertTrue(vm.uiState.value.offersBodyWaterPercent)
+        assertTrue(vm.uiState.value.offersPercent(BodyMeasurementType.BODY_WATER_MASS))
+        assertTrue(vm.uiState.value.offersPercent(BodyMeasurementType.LEAN_MASS))
+        assertTrue(vm.uiState.value.offersPercent(BodyMeasurementType.BONE_MASS))
+        assertFalse(vm.uiState.value.offersPercent(BodyMeasurementType.WEIGHT))
+        // Body water opens as a percentage as before; lean and bone mass still open as a mass.
+        assertEquals(BodyMassInput.PERCENT, vm.uiState.value.massInputFor(BodyMeasurementType.BODY_WATER_MASS))
+        assertEquals(BodyMassInput.MASS, vm.uiState.value.massInputFor(BodyMeasurementType.LEAN_MASS))
+        assertEquals(BodyMassInput.MASS, vm.uiState.value.massInputFor(BodyMeasurementType.BONE_MASS))
     }
 
     @Test fun `a failed save carries the failure to the form, not an exception`() = runTest {
@@ -171,7 +178,7 @@ class BodyMeasurementEntryViewModelTest {
         vm.updateInput(BodyMeasurementType.BODY_WATER_MASS, "55")
         vm.save()
 
-        assertEquals(BodyMeasurementEntryError.BODY_WATER_NEEDS_WEIGHT, vm.uiState.value.entryError)
+        assertEquals(BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT, vm.uiState.value.entryError)
         assertEquals(setOf(BodyMeasurementType.WEIGHT), vm.uiState.value.invalidTypes)
         coVerify(exactly = 0) { repo.writeBodyMeasurementEntries(any()) }
     }
@@ -181,7 +188,7 @@ class BodyMeasurementEntryViewModelTest {
         val vm = startedViewModel(repo)
         val imperial = BodyEntryUnits(mass = UnitSystem.IMPERIAL)
 
-        vm.setBodyWaterInput(BodyWaterInput.MASS)
+        vm.setMassInputMode(BodyMeasurementType.BODY_WATER_MASS, BodyMassInput.MASS)
         vm.updateInput(BodyMeasurementType.BODY_WATER_MASS, "100")
         vm.save(imperial)
         advanceUntilIdle()
@@ -192,6 +199,302 @@ class BodyMeasurementEntryViewModelTest {
                 request.type == BodyMeasurementType.BODY_WATER_MASS && abs(request.value - 45.359) < 0.001
             })
         }
+    }
+
+    @Test fun `each percent-capable mass switches between percentage and mass on its own`() = runTest {
+        val repo = bodyRepo()
+        val vm = startedViewModel(repo)
+
+        vm.updateInput(BodyMeasurementType.WEIGHT, "80")
+        // Body water keeps its percentage default; lean mass switched to a percentage;
+        // bone mass left alone, still a mass in kg.
+        vm.updateInput(BodyMeasurementType.BODY_WATER_MASS, "55")
+        vm.setMassInputMode(BodyMeasurementType.LEAN_MASS, BodyMassInput.PERCENT)
+        vm.updateInput(BodyMeasurementType.LEAN_MASS, "75")
+        vm.updateInput(BodyMeasurementType.BONE_MASS, "3.2")
+        vm.save()
+        advanceUntilIdle()
+
+        coVerify {
+            repo.writeBodyMeasurementEntries(match { requests ->
+                abs(requests.single { it.type == BodyMeasurementType.BODY_WATER_MASS }.value - 44.0) < 0.001 &&
+                    abs(requests.single { it.type == BodyMeasurementType.LEAN_MASS }.value - 60.0) < 0.001 &&
+                    abs(requests.single { it.type == BodyMeasurementType.BONE_MASS }.value - 3.2) < 0.001
+            })
+        }
+    }
+
+    @Test fun `lean mass as a percentage needs the weight beside it`() = runTest {
+        val repo = bodyRepo()
+        val vm = startedViewModel(repo)
+
+        vm.setMassInputMode(BodyMeasurementType.LEAN_MASS, BodyMassInput.PERCENT)
+        vm.updateInput(BodyMeasurementType.LEAN_MASS, "75")
+        vm.save()
+
+        assertEquals(BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT, vm.uiState.value.entryError)
+        assertEquals(setOf(BodyMeasurementType.WEIGHT), vm.uiState.value.invalidTypes)
+        coVerify(exactly = 0) { repo.writeBodyMeasurementEntries(any()) }
+    }
+
+    @Test fun `a percentage over a hundred marks its field and writes nothing`() = runTest {
+        val repo = bodyRepo()
+        val vm = startedViewModel(repo)
+
+        vm.updateInput(BodyMeasurementType.WEIGHT, "80")
+        vm.setMassInputMode(BodyMeasurementType.BONE_MASS, BodyMassInput.PERCENT)
+        vm.updateInput(BodyMeasurementType.BONE_MASS, "101")
+        vm.save()
+
+        assertEquals(BodyMeasurementEntryError.INVALID_VALUE, vm.uiState.value.entryError)
+        assertEquals(setOf(BodyMeasurementType.BONE_MASS), vm.uiState.value.invalidTypes)
+        coVerify(exactly = 0) { repo.writeBodyMeasurementEntries(any()) }
+    }
+
+    @Test fun `switching a typed percentage to mass converts it against the weight on the form`() = runTest {
+        val repo = bodyRepo()
+        val vm = startedViewModel(repo)
+
+        vm.updateInput(BodyMeasurementType.WEIGHT, "80")
+        vm.updateInput(BodyMeasurementType.BODY_WATER_MASS, "55")
+        vm.setMassInputMode(BodyMeasurementType.BODY_WATER_MASS, BodyMassInput.MASS)
+
+        assertEquals("44", vm.uiState.value.inputs[BodyMeasurementType.BODY_WATER_MASS])
+
+        vm.save()
+        advanceUntilIdle()
+
+        coVerify {
+            repo.writeBodyMeasurementEntries(match { requests ->
+                abs(requests.single { it.type == BodyMeasurementType.BODY_WATER_MASS }.value - 44.0) < 0.001
+            })
+        }
+    }
+
+    @Test fun `switching a typed mass to a percentage converts it against the weight on the form`() = runTest {
+        val repo = bodyRepo()
+        val vm = startedViewModel(repo)
+
+        vm.updateInput(BodyMeasurementType.WEIGHT, "80")
+        vm.updateInput(BodyMeasurementType.LEAN_MASS, "60")
+        vm.setMassInputMode(BodyMeasurementType.LEAN_MASS, BodyMassInput.PERCENT)
+
+        assertEquals("75", vm.uiState.value.inputs[BodyMeasurementType.LEAN_MASS])
+
+        vm.save()
+        advanceUntilIdle()
+
+        coVerify {
+            repo.writeBodyMeasurementEntries(match { requests ->
+                abs(requests.single { it.type == BodyMeasurementType.LEAN_MASS }.value - 60.0) < 0.001
+            })
+        }
+        // The next weigh-in on this form opens in the default readings again.
+        assertEquals(BodyMassInput.MASS, vm.uiState.value.massInputFor(BodyMeasurementType.LEAN_MASS))
+        assertEquals(BodyMassInput.PERCENT, vm.uiState.value.massInputFor(BodyMeasurementType.BODY_WATER_MASS))
+    }
+
+    @Test fun `switching a reading with no weight beside it holds the switch and explains`() = runTest {
+        val repo = bodyRepo()
+        val vm = startedViewModel(repo)
+
+        vm.updateInput(BodyMeasurementType.LEAN_MASS, "60")
+        vm.setMassInputMode(BodyMeasurementType.LEAN_MASS, BodyMassInput.PERCENT)
+
+        // Neither the mode nor the typed number is lost; the banner says what is missing.
+        assertEquals(BodyMassInput.MASS, vm.uiState.value.massInputFor(BodyMeasurementType.LEAN_MASS))
+        assertEquals("60", vm.uiState.value.inputs[BodyMeasurementType.LEAN_MASS])
+        assertEquals(BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT, vm.uiState.value.entryError)
+        assertTrue(BodyMeasurementType.WEIGHT in vm.uiState.value.invalidTypes)
+
+        // Typing the weight lets the same tap convert.
+        vm.updateInput(BodyMeasurementType.WEIGHT, "80")
+        vm.setMassInputMode(BodyMeasurementType.LEAN_MASS, BodyMassInput.PERCENT)
+        assertEquals(BodyMassInput.PERCENT, vm.uiState.value.massInputFor(BodyMeasurementType.LEAN_MASS))
+        assertEquals("75", vm.uiState.value.inputs[BodyMeasurementType.LEAN_MASS])
+        assertNull(vm.uiState.value.entryError)
+    }
+
+    @Test fun `clearing the last percent value clears the flagged weight`() = runTest {
+        val repo = bodyRepo()
+        val vm = startedViewModel(repo)
+
+        vm.setMassInputMode(BodyMeasurementType.LEAN_MASS, BodyMassInput.PERCENT)
+        vm.updateInput(BodyMeasurementType.LEAN_MASS, "75")
+        vm.save()
+        assertEquals(setOf(BodyMeasurementType.WEIGHT), vm.uiState.value.invalidTypes)
+        assertEquals(BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT, vm.uiState.value.entryError)
+
+        vm.updateInput(BodyMeasurementType.LEAN_MASS, "")
+
+        assertFalse(BodyMeasurementType.WEIGHT in vm.uiState.value.invalidTypes)
+        assertNull(vm.uiState.value.entryError)
+    }
+
+    @Test fun `a hundred percent is accepted and zero is not`() = runTest {
+        val repo = bodyRepo()
+        val vm = startedViewModel(repo)
+
+        vm.updateInput(BodyMeasurementType.WEIGHT, "80")
+        vm.setMassInputMode(BodyMeasurementType.BONE_MASS, BodyMassInput.PERCENT)
+        vm.updateInput(BodyMeasurementType.BONE_MASS, "100")
+        vm.save()
+        advanceUntilIdle()
+
+        coVerify {
+            repo.writeBodyMeasurementEntries(match { requests ->
+                abs(requests.single { it.type == BodyMeasurementType.BONE_MASS }.value - 80.0) < 0.001
+            })
+        }
+
+        val zeroRepo = bodyRepo()
+        val zeroVm = startedViewModel(zeroRepo)
+        zeroVm.updateInput(BodyMeasurementType.WEIGHT, "80")
+        zeroVm.setMassInputMode(BodyMeasurementType.LEAN_MASS, BodyMassInput.PERCENT)
+        zeroVm.updateInput(BodyMeasurementType.LEAN_MASS, "0")
+        zeroVm.save()
+
+        assertEquals(BodyMeasurementEntryError.INVALID_VALUE, zeroVm.uiState.value.entryError)
+        assertEquals(setOf(BodyMeasurementType.LEAN_MASS), zeroVm.uiState.value.invalidTypes)
+        coVerify(exactly = 0) { zeroRepo.writeBodyMeasurementEntries(any()) }
+    }
+
+    @Test fun `lean mass alone is a mass with no percentage to switch to`() = runTest {
+        val repo = bodyRepo()
+        val vm = viewModel(repo, type = BodyMeasurementType.LEAN_MASS)
+
+        vm.start()
+        advanceUntilIdle()
+
+        assertFalse(vm.uiState.value.offersPercent(BodyMeasurementType.LEAN_MASS))
+        assertEquals(BodyMassInput.MASS, vm.uiState.value.massInputFor(BodyMeasurementType.LEAN_MASS))
+
+        vm.updateInput(BodyMeasurementType.LEAN_MASS, "60")
+        vm.save()
+        advanceUntilIdle()
+
+        coVerify {
+            repo.writeBodyMeasurementEntries(match { requests ->
+                requests.single().type == BodyMeasurementType.LEAN_MASS &&
+                    abs(requests.single().value - 60.0) < 0.001
+            })
+        }
+    }
+
+    @Test fun `switching with unusable text holds the switch and flags the field`() = runTest {
+        // Unparseable text, pasted NaN, a zero percent, and a percent over a hundred hold their
+        // switch — mode and text stay put, the field is flagged — rather than being
+        // reinterpreted or erased.
+        val cases = listOf(
+            Triple(BodyMeasurementType.LEAN_MASS, "lots", BodyMassInput.PERCENT),
+            Triple(BodyMeasurementType.BODY_WATER_MASS, "NaN", BodyMassInput.MASS),
+            Triple(BodyMeasurementType.BODY_WATER_MASS, "0", BodyMassInput.MASS),
+            Triple(BodyMeasurementType.BONE_MASS, "101", BodyMassInput.MASS),
+        )
+        cases.forEach { (type, text, target) ->
+            val vm = startedViewModel(bodyRepo())
+            vm.updateInput(BodyMeasurementType.WEIGHT, "80")
+            val heldMode = if (type == BodyMeasurementType.LEAN_MASS) BodyMassInput.MASS else BodyMassInput.PERCENT
+            if (type != BodyMeasurementType.LEAN_MASS) {
+                vm.setMassInputMode(type, BodyMassInput.PERCENT)
+            }
+            vm.updateInput(type, text)
+            vm.setMassInputMode(type, target)
+            assertEquals("$type/$text mode", heldMode, vm.uiState.value.massInputFor(type))
+            assertEquals("$type/$text text", text, vm.uiState.value.inputs[type])
+            assertEquals("$type/$text error", BodyMeasurementEntryError.INVALID_VALUE, vm.uiState.value.entryError)
+            assertTrue("$type/$text flag", type in vm.uiState.value.invalidTypes)
+        }
+    }
+
+    @Test fun `switching a comma decimal mass to percent converts it`() = runTest {
+        val repo = bodyRepo()
+        val vm = startedViewModel(repo)
+
+        vm.updateInput(BodyMeasurementType.WEIGHT, "80")
+        vm.updateInput(BodyMeasurementType.LEAN_MASS, "59,5")
+        vm.setMassInputMode(BodyMeasurementType.LEAN_MASS, BodyMassInput.PERCENT)
+
+        assertEquals("74.38", vm.uiState.value.inputs[BodyMeasurementType.LEAN_MASS])
+    }
+
+    @Test fun `switching a typed imperial mass to percent and back converts in pounds and saves in kilograms`() = runTest {
+        val repo = bodyRepo()
+        val vm = startedViewModel(repo)
+        val imperial = BodyEntryUnits(mass = UnitSystem.IMPERIAL)
+
+        vm.start(imperial)
+        vm.updateInput(BodyMeasurementType.WEIGHT, "176.37")
+        vm.updateInput(BodyMeasurementType.LEAN_MASS, "132.28")
+        vm.setMassInputMode(BodyMeasurementType.LEAN_MASS, BodyMassInput.PERCENT)
+        assertEquals("75", vm.uiState.value.inputs[BodyMeasurementType.LEAN_MASS])
+
+        vm.updateInput(BodyMeasurementType.BODY_WATER_MASS, "55")
+        vm.setMassInputMode(BodyMeasurementType.BODY_WATER_MASS, BodyMassInput.MASS)
+        assertEquals("97", vm.uiState.value.inputs[BodyMeasurementType.BODY_WATER_MASS])
+
+        vm.save(imperial)
+        advanceUntilIdle()
+
+        coVerify {
+            repo.writeBodyMeasurementEntries(match { requests ->
+                abs(requests.single { it.type == BodyMeasurementType.LEAN_MASS }.value - 60.0) < 0.01 &&
+                    abs(requests.single { it.type == BodyMeasurementType.BODY_WATER_MASS }.value - 44.0) < 0.01
+            })
+        }
+    }
+
+    @Test fun `a percentage typed before the weight still saves against that weight`() = runTest {
+        val repo = bodyRepo()
+        val vm = startedViewModel(repo)
+
+        vm.setMassInputMode(BodyMeasurementType.LEAN_MASS, BodyMassInput.PERCENT)
+        vm.updateInput(BodyMeasurementType.LEAN_MASS, "75")
+        vm.updateInput(BodyMeasurementType.WEIGHT, "80")
+        vm.save()
+        advanceUntilIdle()
+
+        coVerify {
+            repo.writeBodyMeasurementEntries(match { requests ->
+                abs(requests.single { it.type == BodyMeasurementType.LEAN_MASS }.value - 60.0) < 0.001
+            })
+        }
+    }
+
+    @Test fun `the needs-weight explanation tracks percent edits and permission refreshes`() = runTest {
+        val repo = bodyRepo()
+        val vm = startedViewModel(repo)
+
+        vm.setMassInputMode(BodyMeasurementType.LEAN_MASS, BodyMassInput.PERCENT)
+        vm.updateInput(BodyMeasurementType.LEAN_MASS, "75")
+        vm.updateInput(BodyMeasurementType.BODY_WATER_MASS, "55")
+        vm.save()
+        assertEquals(BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT, vm.uiState.value.entryError)
+        assertTrue(BodyMeasurementType.WEIGHT in vm.uiState.value.invalidTypes)
+
+        // Switching a filled percent field with no weight beside it holds: lean stays a
+        // percentage with its text, and the explanation stays with the flagged weight.
+        vm.setMassInputMode(BodyMeasurementType.LEAN_MASS, BodyMassInput.MASS)
+        assertEquals(BodyMassInput.PERCENT, vm.uiState.value.massInputFor(BodyMeasurementType.LEAN_MASS))
+        assertEquals("75", vm.uiState.value.inputs[BodyMeasurementType.LEAN_MASS])
+        assertEquals(BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT, vm.uiState.value.entryError)
+        assertTrue(BodyMeasurementType.WEIGHT in vm.uiState.value.invalidTypes)
+
+        // A permission re-check (e.g. returning to the form) keeps banner and flag together.
+        vm.refreshPermission()
+        advanceUntilIdle()
+        assertEquals(BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT, vm.uiState.value.entryError)
+        assertTrue(BodyMeasurementType.WEIGHT in vm.uiState.value.invalidTypes)
+
+        // Clearing one percent value while the other remains keeps both…
+        vm.updateInput(BodyMeasurementType.BODY_WATER_MASS, "")
+        assertEquals(BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT, vm.uiState.value.entryError)
+        assertTrue(BodyMeasurementType.WEIGHT in vm.uiState.value.invalidTypes)
+
+        // …and clearing the last one drops both.
+        vm.updateInput(BodyMeasurementType.LEAN_MASS, "")
+        assertNull(vm.uiState.value.entryError)
+        assertFalse(BodyMeasurementType.WEIGHT in vm.uiState.value.invalidTypes)
     }
 
     @Test fun `an empty weigh-in saves nothing`() = runTest {
@@ -293,8 +596,8 @@ class BodyMeasurementEntryViewModelTest {
         vm.start()
         advanceUntilIdle()
 
-        assertFalse(vm.uiState.value.offersBodyWaterPercent)
-        assertEquals(BodyWaterInput.MASS, vm.uiState.value.bodyWaterUnit)
+        assertFalse(vm.uiState.value.offersPercent(BodyMeasurementType.BODY_WATER_MASS))
+        assertEquals(BodyMassInput.MASS, vm.uiState.value.massInputFor(BodyMeasurementType.BODY_WATER_MASS))
         assertEquals("44", vm.uiState.value.inputs[BodyMeasurementType.BODY_WATER_MASS])
     }
 
