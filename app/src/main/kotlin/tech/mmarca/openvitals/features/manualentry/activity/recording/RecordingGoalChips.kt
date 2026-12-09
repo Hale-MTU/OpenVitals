@@ -21,6 +21,15 @@ import tech.mmarca.openvitals.R
 internal fun recordingGoalOptions(gps: Boolean): List<RecordingGoal> = buildList {
     listOf(20, 30, 45, 60).forEach { add(RecordingGoal.Time(it * 60L)) }
     if (gps) listOf(3, 5, 10).forEach { add(RecordingGoal.Distance(it * 1000)) }
+    if (gps) {
+        add(RecordingGoal.Pace(5_000, 25 * 60))
+        add(RecordingGoal.Pace(5_000, 30 * 60))
+        add(RecordingGoal.Pace(10_000, 50 * 60))
+        add(RecordingGoal.Pace(10_000, 60 * 60))
+    }
+    add(RecordingGoal.Interval(60, 60, 8))
+    add(RecordingGoal.Interval(240, 180, 4))
+    add(RecordingGoal.Interval(30, 90, 10))
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -40,6 +49,8 @@ internal fun RecordingGoalChips(gps: Boolean, onSelect: (String?) -> Unit, typeK
                             when (goal) {
                                 is RecordingGoal.Time -> stringResource(R.string.recording_goal_minutes, (goal.seconds / 60).toInt())
                                 is RecordingGoal.Distance -> stringResource(R.string.recording_goal_km, goal.metres / 1000)
+                                is RecordingGoal.Pace -> stringResource(R.string.recording_goal_pace, goal.metres / 1000, goal.seconds / 60)
+                                is RecordingGoal.Interval -> stringResource(R.string.recording_goal_interval, goal.rounds, goal.workSeconds, goal.restSeconds)
                             },
                         )
                     },

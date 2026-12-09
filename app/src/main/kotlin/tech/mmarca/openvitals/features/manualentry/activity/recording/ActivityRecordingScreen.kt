@@ -356,6 +356,26 @@ internal fun ActivityRecordingScreen(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
+                    (RecordingGoal.fromId(state.goal) as? RecordingGoal.Interval)
+                        ?.phaseAt(state.movingDuration(now).seconds)?.takeUnless { it.done }?.let { phase ->
+                            androidx.compose.material3.Text(
+                                text = stringResource(
+                                    if (phase.work) R.string.recording_interval_work else R.string.recording_interval_rest,
+                                    phase.round,
+                                    android.text.format.DateUtils.formatElapsedTime(phase.remainingSeconds.toLong()),
+                                ),
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = if (phase.work) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    (RecordingGoal.fromId(state.goal) as? RecordingGoal.Pace)?.aheadSeconds(state, now)?.let { ahead ->
+                        val clock = android.text.format.DateUtils.formatElapsedTime(kotlin.math.abs(ahead).toLong())
+                        androidx.compose.material3.Text(
+                            text = stringResource(if (ahead >= 0) R.string.recording_pace_ahead else R.string.recording_pace_behind, clock),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (ahead >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     state.goalPercent(now)?.let { percent ->
                         androidx.compose.material3.Text(
                             text = stringResource(

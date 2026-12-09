@@ -46,3 +46,27 @@ class RecordingGoalNoteTest {
         assertNull(state(null).goalNote(start))
     }
 }
+
+class RecordingGoalMoreTest {
+    private val start = Instant.parse("2026-12-09T10:00:00Z")
+
+    @Test
+    fun `an interval walks work and rest and ends on the last work`() {
+        val goal = RecordingGoal.Interval(60, 30, 2)
+        assertEquals(150, goal.totalSeconds)
+        assertEquals(RecordingGoal.Interval.Phase(true, 1, 60, false), goal.phaseAt(0))
+        assertEquals(RecordingGoal.Interval.Phase(false, 1, 30, false), goal.phaseAt(60))
+        assertEquals(RecordingGoal.Interval.Phase(true, 2, 60, false), goal.phaseAt(90))
+        assertTrue(goal.phaseAt(150).done)
+        assertEquals(goal, RecordingGoal.fromId(goal.id))
+    }
+
+    @Test
+    fun `a pace goal says how far ahead of the plan`() {
+        val goal = RecordingGoal.Pace(10_000, 3_000)
+        val state = ActivityRecordingState(status = ActivityRecordingStatus.RECORDING, startTime = start, distanceMeters = 1000.0, goal = goal.id)
+        assertEquals(30, goal.aheadSeconds(state, start.plusSeconds(270)))
+        assertEquals(goal, RecordingGoal.fromId(goal.id))
+        assertNull(RecordingGoal.fromId("interval:60:0:2"))
+    }
+}

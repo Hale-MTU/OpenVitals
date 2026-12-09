@@ -4255,6 +4255,12 @@
     <string name="recording_goal_minutes">%1$d Min.</string>
     <string name="recording_goal_km">%1$d km</string>
     <string name="recording_goal_progress">Ziel %1$d%%</string>
+    <string name="recording_goal_pace">%1$d km in %2$d Min.</string>
+    <string name="recording_goal_interval">%1$d × %2$d s schnell, %3$d s locker</string>
+    <string name="recording_interval_work">Schnell %1$d · %2$s</string>
+    <string name="recording_interval_rest">Locker %1$d · %2$s</string>
+    <string name="recording_pace_ahead">%1$s voraus</string>
+    <string name="recording_pace_behind">%1$s zurück</string>
     <string name="recording_goal_done">Ziel erreicht</string>
     <string name="recording_goal_voice">Ziel erreicht.</string>
     <string name="workout_goal_title">Ziel</string>

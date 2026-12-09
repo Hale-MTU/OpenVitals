@@ -179,6 +179,24 @@ class ActivityRecordingService : Service() {
     }
 
     private var goalSignalled = false
+    private var lastIntervalWork: Boolean? = null
+
+    private fun vibrate(pattern: LongArray) {
+        runCatching {
+            (getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator)
+                .vibrate(android.os.VibrationEffect.createWaveform(pattern, -1))
+        }
+    }
+
+    /** An interval's hard part begins with two sharp pulses, its easy part with one long one. */
+    private fun cueIntervalPhase(state: ActivityRecordingState) {
+        val goal = RecordingGoal.fromId(state.goal) as? RecordingGoal.Interval ?: return
+        if (state.status != ActivityRecordingStatus.RECORDING) return
+        val phase = goal.phaseAt(state.movingDuration(Instant.now()).seconds)
+        if (phase.done || lastIntervalWork == phase.work) return
+        lastIntervalWork = phase.work
+        vibrate(if (phase.work) longArrayOf(0, 120, 80, 120) else longArrayOf(0, 500))
+    }
 
     /** A pattern of its own, and the voice where announcements are on: the goal was reached. */
     private fun signalGoalReached() {
@@ -197,6 +215,7 @@ class ActivityRecordingService : Service() {
                 if (state.status.needsCpuAwake()) holdWakeLock() else releaseWakeLock()
                 if (!state.isActive) {
                     goalSignalled = false
+                    lastIntervalWork = null
                     stopLocationUpdates()
                     stopSensorUpdates()
                     stopPressureUpdates()
@@ -231,6 +250,7 @@ class ActivityRecordingService : Service() {
                     goalSignalled = true
                     signalGoalReached()
                 }
+                cueIntervalPhase(state)
                 voiceAnnouncer()
                     .onRecordingState(
                         state = state,
