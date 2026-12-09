@@ -125,6 +125,16 @@ private fun ActivityTypeAggregateRow(
                 color = WorkoutColor,
             )
         }
+        aggregate.speedTrendPercent?.takeIf { kotlin.math.abs(it) >= 1.0 }?.let { trend ->
+            Text(
+                text = stringResource(
+                    if (trend > 0) R.string.stat_trend_faster else R.string.stat_trend_slower,
+                    kotlin.math.abs(trend).toInt(),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (trend > 0) WorkoutColor else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         androidx.compose.material3.LinearProgressIndicator(
             progress = { timeShare },
             modifier = Modifier.fillMaxWidth(),
