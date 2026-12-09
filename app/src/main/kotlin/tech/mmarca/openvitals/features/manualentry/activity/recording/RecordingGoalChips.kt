@@ -28,6 +28,7 @@ internal fun recordingGoalOptions(gps: Boolean, zones: List<RecordingGoal.Zone> 
         add(RecordingGoal.Pace(10_000, 50 * 60))
         add(RecordingGoal.Pace(10_000, 60 * 60))
     }
+    listOf(200, 400, 600).forEach { add(RecordingGoal.Calories(it)) }
     add(RecordingGoal.Interval(60, 60, 8))
     add(RecordingGoal.Interval(240, 180, 4))
     add(RecordingGoal.Interval(30, 90, 10))
@@ -50,6 +51,7 @@ internal fun RecordingGoalChips(gps: Boolean, zones: List<RecordingGoal.Zone>, o
                             when (goal) {
                                 is RecordingGoal.Time -> stringResource(R.string.recording_goal_minutes, (goal.seconds / 60).toInt())
                                 is RecordingGoal.Distance -> stringResource(R.string.recording_goal_km, goal.metres / 1000)
+                                is RecordingGoal.Calories -> stringResource(R.string.recording_goal_kcal, goal.kcal)
                                 is RecordingGoal.Zone -> stringResource(R.string.recording_goal_zone, goal.zone, goal.lowerBpm, goal.upperBpm)
                                 is RecordingGoal.Pace -> stringResource(R.string.recording_goal_pace, goal.metres / 1000, goal.seconds / 60)
                                 is RecordingGoal.Interval -> stringResource(R.string.recording_goal_interval, goal.rounds, goal.workSeconds, goal.restSeconds)

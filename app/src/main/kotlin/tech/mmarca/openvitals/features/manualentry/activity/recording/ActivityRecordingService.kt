@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import tech.mmarca.openvitals.MainActivity
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.features.manualentry.activity.activityEntryTypeById
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.navigation.EXTRA_OPENVITALS_ROUTE
@@ -60,6 +61,7 @@ class ActivityRecordingService : Service() {
     @Inject lateinit var controller: ActivityRecordingController
     @Inject lateinit var unitFormatter: UnitFormatter
     @Inject lateinit var preferencesRepository: PreferencesRepository
+    @Inject lateinit var bodyProfilePreferences: tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
     @Inject lateinit var recordingVoice: RecordingVoice
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -180,6 +182,23 @@ class ActivityRecordingService : Service() {
 
     private var goalSignalled = false
     private var lastIntervalWork: Boolean? = null
+    private var hrSum = 0.0
+    private var hrCount = 0
+
+    /** Energy above rest so far, by the one estimate OpenVitals uses for a saved workout; null without a weight. */
+    private fun estimateGoalKcal(state: ActivityRecordingState): Double? {
+        state.currentHeartRateBpm?.let { hrSum += it; hrCount++ }
+        val type = activityEntryTypeById(state.activityTypeId) ?: return null
+        val result = tech.mmarca.healthcalculations.insights.estimateWorkoutEnergy(
+            exerciseType = type.exerciseType,
+            durationMinutes = state.movingDuration(Instant.now()).seconds / 60.0,
+            meanHeartRateBpm = if (hrCount > 0) hrSum / hrCount else null,
+            profile = bodyProfilePreferences.bodyProfile(),
+            today = java.time.LocalDate.now(),
+            distanceMeters = state.liveDistanceMeters.takeIf { it > 0.0 },
+        )
+        return (result as? tech.mmarca.healthcalculations.insights.WorkoutEnergyResult.Estimate)?.activeKcal
+    }
     private var zoneOutsideSince: Long? = null
     private var zoneNudged = false
 
@@ -240,6 +259,8 @@ class ActivityRecordingService : Service() {
                 if (!state.isActive) {
                     goalSignalled = false
                     lastIntervalWork = null
+                    hrSum = 0.0
+                    hrCount = 0
                     stopLocationUpdates()
                     stopSensorUpdates()
                     stopPressureUpdates()
@@ -275,6 +296,10 @@ class ActivityRecordingService : Service() {
                     signalGoalReached()
                 }
                 cueIntervalPhase(state)
+                if (RecordingGoal.fromId(state.goal) is RecordingGoal.Calories && state.status == ActivityRecordingStatus.RECORDING) {
+                    val kcal = estimateGoalKcal(state)
+                    if (kcal != null && kcal != state.goalKcal) controller.setGoalKcal(kcal)
+                }
                 cueZone(state)
                 voiceAnnouncer()
                     .onRecordingState(

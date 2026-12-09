@@ -4323,6 +4323,9 @@
     <string name="recording_pace_ahead">%1$s ahead</string>
     <string name="recording_pace_behind">%1$s behind</string>
     <string name="recording_goal_zone">Zone %1$d (%2$d–%3$d bpm)</string>
+    <string name="stat_trend_faster">Later workouts %1$d%% faster than earlier ones</string>
+    <string name="stat_trend_slower">Later workouts %1$d%% slower than earlier ones</string>
+    <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Goal reached</string>
     <string name="recording_goal_voice">Goal reached.</string>
     <string name="workout_goal_title">Goal</string>

@@ -61,6 +61,12 @@ internal sealed interface RecordingGoal {
         override fun progress(state: ActivityRecordingState, now: Instant): Double? = null
     }
 
+    /** [kcal] above rest; the service estimates them live and keeps the figure in [ActivityRecordingState.goalKcal]. */
+    data class Calories(val kcal: Int) : RecordingGoal {
+        override val id get() = "calories:$kcal"
+        override fun progress(state: ActivityRecordingState, now: Instant): Double? = state.goalKcal?.div(kcal)
+    }
+
     companion object {
         /** The goal [id] names; null for none or anything this side does not know. */
         fun fromId(id: String?): RecordingGoal? {
@@ -69,6 +75,7 @@ internal sealed interface RecordingGoal {
                 val n = parts.drop(1).map { it.toIntOrNull()?.takeIf { v -> v > 0 } ?: return null }
                 return n.takeIf { it.size == 3 }?.let { Interval(it[0], it[1], it[2]) }
             }
+            if (parts[0] == "calories") return parts.getOrNull(1)?.toIntOrNull()?.takeIf { it > 0 }?.let(::Calories)
             if (parts[0] == "zone") {
                 val n = parts.drop(1).map { it.toIntOrNull()?.takeIf { v -> v > 0 } ?: return null }
                 return n.takeIf { it.size == 3 && it[0] in 1..5 && it[1] < it[2] }?.let { Zone(it[0], it[1], it[2]) }
@@ -96,6 +103,7 @@ internal fun ActivityRecordingState.goalNote(end: Instant): String? {
     val what = when (val goal = RecordingGoal.fromId(goal)) {
         is RecordingGoal.Time -> "${goal.seconds / 60} min"
         is RecordingGoal.Distance -> "${goal.metres / 1000} km"
+        is RecordingGoal.Calories -> "${goal.kcal} kcal"
         is RecordingGoal.Zone -> "stay in zone ${goal.zone}"
         is RecordingGoal.Pace -> "${goal.metres / 1000} km in ${goal.seconds / 60} min"
         is RecordingGoal.Interval -> "${goal.rounds} x ${goal.workSeconds} s hard, ${goal.restSeconds} s easy"

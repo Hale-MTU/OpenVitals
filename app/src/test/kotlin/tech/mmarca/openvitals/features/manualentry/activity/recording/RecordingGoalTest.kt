@@ -80,3 +80,15 @@ class RecordingGoalZoneTest {
         assertNull(RecordingGoal.fromId("zone:9:120:139"))
     }
 }
+
+class RecordingGoalCaloriesTest {
+    private val start = Instant.parse("2026-12-09T10:00:00Z")
+
+    @Test
+    fun `a calorie goal reads the service's estimate and has none before it`() {
+        val base = ActivityRecordingState(status = ActivityRecordingStatus.RECORDING, startTime = start, goal = "calories:400")
+        assertNull(base.goalPercent(start))
+        assertEquals(50, base.copy(goalKcal = 200.0).goalPercent(start))
+        assertEquals(RecordingGoal.Calories(400), RecordingGoal.fromId("calories:400"))
+    }
+}

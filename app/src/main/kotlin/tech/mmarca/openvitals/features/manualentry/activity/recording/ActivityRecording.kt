@@ -179,6 +179,8 @@ data class ActivityRecordingState(
     val planId: String? = null,
     /** The goal set before the start, as [RecordingGoal] names it; null for none. */
     val goal: String? = null,
+    /** Energy above rest so far for a calorie goal, estimated by the service; null for any other goal. */
+    val goalKcal: Double? = null,
     val planTitle: String? = null,
     val planSteps: List<ActivityPlanRunStep> = emptyList(),
     /** Index of the step in progress; == planSteps.size once every step is done. */
@@ -1425,6 +1427,11 @@ class ActivityRecordingController @Inject constructor(
         hrrTargetHits = 0
         recordingGeneration += 1
         _state.value = ActivityRecordingState()
+    }
+
+    /** The live energy estimate of a calorie goal; kept with the state, written at the persist rate. */
+    fun setGoalKcal(kcal: Double) {
+        updateAndPersist(_state.value.copy(goalKcal = kcal), throttlePersist = true)
     }
 
     private var lastMetadataPersistMillis = 0L
