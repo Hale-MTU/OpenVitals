@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.manualentry.activity.recording
 
+import tech.mmarca.openvitals.ui.theme.Spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -39,9 +40,9 @@ internal fun recordingGoalOptions(gps: Boolean, zones: List<RecordingGoal.Zone> 
 internal fun RecordingGoalChips(gps: Boolean, zones: List<RecordingGoal.Zone>, onSelect: (String?) -> Unit, typeKey: String) {
     var selected by rememberSaveable(typeKey) { mutableStateOf<String?>(null) }
     LaunchedEffect(selected) { onSelect(selected) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Text(stringResource(R.string.recording_goal_title), style = MaterialTheme.typography.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             for (goal in recordingGoalOptions(gps, zones)) {
                 FilterChip(
                     selected = selected == goal.id,
