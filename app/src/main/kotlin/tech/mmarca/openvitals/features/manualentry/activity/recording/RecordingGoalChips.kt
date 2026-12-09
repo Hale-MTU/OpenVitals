@@ -18,7 +18,8 @@ import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.R
 
 /** The goals offered before a start: a time, and a distance where the recording has a route. */
-internal fun recordingGoalOptions(gps: Boolean): List<RecordingGoal> = buildList {
+internal fun recordingGoalOptions(gps: Boolean, zones: List<RecordingGoal.Zone> = emptyList()): List<RecordingGoal> = buildList {
+    addAll(zones)
     listOf(20, 30, 45, 60).forEach { add(RecordingGoal.Time(it * 60L)) }
     if (gps) listOf(3, 5, 10).forEach { add(RecordingGoal.Distance(it * 1000)) }
     if (gps) {
@@ -34,13 +35,13 @@ internal fun recordingGoalOptions(gps: Boolean): List<RecordingGoal> = buildList
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun RecordingGoalChips(gps: Boolean, onSelect: (String?) -> Unit, typeKey: String) {
+internal fun RecordingGoalChips(gps: Boolean, zones: List<RecordingGoal.Zone>, onSelect: (String?) -> Unit, typeKey: String) {
     var selected by rememberSaveable(typeKey) { mutableStateOf<String?>(null) }
     LaunchedEffect(selected) { onSelect(selected) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.recording_goal_title), style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (goal in recordingGoalOptions(gps)) {
+            for (goal in recordingGoalOptions(gps, zones)) {
                 FilterChip(
                     selected = selected == goal.id,
                     onClick = { selected = if (selected == goal.id) null else goal.id },
@@ -49,6 +50,7 @@ internal fun RecordingGoalChips(gps: Boolean, onSelect: (String?) -> Unit, typeK
                             when (goal) {
                                 is RecordingGoal.Time -> stringResource(R.string.recording_goal_minutes, (goal.seconds / 60).toInt())
                                 is RecordingGoal.Distance -> stringResource(R.string.recording_goal_km, goal.metres / 1000)
+                                is RecordingGoal.Zone -> stringResource(R.string.recording_goal_zone, goal.zone, goal.lowerBpm, goal.upperBpm)
                                 is RecordingGoal.Pace -> stringResource(R.string.recording_goal_pace, goal.metres / 1000, goal.seconds / 60)
                                 is RecordingGoal.Interval -> stringResource(R.string.recording_goal_interval, goal.rounds, goal.workSeconds, goal.restSeconds)
                             },

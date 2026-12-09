@@ -82,6 +82,7 @@ internal fun ActivityRecordingSetupScreen(
     onSelectActivityType: (ActivityEntryType) -> Unit,
     onStartRecording: (Location?, Long, Boolean) -> Unit,
     onSelectGoal: (String?) -> Unit = {},
+    goalZones: List<RecordingGoal.Zone> = emptyList(),
     onStartHeartRateRecoveryTest: (HeartRateRecoveryTestConfig) -> Unit,
     onRequestLocationPermission: () -> Unit,
     onStartPlan: () -> Unit = {},
@@ -173,6 +174,7 @@ internal fun ActivityRecordingSetupScreen(
             if (!watchMode && !hrrTest && guidedPlan == null) {
                 RecordingGoalChips(
                     gps = selectedType.supportsGpsRoute && !recordingWithoutGps,
+                    zones = goalZones,
                     onSelect = onSelectGoal,
                     typeKey = selectedType.id,
                 )

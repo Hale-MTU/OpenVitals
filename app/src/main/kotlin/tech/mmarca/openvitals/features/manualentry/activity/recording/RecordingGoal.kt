@@ -55,6 +55,12 @@ internal sealed interface RecordingGoal {
         data class Phase(val work: Boolean, val round: Int, val remainingSeconds: Int, val done: Boolean)
     }
 
+    /** Stay between [lowerBpm] and [upperBpm] (heart rate zone [zone]); the bounds are fixed when the goal is chosen. */
+    data class Zone(val zone: Int, val lowerBpm: Int, val upperBpm: Int) : RecordingGoal {
+        override val id get() = "zone:$zone:$lowerBpm:$upperBpm"
+        override fun progress(state: ActivityRecordingState, now: Instant): Double? = null
+    }
+
     companion object {
         /** The goal [id] names; null for none or anything this side does not know. */
         fun fromId(id: String?): RecordingGoal? {
@@ -62,6 +68,10 @@ internal sealed interface RecordingGoal {
             if (parts[0] == "interval") {
                 val n = parts.drop(1).map { it.toIntOrNull()?.takeIf { v -> v > 0 } ?: return null }
                 return n.takeIf { it.size == 3 }?.let { Interval(it[0], it[1], it[2]) }
+            }
+            if (parts[0] == "zone") {
+                val n = parts.drop(1).map { it.toIntOrNull()?.takeIf { v -> v > 0 } ?: return null }
+                return n.takeIf { it.size == 3 && it[0] in 1..5 && it[1] < it[2] }?.let { Zone(it[0], it[1], it[2]) }
             }
             if (parts[0] == "pace") {
                 val n = parts.drop(1).map { it.toIntOrNull()?.takeIf { v -> v > 0 } ?: return null }
@@ -86,6 +96,7 @@ internal fun ActivityRecordingState.goalNote(end: Instant): String? {
     val what = when (val goal = RecordingGoal.fromId(goal)) {
         is RecordingGoal.Time -> "${goal.seconds / 60} min"
         is RecordingGoal.Distance -> "${goal.metres / 1000} km"
+        is RecordingGoal.Zone -> "stay in zone ${goal.zone}"
         is RecordingGoal.Pace -> "${goal.metres / 1000} km in ${goal.seconds / 60} min"
         is RecordingGoal.Interval -> "${goal.rounds} x ${goal.workSeconds} s hard, ${goal.restSeconds} s easy"
         null -> return null

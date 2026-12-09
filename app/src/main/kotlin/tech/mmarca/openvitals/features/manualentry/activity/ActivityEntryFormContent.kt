@@ -41,6 +41,7 @@ internal fun ActivityEntryFormContent(
                         viewModel.startGpsRecording(initialFix, restSeconds, withoutGps)
                     },
                     onSelectGoal = viewModel::selectRecordingGoal,
+                    goalZones = viewModel.recordingGoalZones(),
                     onStartHeartRateRecoveryTest = viewModel::startHeartRateRecoveryTest,
                     onStartPlan = viewModel::startPlanRecording,
                     onStartTodayPlan = viewModel::prepareGuidedPlan,

@@ -70,3 +70,13 @@ class RecordingGoalMoreTest {
         assertNull(RecordingGoal.fromId("interval:60:0:2"))
     }
 }
+
+class RecordingGoalZoneTest {
+    @Test
+    fun `a zone goal carries its bounds and reads back`() {
+        val goal = RecordingGoal.Zone(2, 120, 139)
+        assertEquals(goal, RecordingGoal.fromId(goal.id))
+        assertNull(RecordingGoal.fromId("zone:2:140:120"))
+        assertNull(RecordingGoal.fromId("zone:9:120:139"))
+    }
+}

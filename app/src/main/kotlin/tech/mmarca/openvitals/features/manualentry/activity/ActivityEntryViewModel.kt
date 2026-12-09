@@ -50,6 +50,7 @@ import tech.mmarca.openvitals.data.repository.contract.RecordingPreferences
 import tech.mmarca.openvitals.data.repository.contract.UnitPreferences
 import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
 import tech.mmarca.healthcalculations.preferences.BodyProfile
+import tech.mmarca.openvitals.features.manualentry.activity.recording.RecordingGoal
 import tech.mmarca.healthcalculations.model.ActivityRecordingLap
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
 import tech.mmarca.openvitals.domain.model.CoMapsNavigationState
@@ -980,6 +981,17 @@ class ActivityEntryViewModel(
             validationErrors = emptySet(),
         )
         recorder.prepareRecordingDashboard(currentState.selectedActivityType)
+    }
+
+    /** Zones 2 and 3 on the profile's basis, to offer as goals; empty without an age or a maximum in the profile. */
+    internal fun recordingGoalZones(): List<RecordingGoal.Zone> {
+        val profile = bodyProfilePreferences?.bodyProfile() ?: return emptyList()
+        val bounds = tech.mmarca.healthcalculations.insights.HeartRateZoneBasis.of(profile)?.boundsBpm ?: return emptyList()
+        return listOf(2, 3).mapNotNull { zone ->
+            val lower = bounds.getOrNull(zone - 1) ?: return@mapNotNull null
+            val upper = bounds.getOrNull(zone)?.minus(1) ?: return@mapNotNull null
+            RecordingGoal.Zone(zone, lower, upper)
+        }
     }
 
     /** The goal chosen on the setup screen, taken by the next start. */

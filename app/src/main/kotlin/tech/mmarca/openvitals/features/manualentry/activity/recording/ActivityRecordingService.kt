@@ -180,6 +180,30 @@ class ActivityRecordingService : Service() {
 
     private var goalSignalled = false
     private var lastIntervalWork: Boolean? = null
+    private var zoneOutsideSince: Long? = null
+    private var zoneNudged = false
+
+    /** After 15 s outside the zone, once until the rate was back inside: three quick pulses for high, one long for low. */
+    private fun cueZone(state: ActivityRecordingState) {
+        val goal = RecordingGoal.fromId(state.goal) as? RecordingGoal.Zone ?: return
+        val bpm = state.currentHeartRateBpm?.toInt()
+        if (state.status != ActivityRecordingStatus.RECORDING || bpm == null) return
+        val drift = when {
+            bpm > goal.upperBpm -> true
+            bpm < goal.lowerBpm -> false
+            else -> null
+        }
+        if (drift == null) {
+            zoneOutsideSince = null
+            zoneNudged = false
+            return
+        }
+        val now = System.currentTimeMillis()
+        val since = zoneOutsideSince ?: now.also { zoneOutsideSince = it }
+        if (zoneNudged || now - since < 15_000L) return
+        zoneNudged = true
+        vibrate(if (drift) longArrayOf(0, 60, 80, 60, 80, 60) else longArrayOf(0, 400))
+    }
 
     private fun vibrate(pattern: LongArray) {
         runCatching {
@@ -251,6 +275,7 @@ class ActivityRecordingService : Service() {
                     signalGoalReached()
                 }
                 cueIntervalPhase(state)
+                cueZone(state)
                 voiceAnnouncer()
                     .onRecordingState(
                         state = state,

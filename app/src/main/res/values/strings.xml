@@ -4322,6 +4322,7 @@
     <string name="recording_interval_rest">Easy %1$d · %2$s</string>
     <string name="recording_pace_ahead">%1$s ahead</string>
     <string name="recording_pace_behind">%1$s behind</string>
+    <string name="recording_goal_zone">Zone %1$d (%2$d–%3$d bpm)</string>
     <string name="recording_goal_done">Goal reached</string>
     <string name="recording_goal_voice">Goal reached.</string>
     <string name="workout_goal_title">Goal</string>
