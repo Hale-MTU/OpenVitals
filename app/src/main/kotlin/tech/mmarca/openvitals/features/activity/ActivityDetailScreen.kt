@@ -471,7 +471,7 @@ internal fun ActivityDetailContent(
                         pauses = workout.segments.toSessionPauses(),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                            .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
                     )
                 }
             }
