@@ -43,6 +43,7 @@ CLDR_LANGUAGE_QUANTITIES = {
     "it": {"one", "many", "other"},
     "iw": {"one", "two", "other"},
     "ja": {"other"},
+    "nl": {"one", "other"},
     "pl": {"one", "few", "many", "other"},
     "pt": {"one", "many", "other"},
     "ru": {"one", "few", "many", "other"},

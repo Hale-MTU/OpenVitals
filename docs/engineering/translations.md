@@ -34,7 +34,7 @@ community translation.
 
 ## Shipping Policy
 
-Shipping app languages are English, Czech, Spanish, French, Galician, German,
+Shipping app languages are English, Czech, Dutch, Spanish, French, Galician, German,
 Greek, Italian, Japanese, Estonian, Finnish, Polish, Portuguese, Russian,
 Ukrainian, and Simplified Chinese. Every one of them but Greek is fully
 translated, so new keys go to all of them. Greek (84% at 2.18.0) passed the
