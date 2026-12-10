@@ -41,7 +41,7 @@ No OpenVitals account is required, and the app has no `INTERNET` permission. Ope
 - Put widgets on the home screen for readiness, Body Energy, vitals, selected metrics, quick beverage logging and starting a workout in one tap.
 - Back up everything to one password-encrypted file you keep, settings included if you choose, and restore it on this phone or a new one; a restore adds only what is missing.
 - Let an app you choose, such as [OpenBridge](https://github.com/Hale-MTU/OpenBridge), read your data, one kind at a time, while OpenVitals itself stays offline.
-- Choose metric or imperial units, and pick the app language from sixteen languages, Greek the newest, or follow the system.
+- Choose metric or imperial units, and pick the app language from seventeen languages, Dutch the newest, or follow the system.
 
 For the detailed feature inventory, see the [feature guide](https://hale.ngo/docs/openvitals/app/features/).
 
