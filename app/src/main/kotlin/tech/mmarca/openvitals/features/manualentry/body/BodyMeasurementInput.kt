@@ -184,21 +184,34 @@ internal fun bodyEntryValues(
     if (invalid.isNotEmpty()) {
         return BodyEntryValues.Invalid(BodyMeasurementEntryError.INVALID_VALUE, invalid)
     }
+    val weightKg = values[BodyMeasurementType.WEIGHT]
     if (percentTypes.isNotEmpty()) {
-        val weightKg = values[BodyMeasurementType.WEIGHT]
+        val percentWeightKg = weightKg
             ?: return BodyEntryValues.Invalid(
                 BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT,
                 setOf(BodyMeasurementType.WEIGHT),
             )
         val convertedInvalid = mutableSetOf<BodyMeasurementType>()
         percentTypes.forEach { type ->
-            val converted = weightKg * values.getValue(type) / 100.0
+            val converted = percentWeightKg * values.getValue(type) / 100.0
             // The share and the weight are each in range, so this holds today; check anyway so
             // a future per-type bound flags the field here instead of failing the write.
             if (type.accepts(converted)) values[type] = converted else convertedInvalid += type
         }
         if (convertedInvalid.isNotEmpty()) {
             return BodyEntryValues.Invalid(BodyMeasurementEntryError.INVALID_VALUE, convertedInvalid)
+        }
+    }
+    // A mass typed above the weight beside it has no reading as a share of that weight: the
+    // switch refuses it (over 100%), so Save flags the same fields the same way instead of
+    // writing it silently. Both values are canonical kilograms, so imperial compares like
+    // with like; with no weight typed there is nothing to compare against.
+    if (weightKg != null) {
+        val aboveWeight = filled.filter {
+            it in PercentCapableMassTypes && it !in percentTypes && values.getValue(it) > weightKg
+        }
+        if (aboveWeight.isNotEmpty()) {
+            return BodyEntryValues.Invalid(BodyMeasurementEntryError.INVALID_VALUE, aboveWeight.toSet())
         }
     }
     return BodyEntryValues.Valid(values)

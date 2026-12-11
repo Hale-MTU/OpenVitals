@@ -251,6 +251,113 @@ class BodyMeasurementEntryViewModelTest {
         coVerify(exactly = 0) { repo.writeBodyMeasurementEntries(any()) }
     }
 
+    @Test fun `a mass above the weight on the form is flagged on save for each percent-capable mass`() = runTest {
+        // The switch refuses this mass as a share over 100%; Save flags the same fields the
+        // same way (INVALID_VALUE on the field, nothing written) instead of writing it.
+        PercentCapableMassTypes.forEach { type ->
+            val repo = bodyRepo()
+            val vm = startedViewModel(repo)
+            if (type == BodyMeasurementType.BODY_WATER_MASS) {
+                vm.setMassInputMode(type, BodyMassInput.MASS)
+            }
+            vm.updateInput(BodyMeasurementType.WEIGHT, "80")
+            vm.updateInput(type, "90")
+            vm.save()
+
+            assertEquals("$type error", BodyMeasurementEntryError.INVALID_VALUE, vm.uiState.value.entryError)
+            assertEquals("$type flag", setOf(type), vm.uiState.value.invalidTypes)
+            coVerify(exactly = 0) { repo.writeBodyMeasurementEntries(any()) }
+        }
+    }
+
+    @Test fun `a mass at or below the weight on the form still saves for each percent-capable mass`() = runTest {
+        // 80 kg at 80 kg is exactly 100% and allowed, as is anything below it.
+        listOf("80", "60").forEach { mass ->
+            PercentCapableMassTypes.forEach { type ->
+                val repo = bodyRepo()
+                val vm = startedViewModel(repo)
+                if (type == BodyMeasurementType.BODY_WATER_MASS) {
+                    vm.setMassInputMode(type, BodyMassInput.MASS)
+                }
+                vm.updateInput(BodyMeasurementType.WEIGHT, "80")
+                vm.updateInput(type, mass)
+                vm.save()
+                advanceUntilIdle()
+
+                coVerify {
+                    repo.writeBodyMeasurementEntries(match { requests ->
+                        abs(requests.single { it.type == type }.value - mass.toDouble()) < 0.001 &&
+                            abs(requests.single { it.type == BodyMeasurementType.WEIGHT }.value - 80.0) < 0.001
+                    })
+                }
+                assertTrue("$type/$mass saved", vm.uiState.value.saveCompleted)
+            }
+        }
+    }
+
+    @Test fun `a percentage typed into a field still set to kg is flagged when above the weight`() = runTest {
+        // Lean mass opens as a mass, so typing the share (112) instead of switching first
+        // is read as 112 kg — above the 80 kg beside it, and flagged like an over-100% mass.
+        val repo = bodyRepo()
+        val vm = startedViewModel(repo)
+
+        assertEquals(BodyMassInput.MASS, vm.uiState.value.massInputFor(BodyMeasurementType.LEAN_MASS))
+        vm.updateInput(BodyMeasurementType.WEIGHT, "80")
+        vm.updateInput(BodyMeasurementType.LEAN_MASS, "112")
+        vm.save()
+
+        assertEquals(BodyMeasurementEntryError.INVALID_VALUE, vm.uiState.value.entryError)
+        assertEquals(setOf(BodyMeasurementType.LEAN_MASS), vm.uiState.value.invalidTypes)
+        coVerify(exactly = 0) { repo.writeBodyMeasurementEntries(any()) }
+    }
+
+    @Test fun `a mass with no weight on the form still saves`() = runTest {
+        // No weight beside it means nothing to compare against, so no new flagging.
+        val repo = bodyRepo()
+        val vm = startedViewModel(repo)
+
+        vm.updateInput(BodyMeasurementType.LEAN_MASS, "90")
+        vm.save()
+        advanceUntilIdle()
+
+        coVerify {
+            repo.writeBodyMeasurementEntries(match { requests ->
+                requests.single { it.type == BodyMeasurementType.LEAN_MASS }.value == 90.0
+            })
+        }
+        assertTrue(vm.uiState.value.saveCompleted)
+    }
+
+    @Test fun `an imperial mass is compared with the weight in the same unit`() = runTest {
+        val imperial = BodyEntryUnits(mass = UnitSystem.IMPERIAL)
+
+        // 132.28 lb is below 176.37 lb (60 kg at 80 kg) even though it is above 80 as a number.
+        val belowRepo = bodyRepo()
+        val belowVm = startedViewModel(belowRepo)
+        belowVm.start(imperial)
+        belowVm.updateInput(BodyMeasurementType.WEIGHT, "176.37")
+        belowVm.updateInput(BodyMeasurementType.LEAN_MASS, "132.28")
+        belowVm.save(imperial)
+        advanceUntilIdle()
+        coVerify {
+            belowRepo.writeBodyMeasurementEntries(match { requests ->
+                abs(requests.single { it.type == BodyMeasurementType.LEAN_MASS }.value - 60.0) < 0.01
+            })
+        }
+
+        // 198.42 lb is 90 kg, above the same 80 kg weight, and is flagged.
+        val aboveRepo = bodyRepo()
+        val aboveVm = startedViewModel(aboveRepo)
+        aboveVm.start(imperial)
+        aboveVm.updateInput(BodyMeasurementType.WEIGHT, "176.37")
+        aboveVm.updateInput(BodyMeasurementType.LEAN_MASS, "198.42")
+        aboveVm.save(imperial)
+
+        assertEquals(BodyMeasurementEntryError.INVALID_VALUE, aboveVm.uiState.value.entryError)
+        assertEquals(setOf(BodyMeasurementType.LEAN_MASS), aboveVm.uiState.value.invalidTypes)
+        coVerify(exactly = 0) { aboveRepo.writeBodyMeasurementEntries(any()) }
+    }
+
     @Test fun `switching a typed percentage to mass converts it against the weight on the form`() = runTest {
         val repo = bodyRepo()
         val vm = startedViewModel(repo)
