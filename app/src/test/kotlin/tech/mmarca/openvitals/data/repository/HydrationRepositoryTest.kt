@@ -161,6 +161,21 @@ class HydrationRepositoryTest {
         coVerify { hc.updateHydrationNutritionEntry(change("hydration-client-id")) }
     }
 
+    @Test
+    fun `a stored goal of zero is returned as zero, and an unusable or missing one as the default`() {
+        val hc = mockk<HealthConnectManager>()
+        val zeroGoal = mockk<PreferencesRepository>().also { prefs ->
+            every { prefs.hydrationDailyGoalLiters } returns 0.0
+        }
+        val nanGoal = mockk<PreferencesRepository>().also { prefs ->
+            every { prefs.hydrationDailyGoalLiters } returns Double.NaN
+        }
+
+        assertEquals(0.0, HydrationRepositoryImpl(hc, zeroGoal).hydrationDailyGoalLiters(), 1e-9)
+        assertEquals(2.0, HydrationRepositoryImpl(hc, nanGoal).hydrationDailyGoalLiters(), 1e-9)
+        assertEquals(2.0, HydrationRepositoryImpl(hc).hydrationDailyGoalLiters(), 1e-9)
+    }
+
     private fun hc(
         entries: List<HydrationEntry>,
         dailyHydration: List<DailyHydration> = emptyList(),

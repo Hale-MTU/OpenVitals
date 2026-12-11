@@ -98,15 +98,85 @@ class OpenWatchSharedSettingsTest {
     }
 
     @Test
-    fun `a goal below the app's floor is raised to it and sent back as the later change`() = runTest {
+    fun `a small goal from OpenWatch is kept as sent, with no floor to raise it to`() = runTest {
         val goals = goals()
         val sent = sent(goals)
 
         goals.onHostSettings(fromOpenWatch(150.0, at = now + 10))
         runCurrent()
 
-        assertEquals(0.25, goal.hydrationDailyGoalLiters, 1e-6)
-        assertEquals(OpenLinkSetting(250.0, now + 11), sent.last())
+        assertEquals(0.15, goal.hydrationDailyGoalLiters, 1e-6)
+        assertEquals(OpenLinkSetting(150.0, now + 10), sent.last())
+    }
+
+    @Test
+    fun `a zero goal chosen here goes to OpenWatch as cleared, never as zero`() = runTest {
+        val goals = goals()
+        val sent = sent(goals)
+
+        goal.hydrationDailyGoalLiters = 2.5
+        runCurrent()
+        goal.hydrationDailyGoalLiters = 0.0
+        runCurrent()
+
+        assertEquals(0.0, goal.hydrationDailyGoalLiters, 1e-9)
+        assertEquals(0.0, goal.hydrationGoalChoiceLitersFlow.value!!, 1e-9)
+        assertEquals(
+            listOf(OpenLinkSetting(2_500.0, now), OpenLinkSetting(emptyList(), now + 1)),
+            sent,
+        )
+    }
+
+    @Test
+    fun `a zero goal chosen first is sent as cleared stamped now, and an older goal from OpenWatch does not overwrite it`() = runTest {
+        val goals = goals()
+        val sent = sent(goals)
+        assertTrue(sent.isEmpty())
+
+        goal.hydrationDailyGoalLiters = 0.0
+        runCurrent()
+
+        assertEquals(0.0, goal.hydrationDailyGoalLiters, 1e-9)
+        assertEquals(0.0, goal.hydrationGoalChoiceLitersFlow.value!!, 1e-9)
+        assertEquals(listOf(OpenLinkSetting(emptyList(), now)), sent)
+
+        goals.onHostSettings(fromOpenWatch(2_000.0, at = now - 1))
+        runCurrent()
+
+        assertEquals(0.0, goal.hydrationDailyGoalLiters, 1e-9)
+        assertEquals(0.0, goal.hydrationGoalChoiceLitersFlow.value!!, 1e-9)
+
+        // Re-offered after a restart as it stands, at the time it was chosen, not restamped.
+        now += 60_000
+        val sentAfterRestart = sent(goals())
+        assertEquals(listOf(OpenLinkSetting(emptyList(), now - 60_000)), sentAfterRestart)
+    }
+
+    // Direct call bypassing valid(): goal.water_ml takes 100-10000 ml, so this never arrives this way.
+    @Test
+    fun `a negative goal delivered directly, bypassing valid(), lands on the app's zero floor`() = runTest {
+        val goals = goals()
+        val sent = sent(goals)
+
+        goals.onHostSettings(fromOpenWatch(-500.0, at = now + 10))
+        runCurrent()
+
+        assertEquals(0.0, goal.hydrationDailyGoalLiters, 1e-9)
+        assertEquals(OpenLinkSetting(emptyList(), now + 11), sent.last())
+    }
+
+    // Direct call bypassing valid(): goal.water_ml takes 100-10000 ml, so this never arrives this way.
+    @Test
+    fun `a zero goal delivered directly, unreachable via valid(), is accepted here and never sent back as zero`() = runTest {
+        val goals = goals()
+        val sent = sent(goals)
+
+        goals.onHostSettings(fromOpenWatch(0.0, at = now + 10))
+        runCurrent()
+
+        assertEquals(0.0, goal.hydrationDailyGoalLiters, 1e-9)
+        assertEquals(0.0, goal.hydrationGoalChoiceLitersFlow.value!!, 1e-9)
+        assertEquals(OpenLinkSetting(emptyList(), now + 11), sent.last())
     }
 
     @Test

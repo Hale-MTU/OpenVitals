@@ -85,7 +85,7 @@ class HydrationRepositoryImpl @Inject constructor(
 
     override fun hydrationDailyGoalLiters(): Double =
         preferencesRepository?.hydrationDailyGoalLiters
-            ?.takeIf { it > 0.0 && it.isFinite() }
+            ?.takeIf { it >= 0.0 && it.isFinite() }
             ?: DefaultHydrationDailyGoalLiters
 
     private suspend fun grantedPermissionsIfAvailable(): Set<String> =

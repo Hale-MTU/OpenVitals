@@ -517,6 +517,20 @@ class HydrationViewModelTest {
         assertEquals(1, vm.uiState.value.display.summary.goalMetDays)
     }
 
+    @Test fun `a daily goal of zero is kept, and stepping down from it stays at zero`() = runTest {
+        val preferences = FakePreferences(hydrationDailyGoalLiters = 0.0)
+        val vm = hydrationViewModel(repository = emptyRepo(), preferences = preferences)
+
+        assertEquals(0.0, vm.uiState.value.dailyGoalLiters, 0.01)
+
+        vm.decreaseDailyGoal()
+        assertEquals(0.0, vm.uiState.value.dailyGoalLiters, 0.01)
+        assertEquals(0.0, preferences.hydrationDailyGoalLiters, 0.01)
+
+        vm.setDailyGoalLiters(0.0)
+        assertEquals(0.0, preferences.hydrationDailyGoalLiters, 0.01)
+    }
+
     @Test fun `updating reminder config saves normalized config`() = runTest {
         val reminders = FakeHydrationReminderSettings(HydrationReminderConfig(intervalMinutes = 120))
         val vm = hydrationViewModel(repository = emptyRepo(), reminders = reminders)

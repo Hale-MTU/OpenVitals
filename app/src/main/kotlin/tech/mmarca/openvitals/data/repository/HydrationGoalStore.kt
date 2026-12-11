@@ -36,7 +36,7 @@ internal class HydrationGoalStore(private val prefs: SharedPreferences) : Hydrat
 
     companion object {
         const val DEFAULT_LITERS = 2.0
-        private const val MIN_LITERS = 0.25
+        private const val MIN_LITERS = 0.0
         private const val MAX_LITERS = 10.0
         private const val KEY = "hydration_daily_goal_liters"
     }

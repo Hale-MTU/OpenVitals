@@ -48,7 +48,7 @@ import kotlinx.coroutines.withContext
 
 private const val DefaultHydrationDailyGoalLiters = 2.0
 private const val HydrationGoalStepLiters = 0.25
-private const val MinHydrationDailyGoalLiters = 0.25
+private const val MinHydrationDailyGoalLiters = 0.0
 private const val MaxHydrationDailyGoalLiters = 10.0
 private const val OpenVitalsStandaloneNutritionPrefix = "openvitals_nutrition_"
 private const val OpenVitalsPairedHydrationNutritionPrefix = "openvitals_hydration_nutrition_"

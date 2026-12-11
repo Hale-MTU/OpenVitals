@@ -66,7 +66,11 @@ class OpenWatchSharedSettings internal constructor(
      * a send queued before the link was allowed does not outlive the process.
      */
     val offers: Flow<OpenLinkSettings> = merge(
-        goal.hydrationGoalChoiceLitersFlow.mapNotNull { offer(water, waterValues(it)) },
+        goal.hydrationGoalChoiceLitersFlow.mapNotNull { choice ->
+            val values = waterValues(choice)
+            // A chosen 0 is cleared on the wire, like nothing chosen; only the choice tells them apart.
+            offer(water, values, chosenEmpty = choice != null && values.isEmpty())
+        },
         units.unitSystemPreferenceFlow.mapNotNull { offer(unitSystem, listOf(unitsValue(it))) },
         drinkSizes.watchDrinkSizesMillilitersFlow.mapNotNull { offer(quickSizes, it.orEmpty().map(Int::toDouble)) },
     )
@@ -81,8 +85,8 @@ class OpenWatchSharedSettings internal constructor(
         reminders.applyStoredConfig()
     }
 
-    private fun offer(stamp: SettingStamp, values: List<Double>): OpenLinkSettings? {
-        val setting = synchronized(stamp) { (stamp.onLocal(values, clock()) ?: stamp.current(values)).also { save(stamp) } }
+    private fun offer(stamp: SettingStamp, values: List<Double>, chosenEmpty: Boolean = false): OpenLinkSettings? {
+        val setting = synchronized(stamp) { (stamp.onLocal(values, clock(), chosenEmpty) ?: stamp.current(values)).also { save(stamp) } }
         return setting?.let { OpenLinkSettings().with(stamp.key, it.values, it.updatedAtMillis) }
     }
 
@@ -114,7 +118,7 @@ class OpenWatchSharedSettings internal constructor(
 
         /** The goal in whole milliliters, as the key takes it; empty for none chosen. */
         fun waterValues(liters: Double?): List<Double> =
-            listOfNotNull(liters?.let { (it * ML_PER_LITER).roundToInt().toDouble() })
+            listOfNotNull(liters?.takeIf { it > 0.0 }?.let { (it * ML_PER_LITER).roundToInt().toDouble() })
 
         fun unitsValue(preference: UnitSystemPreference): Double = when (preference) {
             UnitSystemPreference.SYSTEM -> OpenLinkSettingKeys.UNITS_BY_REGION
@@ -145,13 +149,23 @@ internal class SettingStamp(
      * first value ever seen predates the link: stamped 1 (0, never sent, if nothing is chosen),
      * so a choice made since on either side beats it, unless this side decides. A change is
      * stamped now, and later than the time it replaces, so it wins even over a time from a
-     * clock that ran ahead.
+     * clock that ran ahead. [chosenEmpty] is empty values from a choice, not from nothing
+     * chosen: it stamps 1 on first sight like any choice, and now over an unstamped
+     * nothing-chosen, so it crosses as cleared instead of never crossing.
      */
-    fun onLocal(values: List<Double>, now: Long): OpenLinkSetting? {
-        if (values == this.values) return null
+    fun onLocal(values: List<Double>, now: Long, chosenEmpty: Boolean = false): OpenLinkSetting? {
+        if (values == this.values) {
+            // A chosen empty over the still-unstamped empty of nothing chosen: stamp it now, once.
+            // After that it is a stamped empty like any cleared value, re-offered as it stands.
+            if (chosenEmpty && values.isEmpty() && updatedAtMillis == 0L) {
+                updatedAtMillis = maxOf(now, updatedAtMillis + 1)
+                return current(values)
+            }
+            return null
+        }
         updatedAtMillis = when {
             this.values != null -> maxOf(now, updatedAtMillis + 1)
-            values.isEmpty() -> 0L
+            values.isEmpty() -> if (chosenEmpty) 1L else 0L
             firstSightNow -> now
             else -> 1L
         }

@@ -370,7 +370,7 @@ class DataImportViewModelTest {
             }
             every { prefs.hydrationDailyGoalLiters } answers { hydrationGoal }
             every { prefs.hydrationDailyGoalLiters = any() } answers {
-                hydrationGoal = firstArg<Double>().coerceIn(0.25, 10.0)
+                hydrationGoal = firstArg<Double>().coerceIn(0.0, 10.0)
             }
             every { prefs.healthConnectMindfulnessEnabled = any() } answers {
                 mindfulnessEnabled = firstArg()

@@ -69,7 +69,7 @@ class NutritionSettingsViewModelTest {
         assertEquals(2.25, vm.uiState.value.hydrationDailyGoalLiters, 0.0)
 
         vm.setHydrationDailyGoalLiters(0.0)
-        assertEquals(0.25, vm.uiState.value.hydrationDailyGoalLiters, 0.0)
+        assertEquals(0.0, vm.uiState.value.hydrationDailyGoalLiters, 0.0)
     }
 
     @Test fun `updateCaffeinePreferences persists preference and updates ui state`() = runTest {
@@ -107,7 +107,7 @@ class NutritionSettingsViewModelTest {
             var hydrationGoal = PreferencesRepository.DEFAULT_HYDRATION_DAILY_GOAL_LITERS
             every { prefs.hydrationDailyGoalLiters } answers { hydrationGoal }
             every { prefs.hydrationDailyGoalLiters = any() } answers {
-                hydrationGoal = firstArg<Double>().coerceIn(0.25, 10.0)
+                hydrationGoal = firstArg<Double>().coerceIn(0.0, 10.0)
             }
             every { prefs.caffeinePreferences() } answers { caffeinePreferences }
             // The real repository normalizes on write, so the fake must too.

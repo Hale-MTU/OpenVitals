@@ -14,6 +14,7 @@ import tech.mmarca.healthcalculations.insights.BodyEnergySeedSource
 import tech.mmarca.healthcalculations.insights.BodyEnergyTimeline
 import tech.mmarca.healthcalculations.insights.CardioLoadConfidence
 import tech.mmarca.healthcalculations.insights.DailyReadinessGoalInputs
+import tech.mmarca.healthcalculations.insights.ReadinessFactorKind
 import tech.mmarca.healthcalculations.insights.calculateDailyReadiness
 import tech.mmarca.healthcalculations.model.DashboardWeeklyCardioLoad
 import tech.mmarca.healthcalculations.model.DashboardWeeklyCardioLoadTargetSource
@@ -110,6 +111,30 @@ class HomeStatusWidgetSnapshotTest {
         assertTrue(
             "${behind.value} should be below ${met.value}",
             behind.value.toInt() < met.value.toInt(),
+        )
+    }
+
+    @Test
+    fun `daily readiness charges nothing for hydration against a zero goal`() {
+        val data = dataWithReadiness().copy(
+            hydrationLiters = 0.0,
+            loadedMetrics = setOf(DashboardMetric.RESTING_HEART_RATE, DashboardMetric.HYDRATION),
+        )
+        val behind = calculateDailyReadiness(
+            data.toDaySignals(),
+            DailyReadinessGoalInputs(hydrationLitersGoal = 2.0),
+        )
+        val optedOut = calculateDailyReadiness(
+            data.toDaySignals(),
+            DailyReadinessGoalInputs(hydrationLitersGoal = 0.0),
+        )
+
+        assertTrue(behind.factors.any { it.kind == ReadinessFactorKind.HYDRATION_LOW })
+        assertFalse(optedOut.factors.any { it.kind == ReadinessFactorKind.HYDRATION_LOW })
+        assertTrue("${optedOut.score} should be above ${behind.score}", optedOut.score > behind.score)
+        assertEquals(
+            optedOut.score.toString(),
+            buildDailyReadinessSnapshot(context, optedOut, date).value,
         )
     }
 
