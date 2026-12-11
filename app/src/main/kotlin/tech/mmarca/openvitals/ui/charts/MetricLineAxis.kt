@@ -32,6 +32,17 @@ sealed interface LineAxisRange {
     }
 
     /**
+     * [Padded], but the top never goes above [ceiling] — unless the data
+     * already does, in which case the data wins over the ceiling.
+     */
+    data class PaddedUpTo(val ceiling: Double) : LineAxisRange {
+        override fun resolve(minValue: Double, maxValue: Double): Pair<Double, Double> {
+            val (min, max) = Padded.resolve(minValue, maxValue)
+            return min to max.coerceAtMost(ceiling).coerceAtLeast(maxValue)
+        }
+    }
+
+    /**
      * Symmetric about zero, for a signed variation: above the middle is
      * more, below it less, and the middle label is exactly 0. A flat series
      * at zero still gets a visible axis.

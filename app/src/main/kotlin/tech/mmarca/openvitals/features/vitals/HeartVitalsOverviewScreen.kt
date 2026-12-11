@@ -404,6 +404,8 @@ private fun CardiovascularOverviewChartsContent(
                 time = { it.time },
                 value = { it.percent },
                 valueFormatter = { unitFormatter.percent(it).text },
+                // Saturation cannot pass 100%; the padded top would label a value no reading can reach.
+                axisRange = LineAxisRange.PaddedUpTo(100.0),
                 modifier = overviewMetricModifier(),
                 selectedDate = chartDaySelection.selectedDate,
                 onDateSelected = chartDaySelection.onDateSelected,

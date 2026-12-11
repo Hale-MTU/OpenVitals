@@ -77,6 +77,8 @@ internal fun LazyListScope.spO2Content(
                     time = { it.time },
                     value = { it.percent },
                     valueFormatter = { unitFormatter.percent(it).text },
+                    // Saturation cannot pass 100%; the padded top would label a value no reading can reach.
+                    axisRange = LineAxisRange.PaddedUpTo(100.0),
                     modifier = metricModifier(),
                     selectedDate = chartDaySelection.selectedDate,
                     onDateSelected = chartDaySelection.onDateSelected,

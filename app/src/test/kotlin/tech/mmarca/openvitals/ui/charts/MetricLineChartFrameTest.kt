@@ -105,6 +105,25 @@ class MetricLineChartFrameTest {
     }
 
     @Test
+    fun `a padded axis capped at a ceiling never labels past it`() {
+        val capped = LineAxisRange.PaddedUpTo(100.0)
+
+        val (min, max) = capped.resolve(90.0, 100.0)
+        assertEquals(89.2, min, 1e-9)
+        assertEquals(100.0, max, 1e-9)
+
+        // Below the ceiling, the padded top is untouched.
+        assertEquals(97.72, capped.resolve(88.0, 97.0).second, 1e-9)
+
+        val (flatMin, flatMax) = capped.resolve(100.0, 100.0)
+        assertEquals(95.0, flatMin, 1e-9)
+        assertEquals(100.0, flatMax, 1e-9)
+
+        // Data above the ceiling stays visible instead of clipping.
+        assertEquals(101.0, capped.resolve(95.0, 101.0).second, 1e-9)
+    }
+
+    @Test
     fun `a zero-centred axis is symmetric, so the middle label is zero`() {
         val (min, max) = LineAxisRange.ZeroCentred.resolve(-0.3, 0.7)
         assertEquals(-0.756, min, 1e-9)
