@@ -411,3 +411,16 @@ internal fun createBeveragesTable(db: SupportSQLiteDatabase) {
         """.trimIndent()
     )
 }
+
+internal fun createSleepNotesTable(db: SupportSQLiteDatabase) {
+    db.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS `sleep_notes` (
+            `anchor_millis` INTEGER NOT NULL,
+            `text` TEXT NOT NULL,
+            `updated_at_millis` INTEGER NOT NULL,
+            PRIMARY KEY(`anchor_millis`)
+        )
+        """.trimIndent()
+    )
+}
