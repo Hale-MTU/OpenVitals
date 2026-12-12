@@ -209,7 +209,7 @@ Some repositories are now split into a `data/repository/contract/` interface and
 
 ### Local storage
 
-[`OpenVitalsDatabase`](../../app/src/main/kotlin/tech/mmarca/openvitals/data/local/OpenVitalsDatabase.kt) is at `VERSION = 26`, with migrations declared in its companion object and listed once, in `ALL_MIGRATIONS`, which the database builder takes. Room exports the schema of each version to [`app/schemas`](../../app/schemas); the files are committed.
+[`OpenVitalsDatabase`](../../app/src/main/kotlin/tech/mmarca/openvitals/data/local/OpenVitalsDatabase.kt) is at `VERSION = 26`, with migrations declared in its companion object and listed once, in `ALL_MIGRATIONS`, which the database builder takes. The statements that create its tables, a function per table, are in [`OpenVitalsDatabaseTables.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/data/local/OpenVitalsDatabaseTables.kt). Room exports the schema of each version to [`app/schemas`](../../app/schemas); the files are committed.
 
 To change the schema: raise `VERSION`, write the migration, add it to `ALL_MIGRATIONS`, build once, and commit the new schema file. `OpenVitalsDatabaseSchemaTest` fails until all of that is done: it replays every migration's statements and compares the tables they leave with the exported schema. It can do that on the JVM because the migrations only create, drop and rename tables; to change a table's columns, build it again under another name, copy the rows and rename it, as 22 → 23 does for `beverages`. A migration that moves rows gets a test in `OpenVitalsDatabaseSqlTest`, which runs it on the desktop SQLite and compares the tables it leaves with the ones Room builds.
 
