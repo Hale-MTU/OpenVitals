@@ -34,6 +34,7 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.reflect.KClass
 import kotlinx.coroutines.CoroutineScope
@@ -50,6 +51,11 @@ import tech.mmarca.healthcalculations.model.VitalsMeasurementType
 import tech.mmarca.healthcalculations.model.VitalsMeasurementWriteRequest
 import tech.mmarca.healthcalculations.model.Vo2MaxRecordValues
 import tech.mmarca.openvitals.core.performance.DispatcherProvider
+import tech.mmarca.openvitals.domain.medication.DoseLog
+import tech.mmarca.openvitals.domain.medication.DoseStatus
+import tech.mmarca.openvitals.domain.medication.Medication
+import tech.mmarca.openvitals.domain.medication.medicationNutritionClientRecordId
+import tech.mmarca.openvitals.domain.medication.nutritionOf
 import tech.mmarca.openvitals.domain.model.BodyMeasurementType
 import tech.mmarca.openvitals.domain.model.BodyMeasurementWriteRequest
 import tech.mmarca.openvitals.domain.model.GlucoseRecordValues
@@ -462,6 +468,36 @@ class EntryWritePathsTest {
         assertThat(banana.name).isEqualTo("Banana")
         assertThat(banana.energy!!.inKilocalories).isWithin(1e-9).of(105.0)
         assertThat(banana.totalCarbohydrate!!.inGrams).isWithin(1e-9).of(27.0)
+    }
+
+    // A medication's dose.
+
+    @Test
+    fun `a dose's nutrients are one record that a later edit replaces and a dose taken back deletes, leaving the others`() = onTheTestClock {
+        val nutrition = NutritionHealthReader(support(), APP_PACKAGE)
+        val vitaminD = Medication(
+            id = "d3",
+            name = "Vitamin D3",
+            startDate = LocalDate.of(2026, 3, 1),
+            createdAt = NOON,
+            updatedAt = NOON,
+            nutrients = mapOf(NutritionNutrient.VITAMIN_D to 0.000025),
+        )
+        fun dose(slot: String, quantity: Double, editedAt: Instant) =
+            DoseLog("d3", slot, LocalDate.of(2026, 3, 10), DoseStatus.TAKEN, updatedAt = editedAt, quantity = quantity, takenAt = NOON)
+
+        nutrition.writeNutritionEntry(vitaminD.nutritionOf(dose("morning", 1.0, NOON))!!)
+        nutrition.writeNutritionEntry(vitaminD.nutritionOf(dose("evening", 1.0, NOON))!!)
+        nutrition.writeNutritionEntry(vitaminD.nutritionOf(dose("morning", 2.0, NOON.plusSeconds(60)))!!)
+        val beforeUndo = all(NutritionRecord::class)
+        nutrition.deleteNutritionEntriesByClientRecordId(listOf(medicationNutritionClientRecordId("d3", "evening")))
+
+        assertThat(beforeUndo.map { it.metadata.clientRecordId to Math.round(it.vitaminD!!.inMicrograms) }).containsExactly(
+            "openvitals_medication_d3_morning" to 50L,
+            "openvitals_medication_d3_evening" to 25L,
+        )
+        assertThat(beforeUndo.map { it.name }.distinct()).containsExactly("Vitamin D3")
+        assertThat(all(NutritionRecord::class).map { it.metadata.clientRecordId }).containsExactly("openvitals_medication_d3_morning")
     }
 
     // Typed nutrition.

@@ -10,6 +10,7 @@ import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
 import tech.mmarca.openvitals.data.repository.contract.FakePreferences
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicationPreferences
+import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.DoseStanding
 import tech.mmarca.openvitals.domain.medication.DoseStatus
 import tech.mmarca.openvitals.domain.medication.PeriodCounts
@@ -51,6 +52,9 @@ class MedicationsViewModelTest {
     }
     private var ids = 0
 
+    /** The doses handed on to nutrition, in order. */
+    private val toNutrition = mutableListOf<DoseLog>()
+
     private fun viewModel() = MedicationsViewModel(
         repository = repository,
         periodPreferences = preferences,
@@ -60,6 +64,11 @@ class MedicationsViewModelTest {
         initialDate = null,
         clock = { Now },
         newId = { "id-${++ids}" },
+        doseNutrition = object : MedicationDoseNutrition {
+            override suspend fun logged(dose: DoseLog) {
+                toNutrition += dose
+            }
+        },
     )
 
     private fun MedicationsViewModel.dose(medicationId: String, time: String) =
@@ -80,7 +89,7 @@ class MedicationsViewModelTest {
     }
 
     @Test
-    fun `taking a dose writes it for its slot and day, with the amount and the time on this clock`() = runTest {
+    fun `taking a dose writes it for its slot and day, with the amount and the time on this clock, and hands it to nutrition`() = runTest {
         val viewModel = viewModel()
 
         viewModel.take(viewModel.dose("ator", "20:00"))
@@ -91,6 +100,7 @@ class MedicationsViewModelTest {
         assertThat(log.quantity).isEqualTo(2.0)
         assertThat(log.takenAt).isEqualTo(Now.toInstant())
         assertThat(log.zoneOffsetSeconds).isEqualTo(3600)
+        assertThat(toNutrition).containsExactly(log)
         // The screen read again when the repository announced the write.
         assertThat(viewModel.dose("ator", "20:00").standing).isEqualTo(DoseStanding.TAKEN)
     }
@@ -107,6 +117,8 @@ class MedicationsViewModelTest {
         assertThat(listOf(skipped.quantity, skipped.takenAt, skipped.zoneOffsetSeconds)).containsExactly(null, null, null)
         assertThat(repository.logs.getValue("met" to "2026-03-10T08:00").status).isEqualTo(DoseStatus.CLEARED)
         assertThat(viewModel.dose("met", "08:00").standing).isEqualTo(DoseStanding.NOT_LOGGED)
+        // Nutrition hears both, so a record a taken dose wrote goes when the dose is taken back.
+        assertThat(toNutrition.map { it.status }).containsExactly(DoseStatus.SKIPPED, DoseStatus.CLEARED).inOrder()
     }
 
     @Test

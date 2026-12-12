@@ -542,6 +542,9 @@ class HealthConnectManager @Inject constructor(
     suspend fun deleteNutritionEntry(id: String): String? =
         withSyncEnabled { nutritionReader.deleteNutritionEntry(id) }
 
+    suspend fun deleteNutritionEntriesByClientRecordId(clientRecordIds: List<String>) =
+        withSyncEnabled { nutritionReader.deleteNutritionEntriesByClientRecordId(clientRecordIds) }
+
     suspend fun readMindfulnessSessions(start: Instant, end: Instant): List<MindfulnessSession> =
         mindfulnessReader.readMindfulnessSessions(start, end)
 

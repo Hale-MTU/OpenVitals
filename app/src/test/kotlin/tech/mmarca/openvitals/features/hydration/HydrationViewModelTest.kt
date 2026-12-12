@@ -316,6 +316,14 @@ class HydrationViewModelTest {
             id = "manual-nutrition",
             clientRecordId = "openvitals_manual_nutrition_1400_uuid",
         )
+        // A vitamin tablet's dose: OpenVitals wrote it, but it is not a drink.
+        val medicationEntry = caffeineEntry.copy(
+            time = start.plusSeconds(390),
+            name = "Vitamin D3",
+            nutrientValues = mapOf(NutritionNutrient.VITAMIN_D to 0.000025),
+            id = "medication-dose",
+            clientRecordId = "openvitals_medication_d3_2026-03-10T08:00",
+        )
         // A row of a nutrition spreadsheet: OpenVitals imported it, but it is a food, not a drink.
         val csvImportedEntry = caffeineEntry.copy(
             time = start.plusSeconds(420),
@@ -330,6 +338,7 @@ class HydrationViewModelTest {
                 caffeineEntry,
                 carbsEntry,
                 manualNutritionEntry,
+                medicationEntry,
                 csvImportedEntry,
                 pairedEntry,
                 noClientIdStandaloneEntry,

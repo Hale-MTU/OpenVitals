@@ -23,6 +23,8 @@ import tech.mmarca.openvitals.domain.medication.DoseStatus
 import tech.mmarca.openvitals.domain.medication.MedicationReminderPlanner
 import tech.mmarca.openvitals.domain.medication.ReminderSettings
 import tech.mmarca.openvitals.domain.medication.occurrences
+import tech.mmarca.openvitals.features.medications.MedicationDoseNutrition
+import tech.mmarca.openvitals.features.medications.NoMedicationDoseNutrition
 
 /**
  * Keeps the medication reminders going. It decides nothing: [MedicationReminderPlanner] does,
@@ -43,6 +45,7 @@ class MedicationReminderController(
     dispatcherProvider: DispatcherProvider,
     private val canNotify: () -> Boolean,
     private val clock: () -> ZonedDateTime = ZonedDateTime::now,
+    private val doseNutrition: MedicationDoseNutrition = NoMedicationDoseNutrition,
 ) : MedicationReminderSettings {
 
     @Inject
@@ -53,7 +56,16 @@ class MedicationReminderController(
         notifications: MedicationReminderNotificationService,
         alarms: MedicationReminderAlarmManager,
         dispatcherProvider: DispatcherProvider,
-    ) : this(repository, preferences, notifications, alarms, dispatcherProvider, canNotify = { hasNotificationPermission(context) })
+        doseNutrition: MedicationDoseNutrition,
+    ) : this(
+        repository,
+        preferences,
+        notifications,
+        alarms,
+        dispatcherProvider,
+        canNotify = { hasNotificationPermission(context) },
+        doseNutrition = doseNutrition,
+    )
 
     private val scope = CoroutineScope(SupervisorJob() + dispatcherProvider.io)
     private val looking = Mutex()
@@ -113,18 +125,18 @@ class MedicationReminderController(
                 val taken = action == MedicationReminderAction.TAKEN
                 medicationIds.forEach { id ->
                     val quantity = repository.plan(id)?.occurrences(slot.date, slot.date)?.firstOrNull { it.slot == slot }?.quantity
-                    repository.logIfUnlogged(
-                        DoseLog(
-                            medicationId = id,
-                            slot = slotKey,
-                            date = slot.date,
-                            status = if (taken) DoseStatus.TAKEN else DoseStatus.SKIPPED,
-                            updatedAt = now.toInstant(),
-                            quantity = quantity.takeIf { taken },
-                            takenAt = now.toInstant().takeIf { taken },
-                            zoneOffsetSeconds = now.offset.totalSeconds.takeIf { taken },
-                        ),
+                    val dose = DoseLog(
+                        medicationId = id,
+                        slot = slotKey,
+                        date = slot.date,
+                        status = if (taken) DoseStatus.TAKEN else DoseStatus.SKIPPED,
+                        updatedAt = now.toInstant(),
+                        quantity = quantity.takeIf { taken },
+                        takenAt = now.toInstant().takeIf { taken },
+                        zoneOffsetSeconds = now.offset.totalSeconds.takeIf { taken },
                     )
+                    // A skip writes only where nothing was taken, so it has no record to remove.
+                    if (repository.logIfUnlogged(dose) && taken) doseNutrition.logged(dose)
                 }
             }
         }

@@ -681,4 +681,6 @@ private object NoopNutritionRepository : NutritionRepository {
         error("Nutrition repository is not configured.")
 
     override suspend fun deleteNutritionEntry(id: String) = Unit
+
+    override suspend fun deleteNutritionEntriesByClientRecordId(clientRecordIds: List<String>) = Unit
 }

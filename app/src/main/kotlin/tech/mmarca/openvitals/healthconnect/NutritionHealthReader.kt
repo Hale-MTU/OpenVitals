@@ -288,6 +288,19 @@ internal class NutritionHealthReader(
         )
     }
 
+    /** Deletes this app's nutrition records with these client ids. An id no record has is passed over. */
+    suspend fun deleteNutritionEntriesByClientRecordId(clientRecordIds: List<String>) = withContext(Dispatchers.IO) {
+        val ids = clientRecordIds.filter { it.isNotBlank() }.distinct()
+        if (ids.isEmpty()) return@withContext
+
+        Log.d(TAG, "Deleting nutrition records by client id count=${ids.size} ${support.diagnosticsSummary()}")
+        support.client().deleteRecords(
+            recordType = NutritionRecord::class,
+            recordIdsList = emptyList(),
+            clientRecordIdsList = ids,
+        )
+    }
+
     suspend fun deleteNutritionEntry(id: String): String? = withContext(Dispatchers.IO) {
         val existing = support.client().readRecord(NutritionRecord::class, id).record
         existing.requireOpenVitalsOrigin(appPackageName)

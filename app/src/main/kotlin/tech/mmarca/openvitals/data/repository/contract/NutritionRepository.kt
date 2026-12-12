@@ -28,4 +28,7 @@ interface NutritionRepository {
     suspend fun updateNutritionEntry(id: String, request: NutritionWriteRequest)
 
     suspend fun deleteNutritionEntry(id: String)
+
+    /** Deletes this app's records with these client ids, such as the record of a dose taken back. */
+    suspend fun deleteNutritionEntriesByClientRecordId(clientRecordIds: List<String>)
 }
