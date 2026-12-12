@@ -2384,6 +2384,8 @@
     <string name="bp_time_filter_evening">Ilta</string>
     <string name="bp_window_from">Alkaen</string>
     <string name="bp_window_until">Asti</string>
+    <string name="bp_time_filter_empty">Tämän jakson lukemista yhtäkään ei mitattu näinä tunteina.</string>
+    <string name="bp_pulse_average">Syke %1$s</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Nesteytystavoite</string>
     <string name="settings_hydration_goal_body">Päivittäinen nesteytystavoitteesi.</string>

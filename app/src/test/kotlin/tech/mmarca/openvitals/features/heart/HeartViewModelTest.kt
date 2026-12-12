@@ -27,6 +27,11 @@ import io.mockk.every
 import io.mockk.mockk
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeWindows
+import tech.mmarca.openvitals.domain.preferences.DailyTimeWindow
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -233,6 +238,7 @@ class HeartViewModelTest {
         vitalsRepository = vitalsRepo,
         periodPreferences = preferences,
         heartThresholdPreferences = preferences,
+        bloodPressureTimePreferences = preferences,
         dispatchers = mainDispatcherRule.dispatcherProvider,
         // No id is the overview, as the route has no argument there.
         savedStateHandle = SavedStateHandle(
@@ -318,6 +324,72 @@ class HeartViewModelTest {
         coVerify(exactly = 0) {
             vitalsRepo.deleteVitalsMeasurementEntry(VitalsMeasurementType.BLOOD_PRESSURE, "external-bp-id")
         }
+    }
+
+    private fun bpAt(hour: Int, systolic: Int) = BloodPressureEntry(
+        time = today.atTime(hour, 0).atZone(ZoneId.systemDefault()).toInstant(),
+        systolicMmHg = systolic,
+        diastolicMmHg = 80,
+        source = "com.example",
+    )
+
+    private val morningBp = bpAt(8, 120)
+    private val middayBp = bpAt(15, 140)
+    private val eveningBp = bpAt(21, 130)
+
+    private fun bpVitalsRepo() = emptyVitalsRepo().also { repo ->
+        coEvery { repo.loadBloodPressure(any(), any()) } returns listOf(morningBp, middayBp, eveningBp)
+    }
+
+    @Test fun `a blood pressure filter keeps the readings of its hours and is remembered`() = runTest {
+        val prefs = FakePreferences()
+        val vm = heartViewModel(
+            vitalsRepo = bpVitalsRepo(),
+            selectedMetric = HeartMetric.BLOOD_PRESSURE,
+            preferences = prefs,
+        )
+        assertEquals(listOf(morningBp, middayBp, eveningBp), vm.uiState.value.bloodPressureShown.current)
+
+        vm.selectBloodPressureTimeFilter(BloodPressureTimeFilter.MORNING)
+        advanceUntilIdle()
+
+        assertEquals(listOf(morningBp), vm.uiState.value.bloodPressureShown.current)
+        assertEquals(BloodPressureTimeFilter.MORNING, prefs.bloodPressureTimeFilter)
+        // The comparison still covers both windows.
+        assertEquals(
+            listOf(
+                BloodPressureTimeFilter.MORNING,
+                BloodPressureTimeFilter.EVENING,
+                BloodPressureTimeFilter.MORNING_AND_EVENING,
+            ),
+            vm.uiState.value.bloodPressureShown.windowAverages.map { it.window },
+        )
+    }
+
+    @Test fun `a blood pressure filter chosen before applies when the screen opens`() = runTest {
+        val vm = heartViewModel(
+            vitalsRepo = bpVitalsRepo(),
+            selectedMetric = HeartMetric.BLOOD_PRESSURE,
+            preferences = FakePreferences(initialBloodPressureTimeFilter = BloodPressureTimeFilter.EVENING),
+        )
+
+        assertEquals(listOf(eveningBp), vm.uiState.value.bloodPressureShown.current)
+    }
+
+    @Test fun `hours changed in Settings sort the blood pressure readings again`() = runTest {
+        val prefs = FakePreferences(initialBloodPressureTimeFilter = BloodPressureTimeFilter.MORNING)
+        val vm = heartViewModel(
+            vitalsRepo = bpVitalsRepo(),
+            selectedMetric = HeartMetric.BLOOD_PRESSURE,
+            preferences = prefs,
+        )
+
+        prefs.bloodPressureTimeWindows = BloodPressureTimeWindows(
+            morning = DailyTimeWindow(LocalTime.of(14, 0), LocalTime.of(16, 0)),
+        )
+        advanceUntilIdle()
+
+        assertEquals(listOf(middayBp), vm.uiState.value.bloodPressureShown.current)
     }
 
     // WEEK range loads summaries, not samples.

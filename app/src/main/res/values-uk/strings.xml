@@ -2428,6 +2428,8 @@
     <string name="bp_time_filter_evening">Вечір</string>
     <string name="bp_window_from">З</string>
     <string name="bp_window_until">До</string>
+    <string name="bp_time_filter_empty">Жодне вимірювання за цей період не зроблено в ці години.</string>
+    <string name="bp_pulse_average">Пульс %1$s</string>
     <string name="settings_heart_rate_bpm_value">%1$d уд/хв</string>
     <string name="settings_hydration_goal_title">Ціль водного балансу</string>
     <string name="settings_hydration_goal_body">Ваша щоденна ціль водного балансу.</string>

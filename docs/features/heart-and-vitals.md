@@ -84,6 +84,16 @@ The latest reading is named with the categories of one guideline. Settings > Vit
 - The "How it is classified" card on the blood pressure screen names the guideline, lists its thresholds, and links its sources.
 - The thresholds are for adult readings taken in a clinic. Home readings often run lower.
 
+## Blood Pressure By Time Of Day
+
+Home blood pressure is read in the morning and in the evening, and the two are compared. Settings > Vitals sets the hours of each: morning from 04:00 to 12:00 and evening from 19:00 to 02:00 unless changed, the hours Omron monitors use for their own morning and evening averages.
+
+- Chips above the blood pressure screen keep all day, morning and evening, morning, or evening. The choice is remembered.
+- The chart, the reading count, the latest reading's category, the statistics with their previous-period and baseline comparisons, data confidence and the reading list all follow the chip. When it leaves no reading in the period, the screen says so and the chips stay.
+- A "Morning and evening" card under the statistics compares the period's morning average, evening average and the two together, whatever chip is chosen, each with its reading count and the average pulse of the readings saved with one. Only readings entered in OpenVitals carry a pulse.
+- A reading is sorted by the phone's clock. A window runs up to, not including, its end; one that ends before it starts passes midnight, and where the two overlap a reading counts as morning. A 01:00 evening reading stays on its own calendar day in the daily chart.
+- Meal context is unchanged: it stays on the reading and in the health report.
+
 ## Today Vitals
 
 Each heart and vitals dashboard tile opens its own focused metric screen directly - tapping Blood pressure opens the blood pressure detail, not an intermediate overview.

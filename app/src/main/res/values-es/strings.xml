@@ -2490,6 +2490,8 @@
     <string name="bp_time_filter_evening">Noche</string>
     <string name="bp_window_from">Desde</string>
     <string name="bp_window_until">Hasta</string>
+    <string name="bp_time_filter_empty">Ninguna lectura de este periodo se tomó en estas horas.</string>
+    <string name="bp_pulse_average">Pulso %1$s</string>
     <string name="settings_heart_rate_bpm_value">%1$d lpm</string>
     <string name="settings_hydration_goal_title">Objetivo de hidratación</string>
     <string name="settings_hydration_goal_body">Tu objetivo diario de hidratación.</string>

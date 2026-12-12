@@ -2372,6 +2372,8 @@
     <string name="bp_time_filter_evening">Avond</string>
     <string name="bp_window_from">Van</string>
     <string name="bp_window_until">Tot</string>
+    <string name="bp_time_filter_empty">Geen meting in deze periode is op deze uren gedaan.</string>
+    <string name="bp_pulse_average">Hartslag %1$s</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Hydratatiedoel</string>
     <string name="settings_hydration_goal_body">Je dagelijkse hydratatiedoel.</string>

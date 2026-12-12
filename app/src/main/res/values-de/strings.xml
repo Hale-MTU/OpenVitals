@@ -2485,6 +2485,8 @@
     <string name="bp_time_filter_evening">Abends</string>
     <string name="bp_window_from">Von</string>
     <string name="bp_window_until">Bis</string>
+    <string name="bp_time_filter_empty">In diesem Zeitraum wurde zu diesen Stunden kein Wert gemessen.</string>
+    <string name="bp_pulse_average">Puls %1$s</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Hydrierungsziel</string>
     <string name="settings_hydration_goal_body">Dein tägliches Hydrierungsziel.</string>

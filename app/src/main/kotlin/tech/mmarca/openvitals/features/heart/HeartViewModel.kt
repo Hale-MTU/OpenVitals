@@ -35,19 +35,24 @@ import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.healthcalculations.model.VitalsMeasurementType
 import tech.mmarca.healthcalculations.model.Vo2MaxEntry
 import tech.mmarca.openvitals.data.repository.HeartPeriodMetric
+import tech.mmarca.openvitals.data.repository.contract.BloodPressureTimeOfDayPreferences
 import tech.mmarca.openvitals.data.repository.contract.HeartThresholdPreferences
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
 import tech.mmarca.openvitals.data.repository.VitalsPeriodMetric
 import tech.mmarca.openvitals.data.repository.contract.VitalsRepository
 import tech.mmarca.healthcalculations.preferences.BloodPressureGuideline
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeWindows
 import tech.mmarca.openvitals.domain.usecase.HeartPeriodLoadRequest
 import tech.mmarca.openvitals.domain.usecase.LoadHeartPeriodUseCase
 import tech.mmarca.openvitals.navigation.METRIC_ID_ARG
 import java.time.LocalDate
+import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -94,6 +99,8 @@ data class HeartUiState(
     val previousBloodPressure: List<BloodPressureEntry> = emptyList(),
     val baselineBloodPressure: List<BloodPressureEntry> = emptyList(),
     val bloodPressureGuideline: BloodPressureGuideline = BloodPressureGuideline.ACC_AHA_2017,
+    val bloodPressureTimeFilter: BloodPressureTimeFilter = BloodPressureTimeFilter.ALL_DAY,
+    val bloodPressureTimeWindows: BloodPressureTimeWindows = BloodPressureTimeWindows.Default,
     val spO2: List<SpO2Entry> = emptyList(),
     val previousSpO2: List<SpO2Entry> = emptyList(),
     val baselineSpO2: List<SpO2Entry> = emptyList(),
@@ -140,7 +147,19 @@ data class HeartUiState(
     ),
     val display: HeartDisplayState = HeartDisplayState(),
     val error: ScreenError? = null,
-)
+) {
+    /** The blood pressure readings [bloodPressureTimeFilter] keeps; worked out once per state, when read. */
+    val bloodPressureShown: BloodPressureShownReadings by lazy {
+        bloodPressureShownReadings(
+            current = bloodPressure,
+            previous = previousBloodPressure,
+            baseline = baselineBloodPressure,
+            filter = bloodPressureTimeFilter,
+            windows = bloodPressureTimeWindows,
+            zone = ZoneId.systemDefault(),
+        )
+    }
+}
 
 @HiltViewModel
 class HeartViewModel @Inject constructor(
@@ -148,6 +167,7 @@ class HeartViewModel @Inject constructor(
     private val vitalsRepository: VitalsRepository,
     private val periodPreferences: PeriodPreferences,
     private val heartThresholdPreferences: HeartThresholdPreferences,
+    private val bloodPressureTimePreferences: BloodPressureTimeOfDayPreferences,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -170,6 +190,8 @@ class HeartViewModel @Inject constructor(
             selectedRange = initialRange,
             weekPeriodMode = initialWeekPeriodMode,
             bloodPressureGuideline = heartThresholdPreferences.bloodPressureGuideline,
+            bloodPressureTimeFilter = bloodPressureTimePreferences.bloodPressureTimeFilter,
+            bloodPressureTimeWindows = bloodPressureTimePreferences.bloodPressureTimeWindows,
             highHeartRateCheck = HeartRateThresholdCheck(
                 type = HeartRateThresholdCheckType.HIGH,
                 thresholdBpm = heartThresholdPreferences.highHeartRateThresholdBpm,
@@ -187,7 +209,29 @@ class HeartViewModel @Inject constructor(
     init {
         observeWeekPeriodMode()
         observeBloodPressureGuideline()
+        if (selectedMetric == HeartMetric.BLOOD_PRESSURE) observeBloodPressureTimeOfDay()
         load()
+    }
+
+    /** Hours changed in Settings, or a filter chosen, sort the readings again; no reload. */
+    private fun observeBloodPressureTimeOfDay() {
+        viewModelScope.launch {
+            combine(
+                bloodPressureTimePreferences.bloodPressureTimeFilterFlow,
+                bloodPressureTimePreferences.bloodPressureTimeWindowsFlow,
+            ) { filter, windows -> filter to windows }
+                .collect { (filter, windows) ->
+                    _uiState.value = _uiState.value.copy(
+                        bloodPressureTimeFilter = filter,
+                        bloodPressureTimeWindows = windows,
+                    )
+                }
+        }
+    }
+
+    fun selectBloodPressureTimeFilter(filter: BloodPressureTimeFilter) {
+        bloodPressureTimePreferences.bloodPressureTimeFilter = filter
+        _uiState.value = _uiState.value.copy(bloodPressureTimeFilter = filter)
     }
 
     private fun observeBloodPressureGuideline() {
@@ -316,7 +360,12 @@ class HeartViewModel @Inject constructor(
                     )
                 }
                 if (!isCurrent) return@load
-                _uiState.value = loadedState
+                val latest = _uiState.value
+                // A filter chosen while the load was mapped stays chosen.
+                _uiState.value = loadedState.copy(
+                    bloodPressureTimeFilter = latest.bloodPressureTimeFilter,
+                    bloodPressureTimeWindows = latest.bloodPressureTimeWindows,
+                )
             }.onFailure {
                 if (!isCurrent) return@load
                 _uiState.value = _uiState.value.copy(

@@ -2023,6 +2023,8 @@
     <string name="bp_time_filter_evening">晚间</string>
     <string name="bp_window_from">从</string>
     <string name="bp_window_until">至</string>
+    <string name="bp_time_filter_empty">此期间没有在这些时段测得的读数。</string>
+    <string name="bp_pulse_average">脉搏 %1$s</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">饮水目标</string>
     <string name="settings_hydration_goal_body">你的每日饮水目标。</string>

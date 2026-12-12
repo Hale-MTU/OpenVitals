@@ -15,6 +15,7 @@ import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.MetricDetailSectionContext
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter
 import tech.mmarca.openvitals.domain.preferences.DefaultMetricDetailSectionOrder
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.features.heart.HeartDisplayState
@@ -44,11 +45,23 @@ class VitalsContentTest {
         composeRule.onNodeWithText(string(R.string.message_no_blood_pressure)).assertDoesNotExist()
     }
 
-    private fun state(entries: List<BloodPressureEntry>) = HeartUiState(
+    @Test
+    fun bloodPressureSaysSoWhenTheFilterLeavesNoReading() {
+        setContent(state(entries = listOf(reading()), filter = BloodPressureTimeFilter.EVENING))
+
+        composeRule.onNodeWithText(string(R.string.bp_time_filter_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.bp_time_filter_all_day)).assertIsDisplayed()
+    }
+
+    private fun state(
+        entries: List<BloodPressureEntry>,
+        filter: BloodPressureTimeFilter = BloodPressureTimeFilter.ALL_DAY,
+    ) = HeartUiState(
         isLoading = false,
         selectedRange = TimeRange.WEEK,
         selectedDate = ANCHOR,
         bloodPressure = entries,
+        bloodPressureTimeFilter = filter,
         display = HeartDisplayState(
             selectedPeriod = DatePeriod(ANCHOR.minusDays(6), ANCHOR),
             metric = HeartMetricDisplay(

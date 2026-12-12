@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.vitals
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Favorite
@@ -10,6 +11,7 @@ import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.MetricDetailSectionContext
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.healthcalculations.model.VitalsMeasurementType
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter
 import tech.mmarca.openvitals.features.heart.BloodPressureContextCardContent
 import tech.mmarca.openvitals.features.heart.BloodPressureStatisticsContent
 import tech.mmarca.openvitals.features.heart.HeartEntryListContent
@@ -31,10 +33,29 @@ internal fun LazyListScope.bloodPressureContent(
     sectionContext: MetricDetailSectionContext,
     onEditVitalsMeasurement: (VitalsMeasurementType, String) -> Unit,
     onDeleteVitalsMeasurement: (VitalsMeasurementType, String) -> Unit,
+    onSelectTimeFilter: (BloodPressureTimeFilter) -> Unit = {},
 ) {
     val display = state.display.metric
+    val shown = state.bloodPressureShown
     if (display.hasVitalsEntries) {
-        val sortedBloodPressure = state.bloodPressure.sortedBy { it.time }
+        item(key = "blood_pressure_time_filter") {
+            BloodPressureTimeFilterRow(
+                selected = state.bloodPressureTimeFilter,
+                windows = state.bloodPressureTimeWindows,
+                dateTimeFormatterProvider = dateTimeFormatterProvider,
+                onSelect = onSelectTimeFilter,
+            )
+        }
+    }
+    if (display.hasVitalsEntries && shown.current.isEmpty()) {
+        noHeartMetricData(
+            titleRes = R.string.metric_blood_pressure,
+            messageRes = R.string.bp_time_filter_empty,
+            icon = Icons.Outlined.Favorite,
+            accentColor = VitalsColor,
+        )
+    } else if (display.hasVitalsEntries) {
+        val sortedBloodPressure = shown.current.sortedBy { it.time }
         renderChartMetricSections(
             sectionContext = sectionContext,
             selectedRange = state.selectedRange,
@@ -53,7 +74,7 @@ internal fun LazyListScope.bloodPressureContent(
                     period = period,
                     accentColor = VitalsColor,
                     summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
-                        stringResource(R.string.summary_readings, unitFormatter.count(display.vitalsSampleCount))
+                        stringResource(R.string.summary_readings, unitFormatter.count(shown.current.size))
                     }",
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
                     modifier = metricModifier(),
@@ -63,7 +84,7 @@ internal fun LazyListScope.bloodPressureContent(
             dataConfidence = {
                 HeartRawDataConfidenceContent(
                     period = period,
-                    entries = state.bloodPressure,
+                    entries = shown.current,
                     source = { it.source },
                     time = { it.time },
                     accentColor = VitalsColor,
@@ -71,24 +92,27 @@ internal fun LazyListScope.bloodPressureContent(
             },
             contextInsight = {
                 BloodPressureContextCardContent(
-                    entry = state.bloodPressure.maxByOrNull { it.time },
+                    entry = shown.current.maxByOrNull { it.time },
                     guideline = state.bloodPressureGuideline,
                 )
             },
             statistics = {
-                BloodPressureStatisticsContent(
-                    entries = state.bloodPressure,
-                    previousEntries = state.previousBloodPressure,
-                    baselineEntries = state.baselineBloodPressure,
-                    period = period,
-                    selectedRange = state.selectedRange,
-                    unitFormatter = unitFormatter,
-                )
+                Column {
+                    BloodPressureStatisticsContent(
+                        entries = shown.current,
+                        previousEntries = shown.previous,
+                        baselineEntries = shown.baseline,
+                        period = period,
+                        selectedRange = state.selectedRange,
+                        unitFormatter = unitFormatter,
+                    )
+                    BloodPressureTimeOfDayCard(averages = shown.windowAverages, unitFormatter = unitFormatter)
+                }
             },
             entries = {
                 val bpmUnit = stringResource(R.string.unit_bpm)
                 HeartEntryListContent(
-                    entries = state.bloodPressure,
+                    entries = shown.current,
                     value = { entry ->
                         val reading = unitFormatter.bloodPressure(entry.systolicMmHg, entry.diastolicMmHg).text
                         entry.pulseBpm?.let { pulse -> "$reading · $pulse $bpmUnit" } ?: reading

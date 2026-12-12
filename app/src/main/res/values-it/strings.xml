@@ -2534,6 +2534,8 @@
     <string name="bp_time_filter_evening">Sera</string>
     <string name="bp_window_from">Dalle</string>
     <string name="bp_window_until">Alle</string>
+    <string name="bp_time_filter_empty">Nessuna lettura di questo periodo è stata presa in queste ore.</string>
+    <string name="bp_pulse_average">Polso %1$s</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Obiettivo idratazione</string>
     <string name="settings_hydration_goal_body">Il tuo obiettivo giornaliero di idratazione.</string>

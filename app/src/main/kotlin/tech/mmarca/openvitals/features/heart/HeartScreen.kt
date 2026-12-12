@@ -163,6 +163,7 @@ internal fun HeartMetricScreen(
                     sectionContext,
                     onEditVitalsMeasurement,
                     viewModel::deleteVitalsMeasurementEntry,
+                    viewModel::selectBloodPressureTimeFilter,
                 )
                 HeartMetric.SPO2 -> spO2Content(
                     state,
