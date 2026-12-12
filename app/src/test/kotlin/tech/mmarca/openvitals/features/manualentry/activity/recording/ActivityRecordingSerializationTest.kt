@@ -116,6 +116,9 @@ class ActivityRecordingSerializationTest {
             ),
             lastAccuracyMeters = 4.0,
             lastLocationTime = start.plus(Duration.ofSeconds(60)),
+            goal = "calories:400",
+            goalKcal = 412.0,
+            goalReachedAt = start.plus(Duration.ofMinutes(40)),
         )
 
         store.storeMetadata(state)
@@ -140,6 +143,10 @@ class ActivityRecordingSerializationTest {
         assertEquals(4L, restored.repetitionCount)
         assertEquals(60L, restored.repetitionSets.single().restSeconds)
         assertEquals(4.0, restored.lastAccuracyMeters!!, 1e-6)
+        // A calorie goal met before the process died is still met when the workout is saved.
+        assertEquals("calories:400", restored.goal)
+        assertEquals(412.0, restored.goalKcal!!, 1e-3)
+        assertEquals(start.plus(Duration.ofMinutes(40)), restored.goalReachedAt)
     }
 
     @Test fun `idle state clears persisted recording keys`() {

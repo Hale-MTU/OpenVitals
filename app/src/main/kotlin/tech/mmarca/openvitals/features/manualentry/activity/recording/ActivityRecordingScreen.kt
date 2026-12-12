@@ -347,6 +347,7 @@ internal fun ActivityRecordingScreen(
                     onEndEffort = onEndHeartRateRecoveryEffort,
                 )
             }
+            RecordingGoalStatus(state = state, now = now)
             when (state.recordingKind) {
             ActivityRecordingKind.REPETITION -> {
                 Column(

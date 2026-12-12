@@ -4356,4 +4356,18 @@
     <string name="workout_goal_reached">Osiągnięty</string>
     <string name="workout_goal_missed">Nieosiągnięty</string>
     <string name="workout_goal_zone_share">%1$d%% czasu przypadło na strefę %2$d.</string>
+    <string name="recording_goal_title">Cel</string>
+    <string name="recording_goal_minutes">%1$d min</string>
+    <string name="recording_goal_km">%1$d km</string>
+    <string name="recording_goal_progress">Cel %1$d%%</string>
+    <string name="recording_goal_pace">%1$d km w %2$d min</string>
+    <string name="recording_goal_interval">%1$d × %2$d s mocno, %3$d s lekko</string>
+    <string name="recording_interval_work">Mocno %1$d · %2$s</string>
+    <string name="recording_interval_rest">Lekko %1$d · %2$s</string>
+    <string name="recording_pace_ahead">%1$s przed planem</string>
+    <string name="recording_pace_behind">%1$s za planem</string>
+    <string name="recording_goal_zone">Strefa %1$d (%2$d–%3$d bpm)</string>
+    <string name="recording_goal_kcal">%1$d kcal</string>
+    <string name="recording_goal_done">Cel osiągnięty</string>
+    <string name="recording_goal_voice">Cel osiągnięty.</string>
 </resources>

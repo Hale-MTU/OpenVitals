@@ -3611,4 +3611,18 @@
     <string name="workout_goal_reached">Επιτεύχθηκε</string>
     <string name="workout_goal_missed">Δεν επιτεύχθηκε</string>
     <string name="workout_goal_zone_share">Το %1$d%% του χρόνου ήταν στη ζώνη %2$d.</string>
+    <string name="recording_goal_title">Στόχος</string>
+    <string name="recording_goal_minutes">%1$d λεπ.</string>
+    <string name="recording_goal_km">%1$d χλμ</string>
+    <string name="recording_goal_progress">Στόχος %1$d%%</string>
+    <string name="recording_goal_pace">%1$d χλμ σε %2$d λεπ.</string>
+    <string name="recording_goal_interval">%1$d × %2$d s έντονα, %3$d s χαλαρά</string>
+    <string name="recording_interval_work">Έντονα %1$d · %2$s</string>
+    <string name="recording_interval_rest">Χαλαρά %1$d · %2$s</string>
+    <string name="recording_pace_ahead">%1$s μπροστά</string>
+    <string name="recording_pace_behind">%1$s πίσω</string>
+    <string name="recording_goal_zone">Ζώνη %1$d (%2$d–%3$d bpm)</string>
+    <string name="recording_goal_kcal">%1$d kcal</string>
+    <string name="recording_goal_done">Ο στόχος επιτεύχθηκε</string>
+    <string name="recording_goal_voice">Ο στόχος επιτεύχθηκε.</string>
 </resources>

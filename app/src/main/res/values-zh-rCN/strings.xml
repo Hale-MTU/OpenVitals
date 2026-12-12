@@ -4252,4 +4252,18 @@
     <string name="workout_goal_reached">已达成</string>
     <string name="workout_goal_missed">未达成</string>
     <string name="workout_goal_zone_share">%1$d%% 的时间处于区间 %2$d。</string>
+    <string name="recording_goal_title">目标</string>
+    <string name="recording_goal_minutes">%1$d 分钟</string>
+    <string name="recording_goal_km">%1$d 公里</string>
+    <string name="recording_goal_progress">目标 %1$d%%</string>
+    <string name="recording_goal_pace">%2$d 分钟完成 %1$d 公里</string>
+    <string name="recording_goal_interval">%1$d × 高强度 %2$d 秒，放松 %3$d 秒</string>
+    <string name="recording_interval_work">高强度 %1$d · %2$s</string>
+    <string name="recording_interval_rest">放松 %1$d · %2$s</string>
+    <string name="recording_pace_ahead">领先 %1$s</string>
+    <string name="recording_pace_behind">落后 %1$s</string>
+    <string name="recording_goal_zone">区间 %1$d（%2$d–%3$d bpm）</string>
+    <string name="recording_goal_kcal">%1$d 千卡</string>
+    <string name="recording_goal_done">已达成目标</string>
+    <string name="recording_goal_voice">已达成目标。</string>
 </resources>

@@ -4310,4 +4310,18 @@
     <string name="workout_goal_reached">Atteint</string>
     <string name="workout_goal_missed">Non atteint</string>
     <string name="workout_goal_zone_share">Vous avez passé %1$d%% du temps en zone %2$d.</string>
+    <string name="recording_goal_title">Objectif</string>
+    <string name="recording_goal_minutes">%1$d min</string>
+    <string name="recording_goal_km">%1$d km</string>
+    <string name="recording_goal_progress">Objectif %1$d%%</string>
+    <string name="recording_goal_pace">%1$d km en %2$d min</string>
+    <string name="recording_goal_interval">%1$d × %2$d s fort, %3$d s facile</string>
+    <string name="recording_interval_work">Fort %1$d · %2$s</string>
+    <string name="recording_interval_rest">Facile %1$d · %2$s</string>
+    <string name="recording_pace_ahead">%1$s d\'avance</string>
+    <string name="recording_pace_behind">%1$s de retard</string>
+    <string name="recording_goal_zone">Zone %1$d (%2$d–%3$d bpm)</string>
+    <string name="recording_goal_kcal">%1$d kcal</string>
+    <string name="recording_goal_done">Objectif atteint</string>
+    <string name="recording_goal_voice">Objectif atteint.</string>
 </resources>

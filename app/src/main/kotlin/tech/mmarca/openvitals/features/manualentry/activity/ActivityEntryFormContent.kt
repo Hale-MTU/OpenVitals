@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import tech.mmarca.openlink.OpenLinkDevice
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
@@ -28,6 +31,9 @@ internal fun ActivityEntryFormContent(
     watchDevice: OpenLinkDevice? = null,
     onStartOnWatch: (String) -> Unit = {},
 ) {
+    val goalChoices by viewModel.recordingGoalChoices.collectAsState()
+    // The zones read the year's maximum and the day's resting rate: once, when the setup shows.
+    if (state.mode == ActivityEntryMode.RECORDING) LaunchedEffect(Unit) { viewModel.refreshRecordingGoalChoices() }
     LazyColumn(contentPadding = PaddingValues(vertical = Spacing.sm)) {
         item {
             val cardModifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm)
@@ -40,6 +46,8 @@ internal fun ActivityEntryFormContent(
                     onStartRecording = { initialFix, restSeconds, withoutGps ->
                         viewModel.startGpsRecording(initialFix, restSeconds, withoutGps)
                     },
+                    onSelectGoal = viewModel::selectRecordingGoal,
+                    goalChoices = goalChoices,
                     onStartHeartRateRecoveryTest = viewModel::startHeartRateRecoveryTest,
                     onStartPlan = viewModel::startPlanRecording,
                     onStartTodayPlan = viewModel::prepareGuidedPlan,

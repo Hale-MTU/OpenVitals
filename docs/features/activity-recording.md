@@ -48,6 +48,16 @@ A GPS-capable activity such as a run or a ride can be recorded with GPS switched
 
 The barometer and the step detector keep running, because neither needs a position, so elevation gain and steps are still recorded. Distance can be typed into the form when saving. What is lost is only what genuinely comes from location: the map, automatic distance, pace, and splits.
 
+## A Goal For The Recording
+
+The setup screen offers a goal before a start, outside a plan run, a recovery test or a recording on the watch: a time (20 to 60 minutes of moving time); with GPS a distance (3, 5 or 10 km) or a distance in a time (5 km in 25 or 30 minutes, 10 km in 50 or 60); intervals (8 × 60 s hard and 60 s easy, 4 × 240 s and 180 s, 10 × 30 s and 90 s); staying in heart rate zone 2 or 3; and, where the body profile has a weight, an energy goal (200, 400 or 600 kcal above rest). The ids are the watch's (`time:1800`, `pace:5000:1500`), so both devices name a goal alike. A goal whose chip goes away (GPS switched off) is no longer chosen, and a start that fails keeps the goal for the next try.
+
+While recording, the screen shows how much of the goal is done, an interval's phase and the time left in it, and a pace goal's lead on its plan or its lag. `RecordingGoalCoach` looks at the goal once a second: a vibration and, with voice announcements on, a spoken cue when the goal is met; two pulses as a hard part begins and one long one as an easy part does; three short pulses or one long one after 15 seconds above or below the zone, once until the heart rate is back inside. Intervals run on elapsed time less the user's own pauses, so an easy part goes on while the runner stands, which auto-idle would not count. A distance in a time is met only if the distance came within the time. The energy so far is worked out as the saved workout's estimate is (`estimateWorkoutEnergy` with the time-weighted mean of the heart rate the sensors recorded, the distance and the profile) and kept with the recording, as is the moment the goal was met, so a recording restored after the process died keeps both.
+
+The zones are the bounds the workout's detail uses: the user's own limits when set, else the profile's basis with the year's observed maximum and the day's measured resting rate.
+
+The saved workout's notes end with the goal in the watch's words, "Goal 30 min, reached" or "not reached". A zone goal's note has no verdict ("Goal stay in zone 2"): the detail shows the share of the time in the zone instead.
+
 ## Guided Heart-Rate Recovery Test
 
 With a connected Bluetooth LE heart-rate sensor, a timed recording can run as a guided heart-rate recovery test:

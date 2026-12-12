@@ -4355,4 +4355,18 @@
     <string name="workout_goal_reached">Досягнуто</string>
     <string name="workout_goal_missed">Не досягнуто</string>
     <string name="workout_goal_zone_share">%1$d%% часу ви провели в зоні %2$d.</string>
+    <string name="recording_goal_title">Ціль</string>
+    <string name="recording_goal_minutes">%1$d хв</string>
+    <string name="recording_goal_km">%1$d км</string>
+    <string name="recording_goal_progress">Ціль %1$d%%</string>
+    <string name="recording_goal_pace">%1$d км за %2$d хв</string>
+    <string name="recording_goal_interval">%1$d × %2$d с швидко, %3$d с легко</string>
+    <string name="recording_interval_work">Швидко %1$d · %2$s</string>
+    <string name="recording_interval_rest">Легко %1$d · %2$s</string>
+    <string name="recording_pace_ahead">%1$s попереду</string>
+    <string name="recording_pace_behind">%1$s позаду</string>
+    <string name="recording_goal_zone">Зона %1$d (%2$d–%3$d уд/хв)</string>
+    <string name="recording_goal_kcal">%1$d ккал</string>
+    <string name="recording_goal_done">Ціль досягнуто</string>
+    <string name="recording_goal_voice">Ціль досягнуто.</string>
 </resources>

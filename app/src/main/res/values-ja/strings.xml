@@ -4319,4 +4319,18 @@
     <string name="workout_goal_reached">達成</string>
     <string name="workout_goal_missed">未達成</string>
     <string name="workout_goal_zone_share">時間の %1$d%% はゾーン %2$d でした。</string>
+    <string name="recording_goal_title">目標</string>
+    <string name="recording_goal_minutes">%1$d 分</string>
+    <string name="recording_goal_km">%1$d km</string>
+    <string name="recording_goal_progress">目標 %1$d%%</string>
+    <string name="recording_goal_pace">%1$d km を %2$d 分で</string>
+    <string name="recording_goal_interval">%1$d × ハード %2$d 秒、イージー %3$d 秒</string>
+    <string name="recording_interval_work">ハード %1$d · %2$s</string>
+    <string name="recording_interval_rest">イージー %1$d · %2$s</string>
+    <string name="recording_pace_ahead">%1$s 先行</string>
+    <string name="recording_pace_behind">%1$s 遅れ</string>
+    <string name="recording_goal_zone">ゾーン %1$d (%2$d〜%3$d bpm)</string>
+    <string name="recording_goal_kcal">%1$d kcal</string>
+    <string name="recording_goal_done">目標達成</string>
+    <string name="recording_goal_voice">目標を達成しました。</string>
 </resources>
