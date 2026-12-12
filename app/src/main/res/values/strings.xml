@@ -4196,6 +4196,10 @@
     <string name="medications_record_failed">This medication could not be written to your medical records.</string>
     <string name="medications_record_retry">Try again</string>
     <string name="medications_delete_record_too">Its record in medical records is deleted too.</string>
+    <string name="medications_nutrients_hint">In one unit of a dose, as the label gives them. Each dose you mark as taken adds them to Nutrition, so there is no need to log them there too.</string>
+    <string name="medications_problem_nutrient">A nutrient amount must be a number above zero.</string>
+    <string name="medications_nutrients_needs_access">OpenVitals may not write nutrition, so the doses you take add nothing to it.</string>
+    <string name="medications_delete_nutrition_stays">What its doses added to Nutrition stays there.</string>
     <string name="medications_track_this">Track this medication</string>
     <string name="medications_open_in_medications">Open in Medications</string>
     <string name="medications_record_linked">Tracked from a record in your medical records.</string>

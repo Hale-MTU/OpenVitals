@@ -4205,6 +4205,10 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medications_record_failed">Non se puido escribir este medicamento no teu historial médico.</string>
     <string name="medications_record_retry">Tentar de novo</string>
     <string name="medications_delete_record_too">Tamén se elimina o seu rexistro do historial médico.</string>
+    <string name="medications_nutrients_hint">Nunha unidade da dose, tal como os indica a etiqueta. Cada dose que marques como tomada súmaos a Nutrición, así que non fai falla rexistralos tamén alí.</string>
+    <string name="medications_problem_nutrient">A cantidade dun nutriente debe ser un número maior ca cero.</string>
+    <string name="medications_nutrients_needs_access">OpenVitals non ten permiso para escribir datos de nutrición, así que as doses que tomas non suman nada.</string>
+    <string name="medications_delete_nutrition_stays">O que as súas doses sumaron a Nutrición queda alí.</string>
     <string name="medications_track_this">Seguir este medicamento</string>
     <string name="medications_open_in_medications">Abrir en Medicamentos</string>
     <string name="medications_record_linked">Seguido a partir dun rexistro do teu historial médico.</string>

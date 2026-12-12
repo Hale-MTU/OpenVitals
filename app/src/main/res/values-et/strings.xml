@@ -4134,6 +4134,10 @@
     <string name="medications_record_failed">Seda ravimit ei õnnestunud sinu meditsiinilistesse andmetesse kirjutada.</string>
     <string name="medications_record_retry">Proovi uuesti</string>
     <string name="medications_delete_record_too">Kustutatakse ka selle kirje meditsiinilistes andmetes.</string>
+    <string name="medications_nutrients_hint">Ühes annuse ühikus, nagu etiketil kirjas. Iga võetuks märgitud annus lisab need toitumisse, nii et neid pole vaja sinna eraldi sisestada.</string>
+    <string name="medications_problem_nutrient">Toitaine kogus peab olema nullist suurem arv.</string>
+    <string name="medications_nutrients_needs_access">OpenVitalsil pole luba toitumisandmeid kirjutada, nii et võetud annused ei lisa sinna midagi.</string>
+    <string name="medications_delete_nutrition_stays">See, mida selle annused toitumisse lisasid, jääb sinna alles.</string>
     <string name="medications_track_this">Jälgi seda ravimit</string>
     <string name="medications_open_in_medications">Ava Ravimites</string>
     <string name="medications_record_linked">Jälgitakse sinu meditsiiniliste andmete kirje põhjal.</string>

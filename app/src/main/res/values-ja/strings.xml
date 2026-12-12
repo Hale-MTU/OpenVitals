@@ -4190,6 +4190,10 @@
     <string name="medications_record_failed">この薬を医療記録に書き込めませんでした。</string>
     <string name="medications_record_retry">再試行</string>
     <string name="medications_delete_record_too">医療記録内のこの薬の記録も削除されます。</string>
+    <string name="medications_nutrients_hint">1回分の1単位あたりの量です（ラベルの表示どおり）。服用済みにした回の量は栄養に加算されるため、栄養で別に記録する必要はありません。</string>
+    <string name="medications_problem_nutrient">栄養素の量には0より大きい数値を入力してください。</string>
+    <string name="medications_nutrients_needs_access">OpenVitals には栄養データの書き込みが許可されていないため、服用した分は栄養に加算されません。</string>
+    <string name="medications_delete_nutrition_stays">この薬の服用で栄養に加算された分は、そのまま残ります。</string>
     <string name="medications_track_this">この薬を管理する</string>
     <string name="medications_open_in_medications">「服薬」で開く</string>
     <string name="medications_record_linked">医療記録の記録をもとに管理しています。</string>

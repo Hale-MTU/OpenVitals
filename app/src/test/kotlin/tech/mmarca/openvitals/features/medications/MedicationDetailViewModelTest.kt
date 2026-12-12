@@ -1,13 +1,19 @@
 package tech.mmarca.openvitals.features.medications
 
 import com.google.common.truth.Truth.assertThat
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsPreferences
+import tech.mmarca.openvitals.data.repository.contract.NutritionRepository
 import tech.mmarca.openvitals.domain.model.MedicalRecordRef
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.usecase.MedicationRecordState
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.DoseStatus
@@ -162,5 +168,22 @@ class MedicationDetailViewModelTest {
 
         assertThat(detail.uiState.value.error).isNotNull()
         assertThat(repository.stored.getValue("met").medication.isArchived).isFalse()
+    }
+
+    @Test
+    fun `a medication that holds nutrients shows them and asks whether nutrition may be written, and one that holds none asks nothing`() = runTest {
+        repository.stored["d3"] = plan("d3", "Vitamin D3").let { it.copy(medication = it.medication.copy(nutrients = mapOf(NutritionNutrient.VITAMIN_D to 0.000025))) }
+        val nutrition = mockk<NutritionRepository> {
+            coEvery { hasNutritionWritePermission() } returns false
+            every { nutritionWritePermissions } returns setOf("write-nutrition")
+        }
+
+        val vitaminD = MedicationDetailViewModel(repository, "d3", clock = { Now }, nutrition = nutrition).uiState.value
+        MedicationDetailViewModel(repository, "met", clock = { Now }, nutrition = nutrition)
+
+        assertThat(vitaminD.nutrients).containsExactly(NutritionNutrient.VITAMIN_D, 0.000025)
+        assertThat(vitaminD.canWriteNutrition).isFalse()
+        assertThat(vitaminD.nutritionPermissions).containsExactly("write-nutrition")
+        coVerify(exactly = 1) { nutrition.hasNutritionWritePermission() }
     }
 }

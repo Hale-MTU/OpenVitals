@@ -4179,6 +4179,10 @@
     <string name="medications_record_failed">Ce médicament n\'a pas pu être écrit dans vos dossiers médicaux.</string>
     <string name="medications_record_retry">Réessayer</string>
     <string name="medications_delete_record_too">Son enregistrement dans les dossiers médicaux est supprimé aussi.</string>
+    <string name="medications_nutrients_hint">Dans une unité de dose, comme l\'indique l\'étiquette. Chaque dose marquée comme prise les ajoute à Nutrition : inutile de les y saisir aussi.</string>
+    <string name="medications_problem_nutrient">La quantité d\'un nutriment doit être un nombre supérieur à zéro.</string>
+    <string name="medications_nutrients_needs_access">OpenVitals n\'est pas autorisé à écrire des données de nutrition : les doses prises n\'y ajoutent donc rien.</string>
+    <string name="medications_delete_nutrition_stays">Ce que ses doses ont ajouté à Nutrition y reste.</string>
     <string name="medications_track_this">Suivre ce médicament</string>
     <string name="medications_open_in_medications">Ouvrir dans Médicaments</string>
     <string name="medications_record_linked">Suivi à partir d\'un enregistrement de vos dossiers médicaux.</string>

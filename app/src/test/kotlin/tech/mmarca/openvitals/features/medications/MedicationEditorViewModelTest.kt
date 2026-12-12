@@ -15,6 +15,7 @@ import tech.mmarca.openvitals.domain.model.MedicalCategory
 import tech.mmarca.openvitals.domain.model.MedicalRecordRef
 import java.time.LocalDate
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.usecase.MedicationRecordState
 import tech.mmarca.openvitals.domain.medication.MedicationCoding
 import tech.mmarca.openvitals.domain.medication.MedicationForm
@@ -263,6 +264,41 @@ class MedicationEditorViewModelTest {
         assertThat(saved.medication.updatedAt).isEqualTo(Now.toInstant())
         assertThat(saved.versions).isEqualTo(repository.stored.getValue("met").versions)
         assertThat(saved.versions).hasSize(1)
+    }
+
+    @Test
+    fun `nutrients are typed as the label prints them, a blank one is dropped, and an edit opens with them`() = runTest {
+        val editor = editor()
+        editor.update { it.copy(name = "Vitamin D3") }
+        editor.addNutrient(NutritionNutrient.VITAMIN_D)
+        editor.addNutrient(NutritionNutrient.CALCIUM)
+        editor.addNutrient(NutritionNutrient.IRON)
+        editor.addNutrient(NutritionNutrient.VITAMIN_D)
+        editor.setNutrientAmount(NutritionNutrient.VITAMIN_D, "25")
+        editor.setNutrientAmount(NutritionNutrient.CALCIUM, "120,5")
+        editor.removeNutrient(NutritionNutrient.IRON)
+        editor.addNutrient(NutritionNutrient.ZINC)
+
+        editor.save()
+        val reopened = editor("new-id").uiState.value
+
+        assertThat(repository.stored.getValue("new-id").medication.nutrients)
+            .containsExactly(NutritionNutrient.VITAMIN_D, 0.000025, NutritionNutrient.CALCIUM, 0.1205)
+        assertThat(reopened.nutrientRows.map { it.nutrient to it.amountText })
+            .containsExactly(NutritionNutrient.VITAMIN_D to "25", NutritionNutrient.CALCIUM to "120.5").inOrder()
+    }
+
+    @Test
+    fun `a nutrient amount that is not a number above zero refuses the save and says why`() = runTest {
+        val editor = editor()
+        editor.update { it.copy(name = "Vitamin D3") }
+        editor.addNutrient(NutritionNutrient.VITAMIN_D)
+        editor.setNutrientAmount(NutritionNutrient.VITAMIN_D, "0")
+
+        editor.save()
+
+        assertThat(editor.uiState.value.problems).containsExactly(MedicationProblem.NUTRIENT_AMOUNT)
+        assertThat(repository.stored).isEmpty()
     }
 
     @Test

@@ -4223,6 +4223,10 @@
     <string name="medications_record_failed">Не вдалося записати ці ліки у ваші медичні записи.</string>
     <string name="medications_record_retry">Спробувати ще раз</string>
     <string name="medications_delete_record_too">Їхній запис у медичних записах теж буде видалено.</string>
+    <string name="medications_nutrients_hint">В одній одиниці дози, як зазначено на етикетці. Кожна доза, позначена як прийнята, додає їх до «Харчування», тож вносити їх туди окремо не потрібно.</string>
+    <string name="medications_problem_nutrient">Кількість поживної речовини має бути числом, більшим за нуль.</string>
+    <string name="medications_nutrients_needs_access">OpenVitals не має дозволу записувати дані про харчування, тож прийняті дози нічого туди не додають.</string>
+    <string name="medications_delete_nutrition_stays">Те, що їхні дози додали до «Харчування», там залишиться.</string>
     <string name="medications_track_this">Відстежувати ці ліки</string>
     <string name="medications_open_in_medications">Відкрити в «Ліках»</string>
     <string name="medications_record_linked">Відстежується за записом із ваших медичних записів.</string>

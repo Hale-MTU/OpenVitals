@@ -4134,6 +4134,10 @@
     <string name="medications_record_failed">Dieses Medikament konnte nicht in deine medizinischen Unterlagen geschrieben werden.</string>
     <string name="medications_record_retry">Erneut versuchen</string>
     <string name="medications_delete_record_too">Der Eintrag in den medizinischen Unterlagen wird ebenfalls gelöscht.</string>
+    <string name="medications_nutrients_hint">In einer Einheit einer Dosis, wie auf dem Etikett angegeben. Jede als genommen markierte Dosis fügt sie der Ernährung hinzu, du musst sie dort also nicht noch einmal eintragen.</string>
+    <string name="medications_problem_nutrient">Die Menge eines Nährstoffs muss eine Zahl über null sein.</string>
+    <string name="medications_nutrients_needs_access">OpenVitals darf keine Ernährungsdaten schreiben, daher fügen die genommenen Dosen dort nichts hinzu.</string>
+    <string name="medications_delete_nutrition_stays">Was seine Dosen zur Ernährung beigetragen haben, bleibt dort erhalten.</string>
     <string name="medications_track_this">Dieses Medikament verfolgen</string>
     <string name="medications_open_in_medications">In Medikamente öffnen</string>
     <string name="medications_record_linked">Aus einem Eintrag in deinen medizinischen Unterlagen übernommen.</string>

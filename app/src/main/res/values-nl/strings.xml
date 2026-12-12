@@ -4131,6 +4131,10 @@
     <string name="medications_record_failed">Dit medicijn kon niet naar je medische dossiers worden geschreven.</string>
     <string name="medications_record_retry">Opnieuw proberen</string>
     <string name="medications_delete_record_too">Het bijbehorende record in de medische dossiers wordt ook verwijderd.</string>
+    <string name="medications_nutrients_hint">In één eenheid van een dosis, zoals het etiket ze vermeldt. Elke dosis die je als ingenomen markeert, telt ze op bij Voeding, dus je hoeft ze daar niet nog eens in te voeren.</string>
+    <string name="medications_problem_nutrient">De hoeveelheid van een voedingsstof moet een getal boven nul zijn.</string>
+    <string name="medications_nutrients_needs_access">OpenVitals mag geen voedingsgegevens schrijven, dus de doses die je inneemt voegen daar niets aan toe.</string>
+    <string name="medications_delete_nutrition_stays">Wat de doses ervan aan Voeding hebben toegevoegd, blijft daar staan.</string>
     <string name="medications_track_this">Dit medicijn bijhouden</string>
     <string name="medications_open_in_medications">Openen in Medicatie</string>
     <string name="medications_record_linked">Bijgehouden vanuit een record in je medische dossiers.</string>

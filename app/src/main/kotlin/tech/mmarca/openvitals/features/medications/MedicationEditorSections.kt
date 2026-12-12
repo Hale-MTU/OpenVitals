@@ -19,11 +19,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -36,7 +38,12 @@ import tech.mmarca.openvitals.domain.medical.SummaryField
 import tech.mmarca.openvitals.domain.medication.MedicationForm
 import tech.mmarca.openvitals.domain.medication.MedicationProblem
 import tech.mmarca.openvitals.domain.medication.MedicineSuggestion
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.features.manualentry.ManualEntryTimePickerDialog
+import tech.mmarca.openvitals.features.manualentry.nutrition.AddNutrientButton
+import tech.mmarca.openvitals.features.manualentry.nutrition.NutrientAmountRow
+import tech.mmarca.openvitals.features.manualentry.nutrition.NutrientChooserDialog
+import tech.mmarca.openvitals.features.manualentry.nutrition.nutrientTitleComparator
 import tech.mmarca.openvitals.features.medical.labelRes
 import tech.mmarca.openvitals.ui.components.HealthDatePickerDialog
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
@@ -177,6 +184,50 @@ internal fun MedicationScheduleSection(
             Problem(state, MedicationProblem.QUANTITY_NOT_POSITIVE, R.string.medications_problem_quantity)
             if (state.isEdit) Note(R.string.medications_schedule_from_now)
         }
+    }
+}
+
+/**
+ * What one unit of a dose holds, as the label prints it: the rows and the chooser the food and
+ * drink forms use. A dose marked as taken adds them to nutrition, times its amount.
+ */
+@Composable
+internal fun MedicationNutrientsSection(
+    state: MedicationEditorUiState,
+    onAdd: (NutritionNutrient) -> Unit,
+    onAmountChange: (NutritionNutrient, String) -> Unit,
+    onRemove: (NutritionNutrient) -> Unit,
+) {
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    val resources = LocalResources.current
+    val available = remember(state.nutrientRows, resources) {
+        val chosen = state.nutrientRows.map { it.nutrient }.toSet()
+        NutritionNutrient.entries.filterNot { it in chosen }.sortedWith(nutrientTitleComparator(resources))
+    }
+    OpenVitalsCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            Text(text = stringResource(R.string.food_nutrients), style = MaterialTheme.typography.titleMedium)
+            Note(R.string.medications_nutrients_hint)
+            state.nutrientRows.forEach { row ->
+                NutrientAmountRow(
+                    row = row,
+                    onAmountChanged = { amount -> onAmountChange(row.nutrient, amount) },
+                    onRemove = { onRemove(row.nutrient) },
+                )
+            }
+            Problem(state, MedicationProblem.NUTRIENT_AMOUNT, R.string.medications_problem_nutrient)
+            AddNutrientButton(enabled = available.isNotEmpty(), onClick = { choosing = true })
+        }
+    }
+    if (choosing) {
+        NutrientChooserDialog(
+            availableNutrients = available,
+            onDismiss = { choosing = false },
+            onSelectNutrient = { nutrient ->
+                choosing = false
+                onAdd(nutrient)
+            },
+        )
     }
 }
 

@@ -44,6 +44,7 @@ fun MedicationEditorScreen(viewModel: MedicationEditorViewModel, dateTimeFormatt
             ) {
                 item { MedicationIdentitySection(state, viewModel::update, viewModel::onNameChange, viewModel::pick) }
                 item { MedicationScheduleSection(state, dateTimeFormatterProvider, viewModel::update, viewModel::addTime, viewModel::removeTime) }
+                item { MedicationNutrientsSection(state, viewModel::addNutrient, viewModel::setNutrientAmount, viewModel::removeNutrient) }
                 state.error?.let { error ->
                     item { Text(text = error.resolve().orEmpty(), color = MaterialTheme.colorScheme.error) }
                 }

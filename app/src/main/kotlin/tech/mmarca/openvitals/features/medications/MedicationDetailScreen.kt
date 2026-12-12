@@ -74,6 +74,15 @@ fun MedicationDetailScreen(
             formatters = dateTimeFormatterProvider,
             onArchive = viewModel::archive,
             onUnarchive = viewModel::unarchive,
+            nutrients = {
+                MedicationNutrientsCard(
+                    nutrients = state.nutrients,
+                    canWrite = state.canWriteNutrition,
+                    permissions = state.nutritionPermissions,
+                    onLookAgain = viewModel::checkNutritionAccess,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
             record = {
                 MedicationRecordCard(
                     record = state.record,
@@ -96,7 +105,9 @@ fun MedicationDetailScreen(
                 val body = stringResource(R.string.medications_delete_body)
                 // Said only when the page shows the record, which is when the delete takes it along.
                 val recordToo = stringResource(R.string.medications_delete_record_too).takeIf { state.record is MedicationRecordState.Mirrored }
-                Text(listOfNotNull(body, recordToo).joinToString(" "))
+                // What its doses added to nutrition is history, and stays.
+                val nutritionStays = stringResource(R.string.medications_delete_nutrition_stays).takeIf { state.nutrients.isNotEmpty() }
+                Text(listOfNotNull(body, recordToo, nutritionStays).joinToString(" "))
             },
             confirmButton = {
                 OpenVitalsTextButton(
@@ -117,6 +128,7 @@ private fun MedicationDetailContent(
     formatters: DateTimeFormatterProvider,
     onArchive: () -> Unit,
     onUnarchive: () -> Unit,
+    nutrients: @Composable () -> Unit,
     record: @Composable () -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
@@ -137,6 +149,9 @@ private fun MedicationDetailContent(
                     DetailRow(label = stringResource(SummaryField.NOTE.labelRes), value = state.note)
                 }
             }
+        }
+        if (state.nutrients.isNotEmpty()) {
+            item { nutrients() }
         }
         item {
             DetailSectionCard(title = stringResource(R.string.medications_schedule), modifier = section) {

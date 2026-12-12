@@ -4123,6 +4123,10 @@
     <string name="medications_record_failed">无法将此药物写入你的医疗记录。</string>
     <string name="medications_record_retry">重试</string>
     <string name="medications_delete_record_too">它在医疗记录中的记录也会一并删除。</string>
+    <string name="medications_nutrients_hint">每一单位剂量所含的量，按标签填写。每次标记为已服用的剂量都会计入营养，因此无需再在营养中记录。</string>
+    <string name="medications_problem_nutrient">营养素的量必须是大于零的数字。</string>
+    <string name="medications_nutrients_needs_access">OpenVitals 无权写入营养数据，因此服用的剂量不会计入营养。</string>
+    <string name="medications_delete_nutrition_stays">其剂量已计入营养的部分会保留。</string>
     <string name="medications_track_this">跟踪此药物</string>
     <string name="medications_open_in_medications">在“用药”中打开</string>
     <string name="medications_record_linked">根据你医疗记录中的一条记录跟踪。</string>

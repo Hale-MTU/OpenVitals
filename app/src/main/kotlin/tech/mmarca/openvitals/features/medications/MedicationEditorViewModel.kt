@@ -53,6 +53,10 @@ import tech.mmarca.openvitals.domain.medication.scheduleProblems
 import tech.mmarca.openvitals.domain.medication.trackingPrefill
 import tech.mmarca.openvitals.domain.medication.withSchedule
 import tech.mmarca.openvitals.domain.model.MedicalRecordRef
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
+import tech.mmarca.openvitals.features.manualentry.nutrition.NutrientInputRow
+import tech.mmarca.openvitals.features.manualentry.nutrition.inputText
+import tech.mmarca.openvitals.features.manualentry.nutrition.parsedNutrientValues
 import tech.mmarca.openvitals.navigation.MEDICATION_ID_ARG
 import tech.mmarca.openvitals.navigation.MEDICATION_RECORD_ID_ARG
 import tech.mmarca.openvitals.navigation.MEDICATION_RECORD_SOURCE_ARG
@@ -99,6 +103,8 @@ data class MedicationEditorUiState(
     /** What the registers have for the name typed, and who published them. */
     val suggestions: List<MedicineSuggestion> = emptyList(),
     val catalogSources: List<MedicineCatalogSource> = emptyList(),
+    /** What one unit holds, a row per nutrient, as typed in the unit its label prints. A blank row is dropped on save. */
+    val nutrientRows: List<NutrientInputRow> = emptyList(),
     val problems: Set<MedicationProblem> = emptySet(),
     val isSaving: Boolean = false,
     val saved: Boolean = false,
@@ -317,6 +323,19 @@ class MedicationEditorViewModel(
 
     fun removeTime(index: Int) = update { state -> state.copy(times = state.times.filterIndexed { at, _ -> at != index }) }
 
+    /** A row for [nutrient], last, with no amount yet. One already there is left as it is. */
+    fun addNutrient(nutrient: NutritionNutrient) = update { state ->
+        if (state.nutrientRows.any { it.nutrient == nutrient }) state else state.copy(nutrientRows = state.nutrientRows + NutrientInputRow(nutrient))
+    }
+
+    fun setNutrientAmount(nutrient: NutritionNutrient, amount: String) = update { state ->
+        state.copy(nutrientRows = state.nutrientRows.map { if (it.nutrient == nutrient) it.copy(amountText = amount) else it })
+    }
+
+    fun removeNutrient(nutrient: NutritionNutrient) = update { state ->
+        state.copy(nutrientRows = state.nutrientRows.filterNot { it.nutrient == nutrient })
+    }
+
     fun save() {
         val state = _uiState.value
         if (state.isSaving || state.isLoading) return
@@ -325,9 +344,13 @@ class MedicationEditorViewModel(
         val times = if (rule == ScheduleRule.AsNeeded) emptyList() else state.times.map { DoseTime(it.time.truncatedTo(ChronoUnit.MINUTES), it.quantity.toAmount()) }
         val asNeededQuantity = state.asNeededQuantity.takeIf { rule == ScheduleRule.AsNeeded && it.isNotBlank() }?.toAmount()
         val strength = state.strength.takeIf { it.isNotBlank() }?.toAmount()
+        val nutrients = state.nutrientRows.parsedNutrientValues()
         val problems = medicationProblems(state.name, state.startDate, state.endDate) +
             (if (state.scheduleLocked) emptySet() else scheduleProblems(rule, times, asNeededQuantity)) +
-            setOfNotNull(MedicationProblem.QUANTITY_NOT_POSITIVE.takeIf { strength != null && !(strength > 0.0) })
+            setOfNotNull(
+                MedicationProblem.QUANTITY_NOT_POSITIVE.takeIf { strength != null && !(strength > 0.0) },
+                MedicationProblem.NUTRIENT_AMOUNT.takeIf { nutrients == null },
+            )
         if (problems.isNotEmpty()) {
             _uiState.update { it.copy(problems = problems) }
             return
@@ -352,6 +375,7 @@ class MedicationEditorViewModel(
             codings = state.codings,
             startDate = state.startDate,
             endDate = state.endDate,
+            nutrients = nutrients.orEmpty(),
             updatedAt = now.toInstant(),
         )
         val plan = when {
@@ -407,6 +431,7 @@ class MedicationEditorViewModel(
             times = version?.times?.takeIf { it.isNotEmpty() }?.map { EditorDoseTime(it.time, it.quantity.asTyped()) } ?: times,
             asNeededQuantity = version?.asNeededQuantity?.asTyped() ?: asNeededQuantity,
             scheduleLocked = plan.current == null,
+            nutrientRows = medication.nutrients.entries.sortedBy { it.key.ordinal }.map { (nutrient, value) -> NutrientInputRow(nutrient, nutrient.inputText(value)) },
         )
     }
 

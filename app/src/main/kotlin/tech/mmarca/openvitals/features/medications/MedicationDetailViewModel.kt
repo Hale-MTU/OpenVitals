@@ -18,6 +18,7 @@ import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsPreferences
 import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
+import tech.mmarca.openvitals.data.repository.contract.NutritionRepository
 import tech.mmarca.openvitals.domain.medication.DoseSlot
 import tech.mmarca.openvitals.domain.medication.MedicationForm
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
@@ -27,6 +28,7 @@ import tech.mmarca.openvitals.domain.medication.archived
 import tech.mmarca.openvitals.domain.medication.doseCounts
 import tech.mmarca.openvitals.domain.medication.nextOccurrenceAfter
 import tech.mmarca.openvitals.domain.medication.unarchived
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.usecase.MedicationRecordState
 import tech.mmarca.openvitals.navigation.MEDICATION_ID_ARG
 
@@ -36,6 +38,8 @@ import tech.mmarca.openvitals.navigation.MEDICATION_ID_ARG
  * [deleted] is true once it is gone, so the screen can close. [record] is where it stands in
  * medical records; [recordPermissions] is what to ask for when it may not be written there, and
  * [recordFirstRequestDone] whether the medical area has asked for its permissions before.
+ * [nutrients] is what one unit holds; [canWriteNutrition] is false when OpenVitals may not write
+ * nutrition, so a dose taken adds nothing to it, and [nutritionPermissions] is what to ask for then.
  */
 @Immutable
 data class MedicationDetailUiState(
@@ -58,6 +62,9 @@ data class MedicationDetailUiState(
     val record: MedicationRecordState = MedicationRecordState.Unknown,
     val recordPermissions: Set<String> = emptySet(),
     val recordFirstRequestDone: Boolean = false,
+    val nutrients: Map<NutritionNutrient, Double> = emptyMap(),
+    val canWriteNutrition: Boolean = true,
+    val nutritionPermissions: Set<String> = emptySet(),
 )
 
 @HiltViewModel
@@ -67,6 +74,7 @@ class MedicationDetailViewModel(
     private val clock: () -> ZonedDateTime = ZonedDateTime::now,
     private val recordMirror: MedicationRecordMirror = NoMedicationRecordMirror,
     private val medicalPreferences: MedicalRecordsPreferences? = null,
+    private val nutrition: NutritionRepository? = null,
 ) : ViewModel() {
 
     @Inject
@@ -74,18 +82,23 @@ class MedicationDetailViewModel(
         repository: MedicationRepository,
         recordMirror: MedicationRecordMirror,
         medicalPreferences: MedicalRecordsPreferences,
+        nutrition: NutritionRepository,
         savedStateHandle: SavedStateHandle,
     ) : this(
         repository,
         savedStateHandle.get<String>(MEDICATION_ID_ARG)?.takeIf { it.isNotBlank() },
         recordMirror = recordMirror,
         medicalPreferences = medicalPreferences,
+        nutrition = nutrition,
     )
 
     private var stored: MedicationPlan? = null
 
     /** The record is looked at once when the page opens, not after every dose logged while it shows. */
     private var recordLookedAt = false
+
+    /** Whether OpenVitals may write nutrition is asked once when the page opens, and again when it comes back from asking. */
+    private var nutritionLookedAt = false
     private val _uiState = MutableStateFlow(MedicationDetailUiState(id = id))
     val uiState: StateFlow<MedicationDetailUiState> = _uiState.asStateFlow()
 
@@ -117,6 +130,11 @@ class MedicationDetailViewModel(
                     recordLookedAt = true
                     syncRecord()
                 }
+                // A medication given nutrients by an edit made from here is asked about when it comes back.
+                if (loaded != null && !nutritionLookedAt && loaded.first.medication.nutrients.isNotEmpty()) {
+                    nutritionLookedAt = true
+                    checkNutritionAccess()
+                }
             }.onFailure { failure ->
                 if (failure is CancellationException) throw failure
                 _uiState.update { it.copy(isLoading = false, error = failure.toScreenError(logTag = TAG)) }
@@ -138,6 +156,19 @@ class MedicationDetailViewModel(
         viewModelScope.launch {
             val record = recordMirror.sync(id)
             _uiState.update { it.copy(record = record) }
+        }
+    }
+
+    /** Asked only for a medication that holds nutrients: one that holds none writes nothing. A failed look shows no prompt. */
+    fun checkNutritionAccess() {
+        val nutrition = nutrition ?: return
+        if (_uiState.value.nutrients.isEmpty()) return
+        viewModelScope.launch {
+            val allowed = runCatching { nutrition.hasNutritionWritePermission() }.getOrElse { failure ->
+                if (failure is CancellationException) throw failure
+                true
+            }
+            _uiState.update { it.copy(canWriteNutrition = allowed) }
         }
     }
 
@@ -198,6 +229,9 @@ class MedicationDetailViewModel(
             record = _uiState.value.record,
             recordPermissions = recordMirror.writePermissions,
             recordFirstRequestDone = medicalPreferences?.firstPermissionRequestDone ?: false,
+            nutrients = medication.nutrients,
+            canWriteNutrition = _uiState.value.canWriteNutrition,
+            nutritionPermissions = nutrition?.nutritionWritePermissions.orEmpty(),
         )
     }
 

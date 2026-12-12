@@ -4134,6 +4134,10 @@
     <string name="medications_record_failed">Tätä lääkettä ei voitu kirjoittaa terveystietoihisi.</string>
     <string name="medications_record_retry">Yritä uudelleen</string>
     <string name="medications_delete_record_too">Myös sen merkintä terveystiedoissa poistetaan.</string>
+    <string name="medications_nutrients_hint">Yhdessä annoksen yksikössä, kuten pakkausmerkinnöissä. Jokainen otetuksi merkitty annos lisää ne Ravintoon, joten niitä ei tarvitse kirjata sinne erikseen.</string>
+    <string name="medications_problem_nutrient">Ravintoaineen määrän on oltava nollaa suurempi luku.</string>
+    <string name="medications_nutrients_needs_access">OpenVitals ei saa kirjoittaa ravintotietoja, joten otetut annokset eivät lisää niihin mitään.</string>
+    <string name="medications_delete_nutrition_stays">Se, mitä sen annokset lisäsivät Ravintoon, jää sinne.</string>
     <string name="medications_track_this">Seuraa tätä lääkettä</string>
     <string name="medications_open_in_medications">Avaa Lääkkeissä</string>
     <string name="medications_record_linked">Seurataan terveystietojesi merkinnän pohjalta.</string>
