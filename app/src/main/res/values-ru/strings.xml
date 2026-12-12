@@ -3090,6 +3090,8 @@
     <string name="body_energy_calibration_reset">Калибровка энергии тела сброшена на автоматическую</string>
     <string name="settings_derived_metrics_reset_title">Начать расчёт энергии тела, восстановления и расхода заново</string>
     <string name="settings_derived_metrics_reset_body">Удаляет всё, что OpenVitals самостоятельно рассчитал для этих показателей: историю энергии тела, настройки, полученные на основе данных часов, базовые значения и кэш расхода, — и заново создаёт их из Health Connect, как при новой установке. Данные Health Connect, профиль тела, зоны пульса и цели сохраняются.</string>
+    <string name="settings_count_hydration_title">Учитывать гидратацию</string>
+    <string name="settings_count_hydration_body">Выпитое учитывается в ежедневной готовности, энергии тела и отслеживании стресса. Выключите, если вы не записываете, что пьёте. Если 7 дней ничего не записано, гидратация перестаёт учитываться сама.</string>
     <string name="settings_derived_metrics_reset_action">Начать заново</string>
     <string name="settings_derived_metrics_reset_confirm_title">Начать расчёт этих показателей заново?</string>
     <string name="settings_derived_metrics_reset_confirm_body">История энергии тела, полученные настройки, базовые значения и кэш расхода будут удалены и пересчитаны из Health Connect. Данные в Health Connect не изменятся. Это действие нельзя отменить.</string>

@@ -3153,6 +3153,8 @@
     <string name="body_energy_calibration_reset">Body energy calibration reset to automatic</string>
     <string name="settings_derived_metrics_reset_title">Start Body energy and Recovery over</string>
     <string name="settings_derived_metrics_reset_body">Clears everything OpenVitals has worked out on its own for these metrics — the Body energy history, the tuning learned from your watch and the baselines — and rebuilds them from Health Connect, as a fresh install would. Your Health Connect data, body profile, heart zones and goals are kept.</string>
+    <string name="settings_count_hydration_title">Count hydration</string>
+    <string name="settings_count_hydration_body">What you drink counts in Daily readiness, Body energy and stress tracking. Turn this off if you don\'t log what you drink. With nothing logged for 7 days, hydration stops counting on its own.</string>
     <string name="settings_derived_metrics_reset_action">Start over</string>
     <string name="settings_derived_metrics_reset_confirm_title">Start these metrics over?</string>
     <string name="settings_derived_metrics_reset_confirm_body">Body energy history, learned tuning and baselines will be deleted and recomputed from Health Connect. Nothing in Health Connect is changed. This cannot be undone.</string>

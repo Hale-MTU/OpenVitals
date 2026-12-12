@@ -19,7 +19,10 @@ import tech.mmarca.openvitals.features.bodyenergy.BodyEnergyCalibrationCard
 import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 
-/** Recovery: the night window, the heart rate alerts, the Body Energy zones and the derived-data reset. */
+/**
+ * Recovery: the night window, the heart rate alerts, the Body Energy zones, whether hydration
+ * counts in the scores, and the derived-data reset.
+ */
 @Composable
 fun RecoverySettingsScreen(viewModel: BodySettingsViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -107,6 +110,14 @@ private fun LazyListScope.recoverySettingsCards(
             showBirthYear = false,
             onSave = onSaveBodyEnergyCalibration,
             onResetPersonalTuning = onResetBodyEnergyPersonalTuning,
+            modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
+        )
+    }
+    item { SettingsCardSpacer() }
+    item {
+        CountHydrationCard(
+            checked = state.countHydration,
+            onCheckedChange = viewModel::setCountHydration,
             modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
         )
     }

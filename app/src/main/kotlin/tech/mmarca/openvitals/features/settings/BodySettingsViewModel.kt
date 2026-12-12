@@ -47,6 +47,8 @@ data class BodySettingsUiState(
     val highHeartRateThresholdBpm: Int = HeartRateThresholds.DEFAULT_HIGH_BPM,
     val lowHeartRateThresholdBpm: Int = HeartRateThresholds.DEFAULT_LOW_BPM,
     val bodyEnergyCalibration: BodyEnergyCalibration = BodyEnergyCalibration.Automatic,
+    /** Whether hydration counts in Daily Readiness, Body Energy and the stress estimate. */
+    val countHydration: Boolean = true,
     val isResettingDerivedMetrics: Boolean = false,
     val bmrEstimateEnabled: Boolean = false,
     /** Today's Mifflin-St Jeor value from [bodyProfile], or null while an input is missing. */
@@ -112,6 +114,7 @@ class BodySettingsViewModel @Inject constructor(
             highHeartRateThresholdBpm = preferencesRepository.highHeartRateThresholdBpm,
             lowHeartRateThresholdBpm = preferencesRepository.lowHeartRateThresholdBpm,
             bodyEnergyCalibration = preferencesRepository.bodyEnergyCalibration(),
+            countHydration = preferencesRepository.hydrationCountsInReadiness,
             bmrEstimateEnabled = preferencesRepository.bmrEstimateEnabled,
         )
 
@@ -228,6 +231,12 @@ class BodySettingsViewModel @Inject constructor(
         _uiState.value = current.copy(
             lowHeartRateThresholdBpm = preferencesRepository.lowHeartRateThresholdBpm,
         )
+    }
+
+    /** The scores read it when they are next worked out; nothing stored depends on it. */
+    fun setCountHydration(enabled: Boolean) {
+        preferencesRepository.hydrationCountsInReadiness = enabled
+        _uiState.value = _uiState.value.copy(countHydration = enabled)
     }
 
     /** Commits the zone ladder. [birthYear] is normally null: the Body profile card owns it. */

@@ -42,6 +42,8 @@ data class DailyReadinessUiState(
     val data: DashboardData? = null,
     val insight: DailyReadinessInsight? = null,
     val goals: DailyReadinessGoalInputs = DailyReadinessGoalInputs(),
+    /** Off leaves hydration out of the scores: Settings, Recovery, Count hydration. */
+    val countHydration: Boolean = true,
     val isLoading: Boolean = true,
     val error: ScreenError? = null,
     val sleepWindow: SleepWindow = SleepWindow.Default,
@@ -63,6 +65,7 @@ class DailyReadinessViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(
         DailyReadinessUiState(
             goals = dailyReadinessGoals(dailyGoalPreferences, hydrationGoalPreferences),
+            countHydration = hydrationGoalPreferences.hydrationCountsInReadiness,
             sleepWindow = sleepWindowPreferences.sleepWindow,
             activityWeekMode = periodPreferences.activityWeekMode,
         )
@@ -83,17 +86,22 @@ class DailyReadinessViewModel @Inject constructor(
         val sleepWindow = sleepWindowPreferences.sleepWindow
         val activityWeekMode = periodPreferences.activityWeekMode
         val goals = dailyReadinessGoals(dailyGoalPreferences, hydrationGoalPreferences)
+        val countHydration = hydrationGoalPreferences.hydrationCountsInReadiness
         val current = _uiState.value
         if (
             current.sleepWindow != sleepWindow ||
             current.activityWeekMode != activityWeekMode ||
-            current.goals != goals
+            current.goals != goals ||
+            current.countHydration != countHydration
         ) {
             _uiState.value = current.copy(
                 sleepWindow = sleepWindow,
                 activityWeekMode = activityWeekMode,
                 goals = goals,
-                insight = current.data?.let { data -> calculateDailyReadiness(data.toDaySignals(), goals) },
+                countHydration = countHydration,
+                insight = current.data?.let { data ->
+                    calculateDailyReadiness(data.toDaySignals(countHydration), goals)
+                },
             )
             if (
                 current.sleepWindow != sleepWindow ||
@@ -140,9 +148,11 @@ class DailyReadinessViewModel @Inject constructor(
             val sleepWindow = sleepWindowPreferences.sleepWindow
             val activityWeekMode = periodPreferences.activityWeekMode
             val goals = dailyReadinessGoals(dailyGoalPreferences, hydrationGoalPreferences)
+            val countHydration = hydrationGoalPreferences.hydrationCountsInReadiness
             _uiState.value = _uiState.value.copy(
                 selectedDate = clampedDate,
                 goals = goals,
+                countHydration = countHydration,
                 sleepWindow = sleepWindow,
                 activityWeekMode = activityWeekMode,
                 isLoading = true,
@@ -166,7 +176,7 @@ class DailyReadinessViewModel @Inject constructor(
                     if (!isCurrent) return@load
                     _uiState.value = _uiState.value.copy(
                         data = data,
-                        insight = calculateDailyReadiness(data.toDaySignals(), goals),
+                        insight = calculateDailyReadiness(data.toDaySignals(countHydration), goals),
                         isLoading = false,
                     )
                 }

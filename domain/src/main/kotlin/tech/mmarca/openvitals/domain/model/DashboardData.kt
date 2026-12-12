@@ -288,8 +288,15 @@ fun DashboardData.mergeLoaded(other: DashboardData): DashboardData =
         metricSourcePackages = metricSourcePackages + other.metricSourcePackages,
     )
 
-/** The figures the readiness and stress scores read, with the metrics this aggregate loaded. */
-fun DashboardData.toDaySignals(): DaySignals = DaySignals(
+/**
+ * The figures the readiness and stress scores read, with the metrics this aggregate loaded.
+ *
+ * Hydration counts only for someone who logs it: something on the day or in the week up to
+ * it ([recentHistoryMetrics]), which a missing read grant or a failed read never has, and
+ * [countHydration] on. Otherwise a day with nothing logged read as dehydration, every day,
+ * for everyone who does not track what they drink (#440).
+ */
+fun DashboardData.toDaySignals(countHydration: Boolean = true): DaySignals = DaySignals(
     loadedMetrics = loadedMetrics.mapNotNullTo(mutableSetOf()) { metric ->
         when (metric) {
             DashboardMetric.SLEEP -> DaySignal.SLEEP
@@ -299,7 +306,9 @@ fun DashboardData.toDaySignals(): DaySignals = DaySignals(
             DashboardMetric.INTENSITY_MINUTES -> DaySignal.INTENSITY_MINUTES
             DashboardMetric.BODY_TEMPERATURE -> DaySignal.BODY_TEMPERATURE
             DashboardMetric.SKIN_TEMPERATURE -> DaySignal.SKIN_TEMPERATURE
-            DashboardMetric.HYDRATION -> DaySignal.HYDRATION
+            DashboardMetric.HYDRATION -> DaySignal.HYDRATION.takeIf {
+                countHydration && (hydrationLiters > 0.0 || DashboardMetric.HYDRATION in recentHistoryMetrics)
+            }
             else -> null
         }
     },

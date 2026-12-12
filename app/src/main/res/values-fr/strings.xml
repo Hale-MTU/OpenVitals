@@ -2776,6 +2776,8 @@
     <string name="body_energy_calibration_reset">Calibrage de l\'Énergie corporelle remis en automatique</string>
     <string name="settings_derived_metrics_reset_title">Repartir de zéro pour l\'Énergie corporelle, la Récupération et la Dépense</string>
     <string name="settings_derived_metrics_reset_body">Efface tout ce qu\'OpenVitals a calculé de lui-même pour ces mesures — l\'historique de l\'Énergie corporelle et les réglages appris de votre montre, les références et le cache de dépense — et les reconstruit à partir de Santé Connect, comme après une nouvelle installation. Vos données Santé Connect, votre profil corporel, vos zones cardiaques et vos objectifs sont conservés.</string>
+    <string name="settings_count_hydration_title">Compter l\'hydratation</string>
+    <string name="settings_count_hydration_body">Ce que vous buvez compte dans la Forme du jour, l\'Énergie corporelle et le suivi du stress. Désactivez cette option si vous n\'enregistrez pas ce que vous buvez. Sans rien d\'enregistré pendant 7 jours, l\'hydratation cesse de compter d\'elle-même.</string>
     <string name="settings_derived_metrics_reset_action">Repartir de zéro</string>
     <string name="settings_derived_metrics_reset_confirm_title">Repartir de zéro pour ces mesures ?</string>
     <string name="settings_derived_metrics_reset_confirm_body">L\'historique de l\'Énergie corporelle, les réglages appris, les références et le cache de dépense seront supprimés puis recalculés à partir de Santé Connect. Rien n\'est modifié dans Santé Connect. Cette action ne peut pas être annulée.</string>

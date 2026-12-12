@@ -3173,6 +3173,8 @@
     <string name="body_energy_calibration_reset">Калібрування енергії тіла скинуто на автоматичне</string>
     <string name="settings_derived_metrics_reset_title">Почати «Енергію тіла» і «Відновлення» заново</string>
     <string name="settings_derived_metrics_reset_body">Очищає все, що OpenVitals обчислив сам для цих метрик: історію енергії тіла, підлаштування, вивчене з вашого годинника, і базові значення, і перебудовує їх із Health Connect так, як це зробило б свіже встановлення. Ваші дані Health Connect, профіль тіла, зони пульсу та цілі зберігаються.</string>
+    <string name="settings_count_hydration_title">Враховувати водний баланс</string>
+    <string name="settings_count_hydration_body">Випите враховується в щоденній готовності, енергії тіла та відстеженні стресу. Вимкніть, якщо ви не записуєте, що п’єте. Якщо 7 днів нічого не записано, водний баланс перестає враховуватися сам.</string>
     <string name="settings_derived_metrics_reset_action">Почати заново</string>
     <string name="settings_derived_metrics_reset_confirm_title">Почати ці метрики заново?</string>
     <string name="settings_derived_metrics_reset_confirm_body">Історія енергії тіла, вивчене підлаштування та базові значення буде видалено й перераховано з Health Connect. У Health Connect ніщо не змінюється. Це не можна скасувати.</string>

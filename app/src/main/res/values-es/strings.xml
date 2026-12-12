@@ -3213,6 +3213,8 @@
     <string name="settings_csv_import_reason_active_above_total_calories">Calorías activas por encima de las totales</string>
     <string name="settings_derived_metrics_reset_title">Reinicia la energía y la recuperación del cuerpo</string>
     <string name="settings_derived_metrics_reset_body">Borra todo lo que OpenVitals ha calculado por su cuenta para estas métricas (el historial de energía del cuerpo, el ajuste aprendido de tu reloj y los valores de referencia) y lo vuelve a generar desde Health Connect, como si fuera una instalación nueva. Tus datos de Health Connect, perfil corporal, zonas de frecuencia cardíaca y objetivos se conservan.</string>
+    <string name="settings_count_hydration_title">Contar la hidratación</string>
+    <string name="settings_count_hydration_body">Lo que bebes cuenta en la Preparación diaria, la Energía corporal y el seguimiento de estrés. Desactívalo si no registras lo que bebes. Si no registras nada durante 7 días, la hidratación deja de contar por sí sola.</string>
     <string name="settings_derived_metrics_reset_action">Empezar de nuevo</string>
     <string name="settings_derived_metrics_reset_confirm_title">¿Reiniciar estas métricas?</string>
     <string name="settings_derived_metrics_reset_confirm_body">Se borrarán el historial de energía del cuerpo, el ajuste aprendido y los valores de referencia, y se volverán a calcular desde Health Connect. No se modificará nada en Health Connect. Esta acción no se puede deshacer.</string>

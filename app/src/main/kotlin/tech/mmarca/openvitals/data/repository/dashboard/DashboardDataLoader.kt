@@ -118,6 +118,9 @@ class DashboardDataLoader @Inject constructor(
         private const val DashboardCardioLoadHistoryPeriods = 4L
         private const val DashboardWeeklyCardioHeartRateSampleWeeks = 2L
         private const val RecentCycleHistoryDays = 45L
+
+        /** Nothing logged in this many days up to the day: hydration is not tracked, and scores leave it out. */
+        private const val HydrationTrackedDays = 7L
     }
 
     private val readStepsPermission = HealthPermission.getReadPermission(StepsRecord::class)
@@ -350,8 +353,9 @@ class DashboardDataLoader @Inject constructor(
                 ).takeIf { it > 0.0 }
             }
         }
-        val hydration = readIfNeeded(wants(DashboardMetric.HYDRATION), readHydrationPermission, "hydration") {
-            hc.readDailyHydration(date, date).firstOrNull()?.liters
+        // The week up to the day, in one read: the day's litres, and whether hydration is logged.
+        val hydrationWeek = readIfNeeded(wants(DashboardMetric.HYDRATION), readHydrationPermission, "hydration") {
+            hc.readDailyHydration(date.minusDays(HydrationTrackedDays - 1), date)
         }
         val weight = readIfNeeded(
             wantsAny(DashboardMetric.WEIGHT, DashboardMetric.BMI, DashboardMetric.FFMI),
@@ -563,6 +567,7 @@ class DashboardDataLoader @Inject constructor(
         val dailyMacros = macros?.await()
         val caloriesBurned = calories?.await()
         val dayWorkouts = workouts?.await().orEmpty()
+        val hydrationDays = hydrationWeek?.await().orEmpty()
         val dashboardSleep = sleep?.await()
         val trainingSignals = weeklyTrainingSignals?.await()
         val dayHrvSamples = hrvSamples?.await().orEmpty()
@@ -627,7 +632,7 @@ class DashboardDataLoader @Inject constructor(
                 ?.get(NutritionNutrient.CAFFEINE)
                 ?.takeIf { it > 0.0 },
             activeCaffeineMg = activeCaffeine?.await(),
-            hydrationLiters = hydration?.await() ?: 0.0,
+            hydrationLiters = hydrationDays.firstOrNull { it.date == date }?.liters ?: 0.0,
             workout = dayWorkouts.firstOrNull(),
             workouts = dayWorkouts,
             sleep = dashboardSleep?.sleep,
@@ -691,6 +696,7 @@ class DashboardDataLoader @Inject constructor(
                 if (trainingSignals?.hasRecentWorkouts == true) {
                     add(DashboardMetric.WEEKLY_CARDIO_LOAD)
                 }
+                if (hydrationDays.any { it.liters > 0.0 }) add(DashboardMetric.HYDRATION)
             },
             menstruationPeriodDays = menstruationPeriods?.await()?.sumOf { period ->
                 val startDate = period.startTime.atZone(zone).toLocalDate()

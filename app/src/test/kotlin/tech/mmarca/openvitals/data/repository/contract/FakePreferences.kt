@@ -54,6 +54,7 @@ class FakePreferences(
     override var highHeartRateThresholdBpm: Int = 120,
     override var lowHeartRateThresholdBpm: Int = 50,
     override var hydrationDailyGoalLiters: Double = 2.0,
+    override var hydrationCountsInReadiness: Boolean = true,
     initialSplitDistanceMeters: Double = ActivitySplitDistance.defaultMeters,
     initialFavoriteExerciseType: Int? = null,
     initialLastExerciseType: Int? = null,

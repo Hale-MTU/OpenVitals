@@ -3088,6 +3088,8 @@
     <string name="body_energy_calibration_reset">ボディエネルギーの調整を自動にリセットしました</string>
     <string name="settings_derived_metrics_reset_title">ボディエネルギー、回復、消費エネルギーを最初からやり直す</string>
     <string name="settings_derived_metrics_reset_body">これらの指標について OpenVitals が独自に算出したものをすべて消去します。ボディエネルギーの履歴、ウォッチから学習した調整、ベースライン、消費エネルギーのキャッシュが対象です。その後、新規インストール時と同じように Health Connect から再構築します。Health Connect のデータ、体のプロフィール、心拍ゾーン、目標は残ります。</string>
+    <string name="settings_count_hydration_title">水分補給を反映する</string>
+    <string name="settings_count_hydration_body">飲んだ量を日々の予備能、身体エネルギー、ストレスの追跡に反映します。飲んだ量を記録しない場合はオフにしてください。7 日間記録がないと、水分補給は自動的に反映されなくなります。</string>
     <string name="settings_derived_metrics_reset_action">やり直す</string>
     <string name="settings_derived_metrics_reset_confirm_title">これらの指標をやり直しますか？</string>
     <string name="settings_derived_metrics_reset_confirm_body">ボディエネルギーの履歴、学習した調整、ベースライン、消費エネルギーのキャッシュを削除し、Health Connect から再計算します。Health Connect の内容は変更されません。この操作は元に戻せません。</string>

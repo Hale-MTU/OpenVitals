@@ -2185,6 +2185,8 @@
     <string name="body_energy_calibration_reset">Körperenergie-Kalibrierung auf automatisch zurückgesetzt</string>
     <string name="settings_derived_metrics_reset_title">Körperenergie und Erholung neustarten</string>
     <string name="settings_derived_metrics_reset_body">Löscht alles, was OpenVitals für diese Metriken selbst berechnet hat – den Körperenergie-Verlauf, die von deiner Uhr gelernte Abstimmung und die Basislinien – und baut es aus Health Connect neu auf, wie bei einer Neuinstallation. Deine Health-Connect-Daten, dein Körperprofil, deine Herzfrequenzzonen und Ziele bleiben erhalten.</string>
+    <string name="settings_count_hydration_title">Hydrierung einrechnen</string>
+    <string name="settings_count_hydration_body">Was du trinkst, zählt in die Tägliche Bereitschaft, die Körperenergie und das Stress-Tracking. Schalte das aus, wenn du nicht erfasst, was du trinkst. Ist 7 Tage lang nichts erfasst, zählt die Hydrierung von selbst nicht mehr.</string>
     <string name="body_energy_not_set_up">Nicht eingerichtet</string>
     <string name="body_energy_timeline_estimated">Von OpenVitals geschätzt</string>
     <string name="body_energy_timeline_start">Start</string>

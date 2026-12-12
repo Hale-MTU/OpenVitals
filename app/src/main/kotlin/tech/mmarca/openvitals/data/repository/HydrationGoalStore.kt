@@ -10,7 +10,7 @@ import tech.mmarca.openvitals.data.repository.contract.HydrationGoalPreferences
 /**
  * The daily drinking target, in the app's preferences file ([PreferencesRepository] hands it
  * here). A goal the user never chose is no entry, so [hydrationGoalChoiceLitersFlow] can tell it
- * from the default.
+ * from the default. Beside it, the switch that keeps hydration out of the day's scores.
  */
 internal class HydrationGoalStore(private val prefs: SharedPreferences) : HydrationGoalPreferences {
 
@@ -31,6 +31,10 @@ internal class HydrationGoalStore(private val prefs: SharedPreferences) : Hydrat
         choice.value = null
     }
 
+    override var hydrationCountsInReadiness: Boolean
+        get() = prefs.getBoolean(COUNTS_IN_READINESS_KEY, true)
+        set(value) = prefs.edit { putBoolean(COUNTS_IN_READINESS_KEY, value) }
+
     private fun readChoice(): Double? =
         if (prefs.contains(KEY)) prefs.getFloat(KEY, DEFAULT_LITERS.toFloat()).toDouble() else null
 
@@ -39,5 +43,6 @@ internal class HydrationGoalStore(private val prefs: SharedPreferences) : Hydrat
         private const val MIN_LITERS = 0.25
         private const val MAX_LITERS = 10.0
         private const val KEY = "hydration_daily_goal_liters"
+        private const val COUNTS_IN_READINESS_KEY = "hydration_counts_in_readiness"
     }
 }

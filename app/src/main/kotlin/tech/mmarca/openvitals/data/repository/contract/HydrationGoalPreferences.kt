@@ -2,7 +2,10 @@ package tech.mmarca.openvitals.data.repository.contract
 
 import kotlinx.coroutines.flow.StateFlow
 
-/** The daily drinking target, in liters. Clamped on write; read back for the stored value. */
+/**
+ * The daily drinking target, in liters, and whether what the user drinks counts in the
+ * day's scores. The target is clamped on write; read it back for the stored value.
+ */
 interface HydrationGoalPreferences {
 
     var hydrationDailyGoalLiters: Double
@@ -15,4 +18,10 @@ interface HydrationGoalPreferences {
 
     /** Back to the default goal, as when the goal was cleared in another app. */
     fun resetHydrationDailyGoal()
+
+    /**
+     * Whether hydration counts in Daily Readiness, Body Energy and the stress estimate. On
+     * until the user turns it off, for someone who does not log what they drink (#440).
+     */
+    var hydrationCountsInReadiness: Boolean
 }

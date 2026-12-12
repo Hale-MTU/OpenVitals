@@ -38,6 +38,8 @@ OpenVitals-created hydration entries can be edited or deleted from the relevant 
 
 The daily hydration goal is set with a stepper in Settings, Nutrition, in the app's unit system. It drives goal progress, streaks, and the point at which hydration reminders pause for the day.
 
+The goal also sets when hydration counts as behind in Daily readiness. Someone who does not log what they drink is left out of that by itself after a week with nothing logged, or can turn off **Count hydration** in Settings, Recovery; see [Daily readiness](daily-readiness.md#hydration).
+
 With OpenWatch installed, a goal you set is kept the same in both apps over OpenLink, the later change winning: OpenWatch can show it on the watch, and a goal set there comes back here. The default of 2 L never crosses (`openwatch/OpenWatchSharedSettings`).
 
 Settings, OpenWatch has a card for the three drink sizes a Garmin watch's hydration widget offers, shown while OpenWatch shares settings with OpenVitals. They are typed in the hydration unit and kept in whole milliliters, 1 to 5 000 each (`data/repository/WatchDrinkSizesStore`). Saved sizes go to OpenWatch, which gives them to the watch when it next asks, at its next sync; removing them goes too. Sizes never chosen do not cross, and without sizes from here OpenWatch leaves the ones set on the watch or in Garmin Connect alone. They are separate from the drink presets, which are per drink type and stay on the phone.
