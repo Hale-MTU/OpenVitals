@@ -2378,6 +2378,14 @@
     <string name="manual_entry_hydration_label">Hidratación</string>
     <string name="sleep_time_in_bed">Tiempo en cama</string>
     <string name="sleep_naps">Siestas</string>
+    <string name="sleep_note_title">Tu nota</string>
+    <string name="sleep_note_empty">Anota lo que pudo influir en este sueño, como cafeína a última hora, estrés, una comida copiosa o una habitación cálida.</string>
+    <string name="sleep_note_add">Añadir una nota</string>
+    <string name="sleep_note_edit">Editar nota</string>
+    <string name="sleep_note_dialog_title">Nota sobre este sueño</string>
+    <string name="sleep_note_placeholder">¿Qué pudo influir en este sueño?</string>
+    <string name="sleep_note_kept_in_app">Se guarda en OpenVitals, no en Health Connect: otras apps no la ven.</string>
+    <string name="sleep_note_save_failed">No se pudo guardar la nota. Inténtalo de nuevo.</string>
     <string name="message_partial_stages">Esta noche solo tiene fases parciales, así que no se muestra el gráfico de sueño.</string>
     <string name="references_backed_links">Enlaces de respaldo</string>
     <string name="reference_aasm_sleep_duration">Duración de sueño en adultos de AASM</string>

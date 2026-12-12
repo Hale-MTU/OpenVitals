@@ -937,6 +937,14 @@
     <string name="recovery_sleep_efficiency">Unen tehokkuus</string>
     <string name="sleep_time_in_bed">Aika sängyssä</string>
     <string name="sleep_naps">Päiväunet</string>
+    <string name="sleep_note_title">Muistiinpanosi</string>
+    <string name="sleep_note_empty">Kirjaa, mikä on voinut vaikuttaa tähän uneen, kuten myöhäinen kofeiini, stressi, raskas ateria tai lämmin huone.</string>
+    <string name="sleep_note_add">Lisää muistiinpano</string>
+    <string name="sleep_note_edit">Muokkaa muistiinpanoa</string>
+    <string name="sleep_note_dialog_title">Muistiinpano tästä unesta</string>
+    <string name="sleep_note_placeholder">Mikä on voinut vaikuttaa tähän uneen?</string>
+    <string name="sleep_note_kept_in_app">Tallennetaan OpenVitalsiin, ei Health Connectiin: muut sovellukset eivät näe sitä.</string>
+    <string name="sleep_note_save_failed">Muistiinpanoa ei voitu tallentaa. Yritä uudelleen.</string>
     <string name="message_partial_stages">Tämän yön vaiheet on kirjattu vain osittain, joten unikaaviota ei näytetä.</string>
     <string name="sleep_score_confidence_high">Korkea luotettavuus</string>
     <string name="sleep_score_confidence_medium">Keskitason luotettavuus</string>

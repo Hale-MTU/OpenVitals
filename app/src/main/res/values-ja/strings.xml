@@ -875,6 +875,14 @@
     <string name="recovery_sleep_efficiency">睡眠効率</string>
     <string name="sleep_time_in_bed">就床時間</string>
     <string name="sleep_naps">昼寝</string>
+    <string name="sleep_note_title">メモ</string>
+    <string name="sleep_note_empty">この睡眠に影響したかもしれないことを書き留めましょう。遅い時間のカフェイン、ストレス、重い食事、暑い部屋など。</string>
+    <string name="sleep_note_add">メモを追加</string>
+    <string name="sleep_note_edit">メモを編集</string>
+    <string name="sleep_note_dialog_title">この睡眠のメモ</string>
+    <string name="sleep_note_placeholder">睡眠に影響したかもしれないことは？</string>
+    <string name="sleep_note_kept_in_app">Health Connect ではなく OpenVitals に保存されるため、他のアプリには表示されません。</string>
+    <string name="sleep_note_save_failed">メモを保存できませんでした。もう一度お試しください。</string>
     <string name="message_partial_stages">この夜は一部しかステージ分けされていないため、睡眠グラフは表示されません。</string>
     <string name="sleep_score_confidence_high">信頼度 高</string>
     <string name="sleep_score_confidence_medium">信頼度 中</string>

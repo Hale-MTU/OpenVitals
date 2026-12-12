@@ -21,7 +21,7 @@ OpenVitals does not require:
 
 Health data is read from and written to Health Connect on device. OpenVitals stores local preferences such as widget order, goals, reminders, calibration, and display choices.
 
-A small amount of health data lives in the app's own database rather than in Health Connect, because Health Connect has no record type for it: the cycle journal. See [Cycle tracking](cycle-tracking.md).
+A small amount of health data lives in the app's own database rather than in Health Connect, because Health Connect cannot hold it: the cycle journal, which Health Connect has no record type for, and the notes written on sleep, which Health Connect would let only the app that recorded a session add. See [Cycle tracking](cycle-tracking.md) and [Sleep tracking](sleep-tracking.md#notes).
 
 ## Internet Boundary
 

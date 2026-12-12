@@ -4,6 +4,7 @@ import tech.mmarca.openvitals.data.repository.contract.FakeCycleJournalRepositor
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicalRecordsRepository
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
 import tech.mmarca.openvitals.data.repository.contract.FakeVisitReminderRepository
+import tech.mmarca.openvitals.data.repository.contract.FakeSleepNoteRepository
 import tech.mmarca.openvitals.data.repository.contract.FakePillIntakeRepository
 import tech.mmarca.openvitals.data.repository.contract.FakePreferences
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncByteTransport
@@ -91,6 +92,7 @@ class DeviceSyncViewModelTest {
         medicalRecords = medicalRecords,
         medications = FakeMedicationRepository(),
         visitReminders = FakeVisitReminderRepository(),
+        sleepNotes = FakeSleepNoteRepository(),
         beverageStore = mockk(relaxed = true),
         foodDao = mockk(relaxed = true),
         mirrorDatabase = mockk(relaxed = true),

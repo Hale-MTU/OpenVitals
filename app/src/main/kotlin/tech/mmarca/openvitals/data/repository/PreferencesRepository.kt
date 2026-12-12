@@ -1330,7 +1330,7 @@ class PreferencesRepository @Inject constructor(
          * The "Last updated" date of PRIVACY.md. A user who accepted another value is asked
          * again. Change both together: no test compares them.
          */
-        const val CURRENT_PRIVACY_POLICY_VERSION = "2026-12-06"
+        const val CURRENT_PRIVACY_POLICY_VERSION = "2026-12-12"
         private const val KEY_LAST_ACTIVITY_EXERCISE_TYPE = "last_activity_exercise_type"
         private const val KEY_FAVORITE_ACTIVITY_EXERCISE_TYPE = "favorite_activity_exercise_type"
         private const val KEY_DASHBOARD_WIDGET_ORDER = "dashboard_widget_order"

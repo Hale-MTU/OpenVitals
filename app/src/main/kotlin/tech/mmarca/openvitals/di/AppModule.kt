@@ -20,6 +20,7 @@ import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyTimelineDao
 import tech.mmarca.openvitals.data.local.cycle.CycleJournalDao
 import tech.mmarca.openvitals.data.local.cycle.PillIntakeDao
 import tech.mmarca.openvitals.data.local.medical.VisitReminderDao
+import tech.mmarca.openvitals.data.local.sleep.SleepNoteDao
 import tech.mmarca.openvitals.data.local.medication.MedicationDao
 import tech.mmarca.openvitals.data.local.food.FoodDao
 import tech.mmarca.openvitals.data.local.medical.MedicalDocumentDao
@@ -84,6 +85,11 @@ object AppModule {
     @Singleton
     fun provideRunDynamicsDao(database: OpenVitalsDatabase): RunDynamicsDao =
         database.runDynamicsDao()
+
+    @Provides
+    @Singleton
+    fun provideSleepNoteDao(database: OpenVitalsDatabase): SleepNoteDao =
+        database.sleepNoteDao()
 
     @Provides
     @Singleton

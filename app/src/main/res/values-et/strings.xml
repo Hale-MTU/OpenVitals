@@ -2396,6 +2396,14 @@
     <string name="manual_entry_hydration_label">Joogid</string>
     <string name="sleep_time_in_bed">Voodis oldud aeg</string>
     <string name="sleep_naps">Uinakud</string>
+    <string name="sleep_note_title">Sinu märkus</string>
+    <string name="sleep_note_empty">Kirjuta üles, mis võis seda und mõjutada, näiteks hiline kofeiin, stress, raske eine või soe tuba.</string>
+    <string name="sleep_note_add">Lisa märkus</string>
+    <string name="sleep_note_edit">Muuda märkust</string>
+    <string name="sleep_note_dialog_title">Märkus selle une kohta</string>
+    <string name="sleep_note_placeholder">Mis võis seda und mõjutada?</string>
+    <string name="sleep_note_kept_in_app">Hoitakse OpenVitalsis, mitte Health Connectis: teised rakendused seda ei näe.</string>
+    <string name="sleep_note_save_failed">Märkust ei õnnestunud salvestada. Proovi uuesti.</string>
     <string name="message_partial_stages">Sellel ööl olid unefaasid määratud ainult osaliselt, seega unegraafikut ei näidata.</string>
     <string name="references_backed_links">Allikalingid</string>
     <string name="reference_aasm_sleep_duration">AASM täiskasvanute une kestus</string>

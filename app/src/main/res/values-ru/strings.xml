@@ -889,6 +889,14 @@
     <string name="recovery_sleep_efficiency">Эффективность сна</string>
     <string name="sleep_time_in_bed">Время в постели</string>
     <string name="sleep_naps">Дневной сон</string>
+    <string name="sleep_note_title">Ваша заметка</string>
+    <string name="sleep_note_empty">Запишите, что могло повлиять на этот сон: поздний кофеин, стресс, плотный ужин или жаркая комната.</string>
+    <string name="sleep_note_add">Добавить заметку</string>
+    <string name="sleep_note_edit">Изменить заметку</string>
+    <string name="sleep_note_dialog_title">Заметка об этом сне</string>
+    <string name="sleep_note_placeholder">Что могло повлиять на этот сон?</string>
+    <string name="sleep_note_kept_in_app">Хранится в OpenVitals, а не в Health Connect: другие приложения её не видят.</string>
+    <string name="sleep_note_save_failed">Не удалось сохранить заметку. Попробуйте ещё раз.</string>
     <string name="message_partial_stages">Эта ночь была записана лишь частично, поэтому график сна не отображается.</string>
     <string name="sleep_score_confidence_high">Высокая достоверность</string>
     <string name="sleep_score_confidence_medium">Средняя достоверность</string>

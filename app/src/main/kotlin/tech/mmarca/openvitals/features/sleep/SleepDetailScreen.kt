@@ -23,6 +23,8 @@ import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.openvitals.ui.components.DetailSectionCard
 import tech.mmarca.openvitals.ui.components.ErrorMessage
 import tech.mmarca.openvitals.ui.components.FullScreenLoading
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
+import tech.mmarca.openvitals.ui.theme.Spacing
 
 @Composable
 fun SleepDetailScreen(
@@ -39,6 +41,9 @@ fun SleepDetailScreen(
         error != null -> ErrorMessage(message = error.resolve().orEmpty())
         session != null -> SleepDetailContent(
             session = session,
+            note = state.note,
+            noteSaveFailed = state.noteSaveFailed,
+            onSaveNote = viewModel::saveNote,
             unitFormatter = unitFormatter,
             dateTimeFormatterProvider = dateTimeFormatterProvider,
         )
@@ -48,6 +53,9 @@ fun SleepDetailScreen(
 @Composable
 internal fun SleepDetailContent(
     session: SleepData,
+    note: String?,
+    noteSaveFailed: Boolean,
+    onSaveNote: (String) -> Unit,
     unitFormatter: UnitFormatter,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
 ) {
@@ -60,6 +68,16 @@ internal fun SleepDetailContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
+        item {
+            SleepNoteCard(
+                note = note,
+                saveFailed = noteSaveFailed,
+                onSave = onSaveNote,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = LayoutMetrics.screenGutter, vertical = Spacing.xs),
             )
         }
         item {

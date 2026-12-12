@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tech.mmarca.healthcalculations.model.DatePeriod
+import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
@@ -27,6 +28,7 @@ internal fun LazyListScope.sleepDayContent(
     onOpenSleepEfficiency: (() -> Unit)?,
     onDecreaseGoal: () -> Unit,
     onIncreaseGoal: () -> Unit,
+    onSaveNote: (SleepData, String) -> Unit,
 ) {
     renderSleepDayOrderedContent(
         sectionContext = sectionContext,
@@ -40,6 +42,7 @@ internal fun LazyListScope.sleepDayContent(
         onOpenSleepEfficiency = onOpenSleepEfficiency,
         onDecreaseGoal = onDecreaseGoal,
         onIncreaseGoal = onIncreaseGoal,
+        onSaveNote = onSaveNote,
     )
     dataSourceEducationItem()
 }

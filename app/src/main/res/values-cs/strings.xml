@@ -612,6 +612,14 @@
     <string name="recovery_sleep_efficiency">Efektivita spánku</string>
     <string name="sleep_time_in_bed">Čas v posteli</string>
     <string name="sleep_naps">Šlofíky</string>
+    <string name="sleep_note_title">Vaše poznámka</string>
+    <string name="sleep_note_empty">Zapište, co mohlo ovlivnit tento spánek, třeba pozdní kofein, stres, velké jídlo nebo teplo v pokoji.</string>
+    <string name="sleep_note_add">Přidat poznámku</string>
+    <string name="sleep_note_edit">Upravit poznámku</string>
+    <string name="sleep_note_dialog_title">Poznámka k tomuto spánku</string>
+    <string name="sleep_note_placeholder">Co mohlo ovlivnit tento spánek?</string>
+    <string name="sleep_note_kept_in_app">Uloženo v OpenVitals, ne v Health Connect: ostatní aplikace ji nevidí.</string>
+    <string name="sleep_note_save_failed">Poznámku se nepodařilo uložit. Zkuste to znovu.</string>
     <string name="message_partial_stages">Tato noc má fáze zaznamenané jen zčásti, takže se graf spánku nezobrazuje.</string>
     <string name="sleep_score_confidence_high">Vysoká spolehlivost</string>
     <string name="sleep_score_confidence_medium">Střední spolehlivost</string>

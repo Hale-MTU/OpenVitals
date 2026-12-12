@@ -946,6 +946,14 @@
     <string name="recovery_sleep_efficiency">Αποδοτικότητα ύπνου</string>
     <string name="sleep_time_in_bed">Χρόνος στο κρεβάτι</string>
     <string name="sleep_naps">Μικρός ύπνος</string>
+    <string name="sleep_note_title">Η σημείωσή σας</string>
+    <string name="sleep_note_empty">Γράψτε τι μπορεί να επηρέασε αυτόν τον ύπνο, όπως καφεΐνη αργά, άγχος, ένα βαρύ γεύμα ή ένα ζεστό δωμάτιο.</string>
+    <string name="sleep_note_add">Προσθήκη σημείωσης</string>
+    <string name="sleep_note_edit">Επεξεργασία σημείωσης</string>
+    <string name="sleep_note_dialog_title">Σημείωση για αυτόν τον ύπνο</string>
+    <string name="sleep_note_placeholder">Τι μπορεί να επηρέασε αυτόν τον ύπνο;</string>
+    <string name="sleep_note_kept_in_app">Αποθηκεύεται στο OpenVitals, όχι στο Health Connect: οι άλλες εφαρμογές δεν τη βλέπουν.</string>
+    <string name="sleep_note_save_failed">Δεν ήταν δυνατή η αποθήκευση της σημείωσης. Δοκιμάστε ξανά.</string>
     <string name="message_partial_stages">Αυτή η νύχτα καταγράφηκε μόνο εν μέρει, γι’ αυτό δεν εμφανίζεται το γράφημα ύπνου.</string>
     <string name="sleep_score_confidence_high">Υψηλή βεβαιότητα</string>
     <string name="sleep_score_confidence_medium">Μέτρια βεβαιότητα</string>

@@ -32,6 +32,7 @@ import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordCodec
 import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
 import tech.mmarca.openvitals.data.mirror.db.toRow
 import tech.mmarca.openvitals.data.mirror.openMirrorTestDatabase
+import tech.mmarca.openvitals.data.repository.SleepNoteRepositoryImpl
 import tech.mmarca.openvitals.domain.model.CustomHydrationDrink
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.features.devicesync.protocol.SYNC_NONCE_BYTES
@@ -46,7 +47,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 /**
- * Drinks, foods, and what is kept beside a workout, between two phones over a real session. Real
+ * Drinks, foods, what is kept beside a workout, and sleep notes, between two phones over a real session. Real
  * time, not test time: the session's timeouts must not fire while real SQLite work runs.
  */
 class LocalDataSyncStoresTest {
@@ -57,12 +58,14 @@ class LocalDataSyncStoresTest {
         val beverages = BeverageStore(database.beverageDao(), mockk(relaxed = true))
         val markers = FakeSharedPreferences()
         val coMaps = FakeSharedPreferences()
+        val sleepNotes = SleepNoteRepositoryImpl(database.sleepNoteDao())
 
         fun stores(): SyncRecordStore = CompositeSyncStore(
             listOf(
                 CatalogSyncTypes.all.toSet() to CatalogSyncStore(beverages, database.foodDao()),
                 ActivityExtrasSyncTypes.all.toSet() to
                     ActivityExtrasSyncStore(markers, "m_", coMaps, "c_", mirror.recordDao()),
+                SleepNoteSyncTypes.all.toSet() to SleepNoteSyncStore(sleepNotes, Instant.EPOCH, Instant.parse("2030-01-01T00:00:00Z")),
             ),
         )
 
@@ -94,7 +97,7 @@ class LocalDataSyncStoresTest {
         role = role,
         confirmCode = { true },
         deviceName = role.name,
-        supportedTypes = CatalogSyncTypes.all + ActivityExtrasSyncTypes.all,
+        supportedTypes = CatalogSyncTypes.all + ActivityExtrasSyncTypes.all + SleepNoteSyncTypes.all,
         nonce = ByteArray(SYNC_NONCE_BYTES) { if (role == SyncRole.HOST) 0x11 else 0x22 },
         handshakeTimeoutMillis = 5_000,
         confirmTimeoutMillis = 5_000,
@@ -131,6 +134,20 @@ class LocalDataSyncStoresTest {
         phoneB.database.beverageDao().save(drink("Tea", updated = 300, deleted = true))
         sync()
         assertEquals(true, phoneA.database.beverageDao().beverageById("custom-1")?.isDeleted)
+    }
+
+    @Test
+    fun `a sleep note crosses to the other phone, and its removal follows`() = runBlocking {
+        val bedtime = Instant.parse("2026-12-10T22:30:00Z")
+        val wake = Instant.parse("2026-12-11T06:45:00Z")
+        phoneA.sleepNotes.save(bedtime, wake, "late coffee", Instant.parse("2026-12-11T08:00:00Z"))
+
+        sync()
+        assertEquals("late coffee", phoneB.sleepNotes.notesBetween(bedtime, wake).single().text)
+
+        phoneB.sleepNotes.save(bedtime, wake, "", Instant.parse("2026-12-11T09:00:00Z"))
+        sync()
+        assertEquals(emptyList<Any>(), phoneA.sleepNotes.notesBetween(bedtime, wake))
     }
 
     @Test
