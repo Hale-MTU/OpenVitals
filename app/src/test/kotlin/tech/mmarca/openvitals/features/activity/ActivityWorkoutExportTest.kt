@@ -418,6 +418,50 @@ class ActivityWorkoutExportTest {
         )
     }
 
+    @Test fun `fit with the route carries the distance on every record, between fixes too`() {
+        val output = ByteArrayOutputStream()
+        val route = listOf(
+            routePoint("2026-05-26T08:40:00Z", latitude = 41.3851),
+            routePoint("2026-05-26T08:40:10Z", latitude = 41.3860),
+        )
+
+        writeActivityWorkoutFit(
+            workout = workout(),
+            series = ActivityWorkoutSeries(heartRate = listOf(sample("2026-05-26T08:40:05Z", 150))),
+            output = output,
+            routePoints = route,
+        )
+
+        val leg = haversineMeters(41.3851, 2.1734, 41.3860, 2.1734)
+        val distances = fitMessages(output)
+            .filter { it.globalMessageNumber == FitRecord }
+            .map { it.values.getValue(FitRecordDistance) / 100.0 }
+        assertEquals(3, distances.size)
+        listOf(0.0, leg / 2.0, leg).zip(distances).forEach { (expected, actual) -> assertEquals(expected, actual, 0.01) }
+    }
+
+    @Test fun `routeless fit carries the distance its speeds add up to`() {
+        val output = ByteArrayOutputStream()
+
+        writeActivityWorkoutFit(
+            workout = workout(),
+            series = ActivityWorkoutSeries(
+                heartRate = heartRateSamples(),
+                speed = listOf(
+                    speed("2026-05-26T08:40:00Z", 3.0),
+                    speed("2026-05-26T08:40:01Z", 3.0),
+                    speed("2026-05-26T08:40:03Z", 4.0),
+                ),
+            ),
+            output = output,
+        )
+
+        val records = fitMessages(output).filter { it.globalMessageNumber == FitRecord }
+        // Without it Golden Cheetah read every speed as covering no ground (#444).
+        assertEquals(listOf(0L, 300L, 1_000L, 1_000L), records.map { it.values[FitRecordDistance] })
+        assertTrue(records.none { it.values.containsKey(FitRecordLatitude) })
+    }
+
     @Test fun `routeless fit writes no position even for a workout that has a route`() {
         val output = ByteArrayOutputStream()
         val withRoute = workout().copy(

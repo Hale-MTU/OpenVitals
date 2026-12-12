@@ -20,7 +20,7 @@ Activity metric detail screens currently cover:
 - Elevation.
 - Wheelchair pushes.
 
-The workout/session area also covers activity lists, activity detail, route preview/export, routeless workout export (TCX/CSV/FIT), heart-rate charts for workouts, activity summaries, and cardio-load context. The CSV export imports back through the CSV importer, one workout a row; see [CSV import](csv-import.md#openvitals-workout-export).
+The workout/session area also covers activity lists, activity detail, route preview/export, routeless workout export (TCX/CSV/FIT), heart-rate charts for workouts, activity summaries, and cardio-load context. Every record of a FIT export carries the distance so far: along the route when it is saved with the route, otherwise what the exported speeds add up to, so a reader such as Golden Cheetah does not take the speed as covering no ground. The CSV export imports back through the CSV importer, one workout a row; see [CSV import](csv-import.md#openvitals-workout-export).
 
 ## One Workout, Two Writers
 

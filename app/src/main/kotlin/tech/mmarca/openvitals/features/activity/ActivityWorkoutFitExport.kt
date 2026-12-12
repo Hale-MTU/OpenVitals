@@ -16,10 +16,11 @@ import tech.mmarca.openvitals.core.fit.fitTimestamp
 /**
  * A FIT Activity file in the order Garmin's cookbook writes one: file_id, a
  * timer start, one record per second that has a sample, the timer stop, one
- * lap, one session, the activity. Records carry heart rate, speed, cadence
- * and power. Without [routePoints] no position field is defined anywhere,
- * which is the routeless export's promise; with them the records also carry
- * position, altitude and the distance covered along the route.
+ * lap, one session, the activity. Records carry heart rate, speed, cadence,
+ * power and the distance so far. Without [routePoints] no position field is
+ * defined anywhere, which is the routeless export's promise, and the distance
+ * is what the speeds add up to; with them the records also carry position and
+ * altitude, and the distance is the one covered along the route.
  *
  * Ascent is lap 21 and session 22, power lap 19/20 and session 20/21, as the
  * FIT profile numbers them. Lap position fields (3-6) are never written:
@@ -138,6 +139,8 @@ private fun FitEncoder.writeFitRecords(
         if (timeline.any { it.position != null }) {
             add(FitEncoderField(FitRecordPositionLatField, FitBaseType.SINT32))
             add(FitEncoderField(FitRecordPositionLongField, FitBaseType.SINT32))
+        }
+        if (timeline.any { it.distanceMeters != null }) {
             add(FitEncoderField(FitRecordDistanceField, FitBaseType.UINT32))
         }
         if (timeline.any { it.position?.altitudeMeters != null }) {
