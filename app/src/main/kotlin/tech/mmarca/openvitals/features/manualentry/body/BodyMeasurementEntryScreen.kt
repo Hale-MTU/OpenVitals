@@ -32,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -87,7 +89,7 @@ fun BodyMeasurementEntryScreen(
                 state = state,
                 units = units,
                 onInputChanged = viewModel::updateInput,
-                onBodyWaterInputChanged = viewModel::setBodyWaterInput,
+                onMassInputModeChanged = viewModel::setMassInputMode,
                 onEntryTimeChanged = viewModel::updateEntryTime,
                 onSave = { viewModel.save(units) },
                 onRequestWritePermission = {
@@ -104,7 +106,7 @@ private fun BodyMeasurementEntryCard(
     state: BodyMeasurementEntryUiState,
     units: BodyEntryUnits,
     onInputChanged: (BodyMeasurementType, String) -> Unit,
-    onBodyWaterInputChanged: (BodyWaterInput) -> Unit,
+    onMassInputModeChanged: (BodyMeasurementType, BodyMassInput) -> Unit,
     onEntryTimeChanged: (Instant) -> Unit,
     onSave: () -> Unit,
     onRequestWritePermission: () -> Unit,
@@ -172,13 +174,14 @@ private fun BodyMeasurementEntryCard(
             )
 
             state.types.forEach { type ->
-                if (type == BodyMeasurementType.BODY_WATER_MASS && state.offersBodyWaterPercent) {
-                    BodyWaterField(
+                if (state.offersPercent(type)) {
+                    PercentCapableMassField(
+                        type = type,
                         state = state,
                         massUnitLabel = type.inputUnitLabel(units.mass),
                         enabled = fieldsEnabled,
                         onInputChanged = { onInputChanged(type, it) },
-                        onBodyWaterInputChanged = onBodyWaterInputChanged,
+                        onMassInputModeChanged = { onMassInputModeChanged(type, it) },
                     )
                 } else {
                     BodyMeasurementField(
@@ -232,17 +235,17 @@ private fun BodyMeasurementEntryCard(
     }
 }
 
-/** Body water, typed as the scale shows it: a share of the weight above, or a mass. */
+/** A percent-capable mass, typed as the scale shows it: a share of the weight above, or a mass. */
 @Composable
-private fun BodyWaterField(
+private fun PercentCapableMassField(
+    type: BodyMeasurementType,
     state: BodyMeasurementEntryUiState,
     massUnitLabel: String,
     enabled: Boolean,
     onInputChanged: (String) -> Unit,
-    onBodyWaterInputChanged: (BodyWaterInput) -> Unit,
+    onMassInputModeChanged: (BodyMassInput) -> Unit,
 ) {
-    val type = BodyMeasurementType.BODY_WATER_MASS
-    val options = listOf(BodyWaterInput.PERCENT to "%", BodyWaterInput.MASS to massUnitLabel)
+    val options = listOf(BodyMassInput.PERCENT to "%", BodyMassInput.MASS to massUnitLabel)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -252,7 +255,7 @@ private fun BodyWaterField(
             label = stringResource(
                 R.string.body_entry_value_label,
                 stringResource(type.fieldLabelRes()),
-                options.first { it.first == state.bodyWaterUnit }.second,
+                options.first { it.first == state.massInputFor(type) }.second,
             ),
             value = state.inputs[type].orEmpty(),
             isError = type in state.invalidTypes,
@@ -262,14 +265,21 @@ private fun BodyWaterField(
         )
         SingleChoiceSegmentedButtonRow(modifier = Modifier.width(112.dp)) {
             options.forEachIndexed { index, (input, label) ->
+                // Name the measurement, so three "% / kg" groups are told apart by ear.
+                val optionDescription = stringResource(
+                    R.string.body_entry_value_label,
+                    stringResource(type.fieldLabelRes()),
+                    label,
+                )
                 SegmentedButton(
-                    selected = state.bodyWaterUnit == input,
-                    onClick = { onBodyWaterInputChanged(input) },
+                    selected = state.massInputFor(type) == input,
+                    onClick = { onMassInputModeChanged(input) },
                     enabled = enabled,
                     shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
                     icon = {},
+                    modifier = Modifier.semantics { contentDescription = optionDescription },
                 ) {
-                    Text(label)
+                    Text(label, maxLines = 1)
                 }
             }
         }
@@ -310,8 +320,8 @@ private fun bodyMeasurementEntryErrorText(
     } else {
         stringResource(R.string.body_entry_invalid_value)
     }
-    BodyMeasurementEntryError.BODY_WATER_NEEDS_WEIGHT ->
-        stringResource(R.string.body_composition_entry_water_needs_weight)
+    BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT ->
+        stringResource(R.string.body_composition_entry_percent_needs_weight)
     BodyMeasurementEntryError.MISSING_WRITE_PERMISSION -> permissionText
     BodyMeasurementEntryError.WRITE_FAILED -> stringResource(
         R.string.body_entry_write_failed,
@@ -330,7 +340,7 @@ fun BodyMeasurementType.titleRes(): Int = when (this) {
     BodyMeasurementType.BMR -> R.string.metric_bmr
 }
 
-/** On the form body water may be a share, so its field drops "mass". */
+/** Body water is the one percent-capable mass whose field name drops "mass": it may be a share. */
 @StringRes
 private fun BodyMeasurementType.fieldLabelRes(): Int =
     if (this == BodyMeasurementType.BODY_WATER_MASS) R.string.metric_body_water else titleRes()

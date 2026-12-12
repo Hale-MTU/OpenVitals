@@ -371,7 +371,7 @@
     <string name="body_composition_entry_permission_needed">Για να αποθηκεύσει αυτές τις τιμές, το OpenVitals χρειάζεται άδεια εγγραφής στο Health Connect για καθεμία από αυτές. Η εφαρμογή δεν αποθηκεύει αυτά τα δεδομένα· οι καταχωρίσεις αποθηκεύονται στο Health Connect.</string>
     <string name="body_composition_entry_save">Αποθήκευση μετρήσεων</string>
     <string name="body_composition_entry_invalid_values">Έλεγξε τις επισημασμένες τιμές.</string>
-    <string name="body_composition_entry_water_needs_weight">Εισήγαγε το βάρος σου για να αποθηκεύσεις το νερό σώματος ως ποσοστό.</string>
+    <string name="body_composition_entry_percent_needs_weight">Εισήγαγε το βάρος σου για να αποθηκεύσεις μια τιμή ως ποσοστό.</string>
     <string name="nutrition_entry_subtitle">Οι καταχωρίσεις αποθηκεύονται απευθείας στο Health Connect. Συμπλήρωσε μόνο τις ποσότητες που γνωρίζεις.</string>
     <string name="nutrition_entry_permission_needed">Για να προσθέσει καταχωρίσεις διατροφής, το OpenVitals χρειάζεται άδεια εγγραφής στο Health Connect. Η εφαρμογή δεν αποθηκεύει αυτά τα δεδομένα· οι καταχωρίσεις αποθηκεύονται στο Health Connect.</string>
     <string name="nutrition_entry_add">Καταχώριση διατροφής</string>

@@ -509,7 +509,7 @@
     <string name="body_composition_entry_permission_needed">Om deze waarden op te slaan heeft OpenVitals schrijftoestemming voor Health Connect nodig voor elk ervan. De app slaat deze gegevens niet zelf op; invoer wordt opgeslagen in Health Connect.</string>
     <string name="body_composition_entry_save">Metingen opslaan</string>
     <string name="body_composition_entry_invalid_values">Controleer de gemarkeerde waarden.</string>
-    <string name="body_composition_entry_water_needs_weight">Voer je gewicht in om lichaamswater als percentage op te slaan.</string>
+    <string name="body_composition_entry_percent_needs_weight">Voer je gewicht in om een waarde als percentage op te slaan.</string>
     <string name="nutrition_entry_subtitle">Invoer wordt rechtstreeks opgeslagen in Health Connect. Vul alleen de hoeveelheden in die je hebt.</string>
     <string name="nutrition_entry_permission_needed">Om voedingsinvoer toe te voegen heeft OpenVitals schrijftoestemming voor Health Connect nodig. De app slaat deze gegevens niet zelf op; invoer wordt opgeslagen in Health Connect.</string>
     <string name="nutrition_entry_add">Voedingsinvoer vastleggen</string>

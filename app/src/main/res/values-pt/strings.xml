@@ -409,7 +409,7 @@
     <string name="body_composition_entry_permission_needed">Para guardar estes valores, o OpenVitals precisa de permissão de escrita do Health Connect para cada um deles. A aplicação não armazena estes dados; os registos são guardados no Health Connect.</string>
     <string name="body_composition_entry_save">Guardar medições</string>
     <string name="body_composition_entry_invalid_values">Verifique os valores destacados.</string>
-    <string name="body_composition_entry_water_needs_weight">Introduza o seu peso para guardar a água corporal em percentagem.</string>
+    <string name="body_composition_entry_percent_needs_weight">Introduza o seu peso para guardar um valor em percentagem.</string>
     <string name="nutrition_entry_subtitle">Os registos são guardados diretamente no Health Connect. Preencha apenas as quantidades que conhece.</string>
     <string name="nutrition_entry_permission_needed">Para adicionar registos de nutrição, o OpenVitals precisa de permissão de escrita do Health Connect. A aplicação não armazena estes dados; os registos são guardados no Health Connect.</string>
     <string name="nutrition_entry_add">Guardar registo de nutrição</string>

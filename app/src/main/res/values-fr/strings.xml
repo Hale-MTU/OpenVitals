@@ -412,7 +412,7 @@
     <string name="body_composition_entry_permission_needed">Pour enregistrer ces valeurs, OpenVitals a besoin de l\'autorisation d\'écriture dans Santé Connect pour chacune d\'elles. L\'app ne stockera pas ces données ; les entrées sont enregistrées dans Santé Connect.</string>
     <string name="body_composition_entry_save">Enregistrer les mesures</string>
     <string name="body_composition_entry_invalid_values">Vérifiez les valeurs en surbrillance.</string>
-    <string name="body_composition_entry_water_needs_weight">Saisissez votre poids pour enregistrer l\'eau corporelle en pourcentage.</string>
+    <string name="body_composition_entry_percent_needs_weight">Saisissez votre poids pour enregistrer une valeur en pourcentage.</string>
     <string name="nutrition_entry_subtitle">Les entrées sont enregistrées directement dans Santé Connect. Ne remplissez que les quantités que vous connaissez.</string>
     <string name="nutrition_entry_permission_needed">Pour ajouter des entrées nutritionnelles, OpenVitals a besoin de l\'autorisation d\'écriture dans Santé Connect. L\'app ne stockera pas ces données ; les entrées sont enregistrées dans Santé Connect.</string>
     <string name="nutrition_entry_add">Enregistrer l\'entrée nutritionnelle</string>

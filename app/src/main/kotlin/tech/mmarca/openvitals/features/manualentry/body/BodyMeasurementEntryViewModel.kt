@@ -24,7 +24,7 @@ import tech.mmarca.openvitals.navigation.BODY_MEASUREMENT_TYPE_ARG
 enum class BodyMeasurementEntryError {
     NOTHING_TO_SAVE,
     INVALID_VALUE,
-    BODY_WATER_NEEDS_WEIGHT,
+    PERCENT_NEEDS_WEIGHT,
     MISSING_WRITE_PERMISSION,
     WRITE_FAILED,
 }
@@ -38,7 +38,8 @@ enum class BodyMeasurementEntryError {
 data class BodyMeasurementEntryUiState(
     val types: List<BodyMeasurementType> = BodyCompositionTypes,
     val inputs: Map<BodyMeasurementType, String> = emptyMap(),
-    val bodyWaterInput: BodyWaterInput = BodyWaterInput.PERCENT,
+    /** The reading each percent-capable mass is typed in; absent types open in their default. */
+    val massInputModes: Map<BodyMeasurementType, BodyMassInput> = emptyMap(),
     /** The fields the last save attempt rejected. */
     val invalidTypes: Set<BodyMeasurementType> = emptySet(),
     val writePermissions: Set<String> = emptySet(),
@@ -60,12 +61,16 @@ data class BodyMeasurementEntryUiState(
     val filledTypes: List<BodyMeasurementType>
         get() = types.filter { inputs[it].orEmpty().isNotBlank() }
 
-    /** A share of body weight needs the weight on the same form; alone, body water is a mass. */
-    val offersBodyWaterPercent: Boolean
-        get() = BodyMeasurementType.WEIGHT in types && BodyMeasurementType.BODY_WATER_MASS in types
+    /**
+     * Whether [type] can be typed as a share of body weight. It needs the weight on the same
+     * form; alone, even body water is just a mass.
+     */
+    fun offersPercent(type: BodyMeasurementType): Boolean =
+        type in PercentCapableMassTypes && BodyMeasurementType.WEIGHT in types && type in types
 
-    val bodyWaterUnit: BodyWaterInput
-        get() = if (offersBodyWaterPercent) bodyWaterInput else BodyWaterInput.MASS
+    /** The reading [type] is typed in as; a mass alone, or one the form never switched. */
+    fun massInputFor(type: BodyMeasurementType): BodyMassInput =
+        if (offersPercent(type)) massInputModes[type] ?: defaultMassInput(type) else BodyMassInput.MASS
 
     /** Nothing on the form can be written, or a value already typed cannot. */
     val needsWritePermission: Boolean
@@ -97,7 +102,11 @@ class BodyMeasurementEntryViewModel @Inject constructor(
 
     private var editEntryRequested = false
 
+    /** The units the screen last showed, so switching a reading can convert with them. */
+    private var entryUnits = BodyEntryUnits()
+
     fun start(units: BodyEntryUnits = BodyEntryUnits()) {
+        entryUnits = units
         refreshPermission()
         if (editRecordId != null && !editEntryRequested) {
             editEntryRequested = true
@@ -108,9 +117,14 @@ class BodyMeasurementEntryViewModel @Inject constructor(
     fun refreshPermission() {
         val types = _uiState.value.types
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
+            val current = _uiState.value
+            // A needs-weight explanation outlives a permission re-check: dropping it while the
+            // Weight flag stays would leave the red field with no sentence.
+            val keepNeedsWeight = current.entryError == BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT &&
+                percentFieldsNeedWeight(current.types, current.inputs, current.massInputModes, entryUnits)
+            _uiState.value = current.copy(
                 isCheckingPermission = true,
-                entryError = null,
+                entryError = if (keepNeedsWeight) BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT else null,
                 writeError = null,
             )
             runCatching {
@@ -133,19 +147,87 @@ class BodyMeasurementEntryViewModel @Inject constructor(
         }
     }
 
-    fun updateInput(type: BodyMeasurementType, text: String) = update {
-        copy(inputs = inputs + (type to text), invalidTypes = invalidTypes - type)
+    /**
+     * Edits [type]'s text. A needs-weight explanation stays exactly as long as a filled percent
+     * field still needs the weight — editing the percent text away (or typing a usable weight)
+     * clears the banner and the Weight flag together; editing anything else keeps both.
+     */
+    fun updateInput(type: BodyMeasurementType, text: String) {
+        val current = _uiState.value
+        val newInputs = current.inputs + (type to text)
+        val wasNeedsWeight = current.entryError == BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT
+        val stillNeedsWeight = wasNeedsWeight &&
+            percentFieldsNeedWeight(current.types, newInputs, current.massInputModes, entryUnits)
+        val newInvalid = when {
+            stillNeedsWeight -> current.invalidTypes - type + BodyMeasurementType.WEIGHT
+            wasNeedsWeight -> current.invalidTypes - type - BodyMeasurementType.WEIGHT
+            else -> current.invalidTypes - type
+        }
+        _uiState.value = current.copy(
+            inputs = newInputs,
+            invalidTypes = newInvalid,
+            saveCompleted = false,
+            writeError = null,
+            entryError = if (stillNeedsWeight) BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT else null,
+        )
     }
 
-    fun setBodyWaterInput(input: BodyWaterInput) = update {
-        copy(bodyWaterInput = input, invalidTypes = invalidTypes - BodyMeasurementType.BODY_WATER_MASS)
+    /**
+     * Switches [type]'s reading, converting the typed number between a share and a mass of the
+     * weight on the form — never silently reinterpreting or erasing it. When the conversion
+     * cannot be made, the switch is held instead: without a usable weight the needs-weight
+     * banner explains (mode and text untouched), and a number with no reading in the other
+     * unit flags its own field. Clearing the last percent field also clears a weight flagged
+     * for it by a failed save; while another percent field still needs that weight, the
+     * explanation (and the flag) stays.
+     */
+    fun setMassInputMode(type: BodyMeasurementType, mode: BodyMassInput) {
+        val current = _uiState.value
+        _uiState.value = when (
+            val result = switchedMassInput(type, mode, current.types, current.inputs, current.massInputModes, entryUnits)
+        ) {
+            is SwitchedMassInput.Switched -> {
+                val newModes = current.massInputModes + (type to mode)
+                val newInputs = current.inputs + (type to result.text)
+                val wasNeedsWeight = current.entryError == BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT
+                val stillNeedsWeight = wasNeedsWeight &&
+                    percentFieldsNeedWeight(current.types, newInputs, newModes, entryUnits)
+                current.copy(
+                    massInputModes = newModes,
+                    inputs = newInputs,
+                    invalidTypes = if (wasNeedsWeight && !stillNeedsWeight) {
+                        current.invalidTypes - type - BodyMeasurementType.WEIGHT
+                    } else {
+                        current.invalidTypes - type
+                    },
+                    saveCompleted = false,
+                    writeError = null,
+                    entryError = if (stillNeedsWeight) BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT else null,
+                )
+            }
+            SwitchedMassInput.NeedsWeight -> current.copy(
+                saveCompleted = false,
+                writeError = null,
+                entryError = BodyMeasurementEntryError.PERCENT_NEEDS_WEIGHT,
+                invalidTypes = current.invalidTypes + BodyMeasurementType.WEIGHT,
+            )
+            SwitchedMassInput.Unconvertible -> current.copy(
+                saveCompleted = false,
+                writeError = null,
+                entryError = BodyMeasurementEntryError.INVALID_VALUE,
+                invalidTypes = current.invalidTypes + type,
+            )
+        }
     }
 
     fun updateEntryTime(time: Instant) = update { copy(entryTime = time.coerceAtMost(Instant.now())) }
 
     fun save(units: BodyEntryUnits = BodyEntryUnits()) {
+        entryUnits = units
         val current = _uiState.value
-        val values = when (val result = bodyEntryValues(current.types, current.inputs, current.bodyWaterUnit, units)) {
+        val values = when (
+            val result = bodyEntryValues(current.types, current.inputs, current.massInputModes, units)
+        ) {
             is BodyEntryValues.Invalid -> {
                 _uiState.value = current.copy(
                     invalidTypes = result.types,
@@ -181,6 +263,8 @@ class BodyMeasurementEntryViewModel @Inject constructor(
             }.onSuccess {
                 _uiState.value = _uiState.value.copy(
                     inputs = if (_uiState.value.isEditMode) _uiState.value.inputs else emptyMap(),
+                    // A fresh weigh-in opens in the default readings again.
+                    massInputModes = if (_uiState.value.isEditMode) _uiState.value.massInputModes else emptyMap(),
                     isSavingEntry = false,
                     saveCompleted = true,
                 )
