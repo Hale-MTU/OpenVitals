@@ -2657,6 +2657,8 @@
     <string name="body_energy_calibration_reset">Calibração da Energia corporal reposta para automática</string>
     <string name="settings_derived_metrics_reset_title">Recomeçar a Energia corporal, a Recuperação e o Gasto energético</string>
     <string name="settings_derived_metrics_reset_body">Apaga tudo o que o OpenVitals calculou por si para estas métricas — o histórico da Energia corporal e a afinação aprendida com o seu relógio, as linhas de base e a cache do gasto energético — e reconstrói-as a partir do Health Connect, como numa instalação nova. Os seus dados do Health Connect, o perfil corporal, as zonas cardíacas e os objetivos são mantidos.</string>
+    <string name="settings_count_hydration_title">Contar a hidratação</string>
+    <string name="settings_count_hydration_body">O que se bebe conta na Prontidão diária, na Energia corporal e na monitorização do stress. Desative se não regista o que bebe. Sem nada registado durante 7 dias, a hidratação deixa de contar por si só.</string>
     <string name="settings_derived_metrics_reset_action">Recomeçar</string>
     <string name="settings_derived_metrics_reset_confirm_title">Recomeçar estas métricas?</string>
     <string name="settings_derived_metrics_reset_confirm_body">O histórico da Energia corporal, a afinação aprendida, as linhas de base e a cache do gasto energético serão eliminados e recalculados a partir do Health Connect. Nada é alterado no Health Connect. Isto não pode ser anulado.</string>

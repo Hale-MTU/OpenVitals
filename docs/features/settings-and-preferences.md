@@ -53,6 +53,7 @@ Metric-specific settings include:
 - Night start and night end hours, which decide where a night begins and ends and therefore which sessions count as daytime naps.
 - High and low heart-rate alert thresholds, in beats per minute, used to flag an unusual resting heart rate.
 - Body Energy calibration.
+- Count hydration, in Recovery: whether what the user drinks counts in Daily readiness, Body Energy and stress tracking. On by default; see [Daily readiness](daily-readiness.md#hydration).
 
 ## Body Profile
 

@@ -2752,6 +2752,8 @@
     <string name="body_energy_calibration_reset">身体电量校准已重置为自动</string>
     <string name="settings_derived_metrics_reset_title">重新开始计算身体电量、恢复和消耗</string>
     <string name="settings_derived_metrics_reset_body">清除 OpenVitals 为这些指标自行计算出的所有内容 — 身体电量历史、从手表学到的校准、基线和消耗缓存 — 并像全新安装一样从 Health Connect 重建。你的 Health Connect 数据、身体档案、心率区间和目标会保留。</string>
+    <string name="settings_count_hydration_title">计入饮水</string>
+    <string name="settings_count_hydration_body">饮水量会计入每日就绪状态、身体电量和压力追踪。如果您不记录饮水，请关闭此项。连续 7 天没有记录时，饮水会自动不再计入。</string>
     <string name="settings_derived_metrics_reset_action">重新开始</string>
     <string name="settings_derived_metrics_reset_confirm_title">重新开始计算这些指标？</string>
     <string name="settings_derived_metrics_reset_confirm_body">身体电量历史、学到的校准、基线和消耗缓存将被删除，并从 Health Connect 重新计算。Health Connect 中的内容不会更改。此操作无法撤销。</string>

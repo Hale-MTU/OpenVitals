@@ -42,10 +42,11 @@ class DashboardDataTest {
         assertEquals(1.7, afterHydration.hydrationLiters, 0.0)
     }
 
-    @Test fun `hydration counts in the day's scores only for someone who logs it`() {
+    @Test fun `hydration counts in the day's scores only for someone who logs it, and only while the switch is on`() {
         val date = LocalDate.of(2026, 1, 1)
         val read = DashboardData(date = date, loadedMetrics = setOf(DashboardMetric.HYDRATION))
-        fun DashboardData.counts() = DaySignal.HYDRATION in toDaySignals().loadedMetrics
+        fun DashboardData.counts(countHydration: Boolean = true) =
+            DaySignal.HYDRATION in toDaySignals(countHydration).loadedMetrics
 
         // Nothing today and nothing this week: not tracked, not a dehydrated day (#440).
         assertEquals(false, read.counts())
@@ -53,6 +54,8 @@ class DashboardDataTest {
         assertEquals(true, read.copy(recentHistoryMetrics = setOf(DashboardMetric.HYDRATION)).counts())
         // Logged today.
         assertEquals(true, read.copy(hydrationLiters = 0.4).counts())
+        // The switch is off.
+        assertEquals(false, read.copy(hydrationLiters = 0.4).counts(countHydration = false))
         // Not read at all, as without the read grant.
         assertEquals(false, DashboardData(date = date, hydrationLiters = 0.4).counts())
     }

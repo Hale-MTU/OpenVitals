@@ -3102,6 +3102,8 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="body_energy_calibration_reset">Calibración da enerxía corporal restablecida a automática</string>
     <string name="settings_derived_metrics_reset_title">Comezar de cero a enerxía corporal, a recuperación e o gasto</string>
     <string name="settings_derived_metrics_reset_body">Borra todo o que OpenVitals calculou pola súa conta para estas métricas — o historial de enerxía corporal e o axuste aprendido do teu reloxo, as liñas base e a caché de gasto — e reconstrúeo desde Health Connect, como faría unha instalación nova. Consérvanse os teus datos de Health Connect, o perfil corporal, as zonas cardíacas e os obxectivos.</string>
+    <string name="settings_count_hydration_title">Contar a hidratación</string>
+    <string name="settings_count_hydration_body">O que bebes conta na Preparación diaria, na Enerxía corporal e no seguimento do estrés. Desactívao se non rexistras o que bebes. Se non hai nada rexistrado en 7 días, a hidratación deixa de contar por si soa.</string>
     <string name="settings_derived_metrics_reset_action">Comezar de cero</string>
     <string name="settings_derived_metrics_reset_confirm_title">Comezar estas métricas de cero?</string>
     <string name="settings_derived_metrics_reset_confirm_body">O historial de enerxía corporal, o axuste aprendido, as liñas base e a caché de gasto eliminaranse e recalcularanse desde Health Connect. Non se cambia nada en Health Connect. Isto non se pode desfacer.</string>

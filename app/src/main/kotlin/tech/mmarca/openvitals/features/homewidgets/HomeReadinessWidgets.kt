@@ -666,7 +666,10 @@ private suspend fun loadReadinessInsight(context: Context): Result<DailyReadines
                 )
             )
         } ?: throw WidgetLoadTimeoutException()
-        calculateDailyReadiness(data.toDaySignals(), preferences.homeReadinessGoals())
+        calculateDailyReadiness(
+            data.toDaySignals(countHydration = preferences.hydrationCountsInReadiness),
+            preferences.homeReadinessGoals(),
+        )
     }
 
 private suspend fun loadBodyEnergyTimeline(context: Context): Result<BodyEnergyTimeline?> =

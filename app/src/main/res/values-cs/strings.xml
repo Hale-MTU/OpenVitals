@@ -2792,6 +2792,8 @@
     <string name="body_energy_calibration_reset">Kalibrace tělesné energie vrácena na automatickou</string>
     <string name="settings_derived_metrics_reset_title">Začít s Tělesnou energií, Regenerací a Výdejem znovu</string>
     <string name="settings_derived_metrics_reset_body">Vymaže vše, co si OpenVitals pro tyto metriky sám spočítal — historii Tělesné energie a ladění naučené z vašich hodinek, základní hodnoty a mezipaměť výdeje — a sestaví to znovu z Health Connect jako po čisté instalaci. Vaše data v Health Connect, tělesný profil, tepové zóny a cíle zůstanou.</string>
+    <string name="settings_count_hydration_title">Započítávat hydrataci</string>
+    <string name="settings_count_hydration_body">To, co vypijete, se započítává do Denní připravenosti, Tělesné energie a sledování stresu. Vypněte to, pokud pití nezaznamenáváte. Když 7 dní nic nezaznamenáte, hydratace se přestane započítávat sama.</string>
     <string name="settings_derived_metrics_reset_action">Začít znovu</string>
     <string name="settings_derived_metrics_reset_confirm_title">Začít s těmito metrikami znovu?</string>
     <string name="settings_derived_metrics_reset_confirm_body">Historie Tělesné energie, naučené ladění, základní hodnoty a mezipaměť výdeje se smažou a přepočítají z Health Connect. V Health Connect se nic nezmění. Tuto akci nelze vzít zpět.</string>

@@ -28,6 +28,7 @@ A day well behind the hydration goal (under 35%) lowers the readiness score and 
 
 - Without the Health Connect grant to read hydration, it is left out.
 - With nothing logged on the day or in the 6 days before it, it is left out: a day with nothing logged is not read as a dehydrated day.
+- **Count hydration** in Settings, Recovery, on by default, leaves it out when turned off.
 
 Left out, hydration neither lowers the score nor counts as an available signal (`domain/model/DashboardData.toDaySignals`). The calculation itself is unchanged; it already leaves out a signal that was not read ([#440](https://github.com/Hale-MTU/OpenVitals/issues/440)).
 

@@ -2186,6 +2186,8 @@
     <string name="body_energy_calibration_reset">Kehaenergia kalibreerimine lähtestatud automaatseks</string>
     <string name="settings_derived_metrics_reset_title">Alusta kehaenergia, taastumise ja energiakuluga otsast</string>
     <string name="settings_derived_metrics_reset_body">Kustutab kõik, mille OpenVitals on nende näitajate jaoks ise välja arvutanud — kehaenergia ajaloo ja kellalt õpitud häälestuse, lähtetasemed ja energiakulu vahemälu — ning koostab need Health Connecti põhjal uuesti, nagu värske paigalduse korral. Sinu Health Connecti andmed, kehaprofiil, pulsitsoonid ja eesmärgid jäävad alles.</string>
+    <string name="settings_count_hydration_title">Arvesta vedelikutarbimist</string>
+    <string name="settings_count_hydration_body">See, mida jood, läheb arvesse igapäevases valmisolekus, kehaenergias ja stressi jälgimises. Lülita see välja, kui sa ei märgi üles, mida jood. Kui 7 päeva jooksul pole midagi märgitud, jääb vedelikutarbimine ise arvestamata.</string>
     <string name="settings_derived_metrics_reset_action">Alusta otsast</string>
     <string name="settings_derived_metrics_reset_confirm_title">Kas alustada nende näitajatega otsast?</string>
     <string name="settings_derived_metrics_reset_confirm_body">Kehaenergia ajalugu, õpitud häälestus, lähtetasemed ja energiakulu vahemälu kustutatakse ning arvutatakse Health Connecti põhjal uuesti. Health Connectis ei muudeta midagi. Seda ei saa tagasi võtta.</string>

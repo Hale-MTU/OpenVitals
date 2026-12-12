@@ -3161,6 +3161,8 @@
     <string name="body_energy_calibration_reset">Kalibracja Energii ciała przywrócona do automatycznej</string>
     <string name="settings_derived_metrics_reset_title">Zacznij Energię ciała i Regenerację od nowa</string>
     <string name="settings_derived_metrics_reset_body">Czyści wszystko, co OpenVitals sam wyliczył dla tych metryk — historię Energii ciała, dostrojenie nauczone z zegarka i poziomy bazowe — i odbudowuje je z Health Connect, jak przy świeżej instalacji. Twoje dane Health Connect, profil ciała, strefy tętna i cele zostają.</string>
+    <string name="settings_count_hydration_title">Uwzględniaj nawodnienie</string>
+    <string name="settings_count_hydration_body">To, co pijesz, wpływa na Codzienną gotowość, Energię organizmu i monitorowanie poziomu stresu. Wyłącz to, jeśli nie zapisujesz tego, co pijesz. Gdy przez 7 dni nic nie zostanie zapisane, nawodnienie samo przestaje się liczyć.</string>
     <string name="settings_derived_metrics_reset_action">Zacznij od nowa</string>
     <string name="settings_derived_metrics_reset_confirm_title">Zacząć te metryki od nowa?</string>
     <string name="settings_derived_metrics_reset_confirm_body">Historia Energii ciała, nauczone dostrojenie i poziomy bazowe zostaną usunięte i obliczone ponownie z Health Connect. Nic w Health Connect się nie zmieni. Tego nie da się cofnąć.</string>

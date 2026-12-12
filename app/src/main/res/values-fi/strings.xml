@@ -3109,6 +3109,8 @@
     <string name="body_energy_calibration_reset">Kehon energian kalibrointi palautettu automaattiseksi</string>
     <string name="settings_derived_metrics_reset_title">Aloita kehon energia ja palautuminen alusta</string>
     <string name="settings_derived_metrics_reset_body">Tyhjentää kaiken, mitä OpenVitals on itse laskenut näille mittareille — kehon energian historian, kellostasi opitun virityksen ja perustasot — ja rakentaa ne uudelleen Health Connectista kuten uusi asennus. Health Connect -tietosi, kehoprofiilisi, sykealueesi ja tavoitteesi säilyvät.</string>
+    <string name="settings_count_hydration_title">Huomioi nesteytys</string>
+    <string name="settings_count_hydration_body">Juomasi vaikuttaa päivän valmiuteen, kehon energiaan ja stressin seurantaan. Poista tämä käytöstä, jos et kirjaa juomisiasi. Jos mitään ei ole kirjattu 7 päivään, nesteytystä ei enää huomioida.</string>
     <string name="settings_derived_metrics_reset_action">Aloita alusta</string>
     <string name="settings_derived_metrics_reset_confirm_title">Aloitetaanko nämä mittarit alusta?</string>
     <string name="settings_derived_metrics_reset_confirm_body">Kehon energian historia, opittu viritys ja perustasot poistetaan ja lasketaan uudelleen Health Connectista. Health Connectissa ei muuteta mitään. Tätä ei voi perua.</string>

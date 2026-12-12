@@ -3113,6 +3113,8 @@
     <string name="body_energy_calibration_reset">Kalibratie van lichaamsenergie teruggezet naar automatisch</string>
     <string name="settings_derived_metrics_reset_title">Lichaamsenergie en herstel opnieuw beginnen</string>
     <string name="settings_derived_metrics_reset_body">Wist alles wat OpenVitals zelf voor deze waarden heeft berekend — de geschiedenis van lichaamsenergie, de afstemming die van je horloge is geleerd en de basislijnen — en bouwt alles opnieuw op uit Health Connect, zoals bij een verse installatie. Je Health Connect-gegevens, lichaamsprofiel, hartslagzones en doelen blijven bewaard.</string>
+    <string name="settings_count_hydration_title">Hydratatie meetellen</string>
+    <string name="settings_count_hydration_body">Wat je drinkt telt mee in de dagelijkse paraatheid, de lichaamsenergie en het bijhouden van stress. Zet dit uit als je niet bijhoudt wat je drinkt. Is er 7 dagen niets geregistreerd, dan telt hydratatie vanzelf niet meer mee.</string>
     <string name="settings_derived_metrics_reset_action">Opnieuw beginnen</string>
     <string name="settings_derived_metrics_reset_confirm_title">Deze waarden opnieuw beginnen?</string>
     <string name="settings_derived_metrics_reset_confirm_body">De geschiedenis van lichaamsenergie, de geleerde afstemming en de basislijnen worden verwijderd en opnieuw berekend uit Health Connect. Er verandert niets in Health Connect. Dit kan niet ongedaan worden gemaakt.</string>

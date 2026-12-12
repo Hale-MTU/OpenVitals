@@ -51,6 +51,18 @@ class BodySettingsViewModelTest {
         unmockkStatic(Log::class)
     }
 
+    @Test fun `the hydration switch is stored and shown, and reads back on the next visit`() = runTest {
+        val prefs = prefs()
+        val vm = viewModel(preferencesRepository = prefs)
+        assertEquals(true, vm.uiState.value.countHydration)
+
+        vm.setCountHydration(false)
+
+        assertEquals(false, vm.uiState.value.countHydration)
+        verify { prefs.hydrationCountsInReadiness = false }
+        assertEquals(false, viewModel(preferencesRepository = prefs).uiState.value.countHydration)
+    }
+
     @Test fun `night window hours persist wrapped onto the 24-hour clock`() = runTest {
         val prefs = prefs()
         val vm = viewModel(preferencesRepository = prefs)
@@ -235,6 +247,9 @@ class BodySettingsViewModelTest {
             var bmrEstimateEnabled = false
             every { prefs.bmrEstimateEnabled } answers { bmrEstimateEnabled }
             every { prefs.bmrEstimateEnabled = any() } answers { bmrEstimateEnabled = firstArg() }
+            var countHydration = true
+            every { prefs.hydrationCountsInReadiness } answers { countHydration }
+            every { prefs.hydrationCountsInReadiness = any() } answers { countHydration = firstArg() }
         }
     }
 

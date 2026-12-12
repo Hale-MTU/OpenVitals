@@ -19,7 +19,9 @@ import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.data.repository.contract.BodyEnergyRepository
 import tech.mmarca.openvitals.data.repository.contract.BodyEnergyTimelineResult
 import tech.mmarca.openvitals.data.repository.dashboard.DashboardDataLoader
+import tech.mmarca.healthcalculations.insights.ReadinessFactorKind
 import tech.mmarca.openvitals.domain.model.DashboardData
+import tech.mmarca.openvitals.domain.model.DashboardMetric
 import tech.mmarca.openvitals.domain.model.DashboardQuery
 import tech.mmarca.openvitals.domain.usecase.LoadDashboardDayUseCase
 import tech.mmarca.openvitals.util.MainDispatcherRule
@@ -62,8 +64,11 @@ class DailyReadinessViewModelTest {
         }
     }
 
-    private fun viewModel(loader: DashboardDataLoader): DailyReadinessViewModel =
-        prefs().let { preferences ->
+    private fun viewModel(
+        loader: DashboardDataLoader,
+        preferences: FakePreferences = prefs(),
+    ): DailyReadinessViewModel =
+        preferences.let { preferences ->
             DailyReadinessViewModel(
                 loadDashboardDayUseCase = LoadDashboardDayUseCase(loader),
                 periodPreferences = preferences,
@@ -89,6 +94,33 @@ class DailyReadinessViewModelTest {
         assertNotNull(state.insight)
         assertEquals(today, state.selectedDate)
         assertTrue((state.insight?.trainingReadinessScore ?: -1) >= 0)
+    }
+
+    @Test
+    fun `turning hydration off leaves it out of the score, at once on return to the screen`() = runTest {
+        val preferences = prefs()
+        // Someone who logs water, with nothing yet today.
+        val loader = mockk<DashboardDataLoader>().also { loader ->
+            coEvery { loader.loadDashboard(any<DashboardQuery>()) } coAnswers {
+                DashboardData(
+                    date = firstArg<DashboardQuery>().date,
+                    restingHeartRateBpm = 55,
+                    restingHeartRateBaselineBpm = 54,
+                    loadedMetrics = setOf(DashboardMetric.RESTING_HEART_RATE, DashboardMetric.HYDRATION),
+                    recentHistoryMetrics = setOf(DashboardMetric.HYDRATION),
+                )
+            }
+        }
+        val vm = viewModel(loader, preferences)
+        advanceUntilIdle()
+        fun hydrationBehind() = vm.uiState.value.insight!!.factors.any { it.kind == ReadinessFactorKind.HYDRATION_LOW }
+        assertTrue(hydrationBehind())
+
+        preferences.hydrationCountsInReadiness = false
+        vm.refreshPreferences()
+
+        assertFalse(hydrationBehind())
+        assertFalse(vm.uiState.value.countHydration)
     }
 
     @Test
