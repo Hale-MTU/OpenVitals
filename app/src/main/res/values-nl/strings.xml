@@ -1987,6 +1987,7 @@
     <string name="medical_entry_status">Status</string>
     <string name="medical_entry_date_given">Datum toegediend</string>
     <string name="medical_entry_date_started">Gebruikt sinds</string>
+    <string name="medical_entry_nutrients_hint">Wat één eenheid bevat, zoals het etiket het vermeldt. Ze worden in het record opgeslagen als ingrediënten van het medicijn. Volg je het in Medicatie, dan telt elke ingenomen dosis ze op bij Voeding.</string>
     <string name="medical_entry_date_ended">Gebruikt tot</string>
     <string name="medical_entry_end_before_start">Medicatie kan niet eindigen voordat ze begint.</string>
     <string name="medical_entry_dosage_invalid">De dosis, het aantal keer en het interval moeten getallen boven nul zijn.</string>

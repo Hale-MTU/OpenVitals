@@ -2006,6 +2006,7 @@
     <string name="medical_entry_status">Status</string>
     <string name="medical_entry_date_given">Date given</string>
     <string name="medical_entry_date_started">Taking since</string>
+    <string name="medical_entry_nutrients_hint">What one unit holds, as the label gives them. They are saved in the record as the medicine\'s ingredients. Track it in Medications and each dose you take adds them to Nutrition.</string>
     <string name="medical_entry_date_ended">Taking until</string>
     <string name="medical_entry_end_before_start">A medication cannot end before it starts.</string>
     <string name="medical_entry_dosage_invalid">The dose, the times and the interval must be numbers above zero.</string>

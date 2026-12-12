@@ -1651,6 +1651,7 @@
     <string name="medical_entry_status">状态</string>
     <string name="medical_entry_date_given">接种日期</string>
     <string name="medical_entry_date_started">开始服用日期</string>
+    <string name="medical_entry_nutrients_hint">每一单位所含的量，按标签填写。它们会作为药物成分保存在记录中。在用药中跟踪后，每次服用的剂量都会计入营养。</string>
     <string name="medical_entry_date_ended">结束服用日期</string>
     <string name="medical_entry_end_before_start">结束服用日期不能早于开始日期。</string>
     <string name="medical_entry_dosage_invalid">单次剂量、次数和间隔必须是大于零的数字。</string>

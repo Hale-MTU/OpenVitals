@@ -1658,6 +1658,7 @@
     <string name="medical_entry_status">Statut</string>
     <string name="medical_entry_date_given">Date d\'administration</string>
     <string name="medical_entry_date_started">Pris depuis</string>
+    <string name="medical_entry_nutrients_hint">Ce que contient une unité, comme l\'indique l\'étiquette. Ils sont enregistrés dans le dossier comme ingrédients du médicament. Suivez-le dans Médicaments : chaque dose prise les ajoute à Nutrition.</string>
     <string name="medical_entry_date_ended">Pris jusqu\'au</string>
     <string name="medical_entry_end_before_start">Un médicament ne peut pas se terminer avant d\'avoir commencé.</string>
     <string name="medical_entry_dosage_invalid">La dose, le nombre de fois et l\'intervalle doivent être des nombres supérieurs à zéro.</string>

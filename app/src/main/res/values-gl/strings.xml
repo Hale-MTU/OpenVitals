@@ -1995,6 +1995,7 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medical_entry_status">Estado</string>
     <string name="medical_entry_date_given">Data de administración</string>
     <string name="medical_entry_date_started">Tómoo desde</string>
+    <string name="medical_entry_nutrients_hint">O que contén unha unidade, tal como o indica a etiqueta. Gárdanse no rexistro como ingredientes do medicamento. Se o segues en Medicamentos, cada dose que tomes súmaos a Nutrición.</string>
     <string name="medical_entry_date_ended">Tómoo ata</string>
     <string name="medical_entry_end_before_start">Un medicamento non pode rematar antes de comezar.</string>
     <string name="medical_entry_dosage_invalid">A dose, as veces e o intervalo deben ser números maiores ca cero.</string>

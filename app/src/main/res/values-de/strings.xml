@@ -1402,6 +1402,7 @@
     <string name="medical_entry_status">Status</string>
     <string name="medical_entry_date_given">Verabreicht am</string>
     <string name="medical_entry_date_started">Nehme ich seit</string>
+    <string name="medical_entry_nutrients_hint">Was eine Einheit enthält, wie auf dem Etikett angegeben. Sie werden im Eintrag als Bestandteile des Medikaments gespeichert. Verfolgst du es unter Medikamente, fügt jede genommene Dosis sie der Ernährung hinzu.</string>
     <string name="medical_entry_date_ended">Nehme ich bis</string>
     <string name="medical_entry_end_before_start">Ein Medikament kann nicht enden, bevor es beginnt.</string>
     <string name="medical_entry_dosage_invalid">Dosis, Anzahl und Abstand müssen Zahlen über null sein.</string>

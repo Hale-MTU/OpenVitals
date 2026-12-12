@@ -3,6 +3,8 @@ package tech.mmarca.openvitals.domain.usecase
 import com.google.common.truth.Truth.assertThat
 import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import org.junit.Test
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicalRecordsRepository
 import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
@@ -10,6 +12,7 @@ import tech.mmarca.openvitals.domain.medical.ManualRecordDraft
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.medical.ManualReference
 import tech.mmarca.openvitals.domain.medical.PatientIdentity
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 
 /** Manual entries share one source, and its owner's Patient is written once, with the first entry. */
 class SaveManualMedicalRecordUseCaseTest {
@@ -122,5 +125,33 @@ class SaveManualMedicalRecordUseCaseTest {
         save(vaccine, today, "Entered in OpenVitals", identity = robin)
 
         assertThat(repository.sources.last().displayName).isEqualTo("Entered in OpenVitals (2026-09-29)")
+    }
+
+    @Test
+    fun `a medication with nutrients is written with its own Medication, which goes when the nutrients or the record do`() = runTest {
+        val tablet = ManualRecordDraft(
+            ManualRecordKind.MEDICATION,
+            name = "Vitamin D3",
+            date = today,
+            nutrients = mapOf(NutritionNutrient.VITAMIN_D to 0.000025),
+        )
+        save(tablet, today, "Entered in OpenVitals", identity = robin, editId = "d3")
+        val source = repository.sources.single().id
+        val written = typesIn(source)
+        val statement = Json.parseToJsonElement(repository.records.single { it.ref.resourceType == "MedicationStatement" }.json).jsonObject
+        val reread = save.storedDraft(ManualRecordKind.MEDICATION, "d3")
+
+        save(tablet.copy(nutrients = emptyMap()), today, "Entered in OpenVitals", editId = "d3")
+        val withoutNutrients = typesIn(source)
+        save(tablet, today, "Entered in OpenVitals", editId = "d3")
+        save.delete(ManualRecordKind.MEDICATION, "d3")
+
+        assertThat(written).containsExactly("Patient", "Medication", "MedicationStatement")
+        assertThat(statement.toString()).contains("\"medicationReference\":{\"reference\":\"Medication/d3\",\"display\":\"Vitamin D3\"}")
+        assertThat(statement.containsKey("medicationCodeableConcept")).isFalse()
+        assertThat(reread?.name).isEqualTo("Vitamin D3")
+        assertThat(reread?.nutrients).containsExactly(NutritionNutrient.VITAMIN_D, 0.000025)
+        assertThat(withoutNutrients).containsExactly("Patient", "MedicationStatement")
+        assertThat(typesIn(source)).containsExactly("Patient")
     }
 }

@@ -215,6 +215,27 @@ class MedicalRecordDetailViewModelTest {
     }
 
     @Test
+    fun `a medication shows what one unit of its own Medication holds, and deleting it takes that Medication along`() = runTest {
+        repository.add(
+            "clinic", "MedicationStatement", "d3",
+            """{"resourceType":"MedicationStatement","id":"d3","status":"active","medicationReference":{"reference":"Medication/d3","display":"Vitamin D3"}}""",
+        )
+        repository.add(
+            "clinic", "Medication", "d3",
+            """{"resourceType":"Medication","id":"d3","code":{"text":"Vitamin D3"},"ingredient":[{"itemCodeableConcept":{"text":"Vitamin D"},""" +
+                """"strength":{"numerator":{"value":25,"unit":"µg"},"denominator":{"value":1}}}]}""",
+            MedicalCategory.MEDICATIONS,
+        )
+        val vm = viewModel(MedicalRecordRef("clinic", "MedicationStatement", "d3"))
+        val details = vm.uiState.value.details
+
+        vm.delete()
+
+        assertThat(details).contains(MedicalDetailRow(SummaryField.INGREDIENT, MedicalValue("Vitamin D 25 µg / 1")))
+        assertThat(repository.records.map { it.ref.resourceType to it.ref.resourceId }).containsNoneOf("MedicationStatement" to "d3", "Medication" to "d3")
+    }
+
+    @Test
     fun `a delete Health Connect refuses keeps the record and reports why`() = runTest {
         val vm = viewModel(MedicalRecordRef("portal", "Condition", "c1"))
 

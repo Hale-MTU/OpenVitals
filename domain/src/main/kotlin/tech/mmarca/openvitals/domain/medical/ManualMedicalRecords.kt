@@ -3,6 +3,7 @@ package tech.mmarca.openvitals.domain.medical
 import java.time.LocalDate
 import java.time.LocalTime
 import tech.mmarca.openvitals.domain.model.MedicalCategory
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 
 /** The kinds of record a person can reasonably type. */
 enum class ManualRecordKind(
@@ -185,7 +186,8 @@ data class ManualDosage(
  * record says one [measure]: its value is [result] (with [secondResult], the diastolic, for a blood
  * pressure, and [unit] the UCUM code typed in), [answer] for a coded one, whose words are in
  * [result], or [valueDate]. A medication or a prescription says how it is taken in [dosage] and
- * why in [reason]; a medication that ended says when in [endDate].
+ * why in [reason]; a medication that ended says when in [endDate]. Its [nutrients] are what one
+ * unit holds, in grams or kcal, written as the ingredients of a Medication record of its own.
  */
 data class ManualRecordDraft(
     val kind: ManualRecordKind,
@@ -217,6 +219,7 @@ data class ManualRecordDraft(
     val dosage: ManualDosage = ManualDosage(),
     val endDate: LocalDate? = null,
     val reason: String = "",
+    val nutrients: Map<NutritionNutrient, Double> = emptyMap(),
 ) {
     /** True when the date lies after [today] for a status that is not still ahead. */
     fun hasFutureDate(today: LocalDate): Boolean = date != null && date.isAfter(today) && status !in kind.futureStatuses

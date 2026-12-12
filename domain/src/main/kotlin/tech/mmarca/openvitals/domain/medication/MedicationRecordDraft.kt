@@ -13,8 +13,9 @@ import tech.mmarca.openvitals.domain.medical.ManualRecordKind
  * A tracked medication as the medical record that mirrors it, a FHIR `MedicationStatement`.
  *
  * The tracker owns the name, the status, the two ends of the period, the note, the dosage in
- * words ([scheduleWords], which the caller writes in the user's language) and how often it is
- * taken and how much. Everything else [stored] holds stays: the reason, the route, a code the user
+ * words ([scheduleWords], which the caller writes in the user's language), how often it is
+ * taken and how much, and what one unit holds, which the record keeps as its Medication's
+ * ingredients. Everything else [stored] holds stays: the reason, the route, a code the user
  * typed.
  *
  * FHIR's timing has no way to say "21 days on, 7 off", so a cycle is said in words alone. A dose
@@ -42,6 +43,7 @@ fun MedicationPlan.recordDraft(
         code = base.code ?: medication.codings.firstOrNull { it.system != null }?.let { ManualCode(it.system, it.code) },
         note = medication.note,
         dosage = version.dosage(medication, base.dosage),
+        nutrients = medication.nutrients,
     )
 }
 

@@ -2017,6 +2017,7 @@
     <string name="medical_entry_status">Стан</string>
     <string name="medical_entry_date_given">Дата введення</string>
     <string name="medical_entry_date_started">Приймає з</string>
+    <string name="medical_entry_nutrients_hint">Що містить одна одиниця, як зазначено на етикетці. Вони зберігаються в записі як складники ліків. Якщо відстежувати їх у розділі «Ліки», кожна прийнята доза додасть їх до «Харчування».</string>
     <string name="medical_entry_date_ended">Приймає до</string>
     <string name="medical_entry_end_before_start">Приймання ліків не може закінчитися раніше, ніж почалося.</string>
     <string name="medical_entry_dosage_invalid">Доза, кількість разів та інтервал мають бути числами, більшими за нуль.</string>

@@ -2005,6 +2005,7 @@
     <string name="medical_entry_status">Tila</string>
     <string name="medical_entry_date_given">Antopäivä</string>
     <string name="medical_entry_date_started">Käytössä alkaen</string>
+    <string name="medical_entry_nutrients_hint">Mitä yksi yksikkö sisältää, kuten pakkausmerkinnöissä. Ne tallennetaan merkintään lääkkeen ainesosina. Kun seuraat lääkettä Lääkkeet-osiossa, jokainen otettu annos lisää ne Ravintoon.</string>
     <string name="medical_entry_date_ended">Käytössä asti</string>
     <string name="medical_entry_end_before_start">Lääkitys ei voi päättyä ennen alkamistaan.</string>
     <string name="medical_entry_dosage_invalid">Annoksen, kertojen ja välin on oltava nollaa suurempia lukuja.</string>

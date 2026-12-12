@@ -10,6 +10,8 @@ import org.junit.Test
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicalRecordsRepository
 import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
+import tech.mmarca.openvitals.domain.medical.ManualRecordDraft
+import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.medication.MedicationOrigin
 import tech.mmarca.openvitals.domain.model.MedicalCategory
 import tech.mmarca.openvitals.domain.model.MedicalRecordRef
@@ -148,6 +150,34 @@ class MedicationEditorViewModelTest {
         assertThat(form.times).isEqualTo(MedicationEditorUiState().times)
         val saved = repository.stored.getValue("new-id").medication
         assertThat(saved.origin).isEqualTo(MedicationOrigin("https://portal.example/fhir", "MedicationRequest", "rx-7"))
+    }
+
+    @Test
+    fun `tracking a record takes the nutrients of its own Medication, and none from another source's drug ingredients`() = runTest {
+        val vitaminD = ManualRecordDraft(
+            ManualRecordKind.MEDICATION,
+            name = "Vitamin D3",
+            date = LocalDate.of(2026, 2, 1),
+            nutrients = mapOf(NutritionNutrient.VITAMIN_D to 0.000025),
+        )
+        medicalRecords.add("manual", "MedicationStatement", "rec-2", ManualFhirWriter.resource(vitaminD, "rec-2", Today).toString())
+        medicalRecords.add("manual", "Medication", "rec-2", ManualFhirWriter.medication(vitaminD, "rec-2").toString(), MedicalCategory.MEDICATIONS)
+        medicalRecords.add(
+            "portal", "Medication", "m9",
+            """{"resourceType":"Medication","id":"m9","code":{"text":"Salbutamol"},"ingredient":[{"itemCodeableConcept":""" +
+                """{"coding":[{"system":"http://snomed.info/sct","code":"372897005"}]},"strength":{"numerator":{"value":100,"code":"ug"}}}]}""",
+            MedicalCategory.MEDICATIONS,
+        )
+
+        val tracked = tracking("manual", "MedicationStatement", "rec-2")
+        val form = tracked.uiState.value
+        tracked.save()
+        val other = tracking("portal", "MedicationRequest", "rx-7").uiState.value
+
+        assertThat(form.name).isEqualTo("Vitamin D3")
+        assertThat(form.nutrientRows.map { it.nutrient to it.amountText }).containsExactly(NutritionNutrient.VITAMIN_D to "25")
+        assertThat(repository.stored.getValue("rec-2").medication.nutrients).containsExactly(NutritionNutrient.VITAMIN_D, 0.000025)
+        assertThat(other.nutrientRows).isEmpty()
     }
 
     @Test

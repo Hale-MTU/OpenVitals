@@ -1411,6 +1411,7 @@
     <string name="medical_entry_status">Stato</string>
     <string name="medical_entry_date_given">Data di somministrazione</string>
     <string name="medical_entry_date_started">Lo prendo dal</string>
+    <string name="medical_entry_nutrients_hint">Ciò che contiene un\'unità, come riportato in etichetta. Vengono salvati nel record come ingredienti del farmaco. Se lo segui in Farmaci, ogni dose assunta li aggiunge a Nutrizione.</string>
     <string name="medical_entry_date_ended">Lo prendo fino al</string>
     <string name="medical_entry_end_before_start">Un farmaco non può finire prima di iniziare.</string>
     <string name="medical_entry_dosage_invalid">La dose, le volte e l\'intervallo devono essere numeri maggiori di zero.</string>

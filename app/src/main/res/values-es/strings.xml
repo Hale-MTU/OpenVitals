@@ -1413,6 +1413,7 @@
     <string name="medical_entry_status">Estado</string>
     <string name="medical_entry_date_given">Fecha de administración</string>
     <string name="medical_entry_date_started">Lo tomo desde</string>
+    <string name="medical_entry_nutrients_hint">Lo que contiene una unidad, tal como lo indica la etiqueta. Se guardan en el registro como ingredientes del medicamento. Si lo sigues en Medicamentos, cada dosis que tomes los suma a Nutrición.</string>
     <string name="medical_entry_date_ended">Lo tomo hasta</string>
     <string name="medical_entry_end_before_start">Un medicamento no puede terminar antes de empezar.</string>
     <string name="medical_entry_dosage_invalid">La dosis, las veces y el intervalo deben ser números mayores que cero.</string>

@@ -20,6 +20,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.resolve
+import tech.mmarca.openvitals.features.manualentry.nutrition.MedicationNutrientsCard
 import tech.mmarca.openvitals.healthconnect.HealthConnectFeature
 import tech.mmarca.openvitals.healthconnect.openHealthConnectPermissionSettings
 import tech.mmarca.openvitals.ui.components.DeclareAppBar
@@ -83,6 +84,17 @@ fun MedicalRecordEntryScreen(viewModel: MedicalRecordEntryViewModel, onDone: () 
                         item { MedicalOwnerCard(state.owner, viewModel::updateOwner) }
                     }
                     item { MedicalRecordEntryFields(draft, state.directory, LocalDate.now(), viewModel::update, viewModel::forget) }
+                    if (draft.kind.hasDosage) {
+                        item {
+                            MedicationNutrientsCard(
+                                rows = state.nutrientRows,
+                                hint = stringResource(R.string.medical_entry_nutrients_hint),
+                                onAdd = viewModel::addNutrient,
+                                onAmountChange = viewModel::setNutrientAmount,
+                                onRemove = viewModel::removeNutrient,
+                            )
+                        }
+                    }
                     if (state.takesReminder) {
                         item {
                             VisitFollowUpCard(

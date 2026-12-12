@@ -1953,6 +1953,7 @@
     <string name="medical_entry_status">Статус</string>
     <string name="medical_entry_date_given">Дата введения</string>
     <string name="medical_entry_date_started">Принимаю с</string>
+    <string name="medical_entry_nutrients_hint">Что содержит одна единица, как указано на этикетке. Они сохраняются в записи как компоненты лекарства. Если отслеживать его в разделе «Лекарства», каждая принятая доза добавит их в «Питание».</string>
     <string name="medical_entry_date_ended">Принимаю до</string>
     <string name="medical_entry_end_before_start">Приём лекарства не может закончиться раньше, чем начался.</string>
     <string name="medical_entry_dosage_invalid">Доза, число раз и интервал должны быть числами больше нуля.</string>

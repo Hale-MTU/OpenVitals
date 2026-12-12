@@ -26,8 +26,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -37,6 +43,7 @@ import tech.mmarca.openvitals.domain.model.NutrientLabelUnit
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.model.labelUnit
 import tech.mmarca.openvitals.features.nutrition.titleRes
+import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsSurface
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
@@ -246,3 +253,65 @@ private fun nutrientAmountLabel(nutrient: NutritionNutrient): String =
         NutrientLabelUnit.MILLIGRAM -> stringResource(R.string.nutrient_amount_milligrams)
         NutrientLabelUnit.MICROGRAM -> stringResource(R.string.nutrient_amount_micrograms)
     }
+
+/**
+ * What one unit of a medication holds: a card of nutrient rows, the chooser to add one, [hint]
+ * under the title, and [problem] when the last save was refused for an amount. The medication
+ * form and the medical record form share it.
+ */
+@Composable
+internal fun MedicationNutrientsCard(
+    rows: List<NutrientInputRow>,
+    hint: String,
+    onAdd: (NutritionNutrient) -> Unit,
+    onAmountChange: (NutritionNutrient, String) -> Unit,
+    onRemove: (NutritionNutrient) -> Unit,
+    modifier: Modifier = Modifier,
+    problem: String? = null,
+) {
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    val resources = LocalResources.current
+    val available = remember(rows, resources) {
+        val chosen = rows.map { it.nutrient }.toSet()
+        NutritionNutrient.entries.filterNot { it in chosen }.sortedWith(nutrientTitleComparator(resources))
+    }
+    OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            Text(text = stringResource(R.string.food_nutrients), style = MaterialTheme.typography.titleMedium)
+            Text(text = hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            rows.forEach { row ->
+                NutrientAmountRow(
+                    row = row,
+                    onAmountChanged = { amount -> onAmountChange(row.nutrient, amount) },
+                    onRemove = { onRemove(row.nutrient) },
+                )
+            }
+            problem?.let { Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+            AddNutrientButton(enabled = available.isNotEmpty(), onClick = { choosing = true })
+        }
+    }
+    if (choosing) {
+        NutrientChooserDialog(
+            availableNutrients = available,
+            onDismiss = { choosing = false },
+            onSelectNutrient = { nutrient ->
+                choosing = false
+                onAdd(nutrient)
+            },
+        )
+    }
+}
+
+/** The rows for what [nutrients] holds, in the order of the nutrients, each as its label prints it. */
+internal fun Map<NutritionNutrient, Double>.toMedicationNutrientRows(): List<NutrientInputRow> =
+    entries.sortedBy { it.key.ordinal }.map { (nutrient, value) -> NutrientInputRow(nutrient, nutrient.inputText(value)) }
+
+/** [rows] with a row for [nutrient], last and empty, unless it has one. */
+internal fun List<NutrientInputRow>.adding(nutrient: NutritionNutrient): List<NutrientInputRow> =
+    if (any { it.nutrient == nutrient }) this else this + NutrientInputRow(nutrient)
+
+internal fun List<NutrientInputRow>.withAmount(nutrient: NutritionNutrient, amount: String): List<NutrientInputRow> =
+    map { if (it.nutrient == nutrient) it.copy(amountText = amount) else it }
+
+internal fun List<NutrientInputRow>.without(nutrient: NutritionNutrient): List<NutrientInputRow> =
+    filterNot { it.nutrient == nutrient }

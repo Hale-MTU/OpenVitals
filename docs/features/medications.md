@@ -76,13 +76,14 @@ A medication with nutrients lists them, a line each in the unit its label uses, 
 
 ## Nutrients
 
-A vitamin or mineral taken as a medication counts in Nutrition ([issue #445](https://github.com/Hale-MTU/OpenVitals/issues/445)). The editor's Nutrients card uses the same picker as a food or a drink: a nutrient, then its amount in one unit of a dose, in the unit the label prints (µg for vitamin D, mg for magnesium).
+A vitamin or mineral taken as a medication counts in Nutrition ([issue #445](https://github.com/Hale-MTU/OpenVitals/issues/445)). The editor's Nutrients card uses the same picker as a food or a drink: a nutrient, then its amount in one unit of a dose, in the unit the label prints (µg for vitamin D, mg for magnesium). A medication or a prescription typed in [medical records](medical-records.md#adding-a-record-by-hand) has the same card; **Track this medication** brings its nutrients here.
 
 - **A dose marked as taken** (on the medications screen, or with the reminder's Taken button) writes one Health Connect nutrition record: the nutrients of one unit times the units taken, at the time it was taken, under the medication's name. It counts on the Nutrition screen, in the health report and in other apps that read nutrition, as a logged food does. So the nutrients are not logged a second time there.
 - **Changing a dose's time or amount** rewrites its record. **Taking a dose back or skipping it** deletes it. Each dose has its own client id, `openvitals_medication_<id>_<slot>`, which keeps the record off the drink screens.
 - **Changing a medication's nutrients** applies to the doses taken from then on. A dose taken before keeps what it wrote, as a logged food keeps its portion.
 - **Deleting a medication** leaves the records its doses wrote: they are nutrition taken. Each can still be deleted from the Nutrition screen, like a logged food.
 - **No permission, no record.** Without permission to write nutrition the dose is logged and nothing is written; the medication's page offers to grant it. A medication with no nutrients makes no Health Connect call.
+- **In medical records.** The medication's record holds them too, as the ingredients of a FHIR Medication of its own that the record points at. See [The Medical Record](#the-medical-record).
 - **Another phone.** A dose synced from another phone writes nothing: the record that phone wrote comes over with its Health Connect records, when nutrition is selected. Undoing a dose on one phone does not delete the copy on the other, as with any synced record.
 
 ## The Medical Record
@@ -92,6 +93,7 @@ Where Health Connect offers medical records, a tracked medication is kept there 
 - The record says the name, the status (intended, active, completed, stopped), the first and last day, the note, the schedule in words, the times of day, the days of the week, and "as needed".
 - A dose is written as an amount only for tablets, capsules and suppositories with a plain strength: the units taken times what one holds.
 - A cycle is written in words alone: the record format cannot say days on and days off.
+- Nutrients are written as the ingredients of a FHIR Medication with the medication's id, each with its strength per one unit, and the record points at it with `medicationReference`. Deleting the medication deletes both.
 - The schedule's history, the reminders and the dose log stay in the app.
 
 The medication's page shows where this stands: in medical records, missing the write permission (with a way to grant it), waiting until medical records know the owner's name, or failed (with a way to try again). The tracker never waits on the record and never fails with it.

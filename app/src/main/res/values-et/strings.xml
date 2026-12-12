@@ -1402,6 +1402,7 @@
     <string name="medical_entry_status">Olek</string>
     <string name="medical_entry_date_given">Manustamise kuupäev</string>
     <string name="medical_entry_date_started">Võtan alates</string>
+    <string name="medical_entry_nutrients_hint">Mida üks ühik sisaldab, nagu etiketil kirjas. Need salvestatakse kirjesse ravimi koostisosadena. Kui jälgid ravimit vaates Ravimid, lisab iga võetud annus need toitumisse.</string>
     <string name="medical_entry_date_ended">Võtan kuni</string>
     <string name="medical_entry_end_before_start">Ravim ei saa lõppeda enne algust.</string>
     <string name="medical_entry_dosage_invalid">Annus, kordade arv ja intervall peavad olema nullist suuremad arvud.</string>

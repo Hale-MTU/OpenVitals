@@ -1987,6 +1987,7 @@
     <string name="medical_entry_status">ステータス</string>
     <string name="medical_entry_date_given">接種日</string>
     <string name="medical_entry_date_started">服用開始日</string>
+    <string name="medical_entry_nutrients_hint">1単位あたりの量です（ラベルの表示どおり）。記録には薬の成分として保存されます。服薬で記録すると、服用した各回の量が栄養に加算されます。</string>
     <string name="medical_entry_date_ended">服用終了日</string>
     <string name="medical_entry_end_before_start">服用終了日を開始日より前にすることはできません。</string>
     <string name="medical_entry_dosage_invalid">1回量、回数、間隔には 0 より大きい数値を入力してください。</string>
