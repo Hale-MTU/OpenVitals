@@ -462,6 +462,23 @@ class ActivityWorkoutExportTest {
         assertTrue(records.none { it.values.containsKey(FitRecordLatitude) })
     }
 
+    @Test fun `fit stops come back as zero speed, and a file that never moved brings no speed`() {
+        fun roundTrip(speeds: List<Double>): List<Double> {
+            val output = ByteArrayOutputStream()
+            writeActivityWorkoutFit(
+                workout = workout(),
+                series = ActivityWorkoutSeries(
+                    speed = speeds.mapIndexed { second, value -> speed("2026-05-26T08:40:0${second}Z", value) },
+                ),
+                output = output,
+            )
+            return FitRouteParser.parse(output.toByteArray()).bleSamples.speedSamples.map { it.metersPerSecond }
+        }
+
+        assertEquals(listOf(3.0, 0.0, 2.5), roundTrip(listOf(3.0, 0.0, 2.5)))
+        assertEquals(emptyList<Double>(), roundTrip(listOf(0.0, 0.0)))
+    }
+
     @Test fun `routeless fit writes no position even for a workout that has a route`() {
         val output = ByteArrayOutputStream()
         val withRoute = workout().copy(
