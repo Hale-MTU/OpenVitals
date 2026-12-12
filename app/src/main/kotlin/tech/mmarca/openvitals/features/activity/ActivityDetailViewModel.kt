@@ -44,7 +44,10 @@ import tech.mmarca.openvitals.domain.preferences.ActivitySplitDistance
 import tech.mmarca.openvitals.navigation.ACTIVITY_DETAIL_ID_ARG
 import javax.inject.Inject
 import java.time.ZoneId
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -95,6 +98,12 @@ internal data class ActivityDetailUiState(
     /** The run's dynamics from a watch's motion sensors (OpenWatch); null for most sessions. */
     val runDynamics: ActivityRunDynamics? = null,
 
+    /** The workout against the mean of the ones like it before it; null with fewer than three. */
+    val comparison: WorkoutComparison? = null,
+
+    /** What the workout's own data says, a few plain observations. */
+    val insights: List<WorkoutInsight> = emptyList(),
+
     val error: ScreenError? = null,
 )
 
@@ -118,6 +127,7 @@ internal class ActivityDetailViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ActivityDetailUiState())
     val uiState: StateFlow<ActivityDetailUiState> = _uiState.asStateFlow()
     private val loadCoordinator = LoadCoordinator()
+    private var comparisonJob: Job? = null
 
     init {
         load()
@@ -139,6 +149,7 @@ internal class ActivityDetailViewModel @Inject constructor(
                 .onSuccess { loaded ->
                     if (!isCurrent) return@load
                     _uiState.value = loaded
+                    loaded.workout?.let { launchComparison(it) }
                 }
                 .onFailure {
                     if (!isCurrent) return@load
@@ -194,7 +205,7 @@ internal class ActivityDetailViewModel @Inject constructor(
             }
             val runDynamics = async(dispatchers.io) {
                 runDynamicsRepository?.let { repo ->
-                    runCatchingCancellable { loadActivityRunDynamics(repo, workout.startTime) }.getOrNull()
+                    runCatchingCancellable { loadActivityRunDynamics(repo, workout.startTime, workout.endTime) }.getOrNull()
                 }
             }
             val linkedPlan = async {
@@ -219,6 +230,7 @@ internal class ActivityDetailViewModel @Inject constructor(
                     speedSamples = speed,
                     cadenceSamples = cadence,
                 )
+                val zoneTime = heartRateZoneTime(heartRate, profile, calibration, zoneHeartRates.await())
                 ActivityDetailUiState(
                     isLoading = false,
                     workout = backfilledWorkout,
@@ -230,12 +242,46 @@ internal class ActivityDetailViewModel @Inject constructor(
                     coMapsSamples = loadedCoMapsSamples,
                     elevationSamples = elevationProfile(backfilledWorkout.route),
                     heartRateRecovery = recovery,
-                    heartRateZones = heartRateZoneTime(heartRate, profile, calibration, zoneHeartRates.await()),
+                    heartRateZones = zoneTime,
                     linkedPlan = plan,
                     runDynamics = runDynamics.await(),
                 ).withSplitsCutAt(splitDistanceMeters)
             }
         }
+    }
+
+    /**
+     * The comparison with the usual workout, after the screen has opened: it reads each earlier
+     * workout's figures, which takes seconds the screen should not wait for. A failure leaves
+     * the screen as it is, without the comparison; a new load cancels the one still running.
+     */
+    private fun launchComparison(workout: ExerciseData) {
+        comparisonJob?.cancel()
+        comparisonJob = viewModelScope.launch {
+            val comparison = runCatchingCancellable {
+                compareWithUsual(workout, loadComparableWorkouts(workout))
+            }.getOrNull() ?: return@launch
+            _uiState.update { current ->
+                if (current.workout?.id != workout.id) current else current.copy(comparison = comparison).withInsights()
+            }
+        }
+    }
+
+    /**
+     * The latest workouts like [workout] before it, read the way [workout] was ([ActivityRepository.loadWorkout]),
+     * so both sides of the comparison carry the same figures. The sessions alone come first, which the local copy
+     * answers; a session's figures cost an aggregate each, so only the latest [COMPARISON_CANDIDATES] of its type
+     * are read in full. A workout that cannot be read is left out, never the rest.
+     */
+    private suspend fun loadComparableWorkouts(workout: ExerciseData): List<ExerciseData> = coroutineScope {
+        val zone = ZoneId.systemDefault()
+        val candidates = repository.loadWorkouts(
+            comparisonWindowStart(workout).atZone(zone).toLocalDate(),
+            workout.startTime.atZone(zone).toLocalDate(),
+        ).filter(workout::isEarlierOfType).sortedByDescending { it.startTime }.take(COMPARISON_CANDIDATES)
+        candidates.map { earlier ->
+            async { runCatchingCancellable { repository.loadWorkout(earlier.id) }.getOrNull() }
+        }.awaitAll().filterNotNull().filter(workout::isComparable).take(COMPARED_WORKOUTS)
     }
 
     fun deleteActivity(onDeleted: () -> Unit = {}) {
@@ -314,16 +360,18 @@ internal class ActivityDetailViewModel @Inject constructor(
         viewModelScope.launch {
             splitPreferences.activitySplitDistanceMetersFlow.collect { meters ->
                 val normalized = ActivitySplitDistance.normalize(meters)
-                val state = _uiState.value
-                if (state.splitDistanceMeters == normalized && state.workout == null) return@collect
-                val recut = withContext(dispatchers.default) { state.withSplitsCutAt(normalized) }
-                // A load that finished meanwhile already cut its own splits at this distance.
-                _uiState.update { current -> if (current === state) recut else current }
+                // Set only over the state it was cut from: when a write came between (a load, the
+                // comparison), cut again from that one.
+                do {
+                    val state = _uiState.value
+                    if (state.splitDistanceMeters == normalized && state.workout == null) return@collect
+                    val recut = withContext(dispatchers.default) { state.withSplitsCutAt(normalized) }
+                } while (!_uiState.compareAndSet(state, recut))
             }
         }
     }
 
-    /** The state with its splits re-cut at [splitDistanceMeters]. */
+    /** The state with its splits re-cut at [splitDistanceMeters], and the insights read from them. */
     private fun ActivityDetailUiState.withSplitsCutAt(
         splitDistanceMeters: Double,
     ): ActivityDetailUiState {
@@ -351,8 +399,26 @@ internal class ActivityDetailViewModel @Inject constructor(
             slowestSplitPaceSeconds = slowestSplitPaceSeconds(splits),
             fastestSplitPaceSeconds = fastestSplitPaceSeconds(splits),
             splitSpeedTrace = splitSpeedTrace(recordedSpeed = speedSamples, splits = splits),
-        )
+        ).withInsights()
     }
+}
+
+/**
+ * The state with its insights read again from its splits, zones and comparison. The workout is the
+ * sample-backfilled one, so its cadence is there when the session's own aggregate was missing.
+ */
+private fun ActivityDetailUiState.withInsights(): ActivityDetailUiState {
+    val workout = workout ?: return copy(insights = emptyList())
+    return copy(
+        insights = workoutInsights(
+            // The pacing sentences and tips speak of running.
+            splits = if (workout.isRun()) splits else ActivitySplits.none(),
+            zoneTime = heartRateZones,
+            comparison = comparison,
+            runCadenceSpm = workout.averageStepsCadenceRate?.takeIf { workout.isRun() },
+            impactAsymmetryPercent = runDynamics?.summary?.impactAsymmetryPercent,
+        ),
+    )
 }
 
 /**
@@ -379,3 +445,13 @@ private fun heartRateZoneTime(
     val bounds = HeartRateZones.boundsOf(manual, basis) ?: return null
     return ActivityHeartRateZoneTime(bounds, HeartRateZones.timeInZones(samples, bounds.lowerBpm))
 }
+
+/** How many earlier workouts like this one the comparison's mean is taken over. */
+private const val COMPARED_WORKOUTS = 8
+
+/** How many earlier workouts of the type are read in full to find [COMPARED_WORKOUTS] of a like size. */
+private const val COMPARISON_CANDIDATES = 16
+
+private fun ExerciseData.isRun(): Boolean =
+    exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_RUNNING ||
+        exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL

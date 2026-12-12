@@ -40,6 +40,7 @@ import java.io.File
 import java.nio.charset.StandardCharsets
 import java.time.Duration
 import java.time.Instant
+import tech.mmarca.openvitals.domain.model.BleHeartRateSample
 import java.util.Base64
 import java.util.UUID
 import java.util.concurrent.Executors
@@ -177,6 +178,12 @@ data class ActivityRecordingState(
     val accumulatedRestMillis: Long = 0L,
     /** The plan being walked through, if any. */
     val planId: String? = null,
+    /** The goal set before the start, as [RecordingGoal] names it; null for none. */
+    val goal: String? = null,
+    /** Energy above rest so far for a calorie goal, estimated by the service; null for any other goal. */
+    val goalKcal: Double? = null,
+    /** When the goal was met; a pace goal met at 5 km stays met if the run goes on. Null until then. */
+    val goalReachedAt: Instant? = null,
     val planTitle: String? = null,
     val planSteps: List<ActivityPlanRunStep> = emptyList(),
     /** Index of the step in progress; == planSteps.size once every step is done. */
@@ -277,6 +284,8 @@ data class ActivityRecordingSnapshot(
     val hrrEffortEndedAt: Instant? = null,
     /** CoMaps guidance banked during the recording. App-local only; empty unless enabled. */
     val coMapsNavigationSamples: List<CoMapsNavigationSnapshot> = emptyList(),
+    /** The goal and whether it was met, as a note ("Goal 30 min, reached"); null for no goal. */
+    val goalNote: String? = null,
 )
 
 @Singleton
@@ -374,12 +383,30 @@ class ActivityRecordingController @Inject constructor(
     fun startRecording(activityType: ActivityEntryType, initialFix: Location?): Boolean =
         startRecording(activityType, initialFix, repetitionRestSeconds = 0L)
 
+    /** The goal for the next start; taken by one that starts, and kept by one that fails, as its chip still shows it. */
+    var pendingGoal: String? = null
+
     fun startRecording(
         activityType: ActivityEntryType,
         initialFix: Location?,
         repetitionRestSeconds: Long,
         // Record a GPS-capable activity without GPS: duration and heart rate only.
         withoutGps: Boolean = false,
+    ): Boolean {
+        val goal = pendingGoal
+        val started = startRecordingOf(activityType, initialFix, repetitionRestSeconds, withoutGps)
+        if (started) {
+            pendingGoal = null
+            if (goal != null) updateAndPersist(_state.value.copy(goal = goal))
+        }
+        return started
+    }
+
+    private fun startRecordingOf(
+        activityType: ActivityEntryType,
+        initialFix: Location?,
+        repetitionRestSeconds: Long,
+        withoutGps: Boolean,
     ): Boolean =
         if (activityType.supportsGpsRoute && !withoutGps) {
             startGpsRecording(activityType, initialFix)
@@ -1031,6 +1058,7 @@ class ActivityRecordingController @Inject constructor(
             // Only with heart rate behind it, or the rest segment claims a measurement never taken.
             hrrEffortEndedAt = if (bleSamples.heartRateSamples.isEmpty()) null else hrrEffortEndedAt,
             coMapsNavigationSamples = coMapsSamples,
+            goalNote = goalNote(end),
         )
     }
 
@@ -1406,6 +1434,19 @@ class ActivityRecordingController @Inject constructor(
         _state.value = ActivityRecordingState()
     }
 
+    /** The live energy estimate of a calorie goal; kept with the state, written at the persist rate. */
+    fun setGoalKcal(kcal: Double) {
+        updateAndPersist(_state.value.copy(goalKcal = kcal), throttlePersist = true)
+    }
+
+    /** The goal was met at [at]; the first time counts. */
+    fun markGoalReached(at: Instant) {
+        if (_state.value.goalReachedAt == null) updateAndPersist(_state.value.copy(goalReachedAt = at))
+    }
+
+    /** The heart rate the sensors recorded so far, for a live estimate made the way the saved workout's is. */
+    fun recordedHeartRateSamples(): List<BleHeartRateSample> = bleSensorCoordinator.currentSampleBuffer().heartRateSamples
+
     private var lastMetadataPersistMillis = 0L
 
     private fun updateAndPersist(
@@ -1769,6 +1810,9 @@ internal const val KeyRestStartedAt = "rest_started_at"
 internal const val KeyAccumulatedRestMillis = "accumulated_rest_millis"
 internal const val KeyPlanId = "plan_id"
 internal const val KeyPlanTitle = "plan_title"
+internal const val KeyGoal = "goal"
+internal const val KeyGoalKcal = "goal_kcal"
+internal const val KeyGoalReachedAt = "goal_reached_at"
 internal const val KeyPlanSteps = "plan_steps"
 internal const val KeyPlanStepIndex = "plan_step_index"
 internal const val KeyLastAccuracyMeters = "last_accuracy_meters"

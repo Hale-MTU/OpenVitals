@@ -49,7 +49,11 @@ import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.RecordingPreferences
 import tech.mmarca.openvitals.data.repository.contract.UnitPreferences
 import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
+import tech.mmarca.openvitals.data.repository.contract.BodyEnergyCalibrationPreferences
 import tech.mmarca.healthcalculations.preferences.BodyProfile
+import tech.mmarca.openvitals.features.manualentry.activity.recording.RecordingGoalChoices
+import tech.mmarca.openvitals.features.manualentry.activity.recording.loadRecordingGoalChoices
+import tech.mmarca.openvitals.features.manualentry.activity.recording.notesWithGoal
 import tech.mmarca.healthcalculations.model.ActivityRecordingLap
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
 import tech.mmarca.openvitals.domain.model.CoMapsNavigationState
@@ -85,6 +89,7 @@ class ActivityEntryViewModel(
     private val markerRepository: ActivityMarkerRepository? = null,
     private val coMapsNavigationRepository: CoMapsNavigationRepository? = null,
     private val bodyProfilePreferences: BodyProfilePreferences? = null,
+    private val calibrationPreferences: BodyEnergyCalibrationPreferences? = null,
     private val clock: Clock = Clock.systemDefaultZone(),
     private val editActivityId: String? = null,
     private val launchMode: String? = null,
@@ -106,6 +111,7 @@ class ActivityEntryViewModel(
         markerRepository: ActivityMarkerRepository,
         coMapsNavigationRepository: CoMapsNavigationRepository,
         bodyProfilePreferences: BodyProfilePreferences,
+        calibrationPreferences: BodyEnergyCalibrationPreferences,
         savedStateHandle: SavedStateHandle,
         @ApplicationContext context: Context,
     ) : this(
@@ -120,6 +126,7 @@ class ActivityEntryViewModel(
         markerRepository = markerRepository,
         coMapsNavigationRepository = coMapsNavigationRepository,
         bodyProfilePreferences = bodyProfilePreferences,
+        calibrationPreferences = calibrationPreferences,
         clock = Clock.systemDefaultZone(),
         editActivityId = savedStateHandle[ACTIVITY_ENTRY_ID_ARG],
         launchMode = savedStateHandle[ACTIVITY_ENTRY_MODE_ARG],
@@ -982,6 +989,24 @@ class ActivityEntryViewModel(
         recorder.prepareRecordingDashboard(currentState.selectedActivityType)
     }
 
+    private val _recordingGoalChoices = MutableStateFlow(RecordingGoalChoices())
+
+    /** The goals the profile allows on the recording setup ([loadRecordingGoalChoices]); read when the setup shows. */
+    internal val recordingGoalChoices: StateFlow<RecordingGoalChoices> = _recordingGoalChoices.asStateFlow()
+
+    fun refreshRecordingGoalChoices() {
+        val profile = bodyProfilePreferences?.bodyProfile() ?: return
+        val calibration = calibrationPreferences?.bodyEnergyCalibration()
+        viewModelScope.launch {
+            _recordingGoalChoices.value = loadRecordingGoalChoices(profile, calibration, heartRepository, clock.instant(), clock.zone)
+        }
+    }
+
+    /** The goal chosen on the setup screen, taken by the next start. */
+    fun selectRecordingGoal(goal: String?) {
+        activityRecorder?.pendingGoal = goal
+    }
+
     fun startGpsRecording(
         initialFix: Location? = null,
         repetitionRestSeconds: Long = 0L,
@@ -1221,6 +1246,7 @@ class ActivityEntryViewModel(
                 isRecordingDraft = true,
                 recordedBleSamples = snapshot.bleSamples,
                 recordedCoMapsSamples = snapshot.coMapsNavigationSamples,
+                notesText = notesWithGoal(_uiState.value.notesText, snapshot.goalNote),
             )
         } else {
             applyRecordingWithoutRoute(snapshot, units)
@@ -1493,6 +1519,7 @@ class ActivityEntryViewModel(
             repetitionSets = recordedSets.takeIf { it.isNotEmpty() } ?: listOf(ActivityRepetitionSetInput()),
             recordedBleSamples = snapshot.bleSamples,
             recordedRecoveryStartTime = snapshot.hrrEffortEndedAt,
+            notesText = notesWithGoal(currentState.notesText, snapshot.goalNote),
             entryError = null,
             detailError = null,
             validationErrors = emptySet(),

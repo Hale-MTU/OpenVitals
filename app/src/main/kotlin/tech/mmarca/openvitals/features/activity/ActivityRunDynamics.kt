@@ -24,9 +24,16 @@ internal data class ActivityRunDynamics(
     }
 }
 
-/** Null when no run's dynamics match the session that started at [sessionStart]. */
-internal suspend fun loadActivityRunDynamics(repository: RunDynamicsRepository, sessionStart: Instant): ActivityRunDynamics? {
-    val minutes = repository.minutesOf(sessionStart)
+/**
+ * Null when no run's dynamics match the session that started at [sessionStart]. Minutes from [sessionEnd] on are
+ * left out of the card and the charts alike: a session trimmed after the watch stopped is the trimmed one.
+ */
+internal suspend fun loadActivityRunDynamics(
+    repository: RunDynamicsRepository,
+    sessionStart: Instant,
+    sessionEnd: Instant,
+): ActivityRunDynamics? {
+    val minutes = repository.minutesOf(sessionStart).filter { it.minuteStart.isBefore(sessionEnd) }
     val summary = RunningDynamics.summarize(minutes) ?: return null
     val earlier = repository
         .runsBetween(sessionStart.minus(ActivityRunDynamics.BASELINE), sessionStart.minusSeconds(RunDynamicsRepository.MATCH_SECONDS))

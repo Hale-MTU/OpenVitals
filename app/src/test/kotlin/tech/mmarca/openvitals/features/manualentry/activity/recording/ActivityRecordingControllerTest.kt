@@ -203,6 +203,20 @@ class ActivityRecordingControllerTest {
         assertNotNull(recorder.state.value.errorMessage)
     }
 
+    @Test fun `a start that fails keeps the goal for the next one`() {
+        mockkObject(ActivityRecordingController.Companion)
+        every { ActivityRecordingController.hasNotificationPermission(any()) } returns false
+        val recorder = controller()
+        recorder.pendingGoal = "time:1800"
+
+        assertFalse(recorder.startRecording(stationaryBike, null))
+        every { ActivityRecordingController.hasNotificationPermission(any()) } returns true
+        assertTrue(recorder.startRecording(stationaryBike, null))
+
+        assertEquals("time:1800", recorder.state.value.goal)
+        assertNull(recorder.pendingGoal)
+    }
+
     @Test fun `finishRecording snapshots the session and hands back the BLE buffer`() {
         val recorder = controller()
         recorder.startRecording(stationaryBike, null)

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.activity
 
+import tech.mmarca.openvitals.ui.theme.Spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -124,35 +125,43 @@ internal fun MetricsCard(
 ) {
     val movingDurationMs = workout.movingDurationMs()
     val exerciseType = workout.exerciseType
+    val notAvailable = stringResource(R.string.not_available)
+    val cells = mutableListOf<Pair<String, String>>()
+    // A cell of the grid, or nothing: shown with a value, or when its absence matters; see [isMetricRelevant].
+    fun metricCell(label: String, value: String?, metric: ActivityDetailMetric, exerciseType: Int) {
+        if (showsMetricRow(hasValue = value != null, metric = metric, exerciseType = exerciseType)) {
+            cells += label to (value ?: notAvailable)
+        }
+    }
     DetailSectionCard(title = stringResource(R.string.detail_metrics), modifier = modifier) {
-        MetricRow(
+        metricCell(
             label = stringResource(R.string.detail_duration),
             value = unitFormatter.duration(workout.durationMs),
             metric = ActivityDetailMetric.DURATION,
             exerciseType = exerciseType,
         )
         if (workout.pausedDurationMs() > 0L) {
-            MetricRow(
+            metricCell(
                 label = stringResource(R.string.detail_moving_time),
                 value = unitFormatter.duration(movingDurationMs),
                 metric = ActivityDetailMetric.MOVING_TIME,
                 exerciseType = exerciseType,
             )
         }
-        MetricRow(
+        metricCell(
             label = stringResource(R.string.metric_steps),
             value = workout.steps?.let { unitFormatter.count(it) },
             metric = ActivityDetailMetric.STEPS,
             exerciseType = exerciseType,
         )
-        MetricRow(
+        metricCell(
             label = stringResource(R.string.metric_distance),
             value = workout.totalDistanceMeters?.let { unitFormatter.distance(it).text },
             metric = ActivityDetailMetric.DISTANCE,
             exerciseType = exerciseType,
         )
         // Pace is not even computed when irrelevant: "13:07 min/km" for a ride is speed misdressed.
-        MetricRow(
+        metricCell(
             label = stringResource(R.string.metric_average_pace),
             value = if (isMetricRelevant(ActivityDetailMetric.AVERAGE_PACE, exerciseType)) {
                 workout.averagePace(unitFormatter)?.text
@@ -162,43 +171,43 @@ internal fun MetricsCard(
             metric = ActivityDetailMetric.AVERAGE_PACE,
             exerciseType = exerciseType,
         )
-        MetricRow(
+        metricCell(
             label = stringResource(R.string.metric_average_speed),
             value = workout.averageSpeed(unitFormatter)?.text,
             metric = ActivityDetailMetric.AVERAGE_SPEED,
             exerciseType = exerciseType,
         )
-        MetricRow(
+        metricCell(
             label = stringResource(R.string.metric_recorded_speed),
             value = workout.averageSpeedMetersPerSecond?.let { unitFormatter.speed(it).text },
             metric = ActivityDetailMetric.RECORDED_SPEED,
             exerciseType = exerciseType,
         )
-        MetricRow(
+        metricCell(
             label = stringResource(R.string.metric_average_heart_rate),
             value = workout.averageHeartRateBpm?.let { unitFormatter.heartRate(it).text },
             metric = ActivityDetailMetric.AVERAGE_HEART_RATE,
             exerciseType = exerciseType,
         )
-        MetricRow(
+        metricCell(
             label = stringResource(R.string.metric_average_power),
             value = workout.averagePowerWatts?.let { unitFormatter.power(it).text },
             metric = ActivityDetailMetric.AVERAGE_POWER,
             exerciseType = exerciseType,
         )
-        MetricRow(
+        metricCell(
             label = stringResource(R.string.metric_steps_cadence),
             value = workout.averageStepsCadenceRate?.let { unitFormatter.cadence(it).text },
             metric = ActivityDetailMetric.STEPS_CADENCE,
             exerciseType = exerciseType,
         )
-        MetricRow(
+        metricCell(
             label = stringResource(R.string.metric_cycling_cadence),
             value = workout.averageCyclingCadenceRpm?.let { unitFormatter.cadence(it).text },
             metric = ActivityDetailMetric.CYCLING_CADENCE,
             exerciseType = exerciseType,
         )
-        MetricRow(
+        metricCell(
             label = stringResource(R.string.metric_calories_burned),
             value = workout.totalCaloriesKcal?.let { calories ->
                 val value = unitFormatter.energy(calories).text
@@ -211,43 +220,46 @@ internal fun MetricsCard(
             metric = ActivityDetailMetric.CALORIES_BURNED,
             exerciseType = exerciseType,
         )
-        MetricRow(
+        metricCell(
             label = stringResource(R.string.metric_active_calories),
             value = workout.activeCaloriesKcal?.let { unitFormatter.energy(it).text },
             metric = ActivityDetailMetric.ACTIVE_CALORIES,
             exerciseType = exerciseType,
         )
-        MetricRow(
+        metricCell(
             label = stringResource(R.string.metric_wheelchair_pushes),
-            value = workout.wheelchairPushes?.let { unitFormatter.count(it) },
+            value = workout.wheelchairPushes?.takeIf { it > 0 }?.let { unitFormatter.count(it) },
             metric = ActivityDetailMetric.WHEELCHAIR_PUSHES,
             exerciseType = exerciseType,
         )
-        MetricRow(
+        metricCell(
             label = stringResource(R.string.metric_floors_climbed),
             value = workout.floorsClimbed?.let { unitFormatter.count(it) },
             metric = ActivityDetailMetric.FLOORS_CLIMBED,
             exerciseType = exerciseType,
         )
-        MetricRow(
+        metricCell(
             label = stringResource(R.string.metric_elevation_gained),
             value = workout.elevationGainedMeters?.let { unitFormatter.elevation(it).text },
             metric = ActivityDetailMetric.ELEVATION_GAINED,
             exerciseType = exerciseType,
         )
+        cells.chunked(3).forEach { row ->
+            Row(modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xs)) {
+                row.forEach { (label, value) ->
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
     }
-}
-
-/** One metrics row, or nothing: shown with a value, or when its absence matters; see [isMetricRelevant]. */
-@Composable
-private fun MetricRow(
-    label: String,
-    value: String?,
-    metric: ActivityDetailMetric,
-    exerciseType: Int,
-) {
-    if (!showsMetricRow(hasValue = value != null, metric = metric, exerciseType = exerciseType)) return
-    DetailRow(label, value ?: stringResource(R.string.not_available))
 }
 
 @Composable

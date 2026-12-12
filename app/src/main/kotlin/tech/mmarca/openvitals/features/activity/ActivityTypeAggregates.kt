@@ -13,6 +13,8 @@ data class ActivityTypeAggregate(
     val totalMovingDurationMs: Long,
     val averageMovingSpeedMetersPerSecond: Double?,
     val bestSpeedMetersPerSecond: Double?,
+    /** Speed of the later half of the workouts against the earlier half, in percent; null under [TREND_MIN_WORKOUTS] with a speed. */
+    val speedTrendPercent: Double? = null,
 )
 
 internal fun List<ExerciseData>.activityTypeAggregates(): List<ActivityTypeAggregate> =
@@ -48,12 +50,28 @@ internal fun List<ExerciseData>.activityTypeAggregates(): List<ActivityTypeAggre
                 totalMovingDurationMs = totalMovingDurationMs,
                 averageMovingSpeedMetersPerSecond = averageMovingSpeedMetersPerSecond,
                 bestSpeedMetersPerSecond = bestSpeedMetersPerSecond,
+                speedTrendPercent = speedTrendPercent(workouts),
             )
         }
         .sortedWith(
             compareByDescending<ActivityTypeAggregate> { it.totalDurationMs }
                 .thenBy { it.exerciseType },
         )
+
+internal const val TREND_MIN_WORKOUTS = 4
+
+/**
+ * How much faster the later half of [workouts] was than the earlier half, by the mean of each workout's own
+ * moving speed, in percent (negative: slower). Null with fewer than [TREND_MIN_WORKOUTS] that have a speed.
+ */
+internal fun speedTrendPercent(workouts: List<ExerciseData>): Double? {
+    val speeds = workouts.sortedBy { it.startTime }.mapNotNull { it.averageMovingSpeedMetersPerSecond()?.takeIf(Double::isFinite) }
+    if (speeds.size < TREND_MIN_WORKOUTS) return null
+    val half = speeds.size / 2
+    val before = speeds.take(half).average()
+    val after = speeds.takeLast(half).average()
+    return ((after - before) / before * 100.0).takeIf { it.isFinite() }
+}
 
 private fun ExerciseData.averageMovingSpeedMetersPerSecond(): Double? {
     val distanceMeters = totalDistanceMeters?.takeIf { it > 0.0 } ?: return null

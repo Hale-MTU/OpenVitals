@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -34,6 +35,8 @@ import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.core.presentation.resolve
 import tech.mmarca.healthcalculations.insights.ActivitySplits
+import tech.mmarca.healthcalculations.insights.SplitSource
+import tech.mmarca.healthcalculations.model.ActivityCadenceKind
 import tech.mmarca.healthcalculations.insights.HeartRateRecoveryReading
 import tech.mmarca.healthcalculations.model.ActivityCadenceSample
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
@@ -213,6 +216,8 @@ internal fun ActivityDetailScreen(
             cadenceSamples = state.cadenceSamples,
             powerSamples = state.powerSamples,
             runDynamics = state.runDynamics,
+            comparison = state.comparison,
+            insights = state.insights,
             markers = state.markers,
             coMapsSamples = state.coMapsSamples,
             splits = state.splits,
@@ -266,6 +271,8 @@ internal fun ActivityDetailContent(
     cadenceSamples: List<ActivityCadenceSample>,
     powerSamples: List<PowerSample> = emptyList(),
     runDynamics: ActivityRunDynamics? = null,
+    comparison: WorkoutComparison? = null,
+    insights: List<WorkoutInsight> = emptyList(),
     markers: List<ActivityRecordingMarker>,
     coMapsSamples: List<CoMapsNavigationSnapshot> = emptyList(),
     splits: ActivitySplits,
@@ -296,6 +303,7 @@ internal fun ActivityDetailContent(
     onShareWorkoutAsFitWithRoute: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val goal = remember(workout.notes) { WorkoutGoalResult.parse(workout.notes) }
     LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
         item {
             WorkoutSummaryCard(
@@ -307,6 +315,47 @@ internal fun ActivityDetailContent(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             )
+        }
+        item(key = "key-stats") {
+            WorkoutKeyStats(
+                workout = workout,
+                unitFormatter = unitFormatter,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+            )
+        }
+        if (comparison != null) {
+            item(key = "comparison") {
+                WorkoutComparisonCard(
+                    comparison = comparison,
+                    unitFormatter = unitFormatter,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                )
+            }
+        }
+        goal?.let { goal ->
+            item(key = "goal") {
+                WorkoutGoalCard(
+                    goal = goal,
+                    zoneSharePercent = if (goal.kind == WorkoutGoalResult.Kind.ZONE) zoneSharePercent(heartRateZones, goal.target) else null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                )
+            }
+        }
+        if (insights.isNotEmpty()) {
+            item(key = "insights") {
+                WorkoutInsightsCard(
+                    insights = insights,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                )
+            }
         }
         item {
             MetricsCard(
@@ -460,6 +509,21 @@ internal fun ActivityDetailContent(
                         .padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
+            runDynamicsChartFigures(hasStepCadenceChart = ActivityCadenceKind.STEPS in activityCadenceKinds(cadenceSamples)).forEach { figure ->
+                item(key = "run-dynamics-${figure.name}") {
+                    ActivityRunDynamicsChartCard(
+                        dynamics = runDynamics,
+                        figure = figure,
+                        sessionStart = workout.startTime,
+                        sessionEnd = workout.endTime,
+                        unitFormatter = unitFormatter,
+                        pauses = workout.segments.toSessionPauses(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                    )
+                }
+            }
         }
         item {
             SessionDetailsCard(
@@ -480,7 +544,9 @@ internal fun ActivityDetailContent(
                     .padding(horizontal = 16.dp, vertical = 4.dp),
             )
         }
-        item {
+        // The device's laps are the splits card's rows, each with its time; a route's splits stand in for none.
+        val lapsShownAsSplits = splits.isNotEmpty && (splits.source == SplitSource.DEVICE_LAPS || workout.laps.isEmpty())
+        if (!lapsShownAsSplits) item {
             LapsCard(
                 laps = workout.laps,
                 unitFormatter = unitFormatter,

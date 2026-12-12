@@ -50,6 +50,12 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import tech.mmarca.openvitals.MainActivity
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.features.manualentry.activity.activityEntryTypeById
+import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
+import tech.mmarca.healthcalculations.insights.WorkoutEnergyResult
+import tech.mmarca.healthcalculations.insights.estimateWorkoutEnergy
+import tech.mmarca.healthcalculations.insights.timeWeightedMeanHeartRate
+import java.time.LocalDate
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.navigation.EXTRA_OPENVITALS_ROUTE
@@ -60,6 +66,7 @@ class ActivityRecordingService : Service() {
     @Inject lateinit var controller: ActivityRecordingController
     @Inject lateinit var unitFormatter: UnitFormatter
     @Inject lateinit var preferencesRepository: PreferencesRepository
+    @Inject lateinit var bodyProfilePreferences: BodyProfilePreferences
     @Inject lateinit var recordingVoice: RecordingVoice
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -178,11 +185,65 @@ class ActivityRecordingService : Service() {
         super.onDestroy()
     }
 
+    private val goalCoach by lazy {
+        RecordingGoalCoach(
+            estimateKcal = ::estimateGoalKcal,
+            publishKcal = controller::setGoalKcal,
+            markReached = controller::markGoalReached,
+            cue = ::playGoalCue,
+        )
+    }
+    private var goalTickerJob: Job? = null
+
+    /**
+     * Energy above rest so far, made the way the saved workout's estimate is: the heart rate the sensors
+     * recorded, weighted by time, the distance, the profile. Null without a weight in the profile.
+     */
+    private fun estimateGoalKcal(state: ActivityRecordingState, now: Instant): Double? {
+        val type = activityEntryTypeById(state.activityTypeId) ?: return null
+        val result = estimateWorkoutEnergy(
+            exerciseType = type.exerciseType,
+            durationMinutes = state.elapsedDuration(now).toMillis() / 60_000.0,
+            meanHeartRateBpm = timeWeightedMeanHeartRate(controller.recordedHeartRateSamples().map { it.time to it.beatsPerMinute }),
+            profile = bodyProfilePreferences.bodyProfile(),
+            today = LocalDate.now(),
+            distanceMeters = state.liveDistanceMeters.takeIf { it > 0.0 },
+        )
+        return (result as? WorkoutEnergyResult.Estimate)?.activeKcal
+    }
+
+    /** A pattern of its own for each cue, and the voice for a goal met where announcements are on. */
+    private fun playGoalCue(cue: RecordingGoalCue) {
+        vibrate(cue)
+        if (cue == RecordingGoalCue.REACHED && preferencesRepository.activityRecordingPreferences().voiceAnnouncementsEnabled) {
+            recordingVoice.say(getString(R.string.recording_goal_voice))
+        }
+    }
+
+    /** A goal's cues are about time; state emits are not per second, so a ticker runs while a goal does. */
+    private fun syncGoalTicker(state: ActivityRecordingState) {
+        if (state.goal == null) {
+            goalTickerJob?.cancel()
+            goalTickerJob = null
+            return
+        }
+        if (goalTickerJob?.isActive == true) return
+        goalTickerJob = serviceScope.launch {
+            while (isActive) {
+                goalCoach.tick(controller.state.value, Instant.now())
+                delay(GoalTickMillis)
+            }
+        }
+    }
+
     private fun observeRecordingState() {
         controller.state
             .onEach { state ->
                 if (state.status.needsCpuAwake()) holdWakeLock() else releaseWakeLock()
                 if (!state.isActive) {
+                    goalTickerJob?.cancel()
+                    goalTickerJob = null
+                    goalCoach.reset()
                     stopLocationUpdates()
                     stopSensorUpdates()
                     stopPressureUpdates()
@@ -213,6 +274,7 @@ class ActivityRecordingService : Service() {
                 }
                 updateNotification(state)
                 syncNotificationTicker(state)
+                syncGoalTicker(state)
                 voiceAnnouncer()
                     .onRecordingState(
                         state = state,
@@ -678,6 +740,9 @@ private const val RequestDiscard = 13
 private const val RequestCompletePlanStep = 14
 private const val RequestSkipPlanRest = 15
 private const val NotificationTickMillis = 1_000L
+
+/** How often a goal is looked at: its cues are to the second. */
+private const val GoalTickMillis = 1_000L
 
 /**
  * Whether the service must keep the CPU running. A recording and a timed rest both count
