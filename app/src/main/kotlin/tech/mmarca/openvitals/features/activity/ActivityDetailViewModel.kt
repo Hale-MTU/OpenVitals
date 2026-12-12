@@ -205,7 +205,7 @@ internal class ActivityDetailViewModel @Inject constructor(
             }
             val runDynamics = async(dispatchers.io) {
                 runDynamicsRepository?.let { repo ->
-                    runCatchingCancellable { loadActivityRunDynamics(repo, workout.startTime) }.getOrNull()
+                    runCatchingCancellable { loadActivityRunDynamics(repo, workout.startTime, workout.endTime) }.getOrNull()
                 }
             }
             val linkedPlan = async {

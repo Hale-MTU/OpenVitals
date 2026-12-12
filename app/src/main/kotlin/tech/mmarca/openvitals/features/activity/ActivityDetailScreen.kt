@@ -36,6 +36,7 @@ import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.core.presentation.resolve
 import tech.mmarca.healthcalculations.insights.ActivitySplits
 import tech.mmarca.healthcalculations.insights.SplitSource
+import tech.mmarca.healthcalculations.model.ActivityCadenceKind
 import tech.mmarca.healthcalculations.insights.HeartRateRecoveryReading
 import tech.mmarca.healthcalculations.model.ActivityCadenceSample
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
@@ -507,6 +508,21 @@ internal fun ActivityDetailContent(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 4.dp),
                 )
+            }
+            runDynamicsChartFigures(hasStepCadenceChart = ActivityCadenceKind.STEPS in activityCadenceKinds(cadenceSamples)).forEach { figure ->
+                item(key = "run-dynamics-${figure.name}") {
+                    ActivityRunDynamicsChartCard(
+                        dynamics = runDynamics,
+                        figure = figure,
+                        sessionStart = workout.startTime,
+                        sessionEnd = workout.endTime,
+                        unitFormatter = unitFormatter,
+                        pauses = workout.segments.toSessionPauses(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                    )
+                }
             }
         }
         item {
