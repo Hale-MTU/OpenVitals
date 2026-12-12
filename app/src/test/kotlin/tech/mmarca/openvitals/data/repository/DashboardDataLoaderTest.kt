@@ -16,6 +16,7 @@ import androidx.health.connect.client.records.MenstruationPeriodRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.HeightRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.SleepSessionRecord
@@ -51,6 +52,7 @@ import tech.mmarca.healthcalculations.model.BloodGlucoseEntry
 import tech.mmarca.healthcalculations.model.BloodPressureEntry
 import tech.mmarca.healthcalculations.model.BodyTempEntry
 import tech.mmarca.healthcalculations.model.CaloriesBurnedSource
+import tech.mmarca.openvitals.domain.model.DailyHydration
 import tech.mmarca.openvitals.domain.model.DailyNutrition
 import tech.mmarca.healthcalculations.model.DailySleepDuration
 import tech.mmarca.healthcalculations.model.DailySteps
@@ -378,6 +380,31 @@ class DashboardDataLoaderTest {
         assertEquals(setOf(distancePermission), data.missingPermissions)
         assertEquals(9876L, data.steps)
         coVerify(exactly = 0) { hc.readSleepData(any(), any(), any()) }
+    }
+
+    @Test fun `hydration reads the week up to the day, and a week with nothing logged is not tracked`() = runTest {
+        val date = LocalDate.of(2026, 5, 16)
+        val hydrationPermission = HealthPermission.getReadPermission(HydrationRecord::class)
+        val query = DashboardQuery(date = date, visibleMetrics = setOf(DashboardMetric.HYDRATION))
+        fun week(loggedDaysAgo: Long?) = (6L downTo 0L).map { daysAgo ->
+            DailyHydration(date.minusDays(daysAgo), if (daysAgo == loggedDaysAgo) 1.2 else 0.0)
+        }
+        val hc = grantingHc(granted = setOf(hydrationPermission))
+
+        coEvery { hc.readDailyHydration(date.minusDays(6), date) } returns week(loggedDaysAgo = 2)
+        val loggedThisWeek = dashboardDataLoader(hc).loadDashboard(query)
+        coEvery { hc.readDailyHydration(date.minusDays(6), date) } returns week(loggedDaysAgo = null)
+        val nothingLogged = dashboardDataLoader(hc).loadDashboard(query)
+        val withoutGrant = dashboardDataLoader(grantingHc(granted = emptySet(), managed = setOf(hydrationPermission)))
+            .loadDashboard(query)
+
+        // The day itself drank nothing yet, but hydration is tracked: today is behind.
+        assertEquals(0.0, loggedThisWeek.hydrationLiters, 0.0)
+        assertEquals(true, DashboardMetric.HYDRATION in loggedThisWeek.recentHistoryMetrics)
+        // Nothing all week, or nothing readable: the scores leave hydration out (#440).
+        assertEquals(false, DashboardMetric.HYDRATION in nothingLogged.recentHistoryMetrics)
+        assertEquals(false, DashboardMetric.HYDRATION in withoutGrant.recentHistoryMetrics)
+        assertEquals(setOf(hydrationPermission), withoutGrant.missingPermissions)
     }
 
     @Test fun `loadDashboard loads all workouts for selected day`() = runTest {

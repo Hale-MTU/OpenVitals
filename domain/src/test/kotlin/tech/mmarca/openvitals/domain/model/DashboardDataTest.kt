@@ -3,6 +3,7 @@ package tech.mmarca.openvitals.domain.model
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import tech.mmarca.healthcalculations.model.DaySignal
 
 class DashboardDataTest {
 
@@ -39,5 +40,20 @@ class DashboardDataTest {
         )
         assertEquals(null, afterHydration.hydrationWeek)
         assertEquals(1.7, afterHydration.hydrationLiters, 0.0)
+    }
+
+    @Test fun `hydration counts in the day's scores only for someone who logs it`() {
+        val date = LocalDate.of(2026, 1, 1)
+        val read = DashboardData(date = date, loadedMetrics = setOf(DashboardMetric.HYDRATION))
+        fun DashboardData.counts() = DaySignal.HYDRATION in toDaySignals().loadedMetrics
+
+        // Nothing today and nothing this week: not tracked, not a dehydrated day (#440).
+        assertEquals(false, read.counts())
+        // Logged earlier in the week, nothing yet today: today is behind.
+        assertEquals(true, read.copy(recentHistoryMetrics = setOf(DashboardMetric.HYDRATION)).counts())
+        // Logged today.
+        assertEquals(true, read.copy(hydrationLiters = 0.4).counts())
+        // Not read at all, as without the read grant.
+        assertEquals(false, DashboardData(date = date, hydrationLiters = 0.4).counts())
     }
 }
