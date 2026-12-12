@@ -36,6 +36,7 @@ import tech.mmarca.openvitals.features.manualentry.nutrition.adding
 import tech.mmarca.openvitals.features.manualentry.nutrition.parsedNutrientValues
 import tech.mmarca.openvitals.features.manualentry.nutrition.toMedicationNutrientRows
 import tech.mmarca.openvitals.features.manualentry.nutrition.withAmount
+import tech.mmarca.openvitals.features.manualentry.nutrition.withInternationalUnits
 import tech.mmarca.openvitals.features.manualentry.nutrition.without
 import tech.mmarca.openvitals.navigation.MEDICAL_ENTRY_FOLLOW_UP_ARG
 import tech.mmarca.openvitals.navigation.MEDICAL_ENTRY_ID_ARG
@@ -185,6 +186,11 @@ class MedicalRecordEntryViewModel(
 
     fun removeNutrient(nutrient: NutritionNutrient) {
         _uiState.update { it.copy(nutrientRows = it.nutrientRows.without(nutrient)) }
+    }
+
+    /** Whether [nutrient]'s amount is typed in IU, as a vitamin D label may print it. The text typed stays. */
+    fun setNutrientUnit(nutrient: NutritionNutrient, inInternationalUnits: Boolean) {
+        _uiState.update { it.copy(nutrientRows = it.nutrientRows.withInternationalUnits(nutrient, inInternationalUnits)) }
     }
 
     fun updateReminder(lead: VisitReminderLead?) {

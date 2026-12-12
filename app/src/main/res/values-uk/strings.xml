@@ -1312,6 +1312,8 @@
     <string name="hydration_custom_drink_amount_kcal">Кількість (ккал)</string>
     <string name="nutrient_amount_milligrams">Кількість (мг)</string>
     <string name="nutrient_amount_micrograms">Кількість (мкг)</string>
+    <string name="nutrient_unit_iu">МО</string>
+    <string name="nutrient_amount_iu">Кількість (МО)</string>
     <string name="hydration_custom_drink_invalid">Введіть назву напою, кількість і додатні кількості поживних речовин.</string>
     <string name="hydration_invalid_amount">Введіть кількість більшу за нуль і не більшу за 100 л.</string>
     <string name="hydration_drink_amount_label">Кількість (%1$s)</string>

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +43,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.model.NutrientLabelUnit
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.model.labelUnit
+import tech.mmarca.openvitals.domain.model.microgramsPerInternationalUnit
 import tech.mmarca.openvitals.features.nutrition.titleRes
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
@@ -65,10 +67,15 @@ internal fun isValidNutrientInputValue(value: Double): Boolean =
         value <= MaxNutrientInputValue &&
         value.isFinite()
 
-/** One nutrient of a food or drink being edited. The text is what the user typed. */
+/**
+ * One nutrient of a food or drink being edited. The text is what the user typed, in the unit a
+ * label prints the nutrient in, or in international units when [inInternationalUnits] is set for
+ * a nutrient that has them.
+ */
 data class NutrientInputRow(
     val nutrient: NutritionNutrient,
     val amountText: String = "",
+    val inInternationalUnits: Boolean = false,
 )
 
 /** Orders nutrients by their localized title, so the rows and the chooser read alphabetically. */
@@ -105,11 +112,15 @@ internal fun List<NutrientInputRow>.parsedNutrientValues(): Map<NutritionNutrien
  * What the typed amount stores as: grams, or kcal for energy. Null when it does not parse or
  * is out of range. The decimal point moves exactly, so 15 µg is 0.000015 g, not 1.4999…e-5.
  */
-internal fun NutrientInputRow.storedValueOrNull(): Double? =
-    amountText.trim().replace(',', '.').toBigDecimalOrNull()
-        ?.movePointLeft(nutrient.labelUnit.decimalShift)
-        ?.toDouble()
-        ?.takeIf(::isValidNutrientInputValue)
+internal fun NutrientInputRow.storedValueOrNull(): Double? {
+    val typed = amountText.trim().replace(',', '.').toBigDecimalOrNull() ?: return null
+    // An amount in IU is first made µg, exactly: 1000 IU of vitamin D is 25 µg.
+    val perIu = nutrient.microgramsPerInternationalUnit?.takeIf { inInternationalUnits }
+    val grams = if (perIu != null) typed.multiply(perIu).movePointLeft(MicrogramShift) else typed.movePointLeft(nutrient.labelUnit.decimalShift)
+    return grams.toDouble().takeIf(::isValidNutrientInputValue)
+}
+
+private val MicrogramShift = NutrientLabelUnit.MICROGRAM.decimalShift
 
 /** A stored amount in the field's unit: 0.000015 g of vitamin K reads "15", 120.0 g reads "120". */
 internal fun NutritionNutrient.inputText(storedValue: Double): String =
@@ -118,13 +129,17 @@ internal fun NutritionNutrient.inputText(storedValue: Double): String =
         .stripTrailingZeros()
         .toPlainString()
 
-/** [onRemove] null keeps the row: the nutrition form's main nutrients are always there. */
+/**
+ * [onRemove] null keeps the row: the nutrition form's main nutrients are always there. With
+ * [onUnitChanged], a nutrient a label may print in IU offers both units; the text typed stays.
+ */
 @Composable
 internal fun NutrientAmountRow(
     row: NutrientInputRow,
     onAmountChanged: (String) -> Unit,
     onRemove: (() -> Unit)?,
     enabled: Boolean = true,
+    onUnitChanged: ((inInternationalUnits: Boolean) -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -139,6 +154,21 @@ internal fun NutrientAmountRow(
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.weight(1f),
             )
+            if (onUnitChanged != null && row.nutrient.microgramsPerInternationalUnit != null) {
+                FilterChip(
+                    selected = !row.inInternationalUnits,
+                    onClick = { onUnitChanged(false) },
+                    enabled = enabled,
+                    label = { Text(row.nutrient.labelUnit.symbol) },
+                )
+                FilterChip(
+                    selected = row.inInternationalUnits,
+                    onClick = { onUnitChanged(true) },
+                    enabled = enabled,
+                    label = { Text(stringResource(R.string.nutrient_unit_iu)) },
+                    modifier = Modifier.padding(start = NutrientRowGap),
+                )
+            }
             if (onRemove != null) {
                 IconButton(onClick = onRemove, enabled = enabled) {
                     Icon(
@@ -152,7 +182,7 @@ internal fun NutrientAmountRow(
             value = row.amountText,
             onValueChange = onAmountChanged,
             enabled = enabled,
-            label = { Text(nutrientAmountLabel(row.nutrient)) },
+            label = { Text(if (row.inInternationalUnits && row.nutrient.microgramsPerInternationalUnit != null) stringResource(R.string.nutrient_amount_iu) else nutrientAmountLabel(row.nutrient)) },
             isError = row.amountText.isNotBlank() && row.storedValueOrNull() == null,
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -268,6 +298,7 @@ internal fun MedicationNutrientsCard(
     onRemove: (NutritionNutrient) -> Unit,
     modifier: Modifier = Modifier,
     problem: String? = null,
+    onUnitChange: ((NutritionNutrient, Boolean) -> Unit)? = null,
 ) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     val resources = LocalResources.current
@@ -284,6 +315,7 @@ internal fun MedicationNutrientsCard(
                     row = row,
                     onAmountChanged = { amount -> onAmountChange(row.nutrient, amount) },
                     onRemove = { onRemove(row.nutrient) },
+                    onUnitChanged = onUnitChange?.let { change -> { inIu -> change(row.nutrient, inIu) } },
                 )
             }
             problem?.let { Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
@@ -312,6 +344,9 @@ internal fun List<NutrientInputRow>.adding(nutrient: NutritionNutrient): List<Nu
 
 internal fun List<NutrientInputRow>.withAmount(nutrient: NutritionNutrient, amount: String): List<NutrientInputRow> =
     map { if (it.nutrient == nutrient) it.copy(amountText = amount) else it }
+
+internal fun List<NutrientInputRow>.withInternationalUnits(nutrient: NutritionNutrient, inInternationalUnits: Boolean): List<NutrientInputRow> =
+    map { if (it.nutrient == nutrient) it.copy(inInternationalUnits = inInternationalUnits) else it }
 
 internal fun List<NutrientInputRow>.without(nutrient: NutritionNutrient): List<NutrientInputRow> =
     filterNot { it.nutrient == nutrient }

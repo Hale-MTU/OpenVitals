@@ -7,6 +7,7 @@ import tech.mmarca.openvitals.domain.model.NutrientLabelUnit
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.model.NutritionNutrientUnit
 import tech.mmarca.openvitals.domain.model.labelUnit
+import tech.mmarca.openvitals.domain.model.microgramsPerInternationalUnit
 
 /** Nutrients are typed in the unit a nutrition label prints, and stored in grams. */
 class NutrientInputUnitTest {
@@ -37,6 +38,17 @@ class NutrientInputUnitTest {
         assertEquals(0.095, row(NutritionNutrient.CAFFEINE, "95").storedValueOrNull()!!, 0.0)
         assertEquals(120.5, row(NutritionNutrient.PROTEIN, "120,5").storedValueOrNull()!!, 0.0)
         assertEquals(2150.0, row(NutritionNutrient.ENERGY, " 2150 ").storedValueOrNull()!!, 0.0)
+    }
+
+    @Test fun `vitamin D typed in IU stores as its weight, 40 IU to the microgram, and nothing else has IU`() {
+        assertEquals(0.000025, row(NutritionNutrient.VITAMIN_D, "1000").copy(inInternationalUnits = true).storedValueOrNull()!!, 0.0)
+        assertEquals(0.000025, row(NutritionNutrient.VITAMIN_D, "25").storedValueOrNull()!!, 0.0)
+        // Vitamins A and E weigh differently by form, so a toggle left on for them changes nothing.
+        assertEquals(0.0009, row(NutritionNutrient.VITAMIN_A, "900").copy(inInternationalUnits = true).storedValueOrNull()!!, 0.0)
+        assertEquals(
+            listOf(NutritionNutrient.VITAMIN_D),
+            NutritionNutrient.entries.filter { it.microgramsPerInternationalUnit != null },
+        )
     }
 
     @Test fun `an unparsable, zero or out-of-range amount stores nothing`() {

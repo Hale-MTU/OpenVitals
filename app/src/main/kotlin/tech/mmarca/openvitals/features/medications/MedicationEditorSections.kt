@@ -189,6 +189,7 @@ internal fun MedicationNutrientsSection(
     onAdd: (NutritionNutrient) -> Unit,
     onAmountChange: (NutritionNutrient, String) -> Unit,
     onRemove: (NutritionNutrient) -> Unit,
+    onUnitChange: (NutritionNutrient, Boolean) -> Unit,
 ) {
     MedicationNutrientsCard(
         rows = state.nutrientRows,
@@ -197,6 +198,7 @@ internal fun MedicationNutrientsSection(
         onAmountChange = onAmountChange,
         onRemove = onRemove,
         problem = stringResource(R.string.medications_problem_nutrient).takeIf { MedicationProblem.NUTRIENT_AMOUNT in state.problems },
+        onUnitChange = onUnitChange,
     )
 }
 

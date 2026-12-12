@@ -319,6 +319,19 @@ class MedicationEditorViewModelTest {
     }
 
     @Test
+    fun `vitamin D can be typed in IU, as its label prints it, and is kept as its weight`() = runTest {
+        val editor = editor()
+        editor.update { it.copy(name = "Vitamin D3") }
+        editor.addNutrient(NutritionNutrient.VITAMIN_D)
+        editor.setNutrientAmount(NutritionNutrient.VITAMIN_D, "1000")
+        editor.setNutrientUnit(NutritionNutrient.VITAMIN_D, true)
+
+        editor.save()
+
+        assertThat(repository.stored.getValue("new-id").medication.nutrients).containsExactly(NutritionNutrient.VITAMIN_D, 0.000025)
+    }
+
+    @Test
     fun `a nutrient amount that is not a number above zero refuses the save and says why`() = runTest {
         val editor = editor()
         editor.update { it.copy(name = "Vitamin D3") }

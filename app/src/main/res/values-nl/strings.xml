@@ -1294,6 +1294,8 @@
     <string name="hydration_custom_drink_amount_kcal">Hoeveelheid (kcal)</string>
     <string name="nutrient_amount_milligrams">Hoeveelheid (mg)</string>
     <string name="nutrient_amount_micrograms">Hoeveelheid (µg)</string>
+    <string name="nutrient_unit_iu">IE</string>
+    <string name="nutrient_amount_iu">Hoeveelheid (IE)</string>
     <string name="hydration_custom_drink_invalid">Voer een naam voor het drankje, een hoeveelheid en positieve hoeveelheden voedingsstoffen in.</string>
     <string name="hydration_invalid_amount">Voer een hoeveelheid in groter dan nul en maximaal 100 L.</string>
     <string name="hydration_drink_amount_label">Hoeveelheid (%1$s)</string>

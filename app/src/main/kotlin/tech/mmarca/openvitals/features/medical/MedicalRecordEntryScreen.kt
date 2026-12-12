@@ -92,6 +92,7 @@ fun MedicalRecordEntryScreen(viewModel: MedicalRecordEntryViewModel, onDone: () 
                                 onAdd = viewModel::addNutrient,
                                 onAmountChange = viewModel::setNutrientAmount,
                                 onRemove = viewModel::removeNutrient,
+                                onUnitChange = viewModel::setNutrientUnit,
                             )
                         }
                     }
