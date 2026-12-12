@@ -351,4 +351,16 @@ class OpenVitalsDatabaseMigrationTest {
         verify { db.execSQL(match { it.contains("CREATE TABLE IF NOT EXISTS `sleep_notes`") }) }
         verify(exactly = 1) { db.execSQL(any()) }
     }
+
+    @Test
+    fun `migration 27 to 28 gives medications an empty set of nutrients`() {
+        val db = mockk<SupportSQLiteDatabase>(relaxed = true)
+
+        OpenVitalsDatabase.MIGRATION_27_28.migrate(db)
+
+        assertEquals(27, OpenVitalsDatabase.MIGRATION_27_28.startVersion)
+        assertEquals(28, OpenVitalsDatabase.MIGRATION_27_28.endVersion)
+        verify { db.execSQL("ALTER TABLE `medications` ADD COLUMN `nutrients` TEXT NOT NULL DEFAULT '{}'") }
+        verify(exactly = 1) { db.execSQL(any()) }
+    }
 }

@@ -11,7 +11,9 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.put
 import tech.mmarca.openvitals.domain.medical.string
 import tech.mmarca.openvitals.domain.medication.DoseLog
@@ -26,6 +28,7 @@ import tech.mmarca.openvitals.domain.medication.MedicationStrength
 import tech.mmarca.openvitals.domain.medication.ReminderSlotState
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.ScheduleVersion
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 
 /** Local date-times are stored to the minute, always with both digits of each part, so they sort as text. */
 private val MinuteStamp: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")
@@ -57,6 +60,7 @@ internal fun Medication.toEntity(): MedicationEntity = MedicationEntity(
     createdAtMillis = createdAt.toEpochMilli(),
     updatedAtMillis = updatedAt.toEpochMilli(),
     deletedAtMillis = deletedAt?.toEpochMilli(),
+    nutrients = nutrients.toNutrientJson().toString(),
 )
 
 /** A form this build has no name for, such as one a newer version wrote on another phone, reads as other. */
@@ -77,6 +81,7 @@ internal fun MedicationEntity.toDomain(): Medication = Medication(
     archivedAt = archivedAtMillis?.let(Instant::ofEpochMilli),
     origin = originSourceUri?.let { uri -> MedicationOrigin(uri, originResourceType.orEmpty(), originResourceId.orEmpty()) },
     deletedAt = deletedAtMillis?.let(Instant::ofEpochMilli),
+    nutrients = (runCatching { Json.parseToJsonElement(nutrients) }.getOrNull() as? JsonObject).toNutrients(),
 )
 
 /**
@@ -103,6 +108,7 @@ internal fun Medication.tombstone(at: Instant): MedicationEntity = MedicationEnt
     createdAtMillis = createdAt.toEpochMilli(),
     updatedAtMillis = at.toEpochMilli(),
     deletedAtMillis = at.toEpochMilli(),
+    nutrients = "{}",
 )
 
 internal fun MedicationPlan.scheduleEntities(): List<MedicationScheduleEntity> = versions.map { version ->
@@ -233,3 +239,15 @@ private fun codingsOf(json: String): List<MedicationCoding> =
         val coding = element as? JsonObject ?: return@mapNotNull null
         coding.string("code")?.let { MedicationCoding(coding.string("system"), it, coding.string("display")) }
     }
+
+/** What one unit holds, by nutrient name: the shape Room stores and a sync sends. */
+internal fun Map<NutritionNutrient, Double>.toNutrientJson(): JsonObject =
+    buildJsonObject { entries.sortedBy { it.key.ordinal }.forEach { (nutrient, value) -> put(nutrient.name, value) } }
+
+/** A nutrient this build has no name for, or an amount that is not above zero, is left out; the rest is kept. */
+internal fun JsonObject?.toNutrients(): Map<NutritionNutrient, Double> =
+    this.orEmpty().mapNotNull { (name, value) ->
+        val nutrient = NutritionNutrient.entries.firstOrNull { it.name == name } ?: return@mapNotNull null
+        val amount = (value as? JsonPrimitive)?.doubleOrNull?.takeIf { it > 0.0 && it.isFinite() } ?: return@mapNotNull null
+        nutrient to amount
+    }.toMap()

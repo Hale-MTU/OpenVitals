@@ -22,6 +22,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
+import tech.mmarca.openvitals.data.local.medication.toNutrientJson
+import tech.mmarca.openvitals.data.local.medication.toNutrients
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.DoseStatus
 import tech.mmarca.openvitals.domain.medication.DoseTime
@@ -42,6 +44,7 @@ import tech.mmarca.openvitals.domain.medication.ScheduleVersion
  * with a number no schedule may have, drops the whole medication. Saving the rest would erase
  * that version here, and the next sync would carry the loss back to the phone that has it.
  * A form this build does not know reads as [MedicationForm.OTHER], which decides nothing.
+ * A nutrient it does not know is left out of what the medication holds.
  */
 internal object MedicationSyncCodec {
     private val json = Json { ignoreUnknownKeys = true }
@@ -72,6 +75,7 @@ internal object MedicationSyncCodec {
             },
         )
         put("note", medication.note)
+        put(NutrientsKey, medication.nutrients.toNutrientJson())
         medication.color?.let { put("color", it) }
         put("start", medication.startDate.toString())
         medication.endDate?.let { put("end", it.toString()) }
@@ -152,11 +156,20 @@ internal object MedicationSyncCodec {
             archivedAt = root.long("archivedAt")?.let(Instant::ofEpochMilli),
             origin = origin,
             deletedAt = root.long("deletedAt")?.let(Instant::ofEpochMilli),
+            nutrients = (root[NutrientsKey] as? JsonObject).toNutrients(),
         )
         // Every version or none: see the class comment.
         val versions = (root["versions"] as? JsonArray).orEmpty().map { version(it.jsonObject) ?: return null }
         MedicationPlan(medication, versions.sortedBy { it.effectiveFrom })
     }.getOrNull()
+
+    /**
+     * Whether [payload] says what the medication holds. A build from before nutrients sends no
+     * such field, and an edit made there must not empty them here.
+     */
+    fun carriesNutrients(payload: ByteArray): Boolean = runCatching {
+        NutrientsKey in json.parseToJsonElement(payload.toString(Charsets.UTF_8)).jsonObject
+    }.getOrDefault(false)
 
     private fun version(node: JsonObject): ScheduleVersion? {
         val anchor = node.text("anchor")?.let(LocalDate::parse)
@@ -221,6 +234,7 @@ internal object MedicationSyncCodec {
     /** An amount is a number above zero; anything else is not a dose. */
     private fun Double.amount(): Double = also { require(it.isFinite() && it > 0.0) }
 
+    private const val NutrientsKey = "nutrients"
     private const val Daily = "DAILY"
     private const val Weekdays = "WEEKDAYS"
     private const val EveryNDays = "EVERY_N_DAYS"

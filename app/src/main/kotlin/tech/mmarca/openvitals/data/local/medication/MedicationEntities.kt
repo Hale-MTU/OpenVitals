@@ -8,7 +8,9 @@ import androidx.room.PrimaryKey
 /**
  * A medication the user tracks. [id] is a UUID, and also the FHIR id of the record that mirrors it
  * in medical records. A deleted one keeps its row, emptied, with [deletedAtMillis] set, so a
- * phone-to-phone sync does not bring it back.
+ * phone-to-phone sync does not bring it back. [nutrients] is a JSON object of what one unit
+ * holds, by nutrient name, in grams or kcal: `{"VITAMIN_D":2.5E-5}`. Added in version 28, empty
+ * for every medication saved before.
  */
 @Entity(tableName = "medications")
 data class MedicationEntity(
@@ -32,6 +34,7 @@ data class MedicationEntity(
     @ColumnInfo(name = "created_at_millis") val createdAtMillis: Long,
     @ColumnInfo(name = "updated_at_millis") val updatedAtMillis: Long,
     @ColumnInfo(name = "deleted_at_millis") val deletedAtMillis: Long?,
+    @ColumnInfo(defaultValue = "{}") val nutrients: String = "{}",
 )
 
 /**

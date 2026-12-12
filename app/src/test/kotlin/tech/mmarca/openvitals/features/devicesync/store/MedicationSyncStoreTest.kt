@@ -31,6 +31,7 @@ import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.MedicationStrength
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.ScheduleVersion
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.features.devicesync.protocol.SYNC_NONCE_BYTES
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncItem
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncPipe
@@ -227,6 +228,7 @@ class MedicationSyncStoreTest {
                 endDate = LocalDate.of(2026, 12, 31),
                 archivedAt = later,
                 origin = MedicationOrigin("https://clinic.example/fhir", "MedicationRequest", "rx-1"),
+                nutrients = mapOf(NutritionNutrient.VITAMIN_D to 0.000025, NutritionNutrient.CALCIUM to 0.5),
             ),
             listOf(
                 version(1, ScheduleRule.Daily, at("08:00"), at("20:00", 2.0)),
@@ -263,5 +265,27 @@ class MedicationSyncStoreTest {
         assertThat(store.writeItems(items)).isEmpty()
         assertThat(phoneB.plansWithDeleted()).isEmpty()
         assertThat(store.accepts(SyncItem("k3", "StepsRecord", ByteArray(0)))).isFalse()
+    }
+
+    @Test
+    fun `an edit from a build that knows no nutrients keeps what this phone holds, and one that does replaces it`() = runTest {
+        val vitaminD = plan("d3", "Vitamin D3")
+            .let { it.copy(medication = it.medication.copy(nutrients = mapOf(NutritionNutrient.VITAMIN_D to 0.000025))) }
+        phoneB.save(vitaminD)
+        fun edit(name: String, updatedAt: Instant, nutrients: Map<NutritionNutrient, Double>) =
+            vitaminD.copy(medication = vitaminD.medication.copy(name = name, updatedAt = updatedAt, nutrients = nutrients))
+        val fromOldBuild = MedicationSyncCodec.encode(edit("Vitamin D3 1000 IU", later, emptyMap())).toString(Charsets.UTF_8)
+            .replace(""","nutrients":{}""", "")
+            .toByteArray(Charsets.UTF_8)
+        val fromNewBuild = MedicationSyncCodec.encode(edit("Vitamin D3 2000 IU", later.plusSeconds(60), mapOf(NutritionNutrient.VITAMIN_D to 0.00005)))
+
+        store(phoneB).writeItems(listOf(SyncItem("k1", MedicationSyncTypes.MEDICATION, fromOldBuild)))
+        val afterOld = phoneB.plan("d3")?.medication
+        store(phoneB).writeItems(listOf(SyncItem("k2", MedicationSyncTypes.MEDICATION, fromNewBuild)))
+        val afterNew = phoneB.plan("d3")?.medication
+
+        assertThat(MedicationSyncCodec.carriesNutrients(fromOldBuild)).isFalse()
+        assertThat(afterOld?.name to afterOld?.nutrients).isEqualTo("Vitamin D3 1000 IU" to mapOf(NutritionNutrient.VITAMIN_D to 0.000025))
+        assertThat(afterNew?.name to afterNew?.nutrients).isEqualTo("Vitamin D3 2000 IU" to mapOf(NutritionNutrient.VITAMIN_D to 0.00005))
     }
 }
