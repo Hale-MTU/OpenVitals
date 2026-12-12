@@ -2371,6 +2371,14 @@
     <string name="manual_entry_hydration_label">Hydrierung</string>
     <string name="sleep_time_in_bed">Zeit im Bett</string>
     <string name="sleep_naps">Nickerchen</string>
+    <string name="sleep_note_title">Deine Notiz</string>
+    <string name="sleep_note_empty">Halte fest, was diesen Schlaf beeinflusst haben könnte, etwa Koffein am Abend, Stress, ein spätes Essen oder ein warmes Zimmer.</string>
+    <string name="sleep_note_add">Notiz hinzufügen</string>
+    <string name="sleep_note_edit">Notiz bearbeiten</string>
+    <string name="sleep_note_dialog_title">Notiz zu diesem Schlaf</string>
+    <string name="sleep_note_placeholder">Was könnte diesen Schlaf beeinflusst haben?</string>
+    <string name="sleep_note_kept_in_app">Wird in OpenVitals gespeichert, nicht in Health Connect: Andere Apps sehen sie nicht.</string>
+    <string name="sleep_note_save_failed">Die Notiz konnte nicht gespeichert werden. Versuche es noch einmal.</string>
     <string name="message_partial_stages">Diese Nacht wurde nur teilweise in Phasen erfasst, daher wird der Schlafgraph nicht angezeigt.</string>
     <string name="references_backed_links">Belegte Links</string>
     <string name="reference_aasm_sleep_duration">AASM-Schlafdauer für Erwachsene</string>

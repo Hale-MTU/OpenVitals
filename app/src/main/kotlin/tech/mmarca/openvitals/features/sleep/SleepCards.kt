@@ -35,6 +35,7 @@ import tech.mmarca.openvitals.ui.components.DetailSectionCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.SourceChip
 import tech.mmarca.openvitals.ui.theme.SleepColor
+import tech.mmarca.openvitals.ui.theme.Spacing
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -206,6 +207,8 @@ internal fun SleepSessionItem(
     dateTimeFormatterProvider: DateTimeFormatterProvider,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The user's note on the session, shown under it in short. */
+    note: String? = null,
 ) {
     val zone = ZoneId.systemDefault()
     val start = session.startTime.atZone(zone)
@@ -259,6 +262,11 @@ internal fun SleepSessionItem(
                 )
                 Spacer(Modifier.height(8.dp))
                 SleepStageLegend(stages = session.stages, unitFormatter = unitFormatter)
+            }
+
+            note?.let {
+                Spacer(Modifier.height(Spacing.sm))
+                SleepNotePreview(note = it)
             }
         }
     }

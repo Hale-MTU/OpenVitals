@@ -339,4 +339,16 @@ class OpenVitalsDatabaseMigrationTest {
         verify { db.execSQL("ALTER TABLE `visit_reminders` ADD COLUMN `repeat_months` INTEGER") }
         verify(exactly = 1) { db.execSQL(any()) }
     }
+
+    @Test
+    fun `migration 26 to 27 adds the sleep notes table and copies nothing`() {
+        val db = mockk<SupportSQLiteDatabase>(relaxed = true)
+
+        OpenVitalsDatabase.MIGRATION_26_27.migrate(db)
+
+        assertEquals(26, OpenVitalsDatabase.MIGRATION_26_27.startVersion)
+        assertEquals(27, OpenVitalsDatabase.MIGRATION_26_27.endVersion)
+        verify { db.execSQL(match { it.contains("CREATE TABLE IF NOT EXISTS `sleep_notes`") }) }
+        verify(exactly = 1) { db.execSQL(any()) }
+    }
 }

@@ -922,6 +922,14 @@
     <string name="recovery_sleep_efficiency">Ефективність сну</string>
     <string name="sleep_time_in_bed">Час у ліжку</string>
     <string name="sleep_naps">Денний сон</string>
+    <string name="sleep_note_title">Ваша нотатка</string>
+    <string name="sleep_note_empty">Запишіть, що могло вплинути на цей сон: пізній кофеїн, стрес, щільна вечеря чи спекотна кімната.</string>
+    <string name="sleep_note_add">Додати нотатку</string>
+    <string name="sleep_note_edit">Редагувати нотатку</string>
+    <string name="sleep_note_dialog_title">Нотатка про цей сон</string>
+    <string name="sleep_note_placeholder">Що могло вплинути на цей сон?</string>
+    <string name="sleep_note_kept_in_app">Зберігається в OpenVitals, а не в Health Connect: інші застосунки її не бачать.</string>
+    <string name="sleep_note_save_failed">Не вдалося зберегти нотатку. Спробуйте ще раз.</string>
     <string name="message_partial_stages">Цієї ночі стадії були визначені лише частково, тому графік сну не показано.</string>
     <string name="sleep_score_confidence_high">Висока впевненість</string>
     <string name="sleep_score_confidence_medium">Середня впевненість</string>

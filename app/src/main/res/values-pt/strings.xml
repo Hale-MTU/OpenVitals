@@ -608,6 +608,14 @@
     <string name="recovery_sleep_efficiency">Eficiência do sono</string>
     <string name="sleep_time_in_bed">Tempo na cama</string>
     <string name="sleep_naps">Sestas</string>
+    <string name="sleep_note_title">A sua nota</string>
+    <string name="sleep_note_empty">Anote o que pode ter influenciado este sono, como cafeína ao fim do dia, stress, uma refeição pesada ou um quarto quente.</string>
+    <string name="sleep_note_add">Adicionar uma nota</string>
+    <string name="sleep_note_edit">Editar nota</string>
+    <string name="sleep_note_dialog_title">Nota sobre este sono</string>
+    <string name="sleep_note_placeholder">O que pode ter influenciado este sono?</string>
+    <string name="sleep_note_kept_in_app">Guardada no OpenVitals, não no Health Connect: as outras apps não a veem.</string>
+    <string name="sleep_note_save_failed">Não foi possível guardar a nota. Tente novamente.</string>
     <string name="message_partial_stages">Esta noite só foi parcialmente dividida em fases, por isso o gráfico de sono não é mostrado.</string>
     <string name="sleep_score_confidence_high">Confiança elevada</string>
     <string name="sleep_score_confidence_medium">Confiança média</string>

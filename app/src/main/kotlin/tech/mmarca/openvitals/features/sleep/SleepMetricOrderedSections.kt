@@ -70,6 +70,7 @@ internal fun LazyListScope.renderSleepDayOrderedContent(
     onOpenSleepEfficiency: (() -> Unit)?,
     onDecreaseGoal: () -> Unit,
     onIncreaseGoal: () -> Unit,
+    onSaveNote: (SleepData, String) -> Unit,
 ) {
     val summary = display.dailySummary ?: return
     val goalProgress = sleepGoalProgress(state, period, display.durationPoints)
@@ -99,11 +100,18 @@ internal fun LazyListScope.renderSleepDayOrderedContent(
                     unitFormatter = unitFormatter,
                     modifier = metricModifier(),
                 )
+                SleepNoteCard(
+                    note = state.noteTexts[summary.id],
+                    saveFailed = state.noteSaveFailed,
+                    onSave = { text -> onSaveNote(summary, text) },
+                    modifier = metricModifier(),
+                )
                 if (display.dayNaps.isNotEmpty()) {
                     SectionHeader(stringResource(R.string.sleep_naps))
                     display.dayNaps.forEach { nap ->
                         SleepSessionItem(
                             session = nap,
+                            note = state.noteTexts[nap.id],
                             unitFormatter = unitFormatter,
                             dateTimeFormatterProvider = dateTimeFormatterProvider,
                             onClick = { onOpenSleepSession(nap.id) },
@@ -162,6 +170,7 @@ internal fun LazyListScope.renderSleepDayOrderedContent(
             ) { session, rowModifier ->
                 SleepSessionItem(
                     session = session,
+                    note = state.noteTexts[session.id],
                     unitFormatter = unitFormatter,
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
                     onClick = { onOpenSleepSession(session.id) },
@@ -270,6 +279,7 @@ internal fun LazyListScope.renderSleepPeriodOrderedContent(
                 ) { session, rowModifier ->
                     SleepSessionItem(
                         session = session,
+                        note = state.noteTexts[session.id],
                         unitFormatter = unitFormatter,
                         dateTimeFormatterProvider = dateTimeFormatterProvider,
                         onClick = { onOpenSleepSession(session.id) },
@@ -312,6 +322,7 @@ internal fun LazyListScope.renderSleepPeriodOrderedContent(
             ) { session, rowModifier ->
                 SleepSessionItem(
                     session = session,
+                    note = state.noteTexts[session.id],
                     unitFormatter = unitFormatter,
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
                     onClick = { onOpenSleepSession(session.id) },

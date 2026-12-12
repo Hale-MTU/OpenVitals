@@ -13,6 +13,7 @@ import tech.mmarca.openvitals.features.devicesync.store.FileSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.MedicalHeldBack
 import tech.mmarca.openvitals.features.devicesync.store.MedicalRecordsSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.MedicationSyncTypes
+import tech.mmarca.openvitals.features.devicesync.store.SleepNoteSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.VisitReminderSyncTypes
 
 /** How far back the user chose to sync. */
@@ -136,7 +137,8 @@ enum class DeviceSyncCategory(val types: List<String>) {
     ),
     WORKOUTS(listOf("ExerciseSessionRecord", "PlannedExerciseSessionRecord") + ActivityExtrasSyncTypes.all),
     HEART(listOf("HeartRateRecord", "RestingHeartRateRecord", "HeartRateVariabilityRmssdRecord")),
-    SLEEP(listOf("SleepSessionRecord")),
+    /** Sleep sessions, and the notes written on them, from Room. */
+    SLEEP(listOf("SleepSessionRecord") + SleepNoteSyncTypes.all),
     BODY(
         listOf(
             "WeightRecord",

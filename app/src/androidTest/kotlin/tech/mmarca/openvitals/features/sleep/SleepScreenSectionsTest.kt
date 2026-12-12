@@ -104,6 +104,7 @@ class SleepScreenSectionsTest {
                 onOpenSleepEfficiency = null,
                 onDecreaseGoal = {},
                 onIncreaseGoal = {},
+                onSaveNote = { _, _ -> },
             )
         }
 
@@ -227,6 +228,7 @@ class SleepScreenSectionsTest {
                 onOpenSleepEfficiency = null,
                 onDecreaseGoal = {},
                 onIncreaseGoal = {},
+                onSaveNote = { _, _ -> },
             )
         }
 
@@ -259,6 +261,7 @@ class SleepScreenSectionsTest {
                 onOpenSleepEfficiency = null,
                 onDecreaseGoal = {},
                 onIncreaseGoal = {},
+                onSaveNote = { _, _ -> },
             )
         }
 

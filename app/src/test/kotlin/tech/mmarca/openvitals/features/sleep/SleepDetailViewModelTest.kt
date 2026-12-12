@@ -2,7 +2,9 @@ package tech.mmarca.openvitals.features.sleep
 
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.healthcalculations.model.SleepData
+import tech.mmarca.openvitals.data.repository.contract.FakeSleepNoteRepository
 import tech.mmarca.openvitals.data.repository.contract.SleepRepository
+import tech.mmarca.openvitals.domain.model.SleepNote
 import tech.mmarca.openvitals.util.MainDispatcherRule
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -12,6 +14,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -20,12 +23,15 @@ class SleepDetailViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private val notes = FakeSleepNoteRepository()
+    private val savedAt = Instant.parse("2026-12-11T08:00:00Z")
+
     @Test fun `initial load fetches selected sleep session`() = runTest {
         val session = sleepSession(id = "sleep-1")
         val repo = mockk<SleepRepository>()
         coEvery { repo.loadSleepSession("sleep-1") } returns session
 
-        val vm = SleepDetailViewModel(repo, "sleep-1")
+        val vm = SleepDetailViewModel(repo, "sleep-1", notes)
 
         assertFalse(vm.uiState.value.isLoading)
         assertEquals(session, vm.uiState.value.session)
@@ -37,7 +43,7 @@ class SleepDetailViewModelTest {
         val repo = mockk<SleepRepository>()
         coEvery { repo.loadSleepSession("missing") } returns null
 
-        val vm = SleepDetailViewModel(repo, "missing")
+        val vm = SleepDetailViewModel(repo, "missing", notes)
 
         assertFalse(vm.uiState.value.isLoading)
         assertNull(vm.uiState.value.session)
@@ -47,7 +53,7 @@ class SleepDetailViewModelTest {
     @Test fun `blank sleep id fails without calling repository`() = runTest {
         val repo = mockk<SleepRepository>(relaxed = true)
 
-        val vm = SleepDetailViewModel(repo, "")
+        val vm = SleepDetailViewModel(repo, "", notes)
 
         assertFalse(vm.uiState.value.isLoading)
         assertEquals(ScreenError.MissingArgument, vm.uiState.value.error)
@@ -58,11 +64,52 @@ class SleepDetailViewModelTest {
         val repo = mockk<SleepRepository>()
         coEvery { repo.loadSleepSession("sleep-1") } throws RuntimeException("timeout")
 
-        val vm = SleepDetailViewModel(repo, "sleep-1")
+        val vm = SleepDetailViewModel(repo, "sleep-1", notes)
 
         assertFalse(vm.uiState.value.isLoading)
         assertNull(vm.uiState.value.session)
         assertEquals(ScreenError.Message("timeout"), vm.uiState.value.error)
+    }
+
+    @Test fun `the session opens with its note`() = runTest {
+        val session = sleepSession(id = "sleep-1")
+        notes.stored[session.startTime] = SleepNote(session.startTime, "late coffee", savedAt)
+        val repo = mockk<SleepRepository>()
+        coEvery { repo.loadSleepSession("sleep-1") } returns session
+
+        val vm = SleepDetailViewModel(repo, "sleep-1", notes)
+
+        assertEquals("late coffee", vm.uiState.value.note)
+    }
+
+    @Test fun `a saved note shows at once, and an empty one removes it`() = runTest {
+        val session = sleepSession(id = "sleep-1")
+        val repo = mockk<SleepRepository>()
+        coEvery { repo.loadSleepSession("sleep-1") } returns session
+        val vm = SleepDetailViewModel(repo, "sleep-1", notes) { savedAt }
+
+        vm.saveNote("  warm room ")
+
+        assertEquals("warm room", vm.uiState.value.note)
+        assertEquals(SleepNote(session.startTime, "warm room", savedAt), notes.stored[session.startTime])
+
+        vm.saveNote("")
+
+        assertNull(vm.uiState.value.note)
+    }
+
+    @Test fun `a note that cannot be saved says so and leaves the screen as it was`() = runTest {
+        val session = sleepSession(id = "sleep-1")
+        val repo = mockk<SleepRepository>()
+        coEvery { repo.loadSleepSession("sleep-1") } returns session
+        val vm = SleepDetailViewModel(repo, "sleep-1", notes)
+        notes.failSaves = true
+
+        vm.saveNote("warm room")
+
+        assertTrue(vm.uiState.value.noteSaveFailed)
+        assertNull(vm.uiState.value.note)
+        assertEquals(session, vm.uiState.value.session)
     }
 
     private fun sleepSession(id: String) = SleepData(
