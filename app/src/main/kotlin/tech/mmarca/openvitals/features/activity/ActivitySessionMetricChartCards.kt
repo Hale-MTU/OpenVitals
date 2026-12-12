@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -224,6 +225,8 @@ internal fun ActivitySessionMetricChartCard(
     countLabel: String? = null,
     averageOverride: Double? = null,
     pauses: List<SessionPause> = emptyList(),
+    // Readings further apart than this have nothing recorded between them: the line breaks there. Null: never.
+    gapAfter: Duration? = null,
 ) {
     if (sortedValues.isEmpty()) return
 
@@ -243,11 +246,7 @@ internal fun ActivitySessionMetricChartCard(
     val timeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     val drawPoints = sortedValues.size <= 120
     // Built once, identity-stable, so the geometry cache holds.
-    val chartPoints = remember(sortedValues, axis) {
-        sortedValues.map { (time, value) ->
-            MetricLinePlotPoint(xFraction = axis.fractionOf(time), value = value)
-        }
-    }
+    val chartPoints = remember(sortedValues, axis, gapAfter) { sessionPlotPoints(sortedValues, axis::fractionOf, gapAfter) }
 
     OpenVitalsCard(modifier = modifier) {
         Column(
@@ -342,4 +341,14 @@ private fun ActivitySessionMetricStat(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/** [sortedValues] as plot points along the session, each further than [gapAfter] from the one before marked as after a gap. */
+internal fun sessionPlotPoints(
+    sortedValues: List<Pair<Instant, Double>>,
+    fractionOf: (Instant) -> Float,
+    gapAfter: Duration?,
+): List<MetricLinePlotPoint> = sortedValues.mapIndexed { i, (time, value) ->
+    val gap = gapAfter != null && i > 0 && Duration.between(sortedValues[i - 1].first, time) > gapAfter
+    MetricLinePlotPoint(xFraction = fractionOf(time), value = value, gapBefore = gap)
 }

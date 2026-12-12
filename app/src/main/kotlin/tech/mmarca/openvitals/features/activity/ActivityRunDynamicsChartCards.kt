@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
+import java.time.Duration
 import java.time.Instant
 import java.util.Locale
 import tech.mmarca.healthcalculations.insights.DynamicsMinute
@@ -73,7 +74,8 @@ internal fun runDynamicsChartFigures(hasStepCadenceChart: Boolean): List<RunDyna
 
 /**
  * One figure of the run's dynamics as a chart over the run; nothing where the watch gave no minute of it.
- * Its average is the card's figure, the run's own summary, weighted by steps as the card's is.
+ * Its average is the card's figure, the run's own summary, weighted by steps as the card's is. A minute the
+ * watch left out (a walk break, a stop: under 60 steps) breaks the line instead of being bridged.
  */
 @Composable
 internal fun ActivityRunDynamicsChartCard(
@@ -99,5 +101,9 @@ internal fun ActivityRunDynamicsChartCard(
         averageOverride = figure.summary(dynamics.summary),
         modifier = modifier,
         pauses = pauses,
+        gapAfter = RunDynamicsMinuteGap,
     )
 }
+
+/** Points of whole minutes lie a minute apart: more than this between two is a minute left out. */
+private val RunDynamicsMinuteGap: Duration = Duration.ofSeconds(90)

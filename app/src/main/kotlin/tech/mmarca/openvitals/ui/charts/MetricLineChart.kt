@@ -65,6 +65,8 @@ data class MetricLinePlotPoint(
     val value: Double,
     /** A scaffold point (midnight anchor, trailing hold), not a sample. Never gets a dot. */
     val synthetic: Boolean = false,
+    /** Nothing was recorded between the point before and this one: the line breaks here ([splitAtGaps]). */
+    val gapBefore: Boolean = false,
 )
 
 /** A reference line the data is measured against: a threshold, a goal. Drawn dashed. */
@@ -77,7 +79,7 @@ data class ChartMarker(val xFraction: Float, val color: Color)
 data class ChartBandSpan(val xFraction: Float, val low: Double, val high: Double)
 
 /** Above this many visible points, per-sample dots are suppressed. */
-private const val MaxDotPoints = 120
+internal const val MaxDotPoints = 120
 
 /**
  * A line on a normalized x axis, for unevenly spaced series. [viewport] is
@@ -578,6 +580,8 @@ internal class PlotGeometry(
     val path: Path,
     val pathMeasure: PathMeasure,
     val end: Offset,
+    /** A line broken at gaps ([brokenPlotGeometry]): each run's offsets and its own path; empty for one unbroken line. */
+    val runs: List<Pair<List<Offset>, Path>> = emptyList(),
 )
 
 /**
@@ -613,17 +617,18 @@ internal class PlotGeometryCache {
 
         // Cull to the visible window, then decimate to about one vertex per pixel.
         val visible = cullPlotPoints(points, viewport)
-        val offsets = decimateOffsets(visible.map(offsetFor), ceil(size.width).toInt())
-        val path = smoothPath(offsets)
-        val pathMeasure = PathMeasure().apply { setPath(path, false) }
-        val end = when {
-            offsets.isEmpty() -> Offset.Zero
-            pathMeasure.length > 0f ->
-                pathMeasure.getPosition(pathMeasure.length).takeIf { it.isSpecified } ?: offsets.last()
-            else -> offsets.last()
+        val geometry = brokenPlotGeometry(visible, ceil(size.width).toInt(), offsetFor) ?: run {
+            val offsets = decimateOffsets(visible.map(offsetFor), ceil(size.width).toInt())
+            val path = smoothPath(offsets)
+            val pathMeasure = PathMeasure().apply { setPath(path, false) }
+            val end = when {
+                offsets.isEmpty() -> Offset.Zero
+                pathMeasure.length > 0f ->
+                    pathMeasure.getPosition(pathMeasure.length).takeIf { it.isSpecified } ?: offsets.last()
+                else -> offsets.last()
+            }
+            PlotGeometry(offsets, path, pathMeasure, end)
         }
-
-        val geometry = PlotGeometry(offsets, path, pathMeasure, end)
         cached = geometry
         this.points = points
         this.size = size
@@ -701,7 +706,9 @@ private fun DrawScope.drawMetricLinePlot(
         )
         val offsets = geometry.offsets
         // A deep zoom on a gap has nothing to draw.
-        if (offsets.size >= 2 && progress > 0f) {
+        if (geometry.runs.isNotEmpty() && progress > 0f) {
+            drawBrokenPlot(geometry, points, band, viewport, minValue, maxValue, accentColor, fill, markers, strokeWidth, pointRadius, progress, ::offsetFor)
+        } else if (offsets.size >= 2 && progress > 0f) {
             // The line draws itself in by length from the cached measure.
             val revealed = progress >= 1f
             val path: Path
@@ -774,7 +781,7 @@ private fun DrawScope.drawMetricLinePlot(
 }
 
 /** The min/max ribbon: across the top by the maxima, back by the minima. */
-private fun DrawScope.drawPlotBand(
+internal fun DrawScope.drawPlotBand(
     band: List<ChartBandSpan>,
     viewport: ChartViewport,
     minValue: Double,
