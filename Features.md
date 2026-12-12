@@ -521,6 +521,11 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 - Have a changed weight or height saved as a real body measurement, so one number serves BMI, FFMI context, Body Energy, and caffeine estimates.
 - Set the metabolism factors that change how quickly caffeine is cleared. All are optional, and leaving them alone uses population averages.
 
+### Vitals Settings
+
+- Choose the guideline that names blood pressure categories: ACC/AHA 2017, ESH 2023, ESC 2024, or ISH 2020.
+- Set the hours that count as morning and as evening for blood pressure, from 04:00 to 12:00 and from 19:00 to 02:00 unless changed. Evening may run past midnight; where the two overlap, a reading counts as morning.
+
 ### Cycle Tracking Settings
 
 - Request cycle tracking permissions from the cycle settings area.

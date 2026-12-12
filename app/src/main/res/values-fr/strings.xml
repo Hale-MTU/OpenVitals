@@ -2041,6 +2041,14 @@
     <string name="settings_bp_guideline_esh">ESH · Europe</string>
     <string name="settings_bp_guideline_esc">ESC · Europe</string>
     <string name="settings_bp_guideline_ish">ISH · International</string>
+    <string name="settings_bp_windows_title">Matin et soir</string>
+    <string name="settings_bp_windows_body">Les heures qui comptent comme matin et comme soir sur l\'écran de la tension artérielle et dans le rapport de santé. Le soir peut dépasser minuit. Là où les deux se chevauchent, une mesure compte comme du matin.</string>
+    <string name="bp_time_filter_all_day">Toute la journée</string>
+    <string name="bp_time_filter_morning_evening">Matin et soir</string>
+    <string name="bp_time_filter_morning">Matin</string>
+    <string name="bp_time_filter_evening">Soir</string>
+    <string name="bp_window_from">De</string>
+    <string name="bp_window_until">Jusqu\'à</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Objectif d\'hydratation</string>
     <string name="settings_hydration_goal_body">Votre objectif d\'hydratation quotidien.</string>

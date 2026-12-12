@@ -2351,6 +2351,14 @@
     <string name="settings_bp_guideline_esh">ESH · 欧州</string>
     <string name="settings_bp_guideline_esc">ESC · 欧州</string>
     <string name="settings_bp_guideline_ish">ISH · 国際</string>
+    <string name="settings_bp_windows_title">朝と夜</string>
+    <string name="settings_bp_windows_body">血圧画面と健康レポートで朝・夜として扱う時間帯です。夜は午前0時をまたいで設定できます。2つが重なる場合、測定値は朝として扱われます。</string>
+    <string name="bp_time_filter_all_day">終日</string>
+    <string name="bp_time_filter_morning_evening">朝と夜</string>
+    <string name="bp_time_filter_morning">朝</string>
+    <string name="bp_time_filter_evening">夜</string>
+    <string name="bp_window_from">開始</string>
+    <string name="bp_window_until">終了</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">水分目標</string>
     <string name="settings_hydration_goal_body">1 日の水分補給の目標。</string>

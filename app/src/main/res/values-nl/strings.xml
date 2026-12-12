@@ -2364,6 +2364,14 @@
     <string name="settings_bp_guideline_esh">ESH · Europa</string>
     <string name="settings_bp_guideline_esc">ESC · Europa</string>
     <string name="settings_bp_guideline_ish">ISH · Internationaal</string>
+    <string name="settings_bp_windows_title">Ochtend en avond</string>
+    <string name="settings_bp_windows_body">De uren die op het bloeddrukscherm en in het gezondheidsrapport als ochtend en als avond tellen. De avond kan over middernacht heen lopen. Waar de twee overlappen, telt een meting als ochtend.</string>
+    <string name="bp_time_filter_all_day">Hele dag</string>
+    <string name="bp_time_filter_morning_evening">Ochtend en avond</string>
+    <string name="bp_time_filter_morning">Ochtend</string>
+    <string name="bp_time_filter_evening">Avond</string>
+    <string name="bp_window_from">Van</string>
+    <string name="bp_window_until">Tot</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Hydratatiedoel</string>
     <string name="settings_hydration_goal_body">Je dagelijkse hydratatiedoel.</string>

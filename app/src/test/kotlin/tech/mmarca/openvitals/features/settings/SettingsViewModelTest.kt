@@ -9,6 +9,7 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
+import java.time.LocalTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -22,6 +23,8 @@ import tech.mmarca.openvitals.data.repository.contract.HealthRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.SleepRepository
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeWindows
+import tech.mmarca.openvitals.domain.preferences.DailyTimeWindow
 import tech.mmarca.healthcalculations.preferences.BloodPressureGuideline
 import tech.mmarca.openvitals.features.cycle.reminders.CycleReminderController
 import tech.mmarca.openvitals.features.hydration.reminders.HydrationReminderController
@@ -79,6 +82,19 @@ class SettingsViewModelTest {
         assertEquals(BloodPressureGuideline.ESH_2023, vm.uiState.value.bloodPressureGuideline)
     }
 
+    @Test fun `blood pressure's morning and evening hours are read and kept`() = runTest {
+        val early = BloodPressureTimeWindows(morning = DailyTimeWindow(LocalTime.of(5, 0), LocalTime.of(9, 0)))
+        val prefs = FakePreferences(initialBloodPressureTimeWindows = early)
+        val vm = viewModel(preferences = prefs)
+        assertEquals(early, vm.uiState.value.bloodPressureTimeWindows)
+
+        val late = early.copy(evening = DailyTimeWindow(LocalTime.of(21, 0), LocalTime.of(23, 30)))
+        vm.setBloodPressureTimeWindows(late)
+
+        assertEquals(late, prefs.bloodPressureTimeWindows)
+        assertEquals(late, vm.uiState.value.bloodPressureTimeWindows)
+    }
+
     @Test fun `mindfulness toggle persists and triggers a refresh`() = runTest {
         val prefs = FakePreferences()
         val repository = repo()
@@ -130,6 +146,7 @@ class SettingsViewModelTest {
             cycleReminderController = cycleReminderController,
             healthConnectPreferences = preferences,
             heartThresholdPreferences = preferences,
+            bloodPressureTimePreferences = preferences,
             permissionUxState = permissionUxState,
         )
 

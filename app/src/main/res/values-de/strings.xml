@@ -2477,6 +2477,14 @@
     <string name="settings_bp_guideline_esh">ESH · Europa</string>
     <string name="settings_bp_guideline_esc">ESC · Europa</string>
     <string name="settings_bp_guideline_ish">ISH · International</string>
+    <string name="settings_bp_windows_title">Morgens und abends</string>
+    <string name="settings_bp_windows_body">Die Stunden, die auf dem Blutdruckbildschirm und im Gesundheitsbericht als Morgen und als Abend gelten. Der Abend kann über Mitternacht hinausgehen. Wo sich beide überschneiden, zählt eine Messung als Morgen.</string>
+    <string name="bp_time_filter_all_day">Ganzer Tag</string>
+    <string name="bp_time_filter_morning_evening">Morgens &amp; abends</string>
+    <string name="bp_time_filter_morning">Morgens</string>
+    <string name="bp_time_filter_evening">Abends</string>
+    <string name="bp_window_from">Von</string>
+    <string name="bp_window_until">Bis</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Hydrierungsziel</string>
     <string name="settings_hydration_goal_body">Dein tägliches Hydrierungsziel.</string>

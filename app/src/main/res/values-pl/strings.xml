@@ -2393,6 +2393,14 @@
     <string name="settings_bp_guideline_esh">ESH · Europa</string>
     <string name="settings_bp_guideline_esc">ESC · Europa</string>
     <string name="settings_bp_guideline_ish">ISH · Międzynarodowe</string>
+    <string name="settings_bp_windows_title">Rano i wieczorem</string>
+    <string name="settings_bp_windows_body">Godziny, które na ekranie ciśnienia krwi i w raporcie zdrowotnym liczą się jako rano i jako wieczór. Wieczór może trwać po północy. Gdy oba okresy się nakładają, odczyt liczy się jako poranny.</string>
+    <string name="bp_time_filter_all_day">Cały dzień</string>
+    <string name="bp_time_filter_morning_evening">Rano i wieczorem</string>
+    <string name="bp_time_filter_morning">Rano</string>
+    <string name="bp_time_filter_evening">Wieczorem</string>
+    <string name="bp_window_from">Od</string>
+    <string name="bp_window_until">Do</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Cel nawodnienia</string>
     <string name="settings_hydration_goal_body">Twój dzienny cel nawodnienia.</string>

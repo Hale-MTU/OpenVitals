@@ -4,6 +4,7 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import tech.mmarca.openvitals.data.repository.BloodPressureTimeOfDayStore
 import tech.mmarca.openvitals.data.repository.CsvImportPreferencesRepository
 import tech.mmarca.openvitals.data.repository.CyclePreferencesRepository
 import tech.mmarca.openvitals.data.repository.DashboardWidgetSizePreferencesRepository
@@ -13,6 +14,7 @@ import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.repository.SessionDistancePreferencesRepository
 import tech.mmarca.openvitals.data.repository.WatchDrinkSizesStore
 import tech.mmarca.openvitals.data.repository.contract.ActivitySplitPreferences
+import tech.mmarca.openvitals.data.repository.contract.BloodPressureTimeOfDayPreferences
 import tech.mmarca.openvitals.data.repository.contract.CsvImportPreferences
 import tech.mmarca.openvitals.data.repository.contract.CyclePreferences
 import tech.mmarca.openvitals.data.repository.contract.DashboardWidgetSizePreferences
@@ -72,6 +74,10 @@ abstract class PreferencesModule {
 
     @Binds
     abstract fun bindHydrationGoalPreferences(impl: PreferencesRepository): HydrationGoalPreferences
+
+    /** In the main preferences file, so a backup carries it; its own class so the repository does not grow. */
+    @Binds
+    abstract fun bindBloodPressureTimeOfDayPreferences(impl: BloodPressureTimeOfDayStore): BloodPressureTimeOfDayPreferences
 
     @Binds
     abstract fun bindWatchDrinkSizesPreferences(impl: WatchDrinkSizesStore): WatchDrinkSizesPreferences

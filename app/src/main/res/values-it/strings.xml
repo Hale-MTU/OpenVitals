@@ -2526,6 +2526,14 @@
     <string name="settings_bp_guideline_esh">ESH · Europa</string>
     <string name="settings_bp_guideline_esc">ESC · Europa</string>
     <string name="settings_bp_guideline_ish">ISH · Internazionale</string>
+    <string name="settings_bp_windows_title">Mattina e sera</string>
+    <string name="settings_bp_windows_body">Le ore che contano come mattina e come sera nella schermata della pressione sanguigna e nel report sulla salute. La sera può andare oltre la mezzanotte. Dove le due si sovrappongono, una lettura conta come mattina.</string>
+    <string name="bp_time_filter_all_day">Tutto il giorno</string>
+    <string name="bp_time_filter_morning_evening">Mattina e sera</string>
+    <string name="bp_time_filter_morning">Mattina</string>
+    <string name="bp_time_filter_evening">Sera</string>
+    <string name="bp_window_from">Dalle</string>
+    <string name="bp_window_until">Alle</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Obiettivo idratazione</string>
     <string name="settings_hydration_goal_body">Il tuo obiettivo giornaliero di idratazione.</string>

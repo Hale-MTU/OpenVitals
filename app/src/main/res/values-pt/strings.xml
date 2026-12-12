@@ -1922,6 +1922,14 @@
     <string name="settings_bp_guideline_esh">ESH · Europa</string>
     <string name="settings_bp_guideline_esc">ESC · Europa</string>
     <string name="settings_bp_guideline_ish">ISH · Internacional</string>
+    <string name="settings_bp_windows_title">Manhã e noite</string>
+    <string name="settings_bp_windows_body">As horas que contam como manhã e como noite no ecrã da pressão arterial e no relatório de saúde. A noite pode passar da meia-noite. Onde as duas se sobrepõem, a leitura conta como de manhã.</string>
+    <string name="bp_time_filter_all_day">Todo o dia</string>
+    <string name="bp_time_filter_morning_evening">Manhã e noite</string>
+    <string name="bp_time_filter_morning">Manhã</string>
+    <string name="bp_time_filter_evening">Noite</string>
+    <string name="bp_window_from">Das</string>
+    <string name="bp_window_until">Até</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Objetivo de hidratação</string>
     <string name="settings_hydration_goal_body">O seu objetivo diário de hidratação.</string>

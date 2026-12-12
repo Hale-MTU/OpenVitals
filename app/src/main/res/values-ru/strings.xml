@@ -2349,6 +2349,14 @@
     <string name="settings_bp_guideline_esh">ESH · Европа</string>
     <string name="settings_bp_guideline_esc">ESC · Европа</string>
     <string name="settings_bp_guideline_ish">ISH · Международные</string>
+    <string name="settings_bp_windows_title">Утро и вечер</string>
+    <string name="settings_bp_windows_body">Часы, которые на экране артериального давления и в отчёте о здоровье считаются утром и вечером. Вечер может переходить за полночь. Где они пересекаются, измерение считается утренним.</string>
+    <string name="bp_time_filter_all_day">Весь день</string>
+    <string name="bp_time_filter_morning_evening">Утро и вечер</string>
+    <string name="bp_time_filter_morning">Утро</string>
+    <string name="bp_time_filter_evening">Вечер</string>
+    <string name="bp_window_from">С</string>
+    <string name="bp_window_until">До</string>
     <string name="settings_heart_rate_bpm_value">%1$d уд/мин</string>
     <string name="settings_hydration_goal_title">Цель по гидратации</string>
     <string name="settings_hydration_goal_body">Ваша ежедневная цель по потреблению жидкости.</string>

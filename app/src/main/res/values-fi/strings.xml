@@ -2376,6 +2376,14 @@
     <string name="settings_bp_guideline_esh">ESH · Eurooppa</string>
     <string name="settings_bp_guideline_esc">ESC · Eurooppa</string>
     <string name="settings_bp_guideline_ish">ISH · Kansainvälinen</string>
+    <string name="settings_bp_windows_title">Aamu ja ilta</string>
+    <string name="settings_bp_windows_body">Tunnit, jotka verenpainenäkymässä ja terveysraportissa lasketaan aamuksi ja illaksi. Ilta voi jatkua yli puolenyön. Jos ne menevät päällekkäin, lukema lasketaan aamuun.</string>
+    <string name="bp_time_filter_all_day">Koko päivä</string>
+    <string name="bp_time_filter_morning_evening">Aamu ja ilta</string>
+    <string name="bp_time_filter_morning">Aamu</string>
+    <string name="bp_time_filter_evening">Ilta</string>
+    <string name="bp_window_from">Alkaen</string>
+    <string name="bp_window_until">Asti</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Nesteytystavoite</string>
     <string name="settings_hydration_goal_body">Päivittäinen nesteytystavoitteesi.</string>

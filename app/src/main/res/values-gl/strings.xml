@@ -2365,6 +2365,14 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="settings_bp_guideline_esh">ESH · Europa</string>
     <string name="settings_bp_guideline_esc">ESC · Europa</string>
     <string name="settings_bp_guideline_ish">ISH · Internacional</string>
+    <string name="settings_bp_windows_title">Mañá e noite</string>
+    <string name="settings_bp_windows_body">As horas que contan como mañá e como noite na pantalla da presión arterial e no informe de saúde. A noite pode pasar da medianoite. Onde as dúas se solapan, a lectura conta como de mañá.</string>
+    <string name="bp_time_filter_all_day">Todo o día</string>
+    <string name="bp_time_filter_morning_evening">Mañá e noite</string>
+    <string name="bp_time_filter_morning">Mañá</string>
+    <string name="bp_time_filter_evening">Noite</string>
+    <string name="bp_window_from">Desde</string>
+    <string name="bp_window_until">Ata</string>
     <string name="settings_heart_rate_bpm_value">%1$d ppm</string>
     <string name="settings_hydration_goal_title">Obxectivo de hidratación</string>
     <string name="settings_hydration_goal_body">O teu obxectivo diario de hidratación.</string>

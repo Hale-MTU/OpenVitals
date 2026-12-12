@@ -34,6 +34,14 @@ internal fun LazyListScope.settingsScreenContent(
                     modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
                 )
             }
+            item { SettingsCardSpacer() }
+            item {
+                BloodPressureTimeWindowsCard(
+                    windows = state.bloodPressureTimeWindows,
+                    onChange = viewModel::setBloodPressureTimeWindows,
+                    modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
+                )
+            }
         }
         SettingsSection.HEALTH_CONNECT -> healthConnectCards(section, state, viewModel, actions)
         SettingsSection.DEBUG_DIAGNOSTICS -> {

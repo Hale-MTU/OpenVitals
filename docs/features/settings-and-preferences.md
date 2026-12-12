@@ -17,7 +17,7 @@ Settings is a list of section cards. Tapping one opens it:
 - Sensors and devices, for Bluetooth LE sensors.
 - Nutrition.
 - Body profile.
-- Vitals, for the blood pressure guideline.
+- Vitals, for the blood pressure guideline and the hours that count as morning and evening.
 - Recovery.
 - Cycle.
 - Data Importers.

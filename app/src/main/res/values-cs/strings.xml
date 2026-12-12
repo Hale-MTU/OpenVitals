@@ -2055,6 +2055,14 @@
     <string name="settings_bp_guideline_esh">ESH · Evropa</string>
     <string name="settings_bp_guideline_esc">ESC · Evropa</string>
     <string name="settings_bp_guideline_ish">ISH · Mezinárodní</string>
+    <string name="settings_bp_windows_title">Ráno a večer</string>
+    <string name="settings_bp_windows_body">Hodiny, které se na obrazovce krevního tlaku a ve zdravotní zprávě počítají jako ráno a jako večer. Večer může přesahovat přes půlnoc. Kde se obě části překrývají, měření se počítá jako ranní.</string>
+    <string name="bp_time_filter_all_day">Celý den</string>
+    <string name="bp_time_filter_morning_evening">Ráno a večer</string>
+    <string name="bp_time_filter_morning">Ráno</string>
+    <string name="bp_time_filter_evening">Večer</string>
+    <string name="bp_window_from">Od</string>
+    <string name="bp_window_until">Do</string>
     <string name="settings_heart_rate_bpm_value">%1$d tep/min</string>
     <string name="settings_hydration_goal_title">Cíl hydratace</string>
     <string name="settings_hydration_goal_body">Váš denní cíl hydratace.</string>

@@ -14,12 +14,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import tech.mmarca.openvitals.BuildConfig
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.data.repository.contract.BloodPressureTimeOfDayPreferences
 import tech.mmarca.openvitals.data.repository.contract.HealthConnectPreferences
 import tech.mmarca.openvitals.data.repository.contract.HeartThresholdPreferences
 import tech.mmarca.openvitals.data.repository.contract.HealthRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.SleepRepository
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeWindows
 import tech.mmarca.healthcalculations.preferences.BloodPressureGuideline
 import tech.mmarca.openvitals.features.cycle.reminders.CycleReminderController
 import tech.mmarca.openvitals.features.hydration.reminders.HydrationReminderController
@@ -34,6 +36,7 @@ data class SettingsUiState(
     val allPermissions: Set<String> = emptySet(),
     val manualOnlyPermissions: Set<String> = emptySet(),
     val bloodPressureGuideline: BloodPressureGuideline = BloodPressureGuideline.ACC_AHA_2017,
+    val bloodPressureTimeWindows: BloodPressureTimeWindows = BloodPressureTimeWindows.Default,
     val healthConnectSyncEnabled: Boolean = true,
     val healthConnectMindfulnessEnabled: Boolean = false,
     val appLockEnabled: Boolean = false,
@@ -75,6 +78,7 @@ class SettingsViewModel @Inject constructor(
     private val cycleReminderController: CycleReminderController,
     private val healthConnectPreferences: HealthConnectPreferences,
     private val heartThresholdPreferences: HeartThresholdPreferences,
+    private val bloodPressureTimePreferences: BloodPressureTimeOfDayPreferences,
     private val permissionUxState: HealthConnectPermissionUxState,
     private val openWatchLink: tech.mmarca.openvitals.openwatch.OpenWatchLink? = null,
 ) : ViewModel() {
@@ -110,6 +114,7 @@ class SettingsViewModel @Inject constructor(
                 allPermissions = repository.allPermissions,
                 manualOnlyPermissions = repository.manualOnlyPermissions,
                 bloodPressureGuideline = heartThresholdPreferences.bloodPressureGuideline,
+                bloodPressureTimeWindows = bloodPressureTimePreferences.bloodPressureTimeWindows,
                 healthConnectSyncEnabled = healthConnectPreferences.healthConnectSyncEnabled,
                 healthConnectMindfulnessEnabled = healthConnectPreferences.healthConnectMindfulnessEnabled,
                 appLockEnabled = healthConnectPreferences.appLockEnabled,
@@ -140,6 +145,11 @@ class SettingsViewModel @Inject constructor(
     fun setBloodPressureGuideline(guideline: BloodPressureGuideline) {
         heartThresholdPreferences.bloodPressureGuideline = guideline
         _uiState.value = _uiState.value.copy(bloodPressureGuideline = guideline)
+    }
+
+    fun setBloodPressureTimeWindows(windows: BloodPressureTimeWindows) {
+        bloodPressureTimePreferences.bloodPressureTimeWindows = windows
+        _uiState.value = _uiState.value.copy(bloodPressureTimeWindows = windows)
     }
 
     /** Diagnostics: posts the hydration reminder immediately via the real path. */

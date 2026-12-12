@@ -18,6 +18,8 @@ import tech.mmarca.openvitals.domain.preferences.ActivitySplitDistance
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.openvitals.domain.preferences.AppLanguage
 import tech.mmarca.healthcalculations.preferences.BloodPressureGuideline
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeWindows
 import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.healthcalculations.preferences.CaffeinePreferences
@@ -44,6 +46,8 @@ class FakePreferences(
     initialSleepWindow: SleepWindow = SleepWindow.Default,
     initialNutritionAverageBasis: NutritionAverageBasis = NutritionAverageBasis.LOGGED_DAYS,
     initialGuideline: BloodPressureGuideline = BloodPressureGuideline.ACC_AHA_2017,
+    initialBloodPressureTimeWindows: BloodPressureTimeWindows = BloodPressureTimeWindows.Default,
+    initialBloodPressureTimeFilter: BloodPressureTimeFilter = BloodPressureTimeFilter.ALL_DAY,
     initialCalibration: BodyEnergyCalibration = BodyEnergyCalibration.Automatic,
     initialCaffeine: CaffeinePreferences = CaffeinePreferences(),
     initialTimer: MindfulnessTimerConfig = MindfulnessTimerConfig(
@@ -73,6 +77,7 @@ class FakePreferences(
     SleepWindowPreferences,
     NutritionDisplayPreferences,
     HeartThresholdPreferences,
+    BloodPressureTimeOfDayPreferences,
     HydrationGoalPreferences,
     BodyEnergyCalibrationPreferences,
     CaffeineModelPreferences,
@@ -95,6 +100,8 @@ class FakePreferences(
     private val sleep = MutableStateFlow(initialSleepWindow)
     private val nutritionBasis = MutableStateFlow(initialNutritionAverageBasis)
     private val guideline = MutableStateFlow(initialGuideline)
+    private val bpTimeWindows = MutableStateFlow(initialBloodPressureTimeWindows)
+    private val bpTimeFilter = MutableStateFlow(initialBloodPressureTimeFilter)
     private val calibration = MutableStateFlow(initialCalibration)
     private val caffeine = MutableStateFlow(initialCaffeine)
     private var timer = initialTimer
@@ -176,6 +183,18 @@ class FakePreferences(
         set(value) { guideline.value = value }
 
     override val bloodPressureGuidelineFlow: Flow<BloodPressureGuideline> = guideline
+
+    override var bloodPressureTimeWindows: BloodPressureTimeWindows
+        get() = bpTimeWindows.value
+        set(value) { bpTimeWindows.value = value }
+
+    override val bloodPressureTimeWindowsFlow: Flow<BloodPressureTimeWindows> = bpTimeWindows
+
+    override var bloodPressureTimeFilter: BloodPressureTimeFilter
+        get() = bpTimeFilter.value
+        set(value) { bpTimeFilter.value = value }
+
+    override val bloodPressureTimeFilterFlow: Flow<BloodPressureTimeFilter> = bpTimeFilter
 
     override fun bodyEnergyCalibration(): BodyEnergyCalibration = calibration.value
 

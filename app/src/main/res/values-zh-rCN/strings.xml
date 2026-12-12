@@ -2015,6 +2015,14 @@
     <string name="settings_bp_guideline_esh">ESH · 欧洲</string>
     <string name="settings_bp_guideline_esc">ESC · 欧洲</string>
     <string name="settings_bp_guideline_ish">ISH · 国际</string>
+    <string name="settings_bp_windows_title">早晨和晚间</string>
+    <string name="settings_bp_windows_body">在血压页面和健康报告中算作早晨和晚间的时段。晚间可以跨过午夜。两者重叠时，读数算作早晨。</string>
+    <string name="bp_time_filter_all_day">全天</string>
+    <string name="bp_time_filter_morning_evening">早晨和晚间</string>
+    <string name="bp_time_filter_morning">早晨</string>
+    <string name="bp_time_filter_evening">晚间</string>
+    <string name="bp_window_from">从</string>
+    <string name="bp_window_until">至</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">饮水目标</string>
     <string name="settings_hydration_goal_body">你的每日饮水目标。</string>

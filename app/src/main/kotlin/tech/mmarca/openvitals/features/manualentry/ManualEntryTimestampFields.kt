@@ -151,6 +151,8 @@ internal fun ManualEntryTimePickerDialog(
     selectedTime: LocalTime,
     onDismiss: () -> Unit,
     onConfirm: (LocalTime) -> Unit,
+    /** Null keeps "Select entry time". */
+    title: String? = null,
 ) {
     val context = LocalContext.current
     val timePickerState = rememberTimePickerState(
@@ -161,7 +163,7 @@ internal fun ManualEntryTimePickerDialog(
 
     TimePickerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.manual_entry_select_time)) },
+        title = { Text(title ?: stringResource(R.string.manual_entry_select_time)) },
         confirmButton = {
             OpenVitalsTextButton(
                 onClick = { onConfirm(LocalTime.of(timePickerState.hour, timePickerState.minute)) },

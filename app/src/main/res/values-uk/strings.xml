@@ -2420,6 +2420,14 @@
     <string name="settings_bp_guideline_esh">ESH · Європа</string>
     <string name="settings_bp_guideline_esc">ESC · Європа</string>
     <string name="settings_bp_guideline_ish">ISH · Міжнародна</string>
+    <string name="settings_bp_windows_title">Ранок і вечір</string>
+    <string name="settings_bp_windows_body">Години, які на екрані тиску та у звіті про здоровʼя вважаються ранком і вечором. Вечір може тривати після півночі. Де вони перетинаються, вимірювання вважається ранковим.</string>
+    <string name="bp_time_filter_all_day">Увесь день</string>
+    <string name="bp_time_filter_morning_evening">Ранок і вечір</string>
+    <string name="bp_time_filter_morning">Ранок</string>
+    <string name="bp_time_filter_evening">Вечір</string>
+    <string name="bp_window_from">З</string>
+    <string name="bp_window_until">До</string>
     <string name="settings_heart_rate_bpm_value">%1$d уд/хв</string>
     <string name="settings_hydration_goal_title">Ціль водного балансу</string>
     <string name="settings_hydration_goal_body">Ваша щоденна ціль водного балансу.</string>

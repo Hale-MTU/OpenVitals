@@ -2386,6 +2386,14 @@
     <string name="settings_bp_guideline_esh">ESH · Europe</string>
     <string name="settings_bp_guideline_esc">ESC · Europe</string>
     <string name="settings_bp_guideline_ish">ISH · International</string>
+    <string name="settings_bp_windows_title">Morning and evening</string>
+    <string name="settings_bp_windows_body">The hours that count as morning and as evening on the blood pressure screen and in the health report. Evening can run past midnight. Where the two overlap, a reading counts as morning.</string>
+    <string name="bp_time_filter_all_day">All day</string>
+    <string name="bp_time_filter_morning_evening">Morning &amp; evening</string>
+    <string name="bp_time_filter_morning">Morning</string>
+    <string name="bp_time_filter_evening">Evening</string>
+    <string name="bp_window_from">From</string>
+    <string name="bp_window_until">Until</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Hydration goal</string>
     <string name="settings_hydration_goal_body">Your daily hydration target.</string>
