@@ -479,7 +479,7 @@ fun MetricLineChart(
                                     color = accentColor.copy(alpha = 0.16f),
                                     viewport = viewport,
                                 )
-                                // Zoomed, the line runs past the plot edges: clip, never clamp.
+                                // Zoomed, the line runs past the left and right edges: clip, never clamp.
                                 val drawSeries: DrawScope.() -> Unit = {
                                     visibleSeries.forEachIndexed { index, lineSeries ->
                                         drawMetricLineSeries(
@@ -489,7 +489,7 @@ fun MetricLineChart(
                                         )
                                     }
                                 }
-                                if (viewport.isZoomed) clipRect { drawSeries() } else drawSeries()
+                                if (viewport.isZoomed) clipSides { drawSeries() } else drawSeries()
                             }
                             // One node per bucket, so a screen reader can walk the days and select one.
                             PeriodBucketNodes(
@@ -863,6 +863,14 @@ internal fun metricLineChartFrame(
     if (times != null && times.size <= 1) return null
     return MetricLineChartFrame(visible, minValue, maxValue)
 }
+
+/**
+ * Clips the left and right edges only. Values already stay inside the plot, so the top
+ * and bottom stay open as they are unzoomed: a reading on a capped axis's top (a 100 %
+ * SpO2) keeps its whole dot instead of losing its upper half.
+ */
+private inline fun DrawScope.clipSides(block: DrawScope.() -> Unit) =
+    clipRect(top = -size.height, bottom = 2 * size.height, block = block)
 
 private fun DrawScope.drawMetricLineSeries(
     fractions: List<Offset>,

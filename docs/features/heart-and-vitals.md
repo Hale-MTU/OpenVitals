@@ -31,6 +31,14 @@ Vitals metrics:
 - Blood glucose.
 - Skin temperature.
 
+### SpO2
+
+A saturation cannot pass 100 %, so every SpO2 chart's axis stops there
+(`SpO2AxisRange`, a `LineAxisRange.PaddedUpTo(100.0)`) instead of padding
+past it, and a 100 % reading sits on the top gridline. A reading above 100
+keeps the usual padded top, so it stays in view. The health report's SpO2
+chart stops at 100 % the same way (`ChartRange.padded(ceiling = 100.0)`).
+
 ### Skin Temperature
 
 Health Connect stores skin temperature as a signed *variation* from a baseline

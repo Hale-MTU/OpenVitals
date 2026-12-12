@@ -32,6 +32,7 @@ class PdfChartGeometryTest {
         kind: ReportValueKind,
         width: Float = 515f,
         height: Float = 150f,
+        ceiling: Double? = null,
     ) = buildPdfChart(
         points = points,
         valueKind = kind,
@@ -39,6 +40,7 @@ class PdfChartGeometryTest {
         height = height,
         formatAxisValue = { String.format(java.util.Locale.ROOT, "%.0f", it) },
         bucketLabel = { it.bucketStart.toString() },
+        ceiling = ceiling,
     )
 
     @Test fun `SUM metrics draw zero-based bars, one per bucket`() {
@@ -140,6 +142,14 @@ class PdfChartGeometryTest {
         assertEquals(3, chart.yAxisLabels.size)
         assertEquals(3, chart.gridLineYs.size)
         assertEquals(chart.yAxisLabels.map { it.position }, chart.gridLineYs)
+    }
+
+    @Test fun `a ceiling keeps the top y label on it`() {
+        // SpO2 days whose band reaches 100 %: padded, the top label read 100.8 %.
+        val points = listOf(point(0, 95.0, min = 90.0, max = 100.0), point(1, 97.0, min = 94.0, max = 100.0))
+
+        assertEquals("101", chart(points, ReportValueKind.AVERAGE).yAxisLabels.first().text)
+        assertEquals("100", chart(points, ReportValueKind.AVERAGE, ceiling = 100.0).yAxisLabels.first().text)
     }
 
     @Test fun `x labels never overlap`() {

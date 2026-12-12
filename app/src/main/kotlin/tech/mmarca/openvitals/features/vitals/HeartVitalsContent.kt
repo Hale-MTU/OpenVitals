@@ -108,6 +108,7 @@ fun LazyListScope.HeartVitalsContent(
                     time = { it.time },
                     value = { it.percent },
                     valueFormatter = { unitFormatter.percent(it).text },
+                    axisRange = SpO2AxisRange,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),

@@ -28,15 +28,20 @@ val ChartAxisGap = 8.dp
 
 /**
  * The y bounds of a plot, and the one rule for padding them. A flat series
- * pads against the value's magnitude; a non-negative series keeps a zero floor.
+ * pads against the value's magnitude; a non-negative series keeps a zero floor,
+ * and a bounded one (a saturation) its ceiling.
  */
 data class ChartRange(val min: Double, val max: Double) {
     companion object {
-        /** Bounds that clear the data by [fraction] of its span, top and bottom. */
+        /**
+         * Bounds that clear the data by [fraction] of its span, top and bottom. The
+         * top padding stops at [ceiling], unless the data already passes it.
+         */
         fun padded(
             values: Iterable<Double>,
             fraction: Double = 0.08,
             floor: Double? = null,
+            ceiling: Double? = null,
         ): ChartRange {
             var min = Double.POSITIVE_INFINITY
             var max = Double.NEGATIVE_INFINITY
@@ -53,9 +58,10 @@ data class ChartRange(val min: Double, val max: Double) {
             val basis = if (span > 0) span else if (abs(max) < 1) 1.0 else abs(max)
             val padding = basis * fraction
             val low = min - padding
+            val high = max + padding
             return ChartRange(
                 min = if (floor != null && low < floor) floor else low,
-                max = max + padding,
+                max = if (ceiling != null && max <= ceiling && high > ceiling) ceiling else high,
             )
         }
     }

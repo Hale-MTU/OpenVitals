@@ -42,6 +42,12 @@ import tech.mmarca.openvitals.ui.components.localizedPeriodTitle
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
+/**
+ * Every SpO2 chart's y axis. A saturation cannot pass 100 %; the padded top
+ * labelled 100.8 % (#443).
+ */
+internal val SpO2AxisRange: LineAxisRange = LineAxisRange.PaddedUpTo(100.0)
+
 internal fun LazyListScope.spO2Content(
     state: HeartUiState,
     period: DatePeriod,
@@ -77,6 +83,7 @@ internal fun LazyListScope.spO2Content(
                     time = { it.time },
                     value = { it.percent },
                     valueFormatter = { unitFormatter.percent(it).text },
+                    axisRange = SpO2AxisRange,
                     modifier = metricModifier(),
                     selectedDate = chartDaySelection.selectedDate,
                     onDateSelected = chartDaySelection.onDateSelected,

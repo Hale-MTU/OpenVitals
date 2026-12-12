@@ -404,6 +404,7 @@ private fun CardiovascularOverviewChartsContent(
                 time = { it.time },
                 value = { it.percent },
                 valueFormatter = { unitFormatter.percent(it).text },
+                axisRange = SpO2AxisRange,
                 modifier = overviewMetricModifier(),
                 selectedDate = chartDaySelection.selectedDate,
                 onDateSelected = chartDaySelection.onDateSelected,

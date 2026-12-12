@@ -39,4 +39,14 @@ class ChartRangeTest {
         val clear = ChartRange.padded(listOf(1.0, 10.0), floor = 0.0)
         assertEquals(1.0 - 0.72, clear.min, 1e-9)
     }
+
+    @Test fun `the ceiling stops the padding from passing it`() {
+        // A saturation reaching 100 % tops out there, not at 100.8 %.
+        val capped = ChartRange.padded(listOf(90.0, 100.0), ceiling = 100.0)
+        assertEquals(100.0, capped.max, 0.0)
+
+        // Data past the ceiling keeps its padding, so it stays in view.
+        val past = ChartRange.padded(listOf(95.0, 101.0), ceiling = 100.0)
+        assertEquals(101.48, past.max, 1e-9)
+    }
 }

@@ -291,6 +291,8 @@ class ReportPdfWriter(
                         formatAxisValue = { values.axisValue(result.metric, it) },
                         bucketLabel = { values.bucketLabel(it, data.request.granularity) },
                         approxCharWidth = axisPaint.textSize * 0.55f,
+                        // A saturation cannot pass 100 %; the padded top labelled 100.8 % (#443).
+                        ceiling = 100.0.takeIf { result.metric == ReportMetric.SPO2 },
                     )
                     val captionHeight = if (caption != null) lineHeight(captionPaint) + 3f else 0f
                     items += LayoutItem(

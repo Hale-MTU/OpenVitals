@@ -37,7 +37,7 @@ Kotlin counterpart: /home/manu/Documentos/repos/openvitals-android/app/src/test/
 |---|---|---|---|
 | — | KOTLIN-ONLY | MetricLineChartFrameTest: `points outside the period and values that are not numbers are left out of the range`, `nothing in the period, or a day with one instant, draws no line`, `a point sits in the middle of its day's slot, and the highest value at the top` | what the line chart works out once per data change |
 | — | KOTLIN-ONLY | MetricLineChartFrameTest: `a series narrower than one unit still fills its axis` | the y range was floored at one unit; a ±0.3 degree day sat under its own labels |
-| — | KOTLIN-ONLY | MetricLineChartFrameTest: `the padded axis keeps the line charts' own rule`, `a zero-centred axis is symmetric, so the middle label is zero`, `a zero-centred axis gives a flat zero series room` | `LineAxisRange`: Padded is the old rule, ZeroCentred is for a signed variation |
+| — | KOTLIN-ONLY | MetricLineChartFrameTest: `the padded axis keeps the line charts' own rule`, `a zero-centred axis is symmetric, so the middle label is zero`, `a zero-centred axis gives a flat zero series room`, `a padded axis stops at its ceiling`, `data past the ceiling keeps the padded top` | `LineAxisRange`: Padded is the old rule, ZeroCentred is for a signed variation, PaddedUpTo stops at a ceiling (SpO2 at 100 %, #443) |
 
 ## test/ui/charts/chart_decimation_test.dart
 Kotlin counterpart: /home/manu/Documentos/repos/openvitals-android/app/src/test/kotlin/tech/mmarca/openvitals/ui/charts/ChartDecimationTest.kt
@@ -145,6 +145,7 @@ Kotlin counterpart: /home/manu/Documentos/repos/openvitals-android/app/src/test/
 | ChartRange.padded > clears the data without dropping below the floor | PORTED | ChartRangeTest: `the floor stops the padding from dipping below it` (+ `pads by the given fraction of the span`) | Kotlin pins exact values rather than inequalities |
 | ChartRange.padded > a flat series still gets an axis to breathe in | PORTED | ChartRangeTest: `a flat series pads against the value's own magnitude` (+ `a flat series below one pads against a unit basis`) | - |
 | ChartRange.padded > an empty series does not divide by nothing | PORTED | ChartRangeTest: `an empty series falls back to a unit range` | - |
+| — | KOTLIN-ONLY | ChartRangeTest: `the ceiling stops the padding from passing it`; PdfChartGeometryTest: `a ceiling keeps the top y label on it` | the health report's SpO2 chart labelled 100.8 % (#443) |
 | MetricDayChart > an empty day says so, and draws no plot | PORTED | IntradayActivityChartCardTest: `anEmptyDaySaysSoAndDrawsNoPlot` | Compose instrumentation; runs on a device, not in CI |
 | MetricDayChart > a day with readings draws the plot and the hour row | PORTED | IntradayActivityChartCardTest: `aDayWithReadingsDrawsThePlotAndTheHourRow` | Compose instrumentation; runs on a device, not in CI |
 | MetricDayChart > sorts the samples it is handed | BLOCKED | - | Kotlin's `rawDayPlotPoints` plots in caller order; only the bucketed branch sorts, so the guarantee does not exist to assert |

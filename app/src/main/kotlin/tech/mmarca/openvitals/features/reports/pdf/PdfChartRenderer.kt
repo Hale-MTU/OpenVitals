@@ -45,7 +45,10 @@ private const val MaxXLabels = 6
 /** Above this many buckets, markers become a smear; dense charts draw the line alone. */
 private const val MaxMarkerPoints = 90
 
-/** Lays [points] out in a box. [approxCharWidth] drops X labels that would overlap. */
+/**
+ * Lays [points] out in a box. [approxCharWidth] drops X labels that would overlap;
+ * [ceiling] stops the y axis at a value the metric cannot pass.
+ */
 fun buildPdfChart(
     points: List<ReportPoint>,
     valueKind: ReportValueKind,
@@ -54,6 +57,7 @@ fun buildPdfChart(
     formatAxisValue: (Double) -> String,
     bucketLabel: (ReportPoint) -> String,
     approxCharWidth: Float = 4.5f,
+    ceiling: Double? = null,
 ): PdfChartData {
     val plotLeft = YAxisWidth
     val plotTop = 4f
@@ -78,6 +82,7 @@ fun buildPdfChart(
     val range = ChartRange.padded(
         values = values,
         floor = 0.0.takeIf { valueKind == ReportValueKind.SUM },
+        ceiling = ceiling,
     )
 
     fun yFor(value: Double): Float {
