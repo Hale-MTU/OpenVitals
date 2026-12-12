@@ -7,27 +7,35 @@ import tech.mmarca.openvitals.domain.model.ReportBloodPressureDetail
 import tech.mmarca.openvitals.domain.model.ReportBpReading
 import tech.mmarca.openvitals.domain.model.ReportBpSlotAverage
 import tech.mmarca.openvitals.domain.model.ReportMetricSummary
+import tech.mmarca.openvitals.domain.model.bloodPressureWindowAverages
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeWindows
 
-/** [dedupeReadings] on the value pair. At equal instants the copy with a meal context wins. */
+/**
+ * [dedupeReadings] on the value pair. At equal instants the copy with a meal context wins, then
+ * the one with a pulse.
+ */
 fun distinctBloodPressureReadings(entries: List<BloodPressureEntry>): List<BloodPressureEntry> =
     dedupeReadings(
-        entries.sortedWith(compareBy({ it.time }, { it.mealContext == null })),
+        entries.sortedWith(compareBy({ it.time }, { it.mealContext == null }, { it.pulseBpm == null })),
         time = { it.time },
         key = { it.systolicMmHg to it.diastolicMmHg },
     )
 
 /**
- * The blood-pressure section: reading list, meal-context averages and
- * per-component summaries. Context is the user's choice on OpenVitals
- * records, else estimated from typical meal hours.
+ * The blood-pressure section: reading list, meal-context averages,
+ * per-component summaries, and the averages of the morning and evening
+ * [windows]. Context is the user's choice on OpenVitals records, else
+ * estimated from typical meal hours.
  */
 fun bloodPressureDetail(
     entries: List<BloodPressureEntry>,
     zone: ZoneId,
+    windows: BloodPressureTimeWindows = BloodPressureTimeWindows.Default,
 ): ReportBloodPressureDetail? {
     if (entries.isEmpty()) return null
 
-    val readings = distinctBloodPressureReadings(entries)
+    val distinct = distinctBloodPressureReadings(entries)
+    val readings = distinct
         .map { entry ->
             ReportBpReading(
                 time = entry.time,
@@ -37,6 +45,7 @@ fun bloodPressureDetail(
                 contextEstimated = entry.mealContext == null,
                 bodyPosition = entry.bodyPosition,
                 measurementLocation = entry.measurementLocation,
+                pulseBpm = entry.pulseBpm,
             )
         }
 
@@ -53,6 +62,7 @@ fun bloodPressureDetail(
         slotAverages = slotAverages,
         systolic = componentSummary(readings, zone) { it.systolicMmHg },
         diastolic = componentSummary(readings, zone) { it.diastolicMmHg },
+        windowAverages = bloodPressureWindowAverages(distinct, windows, zone),
     )
 }
 

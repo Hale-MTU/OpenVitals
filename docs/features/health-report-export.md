@@ -30,7 +30,7 @@ For each metric with data:
 
 Some metrics carry more structure than a daily number, and their sections show it:
 
-- **Blood pressure**: separate systolic and diastolic stats, morning / after-lunch / before-sleep averages, and every reading listed. Exact duplicate records (the same reading written twice to Health Connect) are collapsed.
+- **Blood pressure**: separate systolic and diastolic stats; the morning, evening and combined averages, each window named with the hours set in Settings, Vitals, with the average pulse of the readings saved with one; averages by meal context, as chosen at entry or estimated from the hour (marked); and every reading listed with its time, value, meal context, body position and cuff location, plus a pulse column when any reading carries one. Exact duplicate records (the same reading written twice to Health Connect) are collapsed, keeping the copy with a meal context, then the one with a pulse.
 - **Blood glucose**: averages by meal context — fasting first — plus every reading with its context. Ranges with continuous-monitor volumes of data fall back to the daily chart.
 - **Workouts**: totals per activity type and a session list (date, activity, duration, distance) instead of an anonymous bucket table.
 - **Sleep**: average bedtime and wake-up time (averaged correctly across midnight), the deep/REM/light/awake stage mix over nights with reliable stage data, and one row per night. Naps under three hours stay out of the clinical numbers.

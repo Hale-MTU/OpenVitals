@@ -8,6 +8,7 @@ import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.PeriodCounts
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeWindows
 import tech.mmarca.openvitals.domain.preferences.UnitQuantity
 
 /** The section a metric renders under in the health report. */
@@ -146,6 +147,8 @@ data class ReportRequest(
     val weekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
     val includeMedicalRecords: Boolean = false,
     val includeMedications: Boolean = false,
+    /** The hours blood pressure's morning and evening averages cover. */
+    val bloodPressureTimeWindows: BloodPressureTimeWindows = BloodPressureTimeWindows.Default,
 )
 
 /**
@@ -229,6 +232,8 @@ data class ReportBpReading(
     val bodyPosition: Int = BpRecordValues.BODY_POSITION_UNKNOWN,
     /** [BpRecordValues] MEASUREMENT_LOCATION_*; UNKNOWN when the writer didn't say. */
     val measurementLocation: Int = BpRecordValues.MEASUREMENT_LOCATION_UNKNOWN,
+    /** The pulse saved with the reading; OpenVitals records only. */
+    val pulseBpm: Int? = null,
 )
 
 /** Averages for one meal context; `context == null` is the all-readings total row. */
@@ -239,12 +244,16 @@ data class ReportBpSlotAverage(
     val readings: Int,
 )
 
-/** The blood-pressure section: reading list, time-of-day averages, per-component summaries. */
+/**
+ * The blood-pressure section: reading list, meal-context averages, per-component summaries, and
+ * the morning, evening and combined averages.
+ */
 data class ReportBloodPressureDetail(
     val readings: List<ReportBpReading>,
     val slotAverages: List<ReportBpSlotAverage>,
     val systolic: ReportMetricSummary,
     val diastolic: ReportMetricSummary,
+    val windowAverages: List<BloodPressureWindowAverage> = emptyList(),
 ) : ReportMetricDetail
 
 /** Health Connect's blood glucose constants, mirrored so the domain stays library-free. */

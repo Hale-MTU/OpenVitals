@@ -180,6 +180,7 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 - View blood pressure latest, average, highest, readings, previous-period comparison, and personal baseline.
 - Filter blood pressure to all day, morning and evening, morning, or evening, with the hours set in Settings, Vitals; the chart, statistics, latest category and reading list follow the filter, which is remembered.
 - Compare the period's morning and evening blood pressure averages, and the two together, with reading counts and the average pulse saved with OpenVitals readings.
+- Include blood pressure's morning, evening and combined averages, with the average pulse, in the PDF health report, and a pulse column beside each reading saved with one.
 - View context cards for blood pressure categories, resting heart rate, oxygen saturation, respiratory rate, and body temperature.
 - Distinguish editable OpenVitals vitals entries from read-only external entries.
 

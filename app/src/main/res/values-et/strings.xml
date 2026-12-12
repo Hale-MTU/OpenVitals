@@ -2512,6 +2512,7 @@
     <string name="bp_window_until">Kuni</string>
     <string name="bp_time_filter_empty">Selle perioodi ükski näit ei ole võetud nendel tundidel.</string>
     <string name="bp_pulse_average">Pulss %1$s</string>
+    <string name="bp_pulse">Pulss</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Vedelikueesmärk</string>
     <string name="settings_hydration_goal_body">Sinu igapäevane vedelikutarbimise eesmärk.</string>

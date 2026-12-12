@@ -51,6 +51,7 @@ import tech.mmarca.openvitals.domain.model.ReportGranularity
 import tech.mmarca.openvitals.domain.model.ReportMetric
 import tech.mmarca.openvitals.domain.model.ReportMetricStatus
 import tech.mmarca.openvitals.domain.model.ReportRequest
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter
 import tech.mmarca.openvitals.healthconnect.HealthConnectManager
 
 class ReportDataLoaderTest {
@@ -434,6 +435,12 @@ class ReportDataLoaderTest {
         assertEquals(130.0, detail.systolic.max, 1e-9)
         assertEquals(70.0, detail.diastolic.min, 1e-9)
         assertEquals(84.0, detail.diastolic.max, 1e-9)
+        // 08:00 is the default morning and 21:00 the default evening.
+        val windows = detail.windowAverages.associateBy { it.window }
+        assertEquals(110.0, windows.getValue(BloodPressureTimeFilter.MORNING).systolic, 1e-9)
+        assertEquals(84.0, windows.getValue(BloodPressureTimeFilter.EVENING).diastolic, 1e-9)
+        assertEquals(2, windows.getValue(BloodPressureTimeFilter.MORNING_AND_EVENING).readings)
+        assertEquals(120.0, windows.getValue(BloodPressureTimeFilter.MORNING_AND_EVENING).systolic, 1e-9)
     }
 
     @Test fun `glucose reads raw entries and attaches the context detail`() = runTest {

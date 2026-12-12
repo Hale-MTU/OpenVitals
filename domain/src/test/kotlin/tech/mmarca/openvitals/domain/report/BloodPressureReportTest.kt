@@ -9,6 +9,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import tech.mmarca.healthcalculations.model.BloodPressureEntry
 import tech.mmarca.healthcalculations.model.BpMealContext
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter.EVENING
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter.MORNING
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter.MORNING_AND_EVENING
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeWindows
 
 class BloodPressureReportTest {
 
@@ -22,12 +26,14 @@ class BloodPressureReportTest {
         diastolic: Int,
         second: Int = 0,
         mealContext: BpMealContext? = null,
+        pulse: Int? = null,
     ) = BloodPressureEntry(
         time = LocalDateTime.of(2026, 6, dayOfMonth, hour, minute, second).atZone(zone).toInstant(),
         systolicMmHg = systolic,
         diastolicMmHg = diastolic,
         source = "test",
         mealContext = mealContext,
+        pulseBpm = pulse,
     )
 
     @Test fun `no readings means no detail`() {
@@ -181,6 +187,40 @@ class BloodPressureReportTest {
         val readingRow = detail.readings.single()
         assertEquals(BpMealContext.BEFORE_BREAKFAST, readingRow.context)
         assertEquals(false, readingRow.contextEstimated)
+    }
+
+    @Test fun `a duplicate collapse keeps the copy that carries the pulse`() {
+        val detail = bloodPressureDetail(
+            listOf(
+                reading(1, 8, 0, 110, 70),
+                reading(1, 8, 0, 110, 70, pulse = 62),
+            ),
+            zone,
+        )!!
+
+        assertEquals(62, detail.readings.single().pulseBpm)
+    }
+
+    @Test fun `morning and evening averages follow the windows given`() {
+        val entries = listOf(
+            reading(1, 7, 0, 120, 80, pulse = 60),
+            reading(1, 15, 0, 150, 95),
+            reading(1, 21, 0, 130, 84),
+            reading(2, 1, 0, 140, 88, pulse = 70),
+        )
+
+        val detail = bloodPressureDetail(entries, zone, BloodPressureTimeWindows.Default)!!
+
+        val averages = detail.windowAverages.associateBy { it.window }
+        assertEquals(setOf(MORNING, EVENING, MORNING_AND_EVENING), averages.keys)
+        assertEquals(120.0, averages.getValue(MORNING).systolic, 1e-9)
+        assertEquals(60.0, averages.getValue(MORNING).pulseBpm!!, 1e-9)
+        assertEquals(135.0, averages.getValue(EVENING).systolic, 1e-9)
+        assertEquals(2, averages.getValue(EVENING).readings)
+        assertEquals(3, averages.getValue(MORNING_AND_EVENING).readings)
+        assertEquals(65.0, averages.getValue(MORNING_AND_EVENING).pulseBpm!!, 1e-9)
+        // The midday reading stays in the list and the meal-context table.
+        assertEquals(4, detail.readings.size)
     }
 
     @Test fun `slot assignment follows the given zone, not UTC`() {

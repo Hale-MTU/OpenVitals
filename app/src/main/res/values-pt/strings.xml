@@ -1932,6 +1932,7 @@
     <string name="bp_window_until">Até</string>
     <string name="bp_time_filter_empty">Nenhuma leitura deste período foi feita nestas horas.</string>
     <string name="bp_pulse_average">Pulso %1$s</string>
+    <string name="bp_pulse">Pulso</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Objetivo de hidratação</string>
     <string name="settings_hydration_goal_body">O seu objetivo diário de hidratação.</string>

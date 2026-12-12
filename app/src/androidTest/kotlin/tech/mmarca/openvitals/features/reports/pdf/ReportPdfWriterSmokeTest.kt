@@ -7,7 +7,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tech.mmarca.openvitals.domain.model.GlucoseRecordValues
+import tech.mmarca.openvitals.domain.model.BloodPressureWindowAverage
 import tech.mmarca.openvitals.domain.model.ReportBloodPressureDetail
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter
 import tech.mmarca.openvitals.domain.model.ReportBpReading
 import tech.mmarca.healthcalculations.model.BpMealContext
 import tech.mmarca.openvitals.domain.model.ReportBpSlotAverage
@@ -127,6 +129,15 @@ class ReportPdfWriterSmokeTest {
             symptomLabels = emptyMap(),
             exclusionReasons = emptyMap(),
         ),
+        bpTime = ReportPdfBpTimeLabels(
+            windowsHeader = "Morning and evening",
+            windows = mapOf(
+                BloodPressureTimeFilter.MORNING to "Morning (04:00 – 12:00)",
+                BloodPressureTimeFilter.EVENING to "Evening (19:00 – 02:00)",
+                BloodPressureTimeFilter.MORNING_AND_EVENING to "Morning & evening",
+            ),
+            pulse = "Pulse",
+        ),
     )
 
     private val values = object : ReportValueFormatter {
@@ -218,6 +229,7 @@ class ReportPdfWriterSmokeTest {
                                 diastolicMmHg = (70 + index % 8).toInt(),
                                 context = BpMealContext.entries[(index % 6).toInt()],
                                 contextEstimated = index % 2 == 0L,
+                                pulseBpm = (60 + index).toInt().takeIf { index % 3 == 0L },
                             )
                         }.sortedBy { it.time },
                         slotAverages = listOf(
@@ -228,6 +240,11 @@ class ReportPdfWriterSmokeTest {
                         ),
                         systolic = ReportMetricSummary(115.5, 103.0, 127.0, null, 6),
                         diastolic = ReportMetricSummary(73.5, 68.0, 78.0, null, 6),
+                        windowAverages = listOf(
+                            BloodPressureWindowAverage(BloodPressureTimeFilter.MORNING, 112.0, 71.0, 7, 62.0),
+                            BloodPressureWindowAverage(BloodPressureTimeFilter.EVENING, 118.0, 75.0, 5, null),
+                            BloodPressureWindowAverage(BloodPressureTimeFilter.MORNING_AND_EVENING, 114.5, 72.7, 12, 62.0),
+                        ),
                     ),
                 ),
                 ReportMetricResult(

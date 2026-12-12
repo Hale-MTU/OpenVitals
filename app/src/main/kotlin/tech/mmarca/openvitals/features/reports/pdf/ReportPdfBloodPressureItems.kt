@@ -3,8 +3,20 @@ package tech.mmarca.openvitals.features.reports.pdf
 import tech.mmarca.openvitals.domain.model.ReportBloodPressureDetail
 import tech.mmarca.openvitals.domain.model.ReportMetric
 import tech.mmarca.openvitals.domain.model.ReportMetricSummary
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter
 
 private const val EmptyCell = "\u2013"
+
+/** Blood pressure's morning and evening strings, resolved before the writer runs. */
+data class ReportPdfBpTimeLabels(
+    /** The window table's first column, e.g. "Morning and evening". */
+    val windowsHeader: String,
+    /** Each window's name with its hours, e.g. "Morning (04:00 – 12:00)". */
+    val windows: Map<BloodPressureTimeFilter, String>,
+    val pulse: String,
+    /** Which readings the section keeps, when not all of them. */
+    val filterLine: String? = null,
+)
 
 /**
  * The blood-pressure section past the chart: per-component stats, time-of-day averages, every
@@ -21,6 +33,9 @@ internal fun bloodPressureItems(
 ): List<LayoutItem> {
     val metric = ReportMetric.BLOOD_PRESSURE
     val items = mutableListOf<LayoutItem>()
+    labels.bpTime?.filterLine?.let { line ->
+        items += LayoutItem(block = ReportBlock.StatusLine(line), height = noteHeight, keepWithNext = true)
+    }
 
     fun componentRow(title: String, summary: ReportMetricSummary) =
         LayoutItem(
@@ -38,6 +53,7 @@ internal fun bloodPressureItems(
         )
     items += componentRow(labels.bpSystolic, detail.systolic)
     items += componentRow(labels.bpDiastolic, detail.diastolic)
+    labels.bpTime?.let { items += bloodPressureWindowItems(detail, it, labels, values, headerHeight, rowHeight) }
 
     val slotColumns = listOf(0.4f, 0.35f, 0.25f)
     items += LayoutItem(
@@ -65,8 +81,20 @@ internal fun bloodPressureItems(
         )
     }
 
-    val readingColumns = listOf(0.32f, 0.19f, 0.25f, 0.24f)
-    val readingsHeader = listOf(labels.bpDateTime, labels.tableValue, labels.bpTimeOfDay, labels.bpPosition)
+    // A pulse column only when some reading was saved with one.
+    val pulseLabel = labels.bpTime?.pulse?.takeIf { detail.readings.any { it.pulseBpm != null } }
+    val readingColumns = if (pulseLabel != null) {
+        listOf(0.27f, 0.17f, 0.1f, 0.24f, 0.22f)
+    } else {
+        listOf(0.32f, 0.19f, 0.25f, 0.24f)
+    }
+    val readingsHeader = listOfNotNull(
+        labels.bpDateTime,
+        labels.tableValue,
+        pulseLabel,
+        labels.bpTimeOfDay,
+        labels.bpPosition,
+    )
     val continuation = LayoutItem(
         block = ReportBlock.TableHeader(readingsHeader, continued = true, columnFractions = readingColumns),
         height = headerHeight,
@@ -85,9 +113,10 @@ internal fun bloodPressureItems(
         ).joinToString(" \u00b7 ").ifEmpty { EmptyCell }
         items += LayoutItem(
             block = ReportBlock.TableRow(
-                cells = listOf(
+                cells = listOfNotNull(
                     values.readingTime(reading.time),
                     values.bloodPressure(reading.systolicMmHg.toDouble(), reading.diastolicMmHg.toDouble()),
+                    pulseLabel?.let { reading.pulseBpm?.let { pulse -> values.pulse(pulse.toDouble()) } ?: EmptyCell },
                     contextText,
                     positionText,
                 ),
@@ -106,3 +135,36 @@ internal fun bloodPressureItems(
     }
     return items
 }
+
+/** Morning, evening and the two together: average, average pulse where one was saved, readings. */
+private fun bloodPressureWindowItems(
+    detail: ReportBloodPressureDetail,
+    timeLabels: ReportPdfBpTimeLabels,
+    labels: ReportPdfLabels,
+    values: ReportValueFormatter,
+    headerHeight: Float,
+    rowHeight: Float,
+): List<LayoutItem> {
+    val withPulse = detail.windowAverages.any { it.pulseBpm != null }
+    return table(
+        header = listOfNotNull(
+            timeLabels.windowsHeader,
+            labels.statAverage,
+            timeLabels.pulse.takeIf { withPulse },
+            labels.bpReadings,
+        ),
+        columns = if (withPulse) listOf(0.4f, 0.25f, 0.15f, 0.2f) else listOf(0.4f, 0.35f, 0.25f),
+        rows = detail.windowAverages.map { average ->
+            listOfNotNull(
+                timeLabels.windows[average.window].orEmpty(),
+                values.bloodPressure(average.systolic, average.diastolic),
+                if (withPulse) average.pulseBpm?.let { values.pulse(it) } ?: EmptyCell else null,
+                average.readings.toString(),
+            )
+        },
+        headerHeight = headerHeight,
+        rowHeight = rowHeight,
+    )
+}
+
+private fun ReportValueFormatter.pulse(bpm: Double): String = value(ReportMetric.AVG_HEART_RATE, bpm)

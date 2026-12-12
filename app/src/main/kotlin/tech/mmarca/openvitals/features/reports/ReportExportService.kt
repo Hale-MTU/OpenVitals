@@ -28,6 +28,7 @@ import tech.mmarca.openvitals.data.repository.report.ReportCancellation
 import tech.mmarca.openvitals.data.repository.report.ReportDataLoader
 import tech.mmarca.openvitals.data.repository.report.ReportProgress
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
+import tech.mmarca.openvitals.data.repository.contract.BloodPressureTimeOfDayPreferences
 import tech.mmarca.healthcalculations.cycle.CycleExclusionReason
 import tech.mmarca.healthcalculations.cycle.CycleSymptom
 import tech.mmarca.healthcalculations.model.CycleRecordValues
@@ -61,6 +62,7 @@ class ReportExportService @Inject constructor(
     private val loader: ReportDataLoader,
     private val unitFormatter: UnitFormatter,
     private val preferencesRepository: PreferencesRepository,
+    private val bloodPressureTimePreferences: BloodPressureTimeOfDayPreferences,
     private val medicalReport: ReportMedicalLoader,
     private val medicationReport: ReportMedicationLoader,
 ) {
@@ -94,6 +96,7 @@ class ReportExportService @Inject constructor(
             weekMode = preferencesRepository.activityWeekModeFlow.value,
             includeMedicalRecords = includeMedicalRecords,
             includeMedications = includeMedications,
+            bloodPressureTimeWindows = bloodPressureTimePreferences.bloodPressureTimeWindows,
         )
         val loaded = loader.load(request, onProgress, cancellation)
         // The range the report prints, so "in the range" means the same dates everywhere. Parsing stays off the main thread.
@@ -232,6 +235,7 @@ class ReportExportService @Inject constructor(
             cycle = cycleLabels(context),
             medical = medicalLabels(context).takeIf { data.medical != null },
             medications = medicationLabels(context).takeIf { data.medications != null },
+            bpTime = bloodPressureTimeLabels(context, data.request),
         )
     }
 

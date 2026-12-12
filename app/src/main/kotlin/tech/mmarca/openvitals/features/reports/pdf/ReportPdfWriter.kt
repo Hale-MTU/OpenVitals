@@ -81,6 +81,7 @@ data class ReportPdfLabels(
     val cycle: ReportPdfCycleLabels,
     val medical: ReportPdfMedicalLabels? = null,
     val medications: ReportPdfMedicationLabels? = null,
+    val bpTime: ReportPdfBpTimeLabels? = null,
 )
 
 /** Locale- and unit-aware number rendering, provided by the caller. */

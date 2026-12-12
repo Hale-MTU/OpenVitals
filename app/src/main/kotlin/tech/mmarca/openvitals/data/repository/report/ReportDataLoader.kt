@@ -244,6 +244,31 @@ class ReportDataLoader @Inject constructor(
         val read: suspend () -> Map<ReportMetric, MetricSeries>,
     )
 
+    /** Raw readings: the section lists every measurement, and min/max should be real. */
+    private suspend fun bloodPressureSeries(start: LocalDate, request: ReportRequest): Map<ReportMetric, MetricSeries> {
+        val zone = ZoneId.systemDefault()
+        val end = request.end
+        val entries = distinctBloodPressureReadings(vitalsRepository.loadBloodPressure(start, end))
+        val daily = entries
+            .groupBy { it.time.atZone(zone).toLocalDate() }
+            .filterKeys { !it.isBefore(start) && !it.isAfter(end) }
+            .map { (date, dayEntries) ->
+                ReportDailyValue(
+                    date = date,
+                    value = dayEntries.map { it.systolicMmHg }.average(),
+                    min = dayEntries.minOf { it.systolicMmHg }.toDouble(),
+                    max = dayEntries.maxOf { it.systolicMmHg }.toDouble(),
+                    secondaryValue = dayEntries.map { it.diastolicMmHg }.average(),
+                )
+            }
+        return mapOf(
+            ReportMetric.BLOOD_PRESSURE to MetricSeries(
+                daily = daily,
+                detail = bloodPressureDetail(entries, zone, request.bloodPressureTimeWindows),
+            ),
+        )
+    }
+
     private fun readGroups(
         readable: Set<ReportMetric>,
         start: LocalDate,
@@ -405,30 +430,8 @@ class ReportDataLoader @Inject constructor(
             heartRepository.loadDailyHRV(start, end).map { ReportDailyValue(it.date, it.rmssdMs) }
         }
 
-        // Raw readings: the section lists every measurement, and min/max should be real.
         if (ReportMetric.BLOOD_PRESSURE in readable) {
-            groups += ReadGroup(listOf(ReportMetric.BLOOD_PRESSURE)) {
-                val bpZone = ZoneId.systemDefault()
-                val entries = distinctBloodPressureReadings(vitalsRepository.loadBloodPressure(start, end))
-                val daily = entries
-                    .groupBy { it.time.atZone(bpZone).toLocalDate() }
-                    .filterKeys { !it.isBefore(start) && !it.isAfter(end) }
-                    .map { (date, dayEntries) ->
-                        ReportDailyValue(
-                            date = date,
-                            value = dayEntries.map { it.systolicMmHg }.average(),
-                            min = dayEntries.minOf { it.systolicMmHg }.toDouble(),
-                            max = dayEntries.maxOf { it.systolicMmHg }.toDouble(),
-                            secondaryValue = dayEntries.map { it.diastolicMmHg }.average(),
-                        )
-                    }
-                mapOf(
-                    ReportMetric.BLOOD_PRESSURE to MetricSeries(
-                        daily = daily,
-                        detail = bloodPressureDetail(entries, bpZone),
-                    ),
-                )
-            }
+            groups += ReadGroup(listOf(ReportMetric.BLOOD_PRESSURE)) { bloodPressureSeries(start, request) }
         }
         fun vitalsGroup(metric: ReportMetric, vitalsMetric: VitalsPeriodMetric) =
             singleGroup(metric) {

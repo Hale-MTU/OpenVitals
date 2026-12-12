@@ -2375,6 +2375,7 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="bp_window_until">Ata</string>
     <string name="bp_time_filter_empty">Ningunha lectura deste período se tomou nestas horas.</string>
     <string name="bp_pulse_average">Pulso %1$s</string>
+    <string name="bp_pulse">Pulso</string>
     <string name="settings_heart_rate_bpm_value">%1$d ppm</string>
     <string name="settings_hydration_goal_title">Obxectivo de hidratación</string>
     <string name="settings_hydration_goal_body">O teu obxectivo diario de hidratación.</string>

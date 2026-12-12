@@ -2361,6 +2361,7 @@
     <string name="bp_window_until">終了</string>
     <string name="bp_time_filter_empty">この期間に、この時間帯の測定値はありません。</string>
     <string name="bp_pulse_average">脈拍 %1$s</string>
+    <string name="bp_pulse">脈拍</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">水分目標</string>
     <string name="settings_hydration_goal_body">1 日の水分補給の目標。</string>
