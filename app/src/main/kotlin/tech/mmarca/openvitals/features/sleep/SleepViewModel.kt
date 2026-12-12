@@ -23,16 +23,21 @@ import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
 import tech.mmarca.openvitals.data.repository.contract.DailyGoalPreferences
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
+import tech.mmarca.openvitals.data.repository.contract.SleepNoteRepository
 import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
+import tech.mmarca.openvitals.domain.model.noteTextFor
 import tech.mmarca.openvitals.domain.usecase.LoadSleepPeriodUseCase
+import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Immutable
@@ -49,6 +54,9 @@ data class SleepUiState(
     val crossDailyHrv: List<DailyHrv> = emptyList(),
     val display: SleepDisplayState = SleepDisplayState(),
     val error: ScreenError? = null,
+    /** The user's notes, by the id of the session or night they belong to. Kept in the app, not in Health Connect. */
+    val noteTexts: Map<String, String> = emptyMap(),
+    val noteSaveFailed: Boolean = false,
 )
 
 @HiltViewModel
@@ -58,6 +66,7 @@ class SleepViewModel @Inject constructor(
     private val dailyGoalPreferences: DailyGoalPreferences,
     private val sleepWindowPreferences: SleepWindowPreferences,
     private val bodyProfilePreferences: BodyProfilePreferences,
+    private val sleepNotes: SleepNoteRepository,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
     savedStateHandle: androidx.lifecycle.SavedStateHandle,
 ) : ViewModel() {
@@ -106,6 +115,8 @@ class SleepViewModel @Inject constructor(
                 }
             }
             .launchIn(viewModelScope)
+        // A note saved here, on a session's screen, or by a sync shows without asking Health Connect again.
+        sleepNotes.changes().onEach { refreshNotes() }.launchIn(viewModelScope)
         load()
     }
 
@@ -190,10 +201,13 @@ class SleepViewModel @Inject constructor(
                         )
                     }
                     if (!isCurrent) return@load
+                    val noteTexts = noteTextsFor(result.sessions + listOfNotNull(display.dailySummary))
+                    if (!isCurrent) return@load
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
                         selectedDate = date,
                         sleepWindow = sleepWindow,
+                        noteTexts = noteTexts,
                         sessions = result.sessions,
                         previousSessions = result.previousSessions,
                         baselineSessions = result.baselineSessions,
@@ -213,10 +227,49 @@ class SleepViewModel @Inject constructor(
         }
     }
 
+    /** Saves [text] as the note of [session], a night or one of its segments. A blank text removes it. */
+    fun saveNote(session: SleepData, text: String) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(noteSaveFailed = false)
+            try {
+                sleepNotes.save(session.startTime, session.endTime, text, Instant.now())
+                refreshNotes()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(noteSaveFailed = true)
+            }
+        }
+    }
+
+    private suspend fun refreshNotes() {
+        val state = _uiState.value
+        val noteTexts = noteTextsFor(state.sessions + listOfNotNull(state.display.dailySummary))
+        _uiState.value = _uiState.value.copy(noteTexts = noteTexts)
+    }
+
+    /** The note of each of [sessions] that has one. Notes that cannot be read leave the sessions without, not the screen. */
+    private suspend fun noteTextsFor(sessions: List<SleepData>): Map<String, String> {
+        if (sessions.isEmpty()) return emptyMap()
+        val notes = try {
+            sleepNotes.notesBetween(sessions.minOf { it.startTime }, sessions.maxOf { it.endTime }.plusMillis(1))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return emptyMap()
+        }
+        if (notes.isEmpty()) return emptyMap()
+        return withContext(dispatchers.default) {
+            sessions.mapNotNull { session -> notes.noteTextFor(session)?.let { session.id to it } }.toMap()
+        }
+    }
+
     private fun applyPeriodSelection(selection: PeriodSelection) {
         _uiState.value = _uiState.value.copy(
             selectedRange = selection.selectedRange,
             selectedDate = selection.selectedDate,
+            // A note that failed on one night is not this night's.
+            noteSaveFailed = false,
         )
     }
 }

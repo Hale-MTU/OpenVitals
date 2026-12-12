@@ -919,6 +919,15 @@
     <string name="recovery_sleep_efficiency">Sleep efficiency</string>
     <string name="sleep_time_in_bed">Time in bed</string>
     <string name="sleep_naps">Naps</string>
+    <string name="sleep_note_title">Your note</string>
+    <string name="sleep_note_empty">Add what might have shaped this sleep, like late caffeine, stress, a big meal or a warm room.</string>
+    <string name="sleep_note_add">Add a note</string>
+    <string name="sleep_note_edit">Edit note</string>
+    <string name="sleep_note_dialog_title">Note on this sleep</string>
+    <string name="sleep_note_placeholder">What might have shaped this sleep?</string>
+    <string name="sleep_note_kept_in_app">Kept in OpenVitals, not in Health Connect: other apps don’t see it.</string>
+    <string name="sleep_note_save_failed">The note couldn’t be saved. Try again.</string>
+    <string name="sleep_note_length" translatable="false">%1$d / %2$d</string>
     <string name="message_partial_stages">This night was only partly staged, so the sleep graph isn’t shown.</string>
     <string name="sleep_score_confidence_high">High confidence</string>
     <string name="sleep_score_confidence_medium">Medium confidence</string>

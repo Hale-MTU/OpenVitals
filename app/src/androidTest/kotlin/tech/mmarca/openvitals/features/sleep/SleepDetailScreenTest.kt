@@ -128,6 +128,9 @@ class SleepDetailScreenTest {
             OpenVitalsTheme {
                 SleepDetailContent(
                     session = session,
+                    note = null,
+                    noteSaveFailed = false,
+                    onSaveNote = {},
                     unitFormatter = FORMATTER,
                     dateTimeFormatterProvider = DateTimeFormatterProvider(),
                 )

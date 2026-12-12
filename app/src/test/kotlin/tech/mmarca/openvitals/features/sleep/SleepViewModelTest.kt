@@ -4,6 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import tech.mmarca.openvitals.domain.usecase.LoadSleepPeriodUseCase
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.FakePreferences
+import tech.mmarca.openvitals.data.repository.contract.FakeSleepNoteRepository
+import tech.mmarca.openvitals.data.repository.contract.SleepNoteRepository
+import tech.mmarca.openvitals.domain.model.SleepNote
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.healthcalculations.model.SleepStage
@@ -44,12 +47,14 @@ class SleepViewModelTest {
         repository: SleepRepository,
         heartRepository: HeartRepository? = null,
         preferences: FakePreferences = FakePreferences(),
+        notes: SleepNoteRepository = FakeSleepNoteRepository(),
     ) = SleepViewModel(
         loadSleepPeriodUseCase = LoadSleepPeriodUseCase(repository, heartRepository),
         periodPreferences = preferences,
         dailyGoalPreferences = preferences,
         sleepWindowPreferences = preferences,
         bodyProfilePreferences = preferences,
+        sleepNotes = notes,
         dispatchers = mainDispatcherRule.dispatcherProvider,
         savedStateHandle = SavedStateHandle(),
     )
@@ -363,5 +368,77 @@ class SleepViewModelTest {
 
         // ...and every step is persisted, not just held on screen.
         assertEquals(listOf(8.25, 8.0, 7.75), preferences.storedGoals)
+    }
+
+    // Notes.
+
+    @Test fun `a night's note reaches its session and the night it makes up`() = runTest {
+        val night = localNight(pastAnchor, 8.0)
+        val notes = FakeSleepNoteRepository()
+        notes.stored[night.startTime] = SleepNote(night.startTime, "late coffee", Instant.EPOCH)
+        val repo = emptyRepo()
+        coEvery { repo.loadSleepSessions(any(), any()) } returns listOf(night)
+
+        val vm = sleepViewModel(repo, notes = notes)
+        vm.selectDate(pastAnchor)
+        vm.selectRange(TimeRange.DAY)
+        advanceUntilIdle()
+
+        val state = vm.uiState.value
+        assertEquals("late coffee", state.noteTexts[night.id])
+        assertEquals("late coffee", state.noteTexts[state.display.dailySummary!!.id])
+    }
+
+    @Test fun `a note saved on the night shows without asking Health Connect again`() = runTest {
+        val night = localNight(pastAnchor, 8.0)
+        val notes = FakeSleepNoteRepository()
+        val repo = emptyRepo()
+        coEvery { repo.loadSleepSessions(any(), any()) } returns listOf(night)
+        val vm = sleepViewModel(repo, notes = notes)
+        vm.selectDate(pastAnchor)
+        vm.selectRange(TimeRange.DAY)
+        advanceUntilIdle()
+        val summary = vm.uiState.value.display.dailySummary!!
+        clearMocks(repo, answers = false)
+
+        vm.saveNote(summary, "warm room")
+        advanceUntilIdle()
+
+        assertEquals("warm room", vm.uiState.value.noteTexts[summary.id])
+        assertEquals("warm room", notes.stored[night.startTime]?.text)
+        coVerify(exactly = 0) { repo.loadSleepPeriod(any(), any()) }
+    }
+
+    @Test fun `a note a sync brings shows on the open screen`() = runTest {
+        val night = localNight(pastAnchor, 8.0)
+        val notes = FakeSleepNoteRepository()
+        val repo = emptyRepo()
+        coEvery { repo.loadSleepSessions(any(), any()) } returns listOf(night)
+        val vm = sleepViewModel(repo, notes = notes)
+        vm.selectDate(pastAnchor)
+        advanceUntilIdle()
+
+        notes.merge(SleepNote(night.startTime, "from the other phone", Instant.EPOCH))
+        advanceUntilIdle()
+
+        assertEquals("from the other phone", vm.uiState.value.noteTexts[night.id])
+    }
+
+    @Test fun `a note that failed on one night is not reported on the next`() = runTest {
+        val night = localNight(pastAnchor, 8.0)
+        val notes = FakeSleepNoteRepository().apply { failSaves = true }
+        val repo = emptyRepo()
+        coEvery { repo.loadSleepSessions(any(), any()) } returns listOf(night)
+        val vm = sleepViewModel(repo, notes = notes)
+        vm.selectDate(pastAnchor)
+        advanceUntilIdle()
+
+        vm.saveNote(night, "warm room")
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.noteSaveFailed)
+
+        vm.previousPeriod()
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.noteSaveFailed)
     }
 }

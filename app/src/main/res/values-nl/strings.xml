@@ -906,6 +906,14 @@
     <string name="recovery_sleep_efficiency">Slaapefficiëntie</string>
     <string name="sleep_time_in_bed">Tijd in bed</string>
     <string name="sleep_naps">Dutjes</string>
+    <string name="sleep_note_title">Jouw notitie</string>
+    <string name="sleep_note_empty">Noteer wat deze slaap kan hebben beïnvloed, zoals late cafeïne, stress, een zware maaltijd of een warme kamer.</string>
+    <string name="sleep_note_add">Notitie toevoegen</string>
+    <string name="sleep_note_edit">Notitie bewerken</string>
+    <string name="sleep_note_dialog_title">Notitie bij deze slaap</string>
+    <string name="sleep_note_placeholder">Wat kan deze slaap hebben beïnvloed?</string>
+    <string name="sleep_note_kept_in_app">Bewaard in OpenVitals, niet in Health Connect: andere apps zien hem niet.</string>
+    <string name="sleep_note_save_failed">De notitie kon niet worden opgeslagen. Probeer het opnieuw.</string>
     <string name="message_partial_stages">Deze nacht is maar gedeeltelijk in slaapfases verdeeld, dus de slaapgrafiek wordt niet getoond.</string>
     <string name="sleep_score_confidence_high">Hoge betrouwbaarheid</string>
     <string name="sleep_score_confidence_medium">Gemiddelde betrouwbaarheid</string>
