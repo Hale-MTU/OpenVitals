@@ -357,14 +357,15 @@ class HealthConnectManager @Inject constructor(
     suspend fun deletePlannedExerciseSession(id: String) =
         withSyncEnabled { activityReader.deletePlannedExerciseSession(id) }
 
-    suspend fun writeActivityEntry(request: ActivityWriteRequest): String =
-        withSyncEnabled { activityReader.writeActivityEntry(request) }
+    /** [withRouteSpeed]: the speed write grant, which a route's speed needs and a save does not. */
+    suspend fun writeActivityEntry(request: ActivityWriteRequest, withRouteSpeed: Boolean): String =
+        withSyncEnabled { activityReader.writeActivityEntry(request, withRouteSpeed) }
 
-    suspend fun writeActivityEntries(requests: List<ActivityWriteRequest>): List<String> =
-        withSyncEnabled { activityReader.writeActivityEntries(requests) }
+    suspend fun writeActivityEntries(requests: List<ActivityWriteRequest>, withRouteSpeed: Boolean): List<String> =
+        withSyncEnabled { activityReader.writeActivityEntries(requests, withRouteSpeed) }
 
-    suspend fun updateActivityEntry(id: String, request: ActivityWriteRequest) =
-        withSyncEnabled { activityReader.updateActivityEntry(id, request) }
+    suspend fun updateActivityEntry(id: String, request: ActivityWriteRequest, withRouteSpeed: Boolean) =
+        withSyncEnabled { activityReader.updateActivityEntry(id, request, withRouteSpeed) }
 
     suspend fun readOwnActivityMetrics(id: String) = activityReader.readOwnActivityMetrics(id)
 

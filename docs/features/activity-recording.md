@@ -23,6 +23,15 @@ The recording flow supports:
 - Offline route maps when map packs have been imported.
 - Post-activity speed, cadence and power charts when compatible samples are available.
 
+### What A GPS Activity Stores
+
+Besides the session and its route, a GPS activity stores what other apps chart a workout over time with:
+
+- Its distance in one record a minute, each holding what the route covered in that minute, scaled to the distance saved. Without a route the distance is one record for the session.
+- Its speed along the route, one sample a second, with zero where the user stood still. A gap of more than 10 seconds between fixes is read as a stop, as auto-idle reads it. This is only written when no sensor measured speed, and only with the Health Connect grant to write speed; without that grant the activity is saved without it. A workout longer than six hours is sampled less often.
+
+Health Sync builds the activity it sends to Intervals.icu from these. With one distance record for the whole session and no speed, it put the whole distance in the first minute, so Intervals.icu showed a speed spike, then zero, and about one minute of moving time ([#444](https://github.com/Hale-MTU/OpenVitals/issues/444)). Activities saved before the fix keep the old records.
+
 ## Repetition Activity
 
 Repetition-oriented flows support activities such as strength training, push-ups, pull-ups, rope skipping, treadmill steps, and similar workouts where counts, sets, or repetition stats matter more than a GPS route.

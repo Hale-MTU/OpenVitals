@@ -56,7 +56,7 @@ The review can include:
 
 ## Saved Data
 
-When saved, OpenVitals writes supported Health Connect exercise session data and related records such as route, distance, elevation, heart rate, cadence, speed, power, active calories, and total calories where permissions and data allow.
+When saved, OpenVitals writes supported Health Connect exercise session data and related records such as route, distance, elevation, heart rate, cadence, speed, power, active calories, and total calories where permissions and data allow. A file with a route stores its distance and speed over time the way a recorded activity does; see [Recording of activity](activity-recording.md#what-a-gps-activity-stores).
 
 Elevation gain from route points is smoothed before it is saved, using the same filter activity recording uses, so GPS noise does not inflate the figure. See [Recording of activity](activity-recording.md).
 

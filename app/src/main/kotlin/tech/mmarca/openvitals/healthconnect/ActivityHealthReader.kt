@@ -694,7 +694,11 @@ internal class ActivityHealthReader(
             ?: record.metadata.clientRecordId.orEmpty()
     }
 
-    suspend fun writeActivityEntry(request: ActivityWriteRequest): String = withContext(Dispatchers.IO) {
+    /** [withRouteSpeed] false leaves out the route's speed: no grant to write speed. */
+    suspend fun writeActivityEntry(
+        request: ActivityWriteRequest,
+        withRouteSpeed: Boolean = true,
+    ): String = withContext(Dispatchers.IO) {
         validateActivityWriteRequest(request)
 
         val zone = ZoneId.systemDefault()
@@ -703,7 +707,7 @@ internal class ActivityHealthReader(
         val exerciseSegments = request.toExerciseSegments()
         val exerciseLaps = request.toExerciseLaps()
         val session = request.toExerciseSessionRecord(sessionMetadata, exerciseSegments, zone)
-        val extraRecords = request.toManualActivityMetricRecords(zone)
+        val extraRecords = request.toNewActivityMetricRecords(zone, withRouteSpeed)
 
         Log.d(
             TAG,
@@ -722,7 +726,10 @@ internal class ActivityHealthReader(
      * call, so one file at a time exhausted the daily allowance. The insert
      * is atomic, hence the importer's file-by-file retry.
      */
-    suspend fun writeActivityEntries(requests: List<ActivityWriteRequest>): List<String> = withContext(Dispatchers.IO) {
+    suspend fun writeActivityEntries(
+        requests: List<ActivityWriteRequest>,
+        withRouteSpeed: Boolean = true,
+    ): List<String> = withContext(Dispatchers.IO) {
         if (requests.isEmpty()) return@withContext emptyList()
         requests.forEach { validateActivityWriteRequest(it) }
 
@@ -734,7 +741,7 @@ internal class ActivityHealthReader(
             val sessionMetadata = request.recordMetadata(sessionClientRecordId)
             clientRecordIds.add(sessionClientRecordId)
             records.add(request.toExerciseSessionRecord(sessionMetadata, request.toExerciseSegments(), zone))
-            records.addAll(request.toManualActivityMetricRecords(zone))
+            records.addAll(request.toNewActivityMetricRecords(zone, withRouteSpeed))
         }
 
         Log.d(
@@ -746,7 +753,11 @@ internal class ActivityHealthReader(
         clientRecordIds
     }
 
-    suspend fun updateActivityEntry(id: String, request: ActivityWriteRequest) = withContext(Dispatchers.IO) {
+    suspend fun updateActivityEntry(
+        id: String,
+        request: ActivityWriteRequest,
+        withRouteSpeed: Boolean = true,
+    ) = withContext(Dispatchers.IO) {
         validateActivityWriteRequest(request)
 
         val existing = support.client().readRecord(ExerciseSessionRecord::class, id).record
@@ -763,11 +774,19 @@ internal class ActivityHealthReader(
             exerciseSegments = exerciseSegments,
             zone = zone,
         )
+        // The edit form never carries the stored sensor series. Sweeping them with the form's
+        // own values deleted heart rate, power, cadence and speed on every edit.
+        val carriesSeries = !request.bleSamples.isEmpty()
         // A total the user did not change keeps the value we stored. The form used to be
         // prefilled from every app's data, so saving a new title wrote other apps' steps and a
         // calorie estimate as our records, and swept a total the form does not show.
-        val extraRecords = request.keepingUntouchedMetrics(ownActivityMetrics(existing))
-            .toManualActivityMetricRecords(zone)
+        val untouched = request.keepingUntouchedMetrics(ownActivityMetrics(existing))
+        // Series carried replace the stored ones, the route's speed among them.
+        val extraRecords = if (carriesSeries) {
+            untouched.toNewActivityMetricRecords(zone, withRouteSpeed)
+        } else {
+            untouched.toManualActivityMetricRecords(zone)
+        }
 
         Log.d(
             TAG,
@@ -776,9 +795,6 @@ internal class ActivityHealthReader(
                 "segments=${exerciseSegments.size} laps=${exerciseLaps.size} " +
                 "extras=${extraRecords.size} ${support.diagnosticsSummary()}",
         )
-        // The edit form never carries the stored sensor series. Sweeping them with the form's
-        // own values deleted heart rate, power, cadence and speed on every edit.
-        val carriesSeries = !request.bleSamples.isEmpty()
         val windowMoved = existing.startTime != request.startTime || existing.endTime != request.endTime
         val movedSeries = if (!carriesSeries && windowMoved) {
             sensorSeriesMovedTo(existing, request.startTime, request.endTime, zone)
@@ -925,16 +941,7 @@ internal class ActivityHealthReader(
         val endOffset = zone.rules.getOffset(endTime)
         return buildList {
             distanceMeters?.let { meters ->
-                add(
-                    DistanceRecord(
-                        startTime = startTime,
-                        startZoneOffset = startOffset,
-                        endTime = endTime,
-                        endZoneOffset = endOffset,
-                        distance = meters.meters,
-                        metadata = metricMetadata("distance", startTime),
-                    )
-                )
+                addAll(toDistanceRecords(meters, zone) { index -> metricMetadata("distance", startTime, index) })
             }
             elevationGainedMeters?.let { meters ->
                 add(
@@ -1232,8 +1239,21 @@ internal class ActivityHealthReader(
     private fun ActivityWriteRequest.sessionClientRecordId(): String =
         importSessionClientRecordId() ?: "openvitals_activity_${startTime.toEpochMilli()}_${UUID.randomUUID()}"
 
-    private fun ActivityWriteRequest.metricMetadata(kind: String, startTime: Instant): Metadata =
-        recordMetadata(manualActivityMetricIdPrefix(kind, startTime) + (importKey ?: UUID.randomUUID()))
+    /**
+     * [index] tells the records of one kind apart, a distance a minute. The first keeps the
+     * id one record of the kind had before, so importing a file again overwrites that one.
+     */
+    private fun ActivityWriteRequest.metricMetadata(kind: String, startTime: Instant, index: Int = 0): Metadata =
+        recordMetadata(
+            manualActivityMetricIdPrefix(kind, startTime) +
+                (importKey?.let { key -> if (index == 0) key else "${key}_$index" } ?: UUID.randomUUID()),
+        )
+
+    /** The records beside a new session: its totals and series, and speed along its route. */
+    private fun ActivityWriteRequest.toNewActivityMetricRecords(zone: ZoneId, withRouteSpeed: Boolean): List<Record> =
+        toManualActivityMetricRecords(zone) + listOfNotNull(
+            if (withRouteSpeed) toRouteSpeedRecord(zone, metricMetadata(RouteSpeedKind, startTime)) else null,
+        )
 
     /** A watch file is not a manual phone entry, and storing it as one misled every reader. */
     private fun ActivityWriteRequest.recordMetadata(clientRecordId: String): Metadata = when (source) {
@@ -1357,6 +1377,7 @@ internal class ActivityHealthReader(
             ManualMetricKind(CyclingPedalingCadenceRecord::class, "cycling_cadence"),
             ManualMetricKind(SpeedRecord::class, "speed"),
             ManualMetricKind(SpeedRecord::class, "running_speed"),
+            ManualMetricKind(SpeedRecord::class, RouteSpeedKind),
             ManualMetricKind(StepsCadenceRecord::class, "steps_cadence"),
         )
 
