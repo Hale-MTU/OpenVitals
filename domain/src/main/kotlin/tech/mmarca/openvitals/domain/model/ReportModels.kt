@@ -8,6 +8,7 @@ import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.PeriodCounts
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter
 import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeWindows
 import tech.mmarca.openvitals.domain.preferences.UnitQuantity
 
@@ -149,6 +150,8 @@ data class ReportRequest(
     val includeMedications: Boolean = false,
     /** The hours blood pressure's morning and evening averages cover. */
     val bloodPressureTimeWindows: BloodPressureTimeWindows = BloodPressureTimeWindows.Default,
+    /** Which blood pressure readings the section keeps. */
+    val bloodPressureTimeFilter: BloodPressureTimeFilter = BloodPressureTimeFilter.ALL_DAY,
 )
 
 /**

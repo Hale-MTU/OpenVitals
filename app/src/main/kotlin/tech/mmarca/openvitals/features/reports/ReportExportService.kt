@@ -39,6 +39,8 @@ import tech.mmarca.openvitals.domain.model.ReportCycleDetail
 import tech.mmarca.openvitals.domain.model.ReportData
 import tech.mmarca.openvitals.domain.model.ReportGranularity
 import tech.mmarca.openvitals.domain.model.ReportMetric
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeWindows
 import tech.mmarca.openvitals.domain.model.ReportMetricStatus
 import tech.mmarca.openvitals.domain.model.ReportPoint
 import tech.mmarca.openvitals.domain.model.ReportRequest
@@ -77,6 +79,9 @@ class ReportExportService @Inject constructor(
     fun requestablePermissionsFor(metrics: Set<ReportMetric>): Set<String> =
         loader.requestablePermissionsFor(metrics)
 
+    /** The hours Settings, Vitals sets, for the builder to name beside its blood pressure choice. */
+    fun bloodPressureTimeWindows(): BloodPressureTimeWindows = bloodPressureTimePreferences.bloodPressureTimeWindows
+
     suspend fun build(
         metrics: Set<ReportMetric>,
         granularity: ReportGranularity,
@@ -86,6 +91,7 @@ class ReportExportService @Inject constructor(
         cancellation: ReportCancellation,
         includeMedicalRecords: Boolean = false,
         includeMedications: Boolean = false,
+        bloodPressureTimeFilter: BloodPressureTimeFilter = BloodPressureTimeFilter.ALL_DAY,
     ): File {
         val request = ReportRequest(
             metrics = metrics,
@@ -97,6 +103,7 @@ class ReportExportService @Inject constructor(
             includeMedicalRecords = includeMedicalRecords,
             includeMedications = includeMedications,
             bloodPressureTimeWindows = bloodPressureTimePreferences.bloodPressureTimeWindows,
+            bloodPressureTimeFilter = bloodPressureTimeFilter,
         )
         val loaded = loader.load(request, onProgress, cancellation)
         // The range the report prints, so "in the range" means the same dates everywhere. Parsing stays off the main thread.

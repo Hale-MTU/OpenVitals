@@ -137,6 +137,7 @@ class ReportPdfWriterSmokeTest {
                 BloodPressureTimeFilter.MORNING_AND_EVENING to "Morning & evening",
             ),
             pulse = "Pulse",
+            filterLine = "Only readings taken in: Morning (04:00 – 12:00) · Evening (19:00 – 02:00)",
         ),
     )
 

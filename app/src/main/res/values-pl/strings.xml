@@ -2404,6 +2404,8 @@
     <string name="bp_time_filter_empty">Żaden odczyt z tego okresu nie został wykonany w tych godzinach.</string>
     <string name="bp_pulse_average">Tętno %1$s</string>
     <string name="bp_pulse">Tętno</string>
+    <string name="report_bp_time_filter_body">Które odczyty zachowuje sekcja ciśnienia krwi. Godziny ustawia się w Ustawienia, Parametry życiowe.</string>
+    <string name="report_pdf_bp_filter_line">Tylko odczyty z: %1$s</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Cel nawodnienia</string>
     <string name="settings_hydration_goal_body">Twój dzienny cel nawodnienia.</string>

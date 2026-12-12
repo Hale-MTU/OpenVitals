@@ -1933,6 +1933,8 @@
     <string name="bp_time_filter_empty">Nenhuma leitura deste período foi feita nestas horas.</string>
     <string name="bp_pulse_average">Pulso %1$s</string>
     <string name="bp_pulse">Pulso</string>
+    <string name="report_bp_time_filter_body">Que leituras a secção da pressão arterial mantém. As horas definem-se em Definições, Sinais vitais.</string>
+    <string name="report_pdf_bp_filter_line">Só leituras feitas em: %1$s</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Objetivo de hidratação</string>
     <string name="settings_hydration_goal_body">O seu objetivo diário de hidratação.</string>

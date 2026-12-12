@@ -443,6 +443,35 @@ class ReportDataLoaderTest {
         assertEquals(120.0, windows.getValue(BloodPressureTimeFilter.MORNING_AND_EVENING).systolic, 1e-9)
     }
 
+    @Test fun `blood pressure kept to the morning leaves the evening out of the chart and the tables`() = runTest {
+        val zone = java.time.ZoneId.systemDefault()
+        val day = end.minusDays(1)
+        coEvery { vitals.loadBloodPressure(any(), any()) } returns listOf(
+            tech.mmarca.healthcalculations.model.BloodPressureEntry(
+                time = day.atTime(8, 0).atZone(zone).toInstant(),
+                systolicMmHg = 110,
+                diastolicMmHg = 70,
+                source = "test",
+            ),
+            tech.mmarca.healthcalculations.model.BloodPressureEntry(
+                time = day.atTime(21, 0).atZone(zone).toInstant(),
+                systolicMmHg = 130,
+                diastolicMmHg = 84,
+                source = "test",
+            ),
+        )
+
+        val data = loader(additional = emptySet()).load(
+            request(ReportMetric.BLOOD_PRESSURE).copy(bloodPressureTimeFilter = BloodPressureTimeFilter.MORNING),
+        )
+
+        val result = data.results.single()
+        assertEquals(110.0, result.points.single().value, 1e-9)
+        val detail = result.detail as tech.mmarca.openvitals.domain.model.ReportBloodPressureDetail
+        assertEquals(1, detail.readings.size)
+        assertEquals(listOf(BloodPressureTimeFilter.MORNING), detail.windowAverages.map { it.window })
+    }
+
     @Test fun `glucose reads raw entries and attaches the context detail`() = runTest {
         val zone = java.time.ZoneId.systemDefault()
         coEvery { vitals.loadBloodGlucose(any(), any()) } returns listOf(

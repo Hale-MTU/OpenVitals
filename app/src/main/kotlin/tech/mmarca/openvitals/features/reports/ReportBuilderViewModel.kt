@@ -19,6 +19,8 @@ import tech.mmarca.openvitals.data.repository.report.ReportProgress
 import tech.mmarca.openvitals.domain.model.ReportGranularity
 import tech.mmarca.openvitals.domain.model.ReportMetric
 import tech.mmarca.openvitals.domain.model.ReportSection
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeWindows
 import tech.mmarca.openvitals.navigation.REPORT_ONLY_ARG
 import tech.mmarca.openvitals.navigation.REPORT_ONLY_MEDICATIONS
 
@@ -49,6 +51,10 @@ data class ReportBuilderState(
     /** A medication is tracked in the app, so their section can be added. */
     val medicationsAvailable: Boolean = false,
     val includeMedications: Boolean = false,
+    /** Which blood pressure readings the section keeps; offered while blood pressure is ticked. Not remembered. */
+    val bloodPressureTimeFilter: BloodPressureTimeFilter = BloodPressureTimeFilter.ALL_DAY,
+    /** The hours Settings, Vitals sets, named beside that choice. */
+    val bloodPressureTimeWindows: BloodPressureTimeWindows = BloodPressureTimeWindows.Default,
 ) {
     val customRangeValid: Boolean get() = !customStart.isAfter(customEnd)
 
@@ -103,6 +109,7 @@ class ReportBuilderViewModel @Inject constructor(
                 selectedMetrics = state.selectedMetrics.intersect(supported.toSet()),
                 medicalAvailable = medicalAvailable,
                 includeMedical = state.includeMedical && medicalAvailable,
+                bloodPressureTimeWindows = exportService.bloodPressureTimeWindows(),
             )
         }
     }
@@ -142,6 +149,8 @@ class ReportBuilderViewModel @Inject constructor(
     }
 
     fun clearMetrics() = configure { it.copy(selectedMetrics = emptySet()) }
+
+    fun setBloodPressureTimeFilter(filter: BloodPressureTimeFilter) = configure { it.copy(bloodPressureTimeFilter = filter) }
 
     fun setGranularity(granularity: ReportGranularity) = configure { it.copy(granularity = granularity) }
 
@@ -210,6 +219,7 @@ class ReportBuilderViewModel @Inject constructor(
                     cancellation = cancel,
                     includeMedicalRecords = state.includeMedical && state.medicalAvailable,
                     includeMedications = state.includeMedications && state.medicationsAvailable,
+                    bloodPressureTimeFilter = state.bloodPressureTimeFilter,
                 )
                 _uiState.update { it.copy(step = ReportBuilderStep.DONE, stagedFile = file) }
             } catch (error: CancellationException) {

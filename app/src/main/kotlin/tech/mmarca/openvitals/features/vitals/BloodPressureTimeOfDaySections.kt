@@ -39,8 +39,9 @@ internal fun BloodPressureTimeFilterRow(
     windows: BloodPressureTimeWindows,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
     onSelect: (BloodPressureTimeFilter) -> Unit,
+    modifier: Modifier = metricModifier(),
 ) {
-    Column(modifier = metricModifier()) {
+    Column(modifier = modifier) {
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             modifier = Modifier.fillMaxWidth(),

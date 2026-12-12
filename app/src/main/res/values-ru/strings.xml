@@ -2360,6 +2360,8 @@
     <string name="bp_time_filter_empty">Ни одно измерение за этот период не сделано в эти часы.</string>
     <string name="bp_pulse_average">Пульс %1$s</string>
     <string name="bp_pulse">Пульс</string>
+    <string name="report_bp_time_filter_body">Какие измерения оставляет раздел артериального давления. Часы задаются в разделе Настройки, Показатели здоровья.</string>
+    <string name="report_pdf_bp_filter_line">Только измерения за: %1$s</string>
     <string name="settings_heart_rate_bpm_value">%1$d уд/мин</string>
     <string name="settings_hydration_goal_title">Цель по гидратации</string>
     <string name="settings_hydration_goal_body">Ваша ежедневная цель по потреблению жидкости.</string>

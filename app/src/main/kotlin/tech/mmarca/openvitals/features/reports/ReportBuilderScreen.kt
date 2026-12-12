@@ -54,6 +54,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.offMainIo
 import tech.mmarca.openvitals.domain.model.ReportGranularity
 import tech.mmarca.openvitals.domain.model.ReportMetric
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter
 import tech.mmarca.openvitals.healthconnect.HealthConnectFeature
 import tech.mmarca.openvitals.ui.components.HealthDatePickerDialog
 import tech.mmarca.openvitals.ui.components.OpenVitalsButton
@@ -88,6 +89,7 @@ fun ReportBuilderScreen(
                 onToggleMetrics = viewModel::toggleMetrics,
                 onToggleMedical = viewModel::toggleMedical,
                 onToggleMedications = viewModel::toggleMedications,
+                onSetBloodPressureTimeFilter = viewModel::setBloodPressureTimeFilter,
                 onSelectAll = viewModel::selectAllMetrics,
                 onClear = viewModel::clearMetrics,
                 onSetGranularity = viewModel::setGranularity,
@@ -120,6 +122,7 @@ internal fun ReportConfigureStep(
     onToggleMedical: () -> Unit = {},
     onToggleMetrics: (List<ReportMetric>) -> Unit = {},
     onToggleMedications: () -> Unit = {},
+    onSetBloodPressureTimeFilter: (BloodPressureTimeFilter) -> Unit = {},
 ) {
     val permissionLauncher = rememberHealthConnectPermissionLauncher()
     var showStartPicker by remember { mutableStateOf(false) }
@@ -142,6 +145,9 @@ internal fun ReportConfigureStep(
         }
         if (state.medicationsAvailable) {
             item { ReportMedicationOption(checked = state.includeMedications, onToggle = onToggleMedications) }
+        }
+        if (ReportMetric.BLOOD_PRESSURE in state.selectedMetrics) {
+            item { ReportBloodPressureTimeOption(state = state, onSelect = onSetBloodPressureTimeFilter) }
         }
 
         item {

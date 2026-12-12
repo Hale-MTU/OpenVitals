@@ -31,6 +31,7 @@ import tech.mmarca.openvitals.domain.model.ReportMetricResult
 import tech.mmarca.openvitals.domain.model.ReportMetricStatus
 import tech.mmarca.openvitals.domain.model.ReportMetricDetail
 import tech.mmarca.openvitals.domain.model.ReportRequest
+import tech.mmarca.openvitals.domain.model.inTimeOfDay
 import tech.mmarca.openvitals.domain.report.ReportRollup
 import tech.mmarca.openvitals.domain.report.bloodGlucoseDetail
 import tech.mmarca.openvitals.domain.report.bloodPressureDetail
@@ -244,11 +245,15 @@ class ReportDataLoader @Inject constructor(
         val read: suspend () -> Map<ReportMetric, MetricSeries>,
     )
 
-    /** Raw readings: the section lists every measurement, and min/max should be real. */
+    /**
+     * Raw readings: the section lists every measurement, and min/max should be real. Only those
+     * the request's filter keeps, so the chart, the stats and the tables agree.
+     */
     private suspend fun bloodPressureSeries(start: LocalDate, request: ReportRequest): Map<ReportMetric, MetricSeries> {
         val zone = ZoneId.systemDefault()
         val end = request.end
         val entries = distinctBloodPressureReadings(vitalsRepository.loadBloodPressure(start, end))
+            .inTimeOfDay(request.bloodPressureTimeFilter, request.bloodPressureTimeWindows, zone)
         val daily = entries
             .groupBy { it.time.atZone(zone).toLocalDate() }
             .filterKeys { !it.isBefore(start) && !it.isAfter(end) }

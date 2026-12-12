@@ -2488,6 +2488,8 @@
     <string name="bp_time_filter_empty">In diesem Zeitraum wurde zu diesen Stunden kein Wert gemessen.</string>
     <string name="bp_pulse_average">Puls %1$s</string>
     <string name="bp_pulse">Puls</string>
+    <string name="report_bp_time_filter_body">Welche Messwerte der Blutdruckabschnitt behält. Die Stunden legst du in Einstellungen, Vitalwerte fest.</string>
+    <string name="report_pdf_bp_filter_line">Nur Messwerte aus: %1$s</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Hydrierungsziel</string>
     <string name="settings_hydration_goal_body">Dein tägliches Hydrierungsziel.</string>

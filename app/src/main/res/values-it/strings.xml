@@ -2537,6 +2537,8 @@
     <string name="bp_time_filter_empty">Nessuna lettura di questo periodo è stata presa in queste ore.</string>
     <string name="bp_pulse_average">Polso %1$s</string>
     <string name="bp_pulse">Polso</string>
+    <string name="report_bp_time_filter_body">Quali letture tiene la sezione della pressione sanguigna. Le ore si impostano in Impostazioni, Parametri vitali.</string>
+    <string name="report_pdf_bp_filter_line">Solo letture prese in: %1$s</string>
     <string name="settings_heart_rate_bpm_value">%1$d bpm</string>
     <string name="settings_hydration_goal_title">Obiettivo idratazione</string>
     <string name="settings_hydration_goal_body">Il tuo obiettivo giornaliero di idratazione.</string>

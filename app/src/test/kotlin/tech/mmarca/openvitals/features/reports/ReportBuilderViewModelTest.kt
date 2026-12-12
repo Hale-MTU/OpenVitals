@@ -11,6 +11,7 @@ import io.mockk.slot
 import io.mockk.unmockkStatic
 import java.io.File
 import java.time.LocalDate
+import java.time.LocalTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -27,6 +28,9 @@ import tech.mmarca.openvitals.data.repository.report.ReportProgress
 import tech.mmarca.openvitals.domain.model.NutritionNutrientGroup
 import tech.mmarca.openvitals.domain.model.ReportGranularity
 import tech.mmarca.openvitals.domain.model.ReportMetric
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter
+import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeWindows
+import tech.mmarca.openvitals.domain.preferences.DailyTimeWindow
 import tech.mmarca.openvitals.navigation.REPORT_ONLY_ARG
 import tech.mmarca.openvitals.navigation.REPORT_ONLY_MEDICATIONS
 import tech.mmarca.openvitals.util.MainDispatcherRule
@@ -49,6 +53,7 @@ class ReportBuilderViewModelTest {
         every { service.requestablePermissionsFor(any()) } returns emptySet()
         every { service.medicalRecordsAvailable() } returns false
         coEvery { service.medicationsAvailable() } returns false
+        every { service.bloodPressureTimeWindows() } returns BloodPressureTimeWindows.Default
     }
 
     @After
@@ -198,6 +203,40 @@ class ReportBuilderViewModelTest {
                 end = any(),
                 onProgress = any(),
                 cancellation = any(),
+            )
+        }
+    }
+
+    @Test fun `blood pressure keeps all day unless the builder says otherwise, and the choice reaches the build`() = runTest {
+        val early = BloodPressureTimeWindows(morning = DailyTimeWindow(LocalTime.of(5, 0), LocalTime.of(9, 0)))
+        every { service.bloodPressureTimeWindows() } returns early
+        coEvery { service.build(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns File("r.pdf")
+        val viewModel = viewModel()
+        assertEquals(BloodPressureTimeFilter.ALL_DAY, viewModel.uiState.value.bloodPressureTimeFilter)
+        assertEquals(early, viewModel.uiState.value.bloodPressureTimeWindows)
+        viewModel.toggleMetric(ReportMetric.BLOOD_PRESSURE)
+        viewModel.buildReport()
+        advanceUntilIdle()
+        assertEquals(ReportBuilderStep.DONE, viewModel.uiState.value.step)
+
+        viewModel.setBloodPressureTimeFilter(BloodPressureTimeFilter.MORNING)
+        // A new choice is a new report: the finished one is dropped.
+        assertEquals(ReportBuilderStep.CONFIGURE, viewModel.uiState.value.step)
+        assertNull(viewModel.uiState.value.stagedFile)
+        viewModel.buildReport()
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) {
+            service.build(
+                metrics = setOf(ReportMetric.BLOOD_PRESSURE),
+                granularity = any(),
+                start = any(),
+                end = any(),
+                onProgress = any(),
+                cancellation = any(),
+                includeMedicalRecords = any(),
+                includeMedications = any(),
+                bloodPressureTimeFilter = BloodPressureTimeFilter.MORNING,
             )
         }
     }

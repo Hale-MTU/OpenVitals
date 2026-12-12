@@ -2066,6 +2066,8 @@
     <string name="bp_time_filter_empty">Žádné měření v tomto období nebylo pořízeno v těchto hodinách.</string>
     <string name="bp_pulse_average">Tep %1$s</string>
     <string name="bp_pulse">Tep</string>
+    <string name="report_bp_time_filter_body">Která měření si sekce krevního tlaku ponechá. Hodiny se nastavují v Nastavení, Vitální funkce.</string>
+    <string name="report_pdf_bp_filter_line">Pouze měření pořízená v: %1$s</string>
     <string name="settings_heart_rate_bpm_value">%1$d tep/min</string>
     <string name="settings_hydration_goal_title">Cíl hydratace</string>
     <string name="settings_hydration_goal_body">Váš denní cíl hydratace.</string>

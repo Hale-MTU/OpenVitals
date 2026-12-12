@@ -2493,6 +2493,8 @@
     <string name="bp_time_filter_empty">Ninguna lectura de este periodo se tomó en estas horas.</string>
     <string name="bp_pulse_average">Pulso %1$s</string>
     <string name="bp_pulse">Pulso</string>
+    <string name="report_bp_time_filter_body">Qué lecturas conserva la sección de presión arterial. Las horas se fijan en Ajustes, Constantes.</string>
+    <string name="report_pdf_bp_filter_line">Solo lecturas tomadas en: %1$s</string>
     <string name="settings_heart_rate_bpm_value">%1$d lpm</string>
     <string name="settings_hydration_goal_title">Objetivo de hidratación</string>
     <string name="settings_hydration_goal_body">Tu objetivo diario de hidratación.</string>
