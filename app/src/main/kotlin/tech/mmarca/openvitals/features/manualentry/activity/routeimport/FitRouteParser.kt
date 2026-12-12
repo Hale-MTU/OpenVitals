@@ -332,7 +332,9 @@ private class FitActivityInterpreter {
             hrvReadings = hrvReadings,
             samples = FitSamples(
                 heartRate = heartRateSamples,
-                speed = speedSamples,
+                // A stop is zero speed, kept: without it a reader carries the last speed over
+                // the stop and counts it as moving. A file that never moved has no speed.
+                speed = speedSamples.takeIf { samples -> samples.any { it.metersPerSecond > 0.0 } }.orEmpty(),
                 cadence = cadenceSamples,
                 power = powerSamples,
             ),
@@ -480,8 +482,8 @@ private class FitActivityInterpreter {
 
     /**
      * Heart rate, cadence, speed and power off the `record` message. Speed is
-     * mm/s; `enhanced_speed` wins when present. Zero cadence and zero watts
-     * are real (coasting), zero heart rate is not.
+     * mm/s; `enhanced_speed` wins when present. Zero cadence, zero watts and
+     * zero speed are real (coasting, a stop), zero heart rate is not.
      */
     private fun addSamples(values: Map<Int, Long>, timestamp: Instant) {
         val bpm = values[FitRecordHeartRateFieldNumber]
@@ -496,7 +498,7 @@ private class FitActivityInterpreter {
 
         val speedRaw = values[FitRecordEnhancedSpeedFieldNumber]
             ?: values[FitRecordSpeedFieldNumber]
-        if (speedRaw != null && speedRaw > 0L) {
+        if (speedRaw != null && speedRaw >= 0L) {
             speedSamples += BleSpeedSample(
                 time = timestamp,
                 metersPerSecond = speedRaw / FitSpeedScale,

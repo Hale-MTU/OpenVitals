@@ -1,16 +1,17 @@
 package tech.mmarca.openvitals.features.activity
 
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import java.time.Duration
 import java.time.Instant
 import java.util.TreeMap
 import kotlin.math.roundToLong
-import tech.mmarca.healthcalculations.geo.haversineMeters
 import tech.mmarca.healthcalculations.model.ActivityCadenceKind
 import tech.mmarca.healthcalculations.model.ActivityCadenceSample
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.SpeedSample
+import tech.mmarca.openvitals.core.geo.RouteProgress
 import tech.mmarca.openvitals.domain.model.PowerSample
 
 /** The per-sample series the detail screen read for a workout, as the exports take them. */
@@ -24,7 +25,8 @@ internal data class ActivityWorkoutSeries(
 /**
  * One second of an export: what each series recorded in it. Cadence is in
  * the workout's own unit, steps per minute or pedal rpm, see
- * [exportCadenceKind]. Position and distance only on an export with the route.
+ * [exportCadenceKind]. Position only on an export with the route; distance
+ * along the route there, and what the speeds add up to without it.
  */
 internal data class WorkoutExportPoint(
     val time: Instant,
@@ -39,8 +41,8 @@ internal data class WorkoutExportPoint(
 /**
  * Every series on one clock of whole seconds, the resolution of a FIT
  * record. Two samples of one series in a second: the later wins.
- * [routePoints] add position and the distance covered along them; without
- * them the timeline has no location in it.
+ * [routePoints] add position, and every second gets the distance covered
+ * along them by then; without them the timeline has no location in it.
  */
 internal fun ExerciseData.workoutExportTimeline(
     series: ActivityWorkoutSeries,
@@ -67,15 +69,34 @@ internal fun ExerciseData.workoutExportTimeline(
         .filter { isInSession(it.time) && it.watts.isFinite() && it.watts >= 0.0 }
         .sortedBy { it.time }
         .forEach { sample -> update(sample.time) { it.copy(powerWatts = sample.watts) } }
-    var distanceMeters = 0.0
-    routePoints.forEachIndexed { index, point ->
-        routePoints.getOrNull(index - 1)?.let { previous ->
-            distanceMeters += haversineMeters(previous.latitude, previous.longitude, point.latitude, point.longitude)
+    routePoints.forEach { point -> update(point.time) { it.copy(position = point) } }
+    if (routePoints.isEmpty()) return points.values.toList().withDistanceFromSpeed()
+    val progress = RouteProgress.of(routePoints)
+    return points.values.map { it.copy(distanceMeters = progress?.metersAt(it.time) ?: 0.0) }
+}
+
+/**
+ * The distance the speeds add up to, on every second from the first speed on, so a file
+ * without a route agrees with its own speed. Without one a reader takes every record for
+ * zero metres, and Golden Cheetah flags each speed as inconsistent with it (#444).
+ */
+private fun List<WorkoutExportPoint>.withDistanceFromSpeed(): List<WorkoutExportPoint> {
+    var covered: Double? = null
+    var lastSpeed: WorkoutExportPoint? = null
+    return map { point ->
+        val speed = point.speedMetersPerSecond
+        if (speed != null) {
+            val previous = lastSpeed
+            val previousSpeed = previous?.speedMetersPerSecond
+            covered = (covered ?: 0.0) + if (previous != null && previousSpeed != null) {
+                (previousSpeed + speed) / 2.0 * Duration.between(previous.time, point.time).seconds
+            } else {
+                0.0
+            }
+            lastSpeed = point
         }
-        val covered = distanceMeters
-        update(point.time) { it.copy(position = point, distanceMeters = covered) }
+        point.copy(distanceMeters = covered)
     }
-    return points.values.toList()
 }
 
 /**

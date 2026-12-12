@@ -598,12 +598,13 @@ class ActivityRepositoryImpl @Inject constructor(
         activityWritePermissions(request).all { permission -> permission in grantedPermissionsIfAvailable() }
 
     override suspend fun writeActivityEntry(request: ActivityWriteRequest): String {
-        val missingPermissions = activityWritePermissions(request) - grantedPermissionsIfAvailable()
+        val granted = grantedPermissionsIfAvailable()
+        val missingPermissions = activityWritePermissions(request) - granted
         if (missingPermissions.isNotEmpty()) {
             Log.w(TAG, "Skipping writeActivityEntry missingCount=${missingPermissions.size}")
             throw SecurityException("Missing Health Connect activity write permission.")
         }
-        return hc.writeActivityEntry(request)
+        return hc.writeActivityEntry(request, withRouteSpeed = writeSpeedPermission in granted)
     }
 
     override suspend fun writeActivityEntries(requests: List<ActivityWriteRequest>): List<String> {
@@ -615,16 +616,17 @@ class ActivityRepositoryImpl @Inject constructor(
             Log.w(TAG, "Skipping writeActivityEntries missingCount=${missingPermissions.size}")
             throw SecurityException("Missing Health Connect activity write permission.")
         }
-        return hc.writeActivityEntries(requests)
+        return hc.writeActivityEntries(requests, withRouteSpeed = writeSpeedPermission in granted)
     }
 
     override suspend fun updateActivityEntry(id: String, request: ActivityWriteRequest) {
-        val missingPermissions = activityWritePermissions(request) - grantedPermissionsIfAvailable()
+        val granted = grantedPermissionsIfAvailable()
+        val missingPermissions = activityWritePermissions(request) - granted
         if (missingPermissions.isNotEmpty()) {
             Log.w(TAG, "Skipping updateActivityEntry missingCount=${missingPermissions.size}")
             throw SecurityException("Missing Health Connect activity write permission.")
         }
-        hc.updateActivityEntry(id, request)
+        hc.updateActivityEntry(id, request, withRouteSpeed = writeSpeedPermission in granted)
     }
 
     override suspend fun deleteActivityEntry(id: String) {

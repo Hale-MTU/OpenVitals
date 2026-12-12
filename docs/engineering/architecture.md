@@ -410,7 +410,7 @@ Three seams keep it free of the app:
 - Readiness and stress read `DaySignals`: a day's figures and which of them were read. `DashboardData.toDaySignals()` builds it from the dashboard's aggregate.
 - The caffeine calculations sort drinks through a `CaffeineCatalog`. `CaffeineHealthDrinkCatalog` is OpenVitals' answer; the drink data stays in the app.
 
-What stays in the app: Health Connect reads and writes, the screens, their formatting and the period navigation, the drink catalogs, the FIT codec, the offline elevation tiles (`core/geo/HgtTile`) and the sensors an activity reads (`domain/model/ExerciseSensorCapabilities.kt`). A calculation is changed in the library and reaches the app when the submodule moves; it moves in OpenWatch in the same step, so both apps give the same number. The library carries the same file-size and function-length ratchets as the app.
+What stays in the app: Health Connect reads and writes, the screens, their formatting and the period navigation, the drink catalogs, the FIT codec, the offline elevation tiles (`core/geo/HgtTile`), the progress along a route that a workout's distance and speed records and its FIT export are cut from (`core/geo/RouteProgress`) and the sensors an activity reads (`domain/model/ExerciseSensorCapabilities.kt`). A calculation is changed in the library and reaches the app when the submodule moves; it moves in OpenWatch in the same step, so both apps give the same number. The library carries the same file-size and function-length ratchets as the app.
 
 ## Phone-To-Phone Sync
 

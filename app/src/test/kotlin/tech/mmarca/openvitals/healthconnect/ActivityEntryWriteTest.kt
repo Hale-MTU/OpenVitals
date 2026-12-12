@@ -12,6 +12,7 @@ import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.SpeedRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.WheelchairPushesRecord
 import androidx.health.connect.client.records.metadata.Device
@@ -38,6 +39,8 @@ import tech.mmarca.openvitals.domain.model.ActivityRecordSource
 import tech.mmarca.openvitals.domain.model.ActivityWriteRequest
 import tech.mmarca.openvitals.domain.model.BleHeartRateSample
 import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
+import tech.mmarca.openvitals.domain.model.BleSpeedSample
+import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.openvitals.domain.model.importSessionClientRecordId
 
 /** Write, edit and delete of an activity entry, on Google's fake client. */
@@ -264,6 +267,124 @@ class ActivityEntryWriteTest {
         assertThat(client.all(HeartRateRecord::class)).isEmpty()
     }
 
+    // A workout with a route reads over time as it went (#444).
+
+    @Test
+    fun `a recorded route stores its distance a minute at a time and its speed along it`() = onTheTestClock {
+        val client = client()
+        val reader = reader(client)
+        // Ten minutes at 3 m/s from 10:00:30 in an eleven-minute session.
+        reader.writeActivityEntry(request(T10_00, T10_11, distanceMeters = 1_850.0, route = run(T10_00.plusSeconds(30), 600)))
+
+        val distances = client.all(DistanceRecord::class)
+        assertThat(distances).hasSize(11)
+        assertThat(distances.sumOf { it.distance.inMeters }).isWithin(1e-6).of(1_850.0)
+        assertThat(distances.map { it.startTime }).containsExactlyElementsIn((0L..10L).map { T10_00.plusSeconds(it * 60) })
+        // Health Sync read one session-long record as all of it in the first minute.
+        assertThat(distances.maxOf { it.distance.inMeters }).isLessThan(200.0)
+        val speed = client.all(SpeedRecord::class).single()
+        assertThat(speed.samples.first().time).isEqualTo(T10_00.plusSeconds(30))
+        assertThat(speed.samples.last().time).isEqualTo(T10_00.plusSeconds(630))
+        assertThat(speed.samples[300].speed.inMetersPerSecond).isWithin(0.01).of(3.0)
+    }
+
+    @Test
+    fun `a sensor's speed is not doubled by the route's`() = onTheTestClock {
+        val client = client()
+        val reader = reader(client)
+
+        reader.writeActivityEntry(
+            request(T10_00, T10_11, distanceMeters = 1_850.0, route = run(T10_00, 600), speed = listOf(T10_05 to 3.1)),
+        )
+
+        assertThat(client.all(SpeedRecord::class).single().samples.map { it.speed.inMetersPerSecond })
+            .containsExactly(3.1)
+    }
+
+    @Test
+    fun `without the grant to write speed the workout is saved without the route's speed`() = onTheTestClock {
+        val client = client()
+        val reader = reader(client)
+
+        reader.writeActivityEntry(
+            request(T10_00, T10_11, distanceMeters = 1_850.0, route = run(T10_00.plusSeconds(30), 600)),
+            withRouteSpeed = false,
+        )
+
+        assertThat(client.all(SpeedRecord::class)).isEmpty()
+        assertThat(client.all(DistanceRecord::class)).hasSize(11)
+    }
+
+    @Test
+    fun `a route without a distance stores the speed along it and no distance`() = onTheTestClock {
+        val client = client()
+        val reader = reader(client)
+
+        reader.writeActivityEntry(request(T10_00, T10_11, route = run(T10_00, 600)))
+
+        assertThat(client.all(DistanceRecord::class)).isEmpty()
+        assertThat(client.all(SpeedRecord::class)).hasSize(1)
+    }
+
+    @Test
+    fun `importing a file with a route twice stores its series once`() = onTheTestClock {
+        val client = client()
+        val reader = reader(client)
+        val imported = request(T10_00, T10_11, distanceMeters = 1_850.0, route = run(T10_00.plusSeconds(30), 600))
+            .copy(importKey = "9f2c1a7b3e5d4f60a1b2c3d4", source = ActivityRecordSource.FILE)
+
+        reader.writeActivityEntries(listOf(imported))
+        reader.writeActivityEntries(listOf(imported))
+
+        assertThat(client.all(DistanceRecord::class)).hasSize(11)
+        assertThat(client.all(DistanceRecord::class).sumOf { it.distance.inMeters }).isWithin(1e-6).of(1_850.0)
+        assertThat(client.all(SpeedRecord::class)).hasSize(1)
+    }
+
+    @Test
+    fun `importing a file again replaces the one distance an earlier version stored`() = onTheTestClock {
+        val client = client()
+        val reader = reader(client)
+        val key = "9f2c1a7b3e5d4f60a1b2c3d4"
+        val withoutRoute = request(T10_00, T10_11, distanceMeters = 1_850.0)
+            .copy(importKey = key, source = ActivityRecordSource.FILE)
+        reader.writeActivityEntries(listOf(withoutRoute))
+
+        reader.writeActivityEntries(listOf(withoutRoute.copy(routePoints = run(T10_00.plusSeconds(30), 600))))
+
+        assertThat(client.all(DistanceRecord::class).sumOf { it.distance.inMeters }).isWithin(1e-6).of(1_850.0)
+    }
+
+    @Test
+    fun `a title edit keeps the route's speed and its distance a minute at a time`() = onTheTestClock {
+        val client = client()
+        val reader = reader(client)
+        val route = run(T10_00.plusSeconds(30), 600)
+        reader.writeActivityEntry(request(T10_00, T10_11, distanceMeters = 1_850.0, route = route))
+
+        // The edit form carries the route and the totals, never the stored series.
+        reader.updateActivityEntry(
+            client.sessionIdAt(T10_00),
+            request(T10_00, T10_11, distanceMeters = 1_850.0, route = route, title = "Morning run"),
+        )
+
+        assertThat(client.all(DistanceRecord::class)).hasSize(11)
+        assertThat(client.all(DistanceRecord::class).sumOf { it.distance.inMeters }).isWithin(1e-6).of(1_850.0)
+        assertThat(client.all(SpeedRecord::class)).hasSize(1)
+    }
+
+    @Test
+    fun `deleting a workout with a route deletes its speed and every piece of its distance`() = onTheTestClock {
+        val client = client()
+        val reader = reader(client)
+        reader.writeActivityEntry(request(T10_00, T10_11, distanceMeters = 1_850.0, route = run(T10_00, 600)))
+
+        reader.deleteActivityEntry(client.sessionIdAt(T10_00))
+
+        assertThat(client.all(DistanceRecord::class)).isEmpty()
+        assertThat(client.all(SpeedRecord::class)).isEmpty()
+    }
+
     // An edit changes what the user changed, and nothing else.
 
     private suspend fun insertAsAnotherApp(record: Record) {
@@ -431,19 +552,35 @@ class ActivityEntryWriteTest {
         title: String? = null,
         floors: Double? = null,
         pushes: Long? = null,
+        route: List<ExerciseRoutePoint> = emptyList(),
+        speed: List<Pair<Instant, Double>> = emptyList(),
     ) = ActivityWriteRequest(
         exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
         startTime = start,
         endTime = end,
         title = title,
+        routePoints = route,
         distanceMeters = distanceMeters,
         stepsCount = steps,
         floorsClimbed = floors,
         wheelchairPushes = pushes,
         bleSamples = BleRecordingSampleBuffer(
             heartRateSamples = heartRate.map { (time, bpm) -> BleHeartRateSample(time, bpm) },
+            speedSamples = speed.map { (time, metersPerSecond) -> BleSpeedSample(time, metersPerSecond, isRunning = true) },
         ),
     )
+
+    /** A fix a second for [seconds] seconds from [from], 3 m further north each time. */
+    private fun run(from: Instant, seconds: Long): List<ExerciseRoutePoint> = (0L..seconds).map { second ->
+        ExerciseRoutePoint(
+            time = from.plusSeconds(second),
+            latitude = 41.0 + second * 3.0 / 111_194.926644,
+            longitude = 2.0,
+            altitudeMeters = null,
+            horizontalAccuracyMeters = 5.0,
+            verticalAccuracyMeters = null,
+        )
+    }
 
     private suspend fun <T : Record> HealthConnectClient.all(type: KClass<T>): List<T> =
         readRecords(ReadRecordsRequest(type, TimeRangeFilter.between(DAY_START, DAY_END))).records
@@ -474,6 +611,7 @@ class ActivityEntryWriteTest {
         val T10_00: Instant = Instant.parse("2026-03-10T10:00:00Z")
         val T10_05: Instant = Instant.parse("2026-03-10T10:05:00Z")
         val T10_10: Instant = Instant.parse("2026-03-10T10:10:00Z")
+        val T10_11: Instant = Instant.parse("2026-03-10T10:11:00Z")
         val T10_30: Instant = Instant.parse("2026-03-10T10:30:00Z")
         val T10_31: Instant = Instant.parse("2026-03-10T10:31:00Z")
         val T10_40: Instant = Instant.parse("2026-03-10T10:40:00Z")
