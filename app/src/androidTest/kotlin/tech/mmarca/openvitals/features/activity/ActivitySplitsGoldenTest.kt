@@ -19,8 +19,8 @@ import tech.mmarca.openvitals.testing.assertVisualRootMatchesGolden
 import tech.mmarca.openvitals.testing.goldenInstantAt
 
 /**
- * [ActivitySplitsCard]: the pace bars. The bar is not zero-based on purpose: the slowest
- * split fills the track and the fastest sits at the 25% floor. The estimated source has no bar,
+ * [ActivitySplitsCard]: the pace bars. The bar is not zero-based on purpose: the fastest
+ * split fills the track and the slowest sits at the 25% floor. The estimated source has no bar,
  * because every estimated split has the same pace by construction.
  */
 class ActivitySplitsGoldenTest {

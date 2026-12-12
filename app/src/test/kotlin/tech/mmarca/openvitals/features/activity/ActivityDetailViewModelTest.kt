@@ -316,6 +316,28 @@ class ActivityDetailViewModelTest {
         coVerify(exactly = 1) { repo.loadWorkout("activity-1") }
     }
 
+    @Test fun `the comparison reads in full only the earlier workouts of the type`() = runTest {
+        val open = workout(id = "activity-1", totalDistanceMeters = 10_000.0)
+        val earlier = (1L..3L).map { days ->
+            val start = Instant.EPOCH.minus(Duration.ofDays(days * 3))
+            workout(id = "run-$days", totalDistanceMeters = 10_000.0)
+                .copy(startTime = start, endTime = start.plusSeconds(3_900), durationMs = 3_900_000)
+        }
+        val ride = workout(id = "ride", totalDistanceMeters = 10_000.0)
+            .copy(exerciseType = 8, startTime = Instant.EPOCH.minus(Duration.ofDays(2)))
+        val repo = mockk<ActivityRepository>()
+        coEvery { repo.loadWorkout("activity-1") } returns open
+        coEvery { repo.loadWorkouts(any(), any()) } returns earlier + ride
+        earlier.forEach { coEvery { repo.loadWorkout(it.id) } returns it }
+        stubMetricSamples(repo)
+
+        val vm = activityDetailViewModel(repo, "activity-1")
+
+        assertEquals(3, vm.uiState.value.comparison?.workouts)
+        coVerify(exactly = 0) { repo.loadWorkout("ride") }
+        coVerify(exactly = 0) { repo.loadWorkoutsWithMetrics(any(), any()) }
+    }
+
     @Test fun `the reads that hang on the session run together`() = runTest {
         val repo = mockk<ActivityRepository>()
         val speedRead = CompletableDeferred<List<SpeedSample>>()

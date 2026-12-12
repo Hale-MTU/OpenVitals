@@ -541,6 +541,22 @@ internal fun ActivityOverviewWorkoutRowContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )
+            // The detail's own figures: a pace or a speed by the kind of workout, over moving time.
+            val figures = listOfNotNull(
+                workout.totalDistanceMeters?.takeIf { it > 0.0 }?.let { unitFormatter.distance(it).text },
+                workout.averagePaceOrSpeed(unitFormatter)?.text,
+                workout.averageHeartRateBpm?.takeIf { it > 0 }?.let { unitFormatter.heartRate(it).text },
+                (workout.activeCaloriesKcal ?: workout.totalCaloriesKcal)?.takeIf { it >= 1.0 }?.let { unitFormatter.energy(it).text },
+            )
+            if (figures.isNotEmpty()) {
+                Text(
+                    text = figures.joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    modifier = Modifier.padding(top = Dp2),
+                )
+            }
             if (workout.source.isNotBlank()) {
                 SourceChip(
                     source = workout.source,
@@ -1137,3 +1153,5 @@ internal fun ExerciseData.deleteAction(onDeleteActivity: (String) -> Unit): (() 
     } else {
         null
     }
+
+private val Dp2 = 2.dp
