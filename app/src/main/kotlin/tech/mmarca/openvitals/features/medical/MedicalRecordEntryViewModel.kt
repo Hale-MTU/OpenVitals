@@ -28,8 +28,16 @@ import tech.mmarca.openvitals.domain.medical.PatientIdentity
 import tech.mmarca.openvitals.domain.medical.VisitReminder
 import tech.mmarca.openvitals.domain.medical.VisitReminderLead
 import tech.mmarca.openvitals.domain.medical.followUp
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.usecase.ManualSaveResult
 import tech.mmarca.openvitals.domain.usecase.SaveManualMedicalRecordUseCase
+import tech.mmarca.openvitals.features.manualentry.nutrition.NutrientInputRow
+import tech.mmarca.openvitals.features.manualentry.nutrition.adding
+import tech.mmarca.openvitals.features.manualentry.nutrition.parsedNutrientValues
+import tech.mmarca.openvitals.features.manualentry.nutrition.toMedicationNutrientRows
+import tech.mmarca.openvitals.features.manualentry.nutrition.withAmount
+import tech.mmarca.openvitals.features.manualentry.nutrition.withInternationalUnits
+import tech.mmarca.openvitals.features.manualentry.nutrition.without
 import tech.mmarca.openvitals.navigation.MEDICAL_ENTRY_FOLLOW_UP_ARG
 import tech.mmarca.openvitals.navigation.MEDICAL_ENTRY_ID_ARG
 import tech.mmarca.openvitals.navigation.MEDICAL_ENTRY_KIND_ARG
@@ -66,6 +74,8 @@ data class MedicalRecordEntryUiState(
     val repeatMonths: Int? = null,
     /** The day of the visit a new planned visit follows, or null when it follows none. */
     val followUpFrom: LocalDate? = null,
+    /** What one unit of a medication or a prescription holds, as typed. A blank row is dropped on save. */
+    val nutrientRows: List<NutrientInputRow> = emptyList(),
 ) {
     /** A visit still ahead: the only record that takes a reminder. */
     val takesReminder: Boolean
@@ -73,7 +83,8 @@ data class MedicalRecordEntryUiState(
 
     fun canSave(today: LocalDate): Boolean =
         !isLoading && !isSaving && canWrite && draft?.isComplete(today) == true && (!needsIdentity || owner.hasName) &&
-            (!takesReminder || reminderLead?.isValid != false)
+            (!takesReminder || reminderLead?.isValid != false) &&
+            (draft?.kind?.hasDosage != true || nutrientRows.parsedNutrientValues() != null)
 }
 
 /** Adds or edits one manual record of any [ManualRecordKind]. */
@@ -130,7 +141,7 @@ class MedicalRecordEntryViewModel(
                 val followed = followUpOf?.takeIf { editId == null && kind == ManualRecordKind.VISIT }
                     ?.let { id -> saveRecord.stored(kind, id) }
                     ?.let { ManualFhirWriter.draftOf(kind, it) }
-                val draft = _uiState.value.draft ?: editId?.let { id -> saveRecord.stored(kind, id)?.let { ManualFhirWriter.draftOf(kind, it) } }
+                val draft = _uiState.value.draft ?: editId?.let { id -> saveRecord.storedDraft(kind, id) }
                     ?: followed?.followUp(today())
                     ?: ManualRecordDraft(kind, date = today().takeIf { kind.needsDate })
                 val directory = saveRecord.directory()
@@ -149,6 +160,7 @@ class MedicalRecordEntryViewModel(
                         reminderLead = if (it.draft == null) loaded.kept?.lead else it.reminderLead,
                         repeatMonths = if (it.draft == null) loaded.kept?.repeatMonths else it.repeatMonths,
                         followUpFrom = loaded.followUpFrom,
+                        nutrientRows = if (it.draft == null) loaded.draft.nutrients.toMedicationNutrientRows() else it.nutrientRows,
                         error = null,
                     )
                 }
@@ -162,6 +174,23 @@ class MedicalRecordEntryViewModel(
 
     fun update(change: (ManualRecordDraft) -> ManualRecordDraft) {
         _uiState.update { state -> state.copy(draft = state.draft?.let(change)) }
+    }
+
+    fun addNutrient(nutrient: NutritionNutrient) {
+        _uiState.update { it.copy(nutrientRows = it.nutrientRows.adding(nutrient)) }
+    }
+
+    fun setNutrientAmount(nutrient: NutritionNutrient, amount: String) {
+        _uiState.update { it.copy(nutrientRows = it.nutrientRows.withAmount(nutrient, amount)) }
+    }
+
+    fun removeNutrient(nutrient: NutritionNutrient) {
+        _uiState.update { it.copy(nutrientRows = it.nutrientRows.without(nutrient)) }
+    }
+
+    /** Whether [nutrient]'s amount is typed in IU, as a vitamin D label may print it. The text typed stays. */
+    fun setNutrientUnit(nutrient: NutritionNutrient, inInternationalUnits: Boolean) {
+        _uiState.update { it.copy(nutrientRows = it.nutrientRows.withInternationalUnits(nutrient, inInternationalUnits)) }
     }
 
     fun updateReminder(lead: VisitReminderLead?) {
@@ -217,6 +246,8 @@ class MedicalRecordEntryViewModel(
                     doctor = state.directory.resolve(it.doctor),
                     organization = state.directory.resolve(it.organization),
                     place = state.directory.resolve(it.place),
+                    // What one unit holds goes into the record's Medication. canSave refuses an amount that does not parse.
+                    nutrients = if (it.kind.hasDosage) state.nutrientRows.parsedNutrientValues().orEmpty() else emptyMap(),
                 )
             }
             ?: return

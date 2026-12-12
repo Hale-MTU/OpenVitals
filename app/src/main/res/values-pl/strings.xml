@@ -1298,6 +1298,8 @@
     <string name="hydration_custom_drink_amount_kcal">Ilość (kcal)</string>
     <string name="nutrient_amount_milligrams">Ilość (mg)</string>
     <string name="nutrient_amount_micrograms">Ilość (µg)</string>
+    <string name="nutrient_unit_iu">j.m.</string>
+    <string name="nutrient_amount_iu">Ilość (j.m.)</string>
     <string name="hydration_custom_drink_invalid">Podaj nazwę napoju, ilość i dodatnie ilości składników odżywczych.</string>
     <string name="hydration_invalid_amount">Podaj ilość większą od zera i nie większą niż 100 l.</string>
     <string name="hydration_drink_amount_label">Ilość (%1$s)</string>
@@ -1996,6 +1998,7 @@
     <string name="medical_entry_status">Status</string>
     <string name="medical_entry_date_given">Data podania</string>
     <string name="medical_entry_date_started">Przyjmuję od</string>
+    <string name="medical_entry_nutrients_hint">Co zawiera jedna jednostka, tak jak podaje etykieta. Zapisują się w rekordzie jako składniki leku. Jeśli śledzisz lek w Lekach, każda przyjęta dawka doda je do Odżywiania.</string>
     <string name="medical_entry_date_ended">Przyjmuję do</string>
     <string name="medical_entry_end_before_start">Lek nie może skończyć się przed rozpoczęciem.</string>
     <string name="medical_entry_dosage_invalid">Dawka, liczba razy i odstęp muszą być liczbami większymi od zera.</string>
@@ -4224,6 +4227,10 @@
     <string name="medications_record_failed">Nie udało się zapisać tego leku w Twojej dokumentacji medycznej.</string>
     <string name="medications_record_retry">Spróbuj ponownie</string>
     <string name="medications_delete_record_too">Usunięty zostanie też jego wpis w dokumentacji medycznej.</string>
+    <string name="medications_nutrients_hint">W jednej jednostce dawki, tak jak podaje etykieta. Każda dawka oznaczona jako przyjęta dodaje je do Odżywiania, więc nie trzeba ich tam wpisywać osobno.</string>
+    <string name="medications_problem_nutrient">Ilość składnika odżywczego musi być liczbą większą od zera.</string>
+    <string name="medications_nutrients_needs_access">OpenVitals nie może zapisywać danych o odżywianiu, więc przyjęte dawki nic do nich nie dodają.</string>
+    <string name="medications_delete_nutrition_stays">To, co jego dawki dodały do Odżywiania, tam pozostanie.</string>
     <string name="medications_track_this">Śledź ten lek</string>
     <string name="medications_open_in_medications">Otwórz w Lekach</string>
     <string name="medications_record_linked">Śledzony na podstawie wpisu w Twojej dokumentacji medycznej.</string>

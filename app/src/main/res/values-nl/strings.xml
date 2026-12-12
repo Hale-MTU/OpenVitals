@@ -1294,6 +1294,8 @@
     <string name="hydration_custom_drink_amount_kcal">Hoeveelheid (kcal)</string>
     <string name="nutrient_amount_milligrams">Hoeveelheid (mg)</string>
     <string name="nutrient_amount_micrograms">Hoeveelheid (µg)</string>
+    <string name="nutrient_unit_iu">IE</string>
+    <string name="nutrient_amount_iu">Hoeveelheid (IE)</string>
     <string name="hydration_custom_drink_invalid">Voer een naam voor het drankje, een hoeveelheid en positieve hoeveelheden voedingsstoffen in.</string>
     <string name="hydration_invalid_amount">Voer een hoeveelheid in groter dan nul en maximaal 100 L.</string>
     <string name="hydration_drink_amount_label">Hoeveelheid (%1$s)</string>
@@ -1987,6 +1989,7 @@
     <string name="medical_entry_status">Status</string>
     <string name="medical_entry_date_given">Datum toegediend</string>
     <string name="medical_entry_date_started">Gebruikt sinds</string>
+    <string name="medical_entry_nutrients_hint">Wat één eenheid bevat, zoals het etiket het vermeldt. Ze worden in het record opgeslagen als ingrediënten van het medicijn. Volg je het in Medicatie, dan telt elke ingenomen dosis ze op bij Voeding.</string>
     <string name="medical_entry_date_ended">Gebruikt tot</string>
     <string name="medical_entry_end_before_start">Medicatie kan niet eindigen voordat ze begint.</string>
     <string name="medical_entry_dosage_invalid">De dosis, het aantal keer en het interval moeten getallen boven nul zijn.</string>
@@ -4131,6 +4134,10 @@
     <string name="medications_record_failed">Dit medicijn kon niet naar je medische dossiers worden geschreven.</string>
     <string name="medications_record_retry">Opnieuw proberen</string>
     <string name="medications_delete_record_too">Het bijbehorende record in de medische dossiers wordt ook verwijderd.</string>
+    <string name="medications_nutrients_hint">In één eenheid van een dosis, zoals het etiket ze vermeldt. Elke dosis die je als ingenomen markeert, telt ze op bij Voeding, dus je hoeft ze daar niet nog eens in te voeren.</string>
+    <string name="medications_problem_nutrient">De hoeveelheid van een voedingsstof moet een getal boven nul zijn.</string>
+    <string name="medications_nutrients_needs_access">OpenVitals mag geen voedingsgegevens schrijven, dus de doses die je inneemt voegen daar niets aan toe.</string>
+    <string name="medications_delete_nutrition_stays">Wat de doses ervan aan Voeding hebben toegevoegd, blijft daar staan.</string>
     <string name="medications_track_this">Dit medicijn bijhouden</string>
     <string name="medications_open_in_medications">Openen in Medicatie</string>
     <string name="medications_record_linked">Bijgehouden vanuit een record in je medische dossiers.</string>

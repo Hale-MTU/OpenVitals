@@ -27,7 +27,9 @@ object ManualFhirWriter {
     /**
      * The record for [draft] with [id]. When [base] is the stored record, the fields a form
      * controls are replaced and every other field is kept, so an edit loses nothing. A medication's
-     * dosage, period and reason are merged part by part, by [ManualDosageWriter].
+     * dosage, period and reason are merged part by part, by [ManualDosageWriter]. A medication or a
+     * prescription that holds nutrients names its medication by pointing at the Medication record
+     * [medication] writes, with the same id; one that holds none names it in place, as before.
      * [savedAt] becomes `meta.lastUpdated`, so phone-to-phone sync can tell the newer edit.
      * A visit's time is written with the offset [zone] has on that day.
      */
@@ -47,11 +49,22 @@ object ManualFhirWriter {
         fields["meta"] = savedAt?.let { meta.with("lastUpdated", JsonPrimitive(it.truncatedTo(ChronoUnit.SECONDS).toString())) } ?: meta
         start.forEach { (key, value) -> if (key !in fields) fields[key] = value }
         kindFields(draft, today, start, base ?: start, zone).forEach { (key, value) -> fields[key] = value }
+        if (draft.kind.hasDosage && draft.nutrients.isNotEmpty()) {
+            fields.remove("medicationCodeableConcept")
+            fields["medicationReference"] = ManualMedicationIngredients.reference(id, draft.name.trim())
+        }
         if (draft.kind.hasNote) {
             draft.note.trim().takeIf { it.isNotEmpty() }?.let { fields["note"] = buildJsonArray { add(text(it)) } }
         }
         return JsonObject(fields)
     }
+
+    /**
+     * The Medication record that holds what one unit of [draft]'s medication holds, with [id], the
+     * id of the statement or prescription; null when it holds no nutrients. [base] is the stored one.
+     */
+    fun medication(draft: ManualRecordDraft, id: String, base: JsonObject? = null, savedAt: Instant? = null): JsonObject? =
+        draft.takeIf { it.kind.hasDosage }?.let { ManualMedicationIngredients.medication(id, concept(it), it.nutrients, base, savedAt) }
 
     /**
      * [draft] with an id for each doctor or clinic typed as a new name, and the records those ids
@@ -97,19 +110,35 @@ object ManualFhirWriter {
 
     /**
      * A stored record read back into a form. Fields the form does not show stay in the record. A
-     * visit's time is read on [zone]'s clock, so its day is that clock's too.
+     * visit's time is read on [zone]'s clock, so its day is that clock's too. A medication that
+     * points at its [medication] takes its name and code from there, and its nutrients.
      */
-    fun draftOf(kind: ManualRecordKind, json: JsonObject, zone: ZoneId = ZoneId.systemDefault()): ManualRecordDraft =
-        ManualDraftReader.draftOf(kind, json, zone)
+    fun draftOf(
+        kind: ManualRecordKind,
+        json: JsonObject,
+        zone: ZoneId = ZoneId.systemDefault(),
+        medication: JsonObject? = null,
+    ): ManualRecordDraft {
+        val named = if (kind.hasDosage && json.obj("medicationCodeableConcept") == null) {
+            val concept = medication?.obj("code") ?: json.obj("medicationReference")?.string("display")?.let(::text)
+            concept?.let { json.with("medicationCodeableConcept", it) } ?: json
+        } else {
+            json
+        }
+        return ManualDraftReader.draftOf(kind, named, zone)
+            .copy(nutrients = medication?.takeIf { kind.hasDosage }?.let(ManualMedicationIngredients::nutrientsOf).orEmpty())
+    }
 
     private fun managedFields(kind: ManualRecordKind): Array<String> = when (kind) {
         ManualRecordKind.VACCINE -> arrayOf("status", "vaccineCode", "patient", "occurrenceDateTime", "occurrenceString", "lotNumber", "note")
         ManualRecordKind.ALLERGY -> arrayOf("clinicalStatus", "code", "patient", "criticality", "onsetDateTime", "reaction", "note")
         ManualRecordKind.MEDICATION -> arrayOf(
-            "status", "medicationCodeableConcept", "subject", "effectivePeriod", "effectiveDateTime", "dosage", "reasonCode", "note",
+            "status", "medicationCodeableConcept", "medicationReference", "subject", "effectivePeriod", "effectiveDateTime", "dosage",
+            "reasonCode", "note",
         )
         ManualRecordKind.PRESCRIPTION -> arrayOf(
-            "status", "intent", "medicationCodeableConcept", "subject", "authoredOn", "requester", "dosageInstruction", "reasonCode", "note",
+            "status", "intent", "medicationCodeableConcept", "medicationReference", "subject", "authoredOn", "requester",
+            "dosageInstruction", "reasonCode", "note",
         )
         ManualRecordKind.CONDITION -> arrayOf("clinicalStatus", "code", "subject", "onsetDateTime", "note")
         ManualRecordKind.VISIT ->

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.flow
 import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.Medication
+import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncItem
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncRecordStore
 
@@ -80,7 +81,9 @@ class MedicationSyncStore(
         for (item in items) {
             try {
                 val landed = when (item.recordType) {
-                    MedicationSyncTypes.MEDICATION -> MedicationSyncCodec.decodePlan(item.payload)?.let { repository.mergeFromSync(it) }
+                    MedicationSyncTypes.MEDICATION -> MedicationSyncCodec.decodePlan(item.payload)?.let { plan ->
+                        repository.mergeFromSync(if (MedicationSyncCodec.carriesNutrients(item.payload)) plan else plan.keepingNutrientsHere())
+                    }
                     MedicationSyncTypes.DOSE -> MedicationSyncCodec.decodeDose(item.payload)?.let { repository.mergeFromSync(it) }
                     else -> false
                 }
@@ -94,6 +97,12 @@ class MedicationSyncStore(
         }
         if (unreadable > 0) Log.w(TAG, "skipped $unreadable medication items this build cannot read")
         return written
+    }
+
+    /** A medication from a build that knows no nutrients, with what this phone holds for them. */
+    private suspend fun MedicationPlan.keepingNutrientsHere(): MedicationPlan {
+        val here = repository.plan(medication.id)?.medication?.nutrients.orEmpty()
+        return copy(medication = medication.copy(nutrients = here))
     }
 
     private companion object {

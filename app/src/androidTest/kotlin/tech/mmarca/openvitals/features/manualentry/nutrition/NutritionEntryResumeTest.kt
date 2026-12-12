@@ -99,6 +99,8 @@ class NutritionEntryResumeTest {
             error("unused")
 
         override suspend fun deleteNutritionEntry(id: String) = error("unused")
+
+        override suspend fun deleteNutritionEntriesByClientRecordId(clientRecordIds: List<String>) = error("unused")
     }
 
     private companion object {

@@ -36,7 +36,9 @@ import tech.mmarca.openvitals.domain.medical.SummaryField
 import tech.mmarca.openvitals.domain.medication.MedicationForm
 import tech.mmarca.openvitals.domain.medication.MedicationProblem
 import tech.mmarca.openvitals.domain.medication.MedicineSuggestion
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.features.manualentry.ManualEntryTimePickerDialog
+import tech.mmarca.openvitals.features.manualentry.nutrition.MedicationNutrientsCard
 import tech.mmarca.openvitals.features.medical.labelRes
 import tech.mmarca.openvitals.ui.components.HealthDatePickerDialog
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
@@ -178,6 +180,26 @@ internal fun MedicationScheduleSection(
             if (state.isEdit) Note(R.string.medications_schedule_from_now)
         }
     }
+}
+
+/** What one unit of a dose holds, as the label prints it. A dose marked as taken adds them to nutrition, times its amount. */
+@Composable
+internal fun MedicationNutrientsSection(
+    state: MedicationEditorUiState,
+    onAdd: (NutritionNutrient) -> Unit,
+    onAmountChange: (NutritionNutrient, String) -> Unit,
+    onRemove: (NutritionNutrient) -> Unit,
+    onUnitChange: (NutritionNutrient, Boolean) -> Unit,
+) {
+    MedicationNutrientsCard(
+        rows = state.nutrientRows,
+        hint = stringResource(R.string.medications_nutrients_hint),
+        onAdd = onAdd,
+        onAmountChange = onAmountChange,
+        onRemove = onRemove,
+        problem = stringResource(R.string.medications_problem_nutrient).takeIf { MedicationProblem.NUTRIENT_AMOUNT in state.problems },
+        onUnitChange = onUnitChange,
+    )
 }
 
 @Composable

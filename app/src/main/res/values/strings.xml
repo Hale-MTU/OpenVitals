@@ -1309,6 +1309,8 @@
     <string name="hydration_custom_drink_amount_kcal">Amount (kcal)</string>
     <string name="nutrient_amount_milligrams">Amount (mg)</string>
     <string name="nutrient_amount_micrograms">Amount (µg)</string>
+    <string name="nutrient_unit_iu">IU</string>
+    <string name="nutrient_amount_iu">Amount (IU)</string>
     <string name="hydration_custom_drink_invalid">Enter a drink name, amount, and positive nutrient amounts.</string>
     <string name="hydration_invalid_amount">Enter an amount greater than zero and no more than 100 L.</string>
     <string name="hydration_drink_amount_label">Amount (%1$s)</string>
@@ -2006,6 +2008,7 @@
     <string name="medical_entry_status">Status</string>
     <string name="medical_entry_date_given">Date given</string>
     <string name="medical_entry_date_started">Taking since</string>
+    <string name="medical_entry_nutrients_hint">What one unit holds, as the label gives them. They are saved in the record as the medicine\'s ingredients. Track it in Medications and each dose you take adds them to Nutrition.</string>
     <string name="medical_entry_date_ended">Taking until</string>
     <string name="medical_entry_end_before_start">A medication cannot end before it starts.</string>
     <string name="medical_entry_dosage_invalid">The dose, the times and the interval must be numbers above zero.</string>
@@ -4196,6 +4199,10 @@
     <string name="medications_record_failed">This medication could not be written to your medical records.</string>
     <string name="medications_record_retry">Try again</string>
     <string name="medications_delete_record_too">Its record in medical records is deleted too.</string>
+    <string name="medications_nutrients_hint">In one unit of a dose, as the label gives them. Each dose you mark as taken adds them to Nutrition, so there is no need to log them there too.</string>
+    <string name="medications_problem_nutrient">A nutrient amount must be a number above zero.</string>
+    <string name="medications_nutrients_needs_access">OpenVitals may not write nutrition, so the doses you take add nothing to it.</string>
+    <string name="medications_delete_nutrition_stays">What its doses added to Nutrition stays there.</string>
     <string name="medications_track_this">Track this medication</string>
     <string name="medications_open_in_medications">Open in Medications</string>
     <string name="medications_record_linked">Tracked from a record in your medical records.</string>

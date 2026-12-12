@@ -895,6 +895,8 @@
     <string name="hydration_custom_drink_amount_kcal">Menge (kcal)</string>
     <string name="nutrient_amount_milligrams">Menge (mg)</string>
     <string name="nutrient_amount_micrograms">Menge (µg)</string>
+    <string name="nutrient_unit_iu">I.E.</string>
+    <string name="nutrient_amount_iu">Menge (I.E.)</string>
     <string name="hydration_custom_drink_invalid">Gib einen Getränkenamen, eine Menge und positive Nährstoffmengen ein.</string>
     <string name="hydration_invalid_amount">Gib eine Menge größer als null und höchstens 100 l ein.</string>
     <string name="hydration_drink_amount_label">Menge (%1$s)</string>
@@ -1402,6 +1404,7 @@
     <string name="medical_entry_status">Status</string>
     <string name="medical_entry_date_given">Verabreicht am</string>
     <string name="medical_entry_date_started">Nehme ich seit</string>
+    <string name="medical_entry_nutrients_hint">Was eine Einheit enthält, wie auf dem Etikett angegeben. Sie werden im Eintrag als Bestandteile des Medikaments gespeichert. Verfolgst du es unter Medikamente, fügt jede genommene Dosis sie der Ernährung hinzu.</string>
     <string name="medical_entry_date_ended">Nehme ich bis</string>
     <string name="medical_entry_end_before_start">Ein Medikament kann nicht enden, bevor es beginnt.</string>
     <string name="medical_entry_dosage_invalid">Dosis, Anzahl und Abstand müssen Zahlen über null sein.</string>
@@ -4134,6 +4137,10 @@
     <string name="medications_record_failed">Dieses Medikament konnte nicht in deine medizinischen Unterlagen geschrieben werden.</string>
     <string name="medications_record_retry">Erneut versuchen</string>
     <string name="medications_delete_record_too">Der Eintrag in den medizinischen Unterlagen wird ebenfalls gelöscht.</string>
+    <string name="medications_nutrients_hint">In einer Einheit einer Dosis, wie auf dem Etikett angegeben. Jede als genommen markierte Dosis fügt sie der Ernährung hinzu, du musst sie dort also nicht noch einmal eintragen.</string>
+    <string name="medications_problem_nutrient">Die Menge eines Nährstoffs muss eine Zahl über null sein.</string>
+    <string name="medications_nutrients_needs_access">OpenVitals darf keine Ernährungsdaten schreiben, daher fügen die genommenen Dosen dort nichts hinzu.</string>
+    <string name="medications_delete_nutrition_stays">Was seine Dosen zur Ernährung beigetragen haben, bleibt dort erhalten.</string>
     <string name="medications_track_this">Dieses Medikament verfolgen</string>
     <string name="medications_open_in_medications">In Medikamente öffnen</string>
     <string name="medications_record_linked">Aus einem Eintrag in deinen medizinischen Unterlagen übernommen.</string>

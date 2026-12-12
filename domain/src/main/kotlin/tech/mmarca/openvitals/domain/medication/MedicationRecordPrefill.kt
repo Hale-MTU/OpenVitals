@@ -4,6 +4,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import tech.mmarca.openvitals.domain.medical.ManualRecordDraft
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 
 /**
  * What a medical record says of a medication, for the editor to start from when the user tracks
@@ -23,6 +24,8 @@ data class MedicationRecordPrefill(
     /** Taken every this many days, when the record says a period of two days or more, or of whole weeks. */
     val everyDays: Int? = null,
     val times: List<LocalTime> = emptyList(),
+    /** What one unit holds, from the ingredients of the record's own Medication. */
+    val nutrients: Map<NutritionNutrient, Double> = emptyMap(),
 )
 
 /**
@@ -52,5 +55,6 @@ fun ManualRecordDraft.trackingPrefill(): MedicationRecordPrefill {
             else -> null
         }?.takeIf { it in ScheduleRule.IntervalRange },
         times = dosage.timesOfDay.map { it.withSecond(0).withNano(0) }.distinct().sorted(),
+        nutrients = nutrients,
     )
 }

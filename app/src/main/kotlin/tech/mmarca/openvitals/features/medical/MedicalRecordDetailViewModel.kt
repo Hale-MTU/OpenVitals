@@ -32,6 +32,7 @@ import tech.mmarca.openvitals.domain.medical.FhirResourceTypes
 import tech.mmarca.openvitals.domain.medical.FhirSourceGrouper
 import tech.mmarca.openvitals.domain.medical.FhirSummaries
 import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
+import tech.mmarca.openvitals.domain.medical.ManualMedicationIngredients
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.medical.MedicalRecordRows
 import tech.mmarca.openvitals.domain.medical.MedicalRecordSummary
@@ -191,7 +192,8 @@ class MedicalRecordDetailViewModel(
         val ref = _uiState.value.ref ?: return
         viewModelScope.launch {
             runCatching {
-                repository.delete(listOf(ref))
+                // A medication's own Medication, the one with its id that holds its nutrients, goes with it.
+                repository.delete(listOf(ref) + ownMedicationOf(ref))
                 // A deleted visit takes its reminder with it.
                 if (ref.resourceType == ManualRecordKind.VISIT.resourceType) reminders?.remove(ref.resourceId, Instant.now())
             }
@@ -233,6 +235,9 @@ class MedicalRecordDetailViewModel(
             .distinct()
         val named = summariesOf(references)
         val names = named.mapNotNull { (target, summary) -> summary.titleText?.let { target to it } }.toMap()
+        // The medication a statement or prescription points at says what one unit holds.
+        val ingredients = named.filterKeys { it.resourceType == ManualMedicationIngredients.ResourceType }.values
+            .flatMap { medication -> medication.details.filter { it.field == SummaryField.INGREDIENT } }
         val source = readOrNothing { repository.allSources() }.firstOrNull { it.id == ref.dataSourceId }
             ?: readOrNothing { repository.ownSources() }.firstOrNull { it.id == ref.dataSourceId }
         val own = readOrNothing { repository.ownSources() }.any { it.id == ref.dataSourceId }
@@ -250,7 +255,7 @@ class MedicalRecordDetailViewModel(
             date = summary.date,
             value = summary.value,
             flag = summary.flag,
-            details = summary.details.map { MedicalDetailRow(it.field, value(it.value), it.label) },
+            details = (summary.details + ingredients).map { MedicalDetailRow(it.field, value(it.value), it.label) },
             contacts = references.mapNotNull { target -> named[target]?.let(::contactGroup) },
             reminder = reminders?.takeIf { ref.resourceType == ManualRecordKind.VISIT.resourceType }?.find(ref.resourceId),
             sourceName = source?.displayName,
@@ -261,6 +266,14 @@ class MedicalRecordDetailViewModel(
             convertedFromDstu2 = tagged(record.json, Dstu2ToR4::isConverted),
             document = documents?.let { store -> runCatching { store.documentFor(ref) }.getOrElse { if (it is CancellationException) throw it else null } },
         )
+    }
+
+    /** The Medication with [ref]'s id that [ref] points at, for a medication or a prescription that has one. */
+    private suspend fun ownMedicationOf(ref: MedicalRecordRef): List<MedicalRecordRef> {
+        if (ref.resourceType != ManualRecordKind.MEDICATION.resourceType && ref.resourceType != ManualRecordKind.PRESCRIPTION.resourceType) return emptyList()
+        val json = repository.readRecords(listOf(ref)).firstOrNull()?.json ?: return emptyList()
+        val record = runCatching { Json.parseToJsonElement(json).jsonObject }.getOrNull() ?: return emptyList()
+        return listOfNotNull(ManualMedicationIngredients.ownMedicationId(record)?.let { ref.copy(resourceType = ManualMedicationIngredients.ResourceType, resourceId = it) })
     }
 
     /** Whether the record carries one of OpenVitals' own tags. A record that does not parse carries none. */

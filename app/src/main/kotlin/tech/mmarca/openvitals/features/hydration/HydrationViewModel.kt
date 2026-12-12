@@ -16,6 +16,7 @@ import tech.mmarca.openvitals.core.period.PeriodSelection
 import tech.mmarca.openvitals.core.period.PeriodSelectionDriver
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.period.WeekPeriodMode
+import tech.mmarca.openvitals.domain.medication.OpenVitalsMedicationNutritionClientRecordPrefix
 import tech.mmarca.openvitals.domain.model.DailyHydration
 import tech.mmarca.openvitals.domain.model.HydrationEntry
 import tech.mmarca.openvitals.domain.model.HydrationEntryRecordType
@@ -347,6 +348,7 @@ private fun List<NutritionEntry>.toHydrationNutritionOnlyEntries(
             entry.name != LegacyOpenVitalsCarbsEntryName &&
             !entry.isOpenVitalsFoodEntry() &&
             !entry.isOpenVitalsManualNutritionEntry() &&
+            !entry.isOpenVitalsMedicationEntry() &&
             !entry.isCsvImportedNutritionEntry() &&
             entry.isStandaloneHydrationNutrition(hydrationEntries)
     }.map { entry ->
@@ -371,6 +373,10 @@ private fun NutritionEntry.isOpenVitalsFoodEntry(): Boolean =
 /** Typed into the nutrition entry form: totals, not a drink. */
 private fun NutritionEntry.isOpenVitalsManualNutritionEntry(): Boolean =
     clientRecordId?.startsWith(OpenVitalsManualNutritionClientRecordPrefix) == true
+
+/** What a medication's dose held, such as a vitamin tablet's vitamin D: not a drink. */
+private fun NutritionEntry.isOpenVitalsMedicationEntry(): Boolean =
+    clientRecordId?.startsWith(OpenVitalsMedicationNutritionClientRecordPrefix) == true
 
 /** A row of a nutrition spreadsheet imported from CSV: a food or a day's totals, not a drink. */
 private fun NutritionEntry.isCsvImportedNutritionEntry(): Boolean =

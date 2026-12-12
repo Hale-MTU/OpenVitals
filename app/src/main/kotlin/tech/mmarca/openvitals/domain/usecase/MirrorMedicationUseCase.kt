@@ -6,7 +6,6 @@ import kotlinx.coroutines.CancellationException
 import tech.mmarca.openvitals.core.presentation.isPermissionFailure
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsRepository
 import tech.mmarca.openvitals.domain.medical.FhirSourceGrouper
-import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.recordDraft
@@ -69,7 +68,7 @@ class MirrorMedicationUseCase @Inject constructor(
             }
             if (!repository.canWrite()) return MedicationRecordState.NeedsWriteAccess
             val id = plan.medication.id
-            val stored = saveRecord.stored(ManualRecordKind.MEDICATION, id)?.let { ManualFhirWriter.draftOf(ManualRecordKind.MEDICATION, it) }
+            val stored = saveRecord.storedDraft(ManualRecordKind.MEDICATION, id)
             val draft = plan.recordDraft(now.toLocalDate(), now.zone, scheduleWords, stored)
             // The record is as old as the medication's last edit, so writing it again changes nothing.
             when (val saved = saveRecord(draft, now.toLocalDate(), sourceName, editId = id, now = plan.medication.updatedAt, skipUnchanged = true)) {
@@ -83,10 +82,13 @@ class MirrorMedicationUseCase @Inject constructor(
         }
     }
 
-    /** Deletes the record of a medication that was deleted. Nothing happens where there is none, or no way to. */
+    /**
+     * Deletes the record of a medication that was deleted, and the Medication that holds its
+     * nutrients. Nothing happens where there is none, or no way to.
+     */
     suspend fun remove(medicationId: String) {
         if (!repository.isAvailable() || !repository.canWrite()) return
         val ref = saveRecord.refOf(ManualRecordKind.MEDICATION, medicationId) ?: return
-        if (repository.readRecords(listOf(ref)).isNotEmpty()) repository.delete(listOf(ref))
+        if (repository.readRecords(listOf(ref)).isNotEmpty()) saveRecord.delete(ManualRecordKind.MEDICATION, medicationId)
     }
 }

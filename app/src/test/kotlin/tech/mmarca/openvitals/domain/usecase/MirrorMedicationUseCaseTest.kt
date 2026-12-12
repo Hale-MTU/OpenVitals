@@ -13,6 +13,7 @@ import kotlinx.serialization.json.jsonObject
 import org.junit.Test
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicalRecordsRepository
 import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
+import tech.mmarca.openvitals.domain.medical.ManualMedicationIngredients
 import tech.mmarca.openvitals.domain.medical.ManualRecordDraft
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.medical.PatientIdentity
@@ -26,6 +27,7 @@ import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.ScheduleVersion
 import tech.mmarca.openvitals.domain.model.MedicalRecordRef
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 
 /** A tracked medication is kept in medical records too, where there are any, and the tracker never depends on it. */
 class MirrorMedicationUseCaseTest {
@@ -147,6 +149,25 @@ class MirrorMedicationUseCaseTest {
         assertThat(there).isEqualTo(MedicationRecordState.Linked(MedicalRecordRef("portal", "MedicationRequest", "rx-7")))
         assertThat(gone).isEqualTo(MedicationRecordState.Linked(null))
         assertThat(statements()).isEmpty()
+    }
+
+    @Test
+    fun `a medication that holds nutrients is written with its own Medication, written once, and deleted with it`() = runTest {
+        ownerKnown()
+        val vitaminD = plan(name = "Vitamin D3").let { it.copy(medication = it.medication.copy(nutrients = mapOf(NutritionNutrient.VITAMIN_D to 0.000025))) }
+
+        write(vitaminD)
+        val medication = repository.records.single { it.ref.resourceType == "Medication" }
+        write(vitaminD)
+        val statement = Json.parseToJsonElement(statements().single().json).jsonObject
+        val again = repository.records.single { it.ref.resourceType == "Medication" }
+        mirror.remove("med-1")
+
+        assertThat(statement.obj("medicationReference")?.string("reference")).isEqualTo("Medication/med-1")
+        assertThat(ManualMedicationIngredients.nutrientsOf(Json.parseToJsonElement(medication.json).jsonObject))
+            .containsExactly(NutritionNutrient.VITAMIN_D, 0.000025)
+        assertThat(again).isSameInstanceAs(medication)
+        assertThat(repository.records.map { it.ref.resourceType }).containsExactly("Patient", "AllergyIntolerance")
     }
 
     @Test

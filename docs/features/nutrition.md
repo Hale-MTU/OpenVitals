@@ -40,6 +40,7 @@ The entry list on the nutrition screens (reached from the Calories in, Protein, 
 - A typed entry has an edit button that opens the nutrition form with its values and time. Saving replaces the record in place, so it keeps its id and stays off the beverage screens. Old carbs-only entries edit the same way.
 - A drink has an edit button that opens the drink: its nutrients follow the water, so they are not edited apart from it.
 - A logged food portion is delete-only, so the food catalog stays the one place its nutrients are set.
+- A medication's dose (a vitamin tablet given nutrients, see [Medications](medications.md#nutrients)) is delete-only too: it is written when the dose is marked as taken, and goes when the dose is taken back.
 
 ## Daily Averages Over A Period
 

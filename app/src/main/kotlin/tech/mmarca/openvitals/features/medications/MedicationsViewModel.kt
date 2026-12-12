@@ -12,6 +12,7 @@ import java.time.temporal.ChronoUnit
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -69,6 +70,7 @@ class MedicationsViewModel(
     initialDate: LocalDate?,
     private val clock: () -> ZonedDateTime = ZonedDateTime::now,
     private val newId: () -> String = { UUID.randomUUID().toString() },
+    private val doseNutrition: MedicationDoseNutrition = NoMedicationDoseNutrition,
 ) : ViewModel() {
 
     @Inject
@@ -79,7 +81,8 @@ class MedicationsViewModel(
         reminders: MedicationReminderSettings,
         dispatchers: DispatcherProvider,
         savedStateHandle: SavedStateHandle,
-    ) : this(repository, periodPreferences, preferences, reminders, dispatchers, savedStateHandle.selectedDayOrNull())
+        doseNutrition: MedicationDoseNutrition,
+    ) : this(repository, periodPreferences, preferences, reminders, dispatchers, savedStateHandle.selectedDayOrNull(), doseNutrition = doseNutrition)
 
     private val initialRange = periodPreferences.timeRangeFor(PeriodRangePreferenceKey.MEDICATIONS)
     private val periodDriver = PeriodSelectionDriver(
@@ -269,13 +272,18 @@ class MedicationsViewModel(
         )
     }
 
-    /** The screen reads again when the repository announces the change. */
+    /**
+     * The screen reads again when the repository announces the change. What the dose holds goes to
+     * nutrition after it, and still does when the screen closes in between.
+     */
     private fun write(log: DoseLog) {
         viewModelScope.launch {
-            runCatching { repository.log(log) }.onFailure { failure ->
-                if (failure is CancellationException) throw failure
-                _uiState.update { it.copy(error = failure.toScreenError(logTag = TAG)) }
-            }
+            runCatching { repository.log(log) }
+                .onSuccess { withContext(NonCancellable) { doseNutrition.logged(log) } }
+                .onFailure { failure ->
+                    if (failure is CancellationException) throw failure
+                    _uiState.update { it.copy(error = failure.toScreenError(logTag = TAG)) }
+                }
         }
     }
 

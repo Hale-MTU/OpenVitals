@@ -17,6 +17,7 @@ import tech.mmarca.openvitals.domain.medical.VisitReminder
 import tech.mmarca.openvitals.domain.medical.VisitReminderLead
 import tech.mmarca.openvitals.domain.medical.ObservationMeasure
 import tech.mmarca.openvitals.domain.model.MedicalCategory
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.usecase.SaveManualMedicalRecordUseCase
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
@@ -222,6 +223,27 @@ class MedicalRecordEntryViewModelTest {
         assertThat(edit.uiState.value.draft?.name).isEqualTo("Metformin")
         assertThat(edit.uiState.value.draft?.detail).isEqualTo("500 mg twice a day")
         assertThat(edit.uiState.value.draft?.status).isEqualTo("stopped")
+    }
+
+    @Test
+    fun `a medication's nutrients are typed per unit, saved as its own Medication, and shown again on edit`() = runTest {
+        seedVisit()
+        val vm = viewModel(ManualRecordKind.MEDICATION)
+        vm.update { it.copy(name = "Vitamin D3") }
+        vm.addNutrient(NutritionNutrient.VITAMIN_D)
+        vm.setNutrientAmount(NutritionNutrient.VITAMIN_D, "abc")
+        val refused = vm.uiState.value.canSave(today)
+        vm.setNutrientAmount(NutritionNutrient.VITAMIN_D, "25")
+
+        vm.save("Entered in OpenVitals")
+        val id = repository.records.single { it.ref.resourceType == "MedicationStatement" }.ref.resourceId
+        val reopened = viewModel(ManualRecordKind.MEDICATION, editId = id).uiState.value
+
+        assertThat(refused).isFalse()
+        assertThat(vm.uiState.value.saved).isTrue()
+        assertThat(repository.records.single { it.ref.resourceType == "Medication" }.ref.resourceId).isEqualTo(id)
+        assertThat(reopened.draft?.name).isEqualTo("Vitamin D3")
+        assertThat(reopened.nutrientRows.map { it.nutrient to it.amountText }).containsExactly(NutritionNutrient.VITAMIN_D to "25")
     }
 
     @Test

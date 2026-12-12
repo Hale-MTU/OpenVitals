@@ -2,6 +2,7 @@ package tech.mmarca.openvitals.features.manualentry.hydration
 
 import java.time.Instant
 import java.util.Locale
+import tech.mmarca.openvitals.domain.medication.OpenVitalsMedicationNutritionClientRecordPrefix
 import tech.mmarca.openvitals.domain.model.CustomHydrationDrink
 import tech.mmarca.openvitals.domain.model.HydrationEntry
 import tech.mmarca.openvitals.domain.model.NutritionEntry
@@ -56,9 +57,10 @@ internal fun frequentHydrationDrinkOptions(
 
     nutritionEntries.forEach { entry ->
         if (!entry.isOpenVitalsNutritionEntry()) return@forEach
-        // A food or a typed nutrition entry shares the record type, and may share a drink's name.
+        // A food, a typed nutrition entry or a medication's dose shares the record type, and may share a drink's name.
         if (entry.clientRecordId?.startsWith(OpenVitalsFoodClientRecordPrefix) == true) return@forEach
         if (entry.clientRecordId?.startsWith(OpenVitalsManualNutritionClientRecordPrefix) == true) return@forEach
+        if (entry.clientRecordId?.startsWith(OpenVitalsMedicationNutritionClientRecordPrefix) == true) return@forEach
         val pairedHydrationClientRecordId = entry.clientRecordId?.pairedHydrationClientRecordIdOrNull()
         val pairedDrinkId = pairedHydrationClientRecordId?.hydrationDrinkIdFromClientRecordId()
         if (pairedDrinkId != null) {

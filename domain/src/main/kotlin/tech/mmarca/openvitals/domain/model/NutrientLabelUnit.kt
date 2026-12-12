@@ -58,3 +58,15 @@ val NutritionNutrient.labelUnit: NutrientLabelUnit
         NutritionNutrient.MOLYBDENUM,
         NutritionNutrient.SELENIUM -> NutrientLabelUnit.MICROGRAM
     }
+
+/**
+ * How many µg one international unit (IU) of this nutrient is, when a label may print it in IU
+ * and the IU says one amount. Vitamin D's is fixed: 40 IU is 1 µg. Vitamins A and E have none
+ * here, as their IU weighs differently by form (retinol or beta-carotene, natural or synthetic
+ * tocopherol), and a label in IU does not always say which.
+ */
+val NutritionNutrient.microgramsPerInternationalUnit: java.math.BigDecimal?
+    get() = when (this) {
+        NutritionNutrient.VITAMIN_D -> java.math.BigDecimal("0.025")
+        else -> null
+    }

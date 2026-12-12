@@ -18,6 +18,7 @@ import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.DoseStatus
 import tech.mmarca.openvitals.domain.medication.ReminderPrompt
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
+import tech.mmarca.openvitals.features.medications.MedicationDoseNutrition
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Zone
 import tech.mmarca.openvitals.features.medications.MedicationTestData.at
 import tech.mmarca.openvitals.features.medications.MedicationTestData.plan
@@ -46,6 +47,9 @@ class MedicationReminderControllerTest {
     private var now = time("2026-03-10T07:00")
     private var permission = true
 
+    /** The doses handed on to nutrition, in order. */
+    private val toNutrition = mutableListOf<DoseLog>()
+
     private fun time(local: String): ZonedDateTime = ZonedDateTime.of(java.time.LocalDateTime.parse(local), Zone)
 
     private fun controller(): MedicationReminderController {
@@ -56,7 +60,21 @@ class MedicationReminderControllerTest {
         }
         every { notifications.shownSlots() } answers { shade.keys.toSet() }
         every { notifications.cancelAllExcept(any()) } answers { shade.keys.retainAll(firstArg<Set<String>>()) }
-        return MedicationReminderController(repository, preferences, notifications, alarms, mainDispatcherRule.dispatcherProvider, canNotify = { permission }, clock = { now })
+        val doseNutrition = object : MedicationDoseNutrition {
+            override suspend fun logged(dose: DoseLog) {
+                toNutrition += dose
+            }
+        }
+        return MedicationReminderController(
+            repository,
+            preferences,
+            notifications,
+            alarms,
+            mainDispatcherRule.dispatcherProvider,
+            canNotify = { permission },
+            clock = { now },
+            doseNutrition = doseNutrition,
+        )
     }
 
     private fun MedicationReminderController.alarmAt(local: String) {
@@ -162,7 +180,7 @@ class MedicationReminderControllerTest {
     }
 
     @Test
-    fun `a button does not overwrite what was said in the app since the reminder came`() = runTest {
+    fun `a button does not overwrite what was said in the app since the reminder came, and only what it wrote reaches nutrition`() = runTest {
         val controller = controller()
         controller.alarmAt("2026-03-10T08:00")
         repository.log(DoseLog("met", "2026-03-10T08:00", now.toLocalDate(), DoseStatus.SKIPPED, updatedAt = now.toInstant()))
@@ -172,11 +190,12 @@ class MedicationReminderControllerTest {
         assertThat(repository.logs.getValue("met" to "2026-03-10T08:00").status).isEqualTo(DoseStatus.SKIPPED)
         assertThat(repository.logs.getValue("ator" to "2026-03-10T08:00").status).isEqualTo(DoseStatus.TAKEN)
         assertThat(repository.logs.getValue("ator" to "2026-03-10T08:00").quantity).isEqualTo(2.0)
+        assertThat(toNutrition).containsExactly(repository.logs.getValue("ator" to "2026-03-10T08:00"))
         assertThat(shade).isEmpty()
     }
 
     @Test
-    fun `Skip writes a skip with no time and no amount`() = runTest {
+    fun `Skip writes a skip with no time and no amount, and nothing for nutrition`() = runTest {
         val controller = controller()
         controller.alarmAt("2026-03-10T08:00")
 
@@ -185,6 +204,7 @@ class MedicationReminderControllerTest {
         val log = repository.logs.getValue("met" to "2026-03-10T08:00")
         assertThat(log.status).isEqualTo(DoseStatus.SKIPPED)
         assertThat(listOf(log.quantity, log.takenAt, log.zoneOffsetSeconds)).containsExactly(null, null, null)
+        assertThat(toNutrition).isEmpty()
         // The other medication due with it is still there, and makes no new sound.
         assertThat(shade).containsExactly("2026-03-10T08:00", listOf("ator"))
         assertThat(sounds).hasSize(1)

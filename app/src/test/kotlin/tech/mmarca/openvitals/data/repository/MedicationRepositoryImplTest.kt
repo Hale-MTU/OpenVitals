@@ -24,6 +24,7 @@ import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.MedicationStrength
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.ScheduleVersion
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.medication.withSchedule
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
@@ -54,6 +55,7 @@ class MedicationRepositoryImplTest {
         color = "teal",
         endDate = LocalDate.of(2026, 12, 24),
         origin = MedicationOrigin("https://clinic.example/fhir", "MedicationStatement", "m1"),
+        nutrients = mapOf(NutritionNutrient.VITAMIN_D to 0.000025, NutritionNutrient.CALCIUM to 0.5),
     )
 
     private fun version(rule: ScheduleRule, vararg times: DoseTime, from: String = "2026-03-01T00:00", to: String? = null, asNeeded: Double? = null) =
@@ -126,7 +128,7 @@ class MedicationRepositoryImplTest {
         assertThat(repository.plan("med-1")).isNull()
         assertThat(mark.deletedAtMillis).isEqualTo(deletedAt.toEpochMilli())
         assertThat(mark.updatedAtMillis).isEqualTo(deletedAt.toEpochMilli())
-        assertThat(listOf(mark.name, mark.note, mark.codings)).containsExactly("", "", "[]").inOrder()
+        assertThat(listOf(mark.name, mark.note, mark.codings, mark.nutrients)).containsExactly("", "", "[]", "{}").inOrder()
         assertThat(listOfNotNull(mark.nickname, mark.activeIngredient, mark.strengthUnit, mark.originResourceId, mark.color, mark.endDate)).isEmpty()
         assertThat(dao.scheduleRows + dao.timeRows + dao.doseRows.values + dao.reminderRows).isEmpty()
         assertThat(dao.medicationRows.keys).containsExactly("med-1")
@@ -182,7 +184,8 @@ class MedicationRepositoryImplTest {
     @Test
     fun `a row a newer version wrote in words this one does not know is read with care, not guessed`() = runTest {
         repository.save(MedicationPlan(medication(), listOf(version(ScheduleRule.Daily, at("08:00")))))
-        dao.medicationRows["med-1"] = dao.medicationRows.getValue("med-1").copy(form = "NASAL_SWAB", codings = "not json")
+        dao.medicationRows["med-1"] = dao.medicationRows.getValue("med-1")
+            .copy(form = "NASAL_SWAB", codings = "not json", nutrients = """{"VITAMIN_D":2.5E-5,"STARDUST":1.0,"IRON":-1.0}""")
         dao.scheduleRows[0] = dao.scheduleRows[0].copy(kind = "LUNAR")
         repository.log(log("2026-03-10T08:00"))
         dao.doseRows.replaceAll { _, row -> row.copy(status = "POSTPONED") }
@@ -191,6 +194,7 @@ class MedicationRepositoryImplTest {
 
         assertThat(plan.medication.form).isEqualTo(MedicationForm.OTHER)
         assertThat(plan.medication.codings).isEmpty()
+        assertThat(plan.medication.nutrients).containsExactly(NutritionNutrient.VITAMIN_D, 0.000025)
         assertThat(plan.versions).isEmpty()
         assertThat(repository.doses(start, start.plusDays(30))).isEmpty()
     }

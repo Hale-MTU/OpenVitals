@@ -2,6 +2,7 @@ package tech.mmarca.openvitals.domain.medication
 
 import java.time.Instant
 import java.time.LocalDate
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 
 /** The shape a medication comes in. It names the icon and the unit a dose is counted in; nothing is computed from it. */
 enum class MedicationForm {
@@ -24,7 +25,9 @@ data class MedicationOrigin(val sourceUri: String, val resourceType: String, val
  * A medication the user tracks. Health Connect cannot hold its schedule or a log of its doses, so
  * it lives in the app. [startDate] and [endDate] are when the person takes it; no dose is due
  * outside them. [color] names the colour that tells it from the others in a list or a chart; null
- * leaves the choice to the screen. [updatedAt] is the last edit: across phones the newer one wins. A deleted
+ * leaves the choice to the screen. [nutrients] is what one unit holds, as a vitamin tablet's label
+ * says: grams, or kcal for energy, by nutrient. A dose taken adds them to nutrition, times its
+ * units; see [nutritionOf]. [updatedAt] is the last edit: across phones the newer one wins. A deleted
  * medication stays as a mark, with [deletedAt] set, so a sync does not bring it back.
  */
 data class Medication(
@@ -44,6 +47,7 @@ data class Medication(
     val archivedAt: Instant? = null,
     val origin: MedicationOrigin? = null,
     val deletedAt: Instant? = null,
+    val nutrients: Map<NutritionNutrient, Double> = emptyMap(),
 ) {
     /** The name the user gave it, else its own. */
     val displayName: String get() = nickname?.takeIf { it.isNotBlank() } ?: name

@@ -1278,6 +1278,8 @@
     <string name="hydration_custom_drink_amount_kcal">Количество (ккал)</string>
     <string name="nutrient_amount_milligrams">Количество (мг)</string>
     <string name="nutrient_amount_micrograms">Количество (мкг)</string>
+    <string name="nutrient_unit_iu">МЕ</string>
+    <string name="nutrient_amount_iu">Количество (МЕ)</string>
     <string name="hydration_custom_drink_invalid">Введите название напитка, его количество и положительные значения питательных веществ.</string>
     <string name="hydration_invalid_amount">Введите количество больше нуля и не более 100 л.</string>
     <string name="hydration_drink_amount_label">Количество (%1$s)</string>
@@ -1953,6 +1955,7 @@
     <string name="medical_entry_status">Статус</string>
     <string name="medical_entry_date_given">Дата введения</string>
     <string name="medical_entry_date_started">Принимаю с</string>
+    <string name="medical_entry_nutrients_hint">Что содержит одна единица, как указано на этикетке. Они сохраняются в записи как компоненты лекарства. Если отслеживать его в разделе «Лекарства», каждая принятая доза добавит их в «Питание».</string>
     <string name="medical_entry_date_ended">Принимаю до</string>
     <string name="medical_entry_end_before_start">Приём лекарства не может закончиться раньше, чем начался.</string>
     <string name="medical_entry_dosage_invalid">Доза, число раз и интервал должны быть числами больше нуля.</string>
@@ -4225,6 +4228,10 @@
     <string name="medications_record_failed">Не удалось записать это лекарство в ваши медицинские записи.</string>
     <string name="medications_record_retry">Повторить</string>
     <string name="medications_delete_record_too">Его запись в медицинских записях тоже будет удалена.</string>
+    <string name="medications_nutrients_hint">В одной единице дозы, как указано на этикетке. Каждая доза, отмеченная как принятая, добавляет их в «Питание», так что вносить их туда отдельно не нужно.</string>
+    <string name="medications_problem_nutrient">Количество питательного вещества должно быть числом больше нуля.</string>
+    <string name="medications_nutrients_needs_access">OpenVitals не разрешено записывать данные о питании, поэтому принятые дозы ничего туда не добавляют.</string>
+    <string name="medications_delete_nutrition_stays">То, что его дозы добавили в «Питание», там останется.</string>
     <string name="medications_track_this">Отслеживать это лекарство</string>
     <string name="medications_open_in_medications">Открыть в «Лекарствах»</string>
     <string name="medications_record_linked">Отслеживается по записи из ваших медицинских записей.</string>

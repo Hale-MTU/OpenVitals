@@ -1312,6 +1312,8 @@
     <string name="hydration_custom_drink_amount_kcal">Кількість (ккал)</string>
     <string name="nutrient_amount_milligrams">Кількість (мг)</string>
     <string name="nutrient_amount_micrograms">Кількість (мкг)</string>
+    <string name="nutrient_unit_iu">МО</string>
+    <string name="nutrient_amount_iu">Кількість (МО)</string>
     <string name="hydration_custom_drink_invalid">Введіть назву напою, кількість і додатні кількості поживних речовин.</string>
     <string name="hydration_invalid_amount">Введіть кількість більшу за нуль і не більшу за 100 л.</string>
     <string name="hydration_drink_amount_label">Кількість (%1$s)</string>
@@ -2017,6 +2019,7 @@
     <string name="medical_entry_status">Стан</string>
     <string name="medical_entry_date_given">Дата введення</string>
     <string name="medical_entry_date_started">Приймає з</string>
+    <string name="medical_entry_nutrients_hint">Що містить одна одиниця, як зазначено на етикетці. Вони зберігаються в записі як складники ліків. Якщо відстежувати їх у розділі «Ліки», кожна прийнята доза додасть їх до «Харчування».</string>
     <string name="medical_entry_date_ended">Приймає до</string>
     <string name="medical_entry_end_before_start">Приймання ліків не може закінчитися раніше, ніж почалося.</string>
     <string name="medical_entry_dosage_invalid">Доза, кількість разів та інтервал мають бути числами, більшими за нуль.</string>
@@ -4223,6 +4226,10 @@
     <string name="medications_record_failed">Не вдалося записати ці ліки у ваші медичні записи.</string>
     <string name="medications_record_retry">Спробувати ще раз</string>
     <string name="medications_delete_record_too">Їхній запис у медичних записах теж буде видалено.</string>
+    <string name="medications_nutrients_hint">В одній одиниці дози, як зазначено на етикетці. Кожна доза, позначена як прийнята, додає їх до «Харчування», тож вносити їх туди окремо не потрібно.</string>
+    <string name="medications_problem_nutrient">Кількість поживної речовини має бути числом, більшим за нуль.</string>
+    <string name="medications_nutrients_needs_access">OpenVitals не має дозволу записувати дані про харчування, тож прийняті дози нічого туди не додають.</string>
+    <string name="medications_delete_nutrition_stays">Те, що їхні дози додали до «Харчування», там залишиться.</string>
     <string name="medications_track_this">Відстежувати ці ліки</string>
     <string name="medications_open_in_medications">Відкрити в «Ліках»</string>
     <string name="medications_record_linked">Відстежується за записом із ваших медичних записів.</string>

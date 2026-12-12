@@ -13,6 +13,7 @@ import tech.mmarca.openvitals.domain.medical.FhirSourceGrouper
 import tech.mmarca.openvitals.domain.medical.FhirVersionDetector
 import tech.mmarca.openvitals.domain.medical.ManualDirectory
 import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
+import tech.mmarca.openvitals.domain.medical.ManualMedicationIngredients
 import tech.mmarca.openvitals.domain.medical.ManualRecordDraft
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.medical.ManualReference
@@ -74,11 +75,32 @@ class SaveManualMedicalRecordUseCase @Inject constructor(
     }
 
     /**
+     * A stored record as the form shows it. A medication or a prescription that points at its own
+     * Medication takes its name and nutrients from there.
+     */
+    suspend fun storedDraft(kind: ManualRecordKind, id: String): ManualRecordDraft? {
+        val record = stored(kind, id) ?: return null
+        return ManualFhirWriter.draftOf(kind, record, medication = ownMedication(kind, record))
+    }
+
+    /**
      * Deletes a record typed in, such as a doctor the form should no longer offer. Records that
-     * name it keep the name they carry beside the reference.
+     * name it keep the name they carry beside the reference. A medication's own Medication goes
+     * with it, so no bare definition is left behind.
      */
     suspend fun delete(kind: ManualRecordKind, id: String) {
-        refOf(kind, id)?.let { repository.delete(listOf(it)) }
+        val ref = refOf(kind, id) ?: return
+        val medication = stored(kind, id)?.let { ownMedication(kind, it) }?.let { ref.copy(resourceType = ManualMedicationIngredients.ResourceType) }
+        repository.delete(listOfNotNull(ref, medication))
+    }
+
+    /** The Medication [record] points at when it is the record's own, the one with its id. */
+    private suspend fun ownMedication(kind: ManualRecordKind, record: JsonObject): JsonObject? {
+        if (!kind.hasDosage) return null
+        val id = ManualMedicationIngredients.ownMedicationId(record) ?: return null
+        val source = manualSource() ?: return null
+        return repository.readRecords(listOf(MedicalRecordRef(source.id, ManualMedicationIngredients.ResourceType, id)))
+            .firstOrNull()?.let { Json.parseToJsonElement(it.json).jsonObject }
     }
 
     /** Where a manual record with [id] is, or would be. Null while there is no manual source. */
@@ -110,15 +132,22 @@ class SaveManualMedicalRecordUseCase @Inject constructor(
         )
         val id = editId ?: UUID.randomUUID().toString()
         val base = editId?.let { stored(draft.kind, it) }
+        val baseMedication = base?.let { ownMedication(draft.kind, it) }
         val (linked, newReferences) = ManualFhirWriter.linkNewReferences(draft, today, { UUID.randomUUID().toString() }, savedAt = now)
         val record = ManualFhirWriter.resource(linked, id, today, base, savedAt = now)
+        val medication = ManualFhirWriter.medication(linked, id, baseMedication, savedAt = now)
         val ref = MedicalRecordRef(source.id, draft.kind.resourceType, id)
-        if (skipUnchanged && owner == null && newReferences.isEmpty() && base != null && record.canonical() == base.canonical()) {
+        val unchanged = base != null && record.canonical() == base.canonical() && medication?.canonical() == baseMedication?.canonical()
+        if (skipUnchanged && owner == null && newReferences.isEmpty() && unchanged) {
             return ManualSaveResult.Saved(ref)
         }
-        // One transaction: the owner's record, any new doctor or clinic and the entry are written together, or none is.
-        val jsons = (listOfNotNull(owner?.let(ManualFhirWriter::patient)) + newReferences + record).map { it.toString() }
+        // One transaction: the owner's record, any new doctor or clinic, the medication's ingredients and the entry are written together, or none is.
+        val jsons = (listOfNotNull(owner?.let(ManualFhirWriter::patient)) + newReferences + listOfNotNull(medication) + record).map { it.toString() }
         repository.upsert(source.id, source.fhirVersion, jsons)
+        // Nutrients taken off: the entry names its medication in place again, and the Medication it pointed at goes.
+        if (medication == null && baseMedication != null) {
+            repository.delete(listOf(MedicalRecordRef(source.id, ManualMedicationIngredients.ResourceType, id)))
+        }
         return ManualSaveResult.Saved(ref)
     }
 

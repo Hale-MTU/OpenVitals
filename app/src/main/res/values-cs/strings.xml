@@ -989,6 +989,8 @@
     <string name="hydration_custom_drink_amount_kcal">Množství (kcal)</string>
     <string name="nutrient_amount_milligrams">Množství (mg)</string>
     <string name="nutrient_amount_micrograms">Množství (µg)</string>
+    <string name="nutrient_unit_iu">m. j.</string>
+    <string name="nutrient_amount_iu">Množství (m. j.)</string>
     <string name="hydration_custom_drink_invalid">Zadejte název nápoje, množství a kladná množství živin.</string>
     <string name="hydration_invalid_amount">Zadejte množství větší než nula a nejvýše 100 l.</string>
     <string name="hydration_drink_amount_label">Množství (%1$s)</string>
@@ -1659,6 +1661,7 @@
     <string name="medical_entry_status">Stav</string>
     <string name="medical_entry_date_given">Datum podání</string>
     <string name="medical_entry_date_started">Užívám od</string>
+    <string name="medical_entry_nutrients_hint">Kolik obsahuje jedna jednotka, jak uvádí etiketa. Uloží se do záznamu jako složky léku. Když lék sledujete v Lécích, každá užitá dávka je přičte do Výživy.</string>
     <string name="medical_entry_date_ended">Užívám do</string>
     <string name="medical_entry_end_before_start">Lék nemůže skončit dřív, než začne.</string>
     <string name="medical_entry_dosage_invalid">Dávka, počet a interval musí být čísla větší než nula.</string>
@@ -4224,6 +4227,10 @@
     <string name="medications_record_failed">Tento lék se nepodařilo zapsat do vašich zdravotních záznamů.</string>
     <string name="medications_record_retry">Zkusit znovu</string>
     <string name="medications_delete_record_too">Smaže se i jeho záznam ve zdravotních záznamech.</string>
+    <string name="medications_nutrients_hint">V jedné jednotce dávky, jak je uvádí etiketa. Každá dávka označená jako užitá je přičte do Výživy, takže je tam není třeba zapisovat znovu.</string>
+    <string name="medications_problem_nutrient">Množství živiny musí být číslo větší než nula.</string>
+    <string name="medications_nutrients_needs_access">OpenVitals nemá povoleno zapisovat výživu, takže užité dávky do ní nic nepřidají.</string>
+    <string name="medications_delete_nutrition_stays">To, co jeho dávky přidaly do Výživy, tam zůstane.</string>
     <string name="medications_track_this">Sledovat tento lék</string>
     <string name="medications_open_in_medications">Otevřít v Lécích</string>
     <string name="medications_record_linked">Sledováno podle záznamu ve vašich zdravotních záznamech.</string>

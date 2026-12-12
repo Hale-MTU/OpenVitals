@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
@@ -29,9 +30,12 @@ import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
 import tech.mmarca.openvitals.domain.medical.FhirSourceGrouper
 import tech.mmarca.openvitals.domain.medical.FhirSummaries
 import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
+import tech.mmarca.openvitals.domain.medical.ManualMedicationIngredients
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.medical.MedicalRecordRows
 import tech.mmarca.openvitals.domain.medical.SummaryValue
+import tech.mmarca.openvitals.domain.medical.obj
+import tech.mmarca.openvitals.domain.medical.string
 import tech.mmarca.openvitals.domain.medication.DoseTime
 import tech.mmarca.openvitals.domain.medication.EmptyMedicineCatalog
 import tech.mmarca.openvitals.domain.medication.Medication
@@ -53,6 +57,14 @@ import tech.mmarca.openvitals.domain.medication.scheduleProblems
 import tech.mmarca.openvitals.domain.medication.trackingPrefill
 import tech.mmarca.openvitals.domain.medication.withSchedule
 import tech.mmarca.openvitals.domain.model.MedicalRecordRef
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
+import tech.mmarca.openvitals.features.manualentry.nutrition.NutrientInputRow
+import tech.mmarca.openvitals.features.manualentry.nutrition.adding
+import tech.mmarca.openvitals.features.manualentry.nutrition.parsedNutrientValues
+import tech.mmarca.openvitals.features.manualentry.nutrition.toMedicationNutrientRows
+import tech.mmarca.openvitals.features.manualentry.nutrition.withAmount
+import tech.mmarca.openvitals.features.manualentry.nutrition.withInternationalUnits
+import tech.mmarca.openvitals.features.manualentry.nutrition.without
 import tech.mmarca.openvitals.navigation.MEDICATION_ID_ARG
 import tech.mmarca.openvitals.navigation.MEDICATION_RECORD_ID_ARG
 import tech.mmarca.openvitals.navigation.MEDICATION_RECORD_SOURCE_ARG
@@ -99,6 +111,8 @@ data class MedicationEditorUiState(
     /** What the registers have for the name typed, and who published them. */
     val suggestions: List<MedicineSuggestion> = emptyList(),
     val catalogSources: List<MedicineCatalogSource> = emptyList(),
+    /** What one unit holds, a row per nutrient, as typed in the unit its label prints. A blank row is dropped on save. */
+    val nutrientRows: List<NutrientInputRow> = emptyList(),
     val problems: Set<MedicationProblem> = emptySet(),
     val isSaving: Boolean = false,
     val saved: Boolean = false,
@@ -209,7 +223,7 @@ class MedicationEditorViewModel(
                 recordOrigin = MedicationOrigin(source.fhirBaseUri, record.resourceType, record.resourceId)
             }
             val json = Json.parseToJsonElement(read.json).jsonObject
-            val prefill = ManualFhirWriter.draftOf(kind, json).trackingPrefill()
+            val prefill = ManualFhirWriter.draftOf(kind, json, medication = medicationOf(records, record, json)).trackingPrefill()
             // A record that names its medication by pointing at another record has no name of its own.
             Started.New(prefill.copy(name = prefill.name.ifBlank { titleOf(records, record, read.json).orEmpty() }))
         }.onSuccess { started ->
@@ -225,6 +239,17 @@ class MedicationEditorViewModel(
             if (failure is CancellationException) throw failure
             _uiState.update { it.copy(isLoading = false, error = failure.toScreenError(logTag = TAG)) }
         }
+    }
+
+    /**
+     * The Medication [json] points at, in [record]'s source, whose ingredients say what one unit
+     * holds. Only the nutrients this app writes are read from it.
+     */
+    private suspend fun medicationOf(records: MedicalRecordsRepository, record: MedicalRecordRef, json: JsonObject): JsonObject? {
+        val target = MedicalRecordRows.refOf(record.dataSourceId, json.obj("medicationReference")?.string("reference"))
+            ?.takeIf { it.resourceType == ManualMedicationIngredients.ResourceType } ?: return null
+        val read = runCatching { records.readRecords(listOf(target)) }.getOrElse { if (it is CancellationException) throw it else emptyList() }
+        return read.firstOrNull()?.let { runCatching { Json.parseToJsonElement(it.json).jsonObject }.getOrNull() }
     }
 
     private suspend fun titleOf(records: MedicalRecordsRepository, record: MedicalRecordRef, json: String): String? {
@@ -261,6 +286,7 @@ class MedicationEditorViewModel(
         interval = prefill.everyDays?.toString() ?: interval,
         anchor = prefill.startDate ?: anchor,
         times = prefill.times.takeIf { it.isNotEmpty() }?.map { EditorDoseTime(it) } ?: times,
+        nutrientRows = prefill.nutrients.toMedicationNutrientRows(),
     )
 
     /**
@@ -317,6 +343,17 @@ class MedicationEditorViewModel(
 
     fun removeTime(index: Int) = update { state -> state.copy(times = state.times.filterIndexed { at, _ -> at != index }) }
 
+    /** A row for [nutrient], last, with no amount yet. One already there is left as it is. */
+    fun addNutrient(nutrient: NutritionNutrient) = update { it.copy(nutrientRows = it.nutrientRows.adding(nutrient)) }
+
+    fun setNutrientAmount(nutrient: NutritionNutrient, amount: String) = update { it.copy(nutrientRows = it.nutrientRows.withAmount(nutrient, amount)) }
+
+    fun removeNutrient(nutrient: NutritionNutrient) = update { it.copy(nutrientRows = it.nutrientRows.without(nutrient)) }
+
+    /** Whether [nutrient]'s amount is typed in IU, as a vitamin D label may print it. The text typed stays. */
+    fun setNutrientUnit(nutrient: NutritionNutrient, inInternationalUnits: Boolean) =
+        update { it.copy(nutrientRows = it.nutrientRows.withInternationalUnits(nutrient, inInternationalUnits)) }
+
     fun save() {
         val state = _uiState.value
         if (state.isSaving || state.isLoading) return
@@ -325,9 +362,13 @@ class MedicationEditorViewModel(
         val times = if (rule == ScheduleRule.AsNeeded) emptyList() else state.times.map { DoseTime(it.time.truncatedTo(ChronoUnit.MINUTES), it.quantity.toAmount()) }
         val asNeededQuantity = state.asNeededQuantity.takeIf { rule == ScheduleRule.AsNeeded && it.isNotBlank() }?.toAmount()
         val strength = state.strength.takeIf { it.isNotBlank() }?.toAmount()
+        val nutrients = state.nutrientRows.parsedNutrientValues()
         val problems = medicationProblems(state.name, state.startDate, state.endDate) +
             (if (state.scheduleLocked) emptySet() else scheduleProblems(rule, times, asNeededQuantity)) +
-            setOfNotNull(MedicationProblem.QUANTITY_NOT_POSITIVE.takeIf { strength != null && !(strength > 0.0) })
+            setOfNotNull(
+                MedicationProblem.QUANTITY_NOT_POSITIVE.takeIf { strength != null && !(strength > 0.0) },
+                MedicationProblem.NUTRIENT_AMOUNT.takeIf { nutrients == null },
+            )
         if (problems.isNotEmpty()) {
             _uiState.update { it.copy(problems = problems) }
             return
@@ -352,6 +393,7 @@ class MedicationEditorViewModel(
             codings = state.codings,
             startDate = state.startDate,
             endDate = state.endDate,
+            nutrients = nutrients.orEmpty(),
             updatedAt = now.toInstant(),
         )
         val plan = when {
@@ -407,6 +449,7 @@ class MedicationEditorViewModel(
             times = version?.times?.takeIf { it.isNotEmpty() }?.map { EditorDoseTime(it.time, it.quantity.asTyped()) } ?: times,
             asNeededQuantity = version?.asNeededQuantity?.asTyped() ?: asNeededQuantity,
             scheduleLocked = plan.current == null,
+            nutrientRows = medication.nutrients.toMedicationNutrientRows(),
         )
     }
 

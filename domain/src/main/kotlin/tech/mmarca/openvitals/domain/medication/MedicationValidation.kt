@@ -13,6 +13,9 @@ enum class MedicationProblem {
     NO_DAYS,
     INTERVAL_OUT_OF_RANGE,
     CYCLE_OUT_OF_RANGE,
+
+    /** A nutrient's amount is not a number above zero, or is more than Health Connect takes. */
+    NUTRIENT_AMOUNT,
 }
 
 /** A medication needs a name, and ends no earlier than it starts. */

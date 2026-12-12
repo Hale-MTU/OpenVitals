@@ -900,6 +900,8 @@
     <string name="hydration_custom_drink_amount_kcal">Cantidad (kcal)</string>
     <string name="nutrient_amount_milligrams">Cantidad (mg)</string>
     <string name="nutrient_amount_micrograms">Cantidad (µg)</string>
+    <string name="nutrient_unit_iu">UI</string>
+    <string name="nutrient_amount_iu">Cantidad (UI)</string>
     <string name="hydration_custom_drink_invalid">Introduce un nombre de bebida, una cantidad y cantidades positivas de nutrientes.</string>
     <string name="hydration_invalid_amount">Introduce una cantidad mayor que cero y no superior a 100 L.</string>
     <string name="hydration_drink_amount_label">Cantidad (%1$s)</string>
@@ -1413,6 +1415,7 @@
     <string name="medical_entry_status">Estado</string>
     <string name="medical_entry_date_given">Fecha de administración</string>
     <string name="medical_entry_date_started">Lo tomo desde</string>
+    <string name="medical_entry_nutrients_hint">Lo que contiene una unidad, tal como lo indica la etiqueta. Se guardan en el registro como ingredientes del medicamento. Si lo sigues en Medicamentos, cada dosis que tomes los suma a Nutrición.</string>
     <string name="medical_entry_date_ended">Lo tomo hasta</string>
     <string name="medical_entry_end_before_start">Un medicamento no puede terminar antes de empezar.</string>
     <string name="medical_entry_dosage_invalid">La dosis, las veces y el intervalo deben ser números mayores que cero.</string>
@@ -4179,6 +4182,10 @@
     <string name="medications_record_failed">No se pudo escribir este medicamento en tu historial médico.</string>
     <string name="medications_record_retry">Reintentar</string>
     <string name="medications_delete_record_too">También se elimina su registro del historial médico.</string>
+    <string name="medications_nutrients_hint">En una unidad de la dosis, tal como los indica la etiqueta. Cada dosis que marcas como tomada los suma a Nutrición, así que no hace falta registrarlos también allí.</string>
+    <string name="medications_problem_nutrient">La cantidad de un nutriente debe ser un número mayor que cero.</string>
+    <string name="medications_nutrients_needs_access">OpenVitals no tiene permiso para escribir datos de nutrición, así que las dosis que tomas no suman nada.</string>
+    <string name="medications_delete_nutrition_stays">Lo que sus dosis sumaron a Nutrición se queda allí.</string>
     <string name="medications_track_this">Seguir este medicamento</string>
     <string name="medications_open_in_medications">Abrir en Medicamentos</string>
     <string name="medications_record_linked">Seguido a partir de un registro de tu historial médico.</string>

@@ -130,4 +130,13 @@ class NutritionRepositoryImpl @Inject constructor(
         }
         hc.deleteNutritionEntry(id)
     }
+
+    override suspend fun deleteNutritionEntriesByClientRecordId(clientRecordIds: List<String>) {
+        val granted = grantedPermissionsIfAvailable()
+        if (writeNutritionPermission !in granted) {
+            Log.w(TAG, "Skipping deleteNutritionEntriesByClientRecordId missingCount=1")
+            throw SecurityException("Missing Health Connect nutrition write permission.")
+        }
+        hc.deleteNutritionEntriesByClientRecordId(clientRecordIds)
+    }
 }

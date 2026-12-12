@@ -164,4 +164,6 @@ private object UnusedNutritionRepository : NutritionRepository {
     override suspend fun updateNutritionEntry(id: String, request: NutritionWriteRequest) = error("unused")
 
     override suspend fun deleteNutritionEntry(id: String) = error("unused")
+
+    override suspend fun deleteNutritionEntriesByClientRecordId(clientRecordIds: List<String>) = error("unused")
 }

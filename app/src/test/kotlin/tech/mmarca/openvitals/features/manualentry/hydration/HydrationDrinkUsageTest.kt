@@ -196,7 +196,7 @@ class HydrationDrinkUsageTest {
     }
 
     @Test
-    fun `frequentHydrationDrinkOptions ignores a typed nutrition entry, even one named like a drink`() {
+    fun `frequentHydrationDrinkOptions ignores a typed nutrition entry or a medication's dose, even one named like a drink`() {
         val drinks = listOf(drink("coffee", name = "Coffee"))
 
         val result = frequentHydrationDrinkOptions(
@@ -204,6 +204,7 @@ class HydrationDrinkUsageTest {
             hydrationEntries = emptyList(),
             nutritionEntries = listOf(
                 nutrition(t0, clientRecordId = "openvitals_manual_nutrition_${t0.toEpochMilli()}_u1", name = "Coffee"),
+                nutrition(t0.plusSeconds(60), clientRecordId = "openvitals_medication_m1_2026-03-10T08:00", name = "Coffee"),
             ),
         )
 

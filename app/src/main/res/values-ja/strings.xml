@@ -1258,6 +1258,8 @@
     <string name="hydration_custom_drink_amount_kcal">量 (kcal)</string>
     <string name="nutrient_amount_milligrams">量 (mg)</string>
     <string name="nutrient_amount_micrograms">量 (µg)</string>
+    <string name="nutrient_unit_iu">IU</string>
+    <string name="nutrient_amount_iu">量 (IU)</string>
     <string name="hydration_custom_drink_invalid">飲み物の名前、量、正の栄養素量を入力してください。</string>
     <string name="hydration_invalid_amount">0 より大きく 100 L 以下の量を入力してください。</string>
     <string name="hydration_drink_amount_label">量 (%1$s)</string>
@@ -1987,6 +1989,7 @@
     <string name="medical_entry_status">ステータス</string>
     <string name="medical_entry_date_given">接種日</string>
     <string name="medical_entry_date_started">服用開始日</string>
+    <string name="medical_entry_nutrients_hint">1単位あたりの量です（ラベルの表示どおり）。記録には薬の成分として保存されます。服薬で記録すると、服用した各回の量が栄養に加算されます。</string>
     <string name="medical_entry_date_ended">服用終了日</string>
     <string name="medical_entry_end_before_start">服用終了日を開始日より前にすることはできません。</string>
     <string name="medical_entry_dosage_invalid">1回量、回数、間隔には 0 より大きい数値を入力してください。</string>
@@ -4190,6 +4193,10 @@
     <string name="medications_record_failed">この薬を医療記録に書き込めませんでした。</string>
     <string name="medications_record_retry">再試行</string>
     <string name="medications_delete_record_too">医療記録内のこの薬の記録も削除されます。</string>
+    <string name="medications_nutrients_hint">1回分の1単位あたりの量です（ラベルの表示どおり）。服用済みにした回の量は栄養に加算されるため、栄養で別に記録する必要はありません。</string>
+    <string name="medications_problem_nutrient">栄養素の量には0より大きい数値を入力してください。</string>
+    <string name="medications_nutrients_needs_access">OpenVitals には栄養データの書き込みが許可されていないため、服用した分は栄養に加算されません。</string>
+    <string name="medications_delete_nutrition_stays">この薬の服用で栄養に加算された分は、そのまま残ります。</string>
     <string name="medications_track_this">この薬を管理する</string>
     <string name="medications_open_in_medications">「服薬」で開く</string>
     <string name="medications_record_linked">医療記録の記録をもとに管理しています。</string>
