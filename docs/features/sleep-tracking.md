@@ -34,6 +34,10 @@ Sleep follows the canonical period-detail model:
 
 The sleep session detail route is separate from the period overview and focuses on one session's timing, stages, and source context.
 
+## One Night From Two Apps
+
+Two apps often record the same night, such as a phone sleep app and a watch's app. Sessions from different apps are the same night when the overlap covers 85% of the shorter one, and only one of them is shown. A session spanning under three quarters of the other's time in bed is part of the night, such as an estimate a watch app wrote before the night was over, and gives way however many stages it holds. Between two sessions that each cover the night, the more detailed one is shown: stages first, then its length. The choice is made in health-calculations (`mergeSleepSessions`). Health Connect's own data source priority cannot be read by apps, so it plays no part ([#436](https://github.com/Hale-MTU/OpenVitals/issues/436)).
+
 ## Notes
 
 A night on the Day view and a session on its own screen have a **Your note** card: a sleep diary, for what might have shaped the night (late caffeine, stress, a warm room). The form takes the note as one text of up to 1,000 characters; saving an empty text, or Delete, removes it. The lists of sessions show a note's first lines under its session, so a bad night says why when going back through a week or a month.
