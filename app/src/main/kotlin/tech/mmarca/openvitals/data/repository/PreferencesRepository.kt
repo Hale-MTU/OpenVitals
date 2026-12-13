@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.data.repository
 
 import android.content.Context
+import androidx.annotation.Keep
 import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import tech.mmarca.openvitals.data.repository.contract.ActivitySplitPreferences
@@ -99,7 +100,9 @@ class PreferencesRepository @Inject constructor(
 
     private val prefs = context.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE)
     private val changeCount = java.util.concurrent.atomic.AtomicLong()
-    // A field, not a lambda at the call: the preferences hold their listeners weakly.
+    // A field, not a lambda at the call: the preferences hold their listeners weakly. @Keep, or R8 drops the
+    // field only init reads and the listener goes at the first GC: 2.21.0's changeEpoch stopped moving.
+    @field:Keep
     private val changeListener =
         android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> changeCount.incrementAndGet() }
     init { prefs.registerOnSharedPreferenceChangeListener(changeListener) }
