@@ -1,5 +1,91 @@
 # Changelog
 
+## 2.21.0 - 2026-12-13
+
+### English
+
+- **Blood pressure by the time of day:** Settings, Vitals sets the hours of morning and evening; the blood pressure screen keeps all day, morning and evening, mornings or evenings, and a Morning and evening card compares the two averages with the pulse. The health report prints the same averages and can keep mornings or evenings only.
+- **Your note on a night of sleep,** kept in OpenVitals and out of Health Connect, shown in the lists of sessions and carried by phone sync and the backup.
+- **What a medication holds:** set the nutrients one unit holds, such as vitamin D in a tablet (in IU too), and each dose taken adds them to Nutrition. A medication in medical records takes them as its ingredients.
+- **Goals for a phone recording:** a time, a distance, a distance in a time, intervals, a heart rate zone or energy, with progress on screen and spoken cues.
+- **A workout's detail** opens on its key figures, compares the workout with your usual ones, and says what it shows with a tip each; a run from OpenWatch charts its dynamics minute by minute.
+- **Dutch:** OpenVitals is translated into Dutch.
+- **Count hydration** in Settings, Recovery, and a day with no water logged no longer lowers Daily readiness.
+- **A route's distance and speed minute by minute,** so Health Sync and Intervals.icu read the right moving time; FIT exports carry the distance in every record.
+- **Sleep:** a whole night from another app wins over a partial one.
+- **The privacy policy** is dated December 12, 2026 and is accepted once more, for the sleep notes and the nutrition a dose writes.
+- **Fixes:** the blood oxygen chart stops at 100%; the onboarding language picker no longer sits under the status bar; lean and bone mass can be typed as percentages, and a mass above the weight is flagged.
+
+### Espanol
+
+- **La tension arterial segun la hora del dia:** Ajustes, Constantes fija las horas de la manana y de la noche; la pantalla de tension arterial muestra todo el dia, manana y noche, solo las mananas o solo las noches, y una tarjeta Manana y noche compara las dos medias con el pulso. El informe de salud imprime las mismas medias y puede quedarse solo con las mananas o las noches.
+- **Tu nota sobre una noche de sueno,** guardada en OpenVitals y fuera de Health Connect, visible en las listas de sesiones y llevada por la sincronizacion entre telefonos y la copia de seguridad.
+- **Lo que contiene un medicamento:** indica los nutrientes de una unidad, como la vitamina D de un comprimido (tambien en UI), y cada dosis tomada los suma a Nutricion. Un medicamento del historial medico los guarda como sus ingredientes.
+- **Objetivos para una grabacion en el telefono:** un tiempo, una distancia, una distancia en un tiempo, intervalos, una zona de frecuencia cardiaca o energia, con el progreso en pantalla y avisos de voz.
+- **El detalle de un entrenamiento** se abre con sus cifras clave, lo compara con lo habitual y dice lo que muestra con un consejo cada vez; una carrera de OpenWatch representa su dinamica minuto a minuto.
+- **Neerlandes:** OpenVitals esta traducido al neerlandes.
+- **Contar la hidratacion** en Ajustes, Recuperacion, y un dia sin agua registrada ya no baja la Preparacion diaria.
+- **La distancia y la velocidad de una ruta minuto a minuto,** para que Health Sync e Intervals.icu lean bien el tiempo en movimiento; las exportaciones FIT llevan la distancia en cada registro.
+- **Sueno:** una noche completa de otra app gana a una parcial.
+- **La politica de privacidad** tiene fecha del 12 de diciembre de 2026 y se acepta una vez mas, por las notas de sueno y la nutricion que escribe una dosis.
+- **Correcciones:** el grafico de oxigeno en sangre se detiene en el 100%; el selector de idioma de la bienvenida ya no queda bajo la barra de estado; la masa magra y la osea se pueden escribir como porcentaje, y una masa mayor que el peso se senala.
+
+### Deutsch
+
+- **Blutdruck nach Tageszeit:** Einstellungen, Vitalwerte legt die Stunden fuer morgens und abends fest; der Blutdruck-Bildschirm zeigt den ganzen Tag, morgens und abends, nur morgens oder nur abends, und eine Karte Morgens und abends vergleicht beide Mittelwerte mit dem Puls. Der Gesundheitsbericht druckt dieselben Mittelwerte und kann nur die Morgen oder die Abende behalten.
+- **Deine Notiz zu einer Nacht,** in OpenVitals gespeichert und nicht in Health Connect, in den Listen der Schlafphasen sichtbar und von der Telefon-Synchronisierung und der Sicherung mitgenommen.
+- **Was ein Medikament enthaelt:** die Naehrstoffe einer Einheit eintragen, etwa das Vitamin D einer Tablette (auch in I.E.), und jede eingenommene Dosis zaehlt sie zur Ernaehrung. Ein Medikament in den medizinischen Unterlagen speichert sie als seine Bestandteile.
+- **Ziele fuer eine Aufzeichnung auf dem Telefon:** eine Zeit, eine Strecke, eine Strecke in einer Zeit, Intervalle, eine Herzfrequenzzone oder Energie, mit dem Fortschritt auf dem Bildschirm und gesprochenen Hinweisen.
+- **Die Details eines Trainings** oeffnen mit seinen wichtigsten Werten, vergleichen es mit deinem Ueblichen und sagen, was es zeigt, mit je einem Tipp; ein Lauf von OpenWatch zeigt seine Laufdynamik Minute fuer Minute.
+- **Niederlaendisch:** OpenVitals ist ins Niederlaendische uebersetzt.
+- **Hydrierung einrechnen** in Einstellungen, Erholung, und ein Tag ohne eingetragenes Wasser senkt die Taegliche Bereitschaft nicht mehr.
+- **Strecke und Tempo einer Route Minute fuer Minute,** damit Health Sync und Intervals.icu die Bewegungszeit richtig lesen; FIT-Exporte tragen die Strecke in jedem Datensatz.
+- **Schlaf:** eine ganze Nacht einer anderen App gewinnt gegen eine teilweise.
+- **Die Datenschutzerklaerung** ist auf den 12. Dezember 2026 datiert und wird noch einmal bestaetigt, fuer die Schlafnotizen und die Ernaehrung, die eine Dosis schreibt.
+- **Korrekturen:** das Blutsauerstoff-Diagramm endet bei 100%; die Sprachauswahl beim Einrichten liegt nicht mehr unter der Statusleiste; fettfreie Masse und Knochenmasse lassen sich als Prozent eingeben, und eine Masse ueber dem Gewicht wird markiert.
+
+### Italiano
+
+- **La pressione sanguigna per ora del giorno:** Impostazioni, Parametri vitali fissa le ore del mattino e della sera; la schermata della pressione mostra tutto il giorno, mattina e sera, solo le mattine o solo le sere, e una scheda Mattina e sera confronta le due medie con il polso. Il rapporto sulla salute stampa le stesse medie e puo tenere solo le mattine o le sere.
+- **La tua nota su una notte di sonno,** conservata in OpenVitals e fuori da Health Connect, mostrata negli elenchi delle sessioni e portata dalla sincronizzazione tra telefoni e dal backup.
+- **Cosa contiene un farmaco:** indica i nutrienti di un'unita, come la vitamina D di una compressa (anche in UI), e ogni dose assunta li aggiunge alla Nutrizione. Un farmaco nella cartella clinica li salva come suoi ingredienti.
+- **Obiettivi per una registrazione sul telefono:** un tempo, una distanza, una distanza in un tempo, intervalli, una zona di frequenza cardiaca o energia, con l'avanzamento sullo schermo e avvisi vocali.
+- **Il dettaglio di un allenamento** si apre sui suoi valori chiave, lo confronta con il solito e dice cosa mostra, con un consiglio ciascuno; una corsa da OpenWatch mostra la sua dinamica minuto per minuto.
+- **Olandese:** OpenVitals e tradotto in olandese.
+- **Considera l'idratazione** in Impostazioni, Recupero, e un giorno senza acqua registrata non abbassa piu la Prontezza giornaliera.
+- **Distanza e velocita di un percorso minuto per minuto,** cosi Health Sync e Intervals.icu leggono bene il tempo in movimento; le esportazioni FIT portano la distanza in ogni record.
+- **Sonno:** una notte intera di un'altra app vince su una parziale.
+- **L'informativa sulla privacy** e datata 12 dicembre 2026 e va accettata ancora una volta, per le note sul sonno e la nutrizione che scrive una dose.
+- **Correzioni:** il grafico dell'ossigeno nel sangue si ferma al 100%; il selettore della lingua all'avvio non finisce piu sotto la barra di stato; massa magra e massa ossea si possono inserire in percentuale, e una massa superiore al peso viene segnalata.
+
+### Eesti
+
+- **Vererohk kellaaja jargi:** Seaded, Elunaitajad maarab hommiku ja ohtu tunnid; vererohu ekraan naitab kogu paeva, hommikut ja ohtut, ainult hommikuid voi ainult ohtuid, ning kaart Hommik ja ohtu vordleb kahte keskmist koos pulsiga. Terviseraport prindib samad keskmised ja voib jatta alles ainult hommikud voi ohtud.
+- **Sinu markus oo une kohta,** hoitakse OpenVitalsis ja mitte Health Connectis, naha unesessioonide loendites ning kaasas telefonide sunkroonimise ja varukoopiaga.
+- **Mida ravim sisaldab:** maara uhe uhiku toitained, naiteks tableti D-vitamiin (ka RU-des), ja iga voetud annus lisab need toitumisse. Ravim tervisekaardis salvestab need oma koostisosadena.
+- **Eesmargid telefoniga salvestamiseks:** aeg, distants, distants ajas, intervallid, pulsitsoon voi energia, edenemisega ekraanil ja haaljuhistega.
+- **Treeningu detailvaade** avaneb pohinaitajatega, vordleb treeningut tavaparasega ja utleb, mida see naitab, iga kord koos nouandega; OpenWatchi jooks naitab oma dunaamikat minut minuti haaval.
+- **Hollandi keel:** OpenVitals on tolgitud hollandi keelde.
+- **Arvesta vedelikutarbimist** seadetes, Taastumine, ning paev ilma salvestatud veeta ei langeta enam igapaevast valmisolekut.
+- **Marsruudi distants ja kiirus minut minuti haaval,** et Health Sync ja Intervals.icu loeksid liikumisaega oigesti; FIT-eksport kannab distantsi igas kirjes.
+- **Uni:** teise rakenduse terve oo voidab osalise.
+- **Privaatsuspoliitika** kannab kuupaeva 12. detsember 2026 ja see kinnitatakse veel kord, unemarkmete ja annuse kirjutatud toitumise parast.
+- **Parandused:** vere hapnikusisalduse graafik lopeb 100% juures; alguse keelevalik ei jaa enam olekuriba alla; rasvavaba massi ja luumassi saab sisestada protsentides ning kaalust suurem mass margitakse.
+
+### Portugues
+
+- **A tensao arterial por hora do dia:** Definicoes, Sinais vitais define as horas da manha e da noite; o ecra da tensao arterial mostra o dia todo, manha e noite, so as manhas ou so as noites, e um cartao Manha e noite compara as duas medias com o pulso. O relatorio de saude imprime as mesmas medias e pode ficar so com as manhas ou as noites.
+- **A sua nota sobre uma noite de sono,** guardada no OpenVitals e fora do Health Connect, mostrada nas listas de sessoes e levada pela sincronizacao entre telemoveis e pela copia de seguranca.
+- **O que um medicamento contem:** indique os nutrientes de uma unidade, como a vitamina D de um comprimido (tambem em UI), e cada dose tomada soma-os a Nutricao. Um medicamento no historico medico guarda-os como os seus ingredientes.
+- **Objetivos para uma gravacao no telemovel:** um tempo, uma distancia, uma distancia num tempo, intervalos, uma zona de frequencia cardiaca ou energia, com o progresso no ecra e avisos de voz.
+- **O detalhe de um treino** abre com os seus valores principais, compara-o com o habitual e diz o que mostra, com uma dica cada; uma corrida do OpenWatch mostra a sua dinamica minuto a minuto.
+- **Neerlandes:** o OpenVitals esta traduzido para neerlandes.
+- **Contar a hidratacao** em Definicoes, Recuperacao, e um dia sem agua registada ja nao baixa a Prontidao diaria.
+- **A distancia e a velocidade de uma rota minuto a minuto,** para que o Health Sync e o Intervals.icu leiam bem o tempo em movimento; as exportacoes FIT levam a distancia em cada registo.
+- **Sono:** uma noite inteira de outra app ganha a uma parcial.
+- **A politica de privacidade** tem a data de 12 de dezembro de 2026 e e aceite mais uma vez, pelas notas de sono e pela nutricao que uma dose escreve.
+- **Correcoes:** o grafico do oxigenio no sangue para nos 100%; o seletor de idioma da apresentacao ja nao fica sob a barra de estado; a massa magra e a ossea podem ser escritas em percentagem, e uma massa acima do peso e assinalada.
+
 ## 2.20.1 - 2026-12-07
 
 ### English
