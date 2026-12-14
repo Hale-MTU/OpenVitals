@@ -4340,6 +4340,12 @@
     <string name="workout_goal_missed">Not reached</string>
     <string name="workout_goal_zone_share">%1$d%% of the time was in zone %2$d.</string>
     <string name="recording_goal_title">Goal</string>
+    <string name="recording_goal_hard">Hard</string>
+    <string name="recording_goal_easy">Easy</string>
+    <string name="recording_goal_distance">Distance</string>
+    <string name="recording_goal_time">Time</string>
+    <string name="recording_goal_less">Less</string>
+    <string name="recording_goal_more">More</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>
     <string name="recording_goal_progress">Goal %1$d%%</string>
