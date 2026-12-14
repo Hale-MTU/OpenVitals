@@ -19,19 +19,6 @@ internal class RecordingGoalKind(
 ) {
     fun valuesOf(goal: RecordingGoal): List<Int>? = read(goal)
     fun goalOf(values: List<Int>): RecordingGoal = build(values)
-
-    /**
-     * The goal of this kind [id] was last set to, made again from its values so that a zone has today's bounds and
-     * not the ones it was set with; [default] for no id or a value no longer offered.
-     */
-    fun goalSetTo(id: String?): RecordingGoal = RecordingGoal.fromId(id)?.let(read)?.let(build) ?: default
-
-    /** [goal] with its field [index] moved by [steps], held within the field's bounds. */
-    fun stepped(goal: RecordingGoal, index: Int, steps: Int): RecordingGoal {
-        val field = fields[index]
-        val values = read(goal) ?: return goal
-        return build(values.mapIndexed { i, v -> if (i == index) (v + steps * field.step).coerceIn(field.min, field.max) else v })
-    }
 }
 
 private fun km(label: RecordingGoalField.Label? = null) = RecordingGoalField(label, step = 1, min = 1, max = 100)

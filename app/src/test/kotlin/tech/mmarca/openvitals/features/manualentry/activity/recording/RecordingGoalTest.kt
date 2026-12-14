@@ -174,18 +174,4 @@ class RecordingGoalKindTest {
             assertTrue(kinds.filter { it !== kind }.all { it.valuesOf(goal) == null })
         }
     }
-
-    @Test
-    fun `a zone set before the bounds changed is offered with the new bounds`() {
-        val zone = recordingGoalKinds(false, RecordingGoalChoices(listOf(RecordingGoal.Zone(2, 120, 134), RecordingGoal.Zone(3, 135, 150)))).first()
-        assertEquals(RecordingGoal.Zone(3, 135, 150), zone.goalSetTo("zone:3:128:140"))
-        assertEquals(RecordingGoal.Zone(2, 120, 134), zone.goalSetTo(null))
-    }
-
-    @Test
-    fun `a step moves one number and stops at its bounds`() {
-        val interval = recordingGoalKinds(false).single { it.key == "interval" }
-        assertEquals(RecordingGoal.Interval(60, 75, 8), interval.stepped(RecordingGoal.Interval(60, 60, 8), index = 1, steps = 1))
-        assertEquals(RecordingGoal.Interval(60, 60, 1), interval.stepped(RecordingGoal.Interval(60, 60, 1), index = 2, steps = -1))
-    }
 }
