@@ -102,7 +102,7 @@ internal fun RecordingGoalChips(gps: Boolean, choices: RecordingGoalChoices, onS
                 FilterChip(
                     selected = k === kind,
                     onClick = { selectedKey = if (k === kind) null else k.key },
-                    label = { Text(goalText(goalOf(k))) },
+                    label = { Text(kindName(k)) },
                 )
             }
         }
@@ -142,3 +142,16 @@ private fun GoalStepper(label: String?, value: String, onLess: () -> Unit, onMor
         }
     }
 }
+
+/** What a chip says: the kind of goal, never a number; the numbers are the steppers' below. */
+@Composable
+private fun kindName(kind: RecordingGoalKind): String = stringResource(
+    when (kind.key) {
+        "zone" -> R.string.recording_goal_kind_zone
+        "time" -> R.string.recording_goal_time
+        "distance" -> R.string.recording_goal_distance
+        "pace" -> R.string.recording_goal_kind_pace
+        "calories" -> R.string.recording_goal_kind_calories
+        else -> R.string.recording_goal_kind_interval
+    },
+)
