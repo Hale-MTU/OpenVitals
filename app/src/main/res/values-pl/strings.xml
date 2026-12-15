@@ -4388,10 +4388,8 @@
     <string name="recording_goal_done">Cel osiągnięty</string>
     <string name="recording_goal_voice">Cel osiągnięty.</string>
     <string name="activity_run_dynamics_tap_hint">Dotknij wartości, aby zobaczyć, co oznacza, jak ją zmienić i co to daje.</string>
-    <string name="activity_run_dynamics_cadence_chart">Kadencja w trakcie biegu</string>
     <string name="activity_run_dynamics_legend_guide">Zakres orientacyjny</string>
-    <string name="activity_run_dynamics_legend_usual">Twoja zwykła</string>
-    <string name="activity_run_dynamics_legend_run">Ten bieg</string>
+    <string name="activity_run_dynamics_legend_mean">Średnia tego biegu</string>
     <string name="activity_run_dynamics_target">Wskazówka %1$s</string>
     <string name="activity_run_dynamics_guide_note">Zakresy orientacyjne to praktyczne reguły z badań nad bieganiem dla biegaczy amatorów, nie porada medyczna. Zmieniaj jedną rzecz naraz, małymi krokami, przez tygodnie; przy bólu skonsultuj się ze specjalistą.</string>
     <string name="activity_run_dynamics_guide_cadence" formatted="false">Kroki na minutę. Większość biegaczy amatorów biega z kadencją 160–180, spokojne biegi niżej niż szybkie. Jeśli często coś cię boli albo stawiasz stopę daleko przed sobą, podnieś ją o 5–10 % przy tym samym tempie (metronom pomaga): krótsze, szybsze kroki zmniejszają obciążenie kolan i bioder przy każdym kroku.</string>

@@ -4296,10 +4296,8 @@
     <string name="recording_goal_done">Ziel erreicht</string>
     <string name="recording_goal_voice">Ziel erreicht.</string>
     <string name="activity_run_dynamics_tap_hint">Tippe auf einen Wert: was er bedeutet, wie du ihn änderst und was das bringt.</string>
-    <string name="activity_run_dynamics_cadence_chart">Kadenz über den Lauf</string>
     <string name="activity_run_dynamics_legend_guide">Richtbereich</string>
-    <string name="activity_run_dynamics_legend_usual">Dein Üblicher</string>
-    <string name="activity_run_dynamics_legend_run">Dieser Lauf</string>
+    <string name="activity_run_dynamics_legend_mean">Schnitt dieses Laufs</string>
     <string name="activity_run_dynamics_target">Richtwert %1$s</string>
     <string name="activity_run_dynamics_guide_note">Richtbereiche sind Faustregeln aus der Laufforschung für Freizeitläufer, kein medizinischer Rat. Ändere eine Sache nach der anderen, in kleinen Schritten, über Wochen; bei Schmerzen frag eine Fachperson.</string>
     <string name="activity_run_dynamics_guide_cadence" formatted="false">Schritte pro Minute. Die meisten Freizeitläufer laufen mit 160–180, lockere Läufe niedriger als schnelle. Bist du oft verspannt oder landest mit dem Fuß weit vor dir, erhöhe sie bei gleichem Tempo um 5–10 % (ein Metronom hilft): kürzere, schnellere Schritte senken die Last auf Knie und Hüfte bei jedem Schritt.</string>

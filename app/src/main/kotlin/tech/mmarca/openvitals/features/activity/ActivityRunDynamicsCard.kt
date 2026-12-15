@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,12 +30,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.util.Locale
@@ -55,17 +54,17 @@ import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.WorkoutColor
 
 /**
- * The run's dynamics from the watch's motion sensors: the cadence over the run, then each figure
- * on a bar that shows the guide range runners aim for ([RunDynamicsFigure.target]), the usual
- * value of the runs before it and this run's. A tap on a figure opens what it means, how to change
- * it and what that does. Contact and flight time are estimates from the wrist, not a foot pod's.
+ * The run's dynamics from the watch's motion sensors: each figure as one line with its value and
+ * whether it is in the guide range runners aim for ([RunDynamicsFigure.target]). A tap opens the
+ * figure minute by minute, with the guide range shaded and the run's average marked, and what it
+ * means, how to change it and what that does. Contact and flight time are estimates from the
+ * wrist, not a foot pod's.
  */
 @Composable
 internal fun ActivityRunDynamicsCard(dynamics: ActivityRunDynamics, modifier: Modifier = Modifier) {
     val run = dynamics.summary
     val usual = dynamics.usual
     DetailSectionCard(title = stringResource(R.string.activity_run_dynamics_title), modifier = modifier) {
-        CadenceChart(dynamics.minutes, usual?.cadenceSpm)
         Text(
             text = if (usual != null) {
                 stringResource(R.string.activity_run_dynamics_usual, dynamics.usualRuns)
@@ -75,7 +74,6 @@ internal fun ActivityRunDynamicsCard(dynamics: ActivityRunDynamics, modifier: Mo
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Legend()
         Text(
             text = stringResource(R.string.activity_run_dynamics_tap_hint),
             style = MaterialTheme.typography.bodySmall,
@@ -84,7 +82,7 @@ internal fun ActivityRunDynamicsCard(dynamics: ActivityRunDynamics, modifier: Mo
         val figures = RunDynamicsFigure.entries.mapNotNull { figure -> figure.value(run)?.let { figure to it } }
         figures.forEachIndexed { index, (figure, value) ->
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = Emphasis.fill))
-            FigureRow(figure, value, usual?.let(figure.value))
+            FigureRow(figure, value, usual?.let(figure.value), dynamics.minutes)
         }
         Text(
             text = stringResource(R.string.activity_run_dynamics_guide_note),
@@ -99,66 +97,9 @@ internal fun ActivityRunDynamicsCard(dynamics: ActivityRunDynamics, modifier: Mo
     }
 }
 
-/** The cadence minute by minute, the guide range as a ribbon behind it and the usual cadence as a line. */
+/** One figure: its name and value and a chip that says whether it is in the guide range; a tap opens its chart and advice. */
 @Composable
-private fun CadenceChart(minutes: List<DynamicsMinute>, usualCadence: Double?) {
-    val target = RunDynamicsFigure.CADENCE.target
-    if (minutes.size < 2 || target == null) return
-    val first = minutes.first().minuteStart.toEpochMilli()
-    val span = (minutes.last().minuteStart.toEpochMilli() - first).coerceAtLeast(1L).toFloat()
-    val points = remember(minutes) {
-        minutes.map { MetricLinePlotPoint((it.minuteStart.toEpochMilli() - first) / span, it.cadenceSpm) }
-    }
-    val band = remember(points) { points.map { ChartBandSpan(it.xFraction, target.start, target.endInclusive) } }
-    val low = minOf(points.minOf { it.value }, usualCadence ?: target.start, target.start) - 5.0
-    val high = maxOf(points.maxOf { it.value }, usualCadence ?: target.endInclusive, target.endInclusive) + 5.0
-    val usualLine = MaterialTheme.colorScheme.onSurfaceVariant
-    val title = stringResource(R.string.activity_run_dynamics_cadence_chart)
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        MetricLinePlot(
-            points = points,
-            minValue = low,
-            maxValue = high,
-            accentColor = WorkoutColor,
-            chartHeight = CadenceChartHeight,
-            valueFormatter = { "${it.roundToInt()} spm" },
-            drawPoints = points.size <= 40,
-            pointRadius = MarkStroke,
-            guides = listOfNotNull(usualCadence?.let { ChartGuideLine(it, usualLine) }),
-            band = band,
-            title = title,
-            scrubLabel = { point ->
-                "${point.value.roundToInt()} spm" to "${(point.xFraction * span / 60_000f).roundToInt() + 1}′"
-            },
-        )
-    }
-}
-
-/** What the marks on the bars stand for. */
-@Composable
-private fun Legend() {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.lg), verticalAlignment = Alignment.CenterVertically) {
-        LegendItem(WorkoutColor.copy(alpha = BandAlpha), wide = true, stringResource(R.string.activity_run_dynamics_legend_guide))
-        LegendItem(MaterialTheme.colorScheme.onSurfaceVariant, wide = false, stringResource(R.string.activity_run_dynamics_legend_usual))
-        LegendItem(WorkoutColor, wide = false, stringResource(R.string.activity_run_dynamics_legend_run))
-    }
-}
-
-@Composable
-private fun LegendItem(color: Color, wide: Boolean, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(width = if (wide) Spacing.lg else Spacing.sm, height = Spacing.sm)) {
-            drawRoundRect(color, cornerRadius = CornerRadius(size.height / 2))
-        }
-        Spacer(Modifier.width(Spacing.sm))
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-/** One figure: its name and value, a chip that says whether it is in the guide range, its bar, and its advice on a tap. */
-@Composable
-private fun FigureRow(figure: RunDynamicsFigure, value: Double, usual: Double?) {
+private fun FigureRow(figure: RunDynamicsFigure, value: Double, usual: Double?, minutes: List<DynamicsMinute>) {
     var open by rememberSaveable(figure) { mutableStateOf(false) }
     val label = stringResource(figure.label)
     val shown = runDynamicsValue(value, usual, figure.format, figure.unit, LocalLocale.current.platformLocale)
@@ -181,13 +122,15 @@ private fun FigureRow(figure: RunDynamicsFigure, value: Double, usual: Double?) 
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        FigureBar(figure, value, usual)
         AnimatedVisibility(visible = open) {
-            Text(
-                text = stringResource(figure.guide),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                FigureChart(figure, minutes, mean = value, title = label)
+                Text(
+                    text = stringResource(figure.guide),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
@@ -213,50 +156,85 @@ private fun TargetChip(figure: RunDynamicsFigure, target: ClosedFloatingPointRan
     }
 }
 
-/** A track over the figure's scale: the guide range as a band, the usual value as a tick, this run as a dot. */
+/**
+ * The figure minute by minute: the guide range shaded behind the line, the run's average [mean] as
+ * a dashed line. Nothing with fewer than two minutes that have the figure.
+ */
 @Composable
-private fun FigureBar(figure: RunDynamicsFigure, value: Double, usual: Double?) {
-    val scale = figure.barScale(value, usual)
-    val track = MaterialTheme.colorScheme.surfaceVariant
-    val tick = MaterialTheme.colorScheme.onSurfaceVariant
-    val dot = if (figure.withinTarget(value) == false) MaterialTheme.colorScheme.tertiary else WorkoutColor
-    val ring = MaterialTheme.colorScheme.surface
-    Canvas(
-        Modifier
-            .fillMaxWidth()
-            .height(Spacing.lg)
-            .clearAndSetSemantics { },
-    ) {
-        val barHeight = BarHeight.toPx()
-        val top = (size.height - barHeight) / 2
-        val radius = CornerRadius(barHeight / 2)
-        drawRoundRect(track, Offset(0f, top), Size(size.width, barHeight), radius)
-        figure.target?.let { target ->
-            val from = fractionOn(scale, target.start) * size.width
-            val to = fractionOn(scale, target.endInclusive) * size.width
-            drawRoundRect(WorkoutColor.copy(alpha = BandAlpha), Offset(from, top), Size(to - from, barHeight), radius)
+private fun FigureChart(figure: RunDynamicsFigure, minutes: List<DynamicsMinute>, mean: Double, title: String) {
+    val locale = LocalLocale.current.platformLocale
+    val first = minutes.firstOrNull()?.minuteStart?.toEpochMilli() ?: return
+    val span = (minutes.last().minuteStart.toEpochMilli() - first).coerceAtLeast(1L).toFloat()
+    val points = remember(minutes, figure) {
+        minutes.mapNotNull { minute ->
+            figure.minute(minute)?.let { MetricLinePlotPoint((minute.minuteStart.toEpochMilli() - first) / span, it) }
         }
-        usual?.let {
-            val x = fractionOn(scale, it) * size.width
-            drawLine(tick, Offset(x, 0f), Offset(x, size.height), strokeWidth = MarkStroke.toPx())
+    }
+    if (points.size < 2) return
+    val target = figure.target
+    val band = remember(points, target) {
+        target?.let { range -> points.map { ChartBandSpan(it.xFraction, range.start, range.endInclusive) } }.orEmpty()
+    }
+    val axis = remember(points, mean) { figure.axisRange(points.map { it.value } + mean) }
+    val meanColor = MaterialTheme.colorScheme.onSurface
+    val format = { v: Double -> String.format(locale, figure.format, v) + unitSuffix(figure.unit) }
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        MetricLinePlot(
+            points = points,
+            minValue = axis.start,
+            maxValue = axis.endInclusive,
+            accentColor = WorkoutColor,
+            chartHeight = ChartHeight,
+            valueFormatter = format,
+            drawPoints = points.size <= 40,
+            pointRadius = MarkStroke,
+            guides = listOf(ChartGuideLine(mean, meanColor)),
+            band = band,
+            title = title,
+            scrubLabel = { point -> format(point.value) to "${(point.xFraction * span / 60_000f).roundToInt() + 1}′" },
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.lg), verticalAlignment = Alignment.CenterVertically) {
+            if (target != null) LegendBand(stringResource(R.string.activity_run_dynamics_legend_guide))
+            LegendDash(meanColor, stringResource(R.string.activity_run_dynamics_legend_mean))
         }
-        val half = size.height / 2
-        val center = Offset((fractionOn(scale, value) * size.width).coerceIn(half, size.width - half), half)
-        drawCircle(ring, radius = half, center = center)
-        drawCircle(dot, radius = half - MarkStroke.toPx(), center = center)
     }
 }
 
-/** The guide range's band, on the bars, in the chart's legend. */
+@Composable
+private fun LegendBand(label: String) {
+    LegendItem(label) { drawRoundRect(WorkoutColor.copy(alpha = BandAlpha), cornerRadius = CornerRadius(size.height / 2)) }
+}
+
+@Composable
+private fun LegendDash(color: Color, label: String) {
+    LegendItem(label) {
+        val dash = size.width / 5
+        drawLine(
+            color,
+            Offset(0f, size.height / 2),
+            Offset(size.width, size.height / 2),
+            strokeWidth = MarkStroke.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash / 2)),
+        )
+    }
+}
+
+@Composable
+private fun LegendItem(label: String, mark: DrawScope.() -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(width = Spacing.lg, height = Spacing.sm), onDraw = mark)
+        Spacer(Modifier.width(Spacing.sm))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** The guide range's shade in the legend. */
 private const val BandAlpha = Emphasis.subtle
 
-/** The cadence chart: short, as it sits above the figures. */
-private val CadenceChartHeight = 120.dp
+/** Each figure's chart: short, as it opens inside the list. */
+private val ChartHeight = 120.dp
 
-/** A bar's track. */
-private val BarHeight = 6.dp
-
-/** The usual value's tick, the run's dot's ring and the chart's points. */
+/** The average's dash and the chart's points. */
 private val MarkStroke = 2.dp
 
 private fun unitSuffix(unit: String): String = if (unit == "°" || unit == "%") unit else " $unit"

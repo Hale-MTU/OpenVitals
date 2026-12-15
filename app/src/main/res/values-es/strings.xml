@@ -4342,10 +4342,8 @@
     <string name="recording_goal_done">Objetivo cumplido</string>
     <string name="recording_goal_voice">Objetivo cumplido.</string>
     <string name="activity_run_dynamics_tap_hint">Toca un valor para ver qué significa, cómo cambiarlo y qué consigues.</string>
-    <string name="activity_run_dynamics_cadence_chart">Cadencia durante la carrera</string>
     <string name="activity_run_dynamics_legend_guide">Rango orientativo</string>
-    <string name="activity_run_dynamics_legend_usual">Tu habitual</string>
-    <string name="activity_run_dynamics_legend_run">Esta carrera</string>
+    <string name="activity_run_dynamics_legend_mean">Media de esta carrera</string>
     <string name="activity_run_dynamics_target">Referencia %1$s</string>
     <string name="activity_run_dynamics_guide_note">Los rangos orientativos son reglas prácticas de la investigación en carrera para corredores populares, no consejo médico. Cambia una cosa cada vez, en pasos pequeños, durante semanas; si hay dolor, consulta a un profesional.</string>
     <string name="activity_run_dynamics_guide_cadence" formatted="false">Pasos por minuto. La mayoría de corredores populares corre a 160–180, más bajo en rodajes suaves que en ritmos rápidos. Si a menudo acabas dolorido o apoyas el pie muy por delante, súbela un 5–10 % al mismo ritmo (un metrónomo ayuda): pasos más cortos y rápidos reducen la carga en rodillas y caderas en cada paso.</string>

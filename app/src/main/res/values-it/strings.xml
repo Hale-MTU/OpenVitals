@@ -4339,10 +4339,8 @@
     <string name="recording_goal_done">Obiettivo raggiunto</string>
     <string name="recording_goal_voice">Obiettivo raggiunto.</string>
     <string name="activity_run_dynamics_tap_hint">Tocca un valore per sapere cosa significa, come cambiarlo e cosa ottieni.</string>
-    <string name="activity_run_dynamics_cadence_chart">Cadenza durante la corsa</string>
     <string name="activity_run_dynamics_legend_guide">Intervallo di riferimento</string>
-    <string name="activity_run_dynamics_legend_usual">Il tuo solito</string>
-    <string name="activity_run_dynamics_legend_run">Questa corsa</string>
+    <string name="activity_run_dynamics_legend_mean">Media di questa corsa</string>
     <string name="activity_run_dynamics_target">Riferimento %1$s</string>
     <string name="activity_run_dynamics_guide_note">Gli intervalli di riferimento sono regole pratiche della ricerca sulla corsa per runner amatoriali, non consigli medici. Cambia una cosa alla volta, a piccoli passi, nell\'arco di settimane; in caso di dolore, rivolgiti a un professionista.</string>
     <string name="activity_run_dynamics_guide_cadence" formatted="false">Passi al minuto. La maggior parte dei runner amatoriali corre a 160–180, più bassa nelle uscite lente che in quelle veloci. Se spesso hai dolori o appoggi il piede molto avanti, aumentala del 5–10 % allo stesso passo (un metronomo aiuta): passi più corti e rapidi riducono il carico su ginocchia e anche a ogni passo.</string>

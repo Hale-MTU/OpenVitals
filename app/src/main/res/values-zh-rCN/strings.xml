@@ -4284,10 +4284,8 @@
     <string name="recording_goal_done">已达成目标</string>
     <string name="recording_goal_voice">已达成目标。</string>
     <string name="activity_run_dynamics_tap_hint">点按某项数值,查看它的含义、如何改变以及改变后的效果。</string>
-    <string name="activity_run_dynamics_cadence_chart">跑步过程中的步频</string>
     <string name="activity_run_dynamics_legend_guide">参考范围</string>
-    <string name="activity_run_dynamics_legend_usual">你的平常值</string>
-    <string name="activity_run_dynamics_legend_run">本次跑步</string>
+    <string name="activity_run_dynamics_legend_mean">本次跑步平均值</string>
     <string name="activity_run_dynamics_target">参考 %1$s</string>
     <string name="activity_run_dynamics_guide_note">参考范围是跑步研究中面向业余跑者的经验法则,不是医疗建议。一次只改变一件事,小步调整,持续数周;如有疼痛,请咨询专业人士。</string>
     <string name="activity_run_dynamics_guide_cadence" formatted="false">每分钟步数。大多数业余跑者的步频在 160–180,轻松跑低于快跑。如果你经常酸痛,或落脚点远在身体前方,可在配速不变的情况下提高 5–10 %(节拍器有帮助):更短更快的步子会降低每一步对膝盖和髋部的负荷。</string>

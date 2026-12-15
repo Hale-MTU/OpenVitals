@@ -4367,10 +4367,8 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="recording_goal_done">Obxectivo cumprido</string>
     <string name="recording_goal_voice">Obxectivo cumprido.</string>
     <string name="activity_run_dynamics_tap_hint">Toca un valor para ver que significa, como cambialo e que consegues.</string>
-    <string name="activity_run_dynamics_cadence_chart">Cadencia ao longo da carreira</string>
     <string name="activity_run_dynamics_legend_guide">Rango orientativo</string>
-    <string name="activity_run_dynamics_legend_usual">O teu habitual</string>
-    <string name="activity_run_dynamics_legend_run">Esta carreira</string>
+    <string name="activity_run_dynamics_legend_mean">Media desta carreira</string>
     <string name="activity_run_dynamics_target">Referencia %1$s</string>
     <string name="activity_run_dynamics_guide_note">Os rangos orientativos son regras prácticas da investigación en carreira para corredores populares, non consello médico. Cambia unha cousa cada vez, en pasos pequenos, durante semanas; se hai dor, consulta un profesional.</string>
     <string name="activity_run_dynamics_guide_cadence" formatted="false">Pasos por minuto. A maioría dos corredores populares corre a 160–180, máis baixo en rodaxes suaves ca en ritmos rápidos. Se adoitas acabar con dores ou apoias o pé moi por diante, súbea un 5–10 % ao mesmo ritmo (un metrónomo axuda): pasos máis curtos e rápidos reducen a carga en xeonllos e cadeiras en cada paso.</string>

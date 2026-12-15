@@ -4388,10 +4388,8 @@
     <string name="recording_goal_done">Cíl splněn</string>
     <string name="recording_goal_voice">Cíl splněn.</string>
     <string name="activity_run_dynamics_tap_hint">Klepněte na hodnotu: co znamená, jak ji změnit a co to přinese.</string>
-    <string name="activity_run_dynamics_cadence_chart">Kadence během běhu</string>
     <string name="activity_run_dynamics_legend_guide">Orientační rozsah</string>
-    <string name="activity_run_dynamics_legend_usual">Vaše obvyklá</string>
-    <string name="activity_run_dynamics_legend_run">Tento běh</string>
+    <string name="activity_run_dynamics_legend_mean">Průměr tohoto běhu</string>
     <string name="activity_run_dynamics_target">Vodítko %1$s</string>
     <string name="activity_run_dynamics_guide_note">Orientační rozsahy jsou praktická pravidla z výzkumu běhu pro rekreační běžce, ne lékařská rada. Měňte jednu věc po druhé, po malých krocích, během týdnů; při bolesti se obraťte na odborníka.</string>
     <string name="activity_run_dynamics_guide_cadence" formatted="false">Kroky za minutu. Většina rekreačních běžců běhá na 160–180, volné běhy níž než rychlé. Pokud vás často něco bolí nebo došlapujete daleko před sebe, zvyšte ji při stejném tempu o 5–10 % (pomůže metronom): kratší a rychlejší kroky snižují zátěž kolen a kyčlí při každém kroku.</string>

@@ -4342,10 +4342,8 @@
     <string name="recording_goal_done">Objectif atteint</string>
     <string name="recording_goal_voice">Objectif atteint.</string>
     <string name="activity_run_dynamics_tap_hint">Touchez une valeur pour savoir ce qu\'elle signifie, comment la changer et ce que cela apporte.</string>
-    <string name="activity_run_dynamics_cadence_chart">Cadence au fil de la course</string>
     <string name="activity_run_dynamics_legend_guide">Plage de référence</string>
-    <string name="activity_run_dynamics_legend_usual">Votre habituel</string>
-    <string name="activity_run_dynamics_legend_run">Cette course</string>
+    <string name="activity_run_dynamics_legend_mean">Moyenne de cette course</string>
     <string name="activity_run_dynamics_target">Repère %1$s</string>
     <string name="activity_run_dynamics_guide_note">Les plages de référence sont des règles empiriques de la recherche sur la course pour coureurs amateurs, pas un avis médical. Changez une chose à la fois, par petites étapes, sur des semaines ; en cas de douleur, consultez un professionnel.</string>
     <string name="activity_run_dynamics_guide_cadence" formatted="false">Pas par minute. La plupart des coureurs amateurs courent entre 160 et 180, plus bas en footing qu\'en allure rapide. Si vous avez souvent mal ou posez le pied loin devant vous, augmentez-la de 5–10 % à la même allure (un métronome aide) : des pas plus courts et plus rapides réduisent la charge sur genoux et hanches à chaque pas.</string>

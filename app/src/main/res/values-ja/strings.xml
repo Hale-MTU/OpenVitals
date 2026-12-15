@@ -4351,10 +4351,8 @@
     <string name="recording_goal_done">目標達成</string>
     <string name="recording_goal_voice">目標を達成しました。</string>
     <string name="activity_run_dynamics_tap_hint">値をタップすると、その意味、変え方、変えた効果が表示されます。</string>
-    <string name="activity_run_dynamics_cadence_chart">ラン中のケイデンス</string>
     <string name="activity_run_dynamics_legend_guide">目安の範囲</string>
-    <string name="activity_run_dynamics_legend_usual">いつもの値</string>
-    <string name="activity_run_dynamics_legend_run">このラン</string>
+    <string name="activity_run_dynamics_legend_mean">このランの平均</string>
     <string name="activity_run_dynamics_target">目安 %1$s</string>
     <string name="activity_run_dynamics_guide_note">目安の範囲は市民ランナー向けのランニング研究による経験則で、医学的な助言ではありません。一度に一つだけ、少しずつ、数週間かけて変えましょう。痛みがあるときは専門家に相談してください。</string>
     <string name="activity_run_dynamics_guide_cadence" formatted="false">1分あたりの歩数。市民ランナーの多くは160–180で走り、ゆっくり走るときは速いときより低めです。よく痛みが出る、または足を体のずっと前に着いているなら、同じペースのまま5–10 %上げてみましょう(メトロノームが役立ちます)。短く速い歩幅は一歩ごとの膝と股関節への負担を減らします。</string>

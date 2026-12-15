@@ -3630,10 +3630,8 @@
     <string name="recording_goal_done">Ο στόχος επιτεύχθηκε</string>
     <string name="recording_goal_voice">Ο στόχος επιτεύχθηκε.</string>
     <string name="activity_run_dynamics_tap_hint">Πατήστε μια τιμή για να δείτε τι σημαίνει, πώς αλλάζει και τι προσφέρει.</string>
-    <string name="activity_run_dynamics_cadence_chart">Ρυθμός βημάτων στη διάρκεια του τρεξίματος</string>
     <string name="activity_run_dynamics_legend_guide">Εύρος αναφοράς</string>
-    <string name="activity_run_dynamics_legend_usual">Το συνηθισμένο σας</string>
-    <string name="activity_run_dynamics_legend_run">Αυτό το τρέξιμο</string>
+    <string name="activity_run_dynamics_legend_mean">Μέσος όρος αυτού του τρεξίματος</string>
     <string name="activity_run_dynamics_target">Αναφορά %1$s</string>
     <string name="activity_run_dynamics_guide_note">Τα εύρη αναφοράς είναι πρακτικοί κανόνες από την έρευνα στο τρέξιμο για ερασιτέχνες δρομείς, όχι ιατρική συμβουλή. Αλλάζετε ένα πράγμα τη φορά, σε μικρά βήματα, μέσα σε εβδομάδες· αν πονάτε, ρωτήστε έναν επαγγελματία.</string>
     <string name="activity_run_dynamics_guide_cadence" formatted="false">Βήματα ανά λεπτό. Οι περισσότεροι ερασιτέχνες τρέχουν στα 160–180, τα χαλαρά τρεξίματα χαμηλότερα από τα γρήγορα. Αν συχνά πονάτε ή πατάτε με το πόδι πολύ μπροστά σας, αυξήστε τον κατά 5–10 % στον ίδιο ρυθμό (ένας μετρονόμος βοηθά): πιο κοντά, πιο γρήγορα βήματα μειώνουν το φορτίο σε γόνατα και ισχία σε κάθε βήμα.</string>

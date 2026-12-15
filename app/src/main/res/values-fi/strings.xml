@@ -4296,10 +4296,8 @@
     <string name="recording_goal_done">Tavoite saavutettu</string>
     <string name="recording_goal_voice">Tavoite saavutettu.</string>
     <string name="activity_run_dynamics_tap_hint">Napauta arvoa: mitä se tarkoittaa, miten sitä muutetaan ja mitä siitä seuraa.</string>
-    <string name="activity_run_dynamics_cadence_chart">Askeltiheys juoksun aikana</string>
     <string name="activity_run_dynamics_legend_guide">Ohjealue</string>
-    <string name="activity_run_dynamics_legend_usual">Tavallisesi</string>
-    <string name="activity_run_dynamics_legend_run">Tämä juoksu</string>
+    <string name="activity_run_dynamics_legend_mean">Tämän juoksun keskiarvo</string>
     <string name="activity_run_dynamics_target">Ohje %1$s</string>
     <string name="activity_run_dynamics_guide_note">Ohjealueet ovat juoksututkimuksen nyrkkisääntöjä kuntojuoksijoille, eivät lääketieteellinen neuvo. Muuta yhtä asiaa kerrallaan, pienin askelin, viikkojen ajan; kivun kanssa kysy ammattilaiselta.</string>
     <string name="activity_run_dynamics_guide_cadence" formatted="false">Askelia minuutissa. Useimmat kuntojuoksijat juoksevat 160–180, kevyet lenkit hitaampia kuin vauhdikkaat. Jos olet usein kipeä tai astut jalan kauas eteesi, nosta sitä samalla vauhdilla 5–10 % (metronomi auttaa): lyhyemmät, nopeammat askeleet keventävät polviin ja lonkkiin kohdistuvaa kuormaa jokaisella askeleella.</string>

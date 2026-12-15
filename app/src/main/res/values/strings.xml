@@ -4358,10 +4358,8 @@
     <string name="recording_goal_done">Goal reached</string>
     <string name="recording_goal_voice">Goal reached.</string>
     <string name="activity_run_dynamics_tap_hint">Tap a figure for what it means, how to change it and what that does.</string>
-    <string name="activity_run_dynamics_cadence_chart">Cadence over the run</string>
     <string name="activity_run_dynamics_legend_guide">Guide range</string>
-    <string name="activity_run_dynamics_legend_usual">Your usual</string>
-    <string name="activity_run_dynamics_legend_run">This run</string>
+    <string name="activity_run_dynamics_legend_mean">Average of this run</string>
     <string name="activity_run_dynamics_target">Guide %1$s</string>
     <string name="activity_run_dynamics_guide_note">Guide ranges are rules of thumb from running research for recreational runners, not medical advice. Change one thing at a time, in small steps, over weeks; with pain, ask a professional.</string>
     <string name="activity_run_dynamics_guide_cadence" formatted="false">Steps per minute. Most recreational runners run at 160–180, easy runs lower than fast ones. If you are often sore or land with your foot far ahead of you, raise it by 5–10 % at the same pace (a metronome helps): shorter, quicker steps lower the load on knees and hips with each step.</string>

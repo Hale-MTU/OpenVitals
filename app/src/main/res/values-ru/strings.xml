@@ -4389,10 +4389,8 @@
     <string name="recording_goal_done">Цель достигнута</string>
     <string name="recording_goal_voice">Цель достигнута.</string>
     <string name="activity_run_dynamics_tap_hint">Нажмите на показатель: что он значит, как его изменить и что это даст.</string>
-    <string name="activity_run_dynamics_cadence_chart">Каденс по ходу пробежки</string>
     <string name="activity_run_dynamics_legend_guide">Ориентир</string>
-    <string name="activity_run_dynamics_legend_usual">Ваше обычное</string>
-    <string name="activity_run_dynamics_legend_run">Эта пробежка</string>
+    <string name="activity_run_dynamics_legend_mean">Среднее этой пробежки</string>
     <string name="activity_run_dynamics_target">Ориентир %1$s</string>
     <string name="activity_run_dynamics_guide_note">Ориентиры — практические правила из исследований бега для бегунов-любителей, а не медицинский совет. Меняйте что-то одно, небольшими шагами, в течение недель; при боли обратитесь к специалисту.</string>
     <string name="activity_run_dynamics_guide_cadence" formatted="false">Шаги в минуту. Большинство бегунов-любителей бегают с каденсом 160–180, на лёгких пробежках ниже, чем на быстрых. Если у вас часто что-то болит или вы ставите стопу далеко впереди, увеличьте его на 5–10 % при том же темпе (поможет метроном): более короткие и частые шаги снижают нагрузку на колени и бёдра при каждом шаге.</string>

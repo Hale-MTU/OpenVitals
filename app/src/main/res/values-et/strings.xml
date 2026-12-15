@@ -4296,10 +4296,8 @@
     <string name="recording_goal_done">Eesmärk täidetud</string>
     <string name="recording_goal_voice">Eesmärk täidetud.</string>
     <string name="activity_run_dynamics_tap_hint">Puuduta väärtust: mida see tähendab, kuidas seda muuta ja mida see annab.</string>
-    <string name="activity_run_dynamics_cadence_chart">Sammusagedus jooksu jooksul</string>
     <string name="activity_run_dynamics_legend_guide">Suunisvahemik</string>
-    <string name="activity_run_dynamics_legend_usual">Sinu tavaline</string>
-    <string name="activity_run_dynamics_legend_run">See jooks</string>
+    <string name="activity_run_dynamics_legend_mean">Selle jooksu keskmine</string>
     <string name="activity_run_dynamics_target">Suunis %1$s</string>
     <string name="activity_run_dynamics_guide_note">Suunisvahemikud on jooksuuuringute rusikareeglid harrastusjooksjatele, mitte meditsiiniline nõuanne. Muuda ühte asja korraga, väikeste sammudega, nädalate jooksul; valu korral küsi spetsialistilt.</string>
     <string name="activity_run_dynamics_guide_cadence" formatted="false">Sammu minutis. Enamik harrastusjooksjaid jookseb 160–180, kerged jooksud madalamalt kui kiired. Kui sul on sageli valus või astud jalaga kaugele ette, tõsta seda sama tempo juures 5–10 % (metronoom aitab): lühemad ja kiiremad sammud vähendavad iga sammuga põlvede ja puusade koormust.</string>

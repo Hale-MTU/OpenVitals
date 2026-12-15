@@ -4387,10 +4387,8 @@
     <string name="recording_goal_done">Ціль досягнуто</string>
     <string name="recording_goal_voice">Ціль досягнуто.</string>
     <string name="activity_run_dynamics_tap_hint">Торкніться показника: що він означає, як його змінити і що це дасть.</string>
-    <string name="activity_run_dynamics_cadence_chart">Каденс упродовж пробіжки</string>
     <string name="activity_run_dynamics_legend_guide">Орієнтир</string>
-    <string name="activity_run_dynamics_legend_usual">Ваше звичне</string>
-    <string name="activity_run_dynamics_legend_run">Ця пробіжка</string>
+    <string name="activity_run_dynamics_legend_mean">Середнє цієї пробіжки</string>
     <string name="activity_run_dynamics_target">Орієнтир %1$s</string>
     <string name="activity_run_dynamics_guide_note">Орієнтири — практичні правила з досліджень бігу для бігунів-аматорів, а не медична порада. Змінюйте щось одне, невеликими кроками, упродовж тижнів; у разі болю зверніться до фахівця.</string>
     <string name="activity_run_dynamics_guide_cadence" formatted="false">Кроки за хвилину. Більшість бігунів-аматорів бігають з каденсом 160–180, на легких пробіжках нижче, ніж на швидких. Якщо у вас часто щось болить або ви ставите стопу далеко попереду, збільште його на 5–10 % за того самого темпу (допоможе метроном): коротші й частіші кроки зменшують навантаження на коліна та стегна з кожним кроком.</string>
