@@ -2,7 +2,6 @@ package tech.mmarca.openvitals.features.activity
 
 import androidx.annotation.StringRes
 import kotlin.math.max
-import kotlin.math.min
 import tech.mmarca.healthcalculations.insights.DynamicsMinute
 import tech.mmarca.healthcalculations.insights.DynamicsSummary
 import tech.mmarca.openvitals.R
@@ -43,7 +42,17 @@ internal enum class RunDynamicsFigure(
     /** True inside [target], false outside it, null where there is no guide range. */
     fun withinTarget(value: Double): Boolean? = target?.contains(value)
 
-    /** The chart's value axis: the figure's scale, widened to take in [values]. */
-    fun axisRange(values: List<Double>): ClosedFloatingPointRange<Double> =
-        min(scale.start, values.minOrNull() ?: scale.start)..max(scale.endInclusive, values.maxOrNull() ?: scale.endInclusive)
+    /**
+     * The chart's value axis: [values] and the guide range, with a margin of a tenth of the
+     * figure's scale on each side, never below zero for a figure that cannot go below it. The
+     * scale alone when there is nothing to show.
+     */
+    fun axisRange(values: List<Double>): ClosedFloatingPointRange<Double> {
+        val shown = values + listOfNotNull(target?.start, target?.endInclusive)
+        val low = shown.minOrNull() ?: return scale
+        val high = shown.maxOrNull() ?: return scale
+        val margin = (scale.endInclusive - scale.start) / 10
+        val floor = if (scale.start >= 0.0) 0.0 else Double.NEGATIVE_INFINITY
+        return max(floor, low - margin)..(high + margin)
+    }
 }
