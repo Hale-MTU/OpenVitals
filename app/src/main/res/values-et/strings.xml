@@ -4309,4 +4309,13 @@
     <string name="activity_run_dynamics_guide_forearm">Su küünarvarre nurk horisontaalist. Umbes 90° kõverdatud küünarnukk hoiab küünarvarre peaaegu horisontaalsena ja kõike kergena; madalal küünarvars pikendab kõiget, kõrgel pingutab õlgu.</string>
     <string name="activity_run_dynamics_guide_impact_balance" formatted="false">Maandumisjõu erinevus su kahe poole vahel (kumb on kumb, pole teada). Alla 5 % on tasakaalus. Kui see püsib suuremana, võib põhjus olla vana vigastus või nõrgem jalg: ühe jala harjutused nagu pingile astumised, väljaasted ja ühe jala kükid tasandavad seda nädalatega.</string>
     <string name="activity_run_dynamics_guide_contact_balance" formatted="false">Maakontakti aja erinevus su kahe poole vahel. Alla 5 % on tasakaalus. Kaldus tee või staadioni kurv tõstab seda mõneks ajaks; kui see püsib tasasel maal kõrge, tugevda nõrgemat jalga ühe jala harjutustega.</string>
+    <string name="workout_figures_title">Treeningu näitajad</string>
+    <string name="workout_figure_max_hr">Max pulss</string>
+    <string name="workout_figure_trimp">Treeningkoormus (TRIMP)</string>
+    <string name="workout_figure_power">Võimsus (hinnanguline)</string>
+    <string name="workout_figure_stride">Sammu pikkus</string>
+    <string name="workout_figure_best_km">Kiireim km (km %1$d)</string>
+    <string name="workout_figure_second_half">Teine pool</string>
+    <string name="workout_figure_decoupling">Lahknemine</string>
+    <string name="workout_figure_sweat">Higikadu</string>
 </resources>

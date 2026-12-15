@@ -4400,4 +4400,13 @@
     <string name="activity_run_dynamics_guide_forearm">Кут передпліччя відносно горизонталі. Лікоть, зігнутий приблизно на 90°, тримає передпліччя майже горизонтально, а мах — легким; низько опущене передпліччя подовжує мах, високо підняте затискає плечі.</string>
     <string name="activity_run_dynamics_guide_impact_balance" formatted="false">Різниця сили приземлення між двома сторонами (яка з них яка, невідомо). Нижче 5 % — рівномірно. Якщо вона лишається вищою, причиною може бути стара травма або слабша нога: вправи на одній нозі — зашагування, випади та присідання на одній нозі — вирівнюють її за кілька тижнів.</string>
     <string name="activity_run_dynamics_guide_contact_balance" formatted="false">Різниця часу контакту із землею між двома сторонами. Нижче 5 % — рівномірно. Дорога з нахилом або віраж стадіону на час її підвищують; якщо вона лишається високою на рівному, зміцнюйте слабшу ногу вправами на одній нозі.</string>
+    <string name="workout_figures_title">Показники тренування</string>
+    <string name="workout_figure_max_hr">Макс. пульс</string>
+    <string name="workout_figure_trimp">Тренувальне навантаження (TRIMP)</string>
+    <string name="workout_figure_power">Потужність (оцінка)</string>
+    <string name="workout_figure_stride">Довжина кроку</string>
+    <string name="workout_figure_best_km">Найшвидший км (км %1$d)</string>
+    <string name="workout_figure_second_half">Друга половина</string>
+    <string name="workout_figure_decoupling">Роз\'єднання</string>
+    <string name="workout_figure_sweat">Втрата поту</string>
 </resources>

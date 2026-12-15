@@ -4309,4 +4309,13 @@
     <string name="activity_run_dynamics_guide_forearm">Der Winkel deines Unterarms zur Waagerechten. Ein Ellbogen um 90° gebeugt hält den Unterarm nahe der Waagerechten und den Schwung leicht; ein tiefer Unterarm verlängert den Schwung, ein hoher verspannt die Schultern.</string>
     <string name="activity_run_dynamics_guide_impact_balance" formatted="false">Der Unterschied der Landekraft zwischen deinen beiden Seiten (welche Seite welche ist, ist nicht bekannt). Unter 5 % ist ausgeglichen. Bleibt er höher, kann eine alte Verletzung oder ein schwächeres Bein dahinterstecken: einbeinige Übungen wie Step-ups, Ausfallschritte und einbeinige Kniebeugen gleichen ihn über Wochen aus.</string>
     <string name="activity_run_dynamics_guide_contact_balance" formatted="false">Der Unterschied der Bodenkontaktzeit zwischen deinen beiden Seiten. Unter 5 % ist ausgeglichen. Eine schräge Straße oder die Kurve einer Bahn erhöhen ihn eine Weile; bleibt er auf ebenem Boden hoch, stärke das schwächere Bein mit einbeinigen Übungen.</string>
+    <string name="workout_figures_title">Trainingswerte</string>
+    <string name="workout_figure_max_hr">Max. Herzfrequenz</string>
+    <string name="workout_figure_trimp">Trainingslast (TRIMP)</string>
+    <string name="workout_figure_power">Leistung (geschätzt)</string>
+    <string name="workout_figure_stride">Schrittlänge</string>
+    <string name="workout_figure_best_km">Schnellster km (km %1$d)</string>
+    <string name="workout_figure_second_half">Zweite Hälfte</string>
+    <string name="workout_figure_decoupling">Entkopplung</string>
+    <string name="workout_figure_sweat">Schweißverlust</string>
 </resources>

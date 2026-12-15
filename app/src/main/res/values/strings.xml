@@ -4371,4 +4371,13 @@
     <string name="activity_run_dynamics_guide_forearm">The angle of your forearm from horizontal. An elbow bent at about 90° keeps the forearm near horizontal and the swing easy; a low forearm lengthens the swing, a high one tenses the shoulders.</string>
     <string name="activity_run_dynamics_guide_impact_balance" formatted="false">The difference in landing force between your two sides (which side is which is not known). Under 5 % is even. If it stays higher, an old injury or a weaker leg may be behind it: single-leg exercises such as step-ups, lunges and single-leg squats even it out over weeks.</string>
     <string name="activity_run_dynamics_guide_contact_balance" formatted="false">The difference in ground contact between your two sides. Under 5 % is even. A cambered road or the bend of a track raises it for a while; if it stays high on flat ground, strengthen the weaker leg with single-leg exercises.</string>
+    <string name="workout_figures_title">Training figures</string>
+    <string name="workout_figure_max_hr">Max heart rate</string>
+    <string name="workout_figure_trimp">Training load (TRIMP)</string>
+    <string name="workout_figure_power">Power (estimated)</string>
+    <string name="workout_figure_stride">Stride length</string>
+    <string name="workout_figure_best_km">Fastest km (km %1$d)</string>
+    <string name="workout_figure_second_half">Second half</string>
+    <string name="workout_figure_decoupling">Decoupling</string>
+    <string name="workout_figure_sweat">Sweat loss</string>
 </resources>

@@ -4364,4 +4364,13 @@
     <string name="activity_run_dynamics_guide_forearm">前腕の水平からの角度。肘を約90°に曲げると前腕がほぼ水平になり、腕振りが楽になります。前腕が下がると振りが長くなり、上がりすぎると肩に力が入ります。</string>
     <string name="activity_run_dynamics_guide_impact_balance" formatted="false">左右の着地の強さの差(どちらがどちらかは分かりません)。5 %未満なら左右均等です。高いままなら、古いけがや弱い方の脚が原因かもしれません。ステップアップ、ランジ、片脚スクワットなどの片脚トレーニングで数週間かけて整います。</string>
     <string name="activity_run_dynamics_guide_contact_balance" formatted="false">左右の接地時間の差。5 %未満なら左右均等です。傾いた道やトラックのカーブでは一時的に上がります。平らな場所でも高いままなら、片脚トレーニングで弱い方の脚を鍛えましょう。</string>
+    <string name="workout_figures_title">トレーニングの数値</string>
+    <string name="workout_figure_max_hr">最大心拍数</string>
+    <string name="workout_figure_trimp">トレーニング負荷（TRIMP）</string>
+    <string name="workout_figure_power">パワー（推定）</string>
+    <string name="workout_figure_stride">ストライド</string>
+    <string name="workout_figure_best_km">最速の1 km（%1$d km目）</string>
+    <string name="workout_figure_second_half">後半</string>
+    <string name="workout_figure_decoupling">デカップリング</string>
+    <string name="workout_figure_sweat">発汗量</string>
 </resources>

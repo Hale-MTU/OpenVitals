@@ -4380,4 +4380,13 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="activity_run_dynamics_guide_forearm">O ángulo do antebrazo respecto á horizontal. Un cóbado flexionado uns 90° mantén o antebrazo case horizontal e o braceo doado; un antebrazo baixo alonga o braceo, un alto tensa os ombreiros.</string>
     <string name="activity_run_dynamics_guide_impact_balance" formatted="false">A diferenza de forza de apoio entre os teus dous lados (non se sabe cal é cal). Por debaixo do 5 % é equilibrado. Se se mantén máis alta, pode deberse a unha lesión antiga ou a unha perna máis feble: exercicios a unha perna como subidas ao caixón, zancadas e agachamentos a unha perna igualana en semanas.</string>
     <string name="activity_run_dynamics_guide_contact_balance" formatted="false">A diferenza de tempo de contacto entre os teus dous lados. Por debaixo do 5 % é equilibrado. Unha estrada peraltada ou a curva dunha pista sóbena un anaco; se segue alta en chan, fortalece a perna máis feble con exercicios a unha perna.</string>
+    <string name="workout_figures_title">Valores do adestramento</string>
+    <string name="workout_figure_max_hr">Frecuencia cardíaca máx.</string>
+    <string name="workout_figure_trimp">Carga de adestramento (TRIMP)</string>
+    <string name="workout_figure_power">Potencia (estimada)</string>
+    <string name="workout_figure_stride">Lonxitude da zancada</string>
+    <string name="workout_figure_best_km">Km máis rápido (km %1$d)</string>
+    <string name="workout_figure_second_half">Segunda metade</string>
+    <string name="workout_figure_decoupling">Desacoplamento</string>
+    <string name="workout_figure_sweat">Perda de suor</string>
 </resources>

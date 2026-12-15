@@ -4349,4 +4349,13 @@
     <string name="activity_run_dynamics_guide_forearm">O ângulo do antebraço em relação à horizontal. Um cotovelo dobrado a cerca de 90° mantém o antebraço quase horizontal e a oscilação fácil; um antebraço baixo alonga a oscilação, um alto tensiona os ombros.</string>
     <string name="activity_run_dynamics_guide_impact_balance" formatted="false">A diferença de força de apoio entre os dois lados (não se sabe qual é qual). Abaixo de 5 % é equilibrado. Se se mantiver mais alta, pode dever-se a uma lesão antiga ou a uma perna mais fraca: exercícios a uma perna como subidas ao banco, afundos e agachamentos a uma perna equilibram-na em semanas.</string>
     <string name="activity_run_dynamics_guide_contact_balance" formatted="false">A diferença de tempo de contacto entre os dois lados. Abaixo de 5 % é equilibrado. Uma estrada inclinada ou a curva de uma pista aumentam-na durante algum tempo; se continuar alta em terreno plano, fortaleça a perna mais fraca com exercícios a uma perna.</string>
+    <string name="workout_figures_title">Valores do treino</string>
+    <string name="workout_figure_max_hr">Frequência cardíaca máx.</string>
+    <string name="workout_figure_trimp">Carga de treino (TRIMP)</string>
+    <string name="workout_figure_power">Potência (estimada)</string>
+    <string name="workout_figure_stride">Comprimento da passada</string>
+    <string name="workout_figure_best_km">Km mais rápido (km %1$d)</string>
+    <string name="workout_figure_second_half">Segunda metade</string>
+    <string name="workout_figure_decoupling">Desacoplamento</string>
+    <string name="workout_figure_sweat">Perda de suor</string>
 </resources>

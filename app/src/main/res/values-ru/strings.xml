@@ -4402,4 +4402,13 @@
     <string name="activity_run_dynamics_guide_forearm">Угол предплечья относительно горизонтали. Локоть, согнутый примерно на 90°, держит предплечье почти горизонтально, а мах — лёгким; низко опущенное предплечье удлиняет мах, высоко поднятое зажимает плечи.</string>
     <string name="activity_run_dynamics_guide_impact_balance" formatted="false">Разница в силе приземления между двумя сторонами (какая из них какая, неизвестно). Ниже 5 % — равномерно. Если она остаётся выше, причиной может быть старая травма или более слабая нога: упражнения на одной ноге — зашагивания, выпады и приседания на одной ноге — выравнивают её за несколько недель.</string>
     <string name="activity_run_dynamics_guide_contact_balance" formatted="false">Разница во времени контакта с землёй между двумя сторонами. Ниже 5 % — равномерно. Дорога с уклоном или вираж стадиона на время её повышают; если она остаётся высокой на ровном месте, укрепляйте более слабую ногу упражнениями на одной ноге.</string>
+    <string name="workout_figures_title">Показатели тренировки</string>
+    <string name="workout_figure_max_hr">Макс. пульс</string>
+    <string name="workout_figure_trimp">Тренировочная нагрузка (TRIMP)</string>
+    <string name="workout_figure_power">Мощность (оценка)</string>
+    <string name="workout_figure_stride">Длина шага</string>
+    <string name="workout_figure_best_km">Самый быстрый км (км %1$d)</string>
+    <string name="workout_figure_second_half">Вторая половина</string>
+    <string name="workout_figure_decoupling">Расхождение</string>
+    <string name="workout_figure_sweat">Потеря пота</string>
 </resources>

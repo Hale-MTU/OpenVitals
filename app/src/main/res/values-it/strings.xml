@@ -4352,4 +4352,13 @@
     <string name="activity_run_dynamics_guide_forearm">L\'angolo dell\'avambraccio rispetto all\'orizzontale. Un gomito piegato a circa 90° tiene l\'avambraccio quasi orizzontale e l\'oscillazione facile; un avambraccio basso allunga l\'oscillazione, uno alto irrigidisce le spalle.</string>
     <string name="activity_run_dynamics_guide_impact_balance" formatted="false">La differenza di forza d\'appoggio tra i due lati (non si sa quale sia quale). Sotto il 5 % è equilibrato. Se resta più alta, può dipendere da un vecchio infortunio o da una gamba più debole: esercizi su una gamba come step-up, affondi e squat monopodalici la riequilibrano in qualche settimana.</string>
     <string name="activity_run_dynamics_guide_contact_balance" formatted="false">La differenza di tempo di contatto tra i due lati. Sotto il 5 % è equilibrato. Una strada inclinata o la curva di una pista la alzano per un po\'; se resta alta in piano, rinforza la gamba più debole con esercizi su una gamba.</string>
+    <string name="workout_figures_title">Valori dell\'allenamento</string>
+    <string name="workout_figure_max_hr">Frequenza cardiaca max</string>
+    <string name="workout_figure_trimp">Carico di allenamento (TRIMP)</string>
+    <string name="workout_figure_power">Potenza (stimata)</string>
+    <string name="workout_figure_stride">Lunghezza del passo</string>
+    <string name="workout_figure_best_km">Km più veloce (km %1$d)</string>
+    <string name="workout_figure_second_half">Seconda metà</string>
+    <string name="workout_figure_decoupling">Disaccoppiamento</string>
+    <string name="workout_figure_sweat">Perdita di sudore</string>
 </resources>

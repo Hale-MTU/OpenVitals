@@ -4297,4 +4297,13 @@
     <string name="activity_run_dynamics_guide_forearm">前臂与水平面的夹角。肘部弯曲约 90° 时前臂接近水平,摆臂轻松;前臂过低会拉长摆臂,过高会使肩膀紧张。</string>
     <string name="activity_run_dynamics_guide_impact_balance" formatted="false">左右两侧着地力量的差异(无法得知哪侧是哪侧)。低于 5 % 为均衡。如果一直较高,可能源于旧伤或一侧腿较弱:台阶登步、弓步和单腿深蹲等单腿练习可在数周内使其均衡。</string>
     <string name="activity_run_dynamics_guide_contact_balance" formatted="false">左右两侧触地时间的差异。低于 5 % 为均衡。路面倾斜或跑道弯道会使其暂时升高;如果在平地上仍然较高,请用单腿练习加强较弱的那条腿。</string>
+    <string name="workout_figures_title">训练数据</string>
+    <string name="workout_figure_max_hr">最大心率</string>
+    <string name="workout_figure_trimp">训练负荷（TRIMP）</string>
+    <string name="workout_figure_power">功率（估算）</string>
+    <string name="workout_figure_stride">步幅</string>
+    <string name="workout_figure_best_km">最快一公里（第 %1$d 公里）</string>
+    <string name="workout_figure_second_half">后半程</string>
+    <string name="workout_figure_decoupling">解耦</string>
+    <string name="workout_figure_sweat">出汗量</string>
 </resources>

@@ -4309,4 +4309,13 @@
     <string name="activity_run_dynamics_guide_forearm">Kyynärvarren kulma vaakatasosta. Noin 90° koukistettu kyynärpää pitää kyynärvarren lähes vaakasuorassa ja heilahduksen kevyenä; alas roikkuva kyynärvarsi pidentää heilahdusta, ylös nostettu jännittää hartioita.</string>
     <string name="activity_run_dynamics_guide_impact_balance" formatted="false">Alastulon voiman ero kahden puolesi välillä (kumpi on kumpi, ei tiedetä). Alle 5 % on tasainen. Jos se pysyy suurempana, taustalla voi olla vanha vamma tai heikompi jalka: yhden jalan liikkeet, kuten askelnousut, askelkyykyt ja yhden jalan kyykyt, tasoittavat sitä viikoissa.</string>
     <string name="activity_run_dynamics_guide_contact_balance" formatted="false">Maakosketusajan ero kahden puolesi välillä. Alle 5 % on tasainen. Kallistunut tie tai radan kaarre nostaa sitä hetkeksi; jos se pysyy korkeana tasaisella, vahvista heikompaa jalkaa yhden jalan liikkeillä.</string>
+    <string name="workout_figures_title">Harjoituksen arvot</string>
+    <string name="workout_figure_max_hr">Maksimisyke</string>
+    <string name="workout_figure_trimp">Harjoituskuorma (TRIMP)</string>
+    <string name="workout_figure_power">Teho (arvio)</string>
+    <string name="workout_figure_stride">Askelpituus</string>
+    <string name="workout_figure_best_km">Nopein km (km %1$d)</string>
+    <string name="workout_figure_second_half">Toinen puolisko</string>
+    <string name="workout_figure_decoupling">Irtikytkeytyminen</string>
+    <string name="workout_figure_sweat">Hikoiluhävikki</string>
 </resources>

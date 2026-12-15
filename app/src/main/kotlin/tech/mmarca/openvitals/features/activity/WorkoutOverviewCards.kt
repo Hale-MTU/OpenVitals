@@ -62,6 +62,40 @@ internal fun WorkoutKeyStats(workout: ExerciseData, unitFormatter: UnitFormatter
     InsightStatGrid(stats = stats, modifier = modifier)
 }
 
+/**
+ * The figures beyond the key four: the VO2 max the watch measured in the session, and what OpenWatch
+ * wrote into the notes (highest heart rate, training load, the run's analysis, sweat loss). Nothing
+ * when there is none of them.
+ */
+@Composable
+internal fun WorkoutFiguresCard(
+    figures: WatchWorkoutFigures?,
+    vo2Max: Double?,
+    unitFormatter: UnitFormatter,
+    modifier: Modifier = Modifier,
+) {
+    val locale = LocalLocale.current.platformLocale
+    val cells = buildList {
+        vo2Max?.let { add(stringResource(R.string.metric_vo2_max) to String.format(locale, "%.1f", it)) }
+        figures?.maxHeartRateBpm?.let { add(stringResource(R.string.workout_figure_max_hr) to unitFormatter.heartRate(it.toLong()).text) }
+        figures?.trimp?.let { add(stringResource(R.string.workout_figure_trimp) to it.toString()) }
+        figures?.estimatedPowerWatts?.let { add(stringResource(R.string.workout_figure_power) to "$it W") }
+        figures?.strideMeters?.let { add(stringResource(R.string.workout_figure_stride) to String.format(locale, "%.2f m", it)) }
+        val best = figures?.bestKm
+        val bestPace = figures?.bestKmPaceSeconds
+        if (best != null && bestPace != null) {
+            add(stringResource(R.string.workout_figure_best_km, best) to String.format(locale, "%d:%02d /km", bestPace / 60, bestPace % 60))
+        }
+        figures?.secondHalfDeltaSeconds?.let { add(stringResource(R.string.workout_figure_second_half) to String.format(locale, "%+d s/km", it)) }
+        figures?.decouplingPercent?.let { add(stringResource(R.string.workout_figure_decoupling) to String.format(locale, "%.1f %%", it)) }
+        figures?.sweatLossMl?.let { add(stringResource(R.string.workout_figure_sweat) to "$it ml") }
+    }
+    if (cells.isEmpty()) return
+    DetailSectionCard(title = stringResource(R.string.workout_figures_title), modifier = modifier) {
+        FigureGrid(cells)
+    }
+}
+
 /** How a figure is shown: its label and the value in the user's units. */
 private data class FigureText(@StringRes val label: Int, val show: (Double) -> String)
 

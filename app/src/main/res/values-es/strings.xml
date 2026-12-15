@@ -4355,4 +4355,13 @@
     <string name="activity_run_dynamics_guide_forearm">El ángulo del antebrazo respecto a la horizontal. Un codo flexionado unos 90° mantiene el antebrazo casi horizontal y el braceo fácil; un antebrazo bajo alarga el braceo, uno alto tensa los hombros.</string>
     <string name="activity_run_dynamics_guide_impact_balance" formatted="false">La diferencia de fuerza de apoyo entre tus dos lados (no se sabe cuál es cuál). Por debajo del 5 % es equilibrado. Si se mantiene más alta, puede deberse a una lesión antigua o a una pierna más débil: ejercicios a una pierna como subidas al cajón, zancadas y sentadillas a una pierna la igualan en semanas.</string>
     <string name="activity_run_dynamics_guide_contact_balance" formatted="false">La diferencia de tiempo de contacto entre tus dos lados. Por debajo del 5 % es equilibrado. Una carretera peraltada o la curva de una pista la suben un rato; si sigue alta en llano, fortalece la pierna más débil con ejercicios a una pierna.</string>
+    <string name="workout_figures_title">Datos del entrenamiento</string>
+    <string name="workout_figure_max_hr">Frecuencia cardiaca máx.</string>
+    <string name="workout_figure_trimp">Carga de entrenamiento (TRIMP)</string>
+    <string name="workout_figure_power">Potencia (estimada)</string>
+    <string name="workout_figure_stride">Longitud de zancada</string>
+    <string name="workout_figure_best_km">Km más rápido (km %1$d)</string>
+    <string name="workout_figure_second_half">Segunda mitad</string>
+    <string name="workout_figure_decoupling">Desacoplamiento</string>
+    <string name="workout_figure_sweat">Pérdida de sudor</string>
 </resources>

@@ -3643,4 +3643,13 @@
     <string name="activity_run_dynamics_guide_forearm">Η γωνία του πήχη από την οριζόντια. Ένας αγκώνας λυγισμένος περίπου 90° κρατά τον πήχη σχεδόν οριζόντιο και την αιώρηση εύκολη· ένας χαμηλός πήχης μακραίνει την αιώρηση, ένας ψηλός σφίγγει τους ώμους.</string>
     <string name="activity_run_dynamics_guide_impact_balance" formatted="false">Η διαφορά στη δύναμη προσγείωσης ανάμεσα στις δύο πλευρές σας (ποια είναι ποια δεν είναι γνωστό). Κάτω από 5 % είναι ισορροπημένο. Αν μένει υψηλότερη, μπορεί να φταίει ένας παλιός τραυματισμός ή ένα πιο αδύναμο πόδι: ασκήσεις με το ένα πόδι, όπως ανεβάσματα σε σκαλί, προβολές και καθίσματα στο ένα πόδι, την εξισορροπούν μέσα σε εβδομάδες.</string>
     <string name="activity_run_dynamics_guide_contact_balance" formatted="false">Η διαφορά στον χρόνο επαφής με το έδαφος ανάμεσα στις δύο πλευρές σας. Κάτω από 5 % είναι ισορροπημένο. Ένας κεκλιμένος δρόμος ή η στροφή ενός στίβου την ανεβάζουν για λίγο· αν μένει υψηλή σε επίπεδο έδαφος, δυναμώστε το πιο αδύναμο πόδι με ασκήσεις στο ένα πόδι.</string>
+    <string name="workout_figures_title">Τιμές προπόνησης</string>
+    <string name="workout_figure_max_hr">Μέγ. καρδιακός ρυθμός</string>
+    <string name="workout_figure_trimp">Προπονητικό φορτίο (TRIMP)</string>
+    <string name="workout_figure_power">Ισχύς (εκτίμηση)</string>
+    <string name="workout_figure_stride">Μήκος διασκελισμού</string>
+    <string name="workout_figure_best_km">Ταχύτερο χλμ. (χλμ. %1$d)</string>
+    <string name="workout_figure_second_half">Δεύτερο μισό</string>
+    <string name="workout_figure_decoupling">Αποσύζευξη</string>
+    <string name="workout_figure_sweat">Απώλεια ιδρώτα</string>
 </resources>

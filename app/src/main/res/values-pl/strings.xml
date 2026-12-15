@@ -4401,4 +4401,13 @@
     <string name="activity_run_dynamics_guide_forearm">Kąt przedramienia względem poziomu. Łokieć zgięty pod kątem około 90° utrzymuje przedramię blisko poziomu i lekki wymach; nisko opuszczone przedramię wydłuża wymach, wysoko uniesione napina barki.</string>
     <string name="activity_run_dynamics_guide_impact_balance" formatted="false">Różnica siły lądowania między twoimi dwiema stronami (nie wiadomo, która jest która). Poniżej 5 % to równowaga. Jeśli utrzymuje się wyżej, przyczyną może być dawna kontuzja lub słabsza noga: ćwiczenia na jednej nodze, takie jak wejścia na skrzynię, wykroki i przysiady na jednej nodze, wyrównują ją w ciągu tygodni.</string>
     <string name="activity_run_dynamics_guide_contact_balance" formatted="false">Różnica czasu kontaktu z podłożem między twoimi dwiema stronami. Poniżej 5 % to równowaga. Pochylona droga lub łuk bieżni podnoszą ją na jakiś czas; jeśli zostaje wysoka na płaskim terenie, wzmacniaj słabszą nogę ćwiczeniami na jednej nodze.</string>
+    <string name="workout_figures_title">Wartości treningu</string>
+    <string name="workout_figure_max_hr">Maks. tętno</string>
+    <string name="workout_figure_trimp">Obciążenie treningowe (TRIMP)</string>
+    <string name="workout_figure_power">Moc (szacowana)</string>
+    <string name="workout_figure_stride">Długość kroku</string>
+    <string name="workout_figure_best_km">Najszybszy km (km %1$d)</string>
+    <string name="workout_figure_second_half">Druga połowa</string>
+    <string name="workout_figure_decoupling">Rozprzężenie</string>
+    <string name="workout_figure_sweat">Utrata potu</string>
 </resources>
