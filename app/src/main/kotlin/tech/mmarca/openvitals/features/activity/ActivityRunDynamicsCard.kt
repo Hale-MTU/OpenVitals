@@ -38,16 +38,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import java.time.Duration
+import java.time.Instant
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.roundToInt
 import tech.mmarca.healthcalculations.insights.DynamicsMinute
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.ui.components.ChartBandSpan
 import tech.mmarca.openvitals.ui.components.ChartGuideLine
+import tech.mmarca.openvitals.ui.components.ChartXAxisWithYAxis
 import tech.mmarca.openvitals.ui.components.DetailSectionCard
 import tech.mmarca.openvitals.ui.components.MetricLinePlot
-import tech.mmarca.openvitals.ui.components.MetricLinePlotPoint
+import tech.mmarca.openvitals.ui.components.SessionAxis
+import tech.mmarca.openvitals.ui.components.SessionAxisLabels
+import tech.mmarca.openvitals.ui.components.SessionPause
+import tech.mmarca.openvitals.ui.components.formatElapsedChartLabel
 import tech.mmarca.openvitals.ui.theme.Emphasis
 import tech.mmarca.openvitals.ui.theme.Radii
 import tech.mmarca.openvitals.ui.theme.Spacing
@@ -61,7 +66,15 @@ import tech.mmarca.openvitals.ui.theme.WorkoutColor
  * wrist, not a foot pod's.
  */
 @Composable
-internal fun ActivityRunDynamicsCard(dynamics: ActivityRunDynamics, modifier: Modifier = Modifier) {
+internal fun ActivityRunDynamicsCard(
+    dynamics: ActivityRunDynamics,
+    sessionStart: Instant,
+    sessionEnd: Instant,
+    modifier: Modifier = Modifier,
+    pauses: List<SessionPause> = emptyList(),
+) {
+    // The axis counts only moving time, as the session's other charts do.
+    val axis = remember(sessionStart, sessionEnd, pauses) { SessionAxis(start = sessionStart, end = sessionEnd, pauses = pauses) }
     val run = dynamics.summary
     val usual = dynamics.usual
     DetailSectionCard(title = stringResource(R.string.activity_run_dynamics_title), modifier = modifier) {
@@ -82,7 +95,7 @@ internal fun ActivityRunDynamicsCard(dynamics: ActivityRunDynamics, modifier: Mo
         val figures = RunDynamicsFigure.entries.mapNotNull { figure -> figure.value(run)?.let { figure to it } }
         figures.forEachIndexed { index, (figure, value) ->
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = Emphasis.fill))
-            FigureRow(figure, value, usual?.let(figure.value), dynamics.minutes)
+            FigureRow(figure, value, usual?.let(figure.value), dynamics.minutes, sessionEnd, axis)
         }
         Text(
             text = stringResource(R.string.activity_run_dynamics_guide_note),
@@ -99,7 +112,14 @@ internal fun ActivityRunDynamicsCard(dynamics: ActivityRunDynamics, modifier: Mo
 
 /** One figure: its name and value and a chip that says whether it is in the guide range; a tap opens its chart and advice. */
 @Composable
-private fun FigureRow(figure: RunDynamicsFigure, value: Double, usual: Double?, minutes: List<DynamicsMinute>) {
+private fun FigureRow(
+    figure: RunDynamicsFigure,
+    value: Double,
+    usual: Double?,
+    minutes: List<DynamicsMinute>,
+    sessionEnd: Instant,
+    axis: SessionAxis,
+) {
     var open by rememberSaveable(figure) { mutableStateOf(false) }
     val label = stringResource(figure.label)
     val shown = runDynamicsValue(value, usual, figure.format, figure.unit, LocalLocale.current.platformLocale)
@@ -124,7 +144,7 @@ private fun FigureRow(figure: RunDynamicsFigure, value: Double, usual: Double?, 
         }
         AnimatedVisibility(visible = open) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                FigureChart(figure, minutes, mean = value, title = label)
+                FigureChart(figure, minutes, sessionEnd, axis, mean = value, title = label)
                 Text(
                     text = stringResource(figure.guide),
                     style = MaterialTheme.typography.bodyMedium,
@@ -157,32 +177,35 @@ private fun TargetChip(figure: RunDynamicsFigure, target: ClosedFloatingPointRan
 }
 
 /**
- * The figure minute by minute: the guide range shaded behind the line, the run's average [mean] as
- * a dashed line. Nothing with fewer than two minutes that have the figure.
+ * The figure minute by minute along the session: the guide range shaded behind the line, the run's
+ * average [mean] as a dashed line. A minute the watch left out (a walk break, a stop) breaks the
+ * line. Nothing with fewer than two minutes that have the figure.
  */
 @Composable
-private fun FigureChart(figure: RunDynamicsFigure, minutes: List<DynamicsMinute>, mean: Double, title: String) {
+private fun FigureChart(
+    figure: RunDynamicsFigure,
+    minutes: List<DynamicsMinute>,
+    sessionEnd: Instant,
+    axis: SessionAxis,
+    mean: Double,
+    title: String,
+) {
     val locale = LocalLocale.current.platformLocale
-    val first = minutes.firstOrNull()?.minuteStart?.toEpochMilli() ?: return
-    val span = (minutes.last().minuteStart.toEpochMilli() - first).coerceAtLeast(1L).toFloat()
-    val points = remember(minutes, figure) {
-        minutes.mapNotNull { minute ->
-            figure.minute(minute)?.let { MetricLinePlotPoint((minute.minuteStart.toEpochMilli() - first) / span, it) }
-        }
-    }
-    if (points.size < 2) return
+    val sorted = remember(minutes, figure, sessionEnd) { runDynamicsPoints(minutes, figure, sessionEnd) }
+    if (sorted.size < 2) return
+    val points = remember(sorted, axis) { sessionPlotPoints(sorted, axis::fractionOf, RunDynamicsMinuteGap) }
     val target = figure.target
     val band = remember(points, target) {
         target?.let { range -> points.map { ChartBandSpan(it.xFraction, range.start, range.endInclusive) } }.orEmpty()
     }
-    val axis = remember(points, mean) { figure.axisRange(points.map { it.value } + mean) }
+    val range = remember(sorted, mean) { figure.axisRange(sorted.map { it.second } + mean) }
     val meanColor = MaterialTheme.colorScheme.onSurface
     val format = { v: Double -> String.format(locale, figure.format, v) + unitSuffix(figure.unit) }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         MetricLinePlot(
             points = points,
-            minValue = axis.start,
-            maxValue = axis.endInclusive,
+            minValue = range.start,
+            maxValue = range.endInclusive,
             accentColor = WorkoutColor,
             chartHeight = ChartHeight,
             valueFormatter = format,
@@ -191,8 +214,9 @@ private fun FigureChart(figure: RunDynamicsFigure, minutes: List<DynamicsMinute>
             guides = listOf(ChartGuideLine(mean, meanColor)),
             band = band,
             title = title,
-            scrubLabel = { point -> format(point.value) to "${(point.xFraction * span / 60_000f).roundToInt() + 1}′" },
+            scrubLabel = { point -> format(point.value) to formatElapsedChartLabel(axis.elapsedAt(point.xFraction)) },
         )
+        ChartXAxisWithYAxis { SessionAxisLabels(axis = axis) }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.lg), verticalAlignment = Alignment.CenterVertically) {
             if (target != null) LegendBand(stringResource(R.string.activity_run_dynamics_legend_guide))
             LegendDash(meanColor, stringResource(R.string.activity_run_dynamics_legend_mean))
@@ -230,6 +254,9 @@ private fun LegendItem(label: String, mark: DrawScope.() -> Unit) {
 
 /** The guide range's shade in the legend. */
 private const val BandAlpha = Emphasis.subtle
+
+/** Points of whole minutes lie a minute apart: more than this between two is a minute left out. */
+private val RunDynamicsMinuteGap: Duration = Duration.ofSeconds(90)
 
 /** Each figure's chart: short, as it opens inside the list. */
 private val ChartHeight = 120.dp

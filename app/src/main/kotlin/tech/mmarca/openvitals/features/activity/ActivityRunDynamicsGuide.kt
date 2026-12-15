@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import kotlin.math.max
 import tech.mmarca.healthcalculations.insights.DynamicsMinute
 import tech.mmarca.healthcalculations.insights.DynamicsSummary
+import java.time.Instant
 import tech.mmarca.openvitals.R
 
 /**
@@ -56,3 +57,17 @@ internal enum class RunDynamicsFigure(
         return max(floor, low - margin)..(high + margin)
     }
 }
+
+/**
+ * The points of [figure] over [minutes], the minutes it has no value for left out. A minute's value
+ * is its median, so it is drawn at the minute's middle, the last one no later than [sessionEnd].
+ */
+internal fun runDynamicsPoints(
+    minutes: List<DynamicsMinute>,
+    figure: RunDynamicsFigure,
+    sessionEnd: Instant,
+): List<Pair<Instant, Double>> =
+    minutes.sortedBy { it.minuteStart }.mapNotNull { minute ->
+        val middle = minute.minuteStart.plusSeconds(30).let { if (it.isAfter(sessionEnd)) sessionEnd else it }
+        figure.minute(minute)?.let { middle to it }
+    }

@@ -67,9 +67,9 @@ class ActivityRunDynamicsTest {
         val end = Instant.ofEpochMilli(140_000)
 
         // The last minute's middle would pass the session's end, so it sits on it.
-        assertEquals(listOf(30_000L, 90_000L, 140_000L), runDynamicsPoints(minutes, RunDynamicsChartFigure.CADENCE, end).map { it.first.toEpochMilli() })
-        assertEquals(listOf(240.0, 238.0), runDynamicsPoints(minutes, RunDynamicsChartFigure.CONTACT, end).map { it.second })
-        assertEquals(emptyList<Any>(), runDynamicsPoints(minutes, RunDynamicsChartFigure.FLIGHT, end))
+        assertEquals(listOf(30_000L, 90_000L, 140_000L), runDynamicsPoints(minutes, RunDynamicsFigure.CADENCE, end).map { it.first.toEpochMilli() })
+        assertEquals(listOf(240.0, 238.0), runDynamicsPoints(minutes, RunDynamicsFigure.CONTACT, end).map { it.second })
+        assertEquals(emptyList<Any>(), runDynamicsPoints(minutes, RunDynamicsFigure.FLIGHT, end))
     }
 
     @Test
@@ -82,18 +82,5 @@ class ActivityRunDynamicsTest {
 
         assertEquals(2, dynamics.minutes.size)
         assertEquals(161.0, dynamics.summary.cadenceSpm, 1e-9)
-    }
-
-    @Test
-    fun `the cadence is charted once, by Health Connect's own step cadence where there is one`() {
-        assertEquals(false, RunDynamicsChartFigure.CADENCE in runDynamicsChartFigures(hasStepCadenceChart = true))
-        assertEquals(RunDynamicsChartFigure.entries, runDynamicsChartFigures(hasStepCadenceChart = false))
-    }
-
-    @Test
-    fun `a figure is shown with its unit, the degree and percent sign close to the number`() {
-        assertEquals("151 spm", RunDynamicsChartFigure.CADENCE.format(151.2, Locale.US))
-        assertEquals("3.4%", RunDynamicsChartFigure.STEP_VARIABILITY.format(3.42, Locale.US))
-        assertEquals("47°", RunDynamicsChartFigure.SWING.format(46.6, Locale.US))
     }
 }
