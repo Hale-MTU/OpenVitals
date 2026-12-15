@@ -4278,11 +4278,15 @@
     <string name="workout_goal_missed">Ei saavutettu</string>
     <string name="workout_goal_zone_share">%1$d%% ajasta kului alueella %2$d.</string>
     <string name="recording_goal_title">Tavoite</string>
+    <string name="recording_goal_hard">Kovaa</string>
+    <string name="recording_goal_easy">Kevyttä</string>
+    <string name="recording_goal_time">Aika</string>
+    <string name="recording_goal_kind_zone">Alue</string>
+    <string name="recording_goal_kind_pace">Tahti</string>
+    <string name="recording_goal_kind_interval">Intervallit</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>
     <string name="recording_goal_progress">Tavoite %1$d%%</string>
-    <string name="recording_goal_pace">%1$d km %2$d minuutissa</string>
-    <string name="recording_goal_interval">%1$d × %2$d s kovaa, %3$d s kevyttä</string>
     <string name="recording_interval_work">Kovaa %1$d · %2$s</string>
     <string name="recording_interval_rest">Kevyttä %1$d · %2$s</string>
     <string name="recording_pace_ahead">%1$s edellä</string>

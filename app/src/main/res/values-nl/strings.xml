@@ -4275,11 +4275,15 @@
     <string name="workout_goal_missed">Niet behaald</string>
     <string name="workout_goal_zone_share">%1$d%% van de tijd zat je in zone %2$d.</string>
     <string name="recording_goal_title">Doel</string>
+    <string name="recording_goal_hard">Hard</string>
+    <string name="recording_goal_easy">Rustig</string>
+    <string name="recording_goal_time">Tijd</string>
+    <string name="recording_goal_kind_zone">Zone</string>
+    <string name="recording_goal_kind_pace">Tempo</string>
+    <string name="recording_goal_kind_interval">Intervallen</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>
     <string name="recording_goal_progress">Doel %1$d%%</string>
-    <string name="recording_goal_pace">%1$d km in %2$d min</string>
-    <string name="recording_goal_interval">%1$d × %2$d s hard, %3$d s rustig</string>
     <string name="recording_interval_work">Hard %1$d · %2$s</string>
     <string name="recording_interval_rest">Rustig %1$d · %2$s</string>
     <string name="recording_pace_ahead">%1$s voor</string>

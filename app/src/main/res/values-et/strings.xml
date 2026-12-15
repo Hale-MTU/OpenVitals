@@ -4278,11 +4278,15 @@
     <string name="workout_goal_missed">Ei saavutatud</string>
     <string name="workout_goal_zone_share">%1$d%% ajast möödus tsoonis %2$d.</string>
     <string name="recording_goal_title">Eesmärk</string>
+    <string name="recording_goal_hard">Kiire</string>
+    <string name="recording_goal_easy">Rahulik</string>
+    <string name="recording_goal_time">Aeg</string>
+    <string name="recording_goal_kind_zone">Tsoon</string>
+    <string name="recording_goal_kind_pace">Tempo</string>
+    <string name="recording_goal_kind_interval">Intervallid</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>
     <string name="recording_goal_progress">Eesmärk %1$d%%</string>
-    <string name="recording_goal_pace">%1$d km %2$d minutiga</string>
-    <string name="recording_goal_interval">%1$d × %2$d s kiiresti, %3$d s rahulikult</string>
     <string name="recording_interval_work">Kiire %1$d · %2$s</string>
     <string name="recording_interval_rest">Rahulik %1$d · %2$s</string>
     <string name="recording_pace_ahead">%1$s ees</string>

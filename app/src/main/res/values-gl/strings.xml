@@ -4349,11 +4349,15 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="workout_goal_missed">Non cumprido</string>
     <string name="workout_goal_zone_share">Pasaches o %1$d%% do tempo na zona %2$d.</string>
     <string name="recording_goal_title">Obxectivo</string>
+    <string name="recording_goal_hard">Forte</string>
+    <string name="recording_goal_easy">Suave</string>
+    <string name="recording_goal_time">Tempo</string>
+    <string name="recording_goal_kind_zone">Zona</string>
+    <string name="recording_goal_kind_pace">Ritmo</string>
+    <string name="recording_goal_kind_interval">Intervalos</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>
     <string name="recording_goal_progress">Obxectivo %1$d%%</string>
-    <string name="recording_goal_pace">%1$d km en %2$d min</string>
-    <string name="recording_goal_interval">%1$d × %2$d s forte, %3$d s suave</string>
     <string name="recording_interval_work">Forte %1$d · %2$s</string>
     <string name="recording_interval_rest">Suave %1$d · %2$s</string>
     <string name="recording_pace_ahead">%1$s por diante</string>

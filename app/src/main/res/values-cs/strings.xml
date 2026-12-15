@@ -4370,11 +4370,15 @@
     <string name="workout_goal_missed">Nesplněno</string>
     <string name="workout_goal_zone_share">%1$d%% času připadlo na zónu %2$d.</string>
     <string name="recording_goal_title">Cíl</string>
+    <string name="recording_goal_hard">Naplno</string>
+    <string name="recording_goal_easy">Volně</string>
+    <string name="recording_goal_time">Čas</string>
+    <string name="recording_goal_kind_zone">Zóna</string>
+    <string name="recording_goal_kind_pace">Tempo</string>
+    <string name="recording_goal_kind_interval">Intervaly</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>
     <string name="recording_goal_progress">Cíl %1$d%%</string>
-    <string name="recording_goal_pace">%1$d km za %2$d min</string>
-    <string name="recording_goal_interval">%1$d × %2$d s naplno, %3$d s volně</string>
     <string name="recording_interval_work">Naplno %1$d · %2$s</string>
     <string name="recording_interval_rest">Volně %1$d · %2$s</string>
     <string name="recording_pace_ahead">%1$s napřed</string>
