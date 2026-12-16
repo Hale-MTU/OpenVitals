@@ -130,6 +130,9 @@ class DashboardViewModel @Inject constructor(
      */
     private var inFlightLoadDate: LocalDate? = null
 
+    /** The copy changed while a load was reading it: some tiles may show what was there before. */
+    private var copyChangedDuringLoad = false
+
     /** Lets a resume keep the day on screen. Absent without the write count, and then every resume reloads. */
     private val resumeFreshness = writeEpoch?.let { writes ->
         DashboardResumeFreshness({ writes.value + prefs.changeEpoch })
@@ -150,10 +153,14 @@ class DashboardViewModel @Inject constructor(
         val sync = mirrorSync ?: return
         viewModelScope.launch {
             sync.dataChanged.collect {
-                if (inFlightLoadDate == null) forceLoad(_uiState.value.selectedDate, RefreshMode.NORMAL)
+                // A load under way is left to finish, then the day is read again: on a return to the app
+                // the pull often ends before the load does.
+                if (inFlightLoadDate == null) reloadSelectedDay() else copyChangedDuringLoad = true
             }
         }
     }
+
+    private fun reloadSelectedDay() = forceLoad(_uiState.value.selectedDate, RefreshMode.NORMAL)
 
     /** The banner counts down from the deadline; when it passes, the degraded tiles are asked for again. */
     private fun observeRateLimit() {
@@ -345,6 +352,8 @@ class DashboardViewModel @Inject constructor(
         )
         val generation = ++loadGeneration
         inFlightLoadDate = clampedDate
+        // A whole load starting now reads the copy as it is; a partial one still owes the other tiles.
+        if (onlyWidgets == null) copyChangedDuringLoad = false
         val freshnessStamp = resumeFreshness?.begin(clampedDate)
         loadCoordinator.launch(viewModelScope) load@{
             try {
@@ -360,6 +369,7 @@ class DashboardViewModel @Inject constructor(
                 // A superseded job must not clear the newer load's marker.
                 if (isCurrent) inFlightLoadDate = null
             }
+            if (isCurrent && copyChangedDuringLoad) reloadSelectedDay()
         }
     }
 

@@ -2530,6 +2530,19 @@
     <string name="settings_csv_import_role_timestamp">日時</string>
     <string name="settings_csv_import_role_end_timestamp">終了日時</string>
     <string name="settings_csv_import_role_food_name">食品名</string>
+    <string name="settings_csv_import_target_label">インポート先</string>
+    <string name="settings_csv_import_target_foods_hint">各行が保存した食品になり、すぐに記録できます。日付は不要で、栄養の記録には何も追加されません。</string>
+    <string name="settings_csv_import_role_food_amount">食品の量</string>
+    <string name="settings_csv_import_food_amount_hint">その行の栄養素が何グラム分かを示す量です。8 oz のようにセルに単位を書くこともできます。\"1 cup\" のような値は重さがわからないため、その行は取り込まれません。</string>
+    <string name="settings_csv_import_food_default_amount_label">既定の量 (g)</string>
+    <string name="settings_csv_import_food_default_amount_body">行に量が書かれていない場合に、栄養素が何グラム分かを指定します。100 g あたりの値なら 100 にします。</string>
+    <string name="settings_csv_import_unit_ounces">オンス (oz)</string>
+    <string name="settings_csv_import_confirm_foods">%1$s · 各行が保存した食品になります</string>
+    <string name="settings_csv_import_issue_no_food_name">食品名を含む列を選んでください。</string>
+    <string name="settings_csv_import_issue_no_nutrient">栄養素の列を 1 つ以上選んでください。</string>
+    <string name="settings_csv_import_issue_default_food_amount">既定の量を 1～10,000 g で入力してください。</string>
+    <string name="settings_csv_import_reason_missing_food_name">食品名がありません</string>
+    <string name="settings_csv_import_reason_food_amount_not_a_weight">食品の量が重さではありません</string>
     <string name="settings_csv_import_interval_end_hint">各行は日時から「終了日時」列までの期間になります。この列がない場合、1 行は 1 分として扱います。</string>
     <string name="settings_csv_import_metric_weight">体重</string>
     <string name="settings_csv_import_metric_body_fat">体脂肪</string>
@@ -4360,4 +4373,25 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">目標達成</string>
     <string name="recording_goal_voice">目標を達成しました。</string>
+    <string name="activity_run_dynamics_tap_hint">項目をタップすると、グラフとその意味が表示されます。</string>
+    <string name="activity_run_dynamics_legend_mean">このランの平均</string>
+    <string name="activity_run_dynamics_guide_note">すべての人に正しい値はなく、医学的な助言でもありません。同じようなペースとコースのランを、数週間にわたって比べてください。痛みが繰り返すときは専門家に相談してください。</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">1分あたりの歩数です。ペースとともに上がり、すべての人に正しい数字はありません。足が体のかなり前に着地する場合や、走ると膝が痛む場合について、研究では同じペースのまま約5 %増やして数週間続ける方法が試されています。</string>
+    <string name="activity_run_dynamics_guide_contact">それぞれの足が地面についている時間です。速く走るほど短くなります。短いこと自体が良いわけではありません。目標ではなく、自分の走り方の特徴として見てください。</string>
+    <string name="activity_run_dynamics_guide_flight">どちらの足も地面についていない時間です。ペースとともに長くなります。値そのものより、自分のラン同士の変化を参考にしてください。</string>
+    <string name="activity_run_dynamics_guide_variability">一歩ごとの時間のばらつきです。平らな路面を一定に走ると低くなり、トレイル、停止、インターバルでは高くなりますが、走りが悪いわけではありません。同じペースでランの終盤に上がるのは、疲れのサインかもしれません。</string>
+    <string name="activity_run_dynamics_guide_impact">一歩ごとに手首に伝わる衝撃の強さ（g）です。脚にかかる負荷ではなく、けがのリスクを測るものでもありません。同じペースの自分のランと比べてください。上がるのは、脚の疲れやシューズの摩耗のためかもしれません。</string>
+    <string name="activity_run_dynamics_guide_swing">一歩ごとの腕の振り幅です。力の抜けた自然な振りが理想です。終盤に大きく力んだ振りになるのは疲れのサインかもしれません。とても小さい場合は、肩のこわばりや手に何かを持っていることが原因かもしれません。</string>
+    <string name="activity_run_dynamics_guide_forearm">水平に対する前腕の角度です。腕の構え方を表すもので、変化したときにだけ参考になります。</string>
+    <string name="activity_run_dynamics_guide_impact_balance">左右の衝撃の差です。ウォッチはどちらが左か右かを区別できず、着けている腕も差を広げます。ランごとに変わらないなら、おそらくそれがあなたの走り方です。</string>
+    <string name="activity_run_dynamics_guide_contact_balance">左右の接地時間の差です。傾いた道路やトラックのカーブでは一時的に変わります。数週間にわたって大きくなり、片側の痛みもあるときは、理学療法士に見せてください。</string>
+    <string name="workout_figures_title">トレーニングの数値</string>
+    <string name="workout_figure_max_hr">最大心拍数</string>
+    <string name="workout_figure_trimp">トレーニング負荷（TRIMP）</string>
+    <string name="workout_figure_power">パワー（推定）</string>
+    <string name="workout_figure_stride">ストライド</string>
+    <string name="workout_figure_best_km">最速の1 km（%1$d km目）</string>
+    <string name="workout_figure_second_half">後半</string>
+    <string name="workout_figure_decoupling">デカップリング</string>
+    <string name="workout_figure_sweat">発汗量</string>
 </resources>

@@ -183,6 +183,23 @@ class UnitFormatter(
         return DisplayValue(String.format(Locale.US, "%d:%02d", minutes, seconds), unit)
     }
 
+    /** A difference between two paces: [secondsPerKm] below zero is faster. Whole seconds, signed, "0" for none. */
+    fun paceDelta(secondsPerKm: Double): DisplayValue {
+        val (perUnit, unit) = when (unitSystem(UnitQuantity.DISTANCE)) {
+            UnitSystem.METRIC -> secondsPerKm to "s/km"
+            UnitSystem.IMPERIAL -> secondsPerKm * 1.609344 to "s/mi"
+        }
+        val seconds = perUnit.roundToInt()
+        return DisplayValue((if (seconds > 0) "+" else "") + count(seconds), unit)
+    }
+
+    /** A stride: too short for [distance]'s whole metres. */
+    fun strideLength(meters: Double): DisplayValue =
+        when (unitSystem(UnitQuantity.DISTANCE)) {
+            UnitSystem.METRIC -> DisplayValue(decimal(meters, 2), "m")
+            UnitSystem.IMPERIAL -> DisplayValue(decimal(metersToFeet(meters), 2), "ft")
+        }
+
     fun minutes(minutes: Long): DisplayValue = DisplayValue(count(minutes), "min")
 
     fun decimal(value: Double, decimals: Int): String =

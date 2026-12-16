@@ -3,6 +3,7 @@ package tech.mmarca.openvitals.data.repository.dashboard
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import tech.mmarca.healthcalculations.model.ActivityProgressPoint
+import tech.mmarca.openvitals.data.repository.endingAt
 import tech.mmarca.openvitals.domain.model.DailyHydration
 import tech.mmarca.openvitals.domain.model.DashboardQuery
 import tech.mmarca.openvitals.domain.model.DashboardTileDetail
@@ -29,14 +30,30 @@ internal class DashboardTileDetailLoader(
     suspend fun load(query: DashboardQuery, granted: Set<String>): DashboardTileDetails = coroutineScope {
         val wanted = query.tileDetails.filter { it.metric in query.visibleMetrics }
         if (wanted.isEmpty()) return@coroutineScope DashboardTileDetails()
+        // The large tile's second row; without the permission the figure is left out.
+        val withDistance = MetricReadPermissions.readDistancePermission in granted
+        val withActiveCalories = MetricReadPermissions.readActiveCaloriesPermission in granted
+        val wantsSteps = DashboardTileDetail.STEPS_INTRADAY in wanted &&
+            MetricReadPermissions.readStepsPermission in granted
+        val dayTotals = async {
+            if (wantsSteps) {
+                hc.readDailySteps(
+                    startDate = query.date,
+                    endDate = query.date,
+                    includeDistance = withDistance,
+                    includeActiveCalories = withActiveCalories,
+                ).firstOrNull()
+            } else {
+                null
+            }
+        }
         val steps = async {
-            if (DashboardTileDetail.STEPS_INTRADAY in wanted && MetricReadPermissions.readStepsPermission in granted) {
+            if (wantsSteps) {
                 hc.readActivityProgress(
                     date = query.date,
-                    // The large tile's second row; without the permission the figure is left out.
-                    includeDistance = MetricReadPermissions.readDistancePermission in granted,
+                    includeDistance = withDistance,
                     includeCalories = false,
-                    includeActiveCalories = MetricReadPermissions.readActiveCaloriesPermission in granted,
+                    includeActiveCalories = withActiveCalories,
                     includeWheelchairPushes = false,
                     includeFloors = false,
                     includeElevation = false,
@@ -52,7 +69,7 @@ internal class DashboardTileDetailLoader(
                 null
             }
         }
-        DashboardTileDetails(stepsProgress = steps.await(), hydrationWeek = hydration.await())
+        DashboardTileDetails(stepsProgress = steps.await()?.endingAt(dayTotals.await()), hydrationWeek = hydration.await())
     }
 
     private companion object {

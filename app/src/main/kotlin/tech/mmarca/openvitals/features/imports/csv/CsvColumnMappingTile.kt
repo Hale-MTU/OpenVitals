@@ -33,7 +33,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 /**
  * One CSV column's role and value-interpretation editor. [labelHint] is set
  * for a body position or cuff location column: the words it accepts, and the
- * sampled ones it does not.
+ * sampled ones it does not. [target] decides which roles are offered.
  */
 @Composable
 internal fun CsvColumnMappingTile(
@@ -47,6 +47,8 @@ internal fun CsvColumnMappingTile(
     onSetInterpretation: (CsvValueInterpretation) -> Unit,
     modifier: Modifier = Modifier,
     labelHint: CsvBloodPressureLabelHint? = null,
+    target: CsvImportTarget = CsvImportTarget.HEALTH_CONNECT,
+    onSetFoodAmount: () -> Unit = {},
 ) {
     val spec = mapping.metric?.takeIf { mapping.isMetric }?.let { CsvMetricCatalog[it] }
     val nutrient = mapping.nutrient?.takeIf { mapping.isNutrient }
@@ -54,6 +56,7 @@ internal fun CsvColumnMappingTile(
     val interpretations = spec?.interpretations
         ?: nutrient?.let(::csvNutrientInterpretations)
         ?: sleepPart?.let(::csvSleepInterpretations)
+        ?: CsvFoodAmountInterpretations.takeIf { mapping.isFoodAmount }
 
     OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -69,10 +72,12 @@ internal fun CsvColumnMappingTile(
 
             CsvColumnRoleField(
                 mapping = mapping,
+                target = target,
                 onSetRole = onSetRole,
                 onSetNutrient = onSetNutrient,
                 onSetBloodPressurePart = onSetBloodPressurePart,
                 onSetSleepPart = onSetSleepPart,
+                onSetFoodAmount = onSetFoodAmount,
             )
             if (mapping.isBloodPressure && mapping.bloodPressurePart?.isPressure == true) {
                 CsvColumnHint(R.string.settings_csv_import_bp_pressure_hint)
@@ -100,6 +105,9 @@ internal fun CsvColumnMappingTile(
                 if (nutrient != null) {
                     CsvColumnHint(R.string.settings_csv_import_nutrient_hint)
                 }
+                if (mapping.isFoodAmount) {
+                    CsvColumnHint(R.string.settings_csv_import_food_amount_hint)
+                }
                 if (sleepPart != null) {
                     CsvColumnHint(R.string.settings_csv_import_sleep_duration_hint)
                 }
@@ -110,16 +118,19 @@ internal fun CsvColumnMappingTile(
 
 /**
  * The column's role: not imported, a timestamp, a metric, a blood pressure
- * or sleep part, or a nutrient under its section.
+ * or sleep part, or a nutrient under its section. Saved foods have no time and
+ * measure nothing, so there only the food's name, amount and nutrients are left.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CsvColumnRoleField(
     mapping: CsvColumnMapping,
+    target: CsvImportTarget,
     onSetRole: (CsvColumnRole, CsvImportMetric?) -> Unit,
     onSetNutrient: (NutritionNutrient) -> Unit,
     onSetBloodPressurePart: (CsvBloodPressurePart) -> Unit,
     onSetSleepPart: (CsvSleepPart) -> Unit,
+    onSetFoodAmount: () -> Unit,
 ) {
     var roleExpanded by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(
@@ -142,64 +153,18 @@ private fun CsvColumnRoleField(
             expanded = roleExpanded,
             onDismissRequest = { roleExpanded = false },
         ) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.settings_csv_import_role_ignore)) },
-                onClick = {
-                    roleExpanded = false
-                    onSetRole(CsvColumnRole.IGNORE, null)
-                },
-                contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.settings_csv_import_role_timestamp)) },
-                onClick = {
-                    roleExpanded = false
-                    onSetRole(CsvColumnRole.TIMESTAMP, null)
-                },
-                contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.settings_csv_import_role_end_timestamp)) },
-                onClick = {
-                    roleExpanded = false
-                    onSetRole(CsvColumnRole.END_TIMESTAMP, null)
-                },
-                contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-            )
-            CsvImportMetric.entries.forEach { metric ->
-                DropdownMenuItem(
-                    text = { Text(csvMetricLabel(metric)) },
-                    onClick = {
-                        roleExpanded = false
-                        onSetRole(CsvColumnRole.METRIC, metric)
-                    },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-                )
+            val choose: (() -> Unit) -> Unit = { select ->
+                roleExpanded = false
+                select()
             }
-            HorizontalDivider()
-            // The parts of one reading, which the row's columns make together.
-            CsvRoleMenuHeader(stringResource(R.string.metric_blood_pressure))
-            CsvBloodPressurePart.entries.forEach { part ->
-                DropdownMenuItem(
-                    text = { Text(csvBloodPressurePartLabel(part)) },
-                    onClick = {
-                        roleExpanded = false
-                        onSetBloodPressurePart(part)
-                    },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-                )
+            CsvRoleMenuItem(stringResource(R.string.settings_csv_import_role_ignore)) {
+                choose { onSetRole(CsvColumnRole.IGNORE, null) }
             }
-            HorizontalDivider()
-            // The parts of one session, which the row's columns make together.
-            CsvRoleMenuHeader(stringResource(R.string.metric_sleep))
-            CsvSleepPart.entries.forEach { part ->
-                DropdownMenuItem(
-                    text = { Text(csvSleepPartLabel(part)) },
-                    onClick = {
-                        roleExpanded = false
-                        onSetSleepPart(part)
-                    },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+            if (target == CsvImportTarget.HEALTH_CONNECT) {
+                CsvMeasurementRoleItems(
+                    onSetRole = { role, metric -> choose { onSetRole(role, metric) } },
+                    onSetBloodPressurePart = { part -> choose { onSetBloodPressurePart(part) } },
+                    onSetSleepPart = { part -> choose { onSetSleepPart(part) } },
                 )
             }
             HorizontalDivider()
@@ -207,28 +172,61 @@ private fun CsvColumnRoleField(
             NutritionNutrientGroup.entries.forEach { group ->
                 CsvRoleMenuHeader(stringResource(group.titleRes()))
                 if (group == NutritionNutrientGroup.OVERVIEW) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.settings_csv_import_role_food_name)) },
-                        onClick = {
-                            roleExpanded = false
-                            onSetRole(CsvColumnRole.FOOD_NAME, null)
-                        },
-                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-                    )
+                    CsvRoleMenuItem(stringResource(R.string.settings_csv_import_role_food_name)) {
+                        choose { onSetRole(CsvColumnRole.FOOD_NAME, null) }
+                    }
+                    if (target == CsvImportTarget.SAVED_FOODS) {
+                        CsvRoleMenuItem(stringResource(R.string.settings_csv_import_role_food_amount)) {
+                            choose(onSetFoodAmount)
+                        }
+                    }
                 }
                 NutritionNutrient.entries.filter { it.group == group }.forEach { choice ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(choice.titleRes())) },
-                        onClick = {
-                            roleExpanded = false
-                            onSetNutrient(choice)
-                        },
-                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-                    )
+                    CsvRoleMenuItem(stringResource(choice.titleRes())) { choose { onSetNutrient(choice) } }
                 }
             }
         }
     }
+}
+
+/** The roles of something that happened at a time: its dates, the metrics, and the parts of a reading or a night. */
+@Composable
+private fun CsvMeasurementRoleItems(
+    onSetRole: (CsvColumnRole, CsvImportMetric?) -> Unit,
+    onSetBloodPressurePart: (CsvBloodPressurePart) -> Unit,
+    onSetSleepPart: (CsvSleepPart) -> Unit,
+) {
+    CsvRoleMenuItem(stringResource(R.string.settings_csv_import_role_timestamp)) {
+        onSetRole(CsvColumnRole.TIMESTAMP, null)
+    }
+    CsvRoleMenuItem(stringResource(R.string.settings_csv_import_role_end_timestamp)) {
+        onSetRole(CsvColumnRole.END_TIMESTAMP, null)
+    }
+    CsvImportMetric.entries.forEach { metric ->
+        CsvRoleMenuItem(csvMetricLabel(metric)) { onSetRole(CsvColumnRole.METRIC, metric) }
+    }
+    HorizontalDivider()
+    // The parts of one reading, which the row's columns make together.
+    CsvRoleMenuHeader(stringResource(R.string.metric_blood_pressure))
+    CsvBloodPressurePart.entries.forEach { part ->
+        CsvRoleMenuItem(csvBloodPressurePartLabel(part)) { onSetBloodPressurePart(part) }
+    }
+    HorizontalDivider()
+    // The parts of one session, which the row's columns make together.
+    CsvRoleMenuHeader(stringResource(R.string.metric_sleep))
+    CsvSleepPart.entries.forEach { part ->
+        CsvRoleMenuItem(csvSleepPartLabel(part)) { onSetSleepPart(part) }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CsvRoleMenuItem(text: String, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(text) },
+        onClick = onClick,
+        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+    )
 }
 
 /** How the column's numbers are read: their unit, or what they derive from. */
@@ -328,6 +326,7 @@ private fun roleValueLabel(mapping: CsvColumnMapping): String = when (mapping.ro
         mapping.nutrient?.titleRes() ?: R.string.settings_csv_import_role_ignore,
     )
     CsvColumnRole.FOOD_NAME -> stringResource(R.string.settings_csv_import_role_food_name)
+    CsvColumnRole.FOOD_AMOUNT -> stringResource(R.string.settings_csv_import_role_food_amount)
     CsvColumnRole.BLOOD_PRESSURE -> mapping.bloodPressurePart?.let { csvBloodPressurePartLabel(it) }
         ?: stringResource(R.string.settings_csv_import_role_ignore)
     CsvColumnRole.SLEEP -> mapping.sleepPart?.let { csvSleepPartLabel(it) }

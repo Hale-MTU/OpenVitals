@@ -2236,6 +2236,19 @@
     <string name="settings_csv_import_role_timestamp">Datum a čas</string>
     <string name="settings_csv_import_role_end_timestamp">Datum a čas konce</string>
     <string name="settings_csv_import_role_food_name">Název jídla</string>
+    <string name="settings_csv_import_target_label">Importovat do</string>
+    <string name="settings_csv_import_target_foods_hint">Z každého řádku se stane jídlo v uložených jídlech, připravené k zápisu. Nepotřebuje datum a do záznamů výživy se nic nepřidá.</string>
+    <string name="settings_csv_import_role_food_amount">Množství jídla</string>
+    <string name="settings_csv_import_food_amount_hint">Množství, ke kterému se živiny v řádku vztahují. Buňka může uvádět vlastní jednotku, například 8 oz. Údaj jako \"1 cup\" neříká hmotnost, takže se jeho řádek odmítne.</string>
+    <string name="settings_csv_import_food_default_amount_label">Výchozí množství (g)</string>
+    <string name="settings_csv_import_food_default_amount_body">K jakému množství jídla se živiny vztahují, když to řádek neuvádí. Pro hodnoty na 100 g použijte 100.</string>
+    <string name="settings_csv_import_unit_ounces">Unce (oz)</string>
+    <string name="settings_csv_import_confirm_foods">%1$s · Z každého řádku bude uložené jídlo</string>
+    <string name="settings_csv_import_issue_no_food_name">Vyberte sloupec s názvem jídla.</string>
+    <string name="settings_csv_import_issue_no_nutrient">Vyberte alespoň jeden sloupec s živinou.</string>
+    <string name="settings_csv_import_issue_default_food_amount">Zadejte výchozí množství od 1 do 10 000 g.</string>
+    <string name="settings_csv_import_reason_missing_food_name">Chybí název jídla</string>
+    <string name="settings_csv_import_reason_food_amount_not_a_weight">Množství jídla není hmotnost</string>
     <string name="settings_csv_import_interval_end_hint">Každý řádek trvá od data a času do sloupce „Datum a čas konce“. Bez něj se řádek počítá jako jedna minuta.</string>
     <string name="settings_csv_import_metric_weight">Hmotnost</string>
     <string name="settings_csv_import_metric_body_fat">Tělesný tuk</string>
@@ -4397,4 +4410,25 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Cíl splněn</string>
     <string name="recording_goal_voice">Cíl splněn.</string>
+    <string name="activity_run_dynamics_tap_hint">Klepni na hodnotu a uvidíš její graf a co znamená.</string>
+    <string name="activity_run_dynamics_legend_mean">Průměr tohoto běhu</string>
+    <string name="activity_run_dynamics_guide_note">Žádná hodnota není správná pro každého a nejde o lékařskou radu. Porovnávej běhy v podobném tempu na podobné trase a v průběhu týdnů; s bolestí, která se vrací, se obrať na odborníka.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Kroky za minutu. Roste s tempem a žádné číslo není správné pro každého. Pokud došlapuješ daleko před tělo nebo tě při běhu bolí kolena, výzkum zkoušel asi o 5 % více ve stejném tempu po několik týdnů.</string>
+    <string name="activity_run_dynamics_guide_contact">Jak dlouho zůstává každá noha na zemi. S rychlostí se zkracuje. Kratší není samo o sobě lepší: ber to jako popis svého stylu, ne jako cíl.</string>
+    <string name="activity_run_dynamics_guide_flight">Doba, kdy se země nedotýká žádná noha. Roste s tempem. Změně mezi svými běhy věř víc než samotné hodnotě.</string>
+    <string name="activity_run_dynamics_guide_variability">Jak moc se liší doba mezi jednotlivými kroky. Rovnoměrný běh po rovném povrchu dává nízkou hodnotu; terén, zastávky a intervaly ji zvyšují a neznamená to horší běh. Nárůst ke konci běhu ve stejném tempu může být známkou únavy.</string>
+    <string name="activity_run_dynamics_guide_impact">Jak silně každý krok otřese zápěstím, v g. Není to zátěž nohy a neměří riziko zranění. Porovnávej ji s vlastními běhy ve stejném tempu; nárůst může způsobit únava nohou nebo sešlapané boty.</string>
+    <string name="activity_run_dynamics_guide_swing">Jak daleko se paže při každém kroku zhoupne. Cílem je uvolněný, přirozený švih. Velký a ztuhlý švih ke konci běhu může být známkou únavy; velmi malý může způsobit ztuhlé rameno nebo něco v ruce.</string>
+    <string name="activity_run_dynamics_guide_forearm">Úhel předloktí od vodorovné roviny. Popisuje, jak paži držíš, a něco říká jen tehdy, když se změní.</string>
+    <string name="activity_run_dynamics_guide_impact_balance">Rozdíl v nárazu mezi oběma stranami. Hodinky nepoznají, která strana je která, a rozdíl zvětšuje i paže, na které je nosíš. Pokud zůstává mezi běhy stejný, nejspíš prostě takhle běháš.</string>
+    <string name="activity_run_dynamics_guide_contact_balance">Rozdíl v kontaktu se zemí mezi oběma stranami. Šikmá silnice nebo zatáčka na dráze ho na chvíli změní. Pokud během týdnů roste spolu s bolestí na jedné straně, ukaž ho fyzioterapeutovi.</string>
+    <string name="workout_figures_title">Hodnoty tréninku</string>
+    <string name="workout_figure_max_hr">Max. tepová frekvence</string>
+    <string name="workout_figure_trimp">Tréninková zátěž (TRIMP)</string>
+    <string name="workout_figure_power">Výkon (odhad)</string>
+    <string name="workout_figure_stride">Délka kroku</string>
+    <string name="workout_figure_best_km">Nejrychlejší km (km %1$d)</string>
+    <string name="workout_figure_second_half">Druhá polovina</string>
+    <string name="workout_figure_decoupling">Rozpojení</string>
+    <string name="workout_figure_sweat">Ztráta potu</string>
 </resources>

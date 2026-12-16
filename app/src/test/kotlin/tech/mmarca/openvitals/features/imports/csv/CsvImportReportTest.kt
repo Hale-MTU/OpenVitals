@@ -438,4 +438,36 @@ class CsvImportReportTest {
         PrivacySentinels.assertNoneIn(report, except = setOf(PrivacySentinels.Name))
         assertThat(report.substringAfter("Rejected rows")).doesNotContain(PrivacySentinels.Name)
     }
+
+    @Test
+    fun `saved foods are counted as foods, and no food, amount or name reaches the report`() {
+        val mapping = CsvImportMapping(
+            columns = listOf(
+                CsvColumnMapping(columnIndex = 0, role = CsvColumnRole.FOOD_NAME),
+                CsvColumnMapping(columnIndex = 1, role = CsvColumnRole.FOOD_AMOUNT),
+                CsvColumnMapping(2, CsvColumnRole.NUTRIENT, nutrient = NutritionNutrient.ENERGY),
+            ),
+            target = CsvImportTarget.SAVED_FOODS,
+        )
+        val diagnostics = listOf(
+            listOf(PrivacySentinels.Name, "1 cup of ${PrivacySentinels.Name}", "200"),
+            listOf(PrivacySentinels.Name, "40", PrivacySentinels.Sentence),
+            listOf("", PrivacySentinels.Value, "200"),
+        ).flatMapIndexed { index, fields ->
+            convertCsvFoodRow(CsvRow(index + 2, fields), mapping, CsvFoodIdentities()).diagnostics
+        }
+
+        val report = report(
+            mapping = mapping,
+            result = runResult(diagnostics = diagnostics, counts = diagnostics.groupingBy { it.reason }.eachCount()),
+        )
+
+        assertThat(diagnostics).hasSize(3)
+        assertThat(report).contains("Foods saved:         118, of which 4 replaced an earlier import")
+        assertThat(report).contains("Import into: saved foods")
+        assertThat(report).contains("[1] -> food amount (grams)")
+        assertThat(report).contains("no food name: 1")
+        assertThat(report).doesNotContain("Date format")
+        PrivacySentinels.assertNoneIn(report)
+    }
 }

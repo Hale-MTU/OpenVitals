@@ -2544,6 +2544,19 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="settings_csv_import_role_timestamp">Data e hora</string>
     <string name="settings_csv_import_role_end_timestamp">Data e hora de fin</string>
     <string name="settings_csv_import_role_food_name">Nome do alimento</string>
+    <string name="settings_csv_import_target_label">Importar en</string>
+    <string name="settings_csv_import_target_foods_hint">Cada fila convértese nun dos teus alimentos gardados, listo para rexistrar. Non precisa data e non se engade nada ao teu rexistro de nutrición.</string>
+    <string name="settings_csv_import_role_food_amount">Cantidade do alimento</string>
+    <string name="settings_csv_import_food_amount_hint">A cantidade á que corresponden os nutrientes da fila. Unha cela pode indicar a súa propia unidade, como 8 oz. Un valor como \"1 cup\" non indica un peso, así que a súa fila rexéitase.</string>
+    <string name="settings_csv_import_food_default_amount_label">Cantidade predeterminada (g)</string>
+    <string name="settings_csv_import_food_default_amount_body">A canto alimento corresponden os nutrientes cando a fila non o indica. Usa 100 para valores por 100 g.</string>
+    <string name="settings_csv_import_unit_ounces">Onzas (oz)</string>
+    <string name="settings_csv_import_confirm_foods">%1$s · Cada fila será un alimento gardado</string>
+    <string name="settings_csv_import_issue_no_food_name">Escolle que columna contén o nome do alimento.</string>
+    <string name="settings_csv_import_issue_no_nutrient">Escolle polo menos unha columna de nutrientes.</string>
+    <string name="settings_csv_import_issue_default_food_amount">Introduce unha cantidade predeterminada de 1 a 10 000 g.</string>
+    <string name="settings_csv_import_reason_missing_food_name">Falta o nome do alimento</string>
+    <string name="settings_csv_import_reason_food_amount_not_a_weight">A cantidade do alimento non é un peso</string>
     <string name="settings_csv_import_interval_end_hint">Cada fila vai desde a data e hora ata a columna «Data e hora de fin». Sen ela, unha fila conta como un minuto.</string>
     <string name="settings_csv_import_metric_weight">Peso</string>
     <string name="settings_csv_import_metric_body_fat">Graxa corporal</string>
@@ -4376,4 +4389,25 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Obxectivo cumprido</string>
     <string name="recording_goal_voice">Obxectivo cumprido.</string>
+    <string name="activity_run_dynamics_tap_hint">Toca un valor para ver a súa gráfica e que significa.</string>
+    <string name="activity_run_dynamics_legend_mean">Media desta carreira</string>
+    <string name="activity_run_dynamics_guide_note">Ningún valor é o correcto para todo o mundo e nada disto é consello médico. Compara carreiras a un ritmo parecido nun percorrido parecido, ao longo de semanas; se unha dor volve unha e outra vez, consulta un profesional.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Pasos por minuto. Sobe co ritmo e ningún número é o correcto para todo o mundo. Se apoias o pé moi por diante do corpo ou che doen os xeonllos ao correr, o que probou a investigación é arredor dun 5 % máis ao mesmo ritmo durante unhas semanas.</string>
+    <string name="activity_run_dynamics_guide_contact">Canto tempo pasa cada pé no chan. Acúrtase ao acelerar. Máis curto non é mellor por si mesmo: leo como unha descrición do teu estilo, non como un obxectivo.</string>
+    <string name="activity_run_dynamics_guide_flight">O tempo sen ningún pé no chan. Medra co ritmo. Fíate máis do cambio entre as túas carreiras que do valor.</string>
+    <string name="activity_run_dynamics_guide_variability">Canto varía o tempo dun paso ao seguinte. Unha carreira constante en terreo regular dá un valor baixo; os sendeiros, as paradas e as series súbeno, e iso non é correr peor. Unha suba ao final da carreira ao mesmo ritmo pode ser sinal de cansazo.</string>
+    <string name="activity_run_dynamics_guide_impact">Con que forza sacode cada paso o pulso, en g. Non é a carga sobre a túa perna nin mide o risco de lesión. Compárao coas túas propias carreiras ao mesmo ritmo; unha suba pode vir de pernas cansas ou zapatillas gastadas.</string>
+    <string name="activity_run_dynamics_guide_swing">Canto oscila o teu brazo en cada paso. O ideal é un balanceo relaxado e natural. Se se volve amplo e tenso ao final da carreira, pode ser sinal de fatiga; un moi pequeno pode vir dun ombreiro ríxido ou de levar algo na man.</string>
+    <string name="activity_run_dynamics_guide_forearm">O ángulo do antebrazo respecto da horizontal. Describe como levas o brazo e só é útil cando cambia.</string>
+    <string name="activity_run_dynamics_guide_impact_balance">A diferenza de impacto entre os teus dous lados. O reloxo non sabe cal é cal, e o brazo no que o levas aumenta a diferenza. Se se mantén igual dunha carreira a outra, probablemente sexa a túa forma de correr.</string>
+    <string name="activity_run_dynamics_guide_contact_balance">A diferenza de contacto co chan entre os teus dous lados. Unha estrada inclinada ou a curva dunha pista cámbiaa durante un tempo. Se medra ao longo de semanas xunto con dor nun lado, amósalla a un fisioterapeuta.</string>
+    <string name="workout_figures_title">Valores do adestramento</string>
+    <string name="workout_figure_max_hr">Frecuencia cardíaca máx.</string>
+    <string name="workout_figure_trimp">Carga de adestramento (TRIMP)</string>
+    <string name="workout_figure_power">Potencia (estimada)</string>
+    <string name="workout_figure_stride">Lonxitude da zancada</string>
+    <string name="workout_figure_best_km">Km máis rápido (km %1$d)</string>
+    <string name="workout_figure_second_half">Segunda metade</string>
+    <string name="workout_figure_decoupling">Desacoplamento</string>
+    <string name="workout_figure_sweat">Perda de suor</string>
 </resources>

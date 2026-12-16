@@ -2574,6 +2574,19 @@
     <string name="settings_csv_import_role_timestamp">Data i godzina</string>
     <string name="settings_csv_import_role_end_timestamp">Data i godzina zakończenia</string>
     <string name="settings_csv_import_role_food_name">Nazwa produktu</string>
+    <string name="settings_csv_import_target_label">Importuj do</string>
+    <string name="settings_csv_import_target_foods_hint">Każdy wiersz staje się zapisanym produktem, gotowym do dodania. Data nie jest potrzebna, a do dziennika odżywiania nic nie trafia.</string>
+    <string name="settings_csv_import_role_food_amount">Ilość produktu</string>
+    <string name="settings_csv_import_food_amount_hint">Ilość, której dotyczą składniki odżywcze z wiersza. Komórka może podawać własną jednostkę, na przykład 8 oz. Wartość taka jak \"1 cup\" nie określa wagi, więc jej wiersz zostanie odrzucony.</string>
+    <string name="settings_csv_import_food_default_amount_label">Domyślna ilość (g)</string>
+    <string name="settings_csv_import_food_default_amount_body">Jakiej ilości produktu dotyczą składniki odżywcze, gdy wiersz tego nie podaje. Dla wartości na 100 g wpisz 100.</string>
+    <string name="settings_csv_import_unit_ounces">Uncjach (oz)</string>
+    <string name="settings_csv_import_confirm_foods">%1$s · Każdy wiersz stanie się zapisanym produktem</string>
+    <string name="settings_csv_import_issue_no_food_name">Wybierz, która kolumna zawiera nazwę produktu.</string>
+    <string name="settings_csv_import_issue_no_nutrient">Wybierz co najmniej jedną kolumnę ze składnikiem odżywczym.</string>
+    <string name="settings_csv_import_issue_default_food_amount">Wpisz domyślną ilość od 1 do 10 000 g.</string>
+    <string name="settings_csv_import_reason_missing_food_name">Brak nazwy produktu</string>
+    <string name="settings_csv_import_reason_food_amount_not_a_weight">Ilość produktu nie jest wagą</string>
     <string name="settings_csv_import_interval_end_hint">Każdy wiersz obejmuje czas od daty i godziny do kolumny „Data i godzina zakończenia”. Bez niej wiersz liczy się jako jedna minuta.</string>
     <string name="settings_csv_import_metric_weight">Waga</string>
     <string name="settings_csv_import_metric_body_fat">Tkanka tłuszczowa</string>
@@ -4397,4 +4410,25 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Cel osiągnięty</string>
     <string name="recording_goal_voice">Cel osiągnięty.</string>
+    <string name="activity_run_dynamics_tap_hint">Dotknij wartości, aby zobaczyć jej wykres i znaczenie.</string>
+    <string name="activity_run_dynamics_legend_mean">Średnia tego biegu</string>
+    <string name="activity_run_dynamics_guide_note">Żadna wartość nie jest właściwa dla każdego i nic z tego nie jest poradą medyczną. Porównuj biegi w podobnym tempie na podobnej trasie, na przestrzeni tygodni; jeśli ból wraca, zapytaj specjalistę.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Kroki na minutę. Rośnie wraz z tempem i żadna liczba nie jest właściwa dla każdego. Jeśli stopa ląduje daleko przed ciałem albo podczas biegu bolą cię kolana, w badaniach próbowano około 5 % więcej w tym samym tempie przez kilka tygodni.</string>
+    <string name="activity_run_dynamics_guide_contact">Jak długo każda stopa pozostaje na ziemi. Skraca się, gdy przyspieszasz. Krócej nie znaczy samo w sobie lepiej: traktuj to jako opis swojego stylu, a nie cel.</string>
+    <string name="activity_run_dynamics_guide_flight">Czas, gdy żadna stopa nie dotyka ziemi. Rośnie wraz z tempem. Bardziej ufaj zmianie między swoimi biegami niż samej wartości.</string>
+    <string name="activity_run_dynamics_guide_variability">Jak bardzo zmienia się czas od kroku do kroku. Równy bieg po równym podłożu daje niską wartość; ścieżki, postoje i interwały ją podnoszą i nie oznacza to gorszego biegania. Wzrost pod koniec biegu w tym samym tempie może być oznaką zmęczenia.</string>
+    <string name="activity_run_dynamics_guide_impact">Jak mocno każdy krok wstrząsa nadgarstkiem, w g. To nie jest obciążenie nogi i nie mierzy ryzyka kontuzji. Porównuj ją z własnymi biegami w tym samym tempie; wzrost może wynikać ze zmęczonych nóg lub zużytych butów.</string>
+    <string name="activity_run_dynamics_guide_swing">Jak daleko ręka wychyla się przy każdym kroku. Celem jest luźny, naturalny wymach. Duży i spięty pod koniec biegu może być oznaką zmęczenia; bardzo mały może wynikać ze sztywnego barku albo z trzymania czegoś w dłoni.</string>
+    <string name="activity_run_dynamics_guide_forearm">Kąt przedramienia względem poziomu. Opisuje, jak trzymasz rękę, i jest przydatny tylko wtedy, gdy się zmienia.</string>
+    <string name="activity_run_dynamics_guide_impact_balance">Różnica uderzenia między obiema stronami. Zegarek nie wie, która strona jest która, a ręka, na której go nosisz, zwiększa różnicę. Jeśli pozostaje taka sama z biegu na bieg, prawdopodobnie po prostu tak biegasz.</string>
+    <string name="activity_run_dynamics_guide_contact_balance">Różnica kontaktu z podłożem między obiema stronami. Pochyła droga lub łuk bieżni zmienia ją na chwilę. Jeśli rośnie przez tygodnie razem z bólem po jednej stronie, pokaż ją fizjoterapeucie.</string>
+    <string name="workout_figures_title">Wartości treningu</string>
+    <string name="workout_figure_max_hr">Maks. tętno</string>
+    <string name="workout_figure_trimp">Obciążenie treningowe (TRIMP)</string>
+    <string name="workout_figure_power">Moc (szacowana)</string>
+    <string name="workout_figure_stride">Długość kroku</string>
+    <string name="workout_figure_best_km">Najszybszy km (km %1$d)</string>
+    <string name="workout_figure_second_half">Druga połowa</string>
+    <string name="workout_figure_decoupling">Rozprzężenie</string>
+    <string name="workout_figure_sweat">Utrata potu</string>
 </resources>

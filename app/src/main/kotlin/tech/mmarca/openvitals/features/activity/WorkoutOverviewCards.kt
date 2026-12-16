@@ -29,6 +29,7 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import tech.mmarca.healthcalculations.model.ExerciseData
+import tech.mmarca.healthcalculations.model.movingDurationMs
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.ui.components.DetailSectionCard
@@ -60,6 +61,41 @@ internal fun WorkoutKeyStats(workout: ExerciseData, unitFormatter: UnitFormatter
         }
     }
     InsightStatGrid(stats = stats, modifier = modifier)
+}
+
+/**
+ * The figures beyond the key four: the VO2 max the watch measured in the session, and what OpenWatch
+ * wrote into the notes (highest heart rate, training load, the run's analysis, sweat loss), in the
+ * user's units. Nothing when there is none of them.
+ */
+@Composable
+internal fun WorkoutFiguresCard(
+    workout: ExerciseData,
+    figures: WatchWorkoutFigures?,
+    vo2Max: Double?,
+    unitFormatter: UnitFormatter,
+    modifier: Modifier = Modifier,
+) {
+    val averagePace = workout.totalDistanceMeters?.takeIf { it > 0.0 }?.let { workout.movingDurationMs() / it }
+    val cells = buildList {
+        vo2Max?.let { add(stringResource(R.string.metric_vo2_max) to unitFormatter.decimal(it, 1)) }
+        figures?.maxHeartRateBpm?.let { add(stringResource(R.string.workout_figure_max_hr) to unitFormatter.heartRate(it.toLong()).text) }
+        figures?.trimp?.let { add(stringResource(R.string.workout_figure_trimp) to unitFormatter.count(it)) }
+        figures?.estimatedPowerWatts?.let { add(stringResource(R.string.workout_figure_power) to unitFormatter.power(it.toDouble()).text) }
+        figures?.strideMeters?.let { add(stringResource(R.string.workout_figure_stride) to unitFormatter.strideLength(it).text) }
+        val best = figures?.bestKm
+        val bestPace = figures?.bestKmPaceSeconds?.let { unitFormatter.averagePace(distanceMeters = 1_000.0, durationMs = it * 1_000L) }
+        if (best != null && bestPace != null) {
+            add(stringResource(R.string.workout_figure_best_km, best) to bestPace.text)
+        }
+        figures?.secondHalfDeltaSeconds?.let { add(stringResource(R.string.workout_figure_second_half) to unitFormatter.paceDelta(it.toDouble()).text) }
+        figures?.evenPaceDecouplingPercent(averagePace)?.let { add(stringResource(R.string.workout_figure_decoupling) to unitFormatter.percent(it).text) }
+        figures?.sweatLossMl?.let { add(stringResource(R.string.workout_figure_sweat) to unitFormatter.hydration(it / 1_000.0).text) }
+    }
+    if (cells.isEmpty()) return
+    DetailSectionCard(title = stringResource(R.string.workout_figures_title), modifier = modifier) {
+        FigureGrid(cells)
+    }
 }
 
 /** How a figure is shown: its label and the value in the user's units. */

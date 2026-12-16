@@ -20,6 +20,7 @@ import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
 import kotlin.reflect.KClass
+import tech.mmarca.openvitals.features.manualentry.food.GramsPerOunce
 
 /**
  * What a CSV column can be mapped onto, and how its text becomes the
@@ -87,6 +88,9 @@ enum class CsvUnit {
     KILOJOULES,
     MILLIGRAMS,
     MICROGRAMS,
+
+    // A saved food's amount, besides grams.
+    OUNCES,
 }
 
 // The same constants the manual-entry screens use.
@@ -375,6 +379,8 @@ fun convertCsvValueToCanonical(value: Double, unit: CsvUnit): Double = when (uni
     CsvUnit.KILOJOULES -> value / KilojoulesPerKilocalorie
     CsvUnit.MILLIGRAMS -> value / 1_000_000
     CsvUnit.MICROGRAMS -> value / 1_000_000_000
+    // No metric takes this one either; a food amount converts with parseCsvFoodAmountGrams.
+    CsvUnit.OUNCES -> value * GramsPerOunce / 1000
 }
 
 /** Unit tokens recognised in a header, longest first so `kcal` beats `cal`. */
@@ -384,6 +390,7 @@ private val HeaderUnitTokens: List<Pair<String, CsvUnit>> = listOf(
     "seconds" to CsvUnit.SECONDS,
     "minutes" to CsvUnit.MINUTES,
     "pounds" to CsvUnit.POUNDS,
+    "ounces" to CsvUnit.OUNCES,
     "hours" to CsvUnit.HOURS,
     "ml/kg/min" to CsvUnit.MILLILITERS_PER_KG_PER_MINUTE,
     "mmol/l" to CsvUnit.MILLIMOLES_PER_LITER,
@@ -402,6 +409,7 @@ private val HeaderUnitTokens: List<Pair<String, CsvUnit>> = listOf(
     "bpm" to CsvUnit.BEATS_PER_MINUTE,
     "lbs" to CsvUnit.POUNDS,
     "lb" to CsvUnit.POUNDS,
+    "oz" to CsvUnit.OUNCES,
     "st" to CsvUnit.STONES,
     "kg" to CsvUnit.KILOGRAMS,
     "cm" to CsvUnit.CENTIMETERS,

@@ -35,6 +35,7 @@ import java.util.Locale
 import kotlin.math.roundToLong
 import tech.mmarca.openvitals.domain.model.ActivityWriteRequest
 import tech.mmarca.healthcalculations.model.CycleJournalEntry
+import tech.mmarca.openvitals.domain.model.CustomFood
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 
 /** One CSV row to the Health Connect records it represents. Pure: no I/O, and the clock only through `now`. */
@@ -70,6 +71,8 @@ data class CsvRowConversion(
     val journalEntry: CycleJournalEntry? = null,
     /** The workout a row of the app's own export describes; written through the activity repository. */
     val activity: ActivityWriteRequest? = null,
+    /** The food a row describes, when the file goes into the saved foods; Room, not Health Connect. */
+    val food: CustomFood? = null,
 )
 
 /**
@@ -100,18 +103,7 @@ fun convertCsvRow(
     val sleepSpanColumn = mapping.sleepColumns.filter { it.sleepPart?.isSpan == true }.minByOrNull { it.columnIndex }
     val readColumns = metricColumns + mapping.nutrientColumns + pressureColumns + listOfNotNull(sleepSpanColumn) +
         timestampColumn
-    val highestIndex = readColumns.maxOf { it.columnIndex }
-    if (row.fields.size <= highestIndex) {
-        return CsvRowConversion(
-            diagnostics = listOf(
-                CsvImportDiagnostic(
-                    rowNumber = row.rowNumber,
-                    reason = CsvImportDiagnosticReason.WRONG_FIELD_COUNT,
-                    detail = "${row.fields.size} fields, needs ${highestIndex + 1}",
-                ),
-            ),
-        )
-    }
+    csvTooFewFields(row, readColumns)?.let { return it }
 
     val timestampText = row.cell(timestampColumn.columnIndex)
         ?: return CsvRowConversion(
@@ -233,6 +225,21 @@ fun convertCsvRow(
     }?.let { records += it }
 
     return CsvRowConversion(records = records, diagnostics = diagnostics)
+}
+
+/** The rejection of a [row] that ends before the last of [readColumns], or null when it reaches it. */
+internal fun csvTooFewFields(row: CsvRow, readColumns: List<CsvColumnMapping>): CsvRowConversion? {
+    val highestIndex = readColumns.maxOf { it.columnIndex }
+    if (row.fields.size > highestIndex) return null
+    return CsvRowConversion(
+        diagnostics = listOf(
+            CsvImportDiagnostic(
+                rowNumber = row.rowNumber,
+                reason = CsvImportDiagnosticReason.WRONG_FIELD_COUNT,
+                detail = "${row.fields.size} fields, needs ${highestIndex + 1}",
+            ),
+        ),
+    )
 }
 
 /**

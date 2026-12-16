@@ -186,6 +186,7 @@ internal class MirrorHealthConnectClient(
         val encoded = MirrorRecordCodec.encode(record)
         if (existing != null) {
             if (record.metadata.clientRecordVersion < existing.clientRecordVersion) return existing.mirrorId
+            leave(existing.type, existing.startMillis, existing.endMillis, existing.syncState, existing.lastModifiedMillis)
             store(encoded.toRow(existing.mirrorId, existing.hcId))
             return existing.mirrorId
         }
@@ -205,6 +206,7 @@ internal class MirrorHealthConnectClient(
         }
         // A record not yet in Health Connect keeps the client id it will be inserted under.
         val clientId = record.metadata.clientRecordId ?: existing.clientRecordId.takeIf { existing.hcId == null }
+        leave(existing.type, existing.startMillis, existing.endMillis, existing.syncState, existing.lastModifiedMillis)
         store(encoded.toRow(existing.mirrorId, existing.hcId).copyRow(clientRecordId = clientId))
     }
 
@@ -243,7 +245,19 @@ internal class MirrorHealthConnectClient(
 
     private suspend fun drop(row: MirrorRecordEntity) {
         records.deleteByMirrorIds(listOf(row.mirrorId))
-        MirrorRecordType.ofCode(row.type)?.let { aggregates?.recordsChanged(it, row.startMillis, row.endMillis) }
+        leave(row.type, row.startMillis, row.endMillis, row.syncState, row.lastModifiedMillis)
+    }
+
+    /**
+     * A record leaves the span it had, moved or deleted: the totals there counted it. When its last
+     * change still waited, Health Connect has it somewhere else again, and a total asked since that
+     * change counted it there.
+     */
+    private suspend fun leave(typeCode: Int, startMillis: Long, endMillis: Long, syncState: Int, lastModifiedMillis: Long) {
+        val sink = aggregates ?: return
+        val type = MirrorRecordType.ofCode(typeCode) ?: return
+        sink.recordsChanged(type, startMillis, endMillis)
+        if (syncState == SyncState.Pending) sink.askedWhileWaiting(type, lastModifiedMillis)
     }
 
     /** Tells the app, then gives Health Connect what it can take now. What it cannot waits. */

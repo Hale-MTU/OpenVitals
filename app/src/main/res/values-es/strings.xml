@@ -3199,6 +3199,19 @@
     <string name="activity_recording_guidance_squats">Coloca el teléfono pantalla arriba en el suelo entre tus pies o sostenlo enfrente. El sensor de proximidad cuenta una repetición cada vez que te acercas abajo en la sentadilla.</string>
     <string name="settings_csv_import_role_end_timestamp">Fecha y hora de finalización</string>
     <string name="settings_csv_import_role_food_name">Nombre del alimento</string>
+    <string name="settings_csv_import_target_label">Importar en</string>
+    <string name="settings_csv_import_target_foods_hint">Cada fila se convierte en uno de tus alimentos guardados, listo para registrar. No necesita fecha y no se añade nada a tu registro de nutrición.</string>
+    <string name="settings_csv_import_role_food_amount">Cantidad del alimento</string>
+    <string name="settings_csv_import_food_amount_hint">La cantidad a la que corresponden los nutrientes de la fila. Una celda puede indicar su propia unidad, como 8 oz. Un valor como \"1 cup\" no indica un peso, así que su fila se rechaza.</string>
+    <string name="settings_csv_import_food_default_amount_label">Cantidad predeterminada (g)</string>
+    <string name="settings_csv_import_food_default_amount_body">A cuánto alimento corresponden los nutrientes cuando la fila no lo indica. Usa 100 para valores por 100 g.</string>
+    <string name="settings_csv_import_unit_ounces">Onzas (oz)</string>
+    <string name="settings_csv_import_confirm_foods">%1$s · Cada fila será un alimento guardado</string>
+    <string name="settings_csv_import_issue_no_food_name">Elige qué columna contiene el nombre del alimento.</string>
+    <string name="settings_csv_import_issue_no_nutrient">Elige al menos una columna de nutrientes.</string>
+    <string name="settings_csv_import_issue_default_food_amount">Introduce una cantidad predeterminada de 1 a 10 000 g.</string>
+    <string name="settings_csv_import_reason_missing_food_name">Falta el nombre del alimento</string>
+    <string name="settings_csv_import_reason_food_amount_not_a_weight">La cantidad del alimento no es un peso</string>
     <string name="settings_csv_import_interval_end_hint">Cada fila comprende desde la fecha y hora de inicio hasta la columna de \'Fecha y hora de finalización\'. Si falta este dato, la fila se contabiliza como un minuto.</string>
     <string name="settings_csv_import_metric_steps">Pasos</string>
     <string name="settings_csv_import_unit_count">Un recuento</string>
@@ -4351,4 +4364,25 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Objetivo cumplido</string>
     <string name="recording_goal_voice">Objetivo cumplido.</string>
+    <string name="activity_run_dynamics_tap_hint">Toca un valor para ver su gráfico y qué significa.</string>
+    <string name="activity_run_dynamics_legend_mean">Media de esta carrera</string>
+    <string name="activity_run_dynamics_guide_note">Ningún valor es el correcto para todo el mundo y nada de esto es consejo médico. Compara carreras a un ritmo parecido en un recorrido parecido, a lo largo de semanas; si un dolor vuelve una y otra vez, consulta a un profesional.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Pasos por minuto. Sube con el ritmo y ningún número es el correcto para todo el mundo. Si apoyas el pie muy por delante del cuerpo o te duelen las rodillas al correr, lo que ha probado la investigación es alrededor de un 5 % más al mismo ritmo durante unas semanas.</string>
+    <string name="activity_run_dynamics_guide_contact">Cuánto tiempo pasa cada pie en el suelo. Se acorta al acelerar. Más corto no es mejor por sí mismo: léelo como una descripción de tu estilo, no como un objetivo.</string>
+    <string name="activity_run_dynamics_guide_flight">El tiempo sin ningún pie en el suelo. Crece con el ritmo. Fíate más del cambio entre tus carreras que del valor.</string>
+    <string name="activity_run_dynamics_guide_variability">Cuánto varía el tiempo de un paso al siguiente. Una carrera constante en terreno regular da un valor bajo; los senderos, las paradas y las series lo suben, y eso no es correr peor. Una subida al final de la carrera al mismo ritmo puede ser señal de cansancio.</string>
+    <string name="activity_run_dynamics_guide_impact">Con qué fuerza sacude cada paso la muñeca, en g. No es la carga sobre tu pierna ni mide el riesgo de lesión. Compáralo con tus propias carreras al mismo ritmo; una subida puede venir de piernas cansadas o zapatillas gastadas.</string>
+    <string name="activity_run_dynamics_guide_swing">Cuánto oscila tu brazo en cada paso. Lo ideal es un braceo relajado y natural. Si se vuelve amplio y tenso al final de la carrera, puede ser señal de fatiga; uno muy pequeño puede venir de un hombro rígido o de llevar algo en la mano.</string>
+    <string name="activity_run_dynamics_guide_forearm">El ángulo del antebrazo respecto a la horizontal. Describe cómo llevas el brazo y solo es útil cuando cambia.</string>
+    <string name="activity_run_dynamics_guide_impact_balance">La diferencia de impacto entre tus dos lados. El reloj no sabe cuál es cuál, y el brazo en el que lo llevas aumenta la diferencia. Si se mantiene igual de una carrera a otra, probablemente sea tu forma de correr.</string>
+    <string name="activity_run_dynamics_guide_contact_balance">La diferencia de contacto con el suelo entre tus dos lados. Una carretera inclinada o la curva de una pista la cambia durante un rato. Si crece a lo largo de semanas junto con dolor en un lado, enséñasela a un fisioterapeuta.</string>
+    <string name="workout_figures_title">Datos del entrenamiento</string>
+    <string name="workout_figure_max_hr">Frecuencia cardiaca máx.</string>
+    <string name="workout_figure_trimp">Carga de entrenamiento (TRIMP)</string>
+    <string name="workout_figure_power">Potencia (estimada)</string>
+    <string name="workout_figure_stride">Longitud de zancada</string>
+    <string name="workout_figure_best_km">Km más rápido (km %1$d)</string>
+    <string name="workout_figure_second_half">Segunda mitad</string>
+    <string name="workout_figure_decoupling">Desacoplamiento</string>
+    <string name="workout_figure_sweat">Pérdida de sudor</string>
 </resources>

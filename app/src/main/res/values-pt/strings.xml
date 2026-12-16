@@ -2102,6 +2102,19 @@
     <string name="settings_csv_import_role_timestamp">Data e hora</string>
     <string name="settings_csv_import_role_end_timestamp">Data e hora de fim</string>
     <string name="settings_csv_import_role_food_name">Nome do alimento</string>
+    <string name="settings_csv_import_target_label">Importar para</string>
+    <string name="settings_csv_import_target_foods_hint">Cada linha torna-se um dos seus alimentos guardados, pronto a registar. Não precisa de data e nada é adicionado ao seu registo de nutrição.</string>
+    <string name="settings_csv_import_role_food_amount">Quantidade do alimento</string>
+    <string name="settings_csv_import_food_amount_hint">A quantidade a que correspondem os nutrientes da linha. Uma célula pode indicar a sua própria unidade, como 8 oz. Um valor como \"1 cup\" não indica um peso, por isso a sua linha é rejeitada.</string>
+    <string name="settings_csv_import_food_default_amount_label">Quantidade predefinida (g)</string>
+    <string name="settings_csv_import_food_default_amount_body">A quanto alimento correspondem os nutrientes quando a linha não o indica. Use 100 para valores por 100 g.</string>
+    <string name="settings_csv_import_unit_ounces">Onças (oz)</string>
+    <string name="settings_csv_import_confirm_foods">%1$s · Cada linha torna-se um alimento guardado</string>
+    <string name="settings_csv_import_issue_no_food_name">Escolha que coluna contém o nome do alimento.</string>
+    <string name="settings_csv_import_issue_no_nutrient">Escolha pelo menos uma coluna de nutrientes.</string>
+    <string name="settings_csv_import_issue_default_food_amount">Introduza uma quantidade predefinida de 1 a 10 000 g.</string>
+    <string name="settings_csv_import_reason_missing_food_name">Falta o nome do alimento</string>
+    <string name="settings_csv_import_reason_food_amount_not_a_weight">A quantidade do alimento não é um peso</string>
     <string name="settings_csv_import_interval_end_hint">Cada linha vai da data e hora até à coluna \"Data e hora de fim\". Sem ela, uma linha conta como um minuto.</string>
     <string name="settings_csv_import_metric_weight">Peso</string>
     <string name="settings_csv_import_metric_body_fat">Massa gorda</string>
@@ -4345,4 +4358,25 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Objetivo cumprido</string>
     <string name="recording_goal_voice">Objetivo cumprido.</string>
+    <string name="activity_run_dynamics_tap_hint">Toca num valor para ver o gráfico e o que significa.</string>
+    <string name="activity_run_dynamics_legend_mean">Média desta corrida</string>
+    <string name="activity_run_dynamics_guide_note">Nenhum valor é o certo para toda a gente e nada disto é aconselhamento médico. Compara corridas a um ritmo semelhante num percurso semelhante, ao longo de semanas; se uma dor voltar repetidamente, consulta um profissional.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Passos por minuto. Sobe com o ritmo e nenhum número é o certo para toda a gente. Se o pé aterra muito à frente do corpo ou te doem os joelhos ao correr, o que a investigação experimentou foi cerca de 5 % a mais ao mesmo ritmo, durante algumas semanas.</string>
+    <string name="activity_run_dynamics_guide_contact">Quanto tempo cada pé fica no chão. Encurta quando aceleras. Mais curto não é melhor por si só: lê-o como uma descrição do teu estilo, não como um objetivo.</string>
+    <string name="activity_run_dynamics_guide_flight">O tempo em que nenhum pé toca no chão. Cresce com o ritmo. Confia mais na mudança entre as tuas corridas do que no valor.</string>
+    <string name="activity_run_dynamics_guide_variability">Quanto varia o tempo de um passo para o seguinte. Uma corrida constante em piso regular dá um valor baixo; trilhos, paragens e intervalos aumentam-no, e isso não é correr pior. Uma subida no fim da corrida ao mesmo ritmo pode ser sinal de cansaço.</string>
+    <string name="activity_run_dynamics_guide_impact">Com que força cada passo abala o pulso, em g. Não é a carga na tua perna nem mede o risco de lesão. Compara-o com as tuas próprias corridas ao mesmo ritmo; uma subida pode vir de pernas cansadas ou sapatilhas gastas.</string>
+    <string name="activity_run_dynamics_guide_swing">Quanto o teu braço balança em cada passo. O ideal é um balanço descontraído e natural. Se ficar amplo e tenso no fim da corrida, pode ser sinal de fadiga; um muito pequeno pode vir de um ombro rígido ou de levares algo na mão.</string>
+    <string name="activity_run_dynamics_guide_forearm">O ângulo do antebraço em relação à horizontal. Descreve como levas o braço e só é útil quando muda.</string>
+    <string name="activity_run_dynamics_guide_impact_balance">A diferença de impacto entre os teus dois lados. O relógio não sabe qual é qual, e o braço em que o usas aumenta a diferença. Se se mantiver igual de corrida para corrida, provavelmente é só a tua forma de correr.</string>
+    <string name="activity_run_dynamics_guide_contact_balance">A diferença de contacto com o solo entre os teus dois lados. Uma estrada inclinada ou a curva de uma pista altera-a durante algum tempo. Se crescer ao longo de semanas juntamente com dor num lado, mostra-a a um fisioterapeuta.</string>
+    <string name="workout_figures_title">Valores do treino</string>
+    <string name="workout_figure_max_hr">Frequência cardíaca máx.</string>
+    <string name="workout_figure_trimp">Carga de treino (TRIMP)</string>
+    <string name="workout_figure_power">Potência (estimada)</string>
+    <string name="workout_figure_stride">Comprimento da passada</string>
+    <string name="workout_figure_best_km">Km mais rápido (km %1$d)</string>
+    <string name="workout_figure_second_half">Segunda metade</string>
+    <string name="workout_figure_decoupling">Desacoplamento</string>
+    <string name="workout_figure_sweat">Perda de suor</string>
 </resources>

@@ -2555,6 +2555,19 @@
     <string name="settings_csv_import_role_timestamp">Datum en tijd</string>
     <string name="settings_csv_import_role_end_timestamp">Einddatum en -tijd</string>
     <string name="settings_csv_import_role_food_name">Naam van eten</string>
+    <string name="settings_csv_import_target_label">Importeren naar</string>
+    <string name="settings_csv_import_target_foods_hint">Elke rij wordt een item in je opgeslagen eten, klaar om te loggen. Een datum is niet nodig en er wordt niets aan je voedingslogboek toegevoegd.</string>
+    <string name="settings_csv_import_role_food_amount">Hoeveelheid eten</string>
+    <string name="settings_csv_import_food_amount_hint">De hoeveelheid waarvoor de voedingsstoffen van de rij gelden. Een cel kan een eigen eenheid noemen, zoals 8 oz. Een waarde als \"1 cup\" geeft geen gewicht, dus die rij wordt geweigerd.</string>
+    <string name="settings_csv_import_food_default_amount_label">Standaardhoeveelheid (g)</string>
+    <string name="settings_csv_import_food_default_amount_body">Voor hoeveel eten de voedingsstoffen gelden als de rij dat niet zegt. Gebruik 100 voor waarden per 100 g.</string>
+    <string name="settings_csv_import_unit_ounces">Ounces (oz)</string>
+    <string name="settings_csv_import_confirm_foods">%1$s · Elke rij wordt opgeslagen eten</string>
+    <string name="settings_csv_import_issue_no_food_name">Kies welke kolom de naam van het eten bevat.</string>
+    <string name="settings_csv_import_issue_no_nutrient">Kies minstens één kolom met een voedingsstof.</string>
+    <string name="settings_csv_import_issue_default_food_amount">Voer een standaardhoeveelheid in van 1 tot 10.000 g.</string>
+    <string name="settings_csv_import_reason_missing_food_name">Geen naam van eten</string>
+    <string name="settings_csv_import_reason_food_amount_not_a_weight">Hoeveelheid eten is geen gewicht</string>
     <string name="settings_csv_import_interval_end_hint">Elke rij loopt van de datum en tijd tot de kolom \"Einddatum en -tijd\". Zonder die kolom telt een rij als één minuut.</string>
     <string name="settings_csv_import_metric_weight">Gewicht</string>
     <string name="settings_csv_import_metric_body_fat">Vetpercentage</string>
@@ -4302,4 +4315,25 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Doel bereikt</string>
     <string name="recording_goal_voice">Doel bereikt.</string>
+    <string name="activity_run_dynamics_tap_hint">Tik op een waarde voor de grafiek en wat ze betekent.</string>
+    <string name="activity_run_dynamics_legend_mean">Gemiddelde van deze sessie</string>
+    <string name="activity_run_dynamics_guide_note">Geen enkele waarde is voor iedereen juist en niets hiervan is medisch advies. Vergelijk sessies in een vergelijkbaar tempo op een vergelijkbare route, over weken; vraag bij pijn die blijft terugkomen een professional.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Stappen per minuut. De cadans stijgt met het tempo en geen enkel getal is voor iedereen juist. Als je voet ver voor je lichaam landt of je knieën pijn doen bij het hardlopen: onderzoek heeft ongeveer 5 % meer bij hetzelfde tempo geprobeerd, een paar weken lang.</string>
+    <string name="activity_run_dynamics_guide_contact">Hoelang elke voet op de grond blijft. De tijd wordt korter als je versnelt. Korter is niet op zichzelf beter: lees het als een beschrijving van je stijl, niet als een doel.</string>
+    <string name="activity_run_dynamics_guide_flight">De tijd waarin geen van beide voeten de grond raakt. Die neemt toe met het tempo. Vertrouw meer op de verandering tussen je sessies dan op de waarde.</string>
+    <string name="activity_run_dynamics_guide_variability">Hoeveel de tijd van stap tot stap varieert. Een gelijkmatige sessie op vlakke grond geeft een lage waarde; paden, stops en intervallen verhogen die, en dat is geen slechter lopen. Een stijging aan het eind bij hetzelfde tempo kan een teken van vermoeidheid zijn.</string>
+    <string name="activity_run_dynamics_guide_impact">Hoe hard elke stap de pols laat schokken, in g. Het is niet de belasting van je been en het meet geen blessurerisico. Vergelijk het met je eigen sessies in hetzelfde tempo; een stijging kan komen door vermoeide benen of versleten schoenen.</string>
+    <string name="activity_run_dynamics_guide_swing">Hoe ver je arm bij elke stap zwaait. Een ontspannen, natuurlijke zwaai is het doel. Wordt die aan het eind groot en gespannen, dan kan dat een teken van vermoeidheid zijn; een heel kleine kan komen door een stijve schouder of doordat je iets vasthoudt.</string>
+    <string name="activity_run_dynamics_guide_forearm">De hoek van je onderarm ten opzichte van horizontaal. Hij beschrijft hoe je je arm houdt en is alleen nuttig als hij verandert.</string>
+    <string name="activity_run_dynamics_guide_impact_balance">Het verschil in impact tussen je twee kanten. Het horloge weet niet welke kant welke is, en de arm waaraan je het draagt vergroot het verschil. Blijft het van sessie tot sessie gelijk, dan is het waarschijnlijk gewoon hoe je loopt.</string>
+    <string name="activity_run_dynamics_guide_contact_balance">Het verschil in grondcontact tussen je twee kanten. Een schuine weg of de bocht van een baan verandert het een tijdje. Wordt het in de loop van weken groter, samen met pijn aan één kant, laat het dan aan een fysiotherapeut zien.</string>
+    <string name="workout_figures_title">Trainingswaarden</string>
+    <string name="workout_figure_max_hr">Max. hartslag</string>
+    <string name="workout_figure_trimp">Trainingsbelasting (TRIMP)</string>
+    <string name="workout_figure_power">Vermogen (schatting)</string>
+    <string name="workout_figure_stride">Paslengte</string>
+    <string name="workout_figure_best_km">Snelste km (km %1$d)</string>
+    <string name="workout_figure_second_half">Tweede helft</string>
+    <string name="workout_figure_decoupling">Ontkoppeling</string>
+    <string name="workout_figure_sweat">Zweetverlies</string>
 </resources>

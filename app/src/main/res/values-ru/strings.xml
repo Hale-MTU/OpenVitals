@@ -2530,6 +2530,19 @@
     <string name="settings_csv_import_role_timestamp">Дата и время</string>
     <string name="settings_csv_import_role_end_timestamp">Дата и время окончания</string>
     <string name="settings_csv_import_role_food_name">Название продукта</string>
+    <string name="settings_csv_import_target_label">Импортировать в</string>
+    <string name="settings_csv_import_target_foods_hint">Каждая строка станет продуктом в сохранённой еде, готовым к записи. Дата не нужна, и в дневник питания ничего не добавляется.</string>
+    <string name="settings_csv_import_role_food_amount">Количество продукта</string>
+    <string name="settings_csv_import_food_amount_hint">Количество, к которому относятся питательные вещества строки. В ячейке может быть своя единица, например 8 oz. Значение вроде \"1 cup\" не указывает вес, поэтому такая строка отклоняется.</string>
+    <string name="settings_csv_import_food_default_amount_label">Количество по умолчанию (г)</string>
+    <string name="settings_csv_import_food_default_amount_body">К какому количеству продукта относятся питательные вещества, если в строке это не указано. Для значений на 100 г укажите 100.</string>
+    <string name="settings_csv_import_unit_ounces">Унции (oz)</string>
+    <string name="settings_csv_import_confirm_foods">%1$s · Каждая строка станет сохранённым продуктом</string>
+    <string name="settings_csv_import_issue_no_food_name">Выберите столбец с названием продукта.</string>
+    <string name="settings_csv_import_issue_no_nutrient">Выберите хотя бы один столбец с питательным веществом.</string>
+    <string name="settings_csv_import_issue_default_food_amount">Введите количество по умолчанию от 1 до 10 000 г.</string>
+    <string name="settings_csv_import_reason_missing_food_name">Нет названия продукта</string>
+    <string name="settings_csv_import_reason_food_amount_not_a_weight">Количество продукта указано не в единицах веса</string>
     <string name="settings_csv_import_interval_end_hint">Каждая строка охватывает период от столбца «Дата и время» до столбца «Дата и время окончания». Если столбец окончания отсутствует, строка считается одноминутным измерением.</string>
     <string name="settings_csv_import_metric_weight">Вес</string>
     <string name="settings_csv_import_metric_body_fat">Процент жира</string>
@@ -4398,4 +4411,25 @@
     <string name="recording_goal_kcal">%1$d ккал</string>
     <string name="recording_goal_done">Цель достигнута</string>
     <string name="recording_goal_voice">Цель достигнута.</string>
+    <string name="activity_run_dynamics_tap_hint">Нажми на показатель, чтобы увидеть его график и что он значит.</string>
+    <string name="activity_run_dynamics_legend_mean">Среднее этой пробежки</string>
+    <string name="activity_run_dynamics_guide_note">Ни одно значение не подходит всем, и это не медицинская рекомендация. Сравнивай пробежки в похожем темпе на похожем маршруте, на протяжении недель; если боль возвращается, обратись к специалисту.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Шаги в минуту. Каденс растёт с темпом, и ни одно число не подходит всем. Если стопа приземляется далеко перед телом или при беге болят колени: в исследованиях пробовали примерно на 5 % больше в том же темпе в течение нескольких недель.</string>
+    <string name="activity_run_dynamics_guide_contact">Сколько времени каждая стопа остаётся на земле. Сокращается, когда ускоряешься. Короче не значит лучше: это описание твоего стиля, а не цель.</string>
+    <string name="activity_run_dynamics_guide_flight">Время, когда ни одна стопа не касается земли. Растёт с темпом. Больше доверяй изменению между своими пробежками, чем самому значению.</string>
+    <string name="activity_run_dynamics_guide_variability">Насколько меняется время от шага к шагу. Ровный бег по ровной поверхности даёт низкое значение; тропы, остановки и интервалы его повышают, и это не значит, что бег хуже. Рост к концу пробежки в том же темпе может быть признаком усталости.</string>
+    <string name="activity_run_dynamics_guide_impact">Насколько сильно каждый шаг встряхивает запястье, в g. Это не нагрузка на ногу и не мера риска травмы. Сравнивай со своими пробежками в том же темпе; рост может быть из-за уставших ног или изношенной обуви.</string>
+    <string name="activity_run_dynamics_guide_swing">Насколько широко рука качается при каждом шаге. Лучше всего свободный, естественный мах. Если к концу пробежки он становится широким и напряжённым, это может быть признаком усталости; очень маленький может быть из-за скованного плеча или предмета в руке.</string>
+    <string name="activity_run_dynamics_guide_forearm">Угол предплечья к горизонтали. Он описывает, как ты держишь руку, и полезен, только когда меняется.</string>
+    <string name="activity_run_dynamics_guide_impact_balance">Разница удара между двумя сторонами. Часы не знают, какая сторона какая, а рука, на которой они надеты, увеличивает разницу. Если она не меняется от пробежки к пробежке, скорее всего, это просто твоя манера бега.</string>
+    <string name="activity_run_dynamics_guide_contact_balance">Разница контакта с землёй между двумя сторонами. Наклонная дорога или вираж стадиона меняет её на время. Если она растёт неделями вместе с болью с одной стороны, покажи её физиотерапевту.</string>
+    <string name="workout_figures_title">Показатели тренировки</string>
+    <string name="workout_figure_max_hr">Макс. пульс</string>
+    <string name="workout_figure_trimp">Тренировочная нагрузка (TRIMP)</string>
+    <string name="workout_figure_power">Мощность (оценка)</string>
+    <string name="workout_figure_stride">Длина шага</string>
+    <string name="workout_figure_best_km">Самый быстрый км (км %1$d)</string>
+    <string name="workout_figure_second_half">Вторая половина</string>
+    <string name="workout_figure_decoupling">Расхождение</string>
+    <string name="workout_figure_sweat">Потеря пота</string>
 </resources>

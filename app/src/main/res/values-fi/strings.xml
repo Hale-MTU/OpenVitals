@@ -2555,6 +2555,19 @@
     <string name="settings_csv_import_role_timestamp">Päivä ja aika</string>
     <string name="settings_csv_import_role_end_timestamp">Loppupäivä ja -aika</string>
     <string name="settings_csv_import_role_food_name">Ruoan nimi</string>
+    <string name="settings_csv_import_target_label">Tuontikohde</string>
+    <string name="settings_csv_import_target_foods_hint">Jokaisesta rivistä tulee tallennettu ruoka, jonka voit kirjata. Päivämäärää ei tarvita, eikä ravintokirjauksiisi lisätä mitään.</string>
+    <string name="settings_csv_import_role_food_amount">Ruoan määrä</string>
+    <string name="settings_csv_import_food_amount_hint">Määrä, jota rivin ravintoaineet koskevat. Solussa voi olla oma yksikkö, kuten 8 oz. Merkintä kuten \"1 cup\" ei kerro painoa, joten sen rivi hylätään.</string>
+    <string name="settings_csv_import_food_default_amount_label">Oletusmäärä (g)</string>
+    <string name="settings_csv_import_food_default_amount_body">Mitä ruokamäärää ravintoaineet koskevat, kun rivi ei kerro sitä. Käytä arvoa 100, jos luvut ovat 100 grammaa kohden.</string>
+    <string name="settings_csv_import_unit_ounces">Unsseja (oz)</string>
+    <string name="settings_csv_import_confirm_foods">%1$s · Jokaisesta rivistä tulee tallennettu ruoka</string>
+    <string name="settings_csv_import_issue_no_food_name">Valitse, mikä sarake sisältää ruoan nimen.</string>
+    <string name="settings_csv_import_issue_no_nutrient">Valitse vähintään yksi ravintoainesarake.</string>
+    <string name="settings_csv_import_issue_default_food_amount">Anna oletusmäärä väliltä 1–10 000 g.</string>
+    <string name="settings_csv_import_reason_missing_food_name">Ruoan nimi puuttuu</string>
+    <string name="settings_csv_import_reason_food_amount_not_a_weight">Ruoan määrä ei ole paino</string>
     <string name="settings_csv_import_interval_end_hint">Jokainen rivi ulottuu päivästä ja ajasta ”Loppupäivä ja -aika” -sarakkeeseen. Ilman sitä rivi lasketaan yhdeksi minuutiksi.</string>
     <string name="settings_csv_import_metric_weight">Paino</string>
     <string name="settings_csv_import_metric_body_fat">Rasvaprosentti</string>
@@ -4305,4 +4318,25 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Tavoite saavutettu</string>
     <string name="recording_goal_voice">Tavoite saavutettu.</string>
+    <string name="activity_run_dynamics_tap_hint">Napauta arvoa, niin näet sen kaavion ja merkityksen.</string>
+    <string name="activity_run_dynamics_legend_mean">Tämän juoksun keskiarvo</string>
+    <string name="activity_run_dynamics_guide_note">Mikään arvo ei ole oikea kaikille, eikä tämä ole lääketieteellinen neuvo. Vertaa juoksuja samankaltaisella vauhdilla ja reitillä viikkojen ajalta; jos kipu palaa yhä uudelleen, kysy ammattilaiselta.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Askelta minuutissa. Se nousee vauhdin mukana, eikä mikään luku ole oikea kaikille. Jos jalkasi osuu maahan selvästi vartalon edessä tai polviisi sattuu juostessa, tutkimuksessa on kokeiltu noin 5 % enemmän samalla vauhdilla muutaman viikon ajan.</string>
+    <string name="activity_run_dynamics_guide_contact">Kuinka kauan kumpikin jalka on maassa. Se lyhenee, kun vauhti kasvaa. Lyhyempi ei ole itsessään parempi: lue se tyylisi kuvauksena, ei tavoitteena.</string>
+    <string name="activity_run_dynamics_guide_flight">Aika, jolloin kumpikaan jalka ei ole maassa. Se kasvaa vauhdin mukana. Luota enemmän juoksujesi väliseen muutokseen kuin itse arvoon.</string>
+    <string name="activity_run_dynamics_guide_variability">Kuinka paljon aika askeleesta toiseen vaihtelee. Tasainen juoksu tasaisella alustalla antaa pienen arvon; polut, pysähdykset ja intervallit nostavat sitä, eikä se ole huonompaa juoksua. Nousu juoksun lopussa samalla vauhdilla voi olla merkki väsymyksestä.</string>
+    <string name="activity_run_dynamics_guide_impact">Kuinka kovaa jokainen askel tärähtää ranteessa, g-yksikköinä. Se ei ole jalan kuormitus eikä mittaa vammariskiä. Vertaa sitä omiin juoksuihisi samalla vauhdilla; nousu voi johtua väsyneistä jaloista tai kuluneista kengistä.</string>
+    <string name="activity_run_dynamics_guide_swing">Kuinka pitkälle käsivartesi heilahtaa joka askeleella. Tavoitteena on rento, luonnollinen heilahdus. Jos se kasvaa ja jännittyy juoksun lopussa, se voi olla merkki väsymyksestä; hyvin pieni voi johtua jäykästä olkapäästä tai siitä, että pidät jotain kädessä.</string>
+    <string name="activity_run_dynamics_guide_forearm">Kyynärvarren kulma vaakatasoon nähden. Se kertoo, miten kannat käsivarttasi, ja on hyödyllinen vain, kun se muuttuu.</string>
+    <string name="activity_run_dynamics_guide_impact_balance">Iskun ero kahden puolesi välillä. Kello ei tiedä, kumpi puoli on kumpi, ja käsi, jossa pidät sitä, kasvattaa eroa. Jos ero pysyy samana juoksusta toiseen, juokset luultavasti vain niin.</string>
+    <string name="activity_run_dynamics_guide_contact_balance">Maakontaktin ero kahden puolesi välillä. Kalteva tie tai radan kaarre muuttaa sitä hetkeksi. Jos se kasvaa viikkojen aikana yhdessä toisen puolen kivun kanssa, näytä se fysioterapeutille.</string>
+    <string name="workout_figures_title">Harjoituksen arvot</string>
+    <string name="workout_figure_max_hr">Maksimisyke</string>
+    <string name="workout_figure_trimp">Harjoituskuorma (TRIMP)</string>
+    <string name="workout_figure_power">Teho (arvio)</string>
+    <string name="workout_figure_stride">Askelpituus</string>
+    <string name="workout_figure_best_km">Nopein km (km %1$d)</string>
+    <string name="workout_figure_second_half">Toinen puolisko</string>
+    <string name="workout_figure_decoupling">Irtikytkeytyminen</string>
+    <string name="workout_figure_sweat">Hikoiluhävikki</string>
 </resources>

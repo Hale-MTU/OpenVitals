@@ -1,9 +1,5 @@
 package tech.mmarca.openvitals.features.manualentry.food
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
@@ -66,6 +62,16 @@ class FoodEntryFormTest {
             .onNodeWithText("${foodAmountLabel(120.0, FORMATTER)} · ${FORMATTER.energy(105.0).text}")
             .performScrollTo()
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun aLongCatalogIsSearchedAndComposesOnlyWhatIsOnScreen() {
+        setCard(state(foods = List(500) { rice().copy(id = "food$it", name = "Food $it") }))
+
+        composeRule.onNodeWithText("Food 499").assertDoesNotExist()
+        composeRule.onNodeWithText(string(R.string.food_new_food_action)).assertIsDisplayed()
+        composeRule.onNodeWithTag("food_catalog_search").performTextInput("499")
+        composeRule.onNodeWithTag("food_row_food499").assertIsDisplayed()
     }
 
     @Test
@@ -184,16 +190,14 @@ class FoodEntryFormTest {
     ) {
         composeRule.setContent {
             OpenVitalsTheme {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    FoodTrackerCard(
-                        state = state,
-                        unitFormatter = FORMATTER,
-                        onSaveCustomFood = onSaveCustomFood,
-                        onLogFood = onLogFood,
-                        onDeleteCustomFood = onDeleteCustomFood,
-                        onRequestWritePermission = {},
-                    )
-                }
+                FoodTracker(
+                    state = state,
+                    unitFormatter = FORMATTER,
+                    onSaveCustomFood = onSaveCustomFood,
+                    onLogFood = onLogFood,
+                    onDeleteCustomFood = onDeleteCustomFood,
+                    onRequestWritePermission = {},
+                )
             }
         }
     }

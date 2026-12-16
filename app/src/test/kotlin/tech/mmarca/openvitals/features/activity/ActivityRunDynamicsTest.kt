@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import tech.mmarca.healthcalculations.insights.DynamicsMinute
+import tech.mmarca.healthcalculations.insights.RunningDynamics
 import tech.mmarca.openlink.OpenLinkRunDynamics
 import tech.mmarca.openvitals.data.repository.contract.RunDynamicsRepository
 
@@ -67,9 +68,9 @@ class ActivityRunDynamicsTest {
         val end = Instant.ofEpochMilli(140_000)
 
         // The last minute's middle would pass the session's end, so it sits on it.
-        assertEquals(listOf(30_000L, 90_000L, 140_000L), runDynamicsPoints(minutes, RunDynamicsChartFigure.CADENCE, end).map { it.first.toEpochMilli() })
-        assertEquals(listOf(240.0, 238.0), runDynamicsPoints(minutes, RunDynamicsChartFigure.CONTACT, end).map { it.second })
-        assertEquals(emptyList<Any>(), runDynamicsPoints(minutes, RunDynamicsChartFigure.FLIGHT, end))
+        assertEquals(listOf(30_000L, 90_000L, 140_000L), runDynamicsPoints(minutes, RunDynamicsFigure.CADENCE, end).map { it.first.toEpochMilli() })
+        assertEquals(listOf(240.0, 238.0), runDynamicsPoints(minutes, RunDynamicsFigure.CONTACT, end).map { it.second })
+        assertEquals(emptyList<Any>(), runDynamicsPoints(minutes, RunDynamicsFigure.FLIGHT, end))
     }
 
     @Test
@@ -85,15 +86,16 @@ class ActivityRunDynamicsTest {
     }
 
     @Test
-    fun `the cadence is charted once, by Health Connect's own step cadence where there is one`() {
-        assertEquals(false, RunDynamicsChartFigure.CADENCE in runDynamicsChartFigures(hasStepCadenceChart = true))
-        assertEquals(RunDynamicsChartFigure.entries, runDynamicsChartFigures(hasStepCadenceChart = false))
-    }
+    fun `the dynamics chart the cadence only with a line over at least half of the session`() {
+        fun chartsCadence(minutes: Int, sessionMinutes: Long) = ActivityRunDynamics(
+            minutes = List(minutes) { minute(it * 60_000L, 160.0, null) },
+            summary = meanOf(listOf(RunningDynamics.summarize(listOf(minute(0, 160.0, null)))!!)),
+            usual = null,
+            usualRuns = 0,
+        ).chartsCadence(Instant.EPOCH, Instant.EPOCH.plusSeconds(sessionMinutes * 60))
 
-    @Test
-    fun `a figure is shown with its unit, the degree and percent sign close to the number`() {
-        assertEquals("151 spm", RunDynamicsChartFigure.CADENCE.format(151.2, Locale.US))
-        assertEquals("3.4%", RunDynamicsChartFigure.STEP_VARIABILITY.format(3.42, Locale.US))
-        assertEquals("47°", RunDynamicsChartFigure.SWING.format(46.6, Locale.US))
+        assertEquals(true, chartsCadence(minutes = 20, sessionMinutes = 40))
+        assertEquals(false, chartsCadence(minutes = 19, sessionMinutes = 40))
+        assertEquals(false, chartsCadence(minutes = 1, sessionMinutes = 1))
     }
 }

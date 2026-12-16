@@ -216,6 +216,7 @@ internal fun ActivityDetailScreen(
             cadenceSamples = state.cadenceSamples,
             powerSamples = state.powerSamples,
             runDynamics = state.runDynamics,
+            vo2Max = state.vo2Max,
             comparison = state.comparison,
             insights = state.insights,
             markers = state.markers,
@@ -271,6 +272,7 @@ internal fun ActivityDetailContent(
     cadenceSamples: List<ActivityCadenceSample>,
     powerSamples: List<PowerSample> = emptyList(),
     runDynamics: ActivityRunDynamics? = null,
+    vo2Max: Double? = null,
     comparison: WorkoutComparison? = null,
     insights: List<WorkoutInsight> = emptyList(),
     markers: List<ActivityRecordingMarker>,
@@ -304,6 +306,12 @@ internal fun ActivityDetailContent(
 ) {
     val context = LocalContext.current
     val goal = remember(workout.notes) { WorkoutGoalResult.parse(workout.notes) }
+    val watchFigures = remember(workout.notes) { WatchWorkoutFigures.parse(workout.notes) }
+    // The dynamics card charts a run's step cadence; the cadence's own chart stays where that one would be missing or sparse.
+    val cadenceKinds = remember(cadenceSamples, runDynamics, workout.startTime, workout.endTime) {
+        val inDynamics = runDynamics?.chartsCadence(workout.startTime, workout.endTime) == true
+        activityCadenceKinds(cadenceSamples).filterNot { it == ActivityCadenceKind.STEPS && inDynamics }
+    }
     LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
         item {
             WorkoutSummaryCard(
@@ -324,6 +332,19 @@ internal fun ActivityDetailContent(
                     .fillMaxWidth()
                     .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
             )
+        }
+        if (watchFigures != null || vo2Max != null) {
+            item(key = "figures") {
+                WorkoutFiguresCard(
+                    workout = workout,
+                    figures = watchFigures,
+                    vo2Max = vo2Max,
+                    unitFormatter = unitFormatter,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                )
+            }
         }
         if (comparison != null) {
             item(key = "comparison") {
@@ -357,7 +378,8 @@ internal fun ActivityDetailContent(
                 )
             }
         }
-        item {
+        // Keyed, as cards above load later: an item without a key loses its open state when it moves.
+        item(key = "metrics") {
             MetricsCard(
                 workout = workout,
                 unitFormatter = unitFormatter,
@@ -471,7 +493,7 @@ internal fun ActivityDetailContent(
                 )
             }
         }
-        activityCadenceKinds(cadenceSamples).forEach { cadenceKind ->
+        cadenceKinds.forEach { cadenceKind ->
             item(key = "cadence-$cadenceKind") {
                 ActivityCadenceChartCard(
                     samples = cadenceSamples,
@@ -504,35 +526,14 @@ internal fun ActivityDetailContent(
             item(key = "run-dynamics") {
                 ActivityRunDynamicsCard(
                     dynamics = runDynamics,
+                    sessionStart = workout.startTime,
+                    sessionEnd = workout.endTime,
+                    pauses = workout.segments.toSessionPauses(),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                        .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
                 )
             }
-            runDynamicsChartFigures(hasStepCadenceChart = ActivityCadenceKind.STEPS in activityCadenceKinds(cadenceSamples)).forEach { figure ->
-                item(key = "run-dynamics-${figure.name}") {
-                    ActivityRunDynamicsChartCard(
-                        dynamics = runDynamics,
-                        figure = figure,
-                        sessionStart = workout.startTime,
-                        sessionEnd = workout.endTime,
-                        unitFormatter = unitFormatter,
-                        pauses = workout.segments.toSessionPauses(),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-                    )
-                }
-            }
-        }
-        item {
-            SessionDetailsCard(
-                workout = workout,
-                dateTimeFormatterProvider = dateTimeFormatterProvider,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-            )
         }
         item {
             SegmentsCard(
@@ -562,6 +563,15 @@ internal fun ActivityDetailContent(
                 unitFormatter = unitFormatter,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
                 onOpenRouteInMap = onOpenRouteInMap,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+        }
+        item(key = "session-details") {
+            SessionDetailsCard(
+                workout = workout,
+                dateTimeFormatterProvider = dateTimeFormatterProvider,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
