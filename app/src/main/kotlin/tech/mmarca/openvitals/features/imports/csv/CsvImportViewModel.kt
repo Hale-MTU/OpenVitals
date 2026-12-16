@@ -174,7 +174,11 @@ class CsvImportViewModel @Inject constructor(
                 val sample = withContext(Dispatchers.IO) {
                     reader.sample(sourceFor(uri), dialect = dialect, hasHeaderRow = header)
                 }
-                val mapping = initialMapping(sample)
+                val initial = initialMapping(sample)
+                val mapping = _uiState.value.mapping?.let { previous ->
+                    initial.copy(defaultFoodAmountGrams = previous.defaultFoodAmountGrams)
+                        .withTarget(previous.target, initial)
+                } ?: initial
                 _uiState.update {
                     it.copy(
                         isLoadingFile = false,
@@ -187,6 +191,34 @@ class CsvImportViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoadingFile = false, error = PrivacyRedactor.maskMessage(error.message) ?: error.toString()) }
             }
         }
+    }
+
+    /** Sends the file's rows to [target]. The columns keep every role [target] also has. */
+    fun setTarget(target: CsvImportTarget) {
+        val mapping = _uiState.value.mapping ?: return
+        val sample = _uiState.value.sample ?: return
+        if (mapping.target == target) return
+        applyMapping(mapping.withTarget(target, initialMapping(sample)))
+    }
+
+    /** The amount of a saved food whose row states none; null while the field holds no number. */
+    fun setDefaultFoodAmount(grams: Double?) {
+        val mapping = _uiState.value.mapping ?: return
+        applyMapping(mapping.copy(defaultFoodAmountGrams = grams))
+    }
+
+    /** Points column [columnIndex] at the row's food amount, its unit defaulting from the header. */
+    fun setColumnFoodAmount(columnIndex: Int) {
+        val mapping = _uiState.value.mapping ?: return
+        applyMapping(
+            mapping.withColumn(
+                CsvColumnMapping(
+                    columnIndex = columnIndex,
+                    role = CsvColumnRole.FOOD_AMOUNT,
+                    interpretation = headerUnit(columnIndex)?.let(::csvFoodAmountInterpretationForUnit),
+                ),
+            ),
+        )
     }
 
     /** Points column [columnIndex] at [role]/[metric], defaulting the interpretation from the header unit. */

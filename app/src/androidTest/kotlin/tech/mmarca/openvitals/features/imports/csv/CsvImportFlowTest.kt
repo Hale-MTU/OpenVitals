@@ -33,13 +33,16 @@ import tech.mmarca.healthcalculations.model.CycleJournalEntry
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
 import tech.mmarca.openvitals.core.performance.DefaultDispatcherProvider
+import tech.mmarca.openvitals.data.local.OpenVitalsDatabase
 import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
 import tech.mmarca.openvitals.data.repository.ActivityRepositoryImpl
 import tech.mmarca.openvitals.data.repository.AppleHealthImportRepository
 import tech.mmarca.openvitals.data.repository.CsvImportPreferencesRepository
+import tech.mmarca.openvitals.data.repository.FoodRepositoryImpl
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.repository.contract.CycleJournalRepository
 import tech.mmarca.openvitals.data.repository.contract.HealthRepository
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.healthconnect.HealthConnectAccess
 import tech.mmarca.openvitals.healthconnect.HealthConnectManager
 import tech.mmarca.openvitals.healthconnect.HealthConnectSyncGate
@@ -65,10 +68,43 @@ class CsvImportFlowTest {
     /** The local copy of Health Connect the readers read through, in memory for the test. */
     private val mirrorDatabase = Room.inMemoryDatabaseBuilder(context, HealthMirrorDatabase::class.java).build()
 
+    /** The app's own tables, for the saved foods. */
+    private val openVitalsDatabase = Room.inMemoryDatabaseBuilder(context, OpenVitalsDatabase::class.java).build()
+
     @After
     fun tearDown() {
         dir.deleteRecursively()
         mirrorDatabase.close()
+        openVitalsDatabase.close()
+    }
+
+    @Test
+    fun savedFoodsAskForADefaultAmountInsteadOfADateAndConfirmWhatWillBeSaved() {
+        val viewModel = pick(writeCsv("foods.csv", "Food,Serving,\"Energy (kcal)\"\nOatmeal,40 g,150\nSoup,300 g,180\n"))
+
+        composeRule.onNodeWithText(string(R.string.settings_health_connect_group_title)).performClick()
+        composeRule.onNodeWithText(string(R.string.food_catalog_saved_outside)).performClick()
+        scrollTo(hasText(string(R.string.settings_csv_import_food_default_amount_label)))
+        assertEquals(0, nodeCount(string(R.string.settings_csv_import_date_time_title)))
+
+        onMain {
+            viewModel.setColumnRole(0, CsvColumnRole.FOOD_NAME)
+            viewModel.setColumnFoodAmount(1)
+            viewModel.setColumnNutrient(2, NutritionNutrient.ENERGY)
+        }
+        composeRule.waitForIdle()
+        continueToConfirm()
+
+        // A file:// document has no display name, so the summary starts without one here.
+        assertShown(string(R.string.settings_csv_import_confirm_foods, ""))
+        assertShown(
+            string(
+                R.string.settings_csv_import_confirm_range,
+                string(R.string.settings_csv_import_role_food_amount),
+                "40.0 g",
+                "300.0 g",
+            ),
+        )
     }
 
     @Test
@@ -294,6 +330,7 @@ class CsvImportFlowTest {
                 AppleHealthImportRepository(hc = manager, dispatchers = DefaultDispatcherProvider),
                 InMemoryCycleJournal(),
                 ActivityRepositoryImpl(hc = manager),
+                FoodRepositoryImpl(openVitalsDatabase.foodDao()),
             ),
             healthRepository = NothingGrantedHealthRepository,
             preferences = CsvImportPreferencesRepository(context),

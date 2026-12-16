@@ -93,28 +93,19 @@ class CsvNutritionOccurrences {
 }
 
 /**
- * The row's nutrition record, or null when its nutrient cells are all blank
- * or zero. A bad cell costs only that nutrient; a bad end costs the record.
- * Rejections go to [diagnostics]. [start] is the row's resolved timestamp.
+ * The row's amounts in stored units, grams or kcal. A blank cell is a gap. So
+ * is a zero: the food form never stores one, and a row of zeros is no food. A
+ * bad cell costs only that nutrient and goes to [diagnostics].
  */
-internal fun convertCsvNutritionRow(
+internal fun readCsvNutrients(
     row: CsvRow,
-    mapping: CsvImportMapping,
-    start: CsvInstant,
-    endText: String?,
-    endInstant: CsvInstant?,
-    occurrences: CsvNutritionOccurrences,
+    columns: List<CsvColumnMapping>,
     diagnostics: MutableList<CsvImportDiagnostic>,
-): CsvConvertedRecord? {
-    val columns = mapping.nutrientColumns
-    if (columns.isEmpty()) return null
-
+): Map<NutritionNutrient, Double> {
     val values = mutableMapOf<NutritionNutrient, Double>()
     for (column in columns) {
         val nutrient = column.nutrient ?: continue
         val unit = (column.effectiveInterpretation as? CsvDirectValue)?.unit ?: continue
-        // A blank cell is a gap. So is a zero: the food form never stores one,
-        // and a row of zeros is no food.
         val text = row.cell(column.columnIndex) ?: continue
 
         val raw = parseCsvNumber(text)
@@ -140,6 +131,27 @@ internal fun convertCsvNutritionRow(
         }
         values[nutrient] = stored
     }
+    return values
+}
+
+/**
+ * The row's nutrition record, or null when its nutrient cells are all blank
+ * or zero. A bad cell costs only that nutrient; a bad end costs the record.
+ * Rejections go to [diagnostics]. [start] is the row's resolved timestamp.
+ */
+internal fun convertCsvNutritionRow(
+    row: CsvRow,
+    mapping: CsvImportMapping,
+    start: CsvInstant,
+    endText: String?,
+    endInstant: CsvInstant?,
+    occurrences: CsvNutritionOccurrences,
+    diagnostics: MutableList<CsvImportDiagnostic>,
+): CsvConvertedRecord? {
+    val columns = mapping.nutrientColumns
+    if (columns.isEmpty()) return null
+
+    val values = readCsvNutrients(row, columns, diagnostics)
     if (values.isEmpty()) return null
 
     val endColumnIndex = mapping.endTimestampColumn?.columnIndex ?: columns.first().columnIndex
@@ -196,8 +208,12 @@ fun previewNutrientValues(
     mapping: CsvImportMapping,
 ): Map<NutritionNutrient, List<Double>> {
     val values = mutableMapOf<NutritionNutrient, MutableList<Double>>()
-    for (record in previewRecords(rows, mapping)) {
-        record.nutrients.forEach { (nutrient, value) -> values.getOrPut(nutrient) { mutableListOf() } += value }
+    val converted = when (mapping.target) {
+        CsvImportTarget.HEALTH_CONNECT -> previewRecords(rows, mapping).map { it.nutrients }
+        CsvImportTarget.SAVED_FOODS -> previewFoods(rows, mapping).map { it.nutrientValues }
+    }
+    for (nutrients in converted) {
+        nutrients.forEach { (nutrient, value) -> values.getOrPut(nutrient) { mutableListOf() } += value }
     }
     return values
 }

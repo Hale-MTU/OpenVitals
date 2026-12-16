@@ -206,6 +206,8 @@ internal fun CsvMappingStep(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(Spacing.md))
+                CsvTargetCard(target = mapping.target, onTargetChange = viewModel::setTarget)
+                Spacer(Modifier.height(Spacing.md))
                 CsvDialectCard(
                     sample = sample,
                     onDialectChange = { dialect, hasHeaderRow ->
@@ -215,11 +217,17 @@ internal fun CsvMappingStep(
                 Spacer(Modifier.height(Spacing.md))
                 CsvPreviewTable(sample = sample)
                 Spacer(Modifier.height(Spacing.md))
-                CsvDateTimeSection(
-                    settings = mapping.dateTime,
-                    firstValue = mapping.timestampColumn?.let { sample.columnValues(it.columnIndex).firstOrNull() },
-                    onSettingsChange = viewModel::setDateTimeSettings,
-                )
+                when (mapping.target) {
+                    CsvImportTarget.HEALTH_CONNECT -> CsvDateTimeSection(
+                        settings = mapping.dateTime,
+                        firstValue = mapping.timestampColumn?.let { sample.columnValues(it.columnIndex).firstOrNull() },
+                        onSettingsChange = viewModel::setDateTimeSettings,
+                    )
+                    CsvImportTarget.SAVED_FOODS -> CsvDefaultFoodAmountCard(
+                        grams = mapping.defaultFoodAmountGrams,
+                        onGramsChange = viewModel::setDefaultFoodAmount,
+                    )
+                }
                 Spacer(Modifier.height(Spacing.md))
                 Text(
                     text = stringResource(R.string.settings_csv_import_columns_title),
@@ -244,6 +252,8 @@ internal fun CsvMappingStep(
                     onSetInterpretation = { viewModel.setColumnInterpretation(index, it) },
                     modifier = Modifier.padding(bottom = Spacing.sm),
                     labelHint = labelHint,
+                    target = mapping.target,
+                    onSetFoodAmount = { viewModel.setColumnFoodAmount(index) },
                 )
             }
             if (mapping.bloodPressureColumns.isNotEmpty()) {
@@ -329,11 +339,17 @@ internal fun CsvConfirmStep(
                             style = MaterialTheme.typography.titleMedium,
                         )
                         Text(
-                            text = stringResource(
-                                R.string.settings_csv_import_confirm_summary,
-                                state.fileName.orEmpty(),
-                                mapping.recordsPerRow,
-                            ),
+                            text = when (mapping.target) {
+                                CsvImportTarget.HEALTH_CONNECT -> stringResource(
+                                    R.string.settings_csv_import_confirm_summary,
+                                    state.fileName.orEmpty(),
+                                    mapping.recordsPerRow,
+                                )
+                                CsvImportTarget.SAVED_FOODS -> stringResource(
+                                    R.string.settings_csv_import_confirm_foods,
+                                    state.fileName.orEmpty(),
+                                )
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(top = Spacing.sm),
                         )
@@ -343,6 +359,9 @@ internal fun CsvConfirmStep(
                         // The per-metric range catches a bad derivation as 3% or 150%.
                         mapping.metricColumns.forEach { column ->
                             CsvMetricRangeLine(column = column, sample = sample, mapping = mapping)
+                        }
+                        if (mapping.target == CsvImportTarget.SAVED_FOODS) {
+                            CsvFoodAmountRangeLine(sample = sample, mapping = mapping)
                         }
                         // In the unit labels print, so a column read in the wrong unit stands out.
                         mapping.nutrientColumns.forEach { column ->
@@ -512,10 +531,10 @@ private fun CsvDoneStep(
 
     CsvImportResultView(
         result = result,
-        recordsTitleRes = if (state.workouts != null) {
-            R.string.settings_csv_import_tally_workouts_title
-        } else {
-            R.string.settings_csv_import_tally_records_title
+        recordsTitleRes = when {
+            state.workouts != null -> R.string.settings_csv_import_tally_workouts_title
+            state.mapping?.target == CsvImportTarget.SAVED_FOODS -> R.string.food_catalog_saved_outside
+            else -> R.string.settings_csv_import_tally_records_title
         },
         onCopyReport = {
             val text = viewModel.reportText() ?: return@CsvImportResultView
