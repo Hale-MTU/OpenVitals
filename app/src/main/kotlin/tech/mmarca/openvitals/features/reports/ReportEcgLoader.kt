@@ -36,7 +36,7 @@ internal fun ecgSection(recordings: List<OpenLinkEcgRecording>, start: LocalDate
     val until = end.plusDays(1).atStartOfDay(zone).toInstant()
     return ReportEcgSection(
         recordings
-            .map { ReportEcgRecording(Instant.ofEpochMilli(it.startMillis), it.sampleRateHz, it.microvolts, it.bpm, it.rhythm) }
+            .map { ReportEcgRecording(Instant.ofEpochMilli(it.startMillis), it.sampleRateHz, flattenedEcg(it.microvolts, it.sampleRateHz), it.bpm, it.rhythm) }
             .filter { !it.start.isBefore(from) && it.start.isBefore(until) && it.sampleRateHz > 0 }
             .sortedBy { it.start },
     )

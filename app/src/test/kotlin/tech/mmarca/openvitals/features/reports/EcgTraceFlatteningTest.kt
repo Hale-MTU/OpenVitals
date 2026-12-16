@@ -1,0 +1,28 @@
+package tech.mmarca.openvitals.features.reports
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class EcgTraceFlatteningTest {
+    @Test
+    fun `a drifting trace is flattened and its beats scaled to a typical height`() {
+        // 500 Hz, 6 s: a rising drift of 4000 microvolts and a beat of 100 each second.
+        val raw = ShortArray(3_000) { (it * 4_000 / 3_000 + if (it % 500 == 250) 100 else 0).toShort() }
+        val flat = flattenedEcg(raw, 500)
+
+        val middle = flat.drop(600).take(1_800)
+        assertEquals(3_000, flat.size)
+        assertTrue("the beats stand at the typical height", middle.max() in 1_000..1_400)
+        assertTrue("the drift is gone", middle.filterIndexed { i, _ -> (i + 600) % 500 != 250 }.all { kotlin.math.abs(it.toInt()) < 250 })
+    }
+
+    @Test
+    fun `missing samples stay missing and a flat trace stays flat`() {
+        val raw = ShortArray(1_000) { if (it == 7) Short.MIN_VALUE else 300 }
+        val flat = flattenedEcg(raw, 500)
+
+        assertEquals(Short.MIN_VALUE, flat[7])
+        assertTrue(flat.filterIndexed { i, _ -> i != 7 }.all { it == 0.toShort() })
+    }
+}
