@@ -182,14 +182,16 @@ class ActivityRepositoryImpl @Inject constructor(
                     emptyList()
                 }
             }
+            val currentDailySteps = dailySteps.await()
             ActivityPeriodData(
-                dailySteps = dailySteps.await(),
+                dailySteps = currentDailySteps,
                 previousDailySteps = previousDailySteps.await(),
                 baselineDailySteps = baselineDailySteps.await(),
                 nutrition = nutrition.await(),
                 previousNutrition = previousNutrition.await(),
                 baselineNutrition = baselineNutrition.await(),
-                activityProgress = activityProgress.await(),
+                activityProgress = activityProgress.await()
+                    .endingAt(currentDailySteps.firstOrNull { it.date == windows.current.start }),
             )
         }
     }
