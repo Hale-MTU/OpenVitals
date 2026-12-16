@@ -2271,6 +2271,8 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="settings_privacy_policy_link">Ver a política de privacidade</string>
     <string name="settings_app_lock_title">Bloqueo da app</string>
     <string name="settings_app_lock_body">Require desbloquear o dispositivo para abrir OpenVitals.</string>
+    <string name="settings_block_screenshots_title">Bloquear capturas de pantalla</string>
+    <string name="settings_block_screenshots_body">OpenVitals non aparece nas capturas nin nas gravacións de pantalla. A lista de apps recentes tampouco mostra unha vista previa.</string>
     <string name="onboarding_core_required">A actividade e o sono son necesarios para mostrarche algo. O resto son opcionais: podes engadilos agora ou máis tarde desde Axustes.</string>
     <string name="settings_language_title">Idioma</string>
     <string name="settings_language_body">Escolle o idioma da app ou segue o axuste do sistema.</string>

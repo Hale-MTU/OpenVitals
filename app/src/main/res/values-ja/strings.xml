@@ -2257,6 +2257,8 @@
     <string name="settings_privacy_policy_link">プライバシーポリシーを見る</string>
     <string name="settings_app_lock_title">アプリロック</string>
     <string name="settings_app_lock_body">OpenVitals を開くのにデバイスのロック解除を必須にします。</string>
+    <string name="settings_block_screenshots_title">スクリーンショットをブロック</string>
+    <string name="settings_block_screenshots_body">OpenVitals の画面をスクリーンショットや画面録画に写らないようにします。最近使ったアプリの一覧にもプレビューは表示されません。</string>
     <string name="onboarding_core_required">何かを表示するにはアクティビティと睡眠が必要です。残りは任意で、今追加しても、後から設定で追加してもかまいません。</string>
     <string name="settings_language_title">言語</string>
     <string name="settings_language_body">アプリの言語を選ぶか、システム設定に従います。</string>

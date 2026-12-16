@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -95,6 +96,17 @@ class SettingsViewModelTest {
         assertEquals(late, vm.uiState.value.bloodPressureTimeWindows)
     }
 
+    @Test fun `the screenshot block is read, and kept when it changes`() = runTest {
+        val prefs = FakePreferences(initialBlockScreenshots = true)
+        val vm = viewModel(preferences = prefs)
+        assertTrue(vm.uiState.value.blockScreenshots)
+
+        vm.setBlockScreenshots(false)
+
+        assertFalse(prefs.blockScreenshots)
+        assertFalse(vm.uiState.value.blockScreenshots)
+    }
+
     @Test fun `mindfulness toggle persists and triggers a refresh`() = runTest {
         val prefs = FakePreferences()
         val repository = repo()
@@ -147,6 +159,7 @@ class SettingsViewModelTest {
             healthConnectPreferences = preferences,
             heartThresholdPreferences = preferences,
             bloodPressureTimePreferences = preferences,
+            screenshotPreferences = preferences,
             permissionUxState = permissionUxState,
         )
 

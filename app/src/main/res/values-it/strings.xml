@@ -1700,6 +1700,8 @@
     <string name="settings_privacy_policy_link">Visualizza l\'informativa privacy</string>
     <string name="settings_app_lock_title">Blocco app</string>
     <string name="settings_app_lock_body">Richiede sblocco dispositivo per aprire OpenVitals.</string>
+    <string name="settings_block_screenshots_title">Blocca screenshot</string>
+    <string name="settings_block_screenshots_body">OpenVitals non compare negli screenshot né nelle registrazioni dello schermo. Anche l\'elenco delle app recenti non mostra l\'anteprima.</string>
     <string name="onboarding_core_required">Attività, sonno e frequenza cardiaca sono necessari per iniziare. È possibile aggiungere più tipi di dati in seguito dalle Impostazioni.</string>
     <string name="settings_language_title">Lingua</string>
     <string name="settings_language_body">Scegli la lingua dell\'app o segui l\'impostazione di sistema.</string>

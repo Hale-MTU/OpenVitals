@@ -2290,6 +2290,8 @@
     <string name="settings_privacy_policy_url" translatable="false">https://github.com/Hale-MTU/OpenVitals/blob/main/PRIVACY.md</string>
     <string name="settings_app_lock_title">App lock</string>
     <string name="settings_app_lock_body">Require device unlock to open OpenVitals.</string>
+    <string name="settings_block_screenshots_title">Block screenshots</string>
+    <string name="settings_block_screenshots_body">Keep OpenVitals out of screenshots and screen recordings. The recent apps list shows no preview either.</string>
     <string name="app_lock_locked_title">OpenVitals is locked</string>
     <string name="app_lock_unlock_action">Unlock</string>
     <string name="onboarding_core_required">Activity and sleep are needed to show you anything at all. The rest are optional \u2014 you can add them now or later from Settings.</string>

@@ -1671,6 +1671,8 @@
     <string name="settings_privacy_policy_link">Datenschutzerklärung ansehen</string>
     <string name="settings_app_lock_title">App-Sperre</string>
     <string name="settings_app_lock_body">Geräteentsperrung zum Öffnen von OpenVitals verlangen.</string>
+    <string name="settings_block_screenshots_title">Screenshots blockieren</string>
+    <string name="settings_block_screenshots_body">OpenVitals erscheint nicht in Screenshots und Bildschirmaufnahmen. Auch die Liste der letzten Apps zeigt keine Vorschau.</string>
     <string name="settings_language_title">Sprache</string>
     <string name="settings_language_body">Wähle die App-Sprache oder folge deiner Systemeinstellung.</string>
     <string name="settings_language_system">System</string>

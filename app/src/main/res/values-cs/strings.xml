@@ -1961,6 +1961,8 @@
     <string name="settings_privacy_policy_link">Zobrazit zásady ochrany soukromí</string>
     <string name="settings_app_lock_title">Zámek aplikace</string>
     <string name="settings_app_lock_body">Vyžadovat odemknutí zařízení pro otevření OpenVitals.</string>
+    <string name="settings_block_screenshots_title">Blokovat snímky obrazovky</string>
+    <string name="settings_block_screenshots_body">OpenVitals se neobjeví na snímcích ani záznamech obrazovky. Náhled nezobrazí ani seznam posledních aplikací.</string>
     <string name="onboarding_core_required">Aktivita a spánek jsou potřeba, aby vám aplikace vůbec něco ukázala. Zbytek je volitelný — můžete ho přidat teď nebo později v Nastavení.</string>
     <string name="settings_language_title">Jazyk</string>
     <string name="settings_language_body">Zvolte jazyk aplikace nebo se řiďte nastavením systému.</string>

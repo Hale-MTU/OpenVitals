@@ -2314,6 +2314,8 @@
     <string name="settings_privacy_policy_link">Προβολή πολιτικής απορρήτου</string>
     <string name="settings_app_lock_title">Κλείδωμα Εφαρμογής</string>
     <string name="settings_app_lock_body">Απαιτείται ξεκλείδωμα της συσκευής για να ανοίξετε το OpenVitals.</string>
+    <string name="settings_block_screenshots_title">Αποκλεισμός στιγμιότυπων οθόνης</string>
+    <string name="settings_block_screenshots_body">Το OpenVitals δεν εμφανίζεται σε στιγμιότυπα και εγγραφές οθόνης. Ούτε η λίστα πρόσφατων εφαρμογών δείχνει προεπισκόπηση.</string>
     <string name="app_lock_locked_title">Το OpenVitals είναι κλειδωμένο</string>
     <string name="app_lock_unlock_action">Ξεκλείδωμα</string>
     <string name="onboarding_core_required">Τα δεδομένα δραστηριότητας και ύπνου είναι απαραίτητα για να εμφανιστούν πληροφορίες. Τα υπόλοιπα είναι προαιρετικά — μπορείτε να τα προσθέσετε τώρα ή αργότερα από τις Ρυθμίσεις.</string>

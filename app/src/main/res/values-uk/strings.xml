@@ -2324,6 +2324,8 @@
     <string name="settings_privacy_policy_link">Переглянути політику приватності</string>
     <string name="settings_app_lock_title">Блокування застосунку</string>
     <string name="settings_app_lock_body">Вимагати розблокування пристрою для відкриття OpenVitals.</string>
+    <string name="settings_block_screenshots_title">Заборонити знімки екрана</string>
+    <string name="settings_block_screenshots_body">OpenVitals не потрапляє на знімки та записи екрана. У списку нещодавніх застосунків також немає попереднього перегляду.</string>
     <string name="app_lock_locked_title">OpenVitals заблоковано</string>
     <string name="app_lock_unlock_action">Розблокувати</string>
     <string name="onboarding_core_required">Активність і сон потрібні, щоб показувати вам хоч щось. Решта необовʼязкові, їх можна додати зараз або пізніше в Налаштуваннях.</string>

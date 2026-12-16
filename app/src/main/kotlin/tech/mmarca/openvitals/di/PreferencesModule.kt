@@ -11,6 +11,7 @@ import tech.mmarca.openvitals.data.repository.DashboardWidgetSizePreferencesRepo
 import tech.mmarca.openvitals.data.repository.MedicalRecordsPreferencesRepository
 import tech.mmarca.openvitals.data.repository.MedicationPreferencesRepository
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
+import tech.mmarca.openvitals.data.repository.ScreenshotPreferencesStore
 import tech.mmarca.openvitals.data.repository.SessionDistancePreferencesRepository
 import tech.mmarca.openvitals.data.repository.WatchDrinkSizesStore
 import tech.mmarca.openvitals.data.repository.contract.ActivitySplitPreferences
@@ -35,6 +36,7 @@ import tech.mmarca.openvitals.data.repository.contract.HydrationGoalPreferences
 import tech.mmarca.openvitals.data.repository.contract.MindfulnessTimerPreferences
 import tech.mmarca.openvitals.data.repository.contract.NutritionDisplayPreferences
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
+import tech.mmarca.openvitals.data.repository.contract.ScreenshotPreferences
 import tech.mmarca.openvitals.data.repository.contract.SessionDistancePreferences
 import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
 import tech.mmarca.openvitals.data.repository.contract.WatchDrinkSizesPreferences
@@ -124,6 +126,10 @@ abstract class PreferencesModule {
     /** Its own store, for the same reason. */
     @Binds
     abstract fun bindSessionDistancePreferences(impl: SessionDistancePreferencesRepository): SessionDistancePreferences
+
+    /** Its own store, for the same reason. */
+    @Binds
+    abstract fun bindScreenshotPreferences(impl: ScreenshotPreferencesStore): ScreenshotPreferences
 
     /** Its own store, for the same reason. */
     @Binds

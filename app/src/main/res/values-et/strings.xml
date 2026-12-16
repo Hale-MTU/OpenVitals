@@ -1678,6 +1678,8 @@
     <string name="settings_privacy_policy_link">Vaata privaatsuspoliitikat</string>
     <string name="settings_app_lock_title">Rakenduse lukk</string>
     <string name="settings_app_lock_body">Nõua OpenVitalsi avamiseks seadme lukust vabastamist.</string>
+    <string name="settings_block_screenshots_title">Blokeeri ekraanipildid</string>
+    <string name="settings_block_screenshots_body">OpenVitals ei ilmu ekraanipiltidele ega ekraanisalvestistele. Eelvaadet ei näita ka hiljutiste rakenduste loend.</string>
     <string name="onboarding_core_required">Alustamiseks on vaja treeningu, une ja pulsi juurdepääsu. Rohkem andmetüüpe saad hiljem lisada seadetest.</string>
     <string name="settings_language_title">Keel</string>
     <string name="settings_language_body">Vali rakenduse keel või järgi süsteemi seadistust.</string>

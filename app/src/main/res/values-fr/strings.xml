@@ -1947,6 +1947,8 @@
     <string name="settings_privacy_policy_link">Voir la politique de confidentialité</string>
     <string name="settings_app_lock_title">Verrouillage de l\'app</string>
     <string name="settings_app_lock_body">Exiger le déverrouillage de l\'appareil pour ouvrir OpenVitals.</string>
+    <string name="settings_block_screenshots_title">Bloquer les captures d\'écran</string>
+    <string name="settings_block_screenshots_body">OpenVitals n\'apparaît ni dans les captures ni dans les enregistrements d\'écran. La liste des applis récentes n\'affiche pas non plus d\'aperçu.</string>
     <string name="onboarding_core_required">L\'activité et le sommeil sont nécessaires pour vous afficher quoi que ce soit. Le reste est facultatif — vous pouvez l\'ajouter maintenant ou plus tard depuis les Réglages.</string>
     <string name="settings_language_title">Langue</string>
     <string name="settings_language_body">Choisissez la langue de l\'app ou suivez le réglage de votre système.</string>

@@ -2268,6 +2268,8 @@
     <string name="settings_privacy_policy_link">Privacybeleid bekijken</string>
     <string name="settings_app_lock_title">App-vergrendeling</string>
     <string name="settings_app_lock_body">Apparaat moet worden ontgrendeld om OpenVitals te openen.</string>
+    <string name="settings_block_screenshots_title">Schermafbeeldingen blokkeren</string>
+    <string name="settings_block_screenshots_body">OpenVitals verschijnt niet in schermafbeeldingen en schermopnamen. Ook de lijst met recente apps toont geen voorbeeld.</string>
     <string name="app_lock_locked_title">OpenVitals is vergrendeld</string>
     <string name="app_lock_unlock_action">Ontgrendelen</string>
     <string name="onboarding_core_required">Activiteit en slaap zijn nodig om je iets te kunnen tonen. De rest is optioneel — je kunt het nu of later toevoegen via Instellingen.</string>

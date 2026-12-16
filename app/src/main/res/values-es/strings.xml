@@ -1695,6 +1695,8 @@
     <string name="settings_privacy_policy_link">Ver política de privacidad</string>
     <string name="settings_app_lock_title">Bloqueo de la app</string>
     <string name="settings_app_lock_body">Requerir desbloqueo del dispositivo para abrir OpenVitals.</string>
+    <string name="settings_block_screenshots_title">Bloquear capturas de pantalla</string>
+    <string name="settings_block_screenshots_body">OpenVitals no aparece en las capturas ni en las grabaciones de pantalla. La lista de apps recientes tampoco muestra una vista previa.</string>
     <string name="settings_language_title">Idioma</string>
     <string name="settings_language_body">Elige el idioma de la app o usa el del sistema.</string>
     <string name="settings_language_system">Sistema</string>

@@ -2255,6 +2255,8 @@
     <string name="settings_privacy_policy_link">Просмотреть политику конфиденциальности</string>
     <string name="settings_app_lock_title">Блокировка приложения</string>
     <string name="settings_app_lock_body">Требовать разблокировку устройства для открытия OpenVitals.</string>
+    <string name="settings_block_screenshots_title">Запретить скриншоты</string>
+    <string name="settings_block_screenshots_body">OpenVitals не попадает на скриншоты и записи экрана. В списке недавних приложений тоже нет предпросмотра.</string>
     <string name="onboarding_core_required">Для отображения любой информации необходимы данные об активности и сне. Остальные данные необязательны — их можно добавить сейчас или позже в настройках.</string>
     <string name="settings_language_title">Язык</string>
     <string name="settings_language_body">Выберите язык приложения или используйте язык системы.</string>

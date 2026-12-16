@@ -2695,6 +2695,8 @@
     <string name="settings_health_connect_group_body">Synchronizacja, uprawnienia, dostęp i blokada aplikacji</string>
     <string name="settings_app_lock_title">Blokada aplikacji</string>
     <string name="settings_app_lock_body">Wymagaj odblokowania urządzenia, aby otworzyć OpenVitals.</string>
+    <string name="settings_block_screenshots_title">Blokuj zrzuty ekranu</string>
+    <string name="settings_block_screenshots_body">OpenVitals nie pojawia się na zrzutach ani nagraniach ekranu. Podglądu nie pokazuje też lista ostatnich aplikacji.</string>
     <string name="settings_step_distance_title">Dystans z kroków</string>
     <string name="settings_step_distance_body">Dla aplikacji, które zapisują kroki, ale nie dystans: oszacuj dystans jako kroki razy długość Twojego kroku i zapisz go w Health Connect. Uzupełniane są tylko dni z krokami i bez dystansu z żadnego innego źródła.</string>
     <string name="settings_route_distance_title">Dystans z tras GPS</string>

@@ -17,6 +17,8 @@
     <string name="settings_health_connect_group_body">Synkronointi, luvat, pääsy ja sovelluksen lukitus</string>
     <string name="settings_app_lock_title">Sovelluksen lukitus</string>
     <string name="settings_app_lock_body">Käytä laitteen lukituksen avaamista OpenVitalsin avaamiseen.</string>
+    <string name="settings_block_screenshots_title">Estä kuvakaappaukset</string>
+    <string name="settings_block_screenshots_body">OpenVitals ei näy kuvakaappauksissa eikä näytön tallenteissa. Esikatselua ei näy myöskään viimeisimpien sovellusten luettelossa.</string>
     <string name="home_widget_today_title">Tänään</string>
     <string name="mindfulness_reminder_notification_body">Tavoitteesi on %1$s tänään. Pidä tietoinen tauko kun voit.</string>
     <string name="period_today">Tänään</string>

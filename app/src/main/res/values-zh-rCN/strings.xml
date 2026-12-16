@@ -1921,6 +1921,8 @@
     <string name="settings_privacy_policy_link">查看隐私政策</string>
     <string name="settings_app_lock_title">应用锁</string>
     <string name="settings_app_lock_body">打开 OpenVitals 需先解锁设备。</string>
+    <string name="settings_block_screenshots_title">禁止截屏</string>
+    <string name="settings_block_screenshots_body">OpenVitals 的画面不会出现在截屏和录屏中，最近使用的应用列表也不显示预览。</string>
     <string name="onboarding_core_required">活动和睡眠是显示任何内容所必需的。其余为可选 — 可现在或稍后从设置中添加。</string>
     <string name="settings_language_title">语言</string>
     <string name="settings_language_body">选择应用语言或跟随系统设置。</string>
