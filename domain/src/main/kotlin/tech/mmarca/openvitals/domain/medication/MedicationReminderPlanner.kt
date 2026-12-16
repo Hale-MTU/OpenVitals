@@ -41,7 +41,10 @@ data class ReminderDose(val medicationId: String, val name: String, val quantity
  * [alert] is true when it should make itself heard now, false when it only has to stay as it is.
  * After [visibleUntil] it is no longer worth showing.
  */
-data class ReminderPrompt(val slot: DoseSlot, val doses: List<ReminderDose>, val alert: Boolean, val visibleUntil: Instant)
+data class ReminderPrompt(val slot: DoseSlot, val doses: List<ReminderDose>, val alert: Boolean, val visibleUntil: Instant) {
+    /** The same for two prompts that read the same, so one already on screen is told from one that has changed. */
+    val contentKey: Int get() = doses.hashCode()
+}
 
 /**
  * What to do now. [prompts] is every notification that may be on screen; any other is stale.

@@ -183,12 +183,15 @@ class MedicationReminderController(
             watchingSince = since,
             settings = ReminderSettings(followUp = preferences.followUpEnabled),
         )
-        val shown = runCatching { notifications.shownSlots() }.getOrDefault(emptySet())
+        val shown = runCatching { notifications.shownSlots() }.getOrDefault(emptyMap())
         val unposted = mutableSetOf<String>()
         plan.prompts.forEach { prompt ->
             runCatching {
                 when {
                     prompt.alert -> notifications.show(prompt, alert = true, now = instant)
+                    // On screen as it should be: left alone. A dose's two alarms often fire together, and
+                    // posting it again, quietly, would take away the pop-up the first one just raised.
+                    shown[prompt.slot.key] == prompt.contentKey -> Unit
                     // One the user swiped away is not brought back by a look they did not ask for.
                     repost || prompt.slot.key in shown -> notifications.show(prompt, alert = false, now = instant)
                 }

@@ -49,6 +49,7 @@ Medication reminders are off until turned on from the medications screen, which 
 - **A late alarm still announces the dose,** worded "Scheduled for 08:00", up to four hours late, and never past half the way to that medication's next dose. Later than that, the dose is only recorded as never announced.
 - **The lock screen** shows that a medication reminder is there and when it was for. It never shows a medication's name.
 - **After a restart or an app update** the notifications still worth showing are put back, quietly. Coming back to the app does not bring back one that was swiped away.
+- **A reminder on screen is not posted again** unless what it says changes. Both alarms of a dose usually fire together, and a quiet second post takes away the pop-up the first one raised ([issue #430](https://github.com/Hale-MTU/OpenVitals/issues/430)).
 
 No exact-alarm permission is used. The moment to wake at is given to Android twice: once as an alarm allowed while the phone idles, and once as an alarm to be delivered within a ten-minute window. Android may still deliver either late, most of all while saving battery. The medications screen says how many reminders of the last seven days arrived more than fifteen minutes late or not at all, when any did.
 

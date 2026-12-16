@@ -44,6 +44,10 @@ class MedicationReminderControllerTest {
     /** What is on the notification shade: slot to the medications shown, and whether the last post made a sound. */
     private val shade = linkedMapOf<String, List<String>>()
     private val sounds = mutableListOf<String>()
+
+    /** What each notification on the shade was posted with, and every post in order: true for one with a sound. */
+    private val contentKeys = mutableMapOf<String, Int>()
+    private val posts = mutableListOf<Boolean>()
     private var now = time("2026-03-10T07:00")
     private var permission = true
 
@@ -56,9 +60,11 @@ class MedicationReminderControllerTest {
         every { notifications.show(any(), any(), any()) } answers {
             val prompt = firstArg<ReminderPrompt>()
             shade[prompt.slot.key] = prompt.doses.map { it.medicationId }
+            contentKeys[prompt.slot.key] = prompt.contentKey
+            posts += secondArg<Boolean>()
             if (secondArg()) sounds += prompt.slot.key
         }
-        every { notifications.shownSlots() } answers { shade.keys.toSet() }
+        every { notifications.shownSlots() } answers { contentKeys.filterKeys { it in shade } }
         every { notifications.cancelAllExcept(any()) } answers { shade.keys.retainAll(firstArg<Set<String>>()) }
         val doseNutrition = object : MedicationDoseNutrition {
             override suspend fun logged(dose: DoseLog) {
@@ -106,6 +112,23 @@ class MedicationReminderControllerTest {
         assertThat(sounds).containsExactly("2026-03-10T08:00")
         assertThat(repository.reminderStates.values.map { it.notifiedAt }.distinct()).containsExactly(time("2026-03-10T08:00").toInstant())
         assertThat(nextAlarm()).isEqualTo(time("2026-03-10T08:30").toInstant())
+    }
+
+    @Test
+    fun `a second look at the same moment leaves the reminder alone, so its pop-up and sound are not taken back`() = runTest {
+        val controller = controller()
+        // The two alarms a dose is armed with, fired together, and the app opened right after.
+        controller.alarmAt("2026-03-10T08:00")
+        controller.alarmAt("2026-03-10T08:00")
+        controller.restoreSchedule()
+        val whileUnchanged = posts.toList()
+
+        repository.log(DoseLog("met", "2026-03-10T08:00", now.toLocalDate(), DoseStatus.TAKEN, updatedAt = now.toInstant()))
+
+        assertThat(whileUnchanged).containsExactly(true)
+        // A dose logged in the app changes what the reminder says, so it is posted again, quietly.
+        assertThat(posts).containsExactly(true, false).inOrder()
+        assertThat(shade).containsExactly("2026-03-10T08:00", listOf("ator"))
     }
 
     @Test

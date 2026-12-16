@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.core.app.NotificationCompat
+import androidx.core.os.bundleOf
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Duration
 import java.time.Instant
@@ -49,12 +50,16 @@ class MedicationReminderNotificationService @Inject constructor(
         manager.notify(prompt.slot.key, NotificationId, build(prompt, alert, now))
     }
 
-    /** The slots whose notification is on screen now. One the user swiped away is not among them. */
-    fun shownSlots(): Set<String> =
-        manager.activeNotifications.filter { it.id == NotificationId }.mapNotNullTo(mutableSetOf()) { it.tag }
+    /**
+     * The slots whose notification is on screen now, each with the [ReminderPrompt.contentKey] it was
+     * posted with. One the user swiped away is not among them.
+     */
+    fun shownSlots(): Map<String, Int> =
+        manager.activeNotifications.filter { it.id == NotificationId && it.tag != null }
+            .associate { it.tag to it.notification.extras.getInt(ExtraContentKey) }
 
     fun cancelAllExcept(keep: Set<String>) {
-        (shownSlots() - keep).forEach { manager.cancel(it, NotificationId) }
+        (shownSlots().keys - keep).forEach { manager.cancel(it, NotificationId) }
     }
 
     private fun build(prompt: ReminderPrompt, alert: Boolean, now: Instant): Notification {
@@ -83,6 +88,7 @@ class MedicationReminderNotificationService @Inject constructor(
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(public)
             .setSilent(!alert)
+            .addExtras(bundleOf(ExtraContentKey to prompt.contentKey))
             // A prompt nobody answered does not stay for ever: after this the dose shows in the app as not logged.
             .setTimeoutAfter(Duration.between(now, prompt.visibleUntil).toMillis().coerceAtLeast(MinimumTimeoutMillis))
             .setWhen(now.toEpochMilli())
@@ -137,6 +143,7 @@ class MedicationReminderNotificationService @Inject constructor(
         const val RequestTaken = 4133
         const val RequestSkipped = 4134
         const val RequestSnooze = 4135
+        const val ExtraContentKey = "tech.mmarca.openvitals.extra.MEDICATION_CONTENT_KEY"
         const val MinimumTimeoutMillis = 60_000L
     }
 }
