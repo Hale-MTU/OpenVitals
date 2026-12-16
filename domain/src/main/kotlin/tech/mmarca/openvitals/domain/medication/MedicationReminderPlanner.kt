@@ -33,8 +33,8 @@ data class ReminderSettings(
     val snoozeFor: Duration = Duration.ofMinutes(10),
 )
 
-/** One medication in a prompt. */
-data class ReminderDose(val medicationId: String, val name: String, val quantity: Double)
+/** One medication in a prompt. [supply] is what is left of it at home, where that is counted. */
+data class ReminderDose(val medicationId: String, val name: String, val quantity: Double, val supply: SupplyLeft? = null)
 
 /**
  * A notification that should be on screen: the doses due at [slot] that nothing was said of.
@@ -80,6 +80,8 @@ object MedicationReminderPlanner {
         /** When reminders were turned on. A dose due before it is left alone. */
         watchingSince: Instant,
         settings: ReminderSettings = ReminderSettings(),
+        /** What is left of each medication whose supply is counted. Said in its prompt; it decides nothing. */
+        supplies: Map<String, SupplyLeft> = emptyMap(),
     ): ReminderPlan {
         val nowLocal = LocalDateTime.ofInstant(now, zone)
         val said = logs.filter { it.status != DoseStatus.CLEARED }.map { it.medicationId to it.slot }.toSet()
@@ -114,7 +116,7 @@ object MedicationReminderPlanner {
             outcome.write?.let { writes += it }
             outcome.wakeAt?.let { wakeAt += it }
             outcome.visibleUntil?.let { until ->
-                shown += Shown(latest.slot, ReminderDose(id, plan.medication.displayName, latest.quantity), outcome.alert, until)
+                shown += Shown(latest.slot, ReminderDose(id, plan.medication.displayName, latest.quantity, supplies[id]), outcome.alert, until)
             }
         }
 

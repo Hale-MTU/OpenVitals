@@ -4201,6 +4201,16 @@
     <string name="medications_problem_nutrient">La cantidad de un nutriente debe ser un número mayor que cero.</string>
     <string name="medications_nutrients_needs_access">OpenVitals no tiene permiso para escribir datos de nutrición, así que las dosis que tomas no suman nada.</string>
     <string name="medications_delete_nutrition_stays">Lo que sus dosis sumaron a Nutrición se queda allí.</string>
+    <string name="medications_supply_title">Existencias</string>
+    <string name="medications_supply_hint">Cuántas unidades tienes en casa, contadas como una dosis: comprimidos, cápsulas, inhalaciones. Cada dosis que marcas como tomada se resta. Déjalo en blanco para no llevar la cuenta.</string>
+    <string name="medications_field_supply_left">Unidades que quedan</string>
+    <string name="medications_field_supply_remind">Quedan pocas a partir de</string>
+    <string name="medications_problem_supply">Introduce cero o un número mayor.</string>
+    <string name="medications_supply_left">Quedan: %1$s</string>
+    <string name="medications_supply_low">Quedan: %1$s, toca comprar más</string>
+    <string name="medications_supply_until">Suficiente hasta</string>
+    <string name="medications_supply_refill">Añadir reposición</string>
+    <string name="medications_field_refill">Unidades añadidas</string>
     <string name="medications_track_this">Seguir este medicamento</string>
     <string name="medications_open_in_medications">Abrir en Medicamentos</string>
     <string name="medications_record_linked">Seguido a partir de un registro de tu historial médico.</string>

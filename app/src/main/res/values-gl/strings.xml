@@ -4227,6 +4227,16 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medications_problem_nutrient">A cantidade dun nutriente debe ser un número maior ca cero.</string>
     <string name="medications_nutrients_needs_access">OpenVitals non ten permiso para escribir datos de nutrición, así que as doses que tomas non suman nada.</string>
     <string name="medications_delete_nutrition_stays">O que as súas doses sumaron a Nutrición queda alí.</string>
+    <string name="medications_supply_title">Existencias</string>
+    <string name="medications_supply_hint">Cantas unidades tes na casa, contadas como unha dose: comprimidos, cápsulas, inhalacións. Cada dose que marques como tomada réstase. Déixao en branco para non levar a conta.</string>
+    <string name="medications_field_supply_left">Unidades que quedan</string>
+    <string name="medications_field_supply_remind">Quedan poucas a partir de</string>
+    <string name="medications_problem_supply">Introduce cero ou un número maior.</string>
+    <string name="medications_supply_left">Quedan: %1$s</string>
+    <string name="medications_supply_low">Quedan: %1$s, toca mercar máis</string>
+    <string name="medications_supply_until">Abondo ata</string>
+    <string name="medications_supply_refill">Engadir reposición</string>
+    <string name="medications_field_refill">Unidades engadidas</string>
     <string name="medications_track_this">Seguir este medicamento</string>
     <string name="medications_open_in_medications">Abrir en Medicamentos</string>
     <string name="medications_record_linked">Seguido a partir dun rexistro do teu historial médico.</string>

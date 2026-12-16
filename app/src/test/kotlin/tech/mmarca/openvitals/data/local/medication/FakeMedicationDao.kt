@@ -64,6 +64,9 @@ class FakeMedicationDao : MedicationDao {
 
     override suspend fun dosesBetween(start: String, end: String): List<MedicationDoseEntity> = doseRows.values.filter { it.date in start..end }
 
+    override suspend fun dosesTakenSince(sinceMillis: Long): List<MedicationDoseEntity> =
+        doseRows.values.filter { row -> row.status == "TAKEN" && (row.takenAtMillis ?: Long.MIN_VALUE) > sinceMillis }
+
     override suspend fun dose(medicationId: String, slot: String): MedicationDoseEntity? = doseRows[medicationId to slot]
 
     override suspend fun upsertDose(dose: MedicationDoseEntity) {

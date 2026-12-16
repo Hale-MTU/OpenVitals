@@ -4246,6 +4246,16 @@
     <string name="medications_problem_nutrient">Množství živiny musí být číslo větší než nula.</string>
     <string name="medications_nutrients_needs_access">OpenVitals nemá povoleno zapisovat výživu, takže užité dávky do ní nic nepřidají.</string>
     <string name="medications_delete_nutrition_stays">To, co jeho dávky přidaly do Výživy, tam zůstane.</string>
+    <string name="medications_supply_title">Zásoba</string>
+    <string name="medications_supply_hint">Kolik jednotek máte doma, počítáno stejně jako dávka: tablety, kapsle, vdechy. Každá dávka označená jako užitá se odečte. Nechte prázdné, pokud je počítat nechcete.</string>
+    <string name="medications_field_supply_left">Zbývá jednotek</string>
+    <string name="medications_field_supply_remind">Dochází při</string>
+    <string name="medications_problem_supply">Zadejte nulu nebo kladné číslo.</string>
+    <string name="medications_supply_left">Zbývá: %1$s</string>
+    <string name="medications_supply_low">Zbývá: %1$s, je čas dokoupit</string>
+    <string name="medications_supply_until">Vystačí do</string>
+    <string name="medications_supply_refill">Přidat nové balení</string>
+    <string name="medications_field_refill">Přidané jednotky</string>
     <string name="medications_track_this">Sledovat tento lék</string>
     <string name="medications_open_in_medications">Otevřít v Lécích</string>
     <string name="medications_record_linked">Sledováno podle záznamu ve vašich zdravotních záznamech.</string>

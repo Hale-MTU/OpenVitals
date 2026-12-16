@@ -4212,6 +4212,16 @@
     <string name="medications_problem_nutrient">栄養素の量には0より大きい数値を入力してください。</string>
     <string name="medications_nutrients_needs_access">OpenVitals には栄養データの書き込みが許可されていないため、服用した分は栄養に加算されません。</string>
     <string name="medications_delete_nutrition_stays">この薬の服用で栄養に加算された分は、そのまま残ります。</string>
+    <string name="medications_supply_title">残量</string>
+    <string name="medications_supply_hint">手元にある数を、1回分と同じ単位（錠、カプセル、吸入回数など）で入力します。服用済みにした分が差し引かれます。数えない場合は空欄のままにしてください。</string>
+    <string name="medications_field_supply_left">残りの数</string>
+    <string name="medications_field_supply_remind">残りわずかとする数</string>
+    <string name="medications_problem_supply">0以上の数値を入力してください。</string>
+    <string name="medications_supply_left">残り%1$s</string>
+    <string name="medications_supply_low">残り%1$s、補充の時期です</string>
+    <string name="medications_supply_until">足りる期限</string>
+    <string name="medications_supply_refill">補充を追加</string>
+    <string name="medications_field_refill">追加した数</string>
     <string name="medications_track_this">この薬を管理する</string>
     <string name="medications_open_in_medications">「服薬」で開く</string>
     <string name="medications_record_linked">医療記録の記録をもとに管理しています。</string>

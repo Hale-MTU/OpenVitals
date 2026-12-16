@@ -74,6 +74,7 @@ fun MedicationDetailScreen(
             formatters = dateTimeFormatterProvider,
             onArchive = viewModel::archive,
             onUnarchive = viewModel::unarchive,
+            onRefill = viewModel::refill,
             nutrients = {
                 MedicationNutrientsCard(
                     nutrients = state.nutrients,
@@ -128,6 +129,7 @@ private fun MedicationDetailContent(
     formatters: DateTimeFormatterProvider,
     onArchive: () -> Unit,
     onUnarchive: () -> Unit,
+    onRefill: (Double) -> Unit,
     nutrients: @Composable () -> Unit,
     record: @Composable () -> Unit,
 ) {
@@ -167,6 +169,9 @@ private fun MedicationDetailContent(
                     )
                 }
             }
+        }
+        state.supply?.let { supply ->
+            item { MedicationSupplyCard(supply, state.supplyLastsUntil, formatters, onRefill, section) }
         }
         item {
             DetailSectionCard(title = stringResource(R.string.medications_last_30_days), modifier = section) {

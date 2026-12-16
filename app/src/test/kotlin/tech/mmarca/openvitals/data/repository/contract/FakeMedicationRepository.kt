@@ -58,6 +58,9 @@ class FakeMedicationRepository : MedicationRepository {
         return logs.values.filter { !it.date.isBefore(from) && !it.date.isAfter(to) }
     }
 
+    override suspend fun dosesTakenSince(since: Instant): List<DoseLog> =
+        logs.values.filter { it.status == DoseStatus.TAKEN && it.takenAt?.isAfter(since) == true }
+
     override suspend fun log(dose: DoseLog) {
         failIfAsked()
         logs[dose.medicationId to dose.slot] = dose

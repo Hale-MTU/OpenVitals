@@ -10,6 +10,7 @@ import tech.mmarca.openvitals.domain.medication.MedicationForm
 import tech.mmarca.openvitals.domain.medication.MedicationStrength
 import tech.mmarca.openvitals.domain.medication.PeriodCounts
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
+import tech.mmarca.openvitals.domain.medication.SupplyLeft
 
 /** A schedule for the screen to put into words. [rule] is null for a medication with none in force. */
 @Immutable
@@ -58,7 +59,7 @@ data class AsNeededRow(
     val color: String? = null,
 )
 
-/** A medication in the list. [nextDose] is null when nothing more is due. */
+/** A medication in the list. [nextDose] is null when nothing more is due, and [supply] when nobody counts what is left. */
 @Immutable
 data class MedicationListRow(
     val id: String,
@@ -68,6 +69,7 @@ data class MedicationListRow(
     val color: String?,
     val schedule: ScheduleSummary,
     val nextDose: DoseSlot?,
+    val supply: SupplyLeft? = null,
 )
 
 @Immutable

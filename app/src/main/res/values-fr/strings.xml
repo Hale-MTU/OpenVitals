@@ -4201,6 +4201,16 @@
     <string name="medications_problem_nutrient">La quantité d\'un nutriment doit être un nombre supérieur à zéro.</string>
     <string name="medications_nutrients_needs_access">OpenVitals n\'est pas autorisé à écrire des données de nutrition : les doses prises n\'y ajoutent donc rien.</string>
     <string name="medications_delete_nutrition_stays">Ce que ses doses ont ajouté à Nutrition y reste.</string>
+    <string name="medications_supply_title">Stock</string>
+    <string name="medications_supply_hint">Le nombre d\'unités que vous avez chez vous, comptées comme une dose : comprimés, gélules, bouffées. Chaque dose marquée comme prise en est retirée. Laissez vide pour ne pas tenir le compte.</string>
+    <string name="medications_field_supply_left">Unités restantes</string>
+    <string name="medications_field_supply_remind">Stock faible à partir de</string>
+    <string name="medications_problem_supply">Saisissez zéro ou un nombre supérieur.</string>
+    <string name="medications_supply_left">Reste : %1$s</string>
+    <string name="medications_supply_low">Reste : %1$s, pensez à en racheter</string>
+    <string name="medications_supply_until">Suffisant jusqu\'au</string>
+    <string name="medications_supply_refill">Ajouter une nouvelle boîte</string>
+    <string name="medications_field_refill">Unités ajoutées</string>
     <string name="medications_track_this">Suivre ce médicament</string>
     <string name="medications_open_in_medications">Ouvrir dans Médicaments</string>
     <string name="medications_record_linked">Suivi à partir d\'un enregistrement de vos dossiers médicaux.</string>

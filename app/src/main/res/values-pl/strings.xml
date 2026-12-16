@@ -4246,6 +4246,16 @@
     <string name="medications_problem_nutrient">Ilość składnika odżywczego musi być liczbą większą od zera.</string>
     <string name="medications_nutrients_needs_access">OpenVitals nie może zapisywać danych o odżywianiu, więc przyjęte dawki nic do nich nie dodają.</string>
     <string name="medications_delete_nutrition_stays">To, co jego dawki dodały do Odżywiania, tam pozostanie.</string>
+    <string name="medications_supply_title">Zapas</string>
+    <string name="medications_supply_hint">Ile jednostek masz w domu, liczonych tak jak dawka: tabletki, kapsułki, wdechy. Każda dawka oznaczona jako przyjęta jest odejmowana. Zostaw puste, aby nie liczyć.</string>
+    <string name="medications_field_supply_left">Pozostałe jednostki</string>
+    <string name="medications_field_supply_remind">Kończy się przy</string>
+    <string name="medications_problem_supply">Wpisz zero lub większą liczbę.</string>
+    <string name="medications_supply_left">Zostało: %1$s</string>
+    <string name="medications_supply_low">Zostało: %1$s, czas dokupić</string>
+    <string name="medications_supply_until">Wystarczy do</string>
+    <string name="medications_supply_refill">Dodaj nowe opakowanie</string>
+    <string name="medications_field_refill">Dodane jednostki</string>
     <string name="medications_track_this">Śledź ten lek</string>
     <string name="medications_open_in_medications">Otwórz w Lekach</string>
     <string name="medications_record_linked">Śledzony na podstawie wpisu w Twojej dokumentacji medycznej.</string>

@@ -17,6 +17,7 @@ import tech.mmarca.openvitals.core.performance.DispatcherProvider
 import tech.mmarca.openvitals.core.reminders.hasNotificationPermission
 import tech.mmarca.openvitals.data.repository.contract.MedicationPreferences
 import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
+import tech.mmarca.openvitals.data.repository.contract.suppliesLeft
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.DoseSlot
 import tech.mmarca.openvitals.domain.medication.DoseStatus
@@ -174,14 +175,16 @@ class MedicationReminderController(
         val now = clock()
         val instant = now.toInstant()
         val since = preferences.remindersSince ?: instant.also { preferences.remindersSince = it }
+        val plans = repository.plans()
         val plan = MedicationReminderPlanner.plan(
-            plans = repository.plans(),
+            plans = plans,
             logs = repository.doses(now.toLocalDate().minusDays(LookbackDays + 1), now.toLocalDate().plusDays(1)),
             states = repository.reminderStates(instant.minus(KeepStatesFor)),
             now = instant,
             zone = now.zone,
             watchingSince = since,
             settings = ReminderSettings(followUp = preferences.followUpEnabled),
+            supplies = repository.suppliesLeft(plans),
         )
         val shown = runCatching { notifications.shownSlots() }.getOrDefault(emptyMap())
         val unposted = mutableSetOf<String>()

@@ -16,8 +16,10 @@ import tech.mmarca.openvitals.data.repository.contract.FakeMedicationPreferences
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.DoseStatus
+import tech.mmarca.openvitals.domain.medication.MedicationSupply
 import tech.mmarca.openvitals.domain.medication.ReminderPrompt
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
+import tech.mmarca.openvitals.domain.medication.SupplyLeft
 import tech.mmarca.openvitals.features.medications.MedicationDoseNutrition
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Zone
 import tech.mmarca.openvitals.features.medications.MedicationTestData.at
@@ -129,6 +131,22 @@ class MedicationReminderControllerTest {
         // A dose logged in the app changes what the reminder says, so it is posted again, quietly.
         assertThat(posts).containsExactly(true, false).inOrder()
         assertThat(shade).containsExactly("2026-03-10T08:00", listOf("ator"))
+    }
+
+    @Test
+    fun `a reminder says what is left of a medication whose supply is counted, after the doses taken since`() = runTest {
+        val counted = time("2026-03-09T07:00").toInstant()
+        repository.stored["met"] = plan("met", "Metformin").let { it.copy(medication = it.medication.copy(supply = MedicationSupply(4.0, counted, remindAt = 3.0))) }
+        repository.log(
+            DoseLog("met", "2026-03-09T08:00", now.toLocalDate().minusDays(1), DoseStatus.TAKEN, updatedAt = counted, quantity = 1.0, takenAt = counted.plusSeconds(3_600)),
+        )
+        val prompts = mutableListOf<ReminderPrompt>()
+        val controller = controller()
+
+        controller.alarmAt("2026-03-10T08:00")
+
+        verify { notifications.show(capture(prompts), any(), any()) }
+        assertThat(prompts.single().doses.associate { it.medicationId to it.supply }).containsExactly("ator", null, "met", SupplyLeft(3.0, isLow = true))
     }
 
     @Test

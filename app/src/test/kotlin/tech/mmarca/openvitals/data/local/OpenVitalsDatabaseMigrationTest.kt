@@ -363,4 +363,18 @@ class OpenVitalsDatabaseMigrationTest {
         verify { db.execSQL("ALTER TABLE `medications` ADD COLUMN `nutrients` TEXT NOT NULL DEFAULT '{}'") }
         verify(exactly = 1) { db.execSQL(any()) }
     }
+
+    @Test
+    fun `migration 28 to 29 adds the supply columns to medications and counts nothing`() {
+        val db = mockk<SupportSQLiteDatabase>(relaxed = true)
+
+        OpenVitalsDatabase.MIGRATION_28_29.migrate(db)
+
+        assertEquals(28, OpenVitalsDatabase.MIGRATION_28_29.startVersion)
+        assertEquals(29, OpenVitalsDatabase.MIGRATION_28_29.endVersion)
+        verify { db.execSQL("ALTER TABLE `medications` ADD COLUMN `supply_count` REAL") }
+        verify { db.execSQL("ALTER TABLE `medications` ADD COLUMN `supply_counted_at_millis` INTEGER") }
+        verify { db.execSQL("ALTER TABLE `medications` ADD COLUMN `supply_remind_at` REAL") }
+        verify(exactly = 3) { db.execSQL(any()) }
+    }
 }

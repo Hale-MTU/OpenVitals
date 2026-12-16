@@ -60,6 +60,10 @@ class MedicationRepositoryImpl @Inject constructor(
         dao.dosesBetween(from.toString(), to.toString()).mapNotNull { it.toDomain() }
     }
 
+    override suspend fun dosesTakenSince(since: Instant): List<DoseLog> = withContext(dispatchers.io) {
+        dao.dosesTakenSince(since.toEpochMilli()).mapNotNull { it.toDomain() }
+    }
+
     override suspend fun log(dose: DoseLog) = withContext(dispatchers.io) {
         dao.upsertDose(dose.toEntity())
     }

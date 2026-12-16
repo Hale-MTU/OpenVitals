@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.Flow
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.ReminderSlotState
+import tech.mmarca.openvitals.domain.medication.SupplyLeft
+import tech.mmarca.openvitals.domain.medication.suppliesLeft
 
 /** The medications the user tracks, their schedules, and what was said of each dose. */
 interface MedicationRepository {
@@ -26,6 +28,9 @@ interface MedicationRepository {
 
     /** What was logged for the days from [from] to [to], both included. */
     suspend fun doses(from: LocalDate, to: LocalDate): List<DoseLog>
+
+    /** Every dose taken after [since], of any medication: what comes off a supply counted then. */
+    suspend fun dosesTakenSince(since: Instant): List<DoseLog>
 
     /** Writes [dose] over whatever stood for its slot. */
     suspend fun log(dose: DoseLog)
@@ -55,4 +60,10 @@ interface MedicationRepository {
 
     /** Forgets the states of the doses that came due before [before]. */
     suspend fun pruneReminderStates(before: Instant)
+}
+
+/** What is left of each of [plans] whose supply is counted, by medication. With none counted, nothing is read. */
+suspend fun MedicationRepository.suppliesLeft(plans: List<MedicationPlan>): Map<String, SupplyLeft> {
+    val since = plans.mapNotNull { it.medication.supply?.countedAt }.minOrNull() ?: return emptyMap()
+    return suppliesLeft(plans, dosesTakenSince(since))
 }

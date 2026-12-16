@@ -23,6 +23,7 @@ import tech.mmarca.openvitals.core.reminders.hasNotificationPermission
 import tech.mmarca.openvitals.domain.medication.ReminderDose
 import tech.mmarca.openvitals.domain.medication.ReminderPrompt
 import tech.mmarca.openvitals.features.medications.doseCountText
+import tech.mmarca.openvitals.features.medications.supplyWords
 import tech.mmarca.openvitals.navigation.EXTRA_OPENVITALS_ROUTE
 import tech.mmarca.openvitals.navigation.Screen
 
@@ -66,21 +67,31 @@ class MedicationReminderNotificationService @Inject constructor(
         val locale = Locale.getDefault()
         val time = DateTimeFormatterProvider().shortTime().format(prompt.slot.time)
         val scheduled = context.getString(R.string.medication_reminder_scheduled_for, time)
-        val lines = prompt.doses.map { "${it.name} · ${doseCountText(it.quantity, locale)}" }
         val single = prompt.doses.size == 1
+        val left = prompt.doses.map { dose -> dose.supply?.let { supplyWords(context.resources, it) } }
+        // One medication has its line to itself, and what is left of it goes below; of several, each line says its own.
+        val lines = prompt.doses.mapIndexed { index, dose ->
+            listOfNotNull(dose.name, doseCountText(dose.quantity, locale), left[index].takeIf { !single }).joinToString(" · ")
+        }
         val public = NotificationCompat.Builder(context, ChannelId)
             .setSmallIcon(R.drawable.ic_stat_medication_reminder)
             .setContentTitle(context.getString(R.string.medication_reminder_public_title))
             .setContentText(scheduled)
             .build()
+        // A collapsed notification cuts a long line short, so when little is left that is said first.
+        val text = when {
+            !single -> lines.joinToString(", ")
+            prompt.doses.single().supply?.isLow == true -> "${left.single()} · $scheduled"
+            else -> listOfNotNull(scheduled, left.single()).joinToString(" · ")
+        }
         val ids = prompt.doses.map(ReminderDose::medicationId)
         return NotificationCompat.Builder(context, ChannelId)
             .setSmallIcon(R.drawable.ic_stat_medication_reminder)
             .setContentTitle(if (single) lines.single() else context.getString(R.string.medication_reminder_title_many))
-            .setContentText(if (single) scheduled else lines.joinToString(", "))
+            .setContentText(text)
             .setSubText(scheduled.takeIf { !single })
             .setStyle(
-                if (single) null else NotificationCompat.InboxStyle().also { style -> lines.forEach(style::addLine) },
+                if (single) NotificationCompat.BigTextStyle().bigText(text) else NotificationCompat.InboxStyle().also { style -> lines.forEach(style::addLine) },
             )
             .setContentIntent(openMedicationsPendingIntent())
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

@@ -4156,6 +4156,16 @@
     <string name="medications_problem_nutrient">Toitaine kogus peab olema nullist suurem arv.</string>
     <string name="medications_nutrients_needs_access">OpenVitalsil pole luba toitumisandmeid kirjutada, nii et võetud annused ei lisa sinna midagi.</string>
     <string name="medications_delete_nutrition_stays">See, mida selle annused toitumisse lisasid, jääb sinna alles.</string>
+    <string name="medications_supply_title">Varu</string>
+    <string name="medications_supply_hint">Mitu ühikut sul kodus on, loetuna nagu annus: tabletid, kapslid, pihustused. Iga võetuks märgitud annus lahutatakse. Jäta tühjaks, kui sa ei soovi arvet pidada.</string>
+    <string name="medications_field_supply_left">Ühikuid alles</string>
+    <string name="medications_field_supply_remind">Väheks jääb alates</string>
+    <string name="medications_problem_supply">Sisesta null või suurem arv.</string>
+    <string name="medications_supply_left">Alles: %1$s</string>
+    <string name="medications_supply_low">Alles: %1$s, aeg juurde osta</string>
+    <string name="medications_supply_until">Jätkub kuni</string>
+    <string name="medications_supply_refill">Lisa uus pakend</string>
+    <string name="medications_field_refill">Lisatud ühikud</string>
     <string name="medications_track_this">Jälgi seda ravimit</string>
     <string name="medications_open_in_medications">Ava Ravimites</string>
     <string name="medications_record_linked">Jälgitakse sinu meditsiiniliste andmete kirje põhjal.</string>

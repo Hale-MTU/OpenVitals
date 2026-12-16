@@ -4156,6 +4156,16 @@
     <string name="medications_problem_nutrient">Die Menge eines Nährstoffs muss eine Zahl über null sein.</string>
     <string name="medications_nutrients_needs_access">OpenVitals darf keine Ernährungsdaten schreiben, daher fügen die genommenen Dosen dort nichts hinzu.</string>
     <string name="medications_delete_nutrition_stays">Was seine Dosen zur Ernährung beigetragen haben, bleibt dort erhalten.</string>
+    <string name="medications_supply_title">Vorrat</string>
+    <string name="medications_supply_hint">Wie viele Einheiten du zu Hause hast, gezählt wie eine Dosis: Tabletten, Kapseln, Hübe. Jede als genommen markierte Dosis wird abgezogen. Leer lassen, um nicht mitzuzählen.</string>
+    <string name="medications_field_supply_left">Übrige Einheiten</string>
+    <string name="medications_field_supply_remind">Wird knapp ab</string>
+    <string name="medications_problem_supply">Gib null oder eine größere Zahl ein.</string>
+    <string name="medications_supply_left">Noch %1$s</string>
+    <string name="medications_supply_low">Noch %1$s, Zeit für Nachschub</string>
+    <string name="medications_supply_until">Reicht bis</string>
+    <string name="medications_supply_refill">Nachschub hinzufügen</string>
+    <string name="medications_field_refill">Hinzugefügte Einheiten</string>
     <string name="medications_track_this">Dieses Medikament verfolgen</string>
     <string name="medications_open_in_medications">In Medikamente öffnen</string>
     <string name="medications_record_linked">Aus einem Eintrag in deinen medizinischen Unterlagen übernommen.</string>

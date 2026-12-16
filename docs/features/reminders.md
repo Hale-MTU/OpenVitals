@@ -40,7 +40,7 @@ The schedule is recomputed after every day-log save, delete, exclusion or backfi
 
 Medication reminders are off until turned on from the medications screen, which asks for the notification permission first. A dose that came due before they were turned on is not announced.
 
-- **One notification per time of day.** The medications due at 08:00 share one notification. With one medication it reads its name and amount, with several it lists them.
+- **One notification per time of day.** The medications due at 08:00 share one notification. With one medication it reads its name and amount, with several it lists them. Where the [supply](medications.md#supply) of a medication is counted, it also says how many units are left, and when it is time to buy more.
 - **Three buttons:** Taken, Skip, and In 10 minutes. With several medications the first two read All taken and Skip all. A button names the day, the time and the medications its notification showed, so a tap after midnight logs last night's dose, and never a medication added since.
 - **A button does not overwrite the app.** Taken and Skip write only where nothing was said of the dose yet.
 - **A follow-up, once,** half an hour after the first, when the dose is still not logged. It can be turned off.

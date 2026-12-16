@@ -27,6 +27,7 @@ import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsRepository
 import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
+import tech.mmarca.openvitals.data.repository.contract.suppliesLeft
 import tech.mmarca.openvitals.domain.medical.FhirSourceGrouper
 import tech.mmarca.openvitals.domain.medical.FhirSummaries
 import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
@@ -46,14 +47,17 @@ import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.MedicationProblem
 import tech.mmarca.openvitals.domain.medication.MedicationRecordPrefill
 import tech.mmarca.openvitals.domain.medication.MedicationStrength
+import tech.mmarca.openvitals.domain.medication.MedicationSupply
 import tech.mmarca.openvitals.domain.medication.MedicineCatalog
 import tech.mmarca.openvitals.domain.medication.MedicineCatalogSource
 import tech.mmarca.openvitals.domain.medication.MedicineSuggestion
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.ScheduleVersion
+import tech.mmarca.openvitals.domain.medication.SupplyLeft
 import tech.mmarca.openvitals.domain.medication.firstSchedule
 import tech.mmarca.openvitals.domain.medication.medicationProblems
 import tech.mmarca.openvitals.domain.medication.scheduleProblems
+import tech.mmarca.openvitals.domain.medication.supplyProblems
 import tech.mmarca.openvitals.domain.medication.trackingPrefill
 import tech.mmarca.openvitals.domain.medication.withSchedule
 import tech.mmarca.openvitals.domain.model.MedicalRecordRef
@@ -113,6 +117,9 @@ data class MedicationEditorUiState(
     val catalogSources: List<MedicineCatalogSource> = emptyList(),
     /** What one unit holds, a row per nutrient, as typed in the unit its label prints. A blank row is dropped on save. */
     val nutrientRows: List<NutrientInputRow> = emptyList(),
+    /** How many units are left at home, blank when nobody counts, and the number to say they are running low at. */
+    val supplyLeft: String = "",
+    val supplyRemindAt: String = DefaultRemindAt,
     val problems: Set<MedicationProblem> = emptySet(),
     val isSaving: Boolean = false,
     val saved: Boolean = false,
@@ -163,6 +170,9 @@ class MedicationEditorViewModel(
     private var stored: MedicationPlan? = null
     private var search: Job? = null
 
+    /** The units left as the form opened with them. Left as they were, the count and the doses since stand. */
+    private var openedWithLeft: String? = null
+
     /**
      * Set when the form started from a medical record. A record entered by hand becomes the
      * medication's own record, so the medication takes its id. A record of another source is only
@@ -190,9 +200,10 @@ class MedicationEditorViewModel(
                 return@launch
             }
             runCatching { repository.plan(id) }
-                .onSuccess { plan ->
+                .mapCatching { plan -> plan to plan?.let { repository.suppliesLeft(listOf(it))[it.medication.id] } }
+                .onSuccess { (plan, left) ->
                     stored = plan
-                    _uiState.update { state -> plan?.let { state.filledFrom(it) } ?: state.copy(isLoading = false, error = ScreenError.NotFound) }
+                    _uiState.update { state -> plan?.let { state.filledFrom(it, left) } ?: state.copy(isLoading = false, error = ScreenError.NotFound) }
                 }
                 .onFailure { failure ->
                     if (failure is CancellationException) throw failure
@@ -217,7 +228,7 @@ class MedicationEditorViewModel(
             val enteredByHand = FhirSourceGrouper.sameBase(source.fhirBaseUri, ManualFhirWriter.SourceBaseUri) &&
                 records.ownSources().any { it.id == source.id }
             if (enteredByHand && kind == ManualRecordKind.MEDICATION) {
-                repository.plan(record.resourceId)?.let { return@runCatching Started.Tracked(it) }
+                repository.plan(record.resourceId)?.let { return@runCatching Started.Tracked(it, repository.suppliesLeft(listOf(it))[it.medication.id]) }
                 recordId = record.resourceId
             } else {
                 recordOrigin = MedicationOrigin(source.fhirBaseUri, record.resourceType, record.resourceId)
@@ -231,7 +242,7 @@ class MedicationEditorViewModel(
                 null -> _uiState.update { it.copy(isLoading = false, error = ScreenError.NotFound) }
                 is Started.Tracked -> {
                     stored = started.plan
-                    _uiState.update { it.filledFrom(started.plan).copy(isEdit = true) }
+                    _uiState.update { it.filledFrom(started.plan, started.left).copy(isEdit = true) }
                 }
                 is Started.New -> _uiState.update { it.filledFrom(started.prefill) }
             }
@@ -261,7 +272,7 @@ class MedicationEditorViewModel(
     }
 
     private sealed interface Started {
-        data class Tracked(val plan: MedicationPlan) : Started
+        data class Tracked(val plan: MedicationPlan, val left: SupplyLeft?) : Started
 
         data class New(val prefill: MedicationRecordPrefill) : Started
     }
@@ -363,8 +374,11 @@ class MedicationEditorViewModel(
         val asNeededQuantity = state.asNeededQuantity.takeIf { rule == ScheduleRule.AsNeeded && it.isNotBlank() }?.toAmount()
         val strength = state.strength.takeIf { it.isNotBlank() }?.toAmount()
         val nutrients = state.nutrientRows.parsedNutrientValues()
+        val supplyLeft = state.supplyLeft.takeIf { it.isNotBlank() }?.toAmount()
+        val supplyRemindAt = state.supplyRemindAt.takeIf { it.isNotBlank() }?.toAmount()
         val problems = medicationProblems(state.name, state.startDate, state.endDate) +
             (if (state.scheduleLocked) emptySet() else scheduleProblems(rule, times, asNeededQuantity)) +
+            (if (supplyLeft == null) emptySet() else supplyProblems(supplyLeft, supplyRemindAt)) +
             setOfNotNull(
                 MedicationProblem.QUANTITY_NOT_POSITIVE.takeIf { strength != null && !(strength > 0.0) },
                 MedicationProblem.NUTRIENT_AMOUNT.takeIf { nutrients == null },
@@ -394,6 +408,10 @@ class MedicationEditorViewModel(
             startDate = state.startDate,
             endDate = state.endDate,
             nutrients = nutrients.orEmpty(),
+            supply = supplyLeft?.let { left ->
+                val counted = base.supply?.takeIf { state.supplyLeft == openedWithLeft } ?: MedicationSupply(left, now.toInstant().truncatedTo(ChronoUnit.MILLIS))
+                counted.copy(remindAt = supplyRemindAt)
+            },
             updatedAt = now.toInstant(),
         )
         val plan = when {
@@ -416,8 +434,9 @@ class MedicationEditorViewModel(
         }
     }
 
-    private fun MedicationEditorUiState.filledFrom(plan: MedicationPlan): MedicationEditorUiState {
+    private fun MedicationEditorUiState.filledFrom(plan: MedicationPlan, left: SupplyLeft?): MedicationEditorUiState {
         val medication = plan.medication
+        openedWithLeft = left?.units?.asTyped()
         // An archived medication shows the schedule it last had, which taking it up again brings back.
         val version = plan.current ?: plan.versions.maxByOrNull { it.effectiveFrom }
         val rule = version?.rule
@@ -450,6 +469,8 @@ class MedicationEditorViewModel(
             asNeededQuantity = version?.asNeededQuantity?.asTyped() ?: asNeededQuantity,
             scheduleLocked = plan.current == null,
             nutrientRows = medication.nutrients.toMedicationNutrientRows(),
+            supplyLeft = openedWithLeft.orEmpty(),
+            supplyRemindAt = medication.supply?.let { it.remindAt?.asTyped().orEmpty() } ?: supplyRemindAt,
         )
     }
 
@@ -473,6 +494,9 @@ class MedicationEditorViewModel(
         val StrengthPattern = Regex("""(\d+(?:[.,]\d+)?)\s*([\p{L}%µ]+)""")
     }
 }
+
+/** What a supply is offered to be called low at: a week of one a day. */
+private const val DefaultRemindAt = "7"
 
 /** A number as typed, with a comma or a point. What is not a number reads as one no amount can be. */
 internal fun String.toAmount(): Double = trim().replace(',', '.').toDoubleOrNull() ?: Double.NaN
