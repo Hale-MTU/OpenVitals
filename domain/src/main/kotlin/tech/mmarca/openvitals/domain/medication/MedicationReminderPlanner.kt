@@ -58,6 +58,7 @@ data class ReminderPlan(val prompts: List<ReminderPrompt>, val writes: List<Remi
  * phone has already done. It holds no state and reads no clock, so every rule here is tested.
  *
  * - A dose is announced once when it comes due, once more as a follow-up, and once when a snooze ends.
+ * - A follow-up or the end of a snooze that comes too late to be worth it makes no sound.
  * - Only the latest due dose of a medication can have a prompt: an earlier one gives way to it,
  *   so a medication never has two prompts at once.
  * - A dose is known by its slot, a local day and time. A change of time zone or of the clock moves
@@ -163,14 +164,18 @@ object MedicationReminderPlanner {
             val until = maxOf(worthUntil, now.plus(settings.graceAfterAlert))
             return Outcome(fresh.copy(notifiedAt = now), alert = true, visibleUntil = until, wakeAt = now.plus(settings.followUpAfter).takeIf { settings.followUp })
         }
+        // An alert that was to come at [at] and was held back, by a phone switched off say, keeps to the same
+        // limit as the first one: yesterday's dose makes no sound today. One due near the limit has its half hour.
+        fun tooLateFor(at: Instant): Boolean = !now.isBefore(maxOf(worthUntil, at.plus(settings.graceAfterAlert)))
         // A clock set back must not push a follow-up into the far future, nor keep a prompt up for ever.
         val notifiedAt = minOf(state.notifiedAt ?: return Outcome(), now)
         state.snoozedUntil?.let { until ->
             if (now.isBefore(until)) return Outcome(wakeAt = until)
+            if (tooLateFor(until)) return Outcome()
             return Outcome(state.copy(snoozedUntil = null, followUpAt = now), alert = true, visibleUntil = now.plus(settings.graceAfterAlert))
         }
         val followUpAt = notifiedAt.plus(settings.followUpAfter)
-        if (settings.followUp && state.followUpAt == null && !now.isBefore(followUpAt)) {
+        if (settings.followUp && state.followUpAt == null && !now.isBefore(followUpAt) && !tooLateFor(followUpAt)) {
             return Outcome(state.copy(followUpAt = now), alert = true, visibleUntil = maxOf(worthUntil, now.plus(settings.graceAfterAlert)))
         }
         val lastAlert = maxOf(notifiedAt, minOf(state.followUpAt ?: notifiedAt, now))

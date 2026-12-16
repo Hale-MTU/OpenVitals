@@ -46,7 +46,7 @@ Medication reminders are off until turned on from the medications screen, which 
 - **A follow-up, once,** half an hour after the first, when the dose is still not logged. It can be turned off.
 - **A snooze** takes the notification away and brings it back ten minutes later, with a sound.
 - **Only the latest dose of a medication has a notification.** When the evening dose comes due, a morning one still unanswered goes; it shows in the app as not logged.
-- **A late alarm still announces the dose,** worded "Scheduled for 08:00", up to four hours late, and never past half the way to that medication's next dose. Later than that, the dose is only recorded as never announced.
+- **A late alarm still announces the dose,** worded "Scheduled for 08:00", up to four hours late, and never past half the way to that medication's next dose. Later than that, the dose is only recorded as never announced. A follow-up or the end of a snooze keeps to the same limit, so a phone switched on the next morning does not sound for yesterday's dose.
 - **The lock screen** shows that a medication reminder is there and when it was for. It never shows a medication's name.
 - **After a restart or an app update** the notifications still worth showing are put back, quietly. Coming back to the app does not bring back one that was swiped away.
 - **A reminder on screen is not posted again** unless what it says changes. Both alarms of a dose usually fire together, and a quiet second post takes away the pop-up the first one raised ([issue #430](https://github.com/Hale-MTU/OpenVitals/issues/430)).
