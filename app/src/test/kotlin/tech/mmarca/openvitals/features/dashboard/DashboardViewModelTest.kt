@@ -18,6 +18,7 @@ import tech.mmarca.openvitals.domain.model.DashboardMetric
 import tech.mmarca.openvitals.domain.model.DashboardQuery
 import tech.mmarca.openvitals.domain.model.DashboardTileDetail
 import tech.mmarca.healthcalculations.model.ExerciseData
+import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
 import tech.mmarca.openvitals.data.repository.BleDeviceRepository
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.core.period.TimeRange
@@ -755,6 +756,37 @@ class DashboardViewModelTest {
         vm.refresh()
         advanceUntilIdle()
         assertEquals(3, loads)
+    }
+
+    @Test fun `new data that lands while the day is loading is read once the load ends`() = runTest {
+        val loader = mockDashboardDataLoader()
+        val gate = CompletableDeferred<Unit>()
+        var stepsInCopy = 3_000L
+        var loads = 0
+        coEvery { loader.loadDashboard(any<DashboardQuery>()) } coAnswers {
+            val query = firstArg<DashboardQuery>()
+            if (query.visibleMetrics == setOf(DashboardMetric.STEPS)) loads += 1
+            val steps = stepsInCopy
+            gate.await()
+            DashboardData(date = today, steps = steps, loadedMetrics = query.visibleMetrics)
+        }
+        val pulls = MutableSharedFlow<Unit>()
+        val mirrorSync = mockk<MirrorSync> { every { dataChanged } returns pulls }
+
+        val vm = dashboardViewModel(loader, prefs(), mirrorSync = mirrorSync)
+        advanceUntilIdle()
+        stepsInCopy = 8_000L
+        // Two pulls in one load are one more read.
+        pulls.emit(Unit)
+        pulls.emit(Unit)
+        advanceUntilIdle()
+        assertEquals(1, loads)
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(2, loads)
+        assertEquals(8_000L, vm.uiState.value.data?.steps)
     }
 
     @Test fun `a resume reloads a day whose last load failed`() = runTest {
@@ -1667,6 +1699,7 @@ class DashboardViewModelTest {
         homeWidgetRefreshScheduler: HomeWidgetRefreshScheduler? = null,
         chainSyncService: BodyEnergyChainSyncService? = null,
         foregroundGate: AppForegroundGate? = null,
+        mirrorSync: MirrorSync? = null,
         writeEpoch: HealthDataWriteEpoch? = null,
         widgetSizePrefs: DashboardWidgetSizePreferences? = null,
         medications: tech.mmarca.openvitals.data.repository.contract.MedicationRepository? = null,
@@ -1686,6 +1719,7 @@ class DashboardViewModelTest {
             homeWidgetRefreshScheduler = homeWidgetRefreshScheduler,
             chainSyncService = chainSyncService,
             foregroundGate = foregroundGate,
+            mirrorSync = mirrorSync,
             writeEpoch = writeEpoch,
             widgetSizePrefs = widgetSizePrefs,
             medications = medications,
