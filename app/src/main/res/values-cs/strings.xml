@@ -4387,4 +4387,25 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Cíl splněn</string>
     <string name="recording_goal_voice">Cíl splněn.</string>
+    <string name="activity_run_dynamics_tap_hint">Klepni na hodnotu a uvidíš její graf a co znamená.</string>
+    <string name="activity_run_dynamics_legend_mean">Průměr tohoto běhu</string>
+    <string name="activity_run_dynamics_guide_note">Žádná hodnota není správná pro každého a nejde o lékařskou radu. Porovnávej běhy v podobném tempu na podobné trase a v průběhu týdnů; s bolestí, která se vrací, se obrať na odborníka.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Kroky za minutu. Roste s tempem a žádné číslo není správné pro každého. Pokud došlapuješ daleko před tělo nebo tě při běhu bolí kolena, výzkum zkoušel asi o 5 % více ve stejném tempu po několik týdnů.</string>
+    <string name="activity_run_dynamics_guide_contact">Jak dlouho zůstává každá noha na zemi. S rychlostí se zkracuje. Kratší není samo o sobě lepší: ber to jako popis svého stylu, ne jako cíl.</string>
+    <string name="activity_run_dynamics_guide_flight">Doba, kdy se země nedotýká žádná noha. Roste s tempem. Změně mezi svými běhy věř víc než samotné hodnotě.</string>
+    <string name="activity_run_dynamics_guide_variability">Jak moc se liší doba mezi jednotlivými kroky. Rovnoměrný běh po rovném povrchu dává nízkou hodnotu; terén, zastávky a intervaly ji zvyšují a neznamená to horší běh. Nárůst ke konci běhu ve stejném tempu může být známkou únavy.</string>
+    <string name="activity_run_dynamics_guide_impact">Jak silně každý krok otřese zápěstím, v g. Není to zátěž nohy a neměří riziko zranění. Porovnávej ji s vlastními běhy ve stejném tempu; nárůst může způsobit únava nohou nebo sešlapané boty.</string>
+    <string name="activity_run_dynamics_guide_swing">Jak daleko se paže při každém kroku zhoupne. Cílem je uvolněný, přirozený švih. Velký a ztuhlý švih ke konci běhu může být známkou únavy; velmi malý může způsobit ztuhlé rameno nebo něco v ruce.</string>
+    <string name="activity_run_dynamics_guide_forearm">Úhel předloktí od vodorovné roviny. Popisuje, jak paži držíš, a něco říká jen tehdy, když se změní.</string>
+    <string name="activity_run_dynamics_guide_impact_balance">Rozdíl v nárazu mezi oběma stranami. Hodinky nepoznají, která strana je která, a rozdíl zvětšuje i paže, na které je nosíš. Pokud zůstává mezi běhy stejný, nejspíš prostě takhle běháš.</string>
+    <string name="activity_run_dynamics_guide_contact_balance">Rozdíl v kontaktu se zemí mezi oběma stranami. Šikmá silnice nebo zatáčka na dráze ho na chvíli změní. Pokud během týdnů roste spolu s bolestí na jedné straně, ukaž ho fyzioterapeutovi.</string>
+    <string name="workout_figures_title">Hodnoty tréninku</string>
+    <string name="workout_figure_max_hr">Max. tepová frekvence</string>
+    <string name="workout_figure_trimp">Tréninková zátěž (TRIMP)</string>
+    <string name="workout_figure_power">Výkon (odhad)</string>
+    <string name="workout_figure_stride">Délka kroku</string>
+    <string name="workout_figure_best_km">Nejrychlejší km (km %1$d)</string>
+    <string name="workout_figure_second_half">Druhá polovina</string>
+    <string name="workout_figure_decoupling">Rozpojení</string>
+    <string name="workout_figure_sweat">Ztráta potu</string>
 </resources>

@@ -4388,4 +4388,25 @@
     <string name="recording_goal_kcal">%1$d ккал</string>
     <string name="recording_goal_done">Цель достигнута</string>
     <string name="recording_goal_voice">Цель достигнута.</string>
+    <string name="activity_run_dynamics_tap_hint">Нажми на показатель, чтобы увидеть его график и что он значит.</string>
+    <string name="activity_run_dynamics_legend_mean">Среднее этой пробежки</string>
+    <string name="activity_run_dynamics_guide_note">Ни одно значение не подходит всем, и это не медицинская рекомендация. Сравнивай пробежки в похожем темпе на похожем маршруте, на протяжении недель; если боль возвращается, обратись к специалисту.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Шаги в минуту. Каденс растёт с темпом, и ни одно число не подходит всем. Если стопа приземляется далеко перед телом или при беге болят колени: в исследованиях пробовали примерно на 5 % больше в том же темпе в течение нескольких недель.</string>
+    <string name="activity_run_dynamics_guide_contact">Сколько времени каждая стопа остаётся на земле. Сокращается, когда ускоряешься. Короче не значит лучше: это описание твоего стиля, а не цель.</string>
+    <string name="activity_run_dynamics_guide_flight">Время, когда ни одна стопа не касается земли. Растёт с темпом. Больше доверяй изменению между своими пробежками, чем самому значению.</string>
+    <string name="activity_run_dynamics_guide_variability">Насколько меняется время от шага к шагу. Ровный бег по ровной поверхности даёт низкое значение; тропы, остановки и интервалы его повышают, и это не значит, что бег хуже. Рост к концу пробежки в том же темпе может быть признаком усталости.</string>
+    <string name="activity_run_dynamics_guide_impact">Насколько сильно каждый шаг встряхивает запястье, в g. Это не нагрузка на ногу и не мера риска травмы. Сравнивай со своими пробежками в том же темпе; рост может быть из-за уставших ног или изношенной обуви.</string>
+    <string name="activity_run_dynamics_guide_swing">Насколько широко рука качается при каждом шаге. Лучше всего свободный, естественный мах. Если к концу пробежки он становится широким и напряжённым, это может быть признаком усталости; очень маленький может быть из-за скованного плеча или предмета в руке.</string>
+    <string name="activity_run_dynamics_guide_forearm">Угол предплечья к горизонтали. Он описывает, как ты держишь руку, и полезен, только когда меняется.</string>
+    <string name="activity_run_dynamics_guide_impact_balance">Разница удара между двумя сторонами. Часы не знают, какая сторона какая, а рука, на которой они надеты, увеличивает разницу. Если она не меняется от пробежки к пробежке, скорее всего, это просто твоя манера бега.</string>
+    <string name="activity_run_dynamics_guide_contact_balance">Разница контакта с землёй между двумя сторонами. Наклонная дорога или вираж стадиона меняет её на время. Если она растёт неделями вместе с болью с одной стороны, покажи её физиотерапевту.</string>
+    <string name="workout_figures_title">Показатели тренировки</string>
+    <string name="workout_figure_max_hr">Макс. пульс</string>
+    <string name="workout_figure_trimp">Тренировочная нагрузка (TRIMP)</string>
+    <string name="workout_figure_power">Мощность (оценка)</string>
+    <string name="workout_figure_stride">Длина шага</string>
+    <string name="workout_figure_best_km">Самый быстрый км (км %1$d)</string>
+    <string name="workout_figure_second_half">Вторая половина</string>
+    <string name="workout_figure_decoupling">Расхождение</string>
+    <string name="workout_figure_sweat">Потеря пота</string>
 </resources>

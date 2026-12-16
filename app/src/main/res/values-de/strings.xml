@@ -4295,4 +4295,25 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Ziel erreicht</string>
     <string name="recording_goal_voice">Ziel erreicht.</string>
+    <string name="activity_run_dynamics_tap_hint">Tippe auf einen Wert für sein Diagramm und seine Bedeutung.</string>
+    <string name="activity_run_dynamics_legend_mean">Schnitt dieses Laufs</string>
+    <string name="activity_run_dynamics_guide_note">Kein Wert ist für alle richtig, und nichts davon ist medizinischer Rat. Vergleiche Läufe mit ähnlichem Tempo auf ähnlicher Strecke, über Wochen; bei Schmerzen, die wiederkommen, frag eine Fachperson.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Schritte pro Minute. Die Kadenz steigt mit dem Tempo, und keine Zahl ist für alle richtig. Wenn dein Fuß weit vor dem Körper landet oder dir beim Laufen die Knie wehtun: Die Forschung hat etwa 5 % mehr bei gleichem Tempo über einige Wochen untersucht.</string>
+    <string name="activity_run_dynamics_guide_contact">Wie lange jeder Fuß am Boden bleibt. Die Zeit wird mit dem Tempo kürzer. Kürzer ist nicht an sich besser: Lies sie als Beschreibung deines Stils, nicht als Ziel.</string>
+    <string name="activity_run_dynamics_guide_flight">Die Zeit, in der kein Fuß den Boden berührt. Sie wächst mit dem Tempo. Verlass dich mehr auf die Änderung zwischen deinen Läufen als auf den Wert.</string>
+    <string name="activity_run_dynamics_guide_variability">Wie stark die Zeit von Schritt zu Schritt schwankt. Ein gleichmäßiger Lauf auf ebenem Boden ergibt einen niedrigen Wert; Trails, Stopps und Intervalle erhöhen ihn, und das ist kein schlechteres Laufen. Ein Anstieg gegen Ende bei gleichem Tempo kann ein Zeichen von Ermüdung sein.</string>
+    <string name="activity_run_dynamics_guide_impact">Wie stark jeder Schritt das Handgelenk erschüttert, in g. Das ist nicht die Last auf deinem Bein und misst kein Verletzungsrisiko. Vergleiche mit deinen eigenen Läufen bei gleichem Tempo; ein Anstieg kann von müden Beinen oder abgelaufenen Schuhen kommen.</string>
+    <string name="activity_run_dynamics_guide_swing">Wie weit dein Arm bei jedem Schritt schwingt. Ziel ist ein lockerer, natürlicher Schwung. Wird er gegen Ende groß und verkrampft, kann das ein Zeichen von Ermüdung sein; ein sehr kleiner kann von einer steifen Schulter kommen oder davon, dass du etwas hältst.</string>
+    <string name="activity_run_dynamics_guide_forearm">Der Winkel deines Unterarms zur Waagerechten. Er beschreibt, wie du den Arm trägst, und sagt nur etwas, wenn er sich ändert.</string>
+    <string name="activity_run_dynamics_guide_impact_balance">Der Unterschied im Aufprall zwischen deinen beiden Seiten. Die Uhr weiß nicht, welche Seite welche ist, und der Arm, an dem du sie trägst, vergrößert den Unterschied. Bleibt er von Lauf zu Lauf gleich, läufst du wahrscheinlich einfach so.</string>
+    <string name="activity_run_dynamics_guide_contact_balance">Der Unterschied im Bodenkontakt zwischen deinen beiden Seiten. Eine schräge Straße oder die Kurve einer Bahn verändert ihn eine Weile. Wächst er über Wochen zusammen mit Schmerzen auf einer Seite, zeig ihn einer Physiotherapeutin oder einem Physiotherapeuten.</string>
+    <string name="workout_figures_title">Trainingswerte</string>
+    <string name="workout_figure_max_hr">Max. Herzfrequenz</string>
+    <string name="workout_figure_trimp">Trainingslast (TRIMP)</string>
+    <string name="workout_figure_power">Leistung (geschätzt)</string>
+    <string name="workout_figure_stride">Schrittlänge</string>
+    <string name="workout_figure_best_km">Schnellster km (km %1$d)</string>
+    <string name="workout_figure_second_half">Zweite Hälfte</string>
+    <string name="workout_figure_decoupling">Entkopplung</string>
+    <string name="workout_figure_sweat">Schweißverlust</string>
 </resources>

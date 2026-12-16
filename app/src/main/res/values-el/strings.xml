@@ -3629,4 +3629,25 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Ο στόχος επιτεύχθηκε</string>
     <string name="recording_goal_voice">Ο στόχος επιτεύχθηκε.</string>
+    <string name="activity_run_dynamics_tap_hint">Πάτησε μια τιμή για να δεις το γράφημά της και τι σημαίνει.</string>
+    <string name="activity_run_dynamics_legend_mean">Μέσος όρος αυτού του τρεξίματος</string>
+    <string name="activity_run_dynamics_guide_note">Καμία τιμή δεν είναι σωστή για όλους και τίποτα από αυτά δεν είναι ιατρική συμβουλή. Σύγκρινε τρεξίματα με παρόμοιο ρυθμό σε παρόμοια διαδρομή, σε βάθος εβδομάδων· για πόνο που επιστρέφει, ρώτησε έναν ειδικό.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Βήματα ανά λεπτό. Αυξάνεται με την ταχύτητα και κανένας αριθμός δεν είναι σωστός για όλους. Αν το πόδι σου πατά πολύ μπροστά από το σώμα ή πονούν τα γόνατά σου όταν τρέχεις, η έρευνα έχει δοκιμάσει περίπου 5 % περισσότερα βήματα στην ίδια ταχύτητα για μερικές εβδομάδες.</string>
+    <string name="activity_run_dynamics_guide_contact">Πόση ώρα μένει κάθε πόδι στο έδαφος. Μικραίνει όσο επιταχύνεις. Το μικρότερο δεν είναι από μόνο του καλύτερο: δες το ως περιγραφή του στιλ σου, όχι ως στόχο.</string>
+    <string name="activity_run_dynamics_guide_flight">Ο χρόνος που κανένα πόδι δεν αγγίζει το έδαφος. Αυξάνεται με την ταχύτητα. Εμπιστέψου περισσότερο την αλλαγή ανάμεσα στα τρεξίματά σου παρά την ίδια την τιμή.</string>
+    <string name="activity_run_dynamics_guide_variability">Πόσο διαφέρει ο χρόνος από το ένα βήμα στο επόμενο. Ένα σταθερό τρέξιμο σε ομαλό έδαφος δίνει χαμηλή τιμή· τα μονοπάτια, οι στάσεις και οι διαλειμματικές την ανεβάζουν, χωρίς αυτό να σημαίνει χειρότερο τρέξιμο. Μια άνοδος προς το τέλος στην ίδια ταχύτητα μπορεί να είναι σημάδι κόπωσης.</string>
+    <string name="activity_run_dynamics_guide_impact">Πόσο δυνατά τραντάζει κάθε βήμα τον καρπό, σε g. Δεν είναι το φορτίο στο πόδι σου και δεν μετρά τον κίνδυνο τραυματισμού. Σύγκρινέ το με δικά σου τρεξίματα στην ίδια ταχύτητα· μια άνοδος μπορεί να οφείλεται σε κουρασμένα πόδια ή φθαρμένα παπούτσια.</string>
+    <string name="activity_run_dynamics_guide_swing">Πόσο αιωρείται το χέρι σου σε κάθε βήμα. Στόχος είναι μια χαλαρή, φυσική αιώρηση. Αν γίνεται μεγάλη και σφιγμένη προς το τέλος, μπορεί να είναι σημάδι κόπωσης· μια πολύ μικρή μπορεί να οφείλεται σε δύσκαμπτο ώμο ή σε κάτι που κρατάς.</string>
+    <string name="activity_run_dynamics_guide_forearm">Η γωνία του πήχη σου από το οριζόντιο. Περιγράφει πώς κρατάς το χέρι σου και είναι χρήσιμη μόνο όταν αλλάζει.</string>
+    <string name="activity_run_dynamics_guide_impact_balance">Η διαφορά κρούσης ανάμεσα στις δύο πλευρές σου. Το ρολόι δεν ξέρει ποια πλευρά είναι ποια, και το χέρι στο οποίο το φοράς μεγαλώνει τη διαφορά. Αν μένει ίδια από τρέξιμο σε τρέξιμο, πιθανότατα απλώς έτσι τρέχεις.</string>
+    <string name="activity_run_dynamics_guide_contact_balance">Η διαφορά επαφής με το έδαφος ανάμεσα στις δύο πλευρές σου. Ένας δρόμος με κλίση ή η στροφή ενός στίβου την αλλάζει για λίγο. Αν μεγαλώνει με τις εβδομάδες μαζί με πόνο στη μία πλευρά, δείξε τη σε φυσικοθεραπευτή.</string>
+    <string name="workout_figures_title">Τιμές προπόνησης</string>
+    <string name="workout_figure_max_hr">Μέγ. καρδιακός ρυθμός</string>
+    <string name="workout_figure_trimp">Προπονητικό φορτίο (TRIMP)</string>
+    <string name="workout_figure_power">Ισχύς (εκτίμηση)</string>
+    <string name="workout_figure_stride">Μήκος διασκελισμού</string>
+    <string name="workout_figure_best_km">Ταχύτερο χλμ. (χλμ. %1$d)</string>
+    <string name="workout_figure_second_half">Δεύτερο μισό</string>
+    <string name="workout_figure_decoupling">Αποσύζευξη</string>
+    <string name="workout_figure_sweat">Απώλεια ιδρώτα</string>
 </resources>

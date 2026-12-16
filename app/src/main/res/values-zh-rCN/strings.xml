@@ -4283,4 +4283,25 @@
     <string name="recording_goal_kcal">%1$d 千卡</string>
     <string name="recording_goal_done">已达成目标</string>
     <string name="recording_goal_voice">已达成目标。</string>
+    <string name="activity_run_dynamics_tap_hint">点按某项数据可查看其图表和含义。</string>
+    <string name="activity_run_dynamics_legend_mean">本次跑步平均值</string>
+    <string name="activity_run_dynamics_guide_note">没有适合所有人的数值，这些也不是医疗建议。请在数周内比较配速和路线相近的跑步；如果疼痛反复出现，请咨询专业人士。</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">每分钟步数。它随配速上升，没有适合所有人的数字。如果脚落地时远在身体前方，或跑步时膝盖疼，研究尝试过的做法是在相同配速下提高约 5 %，并保持几周。</string>
+    <string name="activity_run_dynamics_guide_contact">每只脚停留在地面的时间。跑得越快越短。更短本身并不代表更好：请把它看作对你跑姿的描述，而不是目标。</string>
+    <string name="activity_run_dynamics_guide_flight">双脚都不接触地面的时间。它随配速增加。比起数值本身，更应参考你各次跑步之间的变化。</string>
+    <string name="activity_run_dynamics_guide_variability">每一步用时的变化程度。在平整路面匀速跑时数值较低；越野、停顿和间歇跑会使其升高，这并不代表跑得更差。在相同配速下，跑步后段的上升可能是疲劳的迹象。</string>
+    <string name="activity_run_dynamics_guide_impact">每一步对手腕的震动强度，单位为 g。它不是腿部承受的负荷，也不能衡量受伤风险。请与自己相同配速的跑步比较；上升可能来自腿部疲劳或鞋子磨损。</string>
+    <string name="activity_run_dynamics_guide_swing">每一步手臂摆动的幅度。理想状态是放松、自然的摆动。跑步后段摆幅变大且紧绷，可能是疲劳的迹象；摆幅很小可能是因为肩部僵硬或手里拿着东西。</string>
+    <string name="activity_run_dynamics_guide_forearm">前臂与水平线的夹角。它描述你手臂的姿态，只有在发生变化时才有参考价值。</string>
+    <string name="activity_run_dynamics_guide_impact_balance">身体两侧冲击的差异。手表无法分辨哪一侧是哪一侧，佩戴手表的手臂也会加大差异。如果每次跑步都差不多，那很可能就是你的跑姿。</string>
+    <string name="activity_run_dynamics_guide_contact_balance">身体两侧触地时间的差异。倾斜的路面或跑道弯道会暂时改变它。如果它在数周内持续增大，并伴有一侧疼痛，请让物理治疗师看看。</string>
+    <string name="workout_figures_title">训练数据</string>
+    <string name="workout_figure_max_hr">最大心率</string>
+    <string name="workout_figure_trimp">训练负荷（TRIMP）</string>
+    <string name="workout_figure_power">功率（估算）</string>
+    <string name="workout_figure_stride">步幅</string>
+    <string name="workout_figure_best_km">最快一公里（第 %1$d 公里）</string>
+    <string name="workout_figure_second_half">后半程</string>
+    <string name="workout_figure_decoupling">解耦</string>
+    <string name="workout_figure_sweat">出汗量</string>
 </resources>

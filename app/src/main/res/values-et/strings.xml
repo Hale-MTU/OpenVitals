@@ -4295,4 +4295,25 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Eesmärk täidetud</string>
     <string name="recording_goal_voice">Eesmärk täidetud.</string>
+    <string name="activity_run_dynamics_tap_hint">Puuduta näitajat, et näha selle graafikut ja tähendust.</string>
+    <string name="activity_run_dynamics_legend_mean">Selle jooksu keskmine</string>
+    <string name="activity_run_dynamics_guide_note">Ükski väärtus pole kõigile õige ja see pole meditsiiniline nõuanne. Võrdle sarnase tempoga jookse sarnasel rajal ja nädalate jooksul; kui valu kordub, pöördu spetsialisti poole.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Samme minutis. Kasvab koos tempoga ja ükski arv pole kõigile õige. Kui jalg maandub kehast kaugel ees või põlved joostes valutavad, on uuringutes proovitud umbes 5 % rohkem samas tempos mõne nädala jooksul.</string>
+    <string name="activity_run_dynamics_guide_contact">Kui kaua kumbki jalg maas püsib. Kiirust lisades see lüheneb. Lühem pole iseenesest parem: võta seda oma stiili kirjelduse, mitte eesmärgina.</string>
+    <string name="activity_run_dynamics_guide_flight">Aeg, mil kumbki jalg maad ei puuduta. Kasvab koos tempoga. Usalda muutust oma jooksude vahel rohkem kui väärtust ennast.</string>
+    <string name="activity_run_dynamics_guide_variability">Kui palju kõigub aeg ühest sammust teiseni. Ühtlane jooks tasasel pinnal annab väikese väärtuse; rajad, peatused ja intervallid suurendavad seda ning see ei tähenda kehvemat jooksu. Tõus jooksu lõpus samas tempos võib olla väsimuse märk.</string>
+    <string name="activity_run_dynamics_guide_impact">Kui tugevalt iga samm rannet raputab, g-des. See pole jala koormus ega mõõda vigastuse riski. Võrdle seda enda jooksudega samas tempos; tõusu võivad põhjustada väsinud jalad või kulunud jalanõud.</string>
+    <string name="activity_run_dynamics_guide_swing">Kui kaugele käsi iga sammuga õõtsub. Eesmärk on vaba ja loomulik õõtsumine. Kui see muutub jooksu lõpus suureks ja pingeliseks, võib see olla väsimuse märk; väga väike võib tulla kangest õlast või millegi käes hoidmisest.</string>
+    <string name="activity_run_dynamics_guide_forearm">Käsivarre nurk rõhttasapinna suhtes. See kirjeldab, kuidas sa kätt hoiad, ja ütleb midagi vaid siis, kui see muutub.</string>
+    <string name="activity_run_dynamics_guide_impact_balance">Löögi erinevus sinu kahe poole vahel. Kell ei tea, kumb pool on kumb, ja erinevust suurendab ka käsi, millel seda kannad. Kui see püsib jooksust jooksu sama, siis sa tõenäoliselt lihtsalt jooksedki nii.</string>
+    <string name="activity_run_dynamics_guide_contact_balance">Maakontakti erinevus sinu kahe poole vahel. Kaldu tee või staadioni kurv muudab seda mõneks ajaks. Kui see nädalate jooksul kasvab koos valuga ühel poolel, näita seda füsioterapeudile.</string>
+    <string name="workout_figures_title">Treeningu näitajad</string>
+    <string name="workout_figure_max_hr">Max pulss</string>
+    <string name="workout_figure_trimp">Treeningkoormus (TRIMP)</string>
+    <string name="workout_figure_power">Võimsus (hinnanguline)</string>
+    <string name="workout_figure_stride">Sammu pikkus</string>
+    <string name="workout_figure_best_km">Kiireim km (km %1$d)</string>
+    <string name="workout_figure_second_half">Teine pool</string>
+    <string name="workout_figure_decoupling">Lahknemine</string>
+    <string name="workout_figure_sweat">Higikadu</string>
 </resources>

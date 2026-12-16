@@ -4386,4 +4386,25 @@
     <string name="recording_goal_kcal">%1$d ккал</string>
     <string name="recording_goal_done">Ціль досягнуто</string>
     <string name="recording_goal_voice">Ціль досягнуто.</string>
+    <string name="activity_run_dynamics_tap_hint">Торкнися показника, щоб побачити його графік і що він означає.</string>
+    <string name="activity_run_dynamics_legend_mean">Середнє цієї пробіжки</string>
+    <string name="activity_run_dynamics_guide_note">Жодне значення не підходить усім, і це не медична порада. Порівнюй пробіжки в схожому темпі на схожому маршруті, упродовж тижнів; якщо біль повертається, звернися до фахівця.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Кроки за хвилину. Каденс зростає з темпом, і жодне число не підходить усім. Якщо стопа приземляється далеко перед тілом або під час бігу болять коліна: у дослідженнях пробували приблизно на 5 % більше в тому самому темпі протягом кількох тижнів.</string>
+    <string name="activity_run_dynamics_guide_contact">Скільки часу кожна стопа лишається на землі. Скорочується, коли пришвидшуєшся. Коротше не означає краще: це опис твого стилю, а не ціль.</string>
+    <string name="activity_run_dynamics_guide_flight">Час, коли жодна стопа не торкається землі. Зростає з темпом. Більше довіряй зміні між своїми пробіжками, ніж самому значенню.</string>
+    <string name="activity_run_dynamics_guide_variability">Наскільки змінюється час від кроку до кроку. Рівномірний біг рівною поверхнею дає низьке значення; стежки, зупинки та інтервали його підвищують, і це не означає гіршого бігу. Зростання наприкінці пробіжки в тому самому темпі може бути ознакою втоми.</string>
+    <string name="activity_run_dynamics_guide_impact">Наскільки сильно кожен крок струшує зап’ястя, у g. Це не навантаження на ногу і не міра ризику травми. Порівнюй зі своїми пробіжками в тому самому темпі; зростання може бути через втомлені ноги або зношене взуття.</string>
+    <string name="activity_run_dynamics_guide_swing">Наскільки широко рука гойдається з кожним кроком. Найкраще вільний, природний мах. Якщо наприкінці пробіжки він стає широким і напруженим, це може бути ознакою втоми; дуже малий може бути через скуте плече або предмет у руці.</string>
+    <string name="activity_run_dynamics_guide_forearm">Кут передпліччя до горизонталі. Він описує, як ти тримаєш руку, і корисний лише тоді, коли змінюється.</string>
+    <string name="activity_run_dynamics_guide_impact_balance">Різниця удару між двома сторонами. Годинник не знає, яка сторона яка, а рука, на якій він надітий, збільшує різницю. Якщо вона не змінюється від пробіжки до пробіжки, імовірно, це просто твоя манера бігу.</string>
+    <string name="activity_run_dynamics_guide_contact_balance">Різниця контакту із землею між двома сторонами. Похила дорога або віраж стадіону змінює її на певний час. Якщо вона зростає тижнями разом із болем з одного боку, покажи її фізіотерапевту.</string>
+    <string name="workout_figures_title">Показники тренування</string>
+    <string name="workout_figure_max_hr">Макс. пульс</string>
+    <string name="workout_figure_trimp">Тренувальне навантаження (TRIMP)</string>
+    <string name="workout_figure_power">Потужність (оцінка)</string>
+    <string name="workout_figure_stride">Довжина кроку</string>
+    <string name="workout_figure_best_km">Найшвидший км (км %1$d)</string>
+    <string name="workout_figure_second_half">Друга половина</string>
+    <string name="workout_figure_decoupling">Роз\'єднання</string>
+    <string name="workout_figure_sweat">Втрата поту</string>
 </resources>
