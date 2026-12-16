@@ -4260,6 +4260,16 @@
     <string name="medications_problem_nutrient">Количество питательного вещества должно быть числом больше нуля.</string>
     <string name="medications_nutrients_needs_access">OpenVitals не разрешено записывать данные о питании, поэтому принятые дозы ничего туда не добавляют.</string>
     <string name="medications_delete_nutrition_stays">То, что его дозы добавили в «Питание», там останется.</string>
+    <string name="medications_supply_title">Запас</string>
+    <string name="medications_supply_hint">Сколько единиц есть дома, в тех же единицах, что и доза: таблетки, капсулы, вдохи. Каждая доза, отмеченная как принятая, вычитается. Оставьте пустым, чтобы не вести счёт.</string>
+    <string name="medications_field_supply_left">Осталось единиц</string>
+    <string name="medications_field_supply_remind">Заканчивается при</string>
+    <string name="medications_problem_supply">Введите ноль или число больше нуля.</string>
+    <string name="medications_supply_left">Осталось: %1$s</string>
+    <string name="medications_supply_low">Осталось: %1$s, пора купить ещё</string>
+    <string name="medications_supply_until">Хватит до</string>
+    <string name="medications_supply_refill">Добавить новую упаковку</string>
+    <string name="medications_field_refill">Добавлено единиц</string>
     <string name="medications_track_this">Отслеживать это лекарство</string>
     <string name="medications_open_in_medications">Открыть в «Лекарствах»</string>
     <string name="medications_record_linked">Отслеживается по записи из ваших медицинских записей.</string>

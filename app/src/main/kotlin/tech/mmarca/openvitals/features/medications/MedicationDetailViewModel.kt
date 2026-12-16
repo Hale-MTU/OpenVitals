@@ -19,14 +19,18 @@ import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsPreferences
 import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
 import tech.mmarca.openvitals.data.repository.contract.NutritionRepository
+import tech.mmarca.openvitals.data.repository.contract.suppliesLeft
 import tech.mmarca.openvitals.domain.medication.DoseSlot
 import tech.mmarca.openvitals.domain.medication.MedicationForm
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.MedicationStrength
 import tech.mmarca.openvitals.domain.medication.PeriodCounts
+import tech.mmarca.openvitals.domain.medication.SupplyLeft
 import tech.mmarca.openvitals.domain.medication.archived
 import tech.mmarca.openvitals.domain.medication.doseCounts
 import tech.mmarca.openvitals.domain.medication.nextOccurrenceAfter
+import tech.mmarca.openvitals.domain.medication.refilled
+import tech.mmarca.openvitals.domain.medication.supplyLastsUntil
 import tech.mmarca.openvitals.domain.medication.unarchived
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.usecase.MedicationRecordState
@@ -40,6 +44,8 @@ import tech.mmarca.openvitals.navigation.MEDICATION_ID_ARG
  * [recordFirstRequestDone] whether the medical area has asked for its permissions before.
  * [nutrients] is what one unit holds; [canWriteNutrition] is false when OpenVitals may not write
  * nutrition, so a dose taken adds nothing to it, and [nutritionPermissions] is what to ask for then.
+ * [supply] is what is left of it at home, null when nobody keeps count, and [supplyLastsUntil] the
+ * day of the last dose that covers.
  */
 @Immutable
 data class MedicationDetailUiState(
@@ -65,6 +71,8 @@ data class MedicationDetailUiState(
     val nutrients: Map<NutritionNutrient, Double> = emptyMap(),
     val canWriteNutrition: Boolean = true,
     val nutritionPermissions: Set<String> = emptySet(),
+    val supply: SupplyLeft? = null,
+    val supplyLastsUntil: LocalDate? = null,
 )
 
 @HiltViewModel
@@ -120,18 +128,19 @@ class MedicationDetailViewModel(
                 val plan = repository.plan(id) ?: return@runCatching null
                 val today = now.toLocalDate()
                 val logs = repository.doses(today.minusDays(RecentDays - 1L), today)
-                plan to doseCounts(listOf(plan), logs, today.minusDays(RecentDays - 1L), today, now.toLocalDateTime()).values.fold(PeriodCounts(), PeriodCounts::plus)
+                val recent = doseCounts(listOf(plan), logs, today.minusDays(RecentDays - 1L), today, now.toLocalDateTime()).values.fold(PeriodCounts(), PeriodCounts::plus)
+                Loaded(plan, recent, repository.suppliesLeft(listOf(plan))[id])
             }.onSuccess { loaded ->
                 if (_uiState.value.deleted) return@onSuccess
-                stored = loaded?.first
-                _uiState.value = loaded?.let { (plan, recent) -> stateOf(plan, recent) }
+                stored = loaded?.plan
+                _uiState.value = loaded?.let(::stateOf)
                     ?: MedicationDetailUiState(isLoading = false, id = id, error = ScreenError.NotFound)
                 if (loaded != null && !recordLookedAt) {
                     recordLookedAt = true
                     syncRecord()
                 }
                 // A medication given nutrients by an edit made from here is asked about when it comes back.
-                if (loaded != null && !nutritionLookedAt && loaded.first.medication.nutrients.isNotEmpty()) {
+                if (loaded != null && !nutritionLookedAt && loaded.plan.medication.nutrients.isNotEmpty()) {
                     nutritionLookedAt = true
                     checkNutritionAccess()
                 }
@@ -195,6 +204,22 @@ class MedicationDetailViewModel(
         }
     }
 
+    /** A new box: [amount] units on top of what is left. Nothing else about the medication changes. */
+    fun refill(amount: Double) {
+        val id = id ?: return
+        viewModelScope.launch {
+            runCatching {
+                val plan = repository.plan(id) ?: return@runCatching
+                val supply = plan.medication.supply ?: return@runCatching
+                val doses = repository.dosesTakenSince(supply.countedAt).filter { it.medicationId == id }
+                repository.save(plan.copy(medication = plan.medication.copy(supply = supply.refilled(amount, doses), updatedAt = clock().toInstant())))
+            }.onFailure { failure ->
+                if (failure is CancellationException) throw failure
+                _uiState.update { it.copy(error = failure.toScreenError(logTag = TAG)) }
+            }
+        }
+    }
+
     private fun change(edit: (MedicationPlan, ZonedDateTime) -> MedicationPlan) {
         val plan = stored ?: return
         viewModelScope.launch {
@@ -208,7 +233,10 @@ class MedicationDetailViewModel(
         }
     }
 
-    private fun stateOf(plan: MedicationPlan, recent: PeriodCounts): MedicationDetailUiState {
+    private class Loaded(val plan: MedicationPlan, val recent: PeriodCounts, val supply: SupplyLeft?)
+
+    private fun stateOf(loaded: Loaded): MedicationDetailUiState {
+        val plan = loaded.plan
         val medication = plan.medication
         val version = plan.current ?: plan.versions.maxByOrNull { it.effectiveFrom }
         return MedicationDetailUiState(
@@ -225,13 +253,15 @@ class MedicationDetailViewModel(
             archived = medication.isArchived,
             schedule = ScheduleSummary(version?.rule, version?.times.orEmpty()),
             nextDose = plan.nextOccurrenceAfter(clock().toLocalDateTime())?.slot,
-            recent = recent,
+            recent = loaded.recent,
             record = _uiState.value.record,
             recordPermissions = recordMirror.writePermissions,
             recordFirstRequestDone = medicalPreferences?.firstPermissionRequestDone ?: false,
             nutrients = medication.nutrients,
             canWriteNutrition = _uiState.value.canWriteNutrition,
             nutritionPermissions = nutrition?.nutritionWritePermissions.orEmpty(),
+            supply = loaded.supply,
+            supplyLastsUntil = loaded.supply?.let { plan.supplyLastsUntil(it.units, clock().toLocalDateTime()) },
         )
     }
 

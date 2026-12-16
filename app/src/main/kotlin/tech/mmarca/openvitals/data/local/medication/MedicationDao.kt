@@ -55,6 +55,9 @@ interface MedicationDao {
     @Query("SELECT * FROM medication_doses WHERE date BETWEEN :start AND :end")
     suspend fun dosesBetween(start: String, end: String): List<MedicationDoseEntity>
 
+    @Query("SELECT * FROM medication_doses WHERE status = 'TAKEN' AND taken_at_millis > :sinceMillis")
+    suspend fun dosesTakenSince(sinceMillis: Long): List<MedicationDoseEntity>
+
     @Query("SELECT * FROM medication_doses WHERE medication_id = :medicationId AND slot = :slot LIMIT 1")
     suspend fun dose(medicationId: String, slot: String): MedicationDoseEntity?
 

@@ -12,7 +12,10 @@ import tech.mmarca.openvitals.data.repository.contract.FakeMedicalRecordsReposit
 import tech.mmarca.openvitals.domain.medical.ManualFhirWriter
 import tech.mmarca.openvitals.domain.medical.ManualRecordDraft
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
+import tech.mmarca.openvitals.domain.medication.DoseLog
+import tech.mmarca.openvitals.domain.medication.DoseStatus
 import tech.mmarca.openvitals.domain.medication.MedicationOrigin
+import tech.mmarca.openvitals.domain.medication.MedicationSupply
 import tech.mmarca.openvitals.domain.model.MedicalCategory
 import tech.mmarca.openvitals.domain.model.MedicalRecordRef
 import java.time.LocalDate
@@ -342,6 +345,50 @@ class MedicationEditorViewModelTest {
 
         assertThat(editor.uiState.value.problems).containsExactly(MedicationProblem.NUTRIENT_AMOUNT)
         assertThat(repository.stored).isEmpty()
+    }
+
+    @Test
+    fun `a supply is counted from the save, left blank it is not, and a number it cannot be refuses the save`() = runTest {
+        val editor = editor()
+        editor.update { it.copy(name = "Metformin", supplyLeft = "-2") }
+        editor.save()
+        val refused = editor.uiState.value.problems
+
+        editor.update { it.copy(supplyLeft = "28", supplyRemindAt = "5") }
+        editor.save()
+        val counted = repository.stored.getValue("new-id").medication.supply
+        val blank = editor()
+        blank.update { it.copy(name = "Metformin") }
+        blank.save()
+
+        assertThat(refused).containsExactly(MedicationProblem.SUPPLY_AMOUNT)
+        assertThat(counted).isEqualTo(MedicationSupply(28.0, Now.toInstant(), remindAt = 5.0))
+        assertThat(repository.stored.getValue("new-id").medication.supply).isNull()
+    }
+
+    @Test
+    fun `an edit opens with what is left now, keeps the count when it is not touched, and starts another when it is`() = runTest {
+        val supply = MedicationSupply(28.0, Now.minusDays(2).toInstant(), remindAt = 7.0)
+        repository.stored["met"] = plan("met", "Metformin").let { it.copy(medication = it.medication.copy(supply = supply)) }
+        repository.log(DoseLog("met", "2026-03-10T08:00", Now.toLocalDate(), DoseStatus.TAKEN, Now.toInstant(), quantity = 1.5, takenAt = Now.minusHours(2).toInstant()))
+
+        val untouched = editor("met")
+        val opened = untouched.uiState.value.supplyLeft
+        untouched.update { it.copy(note = "With food", supplyRemindAt = "10") }
+        untouched.save()
+        val afterUntouched = repository.stored.getValue("met").medication.supply
+        val recounted = editor("met")
+        recounted.update { it.copy(supplyLeft = "20") }
+        recounted.save()
+        val afterRecount = repository.stored.getValue("met").medication.supply
+        val stopped = editor("met")
+        stopped.update { it.copy(supplyLeft = "") }
+        stopped.save()
+
+        assertThat(opened).isEqualTo("26.5")
+        assertThat(afterUntouched).isEqualTo(supply.copy(remindAt = 10.0))
+        assertThat(afterRecount).isEqualTo(MedicationSupply(20.0, Now.toInstant(), remindAt = 10.0))
+        assertThat(repository.stored.getValue("met").medication.supply).isNull()
     }
 
     @Test

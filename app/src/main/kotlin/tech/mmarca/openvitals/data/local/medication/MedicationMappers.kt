@@ -25,6 +25,7 @@ import tech.mmarca.openvitals.domain.medication.MedicationForm
 import tech.mmarca.openvitals.domain.medication.MedicationOrigin
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.MedicationStrength
+import tech.mmarca.openvitals.domain.medication.MedicationSupply
 import tech.mmarca.openvitals.domain.medication.ReminderSlotState
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.ScheduleVersion
@@ -61,6 +62,9 @@ internal fun Medication.toEntity(): MedicationEntity = MedicationEntity(
     updatedAtMillis = updatedAt.toEpochMilli(),
     deletedAtMillis = deletedAt?.toEpochMilli(),
     nutrients = nutrients.toNutrientJson().toString(),
+    supplyCount = supply?.count,
+    supplyCountedAtMillis = supply?.countedAt?.toEpochMilli(),
+    supplyRemindAt = supply?.remindAt,
 )
 
 /** A form this build has no name for, such as one a newer version wrote on another phone, reads as other. */
@@ -82,6 +86,7 @@ internal fun MedicationEntity.toDomain(): Medication = Medication(
     origin = originSourceUri?.let { uri -> MedicationOrigin(uri, originResourceType.orEmpty(), originResourceId.orEmpty()) },
     deletedAt = deletedAtMillis?.let(Instant::ofEpochMilli),
     nutrients = (runCatching { Json.parseToJsonElement(nutrients) }.getOrNull() as? JsonObject).toNutrients(),
+    supply = supplyCountedAtMillis?.let { at -> supplyCount?.let { MedicationSupply(it, Instant.ofEpochMilli(at), supplyRemindAt) } },
 )
 
 /**

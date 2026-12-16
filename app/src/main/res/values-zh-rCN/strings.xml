@@ -4158,6 +4158,16 @@
     <string name="medications_problem_nutrient">营养素的量必须是大于零的数字。</string>
     <string name="medications_nutrients_needs_access">OpenVitals 无权写入营养数据，因此服用的剂量不会计入营养。</string>
     <string name="medications_delete_nutrition_stays">其剂量已计入营养的部分会保留。</string>
+    <string name="medications_supply_title">余量</string>
+    <string name="medications_supply_hint">家中现有的数量，单位与剂量相同：片、粒、吸。每次标记为已服用的剂量都会扣除。留空则不计数。</string>
+    <string name="medications_field_supply_left">剩余数量</string>
+    <string name="medications_field_supply_remind">低于此数量时提醒</string>
+    <string name="medications_problem_supply">请输入零或更大的数字。</string>
+    <string name="medications_supply_left">剩余 %1$s</string>
+    <string name="medications_supply_low">剩余 %1$s，该补购了</string>
+    <string name="medications_supply_until">可用至</string>
+    <string name="medications_supply_refill">添加补货</string>
+    <string name="medications_field_refill">增加的数量</string>
     <string name="medications_track_this">跟踪此药物</string>
     <string name="medications_open_in_medications">在“用药”中打开</string>
     <string name="medications_record_linked">根据你医疗记录中的一条记录跟踪。</string>

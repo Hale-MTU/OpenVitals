@@ -22,6 +22,7 @@ import tech.mmarca.openvitals.domain.medication.MedicationForm
 import tech.mmarca.openvitals.domain.medication.MedicationOrigin
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.MedicationStrength
+import tech.mmarca.openvitals.domain.medication.MedicationSupply
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.ScheduleVersion
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
@@ -56,6 +57,7 @@ class MedicationRepositoryImplTest {
         endDate = LocalDate.of(2026, 12, 24),
         origin = MedicationOrigin("https://clinic.example/fhir", "MedicationStatement", "m1"),
         nutrients = mapOf(NutritionNutrient.VITAMIN_D to 0.000025, NutritionNutrient.CALCIUM to 0.5),
+        supply = MedicationSupply(28.0, created, remindAt = 7.0),
     )
 
     private fun version(rule: ScheduleRule, vararg times: DoseTime, from: String = "2026-03-01T00:00", to: String? = null, asNeeded: Double? = null) =
@@ -129,7 +131,7 @@ class MedicationRepositoryImplTest {
         assertThat(mark.deletedAtMillis).isEqualTo(deletedAt.toEpochMilli())
         assertThat(mark.updatedAtMillis).isEqualTo(deletedAt.toEpochMilli())
         assertThat(listOf(mark.name, mark.note, mark.codings, mark.nutrients)).containsExactly("", "", "[]", "{}").inOrder()
-        assertThat(listOfNotNull(mark.nickname, mark.activeIngredient, mark.strengthUnit, mark.originResourceId, mark.color, mark.endDate)).isEmpty()
+        assertThat(listOfNotNull(mark.nickname, mark.activeIngredient, mark.strengthUnit, mark.originResourceId, mark.color, mark.endDate, mark.supplyCount, mark.supplyCountedAtMillis)).isEmpty()
         assertThat(dao.scheduleRows + dao.timeRows + dao.doseRows.values + dao.reminderRows).isEmpty()
         assertThat(dao.medicationRows.keys).containsExactly("med-1")
     }
@@ -144,6 +146,17 @@ class MedicationRepositoryImplTest {
         val doses = repository.doses(LocalDate.of(2026, 3, 10), LocalDate.of(2026, 3, 11))
 
         assertThat(doses).containsExactly(log("2026-03-10T08:00"), log("x-as-needed", DoseStatus.SKIPPED, date = "2026-03-11"))
+    }
+
+    @Test
+    fun `the doses taken since a moment are those taken after it, whatever day they count on`() = runTest {
+        val before = log("2026-03-10T08:00")
+        val after = log("2026-03-09T20:00", date = "2026-03-09").copy(takenAt = created.plusSeconds(60))
+        repository.log(before)
+        repository.log(after)
+        repository.log(log("2026-03-10T20:00", DoseStatus.SKIPPED).copy(takenAt = null))
+
+        assertThat(repository.dosesTakenSince(created)).containsExactly(after)
     }
 
     @Test

@@ -4211,6 +4211,16 @@
     <string name="medications_problem_nutrient">La quantità di un nutriente deve essere un numero maggiore di zero.</string>
     <string name="medications_nutrients_needs_access">OpenVitals non è autorizzato a scrivere dati di nutrizione, quindi le dosi assunte non vi aggiungono nulla.</string>
     <string name="medications_delete_nutrition_stays">Ciò che le sue dosi hanno aggiunto a Nutrizione resta lì.</string>
+    <string name="medications_supply_title">Scorta</string>
+    <string name="medications_supply_hint">Quante unità hai in casa, contate come una dose: compresse, capsule, spruzzi. Ogni dose segnata come assunta viene sottratta. Lascia vuoto per non tenere il conto.</string>
+    <string name="medications_field_supply_left">Unità rimaste</string>
+    <string name="medications_field_supply_remind">In esaurimento a</string>
+    <string name="medications_problem_supply">Inserisci zero o un numero maggiore.</string>
+    <string name="medications_supply_left">Rimaste: %1$s</string>
+    <string name="medications_supply_low">Rimaste: %1$s, è ora di ricomprare</string>
+    <string name="medications_supply_until">Sufficiente fino al</string>
+    <string name="medications_supply_refill">Aggiungi una confezione</string>
+    <string name="medications_field_refill">Unità aggiunte</string>
     <string name="medications_track_this">Monitora questo farmaco</string>
     <string name="medications_open_in_medications">Apri in Farmaci</string>
     <string name="medications_record_linked">Monitorato a partire da un record della tua cartella clinica.</string>

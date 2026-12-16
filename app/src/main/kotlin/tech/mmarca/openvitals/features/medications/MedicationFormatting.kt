@@ -22,6 +22,7 @@ import tech.mmarca.openvitals.domain.medication.DoseTime
 import tech.mmarca.openvitals.domain.medication.MedicationForm
 import tech.mmarca.openvitals.domain.medication.MedicationStrength
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
+import tech.mmarca.openvitals.domain.medication.SupplyLeft
 import tech.mmarca.openvitals.features.medical.timingPhrase
 
 @get:StringRes
@@ -105,3 +106,9 @@ internal fun scheduleWords(resources: Resources, schedule: ScheduleSummary, form
 @Composable
 internal fun scheduleText(schedule: ScheduleSummary, formatters: DateTimeFormatterProvider): String? =
     scheduleWords(LocalResources.current, schedule, formatters)
+
+/** "18 left", or when that is little, "3 left, time to buy more". The reminder says it as the screens do. */
+internal fun supplyWords(resources: Resources, supply: SupplyLeft): String = resources.getString(
+    if (supply.isLow) R.string.medications_supply_low else R.string.medications_supply_left,
+    amountText(supply.units, resources.configuration.locales[0]),
+)

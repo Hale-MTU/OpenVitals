@@ -4231,6 +4231,16 @@
     <string name="medications_problem_nutrient">A nutrient amount must be a number above zero.</string>
     <string name="medications_nutrients_needs_access">OpenVitals may not write nutrition, so the doses you take add nothing to it.</string>
     <string name="medications_delete_nutrition_stays">What its doses added to Nutrition stays there.</string>
+    <string name="medications_supply_title">Supply</string>
+    <string name="medications_supply_hint">How many units you have at home, counted as a dose is: tablets, capsules, puffs. Each dose you mark as taken comes off. Leave it blank to keep no count.</string>
+    <string name="medications_field_supply_left">Units left</string>
+    <string name="medications_field_supply_remind">Running low at</string>
+    <string name="medications_problem_supply">Enter zero or a number above it.</string>
+    <string name="medications_supply_left">%1$s left</string>
+    <string name="medications_supply_low">%1$s left, time to buy more</string>
+    <string name="medications_supply_until">Enough until</string>
+    <string name="medications_supply_refill">Add a refill</string>
+    <string name="medications_field_refill">Units added</string>
     <string name="medications_track_this">Track this medication</string>
     <string name="medications_open_in_medications">Open in Medications</string>
     <string name="medications_record_linked">Tracked from a record in your medical records.</string>

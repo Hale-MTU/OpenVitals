@@ -4166,6 +4166,16 @@
     <string name="medications_problem_nutrient">De hoeveelheid van een voedingsstof moet een getal boven nul zijn.</string>
     <string name="medications_nutrients_needs_access">OpenVitals mag geen voedingsgegevens schrijven, dus de doses die je inneemt voegen daar niets aan toe.</string>
     <string name="medications_delete_nutrition_stays">Wat de doses ervan aan Voeding hebben toegevoegd, blijft daar staan.</string>
+    <string name="medications_supply_title">Voorraad</string>
+    <string name="medications_supply_hint">Hoeveel eenheden je in huis hebt, geteld zoals een dosis: tabletten, capsules, pufjes. Elke dosis die je als ingenomen markeert, gaat eraf. Laat leeg om niet bij te houden.</string>
+    <string name="medications_field_supply_left">Eenheden over</string>
+    <string name="medications_field_supply_remind">Bijna op bij</string>
+    <string name="medications_problem_supply">Voer nul of een hoger getal in.</string>
+    <string name="medications_supply_left">Nog %1$s over</string>
+    <string name="medications_supply_low">Nog %1$s over, tijd om bij te kopen</string>
+    <string name="medications_supply_until">Genoeg tot en met</string>
+    <string name="medications_supply_refill">Nieuwe voorraad toevoegen</string>
+    <string name="medications_field_refill">Toegevoegde eenheden</string>
     <string name="medications_track_this">Dit medicijn bijhouden</string>
     <string name="medications_open_in_medications">Openen in Medicatie</string>
     <string name="medications_record_linked">Bijgehouden vanuit een record in je medische dossiers.</string>

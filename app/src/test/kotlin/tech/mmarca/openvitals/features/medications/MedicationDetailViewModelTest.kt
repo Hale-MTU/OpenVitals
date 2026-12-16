@@ -12,6 +12,8 @@ import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsPreferences
 import tech.mmarca.openvitals.data.repository.contract.NutritionRepository
+import tech.mmarca.openvitals.domain.medication.MedicationSupply
+import tech.mmarca.openvitals.domain.medication.SupplyLeft
 import tech.mmarca.openvitals.domain.model.MedicalRecordRef
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.usecase.MedicationRecordState
@@ -185,5 +187,24 @@ class MedicationDetailViewModelTest {
         assertThat(vitaminD.canWriteNutrition).isFalse()
         assertThat(vitaminD.nutritionPermissions).containsExactly("write-nutrition")
         coVerify(exactly = 1) { nutrition.hasNutritionWritePermission() }
+    }
+
+    @Test
+    fun `the page shows what is left and until when, and a refill adds to it`() = runTest {
+        repository.stored["met"] = plan("met", "Metformin")
+            .let { it.copy(medication = it.medication.copy(supply = MedicationSupply(4.0, Now.minusHours(3).toInstant(), remindAt = 3.0))) }
+        repository.log(DoseLog("met", "2026-03-10T08:00", Today, DoseStatus.TAKEN, Now.toInstant(), quantity = 1.0, takenAt = Now.minusHours(2).toInstant()))
+        // Another medication's dose is not this one's.
+        repository.log(DoseLog("other", "2026-03-10T09:00", Today, DoseStatus.TAKEN, Now.toInstant(), quantity = 1.0, takenAt = Now.minusHours(1).toInstant()))
+        val detail = detail()
+        val before = detail.uiState.value
+
+        detail.refill(30.0)
+
+        assertThat(before.supply).isEqualTo(SupplyLeft(3.0, isLow = true))
+        assertThat(before.supplyLastsUntil).isEqualTo(Today.plusDays(1))
+        assertThat(detail.uiState.value.supply).isEqualTo(SupplyLeft(33.0, isLow = false))
+        assertThat(repository.stored.getValue("met").medication.updatedAt).isEqualTo(Now.toInstant())
+        assertThat(detail("other").uiState.value.supply).isNull()
     }
 }

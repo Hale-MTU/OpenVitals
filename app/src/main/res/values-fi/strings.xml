@@ -4169,6 +4169,16 @@
     <string name="medications_problem_nutrient">Ravintoaineen määrän on oltava nollaa suurempi luku.</string>
     <string name="medications_nutrients_needs_access">OpenVitals ei saa kirjoittaa ravintotietoja, joten otetut annokset eivät lisää niihin mitään.</string>
     <string name="medications_delete_nutrition_stays">Se, mitä sen annokset lisäsivät Ravintoon, jää sinne.</string>
+    <string name="medications_supply_title">Varasto</string>
+    <string name="medications_supply_hint">Montako yksikköä sinulla on kotona, laskettuna kuten annos: tabletteja, kapseleita, suihkeita. Jokainen otetuksi merkitty annos vähennetään. Jätä tyhjäksi, jos et halua pitää lukua.</string>
+    <string name="medications_field_supply_left">Yksiköitä jäljellä</string>
+    <string name="medications_field_supply_remind">Vähissä, kun jäljellä</string>
+    <string name="medications_problem_supply">Anna nolla tai sitä suurempi luku.</string>
+    <string name="medications_supply_left">Jäljellä: %1$s</string>
+    <string name="medications_supply_low">Jäljellä: %1$s, aika ostaa lisää</string>
+    <string name="medications_supply_until">Riittää asti</string>
+    <string name="medications_supply_refill">Lisää uusi pakkaus</string>
+    <string name="medications_field_refill">Lisätyt yksiköt</string>
     <string name="medications_track_this">Seuraa tätä lääkettä</string>
     <string name="medications_open_in_medications">Avaa Lääkkeissä</string>
     <string name="medications_record_linked">Seurataan terveystietojesi merkinnän pohjalta.</string>

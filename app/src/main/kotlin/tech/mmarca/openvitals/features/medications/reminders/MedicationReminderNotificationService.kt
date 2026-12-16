@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.core.app.NotificationCompat
+import androidx.core.os.bundleOf
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Duration
 import java.time.Instant
@@ -22,6 +23,7 @@ import tech.mmarca.openvitals.core.reminders.hasNotificationPermission
 import tech.mmarca.openvitals.domain.medication.ReminderDose
 import tech.mmarca.openvitals.domain.medication.ReminderPrompt
 import tech.mmarca.openvitals.features.medications.doseCountText
+import tech.mmarca.openvitals.features.medications.supplyWords
 import tech.mmarca.openvitals.navigation.EXTRA_OPENVITALS_ROUTE
 import tech.mmarca.openvitals.navigation.Screen
 
@@ -49,33 +51,47 @@ class MedicationReminderNotificationService @Inject constructor(
         manager.notify(prompt.slot.key, NotificationId, build(prompt, alert, now))
     }
 
-    /** The slots whose notification is on screen now. One the user swiped away is not among them. */
-    fun shownSlots(): Set<String> =
-        manager.activeNotifications.filter { it.id == NotificationId }.mapNotNullTo(mutableSetOf()) { it.tag }
+    /**
+     * The slots whose notification is on screen now, each with the [ReminderPrompt.contentKey] it was
+     * posted with. One the user swiped away is not among them.
+     */
+    fun shownSlots(): Map<String, Int> =
+        manager.activeNotifications.filter { it.id == NotificationId && it.tag != null }
+            .associate { it.tag to it.notification.extras.getInt(ExtraContentKey) }
 
     fun cancelAllExcept(keep: Set<String>) {
-        (shownSlots() - keep).forEach { manager.cancel(it, NotificationId) }
+        (shownSlots().keys - keep).forEach { manager.cancel(it, NotificationId) }
     }
 
     private fun build(prompt: ReminderPrompt, alert: Boolean, now: Instant): Notification {
         val locale = Locale.getDefault()
         val time = DateTimeFormatterProvider().shortTime().format(prompt.slot.time)
         val scheduled = context.getString(R.string.medication_reminder_scheduled_for, time)
-        val lines = prompt.doses.map { "${it.name} · ${doseCountText(it.quantity, locale)}" }
         val single = prompt.doses.size == 1
+        val left = prompt.doses.map { dose -> dose.supply?.let { supplyWords(context.resources, it) } }
+        // One medication has its line to itself, and what is left of it goes below; of several, each line says its own.
+        val lines = prompt.doses.mapIndexed { index, dose ->
+            listOfNotNull(dose.name, doseCountText(dose.quantity, locale), left[index].takeIf { !single }).joinToString(" · ")
+        }
         val public = NotificationCompat.Builder(context, ChannelId)
             .setSmallIcon(R.drawable.ic_stat_medication_reminder)
             .setContentTitle(context.getString(R.string.medication_reminder_public_title))
             .setContentText(scheduled)
             .build()
+        // A collapsed notification cuts a long line short, so when little is left that is said first.
+        val text = when {
+            !single -> lines.joinToString(", ")
+            prompt.doses.single().supply?.isLow == true -> "${left.single()} · $scheduled"
+            else -> listOfNotNull(scheduled, left.single()).joinToString(" · ")
+        }
         val ids = prompt.doses.map(ReminderDose::medicationId)
         return NotificationCompat.Builder(context, ChannelId)
             .setSmallIcon(R.drawable.ic_stat_medication_reminder)
             .setContentTitle(if (single) lines.single() else context.getString(R.string.medication_reminder_title_many))
-            .setContentText(if (single) scheduled else lines.joinToString(", "))
+            .setContentText(text)
             .setSubText(scheduled.takeIf { !single })
             .setStyle(
-                if (single) null else NotificationCompat.InboxStyle().also { style -> lines.forEach(style::addLine) },
+                if (single) NotificationCompat.BigTextStyle().bigText(text) else NotificationCompat.InboxStyle().also { style -> lines.forEach(style::addLine) },
             )
             .setContentIntent(openMedicationsPendingIntent())
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
@@ -83,6 +99,7 @@ class MedicationReminderNotificationService @Inject constructor(
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(public)
             .setSilent(!alert)
+            .addExtras(bundleOf(ExtraContentKey to prompt.contentKey))
             // A prompt nobody answered does not stay for ever: after this the dose shows in the app as not logged.
             .setTimeoutAfter(Duration.between(now, prompt.visibleUntil).toMillis().coerceAtLeast(MinimumTimeoutMillis))
             .setWhen(now.toEpochMilli())
@@ -137,6 +154,7 @@ class MedicationReminderNotificationService @Inject constructor(
         const val RequestTaken = 4133
         const val RequestSkipped = 4134
         const val RequestSnooze = 4135
+        const val ExtraContentKey = "tech.mmarca.openvitals.extra.MEDICATION_CONTENT_KEY"
         const val MinimumTimeoutMillis = 60_000L
     }
 }
