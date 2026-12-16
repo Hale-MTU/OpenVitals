@@ -517,6 +517,16 @@
     <string name="nutrition_entry_no_values">Voer minstens één hoeveelheid in.</string>
     <string name="nutrition_entry_invalid_value">Voer in elk ingevuld veld een geldige hoeveelheid in.</string>
     <string name="nutrition_entry_write_failed">Kan voeding niet opslaan: %1$s</string>
+    <string name="screen_sleep_entry">Slaapinvoer</string>
+    <string name="sleep_entry_subtitle">Voor een nacht of dutje dat geen apparaat heeft bijgehouden. Het wordt zonder slaapfases opgeslagen in Health Connect.</string>
+    <string name="sleep_entry_permission_needed">Om slaap op te slaan heeft OpenVitals schrijftoestemming voor Health Connect nodig. De app slaat deze gegevens niet zelf op; invoer wordt opgeslagen in Health Connect.</string>
+    <string name="sleep_entry_wake_date_label">Dag waarop je wakker werd</string>
+    <string name="sleep_entry_fell_asleep_label">In slaap gevallen</string>
+    <string name="sleep_entry_woke_up_label">Wakker geworden</string>
+    <string name="sleep_entry_same_times">Beide tijden zijn gelijk. Stel in wanneer je in slaap viel en wanneer je wakker werd.</string>
+    <string name="sleep_entry_not_over_yet">De tijd waarop je wakker werd ligt nog in de toekomst.</string>
+    <string name="sleep_entry_write_failed">Kan slaap niet opslaan: %1$s</string>
+    <string name="sleep_entry_delete_body">De invoer wordt uit Health Connect verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="vitals_entry_subtitle">Invoer voor %1$s wordt rechtstreeks opgeslagen in Health Connect.</string>
     <string name="vitals_entry_permission_needed">Om invoer voor %1$s toe te voegen heeft OpenVitals schrijftoestemming voor Health Connect nodig. De app slaat deze gegevens niet zelf op; invoer wordt opgeslagen in Health Connect.</string>
     <string name="vitals_entry_value_label">%1$s (%2$s)</string>
@@ -1489,7 +1499,7 @@
     <string name="onboarding_category_nutrition_hydration">Voeding &amp; hydratatie</string>
     <string name="onboarding_category_nutrition_hydration_desc">Health Connect vraagt om:\n* Hydratatie\n* Voeding</string>
     <string name="onboarding_category_manual_entry_write">Schrijftoegang voor handmatige invoer</string>
-    <string name="onboarding_category_manual_entry_write_desc">Health Connect vraagt om schrijftoegang tot:\n* Training\n* Afstand\n* Behaalde stijging\n* Actieve verbrande calorieën\n* Totaal verbrande calorieën\n* Trainingsroute\n* Hydratatie\n* Gewicht\n* Lengte\n* Vetpercentage\n* Bloeddruk\n* Zuurstofsaturatie\n* Ademhalingsfrequentie\n* Lichaamstemperatuur\n* Hartslagvariabiliteit\n* Mindfulness, indien ondersteund</string>
+    <string name="onboarding_category_manual_entry_write_desc">Health Connect vraagt om schrijftoegang tot:\n* Training\n* Afstand\n* Behaalde stijging\n* Actieve verbrande calorieën\n* Totaal verbrande calorieën\n* Trainingsroute\n* Hydratatie\n* Gewicht\n* Lengte\n* Vetpercentage\n* Bloeddruk\n* Zuurstofsaturatie\n* Ademhalingsfrequentie\n* Lichaamstemperatuur\n* Hartslagvariabiliteit\n* Slaap\n* Mindfulness, indien ondersteund</string>
     <string name="onboarding_category_mindfulness">Mindfulness</string>
     <string name="onboarding_category_mindfulness_desc">Health Connect vraagt om:\n* Mindfulnesssessies</string>
     <string name="onboarding_category_mindfulness_unavailable">Mindfulnesssessies vereisen een nieuwere versie van Health Connect.</string>

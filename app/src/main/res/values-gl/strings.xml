@@ -489,6 +489,16 @@
     <string name="nutrition_entry_no_values">Introduce polo menos unha cantidade.</string>
     <string name="nutrition_entry_invalid_value">Introduce unha cantidade válida en cada campo cuberto.</string>
     <string name="nutrition_entry_write_failed">Non se puido gardar a nutrición: %1$s</string>
+    <string name="screen_sleep_entry">Entrada de sono</string>
+    <string name="sleep_entry_subtitle">Para unha noite ou unha sesta que ningún dispositivo rexistrou. Gárdase en Health Connect sen fases do sono.</string>
+    <string name="sleep_entry_permission_needed">Para gardar o sono, OpenVitals necesita permiso de escritura en Health Connect. A app non almacenará estes datos; as entradas gárdanse en Health Connect.</string>
+    <string name="sleep_entry_wake_date_label">Día en que espertaches</string>
+    <string name="sleep_entry_fell_asleep_label">Hora de durmir</string>
+    <string name="sleep_entry_woke_up_label">Hora de espertar</string>
+    <string name="sleep_entry_same_times">As dúas horas son iguais. Indica cando adormeciches e cando espertaches.</string>
+    <string name="sleep_entry_not_over_yet">A hora de espertar aínda non chegou.</string>
+    <string name="sleep_entry_write_failed">Non se puido gardar o sono: %1$s</string>
+    <string name="sleep_entry_delete_body">A entrada quítase de Health Connect. Non se pode desfacer.</string>
     <string name="vitals_entry_subtitle">As entradas de %1$s gárdanse directamente en Health Connect.</string>
     <string name="vitals_entry_permission_needed">Para engadir entradas de %1$s, OpenVitals necesita permiso de escritura en Health Connect. A app non almacenará estes datos; as entradas gárdanse en Health Connect.</string>
     <string name="vitals_entry_value_label">%1$s (%2$s)</string>
@@ -1456,7 +1466,7 @@ Sincroniza unha báscula ou un wearable que envíe o peso a Health Connect.</str
 * Hidratación
 * Nutrición</string>
     <string name="onboarding_category_manual_entry_write">Acceso de escritura para entradas manuais</string>
-    <string name="onboarding_category_manual_entry_write_desc">Health Connect pedirá acceso de escritura a: * Exercicio * Distancia * Desnivel acumulado * Calorías activas queimadas * Calorías totais queimadas * Ruta de exercicio * Hidratación * Peso * Altura * Graxa corporal * Presión arterial * Saturación de osíxeno * Frecuencia respiratoria * Temperatura corporal * Atención plena, cando sexa compatible</string>
+    <string name="onboarding_category_manual_entry_write_desc">Health Connect pedirá acceso de escritura a: * Exercicio * Distancia * Desnivel acumulado * Calorías activas queimadas * Calorías totais queimadas * Ruta de exercicio * Hidratación * Peso * Altura * Graxa corporal * Presión arterial * Saturación de osíxeno * Frecuencia respiratoria * Temperatura corporal * Sono * Atención plena, cando sexa compatible</string>
     <string name="onboarding_category_mindfulness">Atención plena</string>
     <string name="onboarding_category_mindfulness_desc">Health Connect pedirá:
 * Sesións de atención plena</string>

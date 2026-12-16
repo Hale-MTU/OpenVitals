@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.MindfulnessSessionRecord
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.testing.FakeHealthConnectClient
@@ -13,6 +14,8 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import java.time.Instant
+import kotlin.reflect.KClass
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -25,6 +28,7 @@ import tech.mmarca.openvitals.domain.model.BodyMeasurementType
 import tech.mmarca.openvitals.domain.model.BodyMeasurementWriteRequest
 import tech.mmarca.openvitals.domain.model.HydrationWriteRequest
 import tech.mmarca.openvitals.domain.model.MindfulnessSessionWriteRequest
+import tech.mmarca.openvitals.domain.model.SleepWriteRequest
 import tech.mmarca.openvitals.healthconnect.AggregatingFakeHealthConnectClient
 import tech.mmarca.openvitals.healthconnect.BodyHealthReader
 import tech.mmarca.openvitals.healthconnect.HealthConnectDiagnostics
@@ -32,8 +36,8 @@ import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
 import tech.mmarca.openvitals.healthconnect.HealthConnectReaderSupport
 import tech.mmarca.openvitals.healthconnect.HydrationHealthReader
 import tech.mmarca.openvitals.healthconnect.MindfulnessHealthReader
-import java.time.Instant
-import kotlin.reflect.KClass
+import tech.mmarca.openvitals.healthconnect.SleepEntryStore
+import tech.mmarca.openvitals.healthconnect.SleepHealthReader
 
 /**
  * The real entry paths (save, edit, delete, each reading the record back by id and checking it
@@ -189,6 +193,24 @@ class MirrorWritePathsTest {
 
         mindfulness.deleteMindfulnessSessionEntry(id)
         assertThat(inHealthConnect(MindfulnessSessionRecord::class)).isEmpty()
+    }
+
+    @Test
+    fun `a sleep entry keeps its id from save to delete, and an edit reaches Health Connect`() = runTest {
+        engine.pull()
+        val sleep = SleepHealthReader(support)
+        val entries = SleepEntryStore(support, OwnPackage)
+
+        entries.write(SleepWriteRequest(time, time.plusSeconds(3_600)))
+        val id = sleep.readSleepSessions(from, to).single().id
+        entries.update(id, SleepWriteRequest(time, time.plusSeconds(1_800)))
+        assertThat(inHealthConnect(SleepSessionRecord::class).single().endTime).isEqualTo(time.plusSeconds(1_800))
+
+        engine.pull()
+        assertThat(sleep.readSleepSessions(from, to).map { it.id }).containsExactly(id)
+
+        entries.delete(id)
+        assertThat(inHealthConnect(SleepSessionRecord::class)).isEmpty()
     }
 
     private companion object {

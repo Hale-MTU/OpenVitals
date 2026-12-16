@@ -13,6 +13,7 @@ import tech.mmarca.openvitals.data.local.sleep.SleepNoteDao
 import tech.mmarca.openvitals.data.local.sleep.SleepNoteEntity
 import tech.mmarca.openvitals.data.repository.contract.SleepNoteRepository
 import tech.mmarca.openvitals.domain.model.SleepNote
+import tech.mmarca.openvitals.domain.model.sleepNoteMove
 import tech.mmarca.openvitals.domain.model.sleepNoteSave
 
 @Singleton
@@ -34,6 +35,21 @@ class SleepNoteRepositoryImpl @Inject constructor(
         // A session with no length still covers its start.
         val stored = dao.between(start.toEpochMilli(), maxOf(end.toEpochMilli(), start.toEpochMilli() + 1))
         val rows = sleepNoteSave(stored.map { it.toNote() }, start, end, text, now)
+        if (rows.isNotEmpty()) dao.replace(rows.map { it.toEntity() })
+    }
+
+    override suspend fun move(
+        start: Instant,
+        end: Instant,
+        newStart: Instant,
+        newEnd: Instant,
+        now: Instant,
+    ) = withContext(dispatchers.io) {
+        val stored = dao.between(
+            minOf(start, newStart).toEpochMilli(),
+            maxOf(end, newEnd).toEpochMilli(),
+        )
+        val rows = sleepNoteMove(stored.map { it.toNote() }, start, end, newStart, newEnd, now)
         if (rows.isNotEmpty()) dao.replace(rows.map { it.toEntity() })
     }
 

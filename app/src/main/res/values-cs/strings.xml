@@ -417,6 +417,16 @@
     <string name="nutrition_entry_no_values">Zadejte alespoň jedno množství.</string>
     <string name="nutrition_entry_invalid_value">Do každého vyplněného pole zadejte platné množství.</string>
     <string name="nutrition_entry_write_failed">Výživu se nepodařilo uložit: %1$s</string>
+    <string name="screen_sleep_entry">Záznam spánku</string>
+    <string name="sleep_entry_subtitle">Pro noc nebo zdřímnutí, které nesledovalo žádné zařízení. Uloží se do Health Connect bez fází spánku.</string>
+    <string name="sleep_entry_permission_needed">K uložení spánku potřebuje OpenVitals oprávnění k zápisu do Health Connect. Aplikace tato data neukládá; záznamy se ukládají v Health Connect.</string>
+    <string name="sleep_entry_wake_date_label">Den probuzení</string>
+    <string name="sleep_entry_fell_asleep_label">Usnutí</string>
+    <string name="sleep_entry_woke_up_label">Probuzení</string>
+    <string name="sleep_entry_same_times">Oba časy jsou stejné. Nastavte, kdy jste usnuli a kdy jste se probudili.</string>
+    <string name="sleep_entry_not_over_yet">Čas probuzení ještě nenastal.</string>
+    <string name="sleep_entry_write_failed">Spánek se nepodařilo uložit: %1$s</string>
+    <string name="sleep_entry_delete_body">Záznam se odstraní z Health Connect. Tuto akci nelze vrátit.</string>
     <string name="vitals_entry_subtitle">Záznamy „%1$s“ se ukládají přímo do Health Connect.</string>
     <string name="vitals_entry_permission_needed">K přidávání záznamů „%1$s“ potřebuje OpenVitals oprávnění k zápisu do Health Connect. Aplikace tato data neukládá; záznamy se ukládají v Health Connect.</string>
     <string name="vitals_entry_value_label">%1$s (%2$s)</string>
@@ -1149,7 +1159,7 @@
     <string name="onboarding_category_nutrition_hydration">Výživa a hydratace</string>
     <string name="onboarding_category_nutrition_hydration_desc">Health Connect si vyžádá:\n* Hydrataci\n* Výživu</string>
     <string name="onboarding_category_manual_entry_write">Zápis ručních záznamů</string>
-    <string name="onboarding_category_manual_entry_write_desc">Health Connect si vyžádá oprávnění k zápisu pro:\n* Cvičení\n* Vzdálenost\n* Nastoupané převýšení\n* Aktivní spálené kalorie\n* Celkem spálených kalorií\n* Trasu cvičení\n* Hydrataci\n* Hmotnost\n* Výšku\n* Tělesný tuk\n* Krevní tlak\n* Saturaci kyslíkem\n* Dechovou frekvenci\n* Tělesnou teplotu\n* Všímavost, je-li podporována</string>
+    <string name="onboarding_category_manual_entry_write_desc">Health Connect si vyžádá oprávnění k zápisu pro:\n* Cvičení\n* Vzdálenost\n* Nastoupané převýšení\n* Aktivní spálené kalorie\n* Celkem spálených kalorií\n* Trasu cvičení\n* Hydrataci\n* Hmotnost\n* Výšku\n* Tělesný tuk\n* Krevní tlak\n* Saturaci kyslíkem\n* Dechovou frekvenci\n* Tělesnou teplotu\n* Spánek\n* Všímavost, je-li podporována</string>
     <string name="onboarding_category_mindfulness">Všímavost</string>
     <string name="onboarding_category_mindfulness_desc">Health Connect si vyžádá:\n* Relace všímavosti</string>
     <string name="onboarding_category_mindfulness_unavailable">Relace všímavosti vyžadují novější verzi Health Connect.</string>

@@ -67,6 +67,33 @@ class SleepNoteTest {
     }
 
     @Test
+    fun `a note the moved session no longer covers goes to its new start`() {
+        val laterStart = bedtime.plusSeconds(1800)
+        val stored = listOf(note(bedtime, "late dinner"))
+
+        assertThat(sleepNoteMove(stored, bedtime, wake, laterStart, wake, edited))
+            .containsExactly(note(laterStart, "late dinner", edited), note(bedtime, "", edited))
+            .inOrder()
+    }
+
+    @Test
+    fun `a moved note joins the one already at the new start, and leaves the rest alone`() {
+        val laterStart = bedtime.plusSeconds(1800)
+        val stored = listOf(note(bedtime, "late dinner"), note(laterStart, "hot room"), note(wake.minusSeconds(60), "alarm"))
+
+        assertThat(sleepNoteMove(stored, bedtime, wake, laterStart, wake, edited))
+            .containsExactly(note(laterStart, "late dinner\n\nhot room", edited), note(bedtime, "", edited))
+    }
+
+    @Test
+    fun `a session that still covers its notes writes none`() {
+        val stored = listOf(note(bedtime, "late dinner"))
+
+        assertThat(sleepNoteMove(stored, bedtime, wake, bedtime.minusSeconds(600), wake, edited)).isEmpty()
+        assertThat(sleepNoteMove(emptyList(), bedtime, wake, wake, wake.plusSeconds(60), edited)).isEmpty()
+    }
+
+    @Test
     fun `a blank text removes the notes, and an unchanged text writes nothing`() {
         val stored = listOf(note(bedtime, "hot room"))
 

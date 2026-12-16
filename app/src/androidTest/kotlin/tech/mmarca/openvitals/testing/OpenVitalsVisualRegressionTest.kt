@@ -101,6 +101,7 @@ class OpenVitalsVisualRegressionTest {
                     onOpenNutritionEntry = {},
                     onOpenActivityEntry = {},
                     onOpenMindfulnessEntry = {},
+                    onOpenSleepEntry = {},
                     onOpenBodyCompositionEntry = {},
                     onOpenBodyMeasurementEntry = {},
                     onOpenVitalsMeasurementEntry = {},

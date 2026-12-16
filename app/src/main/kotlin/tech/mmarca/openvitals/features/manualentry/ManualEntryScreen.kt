@@ -28,6 +28,7 @@ fun ManualEntryScreen(
     onOpenNutritionEntry: () -> Unit,
     onOpenActivityEntry: () -> Unit,
     onOpenMindfulnessEntry: () -> Unit,
+    onOpenSleepEntry: () -> Unit,
     onOpenBodyCompositionEntry: () -> Unit,
     onOpenBodyMeasurementEntry: (BodyMeasurementType) -> Unit,
     onOpenVitalsMeasurementEntry: (VitalsMeasurementType) -> Unit,
@@ -45,6 +46,7 @@ fun ManualEntryScreen(
         onOpenFoodEntry = viewModel::onFoodWidgetTapped,
         onOpenActivityEntry = viewModel::onActivityWidgetTapped,
         onOpenMindfulnessEntry = viewModel::onMindfulnessWidgetTapped,
+        onOpenSleepEntry = viewModel::onSleepWidgetTapped,
         onOpenBodyCompositionEntry = viewModel::onBodyCompositionWidgetTapped,
         onOpenBodyMeasurementEntry = viewModel::onBodyMeasurementWidgetTapped,
         onOpenVitalsMeasurementEntry = viewModel::onVitalsMeasurementWidgetTapped,
@@ -105,6 +107,12 @@ fun ManualEntryScreen(
         if (state.pendingMindfulnessEntryNavigation) {
             viewModel.onMindfulnessEntryNavigationHandled()
             onOpenMindfulnessEntry()
+        }
+    }
+    LaunchedEffect(state.pendingSleepEntryNavigation) {
+        if (state.pendingSleepEntryNavigation) {
+            viewModel.onSleepEntryNavigationHandled()
+            onOpenSleepEntry()
         }
     }
     LaunchedEffect(state.pendingCycleEntryNavigation) {

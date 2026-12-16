@@ -758,6 +758,10 @@ fun AppNavigation(
                     viewModel = sleepDetailViewModel,
                     unitFormatter = unitFormatter,
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
+                    onEditEntry = { entryId ->
+                        navController.navigate(Screen.SleepEntryEdit.createRoute(entryId))
+                    },
+                    onEntryDeleted = ::markDashboardDirtyAndPopBack,
                 )
             }
 

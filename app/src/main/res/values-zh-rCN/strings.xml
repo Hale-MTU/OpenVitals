@@ -420,6 +420,16 @@
     <string name="nutrition_entry_no_values">请至少输入一个数量。</string>
     <string name="nutrition_entry_invalid_value">请在每个已填写的字段中输入有效数量。</string>
     <string name="nutrition_entry_write_failed">无法保存营养：%1$s</string>
+    <string name="screen_sleep_entry">睡眠记录</string>
+    <string name="sleep_entry_subtitle">用于没有设备跟踪的夜间睡眠或小睡。保存到 Health Connect，不含睡眠分期。</string>
+    <string name="sleep_entry_permission_needed">要保存睡眠，OpenVitals 需要 Health Connect 写入权限。应用不会存储此数据；记录保存在 Health Connect 中。</string>
+    <string name="sleep_entry_wake_date_label">起床日期</string>
+    <string name="sleep_entry_fell_asleep_label">入睡</string>
+    <string name="sleep_entry_woke_up_label">起床</string>
+    <string name="sleep_entry_same_times">两个时间相同。请设置入睡时间和起床时间。</string>
+    <string name="sleep_entry_not_over_yet">起床时间还没到。</string>
+    <string name="sleep_entry_write_failed">无法保存睡眠：%1$s</string>
+    <string name="sleep_entry_delete_body">记录将从 Health Connect 中移除。此操作无法撤消。</string>
     <string name="vitals_entry_subtitle">%1$s 记录将直接保存到 Health Connect。</string>
     <string name="vitals_entry_permission_needed">要添加 %1$s 记录，OpenVitals 需要 Health Connect 写入权限。应用不会存储此数据；记录保存在 Health Connect 中。</string>
     <string name="vitals_entry_value_label">%1$s (%2$s)</string>
@@ -1157,7 +1167,7 @@
     <string name="onboarding_category_nutrition_hydration">营养与饮水</string>
     <string name="onboarding_category_nutrition_hydration_desc">Health Connect 将申请：\n* 饮水\n* 营养</string>
     <string name="onboarding_category_manual_entry_write">手动记录写入权限</string>
-    <string name="onboarding_category_manual_entry_write_desc">Health Connect 将申请写入：\n* 锻炼\n* 距离\n* 爬升\n* 活动消耗卡路里\n* 总消耗卡路里\n* 锻炼路线\n* 饮水\n* 体重\n* 身高\n* 体脂\n* 血压\n* 血氧饱和度\n* 呼吸频率\n* 体温\n* 正念（如支持）</string>
+    <string name="onboarding_category_manual_entry_write_desc">Health Connect 将申请写入：\n* 锻炼\n* 距离\n* 爬升\n* 活动消耗卡路里\n* 总消耗卡路里\n* 锻炼路线\n* 饮水\n* 体重\n* 身高\n* 体脂\n* 血压\n* 血氧饱和度\n* 呼吸频率\n* 体温\n* 睡眠\n* 正念（如支持）</string>
     <string name="onboarding_category_mindfulness">正念</string>
     <string name="onboarding_category_mindfulness_desc">Health Connect 将申请：\n* 正念会话</string>
     <string name="onboarding_category_mindfulness_unavailable">正念会话需要更新版本的 Health Connect。</string>

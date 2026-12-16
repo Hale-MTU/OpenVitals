@@ -522,6 +522,16 @@
     <string name="nutrition_entry_no_values">Enter at least one amount.</string>
     <string name="nutrition_entry_invalid_value">Enter a valid amount in every filled field.</string>
     <string name="nutrition_entry_write_failed">Could not save nutrition: %1$s</string>
+    <string name="screen_sleep_entry">Sleep entry</string>
+    <string name="sleep_entry_subtitle">For a night or a nap that no device tracked. It is saved to Health Connect without sleep stages.</string>
+    <string name="sleep_entry_permission_needed">To save sleep, OpenVitals needs Health Connect write permission. The app will not store this data; entries are saved in Health Connect.</string>
+    <string name="sleep_entry_wake_date_label">Day you woke up</string>
+    <string name="sleep_entry_fell_asleep_label">Fell asleep</string>
+    <string name="sleep_entry_woke_up_label">Woke up</string>
+    <string name="sleep_entry_same_times">Both times are the same. Set when you fell asleep and when you woke up.</string>
+    <string name="sleep_entry_not_over_yet">The time you woke up is still ahead.</string>
+    <string name="sleep_entry_write_failed">Could not save sleep: %1$s</string>
+    <string name="sleep_entry_delete_body">The entry is removed from Health Connect. This can\'t be undone.</string>
     <string name="vitals_entry_subtitle">%1$s entries are saved directly to Health Connect.</string>
     <string name="vitals_entry_permission_needed">To add %1$s entries, OpenVitals needs Health Connect write permission. The app will not store this data; entries are saved in Health Connect.</string>
     <string name="vitals_entry_value_label">%1$s (%2$s)</string>
@@ -1506,7 +1516,7 @@
     <string name="onboarding_category_nutrition_hydration">Nutrition &amp; hydration</string>
     <string name="onboarding_category_nutrition_hydration_desc">Health Connect will ask for:\n* Hydration\n* Nutrition</string>
     <string name="onboarding_category_manual_entry_write">Manual entry write access</string>
-    <string name="onboarding_category_manual_entry_write_desc">Health Connect will ask for write access to:\n* Exercise\n* Distance\n* Elevation gained\n* Active calories burned\n* Total calories burned\n* Exercise route\n* Hydration\n* Weight\n* Height\n* Body fat\n* Blood pressure\n* Oxygen saturation\n* Respiratory rate\n* Body temperature\n* Heart rate variability\n* Mindfulness, when supported</string>
+    <string name="onboarding_category_manual_entry_write_desc">Health Connect will ask for write access to:\n* Exercise\n* Distance\n* Elevation gained\n* Active calories burned\n* Total calories burned\n* Exercise route\n* Hydration\n* Weight\n* Height\n* Body fat\n* Blood pressure\n* Oxygen saturation\n* Respiratory rate\n* Body temperature\n* Heart rate variability\n* Sleep\n* Mindfulness, when supported</string>
     <string name="onboarding_category_mindfulness">Mindfulness</string>
     <string name="onboarding_category_mindfulness_desc">Health Connect will ask for:\n* Mindfulness sessions</string>
     <string name="onboarding_category_mindfulness_unavailable">Mindfulness sessions require a newer Health Connect version.</string>

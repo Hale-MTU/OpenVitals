@@ -362,6 +362,16 @@
     <string name="nutrition_entry_no_values">Gib mindestens eine Menge ein.</string>
     <string name="nutrition_entry_invalid_value">Gib in jedem ausgefüllten Feld eine gültige Menge ein.</string>
     <string name="nutrition_entry_write_failed">Ernährung konnte nicht gespeichert werden: %1$s</string>
+    <string name="screen_sleep_entry">Schlafeintrag</string>
+    <string name="sleep_entry_subtitle">Für eine Nacht oder ein Nickerchen, das kein Gerät aufgezeichnet hat. Der Eintrag wird ohne Schlafphasen in Health Connect gespeichert.</string>
+    <string name="sleep_entry_permission_needed">Zum Speichern von Schlaf benötigt OpenVitals die Health-Connect-Schreibberechtigung. Die App speichert diese Daten nicht; Einträge werden in Health Connect gespeichert.</string>
+    <string name="sleep_entry_wake_date_label">Tag des Aufwachens</string>
+    <string name="sleep_entry_fell_asleep_label">Eingeschlafen</string>
+    <string name="sleep_entry_woke_up_label">Aufgewacht</string>
+    <string name="sleep_entry_same_times">Beide Zeiten sind gleich. Gib an, wann du eingeschlafen und wann du aufgewacht bist.</string>
+    <string name="sleep_entry_not_over_yet">Die Aufwachzeit liegt noch in der Zukunft.</string>
+    <string name="sleep_entry_write_failed">Schlaf konnte nicht gespeichert werden: %1$s</string>
+    <string name="sleep_entry_delete_body">Der Eintrag wird aus Health Connect entfernt. Das lässt sich nicht rückgängig machen.</string>
     <string name="vitals_entry_subtitle">%1$s-Einträge werden direkt in Health Connect gespeichert.</string>
     <string name="vitals_entry_permission_needed">Zum Hinzufügen von %1$s-Einträgen benötigt OpenVitals die Health-Connect-Schreibberechtigung. Die App speichert diese Daten nicht; Einträge werden in Health Connect gespeichert.</string>
     <string name="vitals_entry_value_label">%1$s (%2$s)</string>
@@ -1053,7 +1063,7 @@
     <string name="onboarding_category_nutrition_hydration">Ernährung &amp; Hydrierung</string>
     <string name="onboarding_category_nutrition_hydration_desc">Health Connect fragt nach:\n* Hydrierung\n* Ernährung</string>
     <string name="onboarding_category_manual_entry_write">Schreibzugriff für manuelle Einträge</string>
-    <string name="onboarding_category_manual_entry_write_desc">Health Connect fragt nach Schreibzugriff für:\n* Training\n* Distanz\n* Gewonnene Höhe\n* Verbrannte aktive Kalorien\n* Verbrannte Gesamtkalorien\n* Trainingsroute\n* Hydrierung\n* Gewicht\n* Größe\n* Körperfett\n* Blutdruck\n* Sauerstoffsättigung\n* Atemfrequenz\n* Körpertemperatur\n* Herzfrequenzvariabilität\n* Achtsamkeit, falls unterstützt</string>
+    <string name="onboarding_category_manual_entry_write_desc">Health Connect fragt nach Schreibzugriff für:\n* Training\n* Distanz\n* Gewonnene Höhe\n* Verbrannte aktive Kalorien\n* Verbrannte Gesamtkalorien\n* Trainingsroute\n* Hydrierung\n* Gewicht\n* Größe\n* Körperfett\n* Blutdruck\n* Sauerstoffsättigung\n* Atemfrequenz\n* Körpertemperatur\n* Herzfrequenzvariabilität\n* Schlaf\n* Achtsamkeit, falls unterstützt</string>
     <string name="onboarding_category_mindfulness">Achtsamkeit</string>
     <string name="onboarding_category_mindfulness_desc">Health Connect fragt nach:\n* Achtsamkeitssitzungen</string>
     <string name="onboarding_category_mindfulness_unavailable">Achtsamkeitssitzungen erfordern eine neuere Health-Connect-Version.</string>
