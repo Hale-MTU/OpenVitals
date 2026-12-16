@@ -14,6 +14,7 @@ import tech.mmarca.openvitals.ui.components.MetricLinePoint
 import tech.mmarca.openvitals.ui.components.MetricLineSeries
 import tech.mmarca.openvitals.ui.components.dailyAverageLinePoints
 import tech.mmarca.openvitals.ui.components.mapLinePoints
+import tech.mmarca.openvitals.ui.theme.DistanceColor
 import tech.mmarca.openvitals.ui.theme.HeartColor
 import tech.mmarca.openvitals.ui.theme.VitalsColor
 import java.time.Instant
@@ -115,7 +116,8 @@ internal fun heartRateSeries(
         add(MetricLineSeries(avgPoints, HeartColor, averageLabel))
         if (hasRange) {
             add(MetricLineSeries(minPoints, HeartColor.copy(alpha = 0.55f), lowestLabel))
-            add(MetricLineSeries(maxPoints, HeartColor.copy(alpha = 0.9f), highestLabel))
+            // Not a shade of the average line's pink: pink vs blue stays apart for red-green colour blindness.
+            add(MetricLineSeries(maxPoints, DistanceColor, highestLabel))
         }
     }
 }
