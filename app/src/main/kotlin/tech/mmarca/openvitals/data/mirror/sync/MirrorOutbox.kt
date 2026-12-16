@@ -155,8 +155,10 @@ internal class MirrorOutbox(
             }
         }
         val type = MirrorRecordType.ofCode(rows.first().type) ?: return
-        // A total asked while the rows waited left them out.
+        // A total asked while the rows waited left them out, or counted a changed one as it was before.
         rows.forEach { aggregates?.recordsChanged(type, it.startMillis, it.endMillis) }
+        rows.filter { it.hcId != null }.minOfOrNull { it.lastModifiedMillis }
+            ?.let { aggregates?.askedWhileWaiting(type, it) }
     }
 
     /**
@@ -204,6 +206,8 @@ internal class MirrorOutbox(
             return 0
         }
         outbox.removeTombstones(tombstones.map { it.rowId })
+        // A total asked while the deletions waited still counted the records.
+        aggregates?.askedWhileWaiting(type, tombstones.minOf { it.createdMillis })
         return tombstones.size
     }
 

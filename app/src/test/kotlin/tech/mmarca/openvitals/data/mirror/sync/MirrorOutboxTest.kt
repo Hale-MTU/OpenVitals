@@ -22,17 +22,21 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import tech.mmarca.openvitals.data.mirror.MirrorSampleRecords
+import tech.mmarca.openvitals.data.mirror.aggregate.MirrorAggregates
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
 import tech.mmarca.openvitals.data.mirror.db.PushError
 import tech.mmarca.openvitals.data.mirror.db.SyncState
 import tech.mmarca.openvitals.data.mirror.openMirrorTestDatabase
 import tech.mmarca.openvitals.data.mirror.read.MirrorHealthConnectClient
 import tech.mmarca.openvitals.healthconnect.AggregatingFakeHealthConnectClient
+import tech.mmarca.openvitals.healthconnect.HealthConnectAggregates
 import tech.mmarca.openvitals.healthconnect.HealthConnectDiagnostics
 import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
 import tech.mmarca.openvitals.healthconnect.HealthConnectReaderSupport
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 import kotlin.reflect.KClass
 
 /** A write is stored in the copy first and given to Health Connect by the outbox. */
@@ -47,13 +51,15 @@ class MirrorOutboxTest {
         rateLimitMessage = { "rate limited" },
         pacingGapMillis = 0L,
     )
-    private val outbox = MirrorOutbox(database, support)
+    private val aggregates = MirrorAggregates(HealthConnectAggregates { healthConnect }, database.aggregateDao())
+    private val outbox = MirrorOutbox(database, support, aggregates)
     private var writes = 0
     private val mirror = MirrorHealthConnectClient(
         source = healthConnect,
         records = database.recordDao(),
         states = database.stateDao(),
         ownPackage = OwnPackage,
+        aggregates = aggregates,
         database = database,
         outbox = outbox,
         onLocalWrite = { writes++ },
@@ -249,14 +255,74 @@ class MirrorOutboxTest {
         assertThat(row(id).syncState).isEqualTo(SyncState.Synced)
     }
 
-    private fun hydration() = HydrationRecord(
-        startTime = MirrorSampleRecords.Start,
+    @Test
+    fun `a drink moved to another day by its client id leaves the total of the day it was on`() = runTest {
+        mirror.insertRecords(listOf(drink(DayA, Metadata.manualEntry("drink", 0))))
+        assertThat(litersByDay()).containsExactly(1.0, null, null).inOrder()
+
+        mirror.insertRecords(listOf(drink(DayB, Metadata.manualEntry("drink", 1))))
+
+        assertThat(litersByDay()).containsExactly(null, 1.0, null).inOrder()
+    }
+
+    @Test
+    fun `a drink moved to another day by its id leaves the total of the day it was on`() = runTest {
+        val id = mirror.insertRecords(listOf(drink(DayA))).recordIdsList.single()
+        assertThat(litersByDay()).containsExactly(1.0, null, null).inOrder()
+
+        mirror.updateRecords(listOf(drink(DayB, Metadata.manualEntryWithId(id))))
+
+        assertThat(litersByDay()).containsExactly(null, 1.0, null).inOrder()
+    }
+
+    @Test
+    fun `totals asked while a move waits are asked again once Health Connect takes it`() = runTest {
+        mirror.insertRecords(listOf(drink(DayA, Metadata.manualEntry("drink", 0))))
+        healthConnect.refuseWrites += HydrationRecord::class
+        mirror.insertRecords(listOf(drink(DayB, Metadata.manualEntry("drink", 1))))
+        // Health Connect still has it on the first day, and that answer is kept.
+        assertThat(litersByDay()).containsExactly(1.0, null, null).inOrder()
+        mirror.insertRecords(listOf(drink(DayC, Metadata.manualEntry("drink", 2))))
+
+        healthConnect.refuseWrites.clear()
+        outbox.push(retryErrors = true)
+
+        assertThat(litersByDay()).containsExactly(null, null, 1.0).inOrder()
+    }
+
+    @Test
+    fun `totals asked while a delete waits are asked again once Health Connect takes it`() = runTest {
+        val id = mirror.insertRecords(listOf(drink(DayA))).recordIdsList.single()
+        healthConnect.refuseWrites += HydrationRecord::class
+        mirror.deleteRecords(HydrationRecord::class, listOf(id), emptyList())
+        assertThat(litersByDay()).containsExactly(1.0, null, null).inOrder()
+
+        healthConnect.refuseWrites.clear()
+        outbox.push(retryErrors = true)
+
+        assertThat(litersByDay()).containsExactly(null, null, null).inOrder()
+    }
+
+    private fun hydration() = drink(MirrorSampleRecords.Start)
+
+    private fun drink(at: Instant, metadata: Metadata = Metadata.manualEntry()) = HydrationRecord(
+        startTime = at,
         startZoneOffset = ZoneOffset.UTC,
-        endTime = MirrorSampleRecords.Start.plusSeconds(60),
+        endTime = at.plusSeconds(60),
         endZoneOffset = ZoneOffset.UTC,
-        volume = Volume.milliliters(250.0),
-        metadata = Metadata.manualEntry(),
+        volume = Volume.liters(1.0),
+        metadata = metadata,
     )
+
+    /** The kept hydration total of each of the three days from [DayA]'s, as the Hydration screen asks for them. */
+    private suspend fun litersByDay(): List<Double?> {
+        val from = DayA.truncatedTo(ChronoUnit.DAYS)
+        val day = Duration.ofDays(1)
+        val buckets = aggregates
+            .aggregateGroupByDuration(setOf(HydrationRecord.VOLUME_TOTAL), from, from.plus(day.multipliedBy(3)), day)
+            .associate { it.startTime to it.result[HydrationRecord.VOLUME_TOTAL]?.inLiters }
+        return List(3) { index -> buckets[from.plus(day.multipliedBy(index.toLong()))] }
+    }
 
     /** Health Connect, refusing writes of the listed types as a missing write grant does. */
     private class Refusing(private val inner: HealthConnectClient) : HealthConnectClient by inner {
@@ -279,6 +345,15 @@ class MirrorOutboxTest {
             if (records.any(refuseRecord)) throw IllegalArgumentException("Invalid record")
             return inner.insertRecords(records)
         }
+
+        override suspend fun deleteRecords(
+            recordType: KClass<out Record>,
+            recordIdsList: List<String>,
+            clientRecordIdsList: List<String>,
+        ) {
+            if (recordType in refuseWrites) throw SecurityException("Caller doesn't have permission")
+            inner.deleteRecords(recordType, recordIdsList, clientRecordIdsList)
+        }
     }
 
     /** [count] weigh-ins saved while Health Connect refused, so they wait to go in one push. */
@@ -291,5 +366,8 @@ class MirrorOutboxTest {
 
     private companion object {
         const val OwnPackage = "tech.mmarca.openvitals"
+        val DayA: Instant = Instant.parse("2026-11-02T10:00:00Z")
+        val DayB: Instant = DayA.plus(1, ChronoUnit.DAYS)
+        val DayC: Instant = DayA.plus(2, ChronoUnit.DAYS)
     }
 }

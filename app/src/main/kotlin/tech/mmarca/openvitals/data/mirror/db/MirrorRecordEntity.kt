@@ -95,4 +95,5 @@ class MirrorRecordKey(
     @ColumnInfo(name = "client_record_version") val clientRecordVersion: Long,
     @ColumnInfo(name = "sync_state") val syncState: Int,
     @ColumnInfo(name = "local_id") val localId: String?,
+    @ColumnInfo(name = "last_modified_millis") val lastModifiedMillis: Long,
 )

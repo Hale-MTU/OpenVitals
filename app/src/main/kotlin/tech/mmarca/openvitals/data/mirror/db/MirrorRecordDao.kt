@@ -160,6 +160,6 @@ interface MirrorRecordDao {
 
         /** The columns of [MirrorRecordKey]. */
         const val KeyColumns = "row_id, mirror_id, hc_id, type, start_millis, end_millis, origin_package, " +
-            "client_record_id, client_record_version, sync_state, local_id"
+            "client_record_id, client_record_version, sync_state, local_id, last_modified_millis"
     }
 }
