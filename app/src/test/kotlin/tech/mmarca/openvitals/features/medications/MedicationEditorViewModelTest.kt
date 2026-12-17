@@ -258,7 +258,7 @@ class MedicationEditorViewModelTest {
     }
 
     @Test
-    fun `a save is refused for each thing wrong, and typing again clears what was said`() = runTest {
+    fun `a save is refused for each thing wrong, and typing in a field clears what was said of that field alone`() = runTest {
         val editor = editor()
         editor.update {
             it.copy(
@@ -277,10 +277,35 @@ class MedicationEditorViewModelTest {
             MedicationProblem.NO_DAYS,
             MedicationProblem.DUPLICATE_TIME,
             MedicationProblem.QUANTITY_NOT_POSITIVE,
+            MedicationProblem.STRENGTH_NOT_POSITIVE,
         )
         assertThat(repository.stored).isEmpty()
         editor.update { it.copy(name = "Metformin") }
-        assertThat(editor.uiState.value.problems).isEmpty()
+        editor.update { it.copy(strength = "500") }
+        assertThat(editor.uiState.value.problems).containsExactly(
+            MedicationProblem.END_BEFORE_START,
+            MedicationProblem.NO_DAYS,
+            MedicationProblem.DUPLICATE_TIME,
+            MedicationProblem.QUANTITY_NOT_POSITIVE,
+        )
+        // Another kind of schedule asks other things: what the old one was refused for goes.
+        editor.update { it.copy(kind = ScheduleKind.DAILY) }
+        assertThat(editor.uiState.value.problems).containsExactly(MedicationProblem.END_BEFORE_START)
+    }
+
+    @Test
+    fun `leaving asks first only once the form says something other than what it opened with`() = runTest {
+        repository.stored["met"] = plan("met", "Metformin")
+        val editor = editor(editId = "met")
+        assertThat(editor.hasChanges()).isFalse()
+
+        editor.onNameChange("Metformin XR")
+        assertThat(editor.hasChanges()).isTrue()
+        editor.onNameChange("Metformin")
+        assertThat(editor.hasChanges()).isFalse()
+        editor.update { it.copy(note = "With food") }
+        editor.save()
+        assertThat(editor.hasChanges()).isFalse()
     }
 
     @Test

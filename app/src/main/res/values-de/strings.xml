@@ -4136,6 +4136,13 @@
     <string name="medications_problem_no_times">Füge mindestens eine Uhrzeit hinzu.</string>
     <string name="medications_problem_duplicate_time">Jede Uhrzeit kann nur einmal vorkommen.</string>
     <string name="medications_problem_quantity">Die Menge muss eine Zahl über null sein.</string>
+    <string name="medications_problem_strength">Eine Stärke muss eine Zahl über null sein.</string>
+    <string name="medications_more_details">Weitere Angaben</string>
+    <string name="medications_supply_count">Vorrat zählen</string>
+    <string name="medications_nutrients_add">Nährstoffe hinzufügen</string>
+    <string name="medications_discard_title">Ohne Speichern verlassen?</string>
+    <string name="medications_discard_body">Deine Änderungen an diesem Medikament gehen verloren.</string>
+    <string name="medications_keep_editing">Weiter bearbeiten</string>
     <string name="medications_problem_no_days">Wähle mindestens einen Tag.</string>
     <string name="medications_problem_interval">Der Abstand liegt zwischen 2 und 365 Tagen.</string>
     <string name="medications_problem_cycle">Einnahmetage und Pausentage liegen jeweils zwischen 1 und 365.</string>

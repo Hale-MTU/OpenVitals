@@ -18,16 +18,16 @@ Where the phone has medical records, a tracked medication is also written there 
 
 ## A Medication
 
-The editor is one form: what the medication is, then when it is taken.
+The editor is one form. What the medication is and when it is taken come first; what most medications do without is folded away.
 
-- **Name.** As a name is typed, names from medicine registers are offered; a tap takes the name, its active substance and its codes, and a strength the register gives plainly. See [Medicine Names](#medicine-names).
-- **A name of your own**, shown in place of the register's.
-- **Form** (tablet, capsule, liquid, drops, inhaler, injection, patch, and others) and **strength**.
-- **Colour**, one of nine, which tints the medication's icon.
-- **First day** and, when known, **last day**. No dose is due outside them.
-- **Note.**
-- **Nutrients**, optional: what one unit of a dose holds, as the label prints it, such as 25 µg of vitamin D in one tablet. See [Nutrients](#nutrients).
-- **Supply**, optional: how many units are left at home. See [Supply](#supply).
+- **Name.** As a name is typed, names from medicine registers are offered; a tap takes the name, its active substance and its codes, and a strength the register gives plainly. **More medicine names**, under them, opens the register import. See [Medicine Names](#medicine-names).
+- **Strength** and **form** (tablet, capsule, liquid, drops, inhaler, injection, patch, and others).
+- **The schedule** (see [Schedules](#schedules)), and **Remind me of each dose**, this phone's switch for this medication's reminders.
+- **More details**, folded until opened, and open from the start when any of them is set: **a name of your own**, shown in place of the register's; **colour**, one of nine, which tints the medication's icon; **first day** and, when known, **last day**, outside which no dose is due; **note**.
+- **Count the supply**, optional: how many units are left at home. See [Supply](#supply).
+- **Add nutrients**, optional: what one unit of a dose holds, as the label prints it, such as 25 µg of vitamin D in one tablet. See [Nutrients](#nutrients).
+
+A save that is refused says why under each field and scrolls to the first; typing in a field clears what was said of that field alone. Leaving with changes not saved asks first.
 
 ## Schedules
 

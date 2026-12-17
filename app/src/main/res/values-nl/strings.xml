@@ -4133,6 +4133,13 @@
     <string name="medications_problem_no_times">Voeg minstens één tijdstip toe.</string>
     <string name="medications_problem_duplicate_time">Elk tijdstip mag maar één keer voorkomen.</string>
     <string name="medications_problem_quantity">Een hoeveelheid moet een getal boven nul zijn.</string>
+    <string name="medications_problem_strength">Een sterkte moet een getal boven nul zijn.</string>
+    <string name="medications_more_details">Meer details</string>
+    <string name="medications_supply_count">Voorraad bijhouden</string>
+    <string name="medications_nutrients_add">Voedingsstoffen toevoegen</string>
+    <string name="medications_discard_title">Verlaten zonder opslaan?</string>
+    <string name="medications_discard_body">Je wijzigingen aan deze medicatie gaan verloren.</string>
+    <string name="medications_keep_editing">Verder bewerken</string>
     <string name="medications_problem_no_days">Kies minstens één dag.</string>
     <string name="medications_problem_interval">Het interval ligt tussen 2 en 365 dagen.</string>
     <string name="medications_problem_cycle">Dagen aan en dagen uit liggen elk tussen 1 en 365.</string>

@@ -4198,6 +4198,13 @@
     <string name="medications_problem_no_times">Add at least one time.</string>
     <string name="medications_problem_duplicate_time">Each time can be there only once.</string>
     <string name="medications_problem_quantity">An amount must be a number above zero.</string>
+    <string name="medications_problem_strength">A strength must be a number above zero.</string>
+    <string name="medications_more_details">More details</string>
+    <string name="medications_supply_count">Count the supply</string>
+    <string name="medications_nutrients_add">Add nutrients</string>
+    <string name="medications_discard_title">Leave without saving?</string>
+    <string name="medications_discard_body">Your changes to this medication will be lost.</string>
+    <string name="medications_keep_editing">Keep editing</string>
     <string name="medications_problem_no_days">Pick at least one day.</string>
     <string name="medications_problem_interval">The interval is between 2 and 365 days.</string>
     <string name="medications_problem_cycle">Days on and days off are each between 1 and 365.</string>

@@ -4136,6 +4136,13 @@
     <string name="medications_problem_no_times">Lisää vähintään yksi kellonaika.</string>
     <string name="medications_problem_duplicate_time">Kukin kellonaika voi olla vain kerran.</string>
     <string name="medications_problem_quantity">Määrän on oltava nollaa suurempi luku.</string>
+    <string name="medications_problem_strength">Vahvuuden on oltava nollaa suurempi luku.</string>
+    <string name="medications_more_details">Lisätietoja</string>
+    <string name="medications_supply_count">Laske varasto</string>
+    <string name="medications_nutrients_add">Lisää ravintoaineita</string>
+    <string name="medications_discard_title">Poistutaanko tallentamatta?</string>
+    <string name="medications_discard_body">Tämän lääkkeen muutokset menetetään.</string>
+    <string name="medications_keep_editing">Jatka muokkausta</string>
     <string name="medications_problem_no_days">Valitse vähintään yksi päivä.</string>
     <string name="medications_problem_interval">Väli on 2–365 päivää.</string>
     <string name="medications_problem_cycle">Ottopäiviä ja taukopäiviä on kumpiakin 1–365.</string>

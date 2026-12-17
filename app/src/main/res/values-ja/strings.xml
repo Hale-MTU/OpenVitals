@@ -4193,6 +4193,13 @@
     <string name="medications_problem_no_times">時刻を1つ以上追加してください。</string>
     <string name="medications_problem_duplicate_time">同じ時刻は1回だけ指定できます。</string>
     <string name="medications_problem_quantity">量には0より大きい数値を入力してください。</string>
+    <string name="medications_problem_strength">含量は0より大きい数値にしてください。</string>
+    <string name="medications_more_details">詳細</string>
+    <string name="medications_supply_count">残数を数える</string>
+    <string name="medications_nutrients_add">栄養素を追加</string>
+    <string name="medications_discard_title">保存せずに戻りますか？</string>
+    <string name="medications_discard_body">この薬への変更は失われます。</string>
+    <string name="medications_keep_editing">編集を続ける</string>
     <string name="medications_problem_no_days">曜日を1つ以上選んでください。</string>
     <string name="medications_problem_interval">間隔は2〜365日です。</string>
     <string name="medications_problem_cycle">服用する日数と休む日数は、それぞれ1〜365です。</string>

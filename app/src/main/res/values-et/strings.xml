@@ -4136,6 +4136,13 @@
     <string name="medications_problem_no_times">Lisa vähemalt üks kellaaeg.</string>
     <string name="medications_problem_duplicate_time">Iga kellaaeg saab olla ainult üks kord.</string>
     <string name="medications_problem_quantity">Kogus peab olema nullist suurem arv.</string>
+    <string name="medications_problem_strength">Tugevus peab olema nullist suurem arv.</string>
+    <string name="medications_more_details">Rohkem üksikasju</string>
+    <string name="medications_supply_count">Loe varu</string>
+    <string name="medications_nutrients_add">Lisa toitained</string>
+    <string name="medications_discard_title">Lahkuda salvestamata?</string>
+    <string name="medications_discard_body">Selle ravimi muudatused lähevad kaotsi.</string>
+    <string name="medications_keep_editing">Jätka muutmist</string>
     <string name="medications_problem_no_days">Vali vähemalt üks päev.</string>
     <string name="medications_problem_interval">Vahemik on 2 kuni 365 päeva.</string>
     <string name="medications_problem_cycle">Võtmise ja pausi päevi on kumbagi 1 kuni 365.</string>

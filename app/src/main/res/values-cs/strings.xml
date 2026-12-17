@@ -4224,6 +4224,13 @@
     <string name="medications_problem_no_times">Přidejte aspoň jeden čas.</string>
     <string name="medications_problem_duplicate_time">Každý čas může být uveden jen jednou.</string>
     <string name="medications_problem_quantity">Množství musí být číslo větší než nula.</string>
+    <string name="medications_problem_strength">Síla musí být číslo větší než nula.</string>
+    <string name="medications_more_details">Další podrobnosti</string>
+    <string name="medications_supply_count">Počítat zásobu</string>
+    <string name="medications_nutrients_add">Přidat živiny</string>
+    <string name="medications_discard_title">Odejít bez uložení?</string>
+    <string name="medications_discard_body">Změny tohoto léku budou ztraceny.</string>
+    <string name="medications_keep_editing">Pokračovat v úpravách</string>
     <string name="medications_problem_no_days">Vyberte aspoň jeden den.</string>
     <string name="medications_problem_interval">Interval je 2 až 365 dní.</string>
     <string name="medications_problem_cycle">Dny užívání i dny pauzy jsou každé v rozmezí 1 až 365.</string>

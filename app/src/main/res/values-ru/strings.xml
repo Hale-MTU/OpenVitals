@@ -4225,6 +4225,13 @@
     <string name="medications_problem_no_times">Добавьте хотя бы одно время.</string>
     <string name="medications_problem_duplicate_time">Каждое время можно указать только один раз.</string>
     <string name="medications_problem_quantity">Количество должно быть числом больше нуля.</string>
+    <string name="medications_problem_strength">Дозировка должна быть числом больше нуля.</string>
+    <string name="medications_more_details">Подробнее</string>
+    <string name="medications_supply_count">Считать запас</string>
+    <string name="medications_nutrients_add">Добавить нутриенты</string>
+    <string name="medications_discard_title">Выйти без сохранения?</string>
+    <string name="medications_discard_body">Изменения в этом лекарстве будут потеряны.</string>
+    <string name="medications_keep_editing">Продолжить</string>
     <string name="medications_problem_no_days">Выберите хотя бы один день.</string>
     <string name="medications_problem_interval">Интервал — от 2 до 365 дней.</string>
     <string name="medications_problem_cycle">Дней приёма и дней перерыва — от 1 до 365 каждого.</string>

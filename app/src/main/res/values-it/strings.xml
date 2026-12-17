@@ -4177,6 +4177,13 @@
     <string name="medications_problem_no_times">Aggiungi almeno un orario.</string>
     <string name="medications_problem_duplicate_time">Ogni orario può comparire una sola volta.</string>
     <string name="medications_problem_quantity">La quantità deve essere un numero maggiore di zero.</string>
+    <string name="medications_problem_strength">Il dosaggio deve essere un numero maggiore di zero.</string>
+    <string name="medications_more_details">Altri dettagli</string>
+    <string name="medications_supply_count">Conta la scorta</string>
+    <string name="medications_nutrients_add">Aggiungi nutrienti</string>
+    <string name="medications_discard_title">Uscire senza salvare?</string>
+    <string name="medications_discard_body">Le modifiche a questo farmaco andranno perse.</string>
+    <string name="medications_keep_editing">Continua a modificare</string>
     <string name="medications_problem_no_days">Scegli almeno un giorno.</string>
     <string name="medications_problem_interval">L\'intervallo va da 2 a 365 giorni.</string>
     <string name="medications_problem_cycle">I giorni di assunzione e quelli di pausa vanno ciascuno da 1 a 365.</string>

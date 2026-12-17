@@ -19,6 +19,9 @@ enum class MedicationProblem {
 
     /** The units left, or the number to say they are running low at, is not a number of zero or more. */
     SUPPLY_AMOUNT,
+
+    /** A strength is typed and is not a number above zero. */
+    STRENGTH_NOT_POSITIVE,
 }
 
 /** A medication needs a name, and ends no earlier than it starts. */

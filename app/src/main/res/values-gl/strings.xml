@@ -4207,6 +4207,13 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medications_problem_no_times">Engade polo menos unha hora.</string>
     <string name="medications_problem_duplicate_time">Cada hora só pode estar unha vez.</string>
     <string name="medications_problem_quantity">A cantidade debe ser un número maior ca cero.</string>
+    <string name="medications_problem_strength">A concentración debe ser un número maior ca cero.</string>
+    <string name="medications_more_details">Máis detalles</string>
+    <string name="medications_supply_count">Contar as existencias</string>
+    <string name="medications_nutrients_add">Engadir nutrientes</string>
+    <string name="medications_discard_title">Saír sen gardar?</string>
+    <string name="medications_discard_body">Perderanse os cambios neste medicamento.</string>
+    <string name="medications_keep_editing">Seguir editando</string>
     <string name="medications_problem_no_days">Escolle polo menos un día.</string>
     <string name="medications_problem_interval">O intervalo vai de 2 a 365 días.</string>
     <string name="medications_problem_cycle">Os días de toma e os de descanso van de 1 a 365.</string>
