@@ -1,5 +1,61 @@
 # Changelog
 
+## 2.22.2 - 2026-12-17
+
+### English
+
+- **Medications, logged in one tap:** the day's doses sit in one card by time, each with a check, and a menu beside each dose holds another time or amount, Skip and Undo. The editor is shorter, with the rest under More details, and a medication's page leads with how it is taken and its last 7 days.
+- **Every reminder on one screen,** Settings, Reminders: medications, hydration, mindfulness, the cycle and planned visits. A medication can be left out of the reminders with its own "Remind me of each dose" switch.
+- **Widgets in the widget picker:** on Android 15 and later the picker shows each widget as it looks, with made-up values, never your data.
+- **The dashboard's medications tile** lists today's doses when it is tall or wide. Medicine names moved to Settings, Import & export.
+- **A watch workout without GPS says so,** with OpenWatch 0.9.3, and what to check on the watch.
+- **Fixes:** records added by Health Connect's own import reach OpenVitals; a night a sleep tracker writes again no longer vanishes; a night that arrives late shows on Sleep and in Body energy at once; a route Health Connect held back is read again with the app open; a dose due before you added the medication can be logged; the Today widget no longer cuts off its last rows.
+
+### Espanol
+
+- **Medicamentos, registrados con un toque:** las tomas del dia estan en una tarjeta por hora, cada una con una marca, y un menu junto a cada toma tiene otra hora o cantidad, Omitir y Deshacer. El editor es mas corto, con el resto en Mas detalles, y la pagina de un medicamento empieza por como se toma y sus ultimos 7 dias.
+- **Todos los recordatorios en una pantalla,** Ajustes, Recordatorios: medicamentos, hidratacion, mindfulness, el ciclo y las visitas planificadas. Un medicamento puede quedar fuera de los recordatorios con su propio interruptor "Recordarme cada toma".
+- **Widgets en el selector de widgets:** en Android 15 y posteriores el selector muestra cada widget tal como se ve, con valores inventados, nunca tus datos.
+- **La casilla de medicamentos del panel** lista las tomas de hoy cuando es alta o ancha. Nombres de medicamentos pasa a Ajustes, Importar y exportar.
+- **Un entrenamiento del reloj sin GPS lo dice,** con OpenWatch 0.9.3, y que revisar en el reloj.
+- **Correcciones:** los registros que anade la importacion propia de Health Connect llegan a OpenVitals; una noche que un monitor de sueno vuelve a escribir ya no desaparece; una noche que llega tarde aparece enseguida en Sueno y en Energia corporal; una ruta que Health Connect retuvo se vuelve a leer con la app abierta; una toma prevista antes de anadir el medicamento se puede registrar; el widget Hoy ya no corta sus ultimas filas.
+
+### Deutsch
+
+- **Medikamente mit einem Tippen eintragen:** die Einnahmen des Tages stehen nach Uhrzeit in einer Karte, jede mit einem Haken, und ein Menue neben jeder Einnahme bietet eine andere Uhrzeit oder Menge, Auslassen und Rueckgaengig. Der Editor ist kuerzer, der Rest steht unter Weitere Angaben, und die Seite eines Medikaments beginnt damit, wie es genommen wird, und mit seinen letzten 7 Tagen.
+- **Alle Erinnerungen auf einem Bildschirm,** Einstellungen, Erinnerungen: Medikamente, Hydrierung, Achtsamkeit, der Zyklus und geplante Arzttermine. Ein Medikament kann mit seinem eigenen Schalter "An jede Einnahme erinnern" aus den Erinnerungen herausgenommen werden.
+- **Widgets in der Widget-Auswahl:** ab Android 15 zeigt die Auswahl jedes Widget so, wie es aussieht, mit erfundenen Werten, nie mit deinen Daten.
+- **Die Medikamenten-Kachel der Uebersicht** listet die heutigen Einnahmen, wenn sie hoch oder breit ist. Medikamentennamen sind nach Einstellungen, Import & Export umgezogen.
+- **Ein Uhr-Training ohne GPS sagt es,** mit OpenWatch 0.9.3, und was auf der Uhr zu pruefen ist.
+- **Korrekturen:** Eintraege aus dem eigenen Import von Health Connect kommen in OpenVitals an; eine Nacht, die ein Schlaftracker neu schreibt, verschwindet nicht mehr; eine spaet eintreffende Nacht erscheint sofort bei Schlaf und in der Koerperenergie; eine Route, die Health Connect zurueckgehalten hat, wird bei geoeffneter App erneut gelesen; eine Einnahme, die vor dem Hinzufuegen des Medikaments faellig war, laesst sich eintragen; das Widget Heute schneidet seine letzten Zeilen nicht mehr ab.
+
+### Italiano
+
+- **Farmaci registrati con un tocco:** le dosi del giorno stanno in una scheda per orario, ognuna con una spunta, e un menu accanto a ogni dose offre un altro orario o quantita, Salta e Annulla. L'editor e piu corto, con il resto in Altri dettagli, e la pagina di un farmaco comincia da come si assume e dai suoi ultimi 7 giorni.
+- **Tutti i promemoria in una schermata,** Impostazioni, Promemoria: farmaci, idratazione, consapevolezza, il ciclo e le visite pianificate. Un farmaco puo restare fuori dai promemoria con il suo interruttore "Ricordami ogni dose".
+- **Widget nel selettore dei widget:** da Android 15 il selettore mostra ogni widget com'e, con valori inventati, mai i tuoi dati.
+- **Il riquadro dei farmaci nella dashboard** elenca le dosi di oggi quando e alto o largo. Nomi dei farmaci si sposta in Impostazioni, Importazione ed esportazione.
+- **Un allenamento dell'orologio senza GPS lo dice,** con OpenWatch 0.9.3, e cosa controllare sull'orologio.
+- **Correzioni:** i record aggiunti dall'importazione di Health Connect arrivano in OpenVitals; una notte che un tracker del sonno riscrive non sparisce piu; una notte arrivata in ritardo compare subito in Sonno e in Energia corporea; un percorso trattenuto da Health Connect viene riletto con l'app aperta; una dose prevista prima di aggiungere il farmaco si puo registrare; il widget Oggi non taglia piu le ultime righe.
+
+### Eesti
+
+- **Ravimid uhe puudutusega kirja:** paeva annused on kellaaja jargi uhel kaardil, igauks oma linnukesega, ja iga annuse korval olev menuu pakub teist kellaaega voi kogust, Jata vahele ja Votta tagasi. Redaktor on luhem, ulejaanu on jaotises Rohkem uksikasju, ja ravimi leht algab sellest, kuidas seda voetakse, ning selle viimasest 7 paevast.
+- **Koik meeldetuletused uhel ekraanil,** Seaded, Meeldetuletused: ravimid, vedelikutarbimine, teadvelolek, tsukkel ja planeeritud visiidid. Ravimi saab meeldetuletustest valja jatta tema enda lulitiga "Tuleta iga annust meelde".
+- **Vidinad vidinate valijas:** Android 15-s ja uuemas naitab valija iga vidinat sellisena, nagu see valja naeb, valjamoeldud vaartustega, mitte kunagi sinu andmetega.
+- **Toolaua ravimite paan** naitab tanaseid annuseid, kui see on korge voi lai. Ravimite nimed kolisid jaotisse Seaded, Import ja eksport.
+- **Kella treening ilma GPS-ita utleb seda,** OpenWatch 0.9.3-ga, ja mida kellas kontrollida.
+- **Parandused:** Health Connecti enda impordi lisatud kirjed jouavad OpenVitalsisse; oo, mille unejalgija uuesti kirjutab, ei kao enam; hiljaks jouanud oo ilmub kohe Une ja Kehaenergia alla; marsruut, mille Health Connect kinni hoidis, loetakse avatud rakendusega uuesti; annuse, mis oli kavas enne ravimi lisamist, saab kirja panna; vidin Tana ei loika enam viimaseid ridu ara.
+
+### Portugues
+
+- **Medicamentos registados com um toque:** as tomas do dia estao num cartao por hora, cada uma com um visto, e um menu ao lado de cada toma oferece outra hora ou quantidade, Ignorar e Anular. O editor e mais curto, com o resto em Mais detalhes, e a pagina de um medicamento comeca por como se toma e pelos seus ultimos 7 dias.
+- **Todos os lembretes num ecra,** Definicoes, Lembretes: medicamentos, hidratacao, atencao plena, o ciclo e as consultas planeadas. Um medicamento pode ficar fora dos lembretes com o seu proprio interruptor "Lembrar-me de cada toma".
+- **Widgets no seletor de widgets:** no Android 15 e posteriores o seletor mostra cada widget tal como e, com valores inventados, nunca os seus dados.
+- **O mosaico de medicamentos do painel** lista as tomas de hoje quando e alto ou largo. Nomes de medicamentos passa para Definicoes, Importar e exportar.
+- **Um treino do relogio sem GPS diz isso,** com o OpenWatch 0.9.3, e o que verificar no relogio.
+- **Correcoes:** os registos adicionados pela importacao do proprio Health Connect chegam ao OpenVitals; uma noite que um monitor de sono volta a escrever ja nao desaparece; uma noite que chega tarde aparece logo em Sono e em Energia corporal; um percurso que o Health Connect reteve volta a ser lido com a app aberta; uma toma prevista antes de adicionar o medicamento pode ser registada; o widget Hoje ja nao corta as ultimas linhas.
+
 ## 2.22.1 - 2026-12-17
 
 ### English
