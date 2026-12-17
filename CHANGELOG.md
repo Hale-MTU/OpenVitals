@@ -1,5 +1,73 @@
 # Changelog
 
+## 2.22.0 - 2026-12-17
+
+### English
+
+- **Sleep logged by hand:** the Sleep tile in Add entry saves a night or a nap no device recorded, from the day you woke up and two times. It can be edited and deleted from the session's screen.
+- **What is left of a medication:** type how many units you have at home, and each dose taken comes off. The reminder, the list and the medication's page say what is left and when it is time to buy more; the page shows how long it lasts and adds a refill.
+- **Block screenshots,** a switch in Settings, Health Connect: OpenVitals stays out of screenshots, screen recordings and the recent apps preview.
+- **A food list into your saved foods:** the CSV import can fill the Log food screen instead of the nutrition log, with no date needed.
+- **Training figures:** a workout's detail shows the VO2 max and the figures OpenWatch adds, such as training load, estimated power and sweat loss. Each running dynamic opens as a chart with a few words on what it says.
+- **Goals for a phone recording** are set with steppers, as on the watch, so any time, distance or pace can be a goal.
+- **The privacy policy** is dated December 16, 2026 and is accepted once more, for the count of what is left of a medication.
+- **Fixes:** a medication reminder keeps its pop-up, and a follow-up no longer sounds the next morning for the day before; the dashboard's totals for today match the detail screens when an app keeps the day in one record; an entry moved to another day leaves the old day's total; the dashboard follows new data and settings changes again; the highest line of the heart rate chart is blue.
+
+### Espanol
+
+- **Sueno registrado a mano:** la casilla Sueno de Anadir entrada guarda una noche o una siesta que ningun dispositivo registro, con el dia en que despertaste y dos horas. Se puede editar y borrar desde la pantalla de la sesion.
+- **Lo que queda de un medicamento:** indica cuantas unidades tienes en casa y cada dosis tomada se descuenta. El recordatorio, la lista y la pagina del medicamento dicen lo que queda y cuando toca comprar mas; la pagina muestra hasta cuando alcanza y anade una reposicion.
+- **Bloquear capturas de pantalla,** un interruptor en Ajustes, Health Connect: OpenVitals queda fuera de las capturas, las grabaciones de pantalla y la vista previa de apps recientes.
+- **Una lista de alimentos a tus alimentos guardados:** la importacion CSV puede llenar la pantalla Registrar comida en lugar del registro de nutricion, sin necesidad de fecha.
+- **Datos del entrenamiento:** el detalle de un entrenamiento muestra el VO2 max y las cifras que anade OpenWatch, como la carga, la potencia estimada y la perdida de sudor. Cada dato de la dinamica de carrera se abre como grafico, con unas palabras sobre lo que dice.
+- **Los objetivos de una grabacion en el telefono** se fijan con botones de mas y menos, como en el reloj, asi que cualquier tiempo, distancia o ritmo puede ser un objetivo.
+- **La politica de privacidad** tiene fecha del 16 de diciembre de 2026 y se acepta una vez mas, por el recuento de lo que queda de un medicamento.
+- **Correcciones:** el recordatorio de un medicamento conserva su aviso emergente, y un segundo aviso ya no suena a la manana siguiente por el dia anterior; los totales de hoy en el panel coinciden con las pantallas de detalle cuando una app guarda el dia en un solo registro; una entrada movida a otro dia sale del total del dia anterior; el panel vuelve a seguir los datos nuevos y los cambios de ajustes; la linea mas alta del grafico de frecuencia cardiaca es azul.
+
+### Deutsch
+
+- **Schlaf von Hand eintragen:** die Kachel Schlaf unter Eintrag hinzufuegen speichert eine Nacht oder ein Nickerchen, das kein Geraet aufgezeichnet hat, mit dem Tag des Aufwachens und zwei Uhrzeiten. Der Eintrag laesst sich auf dem Bildschirm der Schlafphase bearbeiten und loeschen.
+- **Was von einem Medikament uebrig ist:** trage ein, wie viele Einheiten du zu Hause hast, und jede eingenommene Dosis wird abgezogen. Die Erinnerung, die Liste und die Seite des Medikaments sagen, was uebrig ist und wann es Zeit fuer Nachschub ist; die Seite zeigt, wie lange der Vorrat reicht, und fuegt Nachschub hinzu.
+- **Screenshots blockieren,** ein Schalter in Einstellungen, Health Connect: OpenVitals bleibt aus Screenshots, Bildschirmaufnahmen und der Vorschau der letzten Apps heraus.
+- **Eine Lebensmittelliste in die gespeicherten Lebensmittel:** der CSV-Import kann den Bildschirm Essen protokollieren fuellen statt des Ernaehrungsprotokolls, ohne Datum.
+- **Trainingswerte:** die Details eines Trainings zeigen den VO2 max und die Werte, die OpenWatch ergaenzt, etwa Trainingsbelastung, geschaetzte Leistung und Schweissverlust. Jeder Wert der Laufdynamik oeffnet sich als Diagramm mit ein paar Worten dazu, was er sagt.
+- **Ziele fuer eine Aufzeichnung auf dem Telefon** werden wie auf der Uhr mit Plus und Minus eingestellt, sodass jede Zeit, Strecke oder jedes Tempo ein Ziel sein kann.
+- **Die Datenschutzerklaerung** ist auf den 16. Dezember 2026 datiert und wird noch einmal bestaetigt, fuer den Vorrat eines Medikaments.
+- **Korrekturen:** eine Medikamenten-Erinnerung behaelt ihr Pop-up, und eine Nacherinnerung ertoent nicht mehr am naechsten Morgen fuer den Vortag; die heutigen Summen der Uebersicht stimmen mit den Detailbildschirmen ueberein, wenn eine App den Tag in einem Datensatz fuehrt; ein auf einen anderen Tag verschobener Eintrag verlaesst die Summe des alten Tages; die Uebersicht folgt neuen Daten und geaenderten Einstellungen wieder; die hoechste Linie im Herzfrequenz-Diagramm ist blau.
+
+### Italiano
+
+- **Sonno registrato a mano:** il riquadro Sonno in Aggiungi voce salva una notte o un pisolino che nessun dispositivo ha registrato, con il giorno del risveglio e due orari. Si puo modificare ed eliminare dalla schermata della sessione.
+- **Quanto resta di un farmaco:** indica quante unita hai in casa e ogni dose assunta viene scalata. Il promemoria, l'elenco e la pagina del farmaco dicono quanto resta e quando e ora di ricomprare; la pagina mostra fino a quando basta e aggiunge una confezione.
+- **Blocca screenshot,** un interruttore in Impostazioni, Health Connect: OpenVitals resta fuori da screenshot, registrazioni dello schermo e anteprima delle app recenti.
+- **Un elenco di alimenti negli alimenti salvati:** l'importazione CSV puo riempire la schermata Registra cibo invece del diario nutrizionale, senza bisogno di una data.
+- **Valori dell'allenamento:** il dettaglio di un allenamento mostra il VO2 max e i valori che aggiunge OpenWatch, come il carico, la potenza stimata e la perdita di sudore. Ogni valore della dinamica di corsa si apre come grafico, con qualche parola su cosa dice.
+- **Gli obiettivi di una registrazione sul telefono** si impostano con i pulsanti piu e meno, come sull'orologio, quindi qualsiasi tempo, distanza o ritmo puo essere un obiettivo.
+- **L'informativa sulla privacy** e datata 16 dicembre 2026 e va accettata ancora una volta, per il conteggio di quanto resta di un farmaco.
+- **Correzioni:** il promemoria di un farmaco mantiene il suo avviso a comparsa, e un secondo promemoria non suona piu la mattina dopo per il giorno prima; i totali di oggi nella dashboard coincidono con le schermate di dettaglio quando un'app tiene il giorno in un solo record; una voce spostata a un altro giorno esce dal totale del vecchio giorno; la dashboard segue di nuovo i dati nuovi e le modifiche alle impostazioni; la linea piu alta del grafico della frequenza cardiaca e blu.
+
+### Eesti
+
+- **Kasitsi lisatud uni:** paan Uni vaates Lisa kirje salvestab oo voi uinaku, mida ukski seade ei salvestanud: arkamise paev ja kaks kellaaega. Kirjet saab muuta ja kustutada unesessiooni ekraanil.
+- **Kui palju ravimit on alles:** sisesta, mitu uhikut sul kodus on, ja iga voetud annus arvatakse maha. Meeldetuletus, loend ja ravimi leht utlevad, kui palju on alles ja millal on aeg juurde osta; leht naitab, kaua varu jatkub, ja lisab uue pakendi.
+- **Blokeeri ekraanipildid,** luliti seadetes, Health Connect: OpenVitals jaab valja ekraanipiltidest, ekraanisalvestustest ja viimaste rakenduste eelvaatest.
+- **Toiduloend salvestatud toitudesse:** CSV-import voib taita ekraani Logi toit toitumispaeviku asemel, kuupaeva pole vaja.
+- **Treeningu naitajad:** treeningu detailvaade naitab VO2 max vaartust ja OpenWatchi lisatud naitajaid, nagu treeningkoormus, hinnanguline voimsus ja higikadu. Iga jooksudunaamika naitaja avaneb graafikuna koos mone sonaga selle tahendusest.
+- **Telefoniga salvestamise eesmargid** seatakse pluss- ja miinusnupuga nagu kellal, nii et eesmargiks sobib iga aeg, distants voi tempo.
+- **Privaatsuspoliitika** kannab kuupaeva 16. detsember 2026 ja see kinnitatakse veel kord, ravimi varu arvestuse parast.
+- **Parandused:** ravimi meeldetuletus sailitab hupikteate ja jarelmeeldetuletus ei kola enam jargmisel hommikul eelmise paeva eest; tanased summad toolaual uhtivad detailvaadetega, kui rakendus hoiab paeva uhes kirjes; teisele paevale viidud kirje kaob vana paeva summast; toolaud jargib taas uusi andmeid ja seadete muutusi; pulsigraafiku korgeim joon on sinine.
+
+### Portugues
+
+- **Sono registado a mao:** o mosaico Sono em Adicionar registo guarda uma noite ou uma sesta que nenhum dispositivo registou, com o dia em que acordou e duas horas. Pode ser editado e eliminado no ecra da sessao.
+- **O que resta de um medicamento:** indique quantas unidades tem em casa e cada dose tomada e descontada. O lembrete, a lista e a pagina do medicamento dizem o que resta e quando esta na altura de comprar mais; a pagina mostra ate quando chega e adiciona uma reposicao.
+- **Bloquear capturas de ecra,** um interruptor em Definicoes, Health Connect: o OpenVitals fica fora das capturas, das gravacoes de ecra e da pre-visualizacao das apps recentes.
+- **Uma lista de alimentos para os alimentos guardados:** a importacao CSV pode preencher o ecra Registar comida em vez do registo de nutricao, sem precisar de data.
+- **Valores do treino:** o detalhe de um treino mostra o VO2 max e os valores que o OpenWatch acrescenta, como a carga, a potencia estimada e a perda de suor. Cada valor da dinamica de corrida abre como grafico, com algumas palavras sobre o que diz.
+- **Os objetivos de uma gravacao no telemovel** definem-se com botoes de mais e menos, como no relogio, por isso qualquer tempo, distancia ou ritmo pode ser um objetivo.
+- **A politica de privacidade** tem a data de 16 de dezembro de 2026 e e aceite mais uma vez, pela contagem do que resta de um medicamento.
+- **Correcoes:** o lembrete de um medicamento mantem o seu aviso pop-up, e um segundo lembrete ja nao toca na manha seguinte pelo dia anterior; os totais de hoje no painel coincidem com os ecras de detalhe quando uma app guarda o dia num so registo; uma entrada mudada para outro dia sai do total do dia antigo; o painel volta a seguir os dados novos e as alteracoes das definicoes; a linha mais alta do grafico da frequencia cardiaca e azul.
+
 ## 2.21.0 - 2026-12-13
 
 ### English
