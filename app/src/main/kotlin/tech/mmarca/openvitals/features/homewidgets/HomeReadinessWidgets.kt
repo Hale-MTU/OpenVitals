@@ -18,6 +18,7 @@ import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
@@ -66,12 +67,15 @@ import tech.mmarca.openvitals.navigation.Screen
 class HomeDailyReadinessWidget : GlanceAppWidget() {
     override val stateDefinition = HomeMetricWidgetState.definition
     override val sizeMode = SizeMode.Responsive(HomeStatusWidgetSizes)
+    override val previewSizeMode: PreviewSizeMode get() = sizeMode
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
             HomeWidgetContentFromState(context.getString(R.string.screen_daily_readiness))
         }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) = provideDailyReadinessPreview(context)
 }
 
 class HomeDailyReadinessWidgetReceiver : UpdatingHomeWidgetReceiver() {
@@ -90,6 +94,8 @@ class HomeBodyEnergyWidget : GlanceAppWidget() {
             HomeBodyEnergyContentFromState(context.getString(R.string.screen_body_energy))
         }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) = provideBodyEnergyPreview(context)
 }
 
 class HomeBodyEnergyWidgetReceiver : UpdatingHomeWidgetReceiver() {
@@ -99,12 +105,15 @@ class HomeBodyEnergyWidgetReceiver : UpdatingHomeWidgetReceiver() {
 class HomeTodayVitalsWidget : GlanceAppWidget() {
     override val stateDefinition = HomeMetricWidgetState.definition
     override val sizeMode = SizeMode.Responsive(HomeTodayWidgetSizes)
+    override val previewSizeMode: PreviewSizeMode get() = sizeMode
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
             HomeTodayVitalsContentFromState()
         }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) = provideTodayVitalsPreview(context)
 }
 
 class HomeTodayVitalsWidgetReceiver : UpdatingHomeWidgetReceiver() {
@@ -221,7 +230,6 @@ private fun HomeWidgetContentFromState(fallbackTitle: String) {
 @Composable
 private fun HomeBodyEnergyContentFromState(fallbackTitle: String) {
     val context = LocalContext.current
-    val size = LocalSize.current
     val preferences = currentState<Preferences>()
     val snapshot = preferences.toWidgetSnapshot(context)
         ?: HomeMetricWidgetSnapshot(
@@ -231,6 +239,13 @@ private fun HomeBodyEnergyContentFromState(fallbackTitle: String) {
             subtitle = context.getString(R.string.home_metric_widget_open_for_details),
             route = Screen.Dashboard.route,
         )
+    HomeBodyEnergyContent(snapshot = snapshot)
+}
+
+@Composable
+internal fun HomeBodyEnergyContent(snapshot: HomeMetricWidgetSnapshot) {
+    val context = LocalContext.current
+    val size = LocalSize.current
 
     // Sized to the widest line ("Charged: +34" at 11sp); every dp here is taken from the curve.
     val textWidth = 108.dp
@@ -343,7 +358,7 @@ private fun HomeTodayVitalsContentFromState() {
 }
 
 @Composable
-private fun HomeTodayVitalsContent(snapshot: HomeMetricWidgetSnapshot) {
+internal fun HomeTodayVitalsContent(snapshot: HomeMetricWidgetSnapshot) {
     val context = LocalContext.current
     val size = LocalSize.current
     val useTwoColumns = size.width >= 320.dp && snapshot.rows.size > 6

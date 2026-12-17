@@ -6,6 +6,7 @@ import javax.inject.Singleton
 import tech.mmarca.openvitals.core.performance.ReminderRestoreBootstrap
 import tech.mmarca.openvitals.data.mirror.sync.MirrorSyncTriggers
 import tech.mmarca.openvitals.data.repository.SyncedRecordOriginRepository
+import tech.mmarca.openvitals.features.homewidgets.HomeWidgetPreviewPublisher
 import tech.mmarca.openvitals.features.homewidgets.HomeWidgetRefreshScheduler
 import tech.mmarca.openvitals.features.imports.applehealth.AppleHealthImportWorkController
 
@@ -22,6 +23,7 @@ class AppStartupActors @Inject constructor(
     private val reminderRestoreBootstrap: ReminderRestoreBootstrap,
     private val syncedRecordOriginRepository: SyncedRecordOriginRepository,
     private val homeWidgetRefreshScheduler: HomeWidgetRefreshScheduler,
+    private val homeWidgetPreviewPublisher: HomeWidgetPreviewPublisher,
     private val appleHealthImportWorkController: AppleHealthImportWorkController,
     private val openWatchLink: tech.mmarca.openvitals.openwatch.OpenWatchLink,
     private val medicationsWidgetUpdater: tech.mmarca.openvitals.features.homewidgets.HomeMedicationsWidgetUpdater,
@@ -41,6 +43,8 @@ class AppStartupActors @Inject constructor(
         // While the app is in use the widgets follow it: on coming to the front and on each pull.
         observeProcessLifecycle(homeWidgetAppRefresher)
         homeWidgetAppRefresher.start()
+        // The widget picker's previews, once per version, language and units (Android 15+).
+        homeWidgetPreviewPublisher.start()
         // A health export copied for an analysis the user never finished.
         appleHealthImportWorkController.clearAbandonedStagedExport()
         // OpenLink to OpenWatch: bound while in the foreground or recording.

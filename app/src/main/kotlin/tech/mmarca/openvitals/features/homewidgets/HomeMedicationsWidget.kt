@@ -19,6 +19,7 @@ import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
@@ -66,10 +67,13 @@ import tech.mmarca.openvitals.navigation.Screen
 class HomeMedicationsWidget : GlanceAppWidget() {
     override val stateDefinition = HomeMedicationsWidgetState.definition
     override val sizeMode = SizeMode.Responsive(HomeMedicationsWidgetSizes)
+    override val previewSizeMode: PreviewSizeMode get() = sizeMode
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        provideContent { HomeMedicationsWidgetContent() }
+        provideContent { HomeMedicationsWidgetContentFromState() }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) = provideMedicationsPreview()
 }
 
 /** The medications are the app's own, in Room: the refresh skips WorkManager and its queue delay. */
@@ -237,10 +241,14 @@ class HomeMedicationsWidgetUpdater @Inject constructor(
 internal fun homeMedicationsWidgetRoute(): String = Screen.Medications.route
 
 @Composable
-private fun HomeMedicationsWidgetContent() {
+private fun HomeMedicationsWidgetContentFromState() {
+    HomeMedicationsWidgetContent(snapshot = currentState<Preferences>().toMedicationsSnapshot(), now = LocalDateTime.now())
+}
+
+@Composable
+internal fun HomeMedicationsWidgetContent(snapshot: HomeMedicationsSnapshot, now: LocalDateTime) {
     val context = LocalContext.current
-    val snapshot = currentState<Preferences>().toMedicationsSnapshot()
-    val view = HomeMedicationsView.of(snapshot, LocalDateTime.now())
+    val view = HomeMedicationsView.of(snapshot, now)
     val expanded = LocalSize.current.height >= HomeMedicationsWidgetSizes.maxOf { it.height }
     val times = DateTimeFormatterProvider().shortTime()
     val muted = TextStyle(color = ColorProvider(WidgetMutedText), fontSize = LabelSize)
