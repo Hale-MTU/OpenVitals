@@ -30,7 +30,7 @@ One tile per one-degree cell your activities cross. A city needs one tile, a mou
 
 ## Where To Get Tiles
 
-The app downloads nothing. Get the tiles on a computer, then copy them to the phone.
+The app downloads nothing. [OpenBridge](https://github.com/Hale-MTU/OpenBridge) can download the tiles a map covers on the phone, with the map, and hand both to OpenVitals: see [Add Offline Maps](offline-maps.md#on-the-phone-download-with-openbridge). Otherwise, get the tiles on a computer, then copy them to the phone.
 
 ### Option A: Viewfinder Panoramas
 

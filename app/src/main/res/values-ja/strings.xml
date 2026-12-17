@@ -2746,6 +2746,7 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals は選択した形式のインポート済みパックをすべてまとめて描画します。</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">オフライン地図をインポート</string>
+    <string name="settings_offline_maps_openbridge">OpenBridge でダウンロード</string>
     <string name="offline_map_handoff_title">地図をインポートしますか？</string>
     <string name="offline_map_handoff_body">%1$s が次のファイルを OpenVitals に提供しています:</string>
     <string name="offline_map_handoff_unknown_app">アプリ</string>

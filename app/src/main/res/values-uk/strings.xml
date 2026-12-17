@@ -2829,6 +2829,7 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals відмальовує кожен імпортований пакет у вибраному форматі разом.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Імпортувати офлайн-карту</string>
+    <string name="settings_offline_maps_openbridge">Завантажити через OpenBridge</string>
     <string name="offline_map_handoff_title">Імпортувати карти?</string>
     <string name="offline_map_handoff_body">%1$s пропонує OpenVitals ці файли:</string>
     <string name="offline_map_handoff_unknown_app">Застосунок</string>

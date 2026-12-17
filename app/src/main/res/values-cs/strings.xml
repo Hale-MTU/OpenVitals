@@ -2452,6 +2452,7 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals vykresluje všechny naimportované balíčky společně ve zvoleném formátu.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Importovat offline mapu</string>
+    <string name="settings_offline_maps_openbridge">Stáhnout přes OpenBridge</string>
     <string name="offline_map_handoff_title">Importovat mapy?</string>
     <string name="offline_map_handoff_body">%1$s nabízí aplikaci OpenVitals tyto soubory:</string>
     <string name="offline_map_handoff_unknown_app">Aplikace</string>

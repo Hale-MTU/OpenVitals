@@ -12,7 +12,7 @@ For detailed download, import, and troubleshooting steps, see [Add offline maps]
 
 ## Map Pack Import
 
-Map packs are imported from Settings. OpenVitals supports:
+Map packs are imported from Settings, or handed over by [OpenBridge](https://github.com/Hale-MTU/OpenBridge), which downloads Mapsforge maps and their elevation tiles on the phone (Settings, Activities, Offline maps, **Download with OpenBridge**). A hand-off is imported only after you confirm it, and a newer download of the same region replaces the older map. OpenVitals supports:
 
 - PMTiles packs compatible with the app's offline map renderer.
 - Mapsforge `.map` or `.maps` packs.

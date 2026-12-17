@@ -346,6 +346,10 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <!-- OpenBridge's map screen: Settings, Offline maps offers it only when it is installed. -->
+        <intent>
+            <action android:name="tech.mmarca.openvitals.bridge.action.DOWNLOAD_MAPS" />
+        </intent>
     </queries>
 
     <!-- largeHeap: headroom for the phone-to-phone sync of data-dense datasets.

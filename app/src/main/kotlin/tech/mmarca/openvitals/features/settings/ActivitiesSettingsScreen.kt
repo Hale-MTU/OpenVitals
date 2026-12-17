@@ -29,12 +29,15 @@ fun ActivitiesSettingsScreen(viewModel: ActivitiesSettingsViewModel) {
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let(viewModel::importElevationTile) }
 
+    val openBridgeMaps = rememberOpenBridgeMaps()
+
     SettingsSectionList {
         activitiesSettingsCards(
             state = state,
             viewModel = viewModel,
             onImportOfflineMap = { offlineMapPicker.launch(OfflineMapMimeTypes) },
             onImportElevationTile = { elevationTilePicker.launch(ElevationTileMimeTypes) },
+            onDownloadWithOpenBridge = openBridgeMaps,
         )
     }
 }
@@ -44,6 +47,7 @@ private fun LazyListScope.activitiesSettingsCards(
     viewModel: ActivitiesSettingsViewModel,
     onImportOfflineMap: () -> Unit,
     onImportElevationTile: () -> Unit,
+    onDownloadWithOpenBridge: (() -> Unit)?,
 ) {
     item { SectionHeader(stringResource(SettingsSection.ACTIVITIES.titleRes)) }
     item {
@@ -105,6 +109,7 @@ private fun LazyListScope.activitiesSettingsCards(
             onSelectActiveFormat = viewModel::selectOfflineMapFormat,
             onDeleteMap = viewModel::deleteOfflineMap,
             modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
+            onDownloadWithOpenBridge = onDownloadWithOpenBridge,
         )
     }
     item { SettingsCardSpacer() }

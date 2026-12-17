@@ -2760,6 +2760,7 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="settings_offline_maps_render_format_body">OpenVitals renderiza xuntos todos os paquetes importados no formato seleccionado.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Importar mapa sen conexión</string>
+    <string name="settings_offline_maps_openbridge">Descargar con OpenBridge</string>
     <string name="offline_map_handoff_title">Importar mapas?</string>
     <string name="offline_map_handoff_body">%1$s ofrece estes ficheiros a OpenVitals:</string>
     <string name="offline_map_handoff_unknown_app">Unha app</string>

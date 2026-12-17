@@ -39,7 +39,7 @@ Most importantly, body and entry/session browsing now live in metric-owned detai
 | `navigation/` | routes and graph registration |
 | `openwatch/` | the OpenLink client to OpenWatch (the `openlink/` submodule, a composite build): the body profile and the daily water goal both ways, and the unit system and the watch's three quick drink sizes one way (`OpenWatchSharedSettings`), the imported elevation tiles one way while altitude correction is on (`OpenWatchElevationTiles`: every tile named by cell, size and import time, the files OpenWatch lacks handed over as read-only descriptors, an empty set while the switch is off), the dashboard watch tile and its sync, a recording session that keeps the watch streaming, and its live heart rate into `sensors/ble` |
 | `sensors/ble/` | live BLE sensor streaming during activity recording |
-| `sharing/` | the read-only data sharing API other apps query: `DataSharingProvider`, the switch and access log, `contract` (groups, URIs, columns, the metric catalog) and `source` (the reads behind each table) |
+| `sharing/` | the read-only data sharing API other apps query: `DataSharingProvider`, the switch and access log, `contract` (groups, URIs, columns, the metric catalog) and `source` (the reads behind each table). The way in is elsewhere: `features/activity/maps/handoff` takes a map and its elevation tiles that another app, OpenBridge, downloaded, once the user says yes; only `content://` files that app's own provider serves, imported by the offline map worker, which then deletes them there |
 | `ui/` | shared components, charts, theme |
 
 ## Architectural Principles

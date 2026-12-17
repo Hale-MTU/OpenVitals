@@ -1827,6 +1827,7 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals rendert alle importierten Pakete im ausgewählten Format gemeinsam.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Offline-Karte importieren</string>
+    <string name="settings_offline_maps_openbridge">Mit OpenBridge herunterladen</string>
     <string name="offline_map_handoff_title">Karten importieren?</string>
     <string name="offline_map_handoff_body">%1$s bietet OpenVitals diese Dateien an:</string>
     <string name="offline_map_handoff_unknown_app">Eine App</string>

@@ -2793,6 +2793,7 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals renders every imported pack in the selected format together.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Import offline map</string>
+    <string name="settings_offline_maps_openbridge">Download with OpenBridge</string>
     <string name="offline_map_handoff_title">Import maps?</string>
     <string name="offline_map_handoff_body">%1$s offers these files to OpenVitals:</string>
     <string name="offline_map_handoff_unknown_app">An app</string>

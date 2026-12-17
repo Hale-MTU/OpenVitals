@@ -2410,6 +2410,7 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals 以所选格式一起渲染每个导入的包。</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">导入离线地图</string>
+    <string name="settings_offline_maps_openbridge">通过 OpenBridge 下载</string>
     <string name="offline_map_handoff_title">导入地图？</string>
     <string name="offline_map_handoff_body">%1$s 向 OpenVitals 提供以下文件：</string>
     <string name="offline_map_handoff_unknown_app">一个应用</string>
