@@ -82,7 +82,7 @@ class MedicationSyncStore(
             try {
                 val landed = when (item.recordType) {
                     MedicationSyncTypes.MEDICATION -> MedicationSyncCodec.decodePlan(item.payload)?.let { plan ->
-                        repository.mergeFromSync(if (MedicationSyncCodec.carriesNutrients(item.payload)) plan else plan.keepingNutrientsHere())
+                        repository.mergeFromSync(plan.keepingWhatIsNotCarried(item.payload))
                     }
                     MedicationSyncTypes.DOSE -> MedicationSyncCodec.decodeDose(item.payload)?.let { repository.mergeFromSync(it) }
                     else -> false
@@ -99,10 +99,18 @@ class MedicationSyncStore(
         return written
     }
 
-    /** A medication from a build that knows no nutrients, with what this phone holds for them. */
-    private suspend fun MedicationPlan.keepingNutrientsHere(): MedicationPlan {
-        val here = repository.plan(medication.id)?.medication?.nutrients.orEmpty()
-        return copy(medication = medication.copy(nutrients = here))
+    /** A medication from a build that knows no nutrients, or no supply, with what this phone holds for them. */
+    private suspend fun MedicationPlan.keepingWhatIsNotCarried(payload: ByteArray): MedicationPlan {
+        val nutrients = MedicationSyncCodec.carriesNutrients(payload)
+        val supply = MedicationSyncCodec.carriesSupply(payload)
+        if (nutrients && supply) return this
+        val here = repository.plan(medication.id)?.medication
+        return copy(
+            medication = medication.copy(
+                nutrients = if (nutrients) medication.nutrients else here?.nutrients.orEmpty(),
+                supply = if (supply) medication.supply else here?.supply,
+            ),
+        )
     }
 
     private companion object {

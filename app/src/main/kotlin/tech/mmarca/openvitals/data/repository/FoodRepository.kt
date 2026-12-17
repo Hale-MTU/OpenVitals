@@ -32,6 +32,13 @@ class FoodRepositoryImpl @Inject constructor(
         )
     }
 
+    override suspend fun importCustomFoods(foods: List<CustomFood>): Int = withContext(dispatchers.io) {
+        // The place in the list is the DAO's to give, inside its transaction.
+        dao.importAll(
+            foods.map { FoodWithNutrients(FoodEntity.fromDomain(it, sortOrder = 0), FoodNutrientEntity.fromDomain(it)) },
+        )
+    }
+
     override suspend fun deleteCustomFood(foodId: String) = withContext(dispatchers.io) {
         dao.softDelete(foodId, System.currentTimeMillis())
     }

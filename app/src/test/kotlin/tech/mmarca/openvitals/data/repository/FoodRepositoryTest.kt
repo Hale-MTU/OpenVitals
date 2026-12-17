@@ -145,4 +145,26 @@ class FoodRepositoryTest {
         assertNull(food.category)
         assertEquals(mapOf(NutritionNutrient.ENERGY to 5.0), food.nutrientValues)
     }
+
+    @Test
+    fun `an import appends new foods and updates known ones in place, keeping the category the user gave`() = runTest {
+        repository.saveCustomFood(banana())
+        repository.saveCustomFood(banana(id = "gone"))
+        repository.deleteCustomFood("gone")
+
+        val replaced = repository.importCustomFoods(
+            listOf(
+                banana(id = "rice").copy(name = "Rice", category = null),
+                banana().copy(amountGrams = 100.0, category = null),
+                banana(id = "soup").copy(name = "Soup"),
+                banana(id = "gone"),
+            ),
+        )
+
+        // A deleted food that comes back was not in the catalog.
+        assertEquals(1, replaced)
+        val foods = repository.customFoods()
+        assertEquals(listOf("banana", "gone", "rice", "soup"), foods.map { it.id })
+        assertEquals(banana().copy(amountGrams = 100.0), foods.first())
+    }
 }

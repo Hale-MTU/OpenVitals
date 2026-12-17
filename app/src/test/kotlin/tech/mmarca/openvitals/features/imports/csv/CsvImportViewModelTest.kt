@@ -29,8 +29,10 @@ import tech.mmarca.healthcalculations.model.BpRecordValues
 import tech.mmarca.openvitals.data.repository.AppleHealthImportRepository
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.CsvImportPreferences
+import tech.mmarca.openvitals.data.repository.contract.FoodRepository
 import tech.mmarca.openvitals.data.repository.contract.HealthRepository
 import tech.mmarca.openvitals.domain.model.ActivityWriteRequest
+import tech.mmarca.openvitals.domain.model.CustomFood
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.healthconnect.HealthConnectManager
 import tech.mmarca.openvitals.util.MainDispatcherRule
@@ -94,6 +96,8 @@ class CsvImportViewModelTest {
     private val inserted = mutableListOf<Record>()
     private val activityRepository = mockk<ActivityRepository>()
     private val writtenWorkouts = mutableListOf<ActivityWriteRequest>()
+    private val foodRepository = mockk<FoodRepository>()
+    private val savedFoods = mutableListOf<CustomFood>()
     private val preferences = InMemoryCsvImportPreferences()
     private val bloodPressureLabels = mockk<CsvBloodPressureLabelSource>()
 
@@ -122,6 +126,10 @@ class CsvImportViewModelTest {
             writtenWorkouts.addAll(requests)
             requests.map { it.importKey.orEmpty() }
         }
+        coEvery { foodRepository.importCustomFoods(any()) } answers {
+            savedFoods.addAll(arg<List<CustomFood>>(0))
+            0
+        }
         every { bloodPressureLabels.labels() } returns CsvBloodPressureLabels(
             bodyPositions = listOf(mapOf(BpRecordValues.BODY_POSITION_SITTING_DOWN to "Sitting")),
         )
@@ -137,7 +145,7 @@ class CsvImportViewModelTest {
         every { manager.dataImportWritePermissions } returns (allWritePermissions - unsupported)
         return CsvImportViewModel(
             context = context,
-            importService = CsvImportService(importRepository, mockk(relaxed = true), activityRepository),
+            importService = CsvImportService(importRepository, mockk(relaxed = true), activityRepository, foodRepository),
             healthRepository = healthRepository,
             preferences = preferences,
             bloodPressureLabels = bloodPressureLabels,
@@ -560,5 +568,55 @@ class CsvImportViewModelTest {
 
         // Forced onto a comma, the header is one cell still holding its semicolon: the file was re-read.
         assertEquals("Datum;Gewicht", vm.uiState.value.sample?.headerRow?.first())
+    }
+
+    @Test
+    fun `a food list goes into the saved foods, with no permission and no record`() = runTest {
+        val vm = viewModel()
+        vm.pickFile(documentUri("foods.csv", "Food,Serving (oz),Energy (kJ)\nOatmeal,2,628\nSoup,,753\n"))
+        vm.awaitLoaded()
+
+        vm.setTarget(CsvImportTarget.SAVED_FOODS)
+        assertFalse(vm.uiState.value.canContinue)
+        vm.setColumnRole(0, CsvColumnRole.FOOD_NAME)
+        vm.setColumnFoodAmount(1)
+        vm.setColumnNutrient(2, NutritionNutrient.ENERGY)
+        vm.setDefaultFoodAmount(250.0)
+        assertTrue(vm.uiState.value.canContinue)
+        assertTrue(vm.uiState.value.missingPermissions.isEmpty())
+
+        vm.startImport()
+        val state = vm.awaitDone()
+
+        assertEquals(2, state.result!!.progress.written)
+        assertEquals(listOf("Oatmeal", "Soup"), savedFoods.map { it.name })
+        // Ounces and kilojoules come from the header.
+        assertEquals(56.69904625, savedFoods.first().amountGrams, 1e-9)
+        assertEquals(150.0956, savedFoods.first().nutrientValues.getValue(NutritionNutrient.ENERGY), 1e-3)
+        assertEquals(250.0, savedFoods.last().amountGrams, 0.0)
+        assertTrue(inserted.isEmpty())
+    }
+
+    @Test
+    fun `switching to saved foods drops the date and keeps the food, and switching back finds the date again`() = runTest {
+        val vm = viewModel()
+        vm.pickFile(documentUri("meals.csv", FoodLogCsv))
+        vm.awaitLoaded()
+        vm.setColumnRole(1, CsvColumnRole.FOOD_NAME)
+        vm.setColumnNutrient(2, NutritionNutrient.ENERGY)
+        val asLog = vm.uiState.value.mapping!!
+
+        vm.setTarget(CsvImportTarget.SAVED_FOODS)
+        val asFoods = vm.uiState.value
+        assertNull(asFoods.mapping!!.timestampColumn)
+        assertEquals(1, asFoods.mapping.foodNameColumn?.columnIndex)
+        assertTrue(asFoods.canContinue)
+
+        // A re-read under another dialect starts the columns over, not the target.
+        vm.setTarget(CsvImportTarget.HEALTH_CONNECT)
+        assertEquals(asLog, vm.uiState.value.mapping)
+        vm.setTarget(CsvImportTarget.SAVED_FOODS)
+        vm.setDialect(vm.uiState.value.sample!!.dialect, hasHeaderRow = false)
+        assertEquals(CsvImportTarget.SAVED_FOODS, vm.awaitLoaded().mapping!!.target)
     }
 }

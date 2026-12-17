@@ -256,6 +256,9 @@ internal fun createMedicationTables(db: SupportSQLiteDatabase) {
             `updated_at_millis` INTEGER NOT NULL,
             `deleted_at_millis` INTEGER,
             `nutrients` TEXT NOT NULL DEFAULT '{}',
+            `supply_count` REAL,
+            `supply_counted_at_millis` INTEGER,
+            `supply_remind_at` REAL,
             PRIMARY KEY(`id`)
         )
         """.trimIndent()

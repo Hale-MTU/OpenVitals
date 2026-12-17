@@ -73,7 +73,7 @@ internal class ActivityHealthReader(
     private val appPackageName: String,
 ) {
     suspend fun readSteps(date: LocalDate): Long {
-        val (start, end) = support.dayRange(date)
+        val (start, end) = support.wholeDayRange(date)
         return support.withLogging("readSteps[$date][$start..$end]", 0L) {
             support.aggregates().aggregate(
                 metrics = setOf(StepsRecord.COUNT_TOTAL),
@@ -172,7 +172,7 @@ internal class ActivityHealthReader(
     }
 
     suspend fun readWheelchairPushes(date: LocalDate): Long {
-        val (start, end) = support.dayRange(date)
+        val (start, end) = support.wholeDayRange(date)
         return support.withLogging("readWheelchairPushes[$date][$start..$end]", 0L) {
             support.aggregates().aggregate(
                 metrics = setOf(WheelchairPushesRecord.COUNT_TOTAL),
@@ -183,7 +183,7 @@ internal class ActivityHealthReader(
     }
 
     suspend fun readFloorsClimbed(date: LocalDate): Int {
-        val (start, end) = support.dayRange(date)
+        val (start, end) = support.wholeDayRange(date)
         return support.withLogging("readFloorsClimbed[$date][$start..$end]", 0) {
             support.aggregates().aggregate(
                 metrics = setOf(FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL),
@@ -194,7 +194,7 @@ internal class ActivityHealthReader(
     }
 
     suspend fun readElevationGained(date: LocalDate): Double {
-        val (start, end) = support.dayRange(date)
+        val (start, end) = support.wholeDayRange(date)
         return support.withLogging("readElevationGained[$date][$start..$end]", 0.0) {
             support.aggregates().aggregate(
                 metrics = setOf(ElevationGainedRecord.ELEVATION_GAINED_TOTAL),
@@ -319,7 +319,7 @@ internal class ActivityHealthReader(
     }
 
     suspend fun readDistanceMeters(date: LocalDate): Double {
-        val (start, end) = support.dayRange(date)
+        val (start, end) = support.wholeDayRange(date)
         return support.withLogging("readDistanceMeters[$date][$start..$end]", 0.0) {
             support.aggregates().aggregate(
                 metrics = setOf(DistanceRecord.DISTANCE_TOTAL),

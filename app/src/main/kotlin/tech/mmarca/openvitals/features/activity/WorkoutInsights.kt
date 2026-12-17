@@ -64,7 +64,7 @@ internal data class WorkoutInsight(val kind: WorkoutInsightKind, val value: Doub
 private const val MIN_SPLITS = 4
 private const val PACE_FADE_PERCENT = 5.0
 private const val PACE_NEGATIVE_PERCENT = 3.0
-private const val PACE_EVEN_PERCENT = 3.0
+internal const val PACE_EVEN_PERCENT = 3.0
 private const val EASY_SHARE = 0.7
 private const val MIDDLE_SHARE = 0.4
 private const val HARD_SHARE = 0.4

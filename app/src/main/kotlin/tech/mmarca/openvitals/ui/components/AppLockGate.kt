@@ -6,8 +6,8 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.os.Build
 import android.os.SystemClock
-import android.view.WindowManager
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -53,14 +53,10 @@ fun AppLockGate(
     val context = LocalContext.current
     val state = viewModel<AppLockViewModel>().state
 
-    // The recent-apps thumbnail is taken while the app is still unlocked.
-    DisposableEffect(context, enabled) {
-        val activity = context.findActivity()
-        activity?.hideFromRecents(enabled)
-        onDispose { activity?.hideFromRecents(false) }
-    }
-
     if (enabled) {
+        // The recent-apps thumbnail is taken while the app is still unlocked.
+        HideFromRecents()
+
         val appLockTitle = stringResource(R.string.settings_app_lock_title)
         val appLockBody = stringResource(R.string.settings_app_lock_body)
         val unlockLauncher = rememberLauncherForActivityResult(
@@ -139,13 +135,16 @@ private val LockIconSize = 56.dp
  * Android 13 and later can blank the thumbnail alone. Before that only FLAG_SECURE does it,
  * which also blocks screenshots while the lock is on.
  */
-private fun Activity.hideFromRecents(hide: Boolean) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        setRecentsScreenshotEnabled(!hide)
-    } else if (hide) {
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-    } else {
-        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+@Composable
+private fun HideFromRecents() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        SecureWindow()
+        return
+    }
+    val activity = LocalActivity.current ?: return
+    DisposableEffect(activity) {
+        activity.setRecentsScreenshotEnabled(false)
+        onDispose { activity.setRecentsScreenshotEnabled(true) }
     }
 }
 

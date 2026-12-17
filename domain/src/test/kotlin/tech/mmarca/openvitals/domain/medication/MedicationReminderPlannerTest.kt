@@ -158,6 +158,36 @@ class MedicationReminderPlannerTest {
     }
 
     @Test
+    fun `a follow-up or a snooze held back until the next day says nothing of yesterday's dose`() {
+        val once = plan(ScheduleRule.Daily, at("08:00"), medication = medication("once"))
+        val followUp = Phone(listOf(once))
+        val snoozed = Phone(listOf(once))
+        followUp.at("2026-03-10T08:00")
+        snoozed.at("2026-03-10T08:00")
+        snoozed.snooze("2026-03-10T08:00", now = "2026-03-10T08:01")
+
+        // The phone was off since, and starts an hour before today's dose.
+        val plans = listOf(followUp, snoozed).map { it.at("2026-03-11T07:00") }
+
+        plans.forEach { plan ->
+            assertThat(plan.prompts).isEmpty()
+            assertThat(plan.nextEventAt).isEqualTo(instant("2026-03-11T08:00"))
+        }
+        assertThat(followUp.alerts + snoozed.alerts).containsExactly("2026-03-10T08:00", "2026-03-10T08:00")
+    }
+
+    @Test
+    fun `a follow-up held back sounds while the dose is still worth it, and after a late first alert it has its half hour`() {
+        val heldBack = Phone(listOf(metformin))
+        heldBack.at("2026-03-10T08:00")
+        val lateFirst = Phone(listOf(metformin))
+        lateFirst.at("2026-03-10T11:50")
+
+        assertThat(heldBack.at("2026-03-10T11:59").prompts.single().alert).isTrue()
+        assertThat(lateFirst.at("2026-03-10T12:20").prompts.single().alert).isTrue()
+    }
+
+    @Test
     fun `an alarm that fires late announces the dose as long as it is worth it, and records it when it is not`() {
         val late = Phone(listOf(metformin))
         val tooLate = Phone(listOf(metformin))

@@ -33,6 +33,7 @@ import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.data.repository.contract.MedicationPreferences
 import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
+import tech.mmarca.openvitals.data.repository.contract.suppliesLeft
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.DoseSlot
 import tech.mmarca.openvitals.domain.medication.DoseStatus
@@ -242,8 +243,9 @@ class MedicationsViewModel(
             runCatching {
                 val plans = repository.plans()
                 val logs = repository.doses(period.start, period.end)
+                val supplies = repository.suppliesLeft(plans)
                 val display = withContext(dispatchers.default) {
-                    MedicationsPresentationMapper.build(plans, logs, period, query.range, now.toLocalDateTime())
+                    MedicationsPresentationMapper.build(plans, logs, period, query.range, now.toLocalDateTime(), supplies)
                 }
                 display to reminders.lateOrMissedLastWeek()
             }.onSuccess { (display, late) ->

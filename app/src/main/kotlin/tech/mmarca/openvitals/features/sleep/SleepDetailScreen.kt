@@ -10,6 +10,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -17,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
+import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.core.presentation.resolve
 import tech.mmarca.healthcalculations.model.SleepData
@@ -31,10 +34,16 @@ fun SleepDetailScreen(
     viewModel: SleepDetailViewModel,
     unitFormatter: UnitFormatter,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
+    onEditEntry: (String) -> Unit,
+    onEntryDeleted: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val error = state.error
     val session = state.session
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.onResume()
+    }
 
     when {
         state.isLoading -> FullScreenLoading()
@@ -44,6 +53,11 @@ fun SleepDetailScreen(
             note = state.note,
             noteSaveFailed = state.noteSaveFailed,
             onSaveNote = viewModel::saveNote,
+            editableEntries = state.editableEntries,
+            isDeletingEntry = state.isDeleting,
+            deleteError = state.deleteError,
+            onEditEntry = onEditEntry,
+            onDeleteEntry = { id -> viewModel.deleteEntry(id, onEntryDeleted) },
             unitFormatter = unitFormatter,
             dateTimeFormatterProvider = dateTimeFormatterProvider,
         )
@@ -58,6 +72,11 @@ internal fun SleepDetailContent(
     onSaveNote: (String) -> Unit,
     unitFormatter: UnitFormatter,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
+    editableEntries: List<SleepData> = emptyList(),
+    isDeletingEntry: Boolean = false,
+    deleteError: ScreenError? = null,
+    onEditEntry: (String) -> Unit = {},
+    onDeleteEntry: (String) -> Unit = {},
 ) {
     LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
         item {
@@ -69,6 +88,22 @@ internal fun SleepDetailContent(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             )
+        }
+        if (editableEntries.isNotEmpty()) {
+            item {
+                SleepEntriesCard(
+                    entries = editableEntries,
+                    isDeleting = isDeletingEntry,
+                    deleteError = deleteError,
+                    onEdit = onEditEntry,
+                    onDelete = onDeleteEntry,
+                    unitFormatter = unitFormatter,
+                    dateTimeFormatterProvider = dateTimeFormatterProvider,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = LayoutMetrics.screenGutter, vertical = Spacing.xs),
+                )
+            }
         }
         item {
             SleepNoteCard(

@@ -1,6 +1,6 @@
 # Running dynamics
 
-A run recorded by an OpenWatch watch comes with its running dynamics: how you ran, minute by minute, worked out by the watch from its motion sensors. OpenVitals shows them on the run's detail screen, first as one card (the run's figures, each with the mean of your earlier runs beside it, marked Ø) and then as charts over the run, a point a minute (a minute the watch left out, a walk break or a stop, breaks the line): cadence, ground contact, flight time, step time variability, impact and arm swing. The forearm angle and the two balances are on the card only. Where Health Connect has its own step cadence for the run (OpenWatch's Wear OS app writes it), its chart stands for the cadence and the dynamics' cadence is not charted a second time. A chart's average is the card's figure.
+A run recorded by an OpenWatch watch comes with its running dynamics: how you ran, minute by minute, worked out by the watch from its motion sensors. OpenVitals shows them on the run's detail screen, as one card: a line per figure, each with the mean of your earlier runs beside it, marked Ø. A tap on a line opens the figure as a chart over the run, a point a minute (a minute the watch left out, a walk break or a stop, breaks the line), with the run's average, the card's figure, as a dashed line, and a few words on what the figure says. Where Health Connect has its own step cadence for the run (OpenWatch's Wear OS app writes it), its chart is left out, since the card has the cadence; it stays where the dynamics have the cadence for less than half of the run's minutes.
 
 This page says what each figure is, what research says about it, and how to use it to train. It is a guide for reading your own data, not medical advice. A pain that keeps coming back is a matter for a physiotherapist or doctor.
 
@@ -71,7 +71,7 @@ The difference between the two sides in impact and in contact time, as a percent
 2. **Pick one thing.** Change one figure at a time, and only for a reason: cadence if you overstride or have knee pain.
 3. **Change it a little.** About 5 % in cadence, over several runs, not in one.
 4. **Check the trend, not the run.** See whether the change holds at the same pace over the next weeks, and whether it feels easier or sore.
-5. **Use the late-run charts for pacing.** If cadence falls, step variability rises or impact rises in the last third of your long runs, that may be a sign you are tired (a rule of thumb, as above, not a research finding). Slow down, shorten the run or recover more before adding load.
+5. **Use the end of the charts for pacing.** If cadence falls, step variability rises or impact rises in the last third of your long runs, that may be a sign you are tired (a rule of thumb, as above, not a research finding). Slow down, shorten the run or recover more before adding load.
 6. **Do not chase the number.** If a change makes running feel worse, undo it. Comfort and your own preferred stride matter more than any single figure.
 
 ## Sources

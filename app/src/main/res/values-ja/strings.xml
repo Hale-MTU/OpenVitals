@@ -489,6 +489,16 @@
     <string name="nutrition_entry_no_values">少なくとも 1 つの量を入力してください。</string>
     <string name="nutrition_entry_invalid_value">入力した各欄に有効な量を入力してください。</string>
     <string name="nutrition_entry_write_failed">栄養を保存できませんでした: %1$s</string>
+    <string name="screen_sleep_entry">睡眠の記録</string>
+    <string name="sleep_entry_subtitle">デバイスで記録しなかった夜の睡眠や昼寝を入力します。睡眠ステージなしで Health Connect に保存されます。</string>
+    <string name="sleep_entry_permission_needed">睡眠を保存するには、OpenVitals に Health Connect の書き込み権限が必要です。アプリはこのデータを保持せず、記録は Health Connect に保存されます。</string>
+    <string name="sleep_entry_wake_date_label">起きた日</string>
+    <string name="sleep_entry_fell_asleep_label">入眠</string>
+    <string name="sleep_entry_woke_up_label">起床</string>
+    <string name="sleep_entry_same_times">2 つの時刻が同じです。眠った時刻と起きた時刻を設定してください。</string>
+    <string name="sleep_entry_not_over_yet">起床時刻がまだ来ていません。</string>
+    <string name="sleep_entry_write_failed">睡眠を保存できませんでした: %1$s</string>
+    <string name="sleep_entry_delete_body">記録は Health Connect から削除されます。元に戻すことはできません。</string>
     <string name="vitals_entry_subtitle">%1$s の記録は Health Connect に直接保存されます。</string>
     <string name="vitals_entry_permission_needed">%1$s の記録を追加するには、OpenVitals に Health Connect の書き込み権限が必要です。アプリはこのデータを保持せず、記録は Health Connect に保存されます。</string>
     <string name="vitals_entry_value_label">%1$s (%2$s)</string>
@@ -1453,7 +1463,7 @@
 * 水分補給
 * 栄養</string>
     <string name="onboarding_category_manual_entry_write">手動記録の書き込みアクセス</string>
-    <string name="onboarding_category_manual_entry_write_desc">Health Connect が求める書き込みアクセス: * 運動 * 距離 * 累積上昇 * 活動消費カロリー * 総消費カロリー * 運動ルート * 水分補給 * 体重 * 身長 * 体脂肪 * 血圧 * 血中酸素飽和度 * 呼吸数 * 体温 * マインドフルネス（対応時）</string>
+    <string name="onboarding_category_manual_entry_write_desc">Health Connect が求める書き込みアクセス: * 運動 * 距離 * 累積上昇 * 活動消費カロリー * 総消費カロリー * 運動ルート * 水分補給 * 体重 * 身長 * 体脂肪 * 血圧 * 血中酸素飽和度 * 呼吸数 * 体温 * 睡眠 * マインドフルネス（対応時）</string>
     <string name="onboarding_category_mindfulness">マインドフルネス</string>
     <string name="onboarding_category_mindfulness_desc">Health Connect が求めるもの:
 * マインドフルネスセッション</string>
@@ -2247,6 +2257,8 @@
     <string name="settings_privacy_policy_link">プライバシーポリシーを見る</string>
     <string name="settings_app_lock_title">アプリロック</string>
     <string name="settings_app_lock_body">OpenVitals を開くのにデバイスのロック解除を必須にします。</string>
+    <string name="settings_block_screenshots_title">スクリーンショットをブロック</string>
+    <string name="settings_block_screenshots_body">OpenVitals の画面をスクリーンショットや画面録画に写らないようにします。最近使ったアプリの一覧にもプレビューは表示されません。</string>
     <string name="onboarding_core_required">何かを表示するにはアクティビティと睡眠が必要です。残りは任意で、今追加しても、後から設定で追加してもかまいません。</string>
     <string name="settings_language_title">言語</string>
     <string name="settings_language_body">アプリの言語を選ぶか、システム設定に従います。</string>
@@ -2530,6 +2542,19 @@
     <string name="settings_csv_import_role_timestamp">日時</string>
     <string name="settings_csv_import_role_end_timestamp">終了日時</string>
     <string name="settings_csv_import_role_food_name">食品名</string>
+    <string name="settings_csv_import_target_label">インポート先</string>
+    <string name="settings_csv_import_target_foods_hint">各行が保存した食品になり、すぐに記録できます。日付は不要で、栄養の記録には何も追加されません。</string>
+    <string name="settings_csv_import_role_food_amount">食品の量</string>
+    <string name="settings_csv_import_food_amount_hint">その行の栄養素が何グラム分かを示す量です。8 oz のようにセルに単位を書くこともできます。\"1 cup\" のような値は重さがわからないため、その行は取り込まれません。</string>
+    <string name="settings_csv_import_food_default_amount_label">既定の量 (g)</string>
+    <string name="settings_csv_import_food_default_amount_body">行に量が書かれていない場合に、栄養素が何グラム分かを指定します。100 g あたりの値なら 100 にします。</string>
+    <string name="settings_csv_import_unit_ounces">オンス (oz)</string>
+    <string name="settings_csv_import_confirm_foods">%1$s · 各行が保存した食品になります</string>
+    <string name="settings_csv_import_issue_no_food_name">食品名を含む列を選んでください。</string>
+    <string name="settings_csv_import_issue_no_nutrient">栄養素の列を 1 つ以上選んでください。</string>
+    <string name="settings_csv_import_issue_default_food_amount">既定の量を 1～10,000 g で入力してください。</string>
+    <string name="settings_csv_import_reason_missing_food_name">食品名がありません</string>
+    <string name="settings_csv_import_reason_food_amount_not_a_weight">食品の量が重さではありません</string>
     <string name="settings_csv_import_interval_end_hint">各行は日時から「終了日時」列までの期間になります。この列がない場合、1 行は 1 分として扱います。</string>
     <string name="settings_csv_import_metric_weight">体重</string>
     <string name="settings_csv_import_metric_body_fat">体脂肪</string>
@@ -4213,6 +4238,16 @@
     <string name="medications_problem_nutrient">栄養素の量には0より大きい数値を入力してください。</string>
     <string name="medications_nutrients_needs_access">OpenVitals には栄養データの書き込みが許可されていないため、服用した分は栄養に加算されません。</string>
     <string name="medications_delete_nutrition_stays">この薬の服用で栄養に加算された分は、そのまま残ります。</string>
+    <string name="medications_supply_title">残量</string>
+    <string name="medications_supply_hint">手元にある数を、1回分と同じ単位（錠、カプセル、吸入回数など）で入力します。服用済みにした分が差し引かれます。数えない場合は空欄のままにしてください。</string>
+    <string name="medications_field_supply_left">残りの数</string>
+    <string name="medications_field_supply_remind">残りわずかとする数</string>
+    <string name="medications_problem_supply">0以上の数値を入力してください。</string>
+    <string name="medications_supply_left">残り%1$s</string>
+    <string name="medications_supply_low">残り%1$s、補充の時期です</string>
+    <string name="medications_supply_until">足りる期限</string>
+    <string name="medications_supply_refill">補充を追加</string>
+    <string name="medications_field_refill">追加した数</string>
     <string name="medications_track_this">この薬を管理する</string>
     <string name="medications_open_in_medications">「服薬」で開く</string>
     <string name="medications_record_linked">医療記録の記録をもとに管理しています。</string>
@@ -4334,11 +4369,15 @@
     <string name="workout_goal_missed">未達成</string>
     <string name="workout_goal_zone_share">時間の %1$d%% はゾーン %2$d でした。</string>
     <string name="recording_goal_title">目標</string>
+    <string name="recording_goal_hard">ハード</string>
+    <string name="recording_goal_easy">イージー</string>
+    <string name="recording_goal_time">時間</string>
+    <string name="recording_goal_kind_zone">ゾーン</string>
+    <string name="recording_goal_kind_pace">ペース</string>
+    <string name="recording_goal_kind_interval">インターバル</string>
     <string name="recording_goal_minutes">%1$d 分</string>
     <string name="recording_goal_km">%1$d km</string>
     <string name="recording_goal_progress">目標 %1$d%%</string>
-    <string name="recording_goal_pace">%1$d km を %2$d 分で</string>
-    <string name="recording_goal_interval">%1$d × ハード %2$d 秒、イージー %3$d 秒</string>
     <string name="recording_interval_work">ハード %1$d · %2$s</string>
     <string name="recording_interval_rest">イージー %1$d · %2$s</string>
     <string name="recording_pace_ahead">%1$s 先行</string>
@@ -4358,4 +4397,25 @@
     <string name="report_ecg_rhythm_regular">規則的な拍動、P 波は認められず</string>
     <string name="report_ecg_rhythm_irregular">拍動の間隔が不規則</string>
     <string name="report_ecg_rhythm_unclear">リズム不明</string>
+    <string name="activity_run_dynamics_tap_hint">項目をタップすると、グラフとその意味が表示されます。</string>
+    <string name="activity_run_dynamics_legend_mean">このランの平均</string>
+    <string name="activity_run_dynamics_guide_note">すべての人に正しい値はなく、医学的な助言でもありません。同じようなペースとコースのランを、数週間にわたって比べてください。痛みが繰り返すときは専門家に相談してください。</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">1分あたりの歩数です。ペースとともに上がり、すべての人に正しい数字はありません。足が体のかなり前に着地する場合や、走ると膝が痛む場合について、研究では同じペースのまま約5 %増やして数週間続ける方法が試されています。</string>
+    <string name="activity_run_dynamics_guide_contact">それぞれの足が地面についている時間です。速く走るほど短くなります。短いこと自体が良いわけではありません。目標ではなく、自分の走り方の特徴として見てください。</string>
+    <string name="activity_run_dynamics_guide_flight">どちらの足も地面についていない時間です。ペースとともに長くなります。値そのものより、自分のラン同士の変化を参考にしてください。</string>
+    <string name="activity_run_dynamics_guide_variability">一歩ごとの時間のばらつきです。平らな路面を一定に走ると低くなり、トレイル、停止、インターバルでは高くなりますが、走りが悪いわけではありません。同じペースでランの終盤に上がるのは、疲れのサインかもしれません。</string>
+    <string name="activity_run_dynamics_guide_impact">一歩ごとに手首に伝わる衝撃の強さ（g）です。脚にかかる負荷ではなく、けがのリスクを測るものでもありません。同じペースの自分のランと比べてください。上がるのは、脚の疲れやシューズの摩耗のためかもしれません。</string>
+    <string name="activity_run_dynamics_guide_swing">一歩ごとの腕の振り幅です。力の抜けた自然な振りが理想です。終盤に大きく力んだ振りになるのは疲れのサインかもしれません。とても小さい場合は、肩のこわばりや手に何かを持っていることが原因かもしれません。</string>
+    <string name="activity_run_dynamics_guide_forearm">水平に対する前腕の角度です。腕の構え方を表すもので、変化したときにだけ参考になります。</string>
+    <string name="activity_run_dynamics_guide_impact_balance">左右の衝撃の差です。ウォッチはどちらが左か右かを区別できず、着けている腕も差を広げます。ランごとに変わらないなら、おそらくそれがあなたの走り方です。</string>
+    <string name="activity_run_dynamics_guide_contact_balance">左右の接地時間の差です。傾いた道路やトラックのカーブでは一時的に変わります。数週間にわたって大きくなり、片側の痛みもあるときは、理学療法士に見せてください。</string>
+    <string name="workout_figures_title">トレーニングの数値</string>
+    <string name="workout_figure_max_hr">最大心拍数</string>
+    <string name="workout_figure_trimp">トレーニング負荷（TRIMP）</string>
+    <string name="workout_figure_power">パワー（推定）</string>
+    <string name="workout_figure_stride">ストライド</string>
+    <string name="workout_figure_best_km">最速の1 km（%1$d km目）</string>
+    <string name="workout_figure_second_half">後半</string>
+    <string name="workout_figure_decoupling">デカップリング</string>
+    <string name="workout_figure_sweat">発汗量</string>
 </resources>

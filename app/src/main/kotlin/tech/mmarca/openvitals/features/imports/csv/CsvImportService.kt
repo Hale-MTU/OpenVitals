@@ -8,6 +8,7 @@ import kotlinx.coroutines.withContext
 import tech.mmarca.openvitals.data.repository.AppleHealthImportRepository
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.CycleJournalRepository
+import tech.mmarca.openvitals.data.repository.contract.FoodRepository
 import tech.mmarca.healthcalculations.model.CycleJournalEntry
 
 /**
@@ -42,13 +43,15 @@ class CsvImportCancellation {
  *
  * Records go through the import repository; the workouts of the app's own
  * export go through the activity repository, in batches of their own, through
- * [CsvWorkoutWriter].
+ * [CsvWorkoutWriter]. Saved foods go to the food catalog on this phone, through
+ * [CsvFoodWriter].
  */
 @Singleton
 class CsvImportService @Inject constructor(
     private val importRepository: AppleHealthImportRepository,
     private val journalRepository: CycleJournalRepository,
     private val activityRepository: ActivityRepository,
+    private val foodRepository: FoodRepository,
 ) {
     private val reader = CsvTableReader()
 
@@ -80,10 +83,14 @@ class CsvImportService @Inject constructor(
         // records are numbered instead: two foods at one instant are both eaten.
         val seenIds = mutableSetOf<String>()
         val nutritionOccurrences = CsvNutritionOccurrences()
+        val foodIdentities = CsvFoodIdentities()
         val pending = mutableListOf<CsvConvertedRecord>()
 
         val convert: (CsvRow) -> CsvRowConversion = when (plan) {
-            is CsvImportPlan.Columns -> { row -> convertCsvRow(row, plan.mapping, nutritionOccurrences) }
+            is CsvImportPlan.Columns -> when (plan.mapping.target) {
+                CsvImportTarget.HEALTH_CONNECT -> { row -> convertCsvRow(row, plan.mapping, nutritionOccurrences) }
+                CsvImportTarget.SAVED_FOODS -> { row -> convertCsvFoodRow(row, plan.mapping, foodIdentities) }
+            }
             is CsvImportPlan.Drip -> { row -> convertDripRow(row, plan.plan) }
             is CsvImportPlan.Workouts -> { row -> convertWorkoutRow(row, plan.plan) }
         }
@@ -99,6 +106,7 @@ class CsvImportService @Inject constructor(
             )
 
         val workouts = CsvWorkoutWriter(activityRepository, importRepository, ::record)
+        val foods = CsvFoodWriter(foodRepository)
 
         /** The outcome a flush that stops the run ends with. */
         fun stoppedBy(flush: FlushOutcome): CsvImportResult {
@@ -112,7 +120,7 @@ class CsvImportService @Inject constructor(
             reader.rows(source, dialect = dialect, hasHeaderRow = hasHeaderRow)
                 .collect { row ->
                     if (cancellation?.isCancelled == true) {
-                        progress = progress.apply(flush(pending, ::record)).apply(workouts.flush())
+                        progress = progress.apply(flush(pending, ::record)).apply(workouts.flush()).apply(foods.flush())
                         onProgress(progress)
                         stopped = finish(CsvImportOutcome.CANCELLED)
                         throw StopCollecting
@@ -128,6 +136,7 @@ class CsvImportService @Inject constructor(
                         if (seenIds.add(candidate.clientRecordId)) pending += candidate
                     }
                     conversion.activity?.let { workouts.add(it, row.rowNumber) }
+                    conversion.food?.let(foods::add)
 
                     if (pending.size >= CSV_WRITE_BATCH_SIZE) {
                         val flush = flush(pending, ::record)
@@ -145,6 +154,7 @@ class CsvImportService @Inject constructor(
                         }
                         progress = progress.apply(flush)
                     }
+                    if (foods.isFull) progress = progress.apply(foods.flush())
                     onProgress(progress)
                 }
             stopped?.let { return@withContext it }
@@ -158,7 +168,7 @@ class CsvImportService @Inject constructor(
             if (workoutsFlush.stopsTheRun) {
                 return@withContext stoppedBy(workoutsFlush)
             }
-            progress = progress.apply(workoutsFlush)
+            progress = progress.apply(workoutsFlush).apply(foods.flush())
             onProgress(progress)
             finish(CsvImportOutcome.COMPLETED)
         } catch (stop: StopCollectingException) {
@@ -285,7 +295,8 @@ internal fun CsvImportProgress.apply(flush: FlushOutcome): CsvImportProgress = c
 
 /** One row read: every row lands in exactly one of imported, rejected, or nothing to import. */
 private fun CsvImportProgress.tally(row: CsvRow, conversion: CsvRowConversion, journalWritten: Boolean): CsvImportProgress {
-    val produced = conversion.records.isNotEmpty() || conversion.journalEntry != null || conversion.activity != null
+    val produced = conversion.records.isNotEmpty() || conversion.journalEntry != null ||
+        conversion.activity != null || conversion.food != null
     val rejectedRow = !produced && conversion.diagnostics.isNotEmpty()
     val empty = !produced && conversion.diagnostics.isEmpty()
     return copy(

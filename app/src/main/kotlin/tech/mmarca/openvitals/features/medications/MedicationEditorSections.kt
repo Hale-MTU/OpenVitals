@@ -40,6 +40,7 @@ import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.features.manualentry.ManualEntryTimePickerDialog
 import tech.mmarca.openvitals.features.manualentry.nutrition.MedicationNutrientsCard
 import tech.mmarca.openvitals.features.medical.labelRes
+import tech.mmarca.openvitals.ui.components.DetailSectionCard
 import tech.mmarca.openvitals.ui.components.HealthDatePickerDialog
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsListRow
@@ -200,6 +201,23 @@ internal fun MedicationNutrientsSection(
         problem = stringResource(R.string.medications_problem_nutrient).takeIf { MedicationProblem.NUTRIENT_AMOUNT in state.problems },
         onUnitChange = onUnitChange,
     )
+}
+
+/** How many units are at home, and when to say there are few. Left blank, nothing is counted. */
+@Composable
+internal fun MedicationSupplySection(state: MedicationEditorUiState, onChange: Change) {
+    DetailSectionCard(title = stringResource(R.string.medications_supply_title), modifier = Modifier.fillMaxWidth()) {
+        Note(R.string.medications_supply_hint)
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            NumberEntry(R.string.medications_field_supply_left, state.supplyLeft, Modifier.weight(1f), KeyboardType.Decimal) { left ->
+                onChange { it.copy(supplyLeft = left) }
+            }
+            NumberEntry(R.string.medications_field_supply_remind, state.supplyRemindAt, Modifier.weight(1f), KeyboardType.Decimal) { remindAt ->
+                onChange { it.copy(supplyRemindAt = remindAt) }
+            }
+        }
+        Problem(state, MedicationProblem.SUPPLY_AMOUNT, R.string.medications_problem_supply)
+    }
 }
 
 @Composable

@@ -1,10 +1,6 @@
 package tech.mmarca.openvitals.features.backup
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import android.text.format.Formatter
-import android.view.WindowManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -283,25 +278,4 @@ private fun BackupPasswordField(
             .fillMaxWidth()
             .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
     )
-}
-
-/**
- * Keeps the screen out of screenshots, screen recordings and the recents thumbnail while a
- * password is on it. A flag someone else set is left as it was.
- */
-@Composable
-internal fun BackupSecureWindow() {
-    val context = LocalContext.current
-    DisposableEffect(context) {
-        val window = context.findActivity()?.window
-        val setHere = window != null && window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
-        if (setHere) window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        onDispose { if (setHere) window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
-    }
-}
-
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }

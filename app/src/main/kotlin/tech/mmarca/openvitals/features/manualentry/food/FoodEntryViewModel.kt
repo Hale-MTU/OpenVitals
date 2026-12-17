@@ -59,13 +59,12 @@ class FoodEntryViewModel @Inject constructor(
     private val foodEditMutex = Mutex()
 
     init {
-        // Foods come from Room, so they load after construction.
-        viewModelScope.launch { refreshFoodOptions() }
-        refreshPermission()
-        refreshTodayEnergy()
+        refresh()
     }
 
+    /** The foods too: a CSV import, a restored backup or phone sync can have added some since. */
     fun refresh() {
+        viewModelScope.launch { refreshFoodOptions() }
         refreshPermission()
         refreshTodayEnergy()
     }

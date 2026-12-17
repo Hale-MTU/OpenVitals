@@ -120,6 +120,31 @@ class HealthConnectAggregateReadTest {
         assertThat(reader.readWheelchairPushes(date)).isEqualTo(1_240L)
     }
 
+    /** Some apps keep today in one record that runs to midnight, and Health Connect shares a record over its span. */
+    @Test
+    fun `today's totals count a record that runs to midnight whole`() = runTest(testDispatcher) {
+        val today = LocalDate.now()
+        val start = today.atStartOfDay(ZoneId.systemDefault()).toInstant()
+        val end = today.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant()
+        val metadata = Metadata.autoRecorded(watch)
+        val reader = activity(
+            seeded(
+                steps(8_078L, start, end),
+                distance(6_000.0, start, end),
+                FloorsClimbedRecord(start, null, end, null, floors = 12.0, metadata = metadata),
+                ElevationGainedRecord(start, null, end, null, elevation = Length.meters(90.0), metadata = metadata),
+                WheelchairPushesRecord(start, null, end, null, count = 1_240L, metadata = metadata),
+            ),
+        )
+
+        assertThat(reader.readSteps(today)).isEqualTo(8_078L)
+        assertThat(reader.readSteps(today)).isEqualTo(reader.readDailySteps(today, today).single().steps)
+        assertThat(reader.readDistanceMeters(today)).isWithin(1e-6).of(6_000.0)
+        assertThat(reader.readFloorsClimbed(today)).isEqualTo(12)
+        assertThat(reader.readElevationGained(today)).isWithin(1e-6).of(90.0)
+        assertThat(reader.readWheelchairPushes(today)).isEqualTo(1_240L)
+    }
+
     // Dart returns null here. Kotlin returns 0, so an unmeasured day looks like a zero day.
     // Pinned as it stands; changing it is a product decision.
     @Test

@@ -118,17 +118,19 @@ class ManualEntryViewModelTest {
         assertFalse(vm.uiState.value.pendingHydrationEntryNavigation)
     }
 
-    @Test fun `nutrition, activity, mindfulness and cycle taps open their screens`() = runTest {
+    @Test fun `nutrition, activity, mindfulness, sleep and cycle taps open their screens`() = runTest {
         val vm = ManualEntryViewModel(prefs())
 
         vm.onNutritionWidgetTapped()
         vm.onActivityWidgetTapped()
         vm.onMindfulnessWidgetTapped()
+        vm.onSleepWidgetTapped()
         vm.onCycleWidgetTapped()
 
         assertTrue(vm.uiState.value.pendingNutritionEntryNavigation)
         assertTrue(vm.uiState.value.pendingActivityEntryNavigation)
         assertTrue(vm.uiState.value.pendingMindfulnessEntryNavigation)
+        assertTrue(vm.uiState.value.pendingSleepEntryNavigation)
         assertTrue(vm.uiState.value.pendingCycleEntryNavigation)
     }
 

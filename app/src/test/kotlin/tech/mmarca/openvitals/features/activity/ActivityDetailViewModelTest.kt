@@ -8,6 +8,7 @@ import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.data.repository.ActivityMarkerRepository
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
+import tech.mmarca.openvitals.data.repository.contract.VitalsRepository
 import tech.mmarca.openvitals.domain.model.PowerSample
 import tech.mmarca.healthcalculations.insights.SplitSource
 import tech.mmarca.healthcalculations.model.ActivityCadenceKind
@@ -20,6 +21,7 @@ import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.healthcalculations.preferences.HeartZoneThresholds
 import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
 import tech.mmarca.healthcalculations.model.SpeedSample
+import tech.mmarca.healthcalculations.model.Vo2MaxEntry
 import tech.mmarca.openvitals.util.MainDispatcherRule
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -459,16 +461,54 @@ class ActivityDetailViewModelTest {
         assertNull(state.error)
     }
 
+    @Test fun `the VO2 max is the reading closest to the workout's end`() = runTest {
+        val workout = workout(id = "activity-1")
+        val repo = mockk<ActivityRepository>()
+        coEvery { repo.loadWorkout("activity-1") } returns workout
+        stubMetricSamples(repo)
+        val vitals = vitalsWithVo2Max(workout.endTime to 45.0, workout.endTime.plusSeconds(25 * 60) to 41.0)
+
+        val vm = activityDetailViewModel(repo, "activity-1", vitalsRepository = vitals)
+
+        assertEquals(45.0, vm.uiState.value.vo2Max!!, 0.0)
+    }
+
+    @Test fun `a VO2 max written after the end is the workout's unless a later workout began before it`() = runTest {
+        val workout = workout(id = "activity-1")
+        val next = workout(id = "activity-2").copy(
+            startTime = workout.endTime.plusSeconds(5 * 60),
+            endTime = workout.endTime.plusSeconds(25 * 60),
+        )
+        val repo = mockk<ActivityRepository>()
+        coEvery { repo.loadWorkout("activity-1") } returns workout
+        stubMetricSamples(repo)
+        val vitals = vitalsWithVo2Max(workout.endTime.plusSeconds(25 * 60) to 41.0)
+
+        coEvery { repo.loadWorkouts(any<LocalDate>(), any<LocalDate>()) } returns listOf(workout)
+        assertEquals(41.0, activityDetailViewModel(repo, "activity-1", vitalsRepository = vitals).uiState.value.vo2Max!!, 0.0)
+
+        coEvery { repo.loadWorkouts(any<LocalDate>(), any<LocalDate>()) } returns listOf(workout, next)
+        assertNull(activityDetailViewModel(repo, "activity-1", vitalsRepository = vitals).uiState.value.vo2Max)
+    }
+
+    private fun vitalsWithVo2Max(vararg readings: Pair<Instant, Double>) = mockk<VitalsRepository> {
+        coEvery { loadVo2Max(any(), any()) } returns readings.map { (time, value) ->
+            Vo2MaxEntry(time = time, vo2MaxMlPerKgPerMin = value, source = "test")
+        }
+    }
+
     private fun activityDetailViewModel(
         repo: ActivityRepository,
         activityId: String,
         heartRepository: HeartRepository? = null,
         markerRepository: ActivityMarkerRepository? = null,
+        vitalsRepository: VitalsRepository? = null,
         preferences: FakePreferences = FakePreferences(),
     ) = ActivityDetailViewModel(
         repository = repo,
         heartRepository = heartRepository,
         markerRepository = markerRepository,
+        vitalsRepository = vitalsRepository,
         bodyProfilePreferences = preferences,
         calibrationPreferences = preferences,
         splitPreferences = preferences,

@@ -16,6 +16,9 @@ enum class MedicationProblem {
 
     /** A nutrient's amount is not a number above zero, or is more than Health Connect takes. */
     NUTRIENT_AMOUNT,
+
+    /** The units left, or the number to say they are running low at, is not a number of zero or more. */
+    SUPPLY_AMOUNT,
 }
 
 /** A medication needs a name, and ends no earlier than it starts. */
@@ -43,5 +46,9 @@ fun scheduleProblems(rule: ScheduleRule, times: List<DoseTime>, asNeededQuantity
     if (times.map { it.time.truncatedTo(ChronoUnit.MINUTES) }.toSet().size != times.size) add(MedicationProblem.DUPLICATE_TIME)
     if (times.any { it.quantity.isNotAnAmount() }) add(MedicationProblem.QUANTITY_NOT_POSITIVE)
 }
+
+/** What is left at home can be nothing, but not less. Null is a field left blank. */
+fun supplyProblems(left: Double?, remindAt: Double?): Set<MedicationProblem> =
+    if (listOfNotNull(left, remindAt).all { it.isFinite() && it >= 0.0 }) emptySet() else setOf(MedicationProblem.SUPPLY_AMOUNT)
 
 private fun Double.isNotAnAmount(): Boolean = isNaN() || isInfinite() || this <= 0.0

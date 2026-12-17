@@ -149,14 +149,43 @@ class RecordingGoalVerdictTest {
     }
 }
 
-class RecordingGoalOptionsTest {
-    @Test
-    fun `distance and pace goals need a route, energy goals a weight`() {
-        val withoutGps = recordingGoalOptions(gps = false, RecordingGoalChoices(calories = false))
-        assertTrue(withoutGps.none { it is RecordingGoal.Distance || it is RecordingGoal.Pace || it is RecordingGoal.Calories })
+class RecordingGoalKindTest {
+    private fun keys(gps: Boolean, choices: RecordingGoalChoices) = recordingGoalKinds(gps, choices).map { it.key }
 
-        val all = recordingGoalOptions(gps = true, RecordingGoalChoices(listOf(RecordingGoal.Zone(2, 114, 127)), calories = true))
-        assertTrue(all.any { it is RecordingGoal.Distance } && all.any { it is RecordingGoal.Pace })
-        assertTrue(all.any { it is RecordingGoal.Calories } && all.any { it is RecordingGoal.Zone })
+    @Test
+    fun `distance and pace need a route, energy a weight, a zone the profile's bounds`() {
+        assertEquals(listOf("time", "interval"), keys(false, RecordingGoalChoices()))
+        assertEquals(
+            listOf("zone", "time", "distance", "pace", "calories", "interval"),
+            keys(true, RecordingGoalChoices(listOf(RecordingGoal.Zone(2, 114, 127)), calories = true)),
+        )
+    }
+
+    @Test
+    fun `a kind reads its goal as field values and builds it back`() {
+        val kinds = recordingGoalKinds(true, RecordingGoalChoices(listOf(RecordingGoal.Zone(2, 114, 127), RecordingGoal.Zone(3, 128, 140)), calories = true))
+        val goals = listOf(
+            RecordingGoal.Time(45 * 60L), RecordingGoal.Distance(10_000), RecordingGoal.Pace(10_000, 50 * 60),
+            RecordingGoal.Calories(600), RecordingGoal.Interval(30, 90, 10), RecordingGoal.Zone(3, 128, 140),
+        )
+        for (goal in goals) {
+            val kind = kinds.single { it.valuesOf(goal) != null }
+            assertEquals(goal, kind.goalOf(kind.valuesOf(goal)!!))
+            assertTrue(kinds.filter { it !== kind }.all { it.valuesOf(goal) == null })
+        }
+    }
+
+    @Test
+    fun `a zone set before the bounds changed is offered with the new bounds`() {
+        val zone = recordingGoalKinds(false, RecordingGoalChoices(listOf(RecordingGoal.Zone(2, 120, 134), RecordingGoal.Zone(3, 135, 150)))).first()
+        assertEquals(RecordingGoal.Zone(3, 135, 150), zone.goalSetTo("zone:3:128:140"))
+        assertEquals(RecordingGoal.Zone(2, 120, 134), zone.goalSetTo(null))
+    }
+
+    @Test
+    fun `a step moves one number and stops at its bounds`() {
+        val interval = recordingGoalKinds(false).single { it.key == "interval" }
+        assertEquals(RecordingGoal.Interval(60, 75, 8), interval.stepped(RecordingGoal.Interval(60, 60, 8), index = 1, steps = 1))
+        assertEquals(RecordingGoal.Interval(60, 60, 1), interval.stepped(RecordingGoal.Interval(60, 60, 1), index = 2, steps = -1))
     }
 }

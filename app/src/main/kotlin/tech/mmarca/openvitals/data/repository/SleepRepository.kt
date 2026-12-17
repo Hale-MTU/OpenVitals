@@ -7,6 +7,7 @@ import tech.mmarca.openvitals.core.period.PeriodLoadQuery
 import tech.mmarca.openvitals.data.repository.contract.SleepRepository
 import tech.mmarca.healthcalculations.model.DailySleepDuration
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
+import tech.mmarca.openvitals.domain.model.SleepWriteRequest
 import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.healthcalculations.model.mergeSleepSessions
 import tech.mmarca.healthcalculations.preferences.SleepWindow
@@ -110,5 +111,38 @@ class SleepRepositoryImpl @Inject constructor(
             return null
         }
         return hc.readSleepSession(id)
+    }
+
+    override val sleepWritePermissions: Set<String> get() = hc.sleepWritePermissions
+
+    override suspend fun hasSleepWritePermission(): Boolean =
+        grantedPermissionsIfAvailable().containsAll(sleepWritePermissions)
+
+    override suspend fun loadEditableSleepEntries(session: SleepData): List<SleepData> =
+        if (readSleepPermission in grantedPermissionsIfAvailable()) hc.readEditableSleepEntries(session) else emptyList()
+
+    override suspend fun loadEditableSleepEntry(id: String): SleepData? =
+        if (readSleepPermission in grantedPermissionsIfAvailable()) hc.readEditableSleepEntry(id) else null
+
+    override suspend fun writeSleepEntry(request: SleepWriteRequest): String {
+        requireSleepWritePermission()
+        return hc.writeSleepEntry(request)
+    }
+
+    override suspend fun updateSleepEntry(id: String, request: SleepWriteRequest) {
+        requireSleepWritePermission()
+        hc.updateSleepEntry(id, request)
+    }
+
+    override suspend fun deleteSleepEntry(id: String) {
+        requireSleepWritePermission()
+        hc.deleteSleepEntry(id)
+    }
+
+    private suspend fun requireSleepWritePermission() {
+        if (!hasSleepWritePermission()) {
+            Log.w(TAG, "Skipping a sleep entry write missingCount=1")
+            throw SecurityException("Missing Health Connect write permission for sleep.")
+        }
     }
 }

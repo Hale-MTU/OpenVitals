@@ -202,12 +202,15 @@ class AggregatingFakeHealthConnectClient(
         return AggregationResult(dataOrigins = origins, metrics = values)
     }
 
-    /** Every record of a type, unbounded on purpose. Overlap is decided on sample and interval times. */
+    /**
+     * Every record of a type, unbounded on purpose. Overlap is decided on sample and interval times.
+     * The end is written out: the fake closes an open range at now, and would hide a record that ends later today.
+     */
     private suspend fun <T : Record> readAll(type: KClass<T>): List<T> =
         inner.readRecords(
             ReadRecordsRequest(
                 recordType = type,
-                timeRangeFilter = TimeRangeFilter.after(Instant.EPOCH),
+                timeRangeFilter = TimeRangeFilter.between(Instant.EPOCH, FarFuture),
             ),
         ).records
 
@@ -251,6 +254,8 @@ class AggregatingFakeHealthConnectClient(
     )
 
     private companion object {
+
+        val FarFuture: Instant = Instant.parse("2200-01-01T00:00:00Z")
 
         /** How much of an interval record lies inside the window. Takes instants because `IntervalRecord` is internal. */
         fun fraction(rStart: Instant, rEnd: Instant, start: Instant, end: Instant): Double {

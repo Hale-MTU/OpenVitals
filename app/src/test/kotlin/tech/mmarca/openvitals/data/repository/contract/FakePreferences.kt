@@ -70,6 +70,7 @@ class FakePreferences(
     override var healthConnectMindfulnessEnabled: Boolean = false,
     override var healthConnectSyncEnabled: Boolean = true,
     override var appLockEnabled: Boolean = false,
+    initialBlockScreenshots: Boolean = false,
 ) : PeriodPreferences,
     DailyGoalPreferences,
     BodyProfilePreferences,
@@ -88,6 +89,7 @@ class FakePreferences(
     UnitPreferences,
     OnboardingPreferences,
     HealthConnectPreferences,
+    ScreenshotPreferences,
     CyclePreferences {
 
     private val ranges = mutableMapOf<PeriodRangePreferenceKey, TimeRange>()
@@ -105,6 +107,11 @@ class FakePreferences(
     private val calibration = MutableStateFlow(initialCalibration)
     private val caffeine = MutableStateFlow(initialCaffeine)
     private var timer = initialTimer
+    private val blockScreenshotsState = MutableStateFlow(initialBlockScreenshots)
+
+    override val blockScreenshotsFlow: StateFlow<Boolean> = blockScreenshotsState
+    override var blockScreenshots: Boolean by blockScreenshotsState::value
+
     private val splitDistance = MutableStateFlow(initialSplitDistanceMeters)
 
     /** Every range the view model stored, in order. */

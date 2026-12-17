@@ -85,6 +85,19 @@ class FoodEntryViewModelTest {
     }
 
     @Test
+    fun `refresh lists the foods an import added while the screen was away`() = runTest {
+        val repo = foodRepo()
+        val vm = FoodEntryViewModel(repo, nutritionRepo())
+        advanceUntilIdle()
+        repo.saveCustomFood(banana)
+
+        vm.refresh()
+        advanceUntilIdle()
+
+        assertEquals(listOf(banana), vm.uiState.value.foodOptions)
+    }
+
+    @Test
     fun `saveCustomFood stores the food and refreshes the list`() = runTest {
         val repo = foodRepo()
         val vm = FoodEntryViewModel(repo, nutritionRepo())

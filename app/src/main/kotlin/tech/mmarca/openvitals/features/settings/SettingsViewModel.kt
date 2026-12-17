@@ -19,6 +19,7 @@ import tech.mmarca.openvitals.data.repository.contract.HealthConnectPreferences
 import tech.mmarca.openvitals.data.repository.contract.HeartThresholdPreferences
 import tech.mmarca.openvitals.data.repository.contract.HealthRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
+import tech.mmarca.openvitals.data.repository.contract.ScreenshotPreferences
 import tech.mmarca.openvitals.data.repository.contract.SleepRepository
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
 import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeWindows
@@ -40,6 +41,7 @@ data class SettingsUiState(
     val healthConnectSyncEnabled: Boolean = true,
     val healthConnectMindfulnessEnabled: Boolean = false,
     val appLockEnabled: Boolean = false,
+    val blockScreenshots: Boolean = false,
     val healthConnectSources: List<HealthConnectSource> = emptyList(),
 ) {
     val visiblePermissions: Set<String>
@@ -79,6 +81,7 @@ class SettingsViewModel @Inject constructor(
     private val healthConnectPreferences: HealthConnectPreferences,
     private val heartThresholdPreferences: HeartThresholdPreferences,
     private val bloodPressureTimePreferences: BloodPressureTimeOfDayPreferences,
+    private val screenshotPreferences: ScreenshotPreferences,
     private val permissionUxState: HealthConnectPermissionUxState,
     private val openWatchLink: tech.mmarca.openvitals.openwatch.OpenWatchLink? = null,
 ) : ViewModel() {
@@ -118,6 +121,7 @@ class SettingsViewModel @Inject constructor(
                 healthConnectSyncEnabled = healthConnectPreferences.healthConnectSyncEnabled,
                 healthConnectMindfulnessEnabled = healthConnectPreferences.healthConnectMindfulnessEnabled,
                 appLockEnabled = healthConnectPreferences.appLockEnabled,
+                blockScreenshots = screenshotPreferences.blockScreenshots,
             )
             loadHealthConnectSources()
         }
@@ -186,6 +190,11 @@ class SettingsViewModel @Inject constructor(
     fun setAppLockEnabled(enabled: Boolean) {
         healthConnectPreferences.appLockEnabled = enabled
         _uiState.value = _uiState.value.copy(appLockEnabled = enabled)
+    }
+
+    fun setBlockScreenshots(enabled: Boolean) {
+        screenshotPreferences.blockScreenshots = enabled
+        _uiState.value = _uiState.value.copy(blockScreenshots = enabled)
     }
 
     private fun permissionCategories(availability: HealthConnectAvailability): List<SettingsPermissionCategory> {

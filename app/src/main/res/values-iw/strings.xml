@@ -426,4 +426,6 @@
         <item quantity="other">כל %d שנים</item>
     </plurals>
     <string name="medical_repeat_note">כשיום הביקור הזה עובר, הביקור הבא מתוכנן עם אותה תזכורת.</string>
+    <string name="settings_block_screenshots_title">חסימת צילומי מסך</string>
+    <string name="settings_block_screenshots_body">OpenVitals לא יופיע בצילומי מסך ובהקלטות מסך. גם ברשימת האפליקציות האחרונות לא תוצג תצוגה מקדימה.</string>
 </resources>

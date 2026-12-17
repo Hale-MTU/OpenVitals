@@ -37,11 +37,16 @@ fun buildCsvImportReport(
     // Rows partition three ways and add up to rows read. Records do not: a row can make several.
     val progress = result.progress
     appendLine("Rows read:           ${progress.rowsRead}")
-    appendLine("  Imported:          ${progress.rowsImported} (rows that produced a record, a workout or a journal entry)")
+    appendLine("  Imported:          ${progress.rowsImported} (rows that produced a record, a workout, a food or a journal entry)")
     appendLine("  Rejected:          ${progress.rowsRejected}")
     appendLine("  Nothing to import: ${progress.emptyRows}")
     // A workout row writes a session plus its totals; the count is sessions, one per row.
-    val writtenLabel = if (workouts != null) "Workouts written:   " else "Records written:    "
+    val savedFoods = mapping?.target == CsvImportTarget.SAVED_FOODS
+    val writtenLabel = when {
+        workouts != null -> "Workouts written:   "
+        savedFoods -> "Foods saved:        "
+        else -> "Records written:    "
+    }
     appendLine("$writtenLabel ${progress.written}, of which ${progress.alreadyPresent} replaced an earlier import")
     if (progress.presenceUnchecked > 0) {
         appendLine("  Not checked first: ${progress.presenceUnchecked} (Health Connect could not be read for them; written all the same)")
@@ -59,7 +64,10 @@ fun buildCsvImportReport(
     if (hasHeaderRow != null) {
         appendLine("Header row: ${if (hasHeaderRow) "yes" else "no"}")
     }
-    if (mapping != null) {
+    if (savedFoods) {
+        appendLine("Import into: saved foods")
+        appendLine("Default food amount: ${mapping?.defaultFoodAmountGrams} g")
+    } else if (mapping != null) {
         appendLine("Date format: ${mapping.dateTime.format.reportName}")
         appendLine("Time zone:   ${zoneLabel(mapping.dateTime)}")
         mapping.dateTime.customPattern?.takeIf { it.isNotEmpty() }?.let {
@@ -214,6 +222,7 @@ private val CsvUnit.reportName: String
         CsvUnit.KILOJOULES -> "kilojoules"
         CsvUnit.MILLIGRAMS -> "milligrams"
         CsvUnit.MICROGRAMS -> "micrograms"
+        CsvUnit.OUNCES -> "ounces"
     }
 
 /** A recognised workout column as the report names it: what it becomes, and the unit the export writes. */
@@ -276,6 +285,7 @@ private fun roleLabel(column: CsvColumnMapping): String = when (column.role) {
     CsvColumnRole.TIMESTAMP -> "date and time"
     CsvColumnRole.END_TIMESTAMP -> "end date and time"
     CsvColumnRole.FOOD_NAME -> "food name"
+    CsvColumnRole.FOOD_AMOUNT -> "food amount (${interpretationLabel(column.effectiveInterpretation)})"
     CsvColumnRole.NUTRIENT -> {
         val nutrient = column.nutrient
         if (nutrient == null) {
@@ -351,4 +361,6 @@ private fun reasonLabel(reason: CsvImportDiagnosticReason): String = when (reaso
     CsvImportDiagnosticReason.UNSUPPORTED_FOR_ACTIVITY_TYPE -> "not kept for this activity type"
     CsvImportDiagnosticReason.ACTIVE_ABOVE_TOTAL_CALORIES -> "active calories above total calories"
     CsvImportDiagnosticReason.TIMESTAMP_IN_FUTURE -> "time later than now"
+    CsvImportDiagnosticReason.MISSING_FOOD_NAME -> "no food name"
+    CsvImportDiagnosticReason.FOOD_AMOUNT_NOT_A_WEIGHT -> "food amount is not a weight"
 }

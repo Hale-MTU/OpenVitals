@@ -51,6 +51,14 @@ internal fun csvSleepPartLabel(part: CsvSleepPart): String = stringResource(
 )
 
 @Composable
+internal fun csvTargetLabel(target: CsvImportTarget): String = stringResource(
+    when (target) {
+        CsvImportTarget.HEALTH_CONNECT -> R.string.settings_health_connect_group_title
+        CsvImportTarget.SAVED_FOODS -> R.string.food_catalog_saved_outside
+    },
+)
+
+@Composable
 internal fun csvUnitLabel(unit: CsvUnit): String = stringResource(
     when (unit) {
         CsvUnit.KILOGRAMS -> R.string.settings_csv_import_unit_kilograms
@@ -81,6 +89,7 @@ internal fun csvUnitLabel(unit: CsvUnit): String = stringResource(
         CsvUnit.KILOJOULES -> R.string.settings_csv_import_unit_kilojoules
         CsvUnit.MILLIGRAMS -> R.string.settings_csv_import_unit_milligrams
         CsvUnit.MICROGRAMS -> R.string.settings_csv_import_unit_micrograms
+        CsvUnit.OUNCES -> R.string.settings_csv_import_unit_ounces
     },
 )
 
@@ -140,6 +149,9 @@ internal fun csvIssueLabel(issue: CsvMappingIssue): String = stringResource(
         CsvMappingIssue.AMBIGUOUS_DAY_MONTH_ORDER -> R.string.settings_csv_import_date_format_ambiguous
         CsvMappingIssue.MULTIPLE_END_TIMESTAMP_COLUMNS -> R.string.settings_csv_import_issue_multiple_end_timestamps
         CsvMappingIssue.MULTIPLE_FOOD_NAME_COLUMNS -> R.string.settings_csv_import_issue_multiple_food_names
+        CsvMappingIssue.NO_FOOD_NAME_COLUMN -> R.string.settings_csv_import_issue_no_food_name
+        CsvMappingIssue.NO_NUTRIENT_COLUMNS -> R.string.settings_csv_import_issue_no_nutrient
+        CsvMappingIssue.INVALID_DEFAULT_FOOD_AMOUNT -> R.string.settings_csv_import_issue_default_food_amount
         CsvMappingIssue.BLOOD_PRESSURE_NEEDS_SYSTOLIC_AND_DIASTOLIC -> R.string.settings_csv_import_issue_bp_needs_both
         CsvMappingIssue.SLEEP_NEEDS_END -> R.string.settings_csv_import_issue_sleep_needs_end
     },
@@ -165,5 +177,7 @@ internal fun csvDiagnosticReasonLabel(reason: CsvImportDiagnosticReason): String
         CsvImportDiagnosticReason.UNSUPPORTED_FOR_ACTIVITY_TYPE -> R.string.settings_csv_import_reason_unsupported_for_activity_type
         CsvImportDiagnosticReason.ACTIVE_ABOVE_TOTAL_CALORIES -> R.string.settings_csv_import_reason_active_above_total_calories
         CsvImportDiagnosticReason.TIMESTAMP_IN_FUTURE -> R.string.settings_csv_import_reason_timestamp_in_future
+        CsvImportDiagnosticReason.MISSING_FOOD_NAME -> R.string.settings_csv_import_reason_missing_food_name
+        CsvImportDiagnosticReason.FOOD_AMOUNT_NOT_A_WEIGHT -> R.string.settings_csv_import_reason_food_amount_not_a_weight
     },
 )

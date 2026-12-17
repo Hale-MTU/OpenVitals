@@ -165,6 +165,8 @@ class DashboardDataLoaderTest {
             ),
         )
         coEvery { hc.readSteps(date) } returns 4_000L
+        coEvery { hc.readDailySteps(date, date, any(), any(), any(), any(), any(), any()) } returns
+            listOf(DailySteps(date, steps = 4_000, distanceMeters = 0.0))
         coEvery {
             hc.readActivityProgress(date, any(), any(), any(), any(), any(), any(), any(), any())
         } returns progress

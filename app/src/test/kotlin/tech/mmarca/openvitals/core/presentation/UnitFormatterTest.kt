@@ -140,6 +140,17 @@ class UnitFormatterTest {
         assertEquals("10:00 min/mi", formatter(UnitSystem.IMPERIAL).averagePace(1_609.344, 600_000L)?.text)
     }
 
+    @Test fun `a pace difference is signed and follows the distance unit`() {
+        assertEquals("-17 s/km", formatter(UnitSystem.METRIC).paceDelta(-17.0).text)
+        assertEquals("+16 s/mi", formatter(UnitSystem.IMPERIAL).paceDelta(10.0).text)
+        assertEquals("0 s/km", formatter(UnitSystem.METRIC).paceDelta(0.0).text)
+    }
+
+    @Test fun `a stride keeps its centimetres and follows the distance unit`() {
+        assertEquals("1.14 m", formatter(UnitSystem.METRIC).strideLength(1.14).text)
+        assertEquals("3.74 ft", formatter(UnitSystem.IMPERIAL).strideLength(1.14).text)
+    }
+
     @Test fun `average pace needs distance and duration`() {
         assertEquals(null, formatter(UnitSystem.METRIC).averagePace(0.0, 1_800_000L))
         assertEquals(null, formatter(UnitSystem.METRIC).averagePace(5_000.0, 0L))

@@ -38,6 +38,7 @@ data class ManualEntryUiState(
     val pendingBodyEntryNavigation: BodyMeasurementType? = null,
     val pendingVitalsEntryNavigation: VitalsMeasurementType? = null,
     val pendingMindfulnessEntryNavigation: Boolean = false,
+    val pendingSleepEntryNavigation: Boolean = false,
     val pendingCycleEntryNavigation: Boolean = false,
 )
 
@@ -117,6 +118,14 @@ class ManualEntryViewModel @Inject constructor(
 
     fun onMindfulnessEntryNavigationHandled() {
         _uiState.value = _uiState.value.copy(pendingMindfulnessEntryNavigation = false)
+    }
+
+    fun onSleepWidgetTapped() {
+        _uiState.value = _uiState.value.copy(pendingSleepEntryNavigation = true)
+    }
+
+    fun onSleepEntryNavigationHandled() {
+        _uiState.value = _uiState.value.copy(pendingSleepEntryNavigation = false)
     }
 
     fun onCycleWidgetTapped() {

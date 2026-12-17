@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.LunchDining
@@ -26,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,8 +62,12 @@ private val FoodActionIconSize = 18.dp
 private val FoodRowGap = 6.dp
 private val FoodRowBorderWidth = 1.dp
 
+/**
+ * The Log food screen's content: the card with the day's energy and New food, then the saved foods.
+ * A lazy list, because an imported catalog can hold hundreds of foods.
+ */
 @Composable
-internal fun FoodTrackerCard(
+internal fun FoodTracker(
     state: FoodEntryUiState,
     unitFormatter: UnitFormatter,
     onSaveCustomFood: (CustomFoodInput, String?) -> Unit,
@@ -73,64 +80,56 @@ internal fun FoodTrackerCard(
     var addingNewFood by remember { mutableStateOf(false) }
     var editingFood by remember { mutableStateOf<CustomFood?>(null) }
     var loggingFood by remember { mutableStateOf<CustomFood?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val foods = state.foodOptions
+    val sections = remember(foods, query) { groupFoodCatalog(foods, query) }
 
-    OpenVitalsCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag("food_entry_tracker"),
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = LayoutMetrics.screenGutter, vertical = Spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        Column(
-            modifier = Modifier.padding(LayoutMetrics.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
-        ) {
-            FoodTrackerHeader()
-
-            if (!state.canWrite && !state.isCheckingPermission) {
-                ManualEntryWritePermissionCallout(
-                    body = stringResource(R.string.food_tracker_permission_needed),
-                    onGrant = onRequestWritePermission,
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.food_today_energy, unitFormatter.energy(state.todayEnergyKcal).text),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            FoodCatalog(
-                foods = state.foodOptions,
+        item {
+            FoodTrackerCard(
+                state = state,
                 unitFormatter = unitFormatter,
-                canLog = state.canWrite && canInteract,
-                canEdit = canInteract,
-                onSelectFood = { loggingFood = it },
-                onEditFood = { editingFood = it },
-                onDeleteFood = onDeleteCustomFood,
+                canInteract = canInteract,
+                onNewFood = { addingNewFood = true },
+                onRequestWritePermission = onRequestWritePermission,
             )
-
-            OpenVitalsButton(
-                onClick = { addingNewFood = true },
-                enabled = canInteract,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("food_new_food"),
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Add,
-                    contentDescription = null,
-                    modifier = Modifier.size(FoodActionIconSize),
-                )
-                Text(
-                    text = stringResource(R.string.food_new_food_action),
-                    modifier = Modifier.padding(start = FoodRowGap),
+        }
+        if (foods.size >= FoodCatalogSearchThreshold) {
+            item {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text(stringResource(R.string.food_catalog_search)) },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("food_catalog_search"),
                 )
             }
-
-            state.entryError?.let { entryError ->
+        }
+        // The saved foods, grouped by category. A tap logs one; the menu edits or deletes it.
+        sections.forEach { section ->
+            item(contentType = "section") {
                 Text(
-                    text = foodEntryErrorText(entryError, state.writeError),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
+                    text = stringResource(section.category.sectionTitleRes()),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = Spacing.xs),
+                )
+            }
+            items(section.foods, key = { it.id }, contentType = { "food" }) { food ->
+                FoodCatalogRow(
+                    food = food,
+                    unitFormatter = unitFormatter,
+                    canLog = state.canWrite && canInteract,
+                    canEdit = canInteract,
+                    onClick = { loggingFood = food },
+                    onEdit = { editingFood = food },
+                    onDelete = { onDeleteCustomFood(food) },
                 )
             }
         }
@@ -178,6 +177,76 @@ internal fun FoodTrackerCard(
     }
 }
 
+/** Where the day stands, what is missing to log, and New food, above the list so a long one does not bury it. */
+@Composable
+private fun FoodTrackerCard(
+    state: FoodEntryUiState,
+    unitFormatter: UnitFormatter,
+    canInteract: Boolean,
+    onNewFood: () -> Unit,
+    onRequestWritePermission: () -> Unit,
+) {
+    OpenVitalsCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("food_entry_tracker"),
+    ) {
+        Column(
+            modifier = Modifier.padding(LayoutMetrics.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            FoodTrackerHeader()
+
+            if (!state.canWrite && !state.isCheckingPermission) {
+                ManualEntryWritePermissionCallout(
+                    body = stringResource(R.string.food_tracker_permission_needed),
+                    onGrant = onRequestWritePermission,
+                )
+            }
+
+            Text(
+                text = stringResource(R.string.food_today_energy, unitFormatter.energy(state.todayEnergyKcal).text),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            if (state.foodOptions.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.food_catalog_empty),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            OpenVitalsButton(
+                onClick = onNewFood,
+                enabled = canInteract,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("food_new_food"),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(FoodActionIconSize),
+                )
+                Text(
+                    text = stringResource(R.string.food_new_food_action),
+                    modifier = Modifier.padding(start = FoodRowGap),
+                )
+            }
+
+            state.entryError?.let { entryError ->
+                Text(
+                    text = foodEntryErrorText(entryError, state.writeError),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun FoodTrackerHeader() {
     Row(
@@ -204,61 +273,6 @@ private fun FoodTrackerHeader() {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        }
-    }
-}
-
-/** The saved foods, grouped by category. A tap logs one; the menu edits or deletes it. */
-@Composable
-private fun FoodCatalog(
-    foods: List<CustomFood>,
-    unitFormatter: UnitFormatter,
-    canLog: Boolean,
-    canEdit: Boolean,
-    onSelectFood: (CustomFood) -> Unit,
-    onEditFood: (CustomFood) -> Unit,
-    onDeleteFood: (CustomFood) -> Unit,
-) {
-    var query by remember { mutableStateOf("") }
-    val sections = remember(foods, query) { groupFoodCatalog(foods, query) }
-
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        if (foods.isEmpty()) {
-            Text(
-                text = stringResource(R.string.food_catalog_empty),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (foods.size >= FoodCatalogSearchThreshold) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                label = { Text(stringResource(R.string.food_catalog_search)) },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("food_catalog_search"),
-            )
-        }
-        sections.forEach { section ->
-            Text(
-                text = stringResource(section.category.sectionTitleRes()),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = Spacing.xs),
-            )
-            section.foods.forEach { food ->
-                FoodCatalogRow(
-                    food = food,
-                    unitFormatter = unitFormatter,
-                    canLog = canLog,
-                    canEdit = canEdit,
-                    onClick = { onSelectFood(food) },
-                    onEdit = { onEditFood(food) },
-                    onDelete = { onDeleteFood(food) },
-                )
-            }
         }
     }
 }

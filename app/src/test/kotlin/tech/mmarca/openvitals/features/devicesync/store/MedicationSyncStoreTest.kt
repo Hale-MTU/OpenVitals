@@ -29,6 +29,7 @@ import tech.mmarca.openvitals.domain.medication.MedicationForm
 import tech.mmarca.openvitals.domain.medication.MedicationOrigin
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.MedicationStrength
+import tech.mmarca.openvitals.domain.medication.MedicationSupply
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.ScheduleVersion
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
@@ -229,6 +230,7 @@ class MedicationSyncStoreTest {
                 archivedAt = later,
                 origin = MedicationOrigin("https://clinic.example/fhir", "MedicationRequest", "rx-1"),
                 nutrients = mapOf(NutritionNutrient.VITAMIN_D to 0.000025, NutritionNutrient.CALCIUM to 0.5),
+                supply = MedicationSupply(28.0, later, remindAt = 7.0),
             ),
             listOf(
                 version(1, ScheduleRule.Daily, at("08:00"), at("20:00", 2.0)),
@@ -287,5 +289,21 @@ class MedicationSyncStoreTest {
         assertThat(MedicationSyncCodec.carriesNutrients(fromOldBuild)).isFalse()
         assertThat(afterOld?.name to afterOld?.nutrients).isEqualTo("Vitamin D3 1000 IU" to mapOf(NutritionNutrient.VITAMIN_D to 0.000025))
         assertThat(afterNew?.name to afterNew?.nutrients).isEqualTo("Vitamin D3 2000 IU" to mapOf(NutritionNutrient.VITAMIN_D to 0.00005))
+    }
+
+    @Test
+    fun `an edit from a build that counts no supply keeps the count here, and one that stopped counting ends it`() = runTest {
+        val counted = metformin.copy(medication = metformin.medication.copy(supply = MedicationSupply(28.0, later, remindAt = 7.0)))
+        phoneB.save(counted)
+        fun edit(updatedAt: Instant) = MedicationSyncCodec.encode(counted.copy(medication = counted.medication.copy(updatedAt = updatedAt, supply = null)))
+        val fromOldBuild = edit(later).toString(Charsets.UTF_8).replace(""","supply":{}""", "").toByteArray(Charsets.UTF_8)
+
+        store(phoneB).writeItems(listOf(SyncItem("k1", MedicationSyncTypes.MEDICATION, fromOldBuild)))
+        val afterOld = phoneB.plan("met")?.medication
+        store(phoneB).writeItems(listOf(SyncItem("k2", MedicationSyncTypes.MEDICATION, edit(later.plusSeconds(60)))))
+        val afterNew = phoneB.plan("met")?.medication
+
+        assertThat(afterOld?.updatedAt to afterOld?.supply).isEqualTo(later to counted.medication.supply)
+        assertThat(afterNew?.updatedAt to afterNew?.supply).isEqualTo(later.plusSeconds(60) to null)
     }
 }

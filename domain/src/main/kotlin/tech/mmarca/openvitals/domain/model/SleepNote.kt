@@ -59,6 +59,26 @@ fun sleepNoteSave(
     return listOf(SleepNote(anchor, trimmed, now)) + removed.drop(1)
 }
 
+/**
+ * The rows to write when the session from [start] to [end] is moved to [newStart] to [newEnd], given the
+ * [stored] notes. A note filed at an instant the moved session no longer covers would leave it, so it is
+ * filed at the new start, before the text already there. Empty when the session keeps all its notes.
+ */
+fun sleepNoteMove(
+    stored: List<SleepNote>,
+    start: Instant,
+    end: Instant,
+    newStart: Instant,
+    newEnd: Instant,
+    now: Instant,
+): List<SleepNote> {
+    val left = stored.notesFor(start, end).filterNot { it.anchor.isCoveredBy(newStart, newEnd) }
+    if (left.isEmpty()) return emptyList()
+    val alreadyThere = stored.filter { !it.isRemoved && it.anchor == newStart }
+    val text = (left + alreadyThere).joinToString(NoteSeparator) { it.text }
+    return listOf(SleepNote(newStart, text, now)) + left.map { it.copy(text = "", updatedAt = now) }
+}
+
 /** From [start] up to [end]; a session with no length covers its start alone. */
 private fun Instant.isCoveredBy(start: Instant, end: Instant): Boolean =
     if (end.isAfter(start)) !isBefore(start) && isBefore(end) else this == start

@@ -4,6 +4,28 @@ import tech.mmarca.openvitals.domain.model.NutritionNutrient
 
 /** What the user decided each column means, and whether that is usable. Pure values. */
 
+/** Where the rows of a mapped file go. */
+enum class CsvImportTarget {
+    /** Each row is something measured, slept or eaten at a time: Health Connect records. */
+    HEALTH_CONNECT,
+
+    /** Each row is a food for the catalog of the Log food screen. No date, and nothing is logged. */
+    SAVED_FOODS,
+    ;
+
+    /** The roles a column can have under this target. */
+    val roles: Set<CsvColumnRole>
+        get() = when (this) {
+            HEALTH_CONNECT -> CsvColumnRole.entries.toSet() - CsvColumnRole.FOOD_AMOUNT
+            SAVED_FOODS -> setOf(
+                CsvColumnRole.IGNORE,
+                CsvColumnRole.FOOD_NAME,
+                CsvColumnRole.FOOD_AMOUNT,
+                CsvColumnRole.NUTRIENT,
+            )
+        }
+}
+
 /** What a column is used for. */
 enum class CsvColumnRole {
     /** Not imported. The default. */
@@ -24,6 +46,9 @@ enum class CsvColumnRole {
     /** The name of the row's food. Optional; read only when nutrient columns are mapped. */
     FOOD_NAME,
 
+    /** The amount the row's nutrients are for. Saved foods only; optional, a blank one takes the default. */
+    FOOD_AMOUNT,
+
     /** One part of the row's blood pressure reading. A row's systolic and diastolic columns make one record. */
     BLOOD_PRESSURE,
 
@@ -37,7 +62,7 @@ data class CsvColumnMapping(
     val role: CsvColumnRole = CsvColumnRole.IGNORE,
     /** Set only when [role] is [CsvColumnRole.METRIC]. */
     val metric: CsvImportMetric? = null,
-    /** How this column's number becomes the canonical value. METRIC and NUTRIENT only. */
+    /** How this column's number becomes the canonical value. METRIC, NUTRIENT, FOOD_AMOUNT and a SLEEP duration only. */
     val interpretation: CsvValueInterpretation? = null,
     /** Set only when [role] is [CsvColumnRole.NUTRIENT]. */
     val nutrient: NutritionNutrient? = null,
@@ -60,10 +85,13 @@ data class CsvColumnMapping(
 
     val isFoodName: Boolean get() = role == CsvColumnRole.FOOD_NAME
 
-    /** The interpretation to use, falling back to the metric's, nutrient's or sleep duration's default. */
+    val isFoodAmount: Boolean get() = role == CsvColumnRole.FOOD_AMOUNT
+
+    /** The interpretation to use, falling back to the metric's, nutrient's, food amount's or sleep duration's default. */
     val effectiveInterpretation: CsvValueInterpretation?
         get() {
             if (isNutrient) return interpretation ?: csvNutrientDefaultInterpretation(nutrient!!)
+            if (isFoodAmount) return interpretation ?: CsvFoodAmountInterpretations.first()
             if (isSleep) return interpretation ?: csvSleepInterpretations(sleepPart!!)?.first()
             val selected = metric ?: return null
             return interpretation ?: CsvMetricCatalog[selected]?.defaultInterpretation
@@ -75,6 +103,9 @@ data class CsvImportMapping(
     val columns: List<CsvColumnMapping>,
     val dateTime: CsvDateTimeSettings = CsvDateTimeSettings(),
     val bloodPressure: CsvBloodPressureSettings = CsvBloodPressureSettings(),
+    val target: CsvImportTarget = CsvImportTarget.HEALTH_CONNECT,
+    /** The amount of a saved food whose row states none. Null while the field holds no number. */
+    val defaultFoodAmountGrams: Double? = CSV_DEFAULT_FOOD_AMOUNT_GRAMS,
 ) {
     /** Every column mapped to a metric, in column order. */
     val metricColumns: List<CsvColumnMapping> get() = columns.filter { it.isMetric }
@@ -88,7 +119,7 @@ data class CsvImportMapping(
     /** Every column mapped to a part of the sleep session, in column order. */
     val sleepColumns: List<CsvColumnMapping> get() = columns.filter { it.isSleep }
 
-    /** Whether any column produces a record: a metric, a nutrient, a blood pressure part, or a sleep part. */
+    /** Whether any column produces a record: a metric, a nutrient, a blood pressure part, or a sleep part. For saved foods, a nutrient. */
     val importsAnything: Boolean
         get() = metricColumns.isNotEmpty() || nutrientColumns.isNotEmpty() || bloodPressureColumns.isNotEmpty() ||
             sleepColumns.isNotEmpty()
@@ -112,6 +143,10 @@ data class CsvImportMapping(
     val foodNameColumn: CsvColumnMapping?
         get() = columns.filter { it.isFoodName }.singleOrNull()
 
+    /** The single food-amount column, or null when none or several are set. */
+    val foodAmountColumn: CsvColumnMapping?
+        get() = columns.filter { it.isFoodAmount }.singleOrNull()
+
     /** The single timestamp column, or null when none or several are set. */
     val timestampColumn: CsvColumnMapping?
         get() = columns.filter { it.isTimestamp }.singleOrNull()
@@ -128,12 +163,12 @@ data class CsvImportMapping(
     val needsWeightColumn: Boolean
         get() = metricColumns.any { it.effectiveInterpretation?.needsRowWeight == true }
 
-    /** The write permissions this mapping needs: only the metrics in use, nutrition, blood pressure and sleep. */
+    /** The write permissions this mapping needs: only the metrics in use, nutrition, blood pressure and sleep. Saved foods need none. */
     val requiredWritePermissions: Set<String>
         get() = metricColumns.mapNotNullTo(mutableSetOf()) { column ->
             column.metric?.let { CsvMetricCatalog[it]?.writePermission }
         }.apply {
-            if (nutrientColumns.isNotEmpty()) add(CsvNutritionWritePermission)
+            if (nutrientColumns.isNotEmpty() && target == CsvImportTarget.HEALTH_CONNECT) add(CsvNutritionWritePermission)
             if (bloodPressureColumns.isNotEmpty()) add(CsvBloodPressureWritePermission)
             if (sleepColumns.isNotEmpty()) add(CsvSleepWritePermission)
         }
@@ -142,6 +177,19 @@ data class CsvImportMapping(
     fun withColumn(column: CsvColumnMapping): CsvImportMapping = copy(
         columns = columns.map { existing ->
             if (existing.columnIndex == column.columnIndex) column else existing
+        },
+    )
+
+    /**
+     * The same columns under [target]. A role [target] does not have is dropped, and a column without
+     * a role takes back the one [initial] guessed, so the date is found again on the way back.
+     */
+    fun withTarget(target: CsvImportTarget, initial: CsvImportMapping): CsvImportMapping = copy(
+        target = target,
+        columns = columns.map { column ->
+            listOfNotNull(column, initial.columns.firstOrNull { it.columnIndex == column.columnIndex })
+                .firstOrNull { it.role != CsvColumnRole.IGNORE && it.role in target.roles }
+                ?: CsvColumnMapping(columnIndex = column.columnIndex)
         },
     )
 }
@@ -166,6 +214,15 @@ enum class CsvMappingIssue {
     /** More than one column claims to be the food name. */
     MULTIPLE_FOOD_NAME_COLUMNS,
 
+    /** Saved foods: nothing names the foods. */
+    NO_FOOD_NAME_COLUMN,
+
+    /** Saved foods: a food needs a nutrient, or a portion of it would have nothing to log. */
+    NO_NUTRIENT_COLUMNS,
+
+    /** Saved foods: the default amount is blank, or not one a food can have. */
+    INVALID_DEFAULT_FOOD_AMOUNT,
+
     /** A blood pressure column is mapped without both a systolic and a diastolic one. */
     BLOOD_PRESSURE_NEEDS_SYSTOLIC_AND_DIASTOLIC,
 
@@ -187,6 +244,8 @@ fun validateCsvMapping(
     mapping: CsvImportMapping,
     sample: List<List<String>>,
 ): List<CsvMappingIssue> {
+    if (mapping.target == CsvImportTarget.SAVED_FOODS) return validateCsvFoodMapping(mapping)
+
     val issues = mutableListOf<CsvMappingIssue>()
 
     val timestamps = mapping.columns.filter { it.isTimestamp }

@@ -489,6 +489,16 @@
     <string name="nutrition_entry_no_values">Introduce polo menos unha cantidade.</string>
     <string name="nutrition_entry_invalid_value">Introduce unha cantidade válida en cada campo cuberto.</string>
     <string name="nutrition_entry_write_failed">Non se puido gardar a nutrición: %1$s</string>
+    <string name="screen_sleep_entry">Entrada de sono</string>
+    <string name="sleep_entry_subtitle">Para unha noite ou unha sesta que ningún dispositivo rexistrou. Gárdase en Health Connect sen fases do sono.</string>
+    <string name="sleep_entry_permission_needed">Para gardar o sono, OpenVitals necesita permiso de escritura en Health Connect. A app non almacenará estes datos; as entradas gárdanse en Health Connect.</string>
+    <string name="sleep_entry_wake_date_label">Día en que espertaches</string>
+    <string name="sleep_entry_fell_asleep_label">Hora de durmir</string>
+    <string name="sleep_entry_woke_up_label">Hora de espertar</string>
+    <string name="sleep_entry_same_times">As dúas horas son iguais. Indica cando adormeciches e cando espertaches.</string>
+    <string name="sleep_entry_not_over_yet">A hora de espertar aínda non chegou.</string>
+    <string name="sleep_entry_write_failed">Non se puido gardar o sono: %1$s</string>
+    <string name="sleep_entry_delete_body">A entrada quítase de Health Connect. Non se pode desfacer.</string>
     <string name="vitals_entry_subtitle">As entradas de %1$s gárdanse directamente en Health Connect.</string>
     <string name="vitals_entry_permission_needed">Para engadir entradas de %1$s, OpenVitals necesita permiso de escritura en Health Connect. A app non almacenará estes datos; as entradas gárdanse en Health Connect.</string>
     <string name="vitals_entry_value_label">%1$s (%2$s)</string>
@@ -1456,7 +1466,7 @@ Sincroniza unha báscula ou un wearable que envíe o peso a Health Connect.</str
 * Hidratación
 * Nutrición</string>
     <string name="onboarding_category_manual_entry_write">Acceso de escritura para entradas manuais</string>
-    <string name="onboarding_category_manual_entry_write_desc">Health Connect pedirá acceso de escritura a: * Exercicio * Distancia * Desnivel acumulado * Calorías activas queimadas * Calorías totais queimadas * Ruta de exercicio * Hidratación * Peso * Altura * Graxa corporal * Presión arterial * Saturación de osíxeno * Frecuencia respiratoria * Temperatura corporal * Atención plena, cando sexa compatible</string>
+    <string name="onboarding_category_manual_entry_write_desc">Health Connect pedirá acceso de escritura a: * Exercicio * Distancia * Desnivel acumulado * Calorías activas queimadas * Calorías totais queimadas * Ruta de exercicio * Hidratación * Peso * Altura * Graxa corporal * Presión arterial * Saturación de osíxeno * Frecuencia respiratoria * Temperatura corporal * Sono * Atención plena, cando sexa compatible</string>
     <string name="onboarding_category_mindfulness">Atención plena</string>
     <string name="onboarding_category_mindfulness_desc">Health Connect pedirá:
 * Sesións de atención plena</string>
@@ -2261,6 +2271,8 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="settings_privacy_policy_link">Ver a política de privacidade</string>
     <string name="settings_app_lock_title">Bloqueo da app</string>
     <string name="settings_app_lock_body">Require desbloquear o dispositivo para abrir OpenVitals.</string>
+    <string name="settings_block_screenshots_title">Bloquear capturas de pantalla</string>
+    <string name="settings_block_screenshots_body">OpenVitals non aparece nas capturas nin nas gravacións de pantalla. A lista de apps recentes tampouco mostra unha vista previa.</string>
     <string name="onboarding_core_required">A actividade e o sono son necesarios para mostrarche algo. O resto son opcionais: podes engadilos agora ou máis tarde desde Axustes.</string>
     <string name="settings_language_title">Idioma</string>
     <string name="settings_language_body">Escolle o idioma da app ou segue o axuste do sistema.</string>
@@ -2544,6 +2556,19 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="settings_csv_import_role_timestamp">Data e hora</string>
     <string name="settings_csv_import_role_end_timestamp">Data e hora de fin</string>
     <string name="settings_csv_import_role_food_name">Nome do alimento</string>
+    <string name="settings_csv_import_target_label">Importar en</string>
+    <string name="settings_csv_import_target_foods_hint">Cada fila convértese nun dos teus alimentos gardados, listo para rexistrar. Non precisa data e non se engade nada ao teu rexistro de nutrición.</string>
+    <string name="settings_csv_import_role_food_amount">Cantidade do alimento</string>
+    <string name="settings_csv_import_food_amount_hint">A cantidade á que corresponden os nutrientes da fila. Unha cela pode indicar a súa propia unidade, como 8 oz. Un valor como \"1 cup\" non indica un peso, así que a súa fila rexéitase.</string>
+    <string name="settings_csv_import_food_default_amount_label">Cantidade predeterminada (g)</string>
+    <string name="settings_csv_import_food_default_amount_body">A canto alimento corresponden os nutrientes cando a fila non o indica. Usa 100 para valores por 100 g.</string>
+    <string name="settings_csv_import_unit_ounces">Onzas (oz)</string>
+    <string name="settings_csv_import_confirm_foods">%1$s · Cada fila será un alimento gardado</string>
+    <string name="settings_csv_import_issue_no_food_name">Escolle que columna contén o nome do alimento.</string>
+    <string name="settings_csv_import_issue_no_nutrient">Escolle polo menos unha columna de nutrientes.</string>
+    <string name="settings_csv_import_issue_default_food_amount">Introduce unha cantidade predeterminada de 1 a 10 000 g.</string>
+    <string name="settings_csv_import_reason_missing_food_name">Falta o nome do alimento</string>
+    <string name="settings_csv_import_reason_food_amount_not_a_weight">A cantidade do alimento non é un peso</string>
     <string name="settings_csv_import_interval_end_hint">Cada fila vai desde a data e hora ata a columna «Data e hora de fin». Sen ela, unha fila conta como un minuto.</string>
     <string name="settings_csv_import_metric_weight">Peso</string>
     <string name="settings_csv_import_metric_body_fat">Graxa corporal</string>
@@ -4228,6 +4253,16 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medications_problem_nutrient">A cantidade dun nutriente debe ser un número maior ca cero.</string>
     <string name="medications_nutrients_needs_access">OpenVitals non ten permiso para escribir datos de nutrición, así que as doses que tomas non suman nada.</string>
     <string name="medications_delete_nutrition_stays">O que as súas doses sumaron a Nutrición queda alí.</string>
+    <string name="medications_supply_title">Existencias</string>
+    <string name="medications_supply_hint">Cantas unidades tes na casa, contadas como unha dose: comprimidos, cápsulas, inhalacións. Cada dose que marques como tomada réstase. Déixao en branco para non levar a conta.</string>
+    <string name="medications_field_supply_left">Unidades que quedan</string>
+    <string name="medications_field_supply_remind">Quedan poucas a partir de</string>
+    <string name="medications_problem_supply">Introduce cero ou un número maior.</string>
+    <string name="medications_supply_left">Quedan: %1$s</string>
+    <string name="medications_supply_low">Quedan: %1$s, toca mercar máis</string>
+    <string name="medications_supply_until">Abondo ata</string>
+    <string name="medications_supply_refill">Engadir reposición</string>
+    <string name="medications_field_refill">Unidades engadidas</string>
     <string name="medications_track_this">Seguir este medicamento</string>
     <string name="medications_open_in_medications">Abrir en Medicamentos</string>
     <string name="medications_record_linked">Seguido a partir dun rexistro do teu historial médico.</string>
@@ -4350,11 +4385,15 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="workout_goal_missed">Non cumprido</string>
     <string name="workout_goal_zone_share">Pasaches o %1$d%% do tempo na zona %2$d.</string>
     <string name="recording_goal_title">Obxectivo</string>
+    <string name="recording_goal_hard">Forte</string>
+    <string name="recording_goal_easy">Suave</string>
+    <string name="recording_goal_time">Tempo</string>
+    <string name="recording_goal_kind_zone">Zona</string>
+    <string name="recording_goal_kind_pace">Ritmo</string>
+    <string name="recording_goal_kind_interval">Intervalos</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>
     <string name="recording_goal_progress">Obxectivo %1$d%%</string>
-    <string name="recording_goal_pace">%1$d km en %2$d min</string>
-    <string name="recording_goal_interval">%1$d × %2$d s forte, %3$d s suave</string>
     <string name="recording_interval_work">Forte %1$d · %2$s</string>
     <string name="recording_interval_rest">Suave %1$d · %2$s</string>
     <string name="recording_pace_ahead">%1$s por diante</string>
@@ -4375,4 +4414,25 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="report_ecg_rhythm_regular">latexos regulares, sen onda P apreciable</string>
     <string name="report_ecg_rhythm_irregular">intervalos irregulares entre latexos</string>
     <string name="report_ecg_rhythm_unclear">ritmo pouco claro</string>
+    <string name="activity_run_dynamics_tap_hint">Toca un valor para ver a súa gráfica e que significa.</string>
+    <string name="activity_run_dynamics_legend_mean">Media desta carreira</string>
+    <string name="activity_run_dynamics_guide_note">Ningún valor é o correcto para todo o mundo e nada disto é consello médico. Compara carreiras a un ritmo parecido nun percorrido parecido, ao longo de semanas; se unha dor volve unha e outra vez, consulta un profesional.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Pasos por minuto. Sobe co ritmo e ningún número é o correcto para todo o mundo. Se apoias o pé moi por diante do corpo ou che doen os xeonllos ao correr, o que probou a investigación é arredor dun 5 % máis ao mesmo ritmo durante unhas semanas.</string>
+    <string name="activity_run_dynamics_guide_contact">Canto tempo pasa cada pé no chan. Acúrtase ao acelerar. Máis curto non é mellor por si mesmo: leo como unha descrición do teu estilo, non como un obxectivo.</string>
+    <string name="activity_run_dynamics_guide_flight">O tempo sen ningún pé no chan. Medra co ritmo. Fíate máis do cambio entre as túas carreiras que do valor.</string>
+    <string name="activity_run_dynamics_guide_variability">Canto varía o tempo dun paso ao seguinte. Unha carreira constante en terreo regular dá un valor baixo; os sendeiros, as paradas e as series súbeno, e iso non é correr peor. Unha suba ao final da carreira ao mesmo ritmo pode ser sinal de cansazo.</string>
+    <string name="activity_run_dynamics_guide_impact">Con que forza sacode cada paso o pulso, en g. Non é a carga sobre a túa perna nin mide o risco de lesión. Compárao coas túas propias carreiras ao mesmo ritmo; unha suba pode vir de pernas cansas ou zapatillas gastadas.</string>
+    <string name="activity_run_dynamics_guide_swing">Canto oscila o teu brazo en cada paso. O ideal é un balanceo relaxado e natural. Se se volve amplo e tenso ao final da carreira, pode ser sinal de fatiga; un moi pequeno pode vir dun ombreiro ríxido ou de levar algo na man.</string>
+    <string name="activity_run_dynamics_guide_forearm">O ángulo do antebrazo respecto da horizontal. Describe como levas o brazo e só é útil cando cambia.</string>
+    <string name="activity_run_dynamics_guide_impact_balance">A diferenza de impacto entre os teus dous lados. O reloxo non sabe cal é cal, e o brazo no que o levas aumenta a diferenza. Se se mantén igual dunha carreira a outra, probablemente sexa a túa forma de correr.</string>
+    <string name="activity_run_dynamics_guide_contact_balance">A diferenza de contacto co chan entre os teus dous lados. Unha estrada inclinada ou a curva dunha pista cámbiaa durante un tempo. Se medra ao longo de semanas xunto con dor nun lado, amósalla a un fisioterapeuta.</string>
+    <string name="workout_figures_title">Valores do adestramento</string>
+    <string name="workout_figure_max_hr">Frecuencia cardíaca máx.</string>
+    <string name="workout_figure_trimp">Carga de adestramento (TRIMP)</string>
+    <string name="workout_figure_power">Potencia (estimada)</string>
+    <string name="workout_figure_stride">Lonxitude da zancada</string>
+    <string name="workout_figure_best_km">Km máis rápido (km %1$d)</string>
+    <string name="workout_figure_second_half">Segunda metade</string>
+    <string name="workout_figure_decoupling">Desacoplamento</string>
+    <string name="workout_figure_sweat">Perda de suor</string>
 </resources>

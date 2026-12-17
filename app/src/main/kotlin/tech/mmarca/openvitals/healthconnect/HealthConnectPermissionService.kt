@@ -191,6 +191,10 @@ internal class HealthConnectPermissionService(
     val mindfulnessWritePermissions: Set<String>
         get() = if (isMindfulnessSessionAvailable()) rawMindfulnessWritePermissions else emptySet()
 
+    val sleepWritePermissions: Set<String> = setOf(
+        HealthPermission.getWritePermission(SleepSessionRecord::class),
+    )
+
     val additionalDataAccessPermissions: Set<String>
         get() = buildSet {
             if (isHealthDataHistoryAvailable()) {
@@ -436,6 +440,7 @@ internal class HealthConnectPermissionService(
             nutritionWritePermissions +
             bodyWritePermissions +
             vitalsWritePermissions +
+            sleepWritePermissions +
             mindfulnessWritePermissions +
             cycleWritePermissions
 

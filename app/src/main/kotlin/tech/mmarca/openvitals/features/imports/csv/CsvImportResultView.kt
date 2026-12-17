@@ -40,7 +40,7 @@ internal fun CsvImportResultView(
     onImportAnother: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
-    /** What the written count counts: Health Connect records, or workouts for the app's own export. */
+    /** What the written count counts: Health Connect records, workouts for the app's own export, or saved foods. */
     @StringRes recordsTitleRes: Int = R.string.settings_csv_import_tally_records_title,
 ) {
     Column(modifier = modifier) {
