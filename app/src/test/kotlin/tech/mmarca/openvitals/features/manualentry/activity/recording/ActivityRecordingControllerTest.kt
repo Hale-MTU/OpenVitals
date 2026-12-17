@@ -5,6 +5,8 @@ import android.content.Intent
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkConstructor
@@ -24,7 +26,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
+import tech.mmarca.healthcalculations.model.HeartRateSample
+import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.util.FakeSharedPreferences
 import tech.mmarca.openvitals.domain.model.BleRecordingMetrics
@@ -33,6 +42,8 @@ import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardLayout
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
 import tech.mmarca.openvitals.features.manualentry.activity.DefaultActivityEntryTypes
+import tech.mmarca.openvitals.healthconnect.HealthConnectManager
+import tech.mmarca.openvitals.healthconnect.LibrePodsHeartRateRead
 import tech.mmarca.openvitals.sensors.ble.BleSensorCoordinator
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
@@ -228,6 +239,53 @@ class ActivityRecordingControllerTest {
         // A zero-length session is clamped to at least one second.
         assertTrue(snapshot.endTime.isAfter(snapshot.startTime))
         verify { ble.stopRecording() }
+    }
+
+    @Test fun `LibrePods displays without BLE, yields to primary HR, and never enters the saved sample buffer`() = runTest {
+        val running = DefaultActivityEntryTypes.single { it.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_RUNNING }
+        val recorder = controller()
+        assertTrue(recorder.startRecording(running, null, 0, withoutGps = true, useLibrePodsHeartRate = true))
+        val at = Instant.now()
+        val fallback = HeartRateSample(at, 123, "me.kavishdevar.librepods")
+        recorder.showLibrePodsHeartRate(LibrePodsHeartRateRead.Sample(fallback))
+        assertEquals(123L, recorder.state.value.liveHeartRateBpm(at))
+        assertNull(recorder.state.value.copy(useLibrePodsHeartRate = false).liveHeartRateBpm(at))
+        assertNull(recorder.state.value.liveHeartRateBpm(at.plusSeconds(20)))
+
+        recorder.acceptBleMetrics(BleRecordingMetrics(heartRateBpm = 135))
+        assertEquals(135L, recorder.state.value.liveHeartRateBpm(at))
+        recorder.acceptBleMetrics(BleRecordingMetrics())
+        recorder.pauseRecording()
+        assertNull(recorder.state.value.librePodsHeartRate)
+        assertNull(recorder.state.value.librePodsHeartRateSince())
+        val resume = checkNotNull(recorder.state.value.pausedStartedAt).plusMillis(1)
+        recorder.resumeRecordingAt(resume)
+        assertEquals(resume, recorder.state.value.librePodsHeartRateSince())
+        recorder.showLibrePodsHeartRate(LibrePodsHeartRateRead.Sample(fallback))
+        assertNull(recorder.state.value.liveHeartRateBpm(resume))
+        recorder.showLibrePodsHeartRate(LibrePodsHeartRateRead.Sample(fallback.copy(time = resume, beatsPerMinute = 124)))
+        assertEquals(124L, recorder.state.value.liveHeartRateBpm(resume))
+        verify(exactly = 0) { ble.acceptExternalHeartRate(any(), any(), any(), any()) }
+        assertTrue(checkNotNull(recorder.finishRecording()).bleSamples.heartRateSamples.isEmpty())
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun `LibrePods read denial clears a cached sample and an empty read clears the denial`() = runTest {
+        val running = DefaultActivityEntryTypes.single { it.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_RUNNING }
+        val recorder = controller()
+        assertTrue(recorder.startRecording(running, null, 0, withoutGps = true, useLibrePodsHeartRate = true))
+        val manager = mockk<HealthConnectManager>()
+        coEvery { manager.readLibrePodsHeartRate(any(), any()) } returnsMany listOf(LibrePodsHeartRateRead.PermissionDenied, null)
+        recorder.showLibrePodsHeartRate(LibrePodsHeartRateRead.Sample(HeartRateSample(Instant.now(), 123, "LibrePods")))
+
+        backgroundScope.launch { recorder.observeLibrePodsHeartRate(manager) }
+        testScheduler.runCurrent()
+        assertEquals(ScreenError.PermissionDenied, recorder.state.value.librePodsHeartRate?.error)
+        assertNull(recorder.state.value.liveHeartRateBpm())
+
+        testScheduler.advanceTimeBy(15_000L)
+        testScheduler.runCurrent()
+        assertNull(recorder.state.value.librePodsHeartRate)
     }
 
     @Test fun `a timed ride counts wheel distance outside pauses and saves it`() {

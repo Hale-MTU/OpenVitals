@@ -458,4 +458,7 @@
     <string name="medical_repeat_note">عند انقضاء يوم هذه الزيارة، تُخطَّط الزيارة التالية بالتذكير نفسه.</string>
     <string name="settings_block_screenshots_title">حظر لقطات الشاشة</string>
     <string name="settings_block_screenshots_body">لا يظهر OpenVitals في لقطات الشاشة ولا في تسجيلات الشاشة. ولا تعرض قائمة التطبيقات الأخيرة معاينة له أيضًا.</string>
+    <string name="activity_recording_librepods_body">عرض معدل نبض القلب من LibrePods عبر Health Connect أثناء هذا الجري إذا لم يرسل أي مستشعر آخر قراءات. لا تُحفظ هذه القراءات ضمن تسجيل التمرين.</string>
+    <string name="activity_recording_librepods_heart_rate_grant">امنح إذن قراءة معدل نبض القلب في Health Connect لعرض قراءات LibrePods.</string>
+    <string name="activity_recording_librepods_background_grant">اختياري: اسمح بالقراءة في الخلفية لتظل قراءات LibrePods متاحة عند إطفاء الشاشة أو التبديل إلى تطبيق آخر.</string>
 </resources>

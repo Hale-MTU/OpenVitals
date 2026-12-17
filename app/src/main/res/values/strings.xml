@@ -1614,6 +1614,10 @@
     <string name="activity_recording_sensors_no_signal_short">No signal</string>
     <string name="activity_recording_sensors_garmin_broadcast_hint">Connected, but the watch is not broadcasting heart rate. On Garmin: Settings → Watch Sensors → Wrist Heart Rate → Broadcast Heart Rate, then start it on the watch. Disconnect Gadgetbridge first, or use a BLE chest strap instead.</string>
     <string name="activity_recording_sensors_recorded_title">Recorded sensor data</string>
+    <string name="librepods_name" translatable="false">LibrePods</string>
+    <string name="activity_recording_librepods_body">Show heart rate from LibrePods via Health Connect during this run if no other sensor is reporting. These readings aren’t saved in the workout recording.</string>
+    <string name="activity_recording_librepods_heart_rate_grant">Grant heart rate read access in Health Connect to show LibrePods readings.</string>
+    <string name="activity_recording_librepods_background_grant">Optional: allow background reads to keep LibrePods readings available when the screen is off or you switch apps.</string>
     <string name="activity_recording_live_heart_rate">Heart rate</string>
     <string name="activity_recording_live_cadence">Cadence</string>
     <string name="activity_recording_live_power">Power</string>

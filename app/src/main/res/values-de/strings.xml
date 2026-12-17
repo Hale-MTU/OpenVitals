@@ -1119,6 +1119,9 @@
     <string name="activity_recording_sensors_no_signal_short">Kein Signal</string>
     <string name="activity_recording_sensors_garmin_broadcast_hint">Verbunden, aber die Uhr sendet keine Herzfrequenz. Bei Garmin: Einstellungen → Uhrsensoren → Handgelenks-Herzfrequenz → Herzfrequenz senden, dann auf der Uhr starten. Gadgetbridge zuerst trennen oder ein BLE-Brustgurt verwenden.</string>
     <string name="activity_recording_sensors_recorded_title">Aufgezeichnete Sensordaten</string>
+    <string name="activity_recording_librepods_body">Zeigt bei diesem Lauf die Herzfrequenz von LibrePods über Health Connect an, wenn kein anderer Sensor Daten liefert. Diese Messwerte werden nicht im Training gespeichert.</string>
+    <string name="activity_recording_librepods_heart_rate_grant">Erlaube in Health Connect das Lesen der Herzfrequenz, um LibrePods-Messwerte anzuzeigen.</string>
+    <string name="activity_recording_librepods_background_grant">Optional: Erlaube das Lesen im Hintergrund, damit LibrePods-Messwerte auch bei ausgeschaltetem Bildschirm oder beim Wechsel zu einer anderen App verfügbar bleiben.</string>
     <string name="activity_recording_live_heart_rate">Herzfrequenz</string>
     <string name="activity_recording_live_cadence">Trittfrequenz</string>
     <string name="activity_recording_live_power">Leistung</string>

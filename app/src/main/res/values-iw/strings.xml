@@ -422,4 +422,7 @@
     <string name="medical_repeat_note">כשיום הביקור הזה עובר, הביקור הבא מתוכנן עם אותה תזכורת.</string>
     <string name="settings_block_screenshots_title">חסימת צילומי מסך</string>
     <string name="settings_block_screenshots_body">OpenVitals לא יופיע בצילומי מסך ובהקלטות מסך. גם ברשימת האפליקציות האחרונות לא תוצג תצוגה מקדימה.</string>
+    <string name="activity_recording_librepods_body">הצגת הדופק מ־LibrePods דרך Health Connect במהלך הריצה אם אף חיישן אחר לא שולח נתונים. המדידות האלה אינן נשמרות בהקלטת האימון.</string>
+    <string name="activity_recording_librepods_heart_rate_grant">כדי להציג מדידות מ־LibrePods, יש לאפשר קריאת נתוני דופק ב־Health Connect.</string>
+    <string name="activity_recording_librepods_background_grant">אופציונלי: אפשר לאפשר קריאה ברקע כדי שמדידות LibrePods יישארו זמינות כשהמסך כבוי או כשעוברים לאפליקציה אחרת.</string>
 </resources>

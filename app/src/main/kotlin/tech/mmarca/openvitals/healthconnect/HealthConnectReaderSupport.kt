@@ -152,6 +152,10 @@ internal class HealthConnectReaderSupport(
         block: suspend () -> T?,
     ): T? = withRateLimitGuard(operation, null, block)
 
+    /** Live reads get one bounded attempt, never a mirrored or partial answer. */
+    suspend fun <T> readFreshSource(operation: String, block: suspend (HealthConnectClient) -> T?): T? =
+        withRateLimitGuard(operation, null, { block(source()) }, logFailureDetails = false, sourceOnly = true)
+
     /**
      * Like [withLogging], but a failure that survives the retry is rethrown
      * and a backoff is waited out. For a background transfer whose silence
@@ -239,16 +243,19 @@ internal class HealthConnectReaderSupport(
         operation: String,
         fallback: T,
         block: suspend () -> T,
+        logFailureDetails: Boolean = true,
         localTried: Boolean = false,
+        sourceOnly: Boolean = false,
     ): T {
         val safeOperation = operation.privacySafeOperationName()
         // A writer's read must not pass a failure off as "no data".
         val strict = currentCoroutineContext()[StrictHealthConnectReads] != null
-        if (!localTried) try {
+        if (!localTried && !sourceOnly) try {
             tryLocally(block)?.let { return it.value }
         } catch (t: Throwable) {
             if (t is CancellationException || strict) throw t
-            Log.e(TAG, "Failed $safeOperation from the local copy", t)
+            if (logFailureDetails) Log.e(TAG, "Failed $safeOperation from the local copy", t)
+            else Log.e(TAG, "Failed $safeOperation")
             return fallback
         }
         if (!syncEnabled()) {
@@ -263,7 +270,7 @@ internal class HealthConnectReaderSupport(
                 HealthConnectCallCounters.skippedForBackoff(safeOperation)
                 if (strict) HealthConnectRateLimitBackoff.throwIfActive(rateLimitMessage, nowMillis())
                 markReadDegraded()
-                return@withPermit partialCopyOr(fallback, block)
+                return@withPermit if (sourceOnly) fallback else partialCopyOr(fallback, block)
             }
             if (backoffMillis > 0L) {
                 Log.w(TAG, "Waiting to retry $safeOperation after Health Connect rate limit")
@@ -290,13 +297,15 @@ internal class HealthConnectReaderSupport(
                         nowMillis = nowMillis(),
                         readStartedAtMillis = startedAt,
                     )
-                    Log.w(TAG, "Rate limited $safeOperation ${diagnosticsSummary()}", t)
+                    if (logFailureDetails) Log.w(TAG, "Rate limited $safeOperation ${diagnosticsSummary()}", t)
+                    else Log.w(TAG, "Rate limited $safeOperation")
                     if (strict) throw rateLimit
                     markReadDegraded()
-                    return@withPermit partialCopyOr(fallback, block)
+                    return@withPermit if (sourceOnly) fallback else partialCopyOr(fallback, block)
                 } else {
                     HealthConnectCallCounters.failed(safeOperation)
-                    Log.e(TAG, "Failed $safeOperation ${diagnosticsSummary()}", t)
+                    if (logFailureDetails) Log.e(TAG, "Failed $safeOperation ${diagnosticsSummary()}", t)
+                    else Log.e(TAG, "Failed $safeOperation")
                     if (strict) throw t
                 }
                 fallback

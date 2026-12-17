@@ -1549,6 +1549,9 @@
     <string name="activity_recording_sensors_no_signal_short">Нет сигнала</string>
     <string name="activity_recording_sensors_garmin_broadcast_hint">Подключено, но часы не передают частоту сердечных сокращений. На Garmin: Настройки → Датчики часов → Частота сердечных сокращений на запястье → Трансляция частоты сердечных сокращений, затем запустите её на часах. Сначала отключите Gadgetbridge или используйте нагрудный BLE-датчик.</string>
     <string name="activity_recording_sensors_recorded_title">Записанные данные датчиков</string>
+    <string name="activity_recording_librepods_body">Показывает пульс из LibrePods через Health Connect во время этой пробежки, если другие датчики не передают данные. Эти показания не сохраняются в записи тренировки.</string>
+    <string name="activity_recording_librepods_heart_rate_grant">Разрешите чтение данных о пульсе в Health Connect, чтобы видеть показания LibrePods.</string>
+    <string name="activity_recording_librepods_background_grant">Необязательно: разрешите чтение в фоновом режиме, чтобы показания LibrePods оставались доступны при выключенном экране или переключении на другое приложение.</string>
     <string name="activity_recording_live_heart_rate">Частота сердечных сокращений</string>
     <string name="activity_recording_live_cadence">Каденс</string>
     <string name="activity_recording_live_power">Мощность</string>

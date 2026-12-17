@@ -1251,6 +1251,9 @@
     <string name="activity_recording_sensors_no_signal_short">Sem sinal</string>
     <string name="activity_recording_sensors_garmin_broadcast_hint">Ligado, mas o relógio não está a transmitir a frequência cardíaca. Num Garmin: Definições → Sensores do relógio → Frequência cardíaca no pulso → Transmitir frequência cardíaca, e depois inicie no relógio. Desligue primeiro o Gadgetbridge ou use antes uma banda de peito BLE.</string>
     <string name="activity_recording_sensors_recorded_title">Dados de sensores gravados</string>
+    <string name="activity_recording_librepods_body">Mostra a frequência cardíaca do LibrePods através do Health Connect durante esta corrida se nenhum outro sensor enviar dados. Estas medições não são guardadas na gravação do treino.</string>
+    <string name="activity_recording_librepods_heart_rate_grant">Permita a leitura da frequência cardíaca no Health Connect para mostrar as medições do LibrePods.</string>
+    <string name="activity_recording_librepods_background_grant">Opcional: permita a leitura em segundo plano para que as medições do LibrePods continuem disponíveis quando a tela estiver desligada ou você mudar de aplicativo.</string>
     <string name="activity_recording_live_heart_rate">Frequência cardíaca</string>
     <string name="activity_recording_live_cadence">Cadência</string>
     <string name="activity_recording_live_power">Potência</string>

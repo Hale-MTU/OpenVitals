@@ -1260,6 +1260,9 @@
     <string name="activity_recording_sensors_no_signal_short">Pas de signal</string>
     <string name="activity_recording_sensors_garmin_broadcast_hint">Connectée, mais la montre ne diffuse pas la fréquence cardiaque. Sur Garmin : Réglages → Capteurs de la montre → FC au poignet → Diffuser la FC, puis lancez-la sur la montre. Déconnectez d\'abord Gadgetbridge, ou utilisez plutôt une ceinture pectorale BLE.</string>
     <string name="activity_recording_sensors_recorded_title">Données de capteurs enregistrées</string>
+    <string name="activity_recording_librepods_body">Affiche la fréquence cardiaque de LibrePods via Health Connect pendant cette course si aucun autre capteur ne fournit de données. Ces mesures ne sont pas enregistrées dans la séance.</string>
+    <string name="activity_recording_librepods_heart_rate_grant">Autorisez la lecture de la fréquence cardiaque dans Health Connect pour afficher les mesures de LibrePods.</string>
+    <string name="activity_recording_librepods_background_grant">Facultatif : autorisez la lecture en arrière-plan pour que les mesures de LibrePods restent disponibles lorsque vous éteignez l’écran ou changez d’application.</string>
     <string name="activity_recording_live_heart_rate">Fréquence cardiaque</string>
     <string name="activity_recording_live_cadence">Cadence</string>
     <string name="activity_recording_live_power">Puissance</string>

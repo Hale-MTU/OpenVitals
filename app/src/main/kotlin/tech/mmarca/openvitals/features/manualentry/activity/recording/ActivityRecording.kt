@@ -73,6 +73,7 @@ import tech.mmarca.healthcalculations.model.ActivityRecordingLap
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarkerType
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
+import tech.mmarca.openvitals.healthconnect.LibrePodsHeartRateRead
 import tech.mmarca.openvitals.domain.model.BleDeviceConnectionStatus
 import tech.mmarca.openvitals.domain.model.BleRecordingMetrics
 import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
@@ -193,6 +194,8 @@ data class ActivityRecordingState(
     val droppedPointCount: Int = 0,
     val errorMessage: String? = null,
     val currentHeartRateBpm: Long? = null,
+    val useLibrePodsHeartRate: Boolean = false,
+    val librePodsHeartRate: LibrePodsHeartRateRead? = null,
     val currentCyclingCadenceRpm: Long? = null,
     val currentPowerWatts: Double? = null,
     val currentSensorSpeedMetersPerSecond: Double? = null,
@@ -390,11 +393,11 @@ class ActivityRecordingController @Inject constructor(
         activityType: ActivityEntryType,
         initialFix: Location?,
         repetitionRestSeconds: Long,
-        // Record a GPS-capable activity without GPS: duration and heart rate only.
         withoutGps: Boolean = false,
+        useLibrePodsHeartRate: Boolean = false,
     ): Boolean {
         val goal = pendingGoal
-        val started = startRecordingOf(activityType, initialFix, repetitionRestSeconds, withoutGps)
+        val started = startRecordingOf(activityType, initialFix, repetitionRestSeconds, withoutGps, useLibrePodsHeartRate)
         if (started) {
             pendingGoal = null
             if (goal != null) updateAndPersist(_state.value.copy(goal = goal))
@@ -407,11 +410,12 @@ class ActivityRecordingController @Inject constructor(
         initialFix: Location?,
         repetitionRestSeconds: Long,
         withoutGps: Boolean,
+        useLibrePodsHeartRate: Boolean,
     ): Boolean =
         if (activityType.supportsGpsRoute && !withoutGps) {
-            startGpsRecording(activityType, initialFix)
+            startGpsRecording(activityType, initialFix, useLibrePodsHeartRate = useLibrePodsHeartRate)
         } else if (activityType.supportsGpsRoute && withoutGps) {
-            startTimedRecording(activityType)
+            startTimedRecording(activityType, useLibrePodsHeartRate)
         } else if (activityType.isRepetitionLike) {
             startRepetitionRecording(activityType, repetitionRestSeconds)
         } else if (activityType.recordingSensor == ActivityRecordingSensor.BLE) {
@@ -431,7 +435,7 @@ class ActivityRecordingController @Inject constructor(
         return startRecording(activityType, initialFix)
     }
 
-    fun prepareRecordingDashboard(activityType: ActivityEntryType) {
+    fun prepareRecordingDashboard(activityType: ActivityEntryType, useLibrePodsHeartRate: Boolean = false) {
         if (_state.value.isActive) return
         val recordingKind = activityType.recordingKind()
         persistenceScope.coroutineContext.cancelChildren()
@@ -443,6 +447,7 @@ class ActivityRecordingController @Inject constructor(
                 recordingKind = recordingKind,
                 activityTypeId = activityType.id,
                 exerciseType = activityType.exerciseType,
+                useLibrePodsHeartRate = useLibrePodsHeartRate,
                 dashboardLayout = preferencesRepository.activityRecordingDashboardLayout(activityType.id),
             ),
             replaceRoutePoints = true,
@@ -464,7 +469,7 @@ class ActivityRecordingController @Inject constructor(
         clearRecording()
     }
 
-    private fun startGpsRecording(activityType: ActivityEntryType, initialFix: Location?): Boolean {
+    private fun startGpsRecording(activityType: ActivityEntryType, initialFix: Location?, useLibrePodsHeartRate: Boolean): Boolean {
         val recordingPreferences = preferencesRepository.activityRecordingPreferences()
         val dashboardLayout = preferencesRepository.activityRecordingDashboardLayout(activityType.id)
         if (!hasPreciseLocationPermission(context)) {
@@ -510,6 +515,7 @@ class ActivityRecordingController @Inject constructor(
                 exerciseType = activityType.exerciseType,
                 startTime = now,
                 gpsStatus = ActivityGpsStatus.FIX,
+                useLibrePodsHeartRate = useLibrePodsHeartRate,
                 keepScreenOnDuringRecording = recordingPreferences.keepScreenOnDuringRecording,
                 autoIdleEnabled = recordingPreferences.autoIdleEnabled,
                 autoIdleTimeoutMillis = recordingPreferences.autoIdleTimeoutSeconds * 1_000L,
@@ -599,7 +605,7 @@ class ActivityRecordingController @Inject constructor(
         return true
     }
 
-    private fun startTimedRecording(activityType: ActivityEntryType): Boolean {
+    private fun startTimedRecording(activityType: ActivityEntryType, useLibrePodsHeartRate: Boolean = false): Boolean {
         if (!hasNotificationPermission(context)) {
             updateAndPersist(
                 _state.value.copy(
@@ -623,6 +629,7 @@ class ActivityRecordingController @Inject constructor(
                 activityTypeId = activityType.id,
                 exerciseType = activityType.exerciseType,
                 startTime = now,
+                useLibrePodsHeartRate = useLibrePodsHeartRate,
                 keepScreenOnDuringRecording = recordingPreferences.keepScreenOnDuringRecording,
                 dashboardLayout = dashboardLayout,
             ),
@@ -872,6 +879,10 @@ class ActivityRecordingController @Inject constructor(
         bleSensorCoordinator.disconnectAll()
     }
 
+    internal fun showLibrePodsHeartRate(read: LibrePodsHeartRateRead?) {
+        _state.value = _state.value.copy(librePodsHeartRate = read)
+    }
+
     fun acceptBleMetrics(metrics: BleRecordingMetrics) {
         val current = _state.value
         acceptBleMetricsInternal(current, metrics)
@@ -895,16 +906,18 @@ class ActivityRecordingController @Inject constructor(
         updateAndPersist(
             current.copy(
                 status = ActivityRecordingStatus.PAUSED,
+                librePodsHeartRate = null,
                 pausedStartedAt = Instant.now(),
                 errorMessage = null,
             )
         )
     }
 
-    fun resumeRecording() {
+    fun resumeRecording() = resumeRecordingAt(Instant.now())
+
+    internal fun resumeRecordingAt(now: Instant) {
         val current = _state.value
         if (current.status != ActivityRecordingStatus.PAUSED) return
-        val now = Instant.now()
         val pausedMillis = current.pausedStartedAt
             ?.let { Duration.between(it, now).toMillis().coerceAtLeast(0L) }
             ?: 0L

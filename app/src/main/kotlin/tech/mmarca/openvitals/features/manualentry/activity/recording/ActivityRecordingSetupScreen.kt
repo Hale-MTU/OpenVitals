@@ -73,6 +73,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.features.workoutplans.durationText
 import tech.mmarca.openvitals.features.workoutplans.isGuidedRunnable
+import tech.mmarca.openvitals.healthconnect.supportsLibrePodsHeartRateWrites
 
 @Composable
 internal fun ActivityRecordingSetupScreen(
@@ -80,7 +81,7 @@ internal fun ActivityRecordingSetupScreen(
     recordingState: ActivityRecordingState,
     unitFormatter: UnitFormatter,
     onSelectActivityType: (ActivityEntryType) -> Unit,
-    onStartRecording: (Location?, Long, Boolean) -> Unit,
+    onStartRecording: (Location?, Long, Boolean, Boolean) -> Unit,
     onSelectGoal: (String?) -> Unit = {},
     goalChoices: RecordingGoalChoices = RecordingGoalChoices(),
     onStartHeartRateRecoveryTest: (HeartRateRecoveryTestConfig) -> Unit,
@@ -99,6 +100,9 @@ internal fun ActivityRecordingSetupScreen(
     val watchMode = onWatch && watchDevice != null && state.guidedPlan == null
     var restSecondsText by rememberSaveable(selectedType.id) { mutableStateOf("") }
     var withoutGps by rememberSaveable(selectedType.id) { mutableStateOf(false) }
+    var useLibrePodsHeartRate by rememberSaveable(selectedType.id) { mutableStateOf(false) }
+    val offerLibrePods = !watchMode && state.guidedPlan == null &&
+        supportsLibrePodsHeartRate(selectedType.exerciseType) && supportsLibrePodsHeartRateWrites()
     var hrrTest by rememberSaveable(selectedType.id) { mutableStateOf(false) }
     var hrrWarmupMinutesText by rememberSaveable(selectedType.id) { mutableStateOf("3") }
     var hrrTargetBpmText by rememberSaveable(selectedType.id) { mutableStateOf("") }
@@ -187,6 +191,9 @@ internal fun ActivityRecordingSetupScreen(
             if (watchMode) {
                 // The watch records and OpenWatch saves it: no GPS, sensors or permissions here.
             } else if (selectedType.supportsGpsRoute) {
+                if (offerLibrePods) {
+                    LibrePodsHeartRateSwitch(useLibrePodsHeartRate, baseEnabled) { useLibrePodsHeartRate = it }
+                }
                 RecordingWithoutGpsSwitch(
                     checked = withoutGps,
                     enabled = baseEnabled,
@@ -310,7 +317,9 @@ internal fun ActivityRecordingSetupScreen(
                         is ActivityRecordingStartAction.StartHeartRateRecoveryTest ->
                             onStartHeartRateRecoveryTest(action.config)
                         is ActivityRecordingStartAction.StartRecording ->
-                            onStartRecording(action.initialFix, action.restSeconds, action.withoutGps)
+                            onStartRecording(
+                                action.initialFix, action.restSeconds, action.withoutGps, offerLibrePods && useLibrePodsHeartRate,
+                            )
                     }
                 },
                 enabled = if (guidedPlan != null || watchMode) baseEnabled else enabled,

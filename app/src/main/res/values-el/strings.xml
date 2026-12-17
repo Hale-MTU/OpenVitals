@@ -1640,6 +1640,9 @@
     <string name="activity_recording_sensors_no_signal_short">Δεν υπάρχει σήμα</string>
     <string name="activity_recording_sensors_garmin_broadcast_hint">Συνδέθηκε, αλλά το ρολόι δεν εκπέμπει καρδιακό ρυθμό. Σε Garmin: Ρυθμίσεις → Αισθητήρες ρολογιού → Καρδιακός ρυθμός από τον καρπό → Μετάδοση καρδιακού ρυθμού και, στη συνέχεια, ξεκινήστε τη μετάδοση από το ρολόι. Αποσυνδέστε πρώτα το Gadgetbridge ή χρησιμοποιήστε ζώνη καρδιακού ρυθμού BLE.</string>
     <string name="activity_recording_sensors_recorded_title">Καταγεγραμμένα δεδομένα αισθητήρα</string>
+    <string name="activity_recording_librepods_body">Εμφανίζει τον καρδιακό ρυθμό από το LibrePods μέσω του Health Connect σε αυτό το τρέξιμο, αν δεν στέλνει δεδομένα άλλος αισθητήρας. Οι μετρήσεις αυτές δεν αποθηκεύονται στην καταγραφή της προπόνησης.</string>
+    <string name="activity_recording_librepods_heart_rate_grant">Επιτρέψτε την ανάγνωση του καρδιακού ρυθμού στο Health Connect για να εμφανίζονται οι μετρήσεις του LibrePods.</string>
+    <string name="activity_recording_librepods_background_grant">Προαιρετικά: Επιτρέψτε την ανάγνωση στο παρασκήνιο, ώστε οι μετρήσεις του LibrePods να παραμένουν διαθέσιμες όταν η οθόνη είναι κλειστή ή αλλάζετε εφαρμογή.</string>
     <string name="activity_recording_live_heart_rate">Καρδιακός ρυθμός</string>
     <string name="activity_recording_live_cadence">Ρυθμός</string>
     <string name="activity_recording_live_power">Ισχύς</string>

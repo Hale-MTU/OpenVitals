@@ -9,6 +9,7 @@ import tech.mmarca.openvitals.data.repository.PreferencesRepository
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface HealthConnectUiEntryPoint {
+    fun healthConnectManager(): HealthConnectManager
     fun healthConnectScreenUxCoordinator(): HealthConnectScreenUxCoordinator
     fun preferencesRepository(): PreferencesRepository
 }

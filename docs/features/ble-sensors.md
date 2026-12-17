@@ -33,6 +33,23 @@ Settings can show saved sensor devices, connection status, and battery informati
 
 OpenVitals requests Bluetooth and notification permissions only where Android requires them. During recording, stale sensor values are timed out so old readings do not continue to appear as live data.
 
+## AirPods Pro 3 via LibrePods
+
+Start heart rate measurement in LibrePods and allow it to write to Health
+Connect. For a phone run, turn on **LibrePods** in recording setup. This needs
+Android 14 extension 7 or later and a compatible LibrePods installation.
+Grant read access to heart rate. Background access is optional and keeps the
+display working when OpenVitals isn't on screen.
+
+The Stats and Focus views prefer a fresh BLE or OpenWatch reading. If neither
+is available, OpenVitals checks Health Connect at most once every 15 seconds
+for a LibrePods measurement less than 20 seconds old. A pause clears the
+display. After you resume, only new readings count.
+
+The switch applies to this run. OpenVitals doesn't control the earbuds or copy
+these readings into the recording. LibrePods owns the original Health Connect
+records, which can still appear in the saved workout's timeline.
+
 ## Privacy
 
 Sensor data is used locally for recording and review. Saved activity data is written through Health Connect only when the user chooses to save the recording.

@@ -1998,7 +1998,7 @@ class ActivityEntryViewModelTest {
         every { recorder.coMapsNavigation } returns
             MutableStateFlow<CoMapsNavigationState>(CoMapsNavigationState.Disabled)
         every { recorder.coMapsRoute } returns MutableStateFlow<CoMapsRoutePolyline?>(null)
-        every { recorder.startRecording(any(), any(), any(), any()) } answers {
+        every { recorder.startRecording(any(), any(), any(), any(), any()) } answers {
             if (startResult) {
                 state.value = ActivityRecordingState(status = ActivityRecordingStatus.RECORDING)
             } else {
@@ -2041,7 +2041,7 @@ class ActivityEntryViewModelTest {
 
         assertEquals(ActivityEntryMode.RECORDING, vm.uiState.value.mode)
         assertNull(vm.uiState.value.entryError)
-        verify(exactly = 1) { recorder.startRecording(any(), any(), any(), any()) }
+        verify(exactly = 1) { recorder.startRecording(any(), any(), any(), any(), any()) }
         // The controller's session is what the screen shows.
         assertEquals(ActivityRecordingStatus.RECORDING, recorder.state.value.status)
     }

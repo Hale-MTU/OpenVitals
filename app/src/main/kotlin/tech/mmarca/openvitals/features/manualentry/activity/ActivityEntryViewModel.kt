@@ -1011,6 +1011,7 @@ class ActivityEntryViewModel(
         initialFix: Location? = null,
         repetitionRestSeconds: Long = 0L,
         withoutGps: Boolean = false,
+        useLibrePodsHeartRate: Boolean = activityRecorder?.state?.value?.useLibrePodsHeartRate == true,
     ) {
         val recorder = activityRecorder
         if (recorder == null) {
@@ -1046,7 +1047,7 @@ class ActivityEntryViewModel(
                 detailError = null,
                 validationErrors = emptySet(),
             )
-            recorder.prepareRecordingDashboard(currentState.selectedActivityType)
+            recorder.prepareRecordingDashboard(currentState.selectedActivityType, useLibrePodsHeartRate)
             return
         }
 
@@ -1075,6 +1076,7 @@ class ActivityEntryViewModel(
                 initialFix,
                 repetitionRestSeconds,
                 withoutGps = withoutGps,
+                useLibrePodsHeartRate = useLibrePodsHeartRate,
             )
         ) {
             _uiState.value = _uiState.value.copy(

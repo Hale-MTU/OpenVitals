@@ -1613,6 +1613,9 @@
     <string name="activity_recording_sensors_no_signal_short">Немає сигналу</string>
     <string name="activity_recording_sensors_garmin_broadcast_hint">Підключено, але годинник не транслює пульс. На Garmin: Налаштування → Датчики годинника → Пульс запʼястя → Трансляція пульсу, тоді запустіть його на годиннику. Спочатку відключіть Gadgetbridge або використовуйте нагрудний датчик BLE.</string>
     <string name="activity_recording_sensors_recorded_title">Записані дані датчиків</string>
+    <string name="activity_recording_librepods_body">Показує пульс із LibrePods через Health Connect під час цієї пробіжки, якщо інші датчики не передають даних. Ці показники не зберігаються в записі тренування.</string>
+    <string name="activity_recording_librepods_heart_rate_grant">Дозвольте читати дані про пульс у Health Connect, щоб бачити показники LibrePods.</string>
+    <string name="activity_recording_librepods_background_grant">Необов’язково: дозвольте читання у фоновому режимі, щоб показники LibrePods лишалися доступними, коли екран вимкнено або ви переходите до іншого застосунку.</string>
     <string name="activity_recording_live_heart_rate">Пульс</string>
     <string name="activity_recording_live_cadence">Каденція</string>
     <string name="activity_recording_live_power">Потужність</string>

@@ -1616,6 +1616,9 @@
     <string name="activity_recording_sensors_no_signal_short">Ei signaalia</string>
     <string name="activity_recording_sensors_garmin_broadcast_hint">Yhdistetty, mutta kello ei lähetä sykettä. Garminissa: Asetukset → Kellon anturit → Rannesyke → Sykkeen lähetys, ja käynnistä se kellosta. Katkaise ensin Gadgetbridge-yhteys tai käytä sen sijaan BLE-sykevyötä.</string>
     <string name="activity_recording_sensors_recorded_title">Tallennetut anturitiedot</string>
+    <string name="activity_recording_librepods_body">Näytä tällä juoksulenkillä LibrePodsin syke Health Connectin kautta, jos mikään muu anturi ei lähetä tietoja. Näitä lukemia ei tallenneta harjoituksen tietoihin.</string>
+    <string name="activity_recording_librepods_heart_rate_grant">Salli sykkeen lukeminen Health Connectissa, jotta LibrePodsin mittaukset voidaan näyttää.</string>
+    <string name="activity_recording_librepods_background_grant">Valinnainen: salli lukeminen taustalla, jotta LibrePodsin mittaukset ovat saatavilla myös, kun näyttö on sammutettu tai vaihdat sovellusta.</string>
     <string name="activity_recording_live_heart_rate">Syke</string>
     <string name="activity_recording_live_cadence">Kadenssi</string>
     <string name="activity_recording_live_power">Teho</string>

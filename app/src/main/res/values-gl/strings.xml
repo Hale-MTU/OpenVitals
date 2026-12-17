@@ -1603,6 +1603,9 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="activity_recording_sensors_no_signal_short">Sen sinal</string>
     <string name="activity_recording_sensors_garmin_broadcast_hint">Conectado, pero o reloxo non está emitindo a frecuencia cardíaca. En Garmin: Axustes → Sensores do reloxo → FC de pulso → Emitir frecuencia cardíaca, e despois iníciao no reloxo. Desconecta Gadgetbridge primeiro ou usa unha banda de peito BLE.</string>
     <string name="activity_recording_sensors_recorded_title">Datos de sensores gravados</string>
+    <string name="activity_recording_librepods_body">Mostra a frecuencia cardíaca de LibrePods a través de Health Connect durante esta carreira se ningún outro sensor envía datos. Estas lecturas non se gardan no rexistro do adestramento.</string>
+    <string name="activity_recording_librepods_heart_rate_grant">Permite a lectura da frecuencia cardíaca en Health Connect para amosar as medicións de LibrePods.</string>
+    <string name="activity_recording_librepods_background_grant">Opcional: permite a lectura en segundo plano para que as medicións de LibrePods sigan dispoñibles cando apagues a pantalla ou cambies de aplicación.</string>
     <string name="activity_recording_live_heart_rate">Frecuencia cardíaca</string>
     <string name="activity_recording_live_cadence">Cadencia</string>
     <string name="activity_recording_live_power">Potencia</string>

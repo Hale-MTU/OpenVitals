@@ -1255,6 +1255,9 @@
     <string name="activity_recording_sensors_no_signal_short">Bez signálu</string>
     <string name="activity_recording_sensors_garmin_broadcast_hint">Připojeno, ale hodinky nevysílají srdeční tep. U Garminu: Nastavení → Senzory hodinek → Náramkový snímač tepu → Vysílat tep, pak vysílání na hodinkách spusťte. Nejdřív odpojte Gadgetbridge, nebo použijte hrudní pás s BLE.</string>
     <string name="activity_recording_sensors_recorded_title">Zaznamenaná data ze senzorů</string>
+    <string name="activity_recording_librepods_body">Pokud jiný snímač neposílá údaje, zobrazí se při tomto běhu tepová frekvence z LibrePods přes Health Connect. Tyto údaje se neukládají do záznamu tréninku.</string>
+    <string name="activity_recording_librepods_heart_rate_grant">Povolte v Health Connect čtení tepové frekvence, aby se zobrazily údaje z LibrePods.</string>
+    <string name="activity_recording_librepods_background_grant">Volitelné: Povolte čtení na pozadí, aby údaje z LibrePods zůstaly dostupné při vypnuté obrazovce nebo po přepnutí do jiné aplikace.</string>
     <string name="activity_recording_live_heart_rate">Srdeční tep</string>
     <string name="activity_recording_live_cadence">Kadence</string>
     <string name="activity_recording_live_power">Výkon</string>

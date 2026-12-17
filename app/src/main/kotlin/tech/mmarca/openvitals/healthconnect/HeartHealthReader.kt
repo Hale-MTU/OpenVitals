@@ -36,6 +36,12 @@ internal class HeartHealthReader(
         private val LongRawHeartRateReadSpan: Duration = Duration.ofHours(6)
     }
 
+    suspend fun readLibrePodsHeartRate(since: Instant, now: Instant) =
+        support.readFreshSource("readLibrePodsHeartRate") { source ->
+            val page = source.readRecords(librePodsHeartRateRequest(since, now))
+            newestLibrePodsHeartRate(page.records, since, now)
+        }
+
     /**
      * Minute-bucketed mean of the day's raw samples, as on the detail screen.
      * Hour aggregates are not enough: each hour's BPM_AVG is sample-weighted,

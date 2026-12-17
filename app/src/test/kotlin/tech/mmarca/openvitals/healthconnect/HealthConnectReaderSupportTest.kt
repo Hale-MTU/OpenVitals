@@ -10,6 +10,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
@@ -316,6 +317,25 @@ class HealthConnectReaderSupportTest {
         assertEquals(listOf(250L, 250L), gaps)
     }
 
+    @Test fun `live source reads share backoff and never retry against a partial mirror`() = runTest {
+        val mirror = mockk<HealthConnectClient>()
+        val source = mockk<HealthConnectClient>()
+        val support = support(client = mirror, source = source, localFirst = true, nowMillis = { testScheduler.currentTime })
+        var calls = 0
+        val result = support.readFreshSource<Int>("liveHeartRate") { client ->
+            assertTrue(client === source)
+            assertEquals(null, currentCoroutineContext()[LocalOnlyReads])
+            assertEquals(null, currentCoroutineContext()[PartialCopyReads])
+            ++calls
+            throw quotaError()
+        }
+        val skipped = support.readFreshSource<Int>("liveHeartRate") { error("source must respect backoff") }
+        assertEquals(null, result)
+        assertEquals(null, skipped)
+        assertEquals(1, calls)
+        assertTrue(HealthConnectCallCounters.summaryLines().any { it.contains("liveHeartRate") })
+    }
+
     private fun quotaError() = RuntimeException("Request rejected. Rate limited request quota has been exceeded.")
 
     private fun support(
@@ -323,11 +343,16 @@ class HealthConnectReaderSupportTest {
         nowMillis: () -> Long = System::currentTimeMillis,
         dispatchers: DispatcherProvider = DefaultDispatcherProvider,
         pacingGapMillis: Long = 0L,
+        client: HealthConnectClient = mockk(),
+        source: HealthConnectClient = client,
+        localFirst: Boolean = false,
     ): HealthConnectReaderSupport {
         val diagnostics = mockk<HealthConnectDiagnostics>()
         every { diagnostics.summary() } returns "diagnostics"
         return HealthConnectReaderSupport(
-            clientProvider = { mockk<HealthConnectClient>() },
+            clientProvider = { client },
+            sourceProvider = { source },
+            localFirst = localFirst,
             diagnostics = diagnostics,
             rateLimitMessage = { "rate limited" },
             syncEnabled = syncEnabled,

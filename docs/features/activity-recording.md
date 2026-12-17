@@ -42,6 +42,9 @@ Depending on the activity and available sensors, OpenVitals can show repetition 
 
 OpenVitals has experimental Bluetooth LE support for paired heart-rate, cycling cadence, cycling power, and footpod devices during recording. Bluetooth and notification permissions are requested only where Android requires them.
 
+For runs recorded on the phone, [LibrePods](ble-sensors.md#airpods-pro-3-via-librepods)
+can supply heart rate when a live sensor isn't reporting.
+
 ## Recording Without GPS
 
 A GPS-capable activity such as a run or a ride can be recorded with GPS switched off from the setup screen. No location permission is requested and no fix is waited for. The session becomes a timed recording with duration and heart rate.

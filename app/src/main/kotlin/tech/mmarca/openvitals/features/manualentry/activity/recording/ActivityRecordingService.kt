@@ -58,6 +58,7 @@ import tech.mmarca.healthcalculations.insights.timeWeightedMeanHeartRate
 import java.time.LocalDate
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
+import tech.mmarca.openvitals.healthconnect.HealthConnectManager
 import tech.mmarca.openvitals.navigation.EXTRA_OPENVITALS_ROUTE
 import tech.mmarca.openvitals.navigation.Screen
 
@@ -68,6 +69,7 @@ class ActivityRecordingService : Service() {
     @Inject lateinit var preferencesRepository: PreferencesRepository
     @Inject lateinit var bodyProfilePreferences: BodyProfilePreferences
     @Inject lateinit var recordingVoice: RecordingVoice
+    @Inject lateinit var healthConnect: HealthConnectManager
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val locationManager: LocationManager by lazy {
@@ -146,6 +148,7 @@ class ActivityRecordingService : Service() {
         super.onCreate()
         createNotificationChannel()
         observeRecordingState()
+        serviceScope.launch { controller.observeLibrePodsHeartRate(healthConnect) }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -181,6 +184,7 @@ class ActivityRecordingService : Service() {
         voiceAnnouncer?.shutdown()
         voiceAnnouncer = null
         serviceScope.cancel()
+        controller.showLibrePodsHeartRate(null)
         foregroundStarted = false
         super.onDestroy()
     }

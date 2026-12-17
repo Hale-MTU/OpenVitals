@@ -1119,6 +1119,9 @@
     <string name="activity_recording_sensors_no_signal_short">Signaal puudub</string>
     <string name="activity_recording_sensors_garmin_broadcast_hint">Ühendatud, kuid kell ei edasta pulssi. Garminil: Seaded → Randmeandurid → Randme pulss → Edasta pulssi, seejärel käivita see kellal. Ühenda enne Gadgetbridge lahti või kasuta hoopis BLE rinnavööd.</string>
     <string name="activity_recording_sensors_recorded_title">Salvestatud anduriandmed</string>
+    <string name="activity_recording_librepods_body">Kuvab jooksu ajal LibrePodsi pulsinäitu Health Connecti kaudu, kui ükski teine andur andmeid ei edasta. Neid näite ei salvestata treeningu salvestisse.</string>
+    <string name="activity_recording_librepods_heart_rate_grant">LibrePodsi näitude kuvamiseks luba Health Connectis pulsisageduse lugemine.</string>
+    <string name="activity_recording_librepods_background_grant">Valikuline: luba taustal lugemine, et LibrePodsi näidud oleksid saadaval ka siis, kui ekraan on väljas või kasutad teist rakendust.</string>
     <string name="activity_recording_live_heart_rate">Pulss</string>
     <string name="activity_recording_live_cadence">Sagedus</string>
     <string name="activity_recording_live_power">Võimsus</string>

@@ -99,8 +99,8 @@ class BleSensorCoordinator @Inject constructor(
     private val metricsTimeoutTicker = object : Runnable {
         override fun run() = synchronized(stateLock) {
             metricsTimeoutTickerScheduled = false
-            if (connections.isEmpty()) return
-            // Refresh displayed metrics only; samples are recorded on BLE notifications.
+            if (connections.isEmpty() && externalHeartRate == null) return
+            // Refresh displayed metrics only; samples are recorded on notifications.
             publishMetrics(recordSamples = false)
             scheduleMetricsTimeoutTicker()
         }
@@ -135,6 +135,7 @@ class BleSensorCoordinator @Inject constructor(
         val now = Instant.now()
         val metrics = collectMetrics(now)
         _metrics.value = metrics
+        scheduleMetricsTimeoutTicker()
         if (recordingActive && connectionForCapability(BleSensorCapability.HEART_RATE)?.heartRateAggregator?.current(now) == null) {
             sampleBuffer = sampleBuffer.withHeartRateSample(at, bpm)
         }
@@ -552,7 +553,7 @@ class BleSensorCoordinator @Inject constructor(
     }
 
     private fun scheduleMetricsTimeoutTicker() {
-        if (connections.isEmpty() || metricsTimeoutTickerScheduled) return
+        if ((connections.isEmpty() && externalHeartRate == null) || metricsTimeoutTickerScheduled) return
         metricsTimeoutTickerScheduled = true
         bleHandler.postDelayed(metricsTimeoutTicker, METRICS_TIMEOUT_PUBLISH_INTERVAL_MS)
     }

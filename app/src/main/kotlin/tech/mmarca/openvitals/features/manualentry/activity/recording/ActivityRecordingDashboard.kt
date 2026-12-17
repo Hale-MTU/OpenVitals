@@ -114,6 +114,7 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DisplayValue
+import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
 import tech.mmarca.openvitals.domain.model.BleSensorCapability
@@ -172,9 +173,13 @@ internal fun RecordingStatsTab(
             onUpdateLayout = onUpdateDashboardLayout,
         )
 
+        if (state.useLibrePodsHeartRate && state.isActive) {
+            LibrePodsHeartRateGrantPrompt(readError = state.librePodsHeartRate?.error)
+        }
+
         if (state.bleDeviceStatuses.isNotEmpty()) {
             ActivityRecordingSensorStatusCard(deviceStatuses = state.bleDeviceStatuses)
-            if (state.bleHeartRateNoSignal && state.currentHeartRateBpm == null) {
+            if (state.bleHeartRateNoSignal && state.liveHeartRateBpm(now) == null) {
                 Text(
                     text = stringResource(R.string.activity_recording_sensors_garmin_broadcast_hint),
                     style = MaterialTheme.typography.bodySmall,
@@ -215,12 +220,14 @@ internal fun recordingDashboardStats(
     val hasHeartRateSensor = state.bleDeviceStatuses.any {
         BleSensorCapability.HEART_RATE in it.capabilities
     }
-    val heartRate = state.currentHeartRateBpm?.let { unitFormatter.heartRate(it) }
+    val isLibrePodsFallback = state.librePodsHeartRateSince() != null && state.currentHeartRateBpm == null
+    val heartRate = state.liveHeartRateBpm(now)?.let { unitFormatter.heartRate(it) }
         ?: DisplayValue(
-            value = if (hasHeartRateSensor && state.bleHeartRateNoSignal) {
-                stringResource(R.string.activity_recording_sensors_no_signal_short)
-            } else {
-                waiting
+            value = when {
+                isLibrePodsFallback && state.librePodsHeartRate?.error == ScreenError.PermissionDenied -> waiting
+                isLibrePodsFallback || (hasHeartRateSensor && state.bleHeartRateNoSignal) ->
+                    stringResource(R.string.activity_recording_sensors_no_signal_short)
+                else -> waiting
             },
             unit = stringResource(R.string.unit_bpm),
         )
@@ -242,7 +249,7 @@ internal fun recordingDashboardStats(
         ),
         ActivityRecordingDashboardField.HEART_RATE to RecordingDashboardStat(
             value = heartRate,
-            label = stringResource(R.string.activity_recording_live_heart_rate),
+            label = stringResource(if (isLibrePodsFallback) R.string.librepods_name else R.string.activity_recording_live_heart_rate),
         ),
         ActivityRecordingDashboardField.CADENCE to RecordingDashboardStat(
             value = cadence?.let { unitFormatter.cadence(it.toDouble()) } ?: DisplayValue(waiting, "rpm"),

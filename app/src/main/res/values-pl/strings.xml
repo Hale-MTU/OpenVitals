@@ -1593,6 +1593,9 @@
     <string name="activity_recording_sensors_no_signal_short">Brak sygnału</string>
     <string name="activity_recording_sensors_garmin_broadcast_hint">Połączono, ale zegarek nie nadaje tętna. Na zegarku Garmin: Ustawienia → Czujniki zegarka → Tętno z nadgarstka → Nadawanie tętna, a następnie uruchom je na zegarku. Najpierw rozłącz Gadgetbridge albo użyj zamiast tego pasa piersiowego BLE.</string>
     <string name="activity_recording_sensors_recorded_title">Zarejestrowane dane z czujników</string>
+    <string name="activity_recording_librepods_body">Pokazuje tętno z LibrePods przez Health Connect podczas tego biegu, jeśli żaden inny czujnik nie przesyła danych. Te odczyty nie są zapisywane w nagraniu treningu.</string>
+    <string name="activity_recording_librepods_heart_rate_grant">Zezwól na odczyt tętna w Health Connect, aby wyświetlać pomiary z LibrePods.</string>
+    <string name="activity_recording_librepods_background_grant">Opcjonalnie: zezwól na odczyt w tle, aby pomiary z LibrePods były dostępne także przy wyłączonym ekranie lub po przełączeniu na inną aplikację.</string>
     <string name="activity_recording_live_heart_rate">Tętno</string>
     <string name="activity_recording_live_cadence">Kadencja</string>
     <string name="activity_recording_live_power">Moc</string>

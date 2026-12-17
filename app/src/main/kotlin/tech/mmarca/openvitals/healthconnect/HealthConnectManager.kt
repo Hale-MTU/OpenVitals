@@ -193,6 +193,11 @@ class HealthConnectManager @Inject constructor(
         return HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in grantedPermissions()
     }
 
+    internal suspend fun readLibrePodsHeartRate(since: Instant, now: Instant) =
+        readLibrePodsHeartRateWithAccess(supportsLibrePodsHeartRateWrites() && syncGate.isEnabled) {
+            heartReader.readLibrePodsHeartRate(since, now)
+        }
+
     /** Health Connect gives another app's route only to an app on screen that holds the route grant. */
     suspend fun readsOtherAppsRoutesNow(): Boolean =
         foregroundGate.isForeground && grantedPermissions().containsAll(routePermissions)

@@ -1264,6 +1264,9 @@
     <string name="activity_recording_sensors_no_signal_short">无信号</string>
     <string name="activity_recording_sensors_garmin_broadcast_hint">已连接，但手表未广播心率。Garmin 上：设置 → 手表传感器 → 腕式心率 → 广播心率，然后在手表上启动。先断开 Gadgetbridge，或改用 BLE 胸带。</string>
     <string name="activity_recording_sensors_recorded_title">已记录的传感器数据</string>
+    <string name="activity_recording_librepods_body">如果其他传感器未提供数据，本次跑步时将通过 Health Connect 显示 LibrePods 的心率。这些读数不会保存到锻炼记录中。</string>
+    <string name="activity_recording_librepods_heart_rate_grant">在健康连接中允许读取心率，即可显示 LibrePods 的读数。</string>
+    <string name="activity_recording_librepods_background_grant">可选：允许在后台读取，以便在屏幕关闭或切换应用时仍能获取 LibrePods 的读数。</string>
     <string name="activity_recording_live_heart_rate">心率</string>
     <string name="activity_recording_live_cadence">踏频</string>
     <string name="activity_recording_live_power">功率</string>

@@ -1124,6 +1124,9 @@
     <string name="activity_recording_sensors_no_signal_short">Sin señal</string>
     <string name="activity_recording_sensors_garmin_broadcast_hint">Conectado, pero el reloj no transmite la frecuencia cardiaca. En Garmin: Ajustes → Sensores del reloj → Frecuencia cardiaca de muñeca → Transmitir frecuencia cardiaca, luego iniciarlo en el reloj. Desconecta Gadgetbridge primero o usa un chest strap BLE.</string>
     <string name="activity_recording_sensors_recorded_title">Datos del sensor registrados</string>
+    <string name="activity_recording_librepods_body">Muestra la frecuencia cardíaca de LibrePods a través de Health Connect durante esta carrera si no hay datos de otro sensor. Estas lecturas no se guardan en la grabación del entrenamiento.</string>
+    <string name="activity_recording_librepods_heart_rate_grant">Permite leer la frecuencia cardíaca en Health Connect para mostrar las mediciones de LibrePods.</string>
+    <string name="activity_recording_librepods_background_grant">Opcional: permite la lectura en segundo plano para que las mediciones de LibrePods sigan disponibles al apagar la pantalla o cambiar de aplicación.</string>
     <string name="activity_recording_live_heart_rate">Frecuencia cardiaca</string>
     <string name="activity_recording_live_cadence">Cadencia</string>
     <string name="activity_recording_live_power">Potencia</string>

@@ -1600,6 +1600,9 @@
     <string name="activity_recording_sensors_no_signal_short">信号なし</string>
     <string name="activity_recording_sensors_garmin_broadcast_hint">接続済みですが、ウォッチが心拍数をブロードキャストしていません。Garmin の場合: 設定 → ウォッチセンサー → 手首心拍 → 心拍のブロードキャスト を有効にし、ウォッチで開始してください。先に Gadgetbridge を切断するか、代わりに BLE チェストストラップを使ってください。</string>
     <string name="activity_recording_sensors_recorded_title">記録されたセンサーデータ</string>
+    <string name="activity_recording_librepods_body">他のセンサーからデータが届かない場合、このランニング中に Health Connect 経由で LibrePods の心拍数を表示します。これらの測定値はワークアウトの記録には保存されません。</string>
+    <string name="activity_recording_librepods_heart_rate_grant">LibrePods の測定値を表示するには、ヘルスコネクトで心拍数の読み取りを許可してください。</string>
+    <string name="activity_recording_librepods_background_grant">任意：バックグラウンドでの読み取りを許可すると、画面がオフのときや別のアプリに切り替えたときも LibrePods の測定値を利用できます。</string>
     <string name="activity_recording_live_heart_rate">心拍数</string>
     <string name="activity_recording_live_cadence">ケイデンス</string>
     <string name="activity_recording_live_power">パワー</string>
