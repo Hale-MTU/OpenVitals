@@ -1,5 +1,9 @@
 package tech.mmarca.openvitals.features.activity
 
+import kotlinx.coroutines.flow.MutableSharedFlow
+import tech.mmarca.healthcalculations.model.ExerciseRouteData
+import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
+import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
 import tech.mmarca.openvitals.navigation.ACTIVITY_DETAIL_ID_ARG
 import tech.mmarca.openvitals.data.repository.contract.FakePreferences
 import androidx.lifecycle.SavedStateHandle
@@ -56,6 +60,25 @@ class ActivityDetailViewModelTest {
         assertEquals(workout, vm.uiState.value.workout)
         assertNull(vm.uiState.value.error)
         coVerify(exactly = 1) { repo.loadWorkout("activity-1") }
+    }
+
+    @Test fun `a route that was held back is shown once the copy has it`() = runTest {
+        val workout = workout(id = "activity-1")
+        val heldBack = workout.copy(route = ExerciseRouteData(status = ExerciseRouteStatus.CONSENT_REQUIRED))
+        val withRoute = workout.copy(route = ExerciseRouteData(status = ExerciseRouteStatus.DATA))
+        val repo = mockk<ActivityRepository>()
+        stubMetricSamples(repo)
+        coEvery { repo.loadWorkout("activity-1") } returnsMany listOf(heldBack, withRoute)
+        val pulls = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        val viewModel = activityDetailViewModel(repo, "activity-1", mirrorSync = mockk { every { dataChanged } returns pulls })
+        assertEquals(ExerciseRouteStatus.CONSENT_REQUIRED, viewModel.uiState.value.workout?.route?.status)
+
+        pulls.emit(Unit)
+        // A workout with its route is not loaded again by a later pull.
+        pulls.emit(Unit)
+
+        assertEquals(ExerciseRouteStatus.DATA, viewModel.uiState.value.workout?.route?.status)
+        coVerify(exactly = 2) { repo.loadWorkout("activity-1") }
     }
 
     @Test fun `initial load backfills missing averages from samples`() = runTest {
@@ -503,12 +526,14 @@ class ActivityDetailViewModelTest {
         heartRepository: HeartRepository? = null,
         markerRepository: ActivityMarkerRepository? = null,
         vitalsRepository: VitalsRepository? = null,
+        mirrorSync: MirrorSync? = null,
         preferences: FakePreferences = FakePreferences(),
     ) = ActivityDetailViewModel(
         repository = repo,
         heartRepository = heartRepository,
         markerRepository = markerRepository,
         vitalsRepository = vitalsRepository,
+        mirrorSync = mirrorSync,
         bodyProfilePreferences = preferences,
         calibrationPreferences = preferences,
         splitPreferences = preferences,

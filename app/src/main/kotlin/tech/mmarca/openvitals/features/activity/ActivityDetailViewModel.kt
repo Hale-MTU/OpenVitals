@@ -12,6 +12,7 @@ import tech.mmarca.openvitals.core.performance.DefaultDispatcherProvider
 import tech.mmarca.openvitals.core.performance.DispatcherProvider
 import tech.mmarca.openvitals.core.performance.LoadCoordinator
 import tech.mmarca.openvitals.core.performance.runCatchingCancellable
+import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
 import tech.mmarca.openvitals.data.repository.ActivityMarkerRepository
 import tech.mmarca.openvitals.data.repository.contract.RunDynamicsRepository
 import tech.mmarca.openvitals.data.repository.contract.VitalsRepository
@@ -123,6 +124,7 @@ internal class ActivityDetailViewModel @Inject constructor(
     private val coMapsNavigationRepository: CoMapsNavigationRepository? = null,
     private val runDynamicsRepository: RunDynamicsRepository? = null,
     private val vitalsRepository: VitalsRepository? = null,
+    private val mirrorSync: MirrorSync? = null,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -138,6 +140,17 @@ internal class ActivityDetailViewModel @Inject constructor(
     init {
         load()
         observeSplitDistance()
+        observeHeldBackRoute()
+    }
+
+    /** A route Health Connect held back is read again once the app is on screen with the grant: show it then. */
+    private fun observeHeldBackRoute() {
+        val sync = mirrorSync ?: return
+        viewModelScope.launch {
+            sync.dataChanged.collect {
+                if (_uiState.value.workout?.route?.status == ExerciseRouteStatus.CONSENT_REQUIRED) load()
+            }
+        }
     }
 
     fun load() {

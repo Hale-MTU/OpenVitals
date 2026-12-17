@@ -112,9 +112,9 @@ class MirrorSync @Inject internal constructor(
         when (result) {
             is MirrorPullResult.Pulled -> {
                 // Counts only: what changed is the user's.
-                Log.d(TAG, "Pulled: ${result.changesApplied} changes, ${result.windowsRead} history steps")
+                Log.d(TAG, "Pulled: ${result.changesApplied} changes, ${result.windowsRead} history steps, ${result.routesRead} routes")
                 result.medicalFailure?.let { Log.w(TAG, "Medical records not brought level", it) }
-                if (result.changesApplied > 0 || result.windowsRead > 0) changes.tryEmit(Unit)
+                if (result.changesApplied > 0 || result.windowsRead > 0 || result.routesRead > 0) changes.tryEmit(Unit)
             }
             is MirrorPullResult.Skipped -> Log.d(TAG, "Pull skipped: ${result.reason}")
             is MirrorPullResult.Stopped -> Log.w(TAG, "Pull stopped, rate limited=${result.rateLimited}", result.cause)

@@ -1,7 +1,10 @@
 package tech.mmarca.openvitals.data.mirror.sync
 
+import android.util.Log
 import androidx.health.connect.client.changes.DeletionChange
 import androidx.health.connect.client.changes.UpsertionChange
+import androidx.health.connect.client.records.ExerciseRouteResult
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.request.ChangesTokenRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
@@ -22,6 +25,7 @@ import tech.mmarca.openvitals.data.mirror.db.SyncState
 import tech.mmarca.openvitals.data.mirror.db.copyRow
 import tech.mmarca.openvitals.data.mirror.db.inTransaction
 import tech.mmarca.openvitals.data.mirror.db.toMirrorRow
+import tech.mmarca.openvitals.data.mirror.db.toRecord
 import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
 import tech.mmarca.openvitals.healthconnect.HealthConnectReaderSupport
 import tech.mmarca.openvitals.healthconnect.HealthRecordInternals
@@ -36,13 +40,15 @@ internal sealed interface MirrorPullResult {
     }
 
     /**
-     * The change log was read to its end and [windowsRead] backfill steps were taken. [medicalFailure]
-     * is why the medical records were not brought level this time, or null when they were.
+     * The change log was read to its end and [windowsRead] backfill steps were taken. [routesRead]
+     * workouts got the route Health Connect had held back. [medicalFailure] is why the medical
+     * records were not brought level this time, or null when they were.
      */
     data class Pulled(
         val changesApplied: Int,
         val windowsRead: Int,
         val backfillComplete: Boolean,
+        val routesRead: Int = 0,
         val medicalFailure: Throwable? = null,
     ) : MirrorPullResult
 
@@ -60,7 +66,8 @@ internal sealed interface MirrorPullResult {
  * 2. Reads each group's change log to its end and applies it: a record written or changed is
  *    stored, a record deleted is removed. A group without a token is given one first, so a
  *    change made while its types are being copied is not lost.
- * 3. Copies history, newest first, a step per type in turn, so every type has its recent days
+ * 3. Reads again the workouts whose route Health Connect held back ([readWithheldRoutes]).
+ * 4. Copies history, newest first, a step per type in turn, so every type has its recent days
  *    before any type goes deep. A step is saved whole when it ends: its records are stored, the
  *    records of its span Health Connect no longer has are removed, and the type's reach moves
  *    back. [windowBudget] steps at most, then the next pull goes on.
@@ -95,6 +102,7 @@ internal class MirrorPullEngine(
             applyHistoryGrant(access.historyReadGranted())
             var applied = 0
             for (group in MirrorTypeGroup.entries) applied += syncGroup(group, group.types intersect readable)
+            val routes = readWithheldRoutes(readable)
             val windows = backfill(readable)
             // The medical records are their own pull: one that fails leaves the records' pull standing.
             val medicalFailure = try {
@@ -110,7 +118,7 @@ internal class MirrorPullEngine(
             val complete = isComplete(readable)
             state.putMeta(MirrorMetaEntity(MetaComplete, if (complete) "1" else "0"))
             state.putMeta(MirrorMetaEntity(MetaLastPull, nowMillis().toString()))
-            MirrorPullResult.Pulled(applied, windows, backfillComplete = complete, medicalFailure = medicalFailure)
+            MirrorPullResult.Pulled(applied, windows, backfillComplete = complete, routesRead = routes, medicalFailure = medicalFailure)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Throwable) {
@@ -240,6 +248,7 @@ internal class MirrorPullEngine(
                     changedKeys(records.keysByHcIdsChunked(merged.mapNotNull { it.hcId }))
                     records.upsert(merged)
                     changed(merged)
+                    noteWithheldRoutes(response.changes.filterIsInstance<UpsertionChange>().map { it.record })
                 }
                 if (deleted.isNotEmpty()) {
                     changedKeys(records.keysByHcIdsChunked(deleted))
@@ -256,6 +265,86 @@ internal class MirrorPullEngine(
             if (!response.hasMore) return applied
         }
     }
+
+    /**
+     * Remembers how far back a workout with its route held back reaches. Health Connect shows another
+     * app's route only to an app on screen that holds the route grant, so a pull in the background,
+     * or before the grant, stores the workout without it, and the change log does not name it again.
+     */
+    private suspend fun noteWithheldRoutes(read: List<Record>) {
+        val earliest = read.filter { it.isRouteWithheld() }.minOfOrNull { HealthRecordInternals.startTime(it).toEpochMilli() } ?: return
+        // No note yet: the whole copy is still to be looked through.
+        val noted = state.meta(MetaRoutesWithheldFrom) ?: return
+        val from = minOf(noted.toLongOrNull() ?: Long.MAX_VALUE, earliest)
+        state.putMeta(MirrorMetaEntity(MetaRoutesWithheldFrom, from.toString()))
+    }
+
+    /**
+     * Reads again the workouts stored without a route Health Connect held back, now that it would
+     * give it: newest first, a window of sessions a call, at most [RouteWindowBudget] calls a pull.
+     * Returns how many got their route. A failure other than a refusal leaves them for the next pull.
+     */
+    private suspend fun readWithheldRoutes(readable: Set<MirrorRecordType>): Int {
+        if (MirrorRecordType.ExerciseSession !in readable) return 0
+        val noted = state.meta(MetaRoutesWithheldFrom)
+        if (noted == NoRoutesWithheld || !access.readsOtherAppsRoutesNow()) return 0
+        return try {
+            rereadRoutes(withheldSessions(noted?.toLongOrNull() ?: Long.MIN_VALUE))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Throwable) {
+            if (HealthConnectRateLimitBackoff.isRateLimitFailure(failure)) throw failure
+            Log.w(TAG, "Held back routes not read", failure)
+            0
+        }
+    }
+
+    private suspend fun rereadRoutes(withheld: Map<String, Long>): Int {
+        val type = MirrorRecordType.ExerciseSession
+        var left = withheld.values.toList()
+        var earliestLeft = Long.MAX_VALUE
+        var found = 0
+        var windows = 0
+        while (left.isNotEmpty() && windows < RouteWindowBudget && !backoffActive()) {
+            val newest = left.first()
+            val from = newest - type.backfillWindowDays * DayMillis
+            val read = read(type, TimeRangeFilter.between(Instant.ofEpochMilli(from), Instant.ofEpochMilli(newest + 1)))
+                .filter { it.metadata.id in withheld }
+            val (still, given) = read.partition { it.isRouteWithheld() }
+            if (given.isNotEmpty()) database.inTransaction { records.upsert(incoming(given.map { it.toMirrorRow() })) }
+            found += given.size
+            // Still held back: the app left the screen meanwhile. One not returned is out of reach, and not asked again.
+            still.forEach { earliestLeft = minOf(earliestLeft, HealthRecordInternals.startTime(it).toEpochMilli()) }
+            left = left.dropWhile { it >= from }
+            windows++
+        }
+        left.lastOrNull()?.let { earliestLeft = minOf(earliestLeft, it) }
+        val note = if (earliestLeft == Long.MAX_VALUE) NoRoutesWithheld else earliestLeft.toString()
+        state.putMeta(MirrorMetaEntity(MetaRoutesWithheldFrom, note))
+        return found
+    }
+
+    /** Other apps' workouts from [fromMillis] on that the copy holds with their route held back: id to start, newest first. */
+    private suspend fun withheldSessions(fromMillis: Long): Map<String, Long> {
+        val out = LinkedHashMap<String, Long>()
+        var beforeMillis = Long.MAX_VALUE
+        var beforeRowId = Long.MAX_VALUE
+        while (true) {
+            val page = records.pageDescending(
+                MirrorRecordType.ExerciseSession.code, fromMillis, Long.MAX_VALUE, beforeMillis, beforeRowId, RouteScanPage,
+            )
+            for (row in page) {
+                val id = row.hcId ?: continue
+                if (row.originPackage != access.ownPackage && row.toRecord().isRouteWithheld()) out[id] = row.startMillis
+            }
+            if (page.size < RouteScanPage) return out
+            beforeMillis = page.last().startMillis
+            beforeRowId = page.last().rowId
+        }
+    }
+
+    private fun Record.isRouteWithheld(): Boolean =
+        this is ExerciseSessionRecord && exerciseRouteResult is ExerciseRouteResult.ConsentRequired
 
     /** Types not copied yet start from nothing. Types already copied keep their reach. */
     private suspend fun startCoverage(types: Set<MirrorRecordType>) {
@@ -370,6 +459,7 @@ internal class MirrorPullEngine(
         val seen = rows.mapNotNull { it.hcId }.toHashSet()
         database.inTransaction {
             incoming(rows).chunked(UpsertChunk).forEach { records.upsert(it) }
+            noteWithheldRoutes(read)
             removeGone(type, fromMillis, toMillis, seen)
             aggregates?.recordsCopied(type, fromMillis, maxOf(toMillis, rows.maxOfOrNull { it.endMillis } ?: toMillis))
             state.putTypeState(MirrorTypeStateEntity(type.code, fromMillis, complete = false))
@@ -444,12 +534,23 @@ internal class MirrorPullEngine(
 
     companion object {
         const val DefaultWindowBudget = 60
+        private const val TAG = "MirrorPullEngine"
+
+        /** Calls a pull may spend on held back routes; the rest wait for the next. */
+        private const val RouteWindowBudget = 24
+
+        /** Workouts looked through at a time: one with its route is large. */
+        private const val RouteScanPage = 50
         private const val ReadPageSize = 1_000
         private const val UpsertChunk = 500
         private const val DayMillis = 24L * 60 * 60 * 1000
         private const val MetaLastPull = "last_pull_millis"
         private const val MetaHistoryRead = "history_read"
         private const val MetaComplete = "history_complete"
+
+        /** The start of the earliest workout with its route held back, or [NoRoutesWithheld]. Absent: not looked yet. */
+        private const val MetaRoutesWithheldFrom = "routes_withheld_from"
+        private const val NoRoutesWithheld = "none"
     }
 }
 

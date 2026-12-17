@@ -1,10 +1,15 @@
 package tech.mmarca.openvitals.data.mirror.sync
 
 import android.util.Log
+import androidx.health.connect.client.changes.UpsertionChange
+import androidx.health.connect.client.records.ExerciseRouteResult
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.response.ChangesResponse
+import androidx.health.connect.client.response.ReadRecordsResponse
 import androidx.health.connect.client.testing.FakeHealthConnectClient
 import androidx.health.connect.client.time.TimeRangeFilter
 import com.google.common.truth.Truth.assertThat
@@ -27,6 +32,7 @@ import tech.mmarca.openvitals.healthconnect.HealthConnectCallCounters
 import tech.mmarca.openvitals.healthconnect.HealthConnectDiagnostics
 import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
 import tech.mmarca.openvitals.healthconnect.HealthConnectReaderSupport
+import tech.mmarca.openvitals.healthconnect.HealthRecordInternals
 import java.time.Instant
 import kotlin.reflect.KClass
 
@@ -43,6 +49,7 @@ class MirrorPullEngineTest {
         budget: Int = 10_000,
         healthConnect: androidx.health.connect.client.HealthConnectClient = source,
         nowMillis: () -> Long = System::currentTimeMillis,
+        access: MirrorAccess = this.access,
     ) = MirrorPullEngine(
         database = database,
         support = HealthConnectReaderSupport(
@@ -301,6 +308,100 @@ class MirrorPullEngineTest {
         assertThat(result.medicalFailure).isInstanceOf(SecurityException::class.java)
         assertThat(result.backfillComplete).isTrue()
         assertThat(engine.lastPullMillis()).isNotNull()
+        assertCopyMatchesSource()
+    }
+
+    /**
+     * Health Connect as it is for an app off screen, or without the route grant: another app's
+     * workout comes with its route held back, from a read and from the change log alike.
+     */
+    private inner class RouteHoldingClient : androidx.health.connect.client.HealthConnectClient by source {
+        private fun <T : Record> seen(record: T): T {
+            if (access.routes || record !is ExerciseSessionRecord) return record
+            @Suppress("UNCHECKED_CAST")
+            return MirrorSampleRecords.exerciseSession(ExerciseRouteResult.ConsentRequired(), record.metadata) as T
+        }
+
+        var sessionReads = 0
+
+        override suspend fun <T : Record> readRecords(request: ReadRecordsRequest<T>): ReadRecordsResponse<T> {
+            if (request.recordType == ExerciseSessionRecord::class) sessionReads++
+            val response = source.readRecords(request)
+            return HealthRecordInternals.readRecordsResponse(response.records.map(::seen), response.pageToken)
+        }
+
+        override suspend fun getChanges(changesToken: String): ChangesResponse {
+            val response = source.getChanges(changesToken)
+            val changes = response.changes.map { if (it is UpsertionChange) UpsertionChange(seen(it.record)) else it }
+            return ChangesResponse(changes, response.nextChangesToken, response.hasMore, response.changesTokenExpired)
+        }
+    }
+
+    private fun walk(id: String) =
+        MirrorSampleRecords.exerciseSession(metadata = MirrorSampleRecords.metadata(clientRecordId = id))
+
+    private suspend fun copiedRoutes() = everything(mirror, ExerciseSessionRecord::class).map { it.exerciseRouteResult }
+
+    @Test
+    fun `a workout pulled in the background gets its route at the next pull on screen`() = runTest {
+        val healthConnect = RouteHoldingClient()
+        val engine = engine(healthConnect = healthConnect)
+        engine.pull()
+        access.routes = false
+        seed(listOf(walk("walk")))
+        engine.pull()
+        assertThat(copiedRoutes().single()).isInstanceOf(ExerciseRouteResult.ConsentRequired::class.java)
+
+        access.routes = true
+        val result = engine.pull() as MirrorPullResult.Pulled
+
+        assertThat(result.routesRead).isEqualTo(1)
+        assertCopyMatchesSource()
+    }
+
+    @Test
+    fun `a copy made before held back routes were noted gets them too`() = runTest {
+        access.routes = false
+        seed(listOf(walk("walk")))
+        val engine = engine(healthConnect = RouteHoldingClient())
+        engine.pull()
+        database.stateDao().deleteMeta("routes_withheld_from")
+
+        access.routes = true
+
+        assertThat((engine.pull() as MirrorPullResult.Pulled).routesRead).isEqualTo(1)
+        assertThat(copiedRoutes().single()).isInstanceOf(ExerciseRouteResult.Data::class.java)
+    }
+
+    @Test
+    fun `with every route read, a pull asks for no workout again`() = runTest {
+        seed(listOf(walk("walk")))
+        val healthConnect = RouteHoldingClient()
+        val engine = engine(healthConnect = healthConnect)
+        engine.pull()
+        engine.pull()
+        val before = healthConnect.sessionReads
+
+        assertThat((engine.pull() as MirrorPullResult.Pulled).routesRead).isEqualTo(0)
+
+        assertThat(healthConnect.sessionReads).isEqualTo(before)
+    }
+
+    @Test
+    fun `a route still held back is asked for again at the next pull`() = runTest {
+        access.routes = false
+        seed(listOf(walk("walk")))
+        val healthConnect = RouteHoldingClient()
+        // The app left the screen between the check and the read.
+        val leaving = object : MirrorAccess by access {
+            override suspend fun readsOtherAppsRoutesNow() = true
+        }
+        engine(healthConnect = healthConnect, access = leaving).pull()
+        assertThat(copiedRoutes().single()).isInstanceOf(ExerciseRouteResult.ConsentRequired::class.java)
+
+        access.routes = true
+        engine(healthConnect = healthConnect).pull()
+
         assertCopyMatchesSource()
     }
 }
