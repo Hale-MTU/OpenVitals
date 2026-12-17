@@ -41,16 +41,16 @@ Five kinds:
 
 A schedule with dose days has one or more times of day, each with its own amount. Times follow the phone's clock.
 
-Tracking starts when a medication is added: a morning dose is not shown as missed on the afternoon the medication was typed in. A change to the schedule applies from the minute it is saved and leaves the past as it was, so the doses that were due before the change are still the ones the old schedule asked for.
+Tracking starts when a medication is added: a morning dose is not shown as missed on the afternoon the medication was typed in. It is still shown that day, marked **Before you added it**, so a dose taken before the medication was typed in can be logged. Left alone it is neither counted nor reminded of. A change to the schedule applies from the minute it is saved and leaves the past as it was, so the doses that were due before the change are still the ones the old schedule asked for.
 
 ## The Day
 
 The medications screen opens on today.
 
-- Doses are grouped by time. Each has **Taken** and **Skip**, and once something was said of it, **Undo**.
+- Doses are grouped by time. Each has **Taken** and **Skip**, and once something was said of it, **Undo**. **Taken** on today's dose records the moment of the tap. On an earlier day's dose, or on one due before the medication was added, it records the time the dose was due: the tap only says so later.
 - A time with more than one open dose offers **Log all as taken**.
 - The clock button beside a dose logs it as taken at another time or with another amount, and corrects one already logged. A time still ahead is not accepted. Only a time is asked for, and the day is worked out: last night's dose taken after midnight keeps its day.
-- A medication taken as needed has **Log dose**, as many times as it is taken, and the same clock button.
+- A medication taken as needed has **Log dose**, as many times as it is taken, and the same clock button. On an earlier day, **Log dose** asks for the time.
 - Earlier days are reached with the date controls, to fix a log.
 
 A dose that came due with nothing said of it reads **Not logged**. Nothing stores a miss: a dose is not logged until it is.

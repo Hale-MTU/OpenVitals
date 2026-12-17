@@ -4160,6 +4160,7 @@
     <string name="medications_skipped">Pominięto</string>
     <string name="medications_not_logged">Nie zapisano</string>
     <string name="medications_upcoming">Nadchodzi</string>
+    <string name="medications_before_added">Przed dodaniem</string>
     <string name="medications_undo">Cofnij</string>
     <string name="medications_log_dose">Zapisz dawkę</string>
     <string name="medications_also_logged">Zapisane dodatkowo</string>

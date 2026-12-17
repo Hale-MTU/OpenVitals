@@ -4072,6 +4072,7 @@
     <string name="medications_skipped">Ausgelassen</string>
     <string name="medications_not_logged">Nicht eingetragen</string>
     <string name="medications_upcoming">Anstehend</string>
+    <string name="medications_before_added">Vor dem Hinzufügen</string>
     <string name="medications_undo">Rückgängig</string>
     <string name="medications_log_dose">Dosis eintragen</string>
     <string name="medications_also_logged">Außerdem eingetragen</string>

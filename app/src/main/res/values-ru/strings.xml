@@ -4161,6 +4161,7 @@
     <string name="medications_skipped">Пропущено</string>
     <string name="medications_not_logged">Не отмечено</string>
     <string name="medications_upcoming">Предстоит</string>
+    <string name="medications_before_added">До добавления</string>
     <string name="medications_undo">Отменить</string>
     <string name="medications_log_dose">Отметить приём</string>
     <string name="medications_also_logged">Отмечено дополнительно</string>

@@ -4069,6 +4069,7 @@
     <string name="medications_skipped">Overgeslagen</string>
     <string name="medications_not_logged">Niet gelogd</string>
     <string name="medications_upcoming">Binnenkort</string>
+    <string name="medications_before_added">Voor het toevoegen</string>
     <string name="medications_undo">Ongedaan maken</string>
     <string name="medications_log_dose">Een dosis loggen</string>
     <string name="medications_also_logged">Ook gelogd</string>

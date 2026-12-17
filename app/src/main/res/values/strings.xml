@@ -4134,6 +4134,7 @@
     <string name="medications_skipped">Skipped</string>
     <string name="medications_not_logged">Not logged</string>
     <string name="medications_upcoming">Upcoming</string>
+    <string name="medications_before_added">Before you added it</string>
     <string name="medications_undo">Undo</string>
     <string name="medications_log_dose">Log a dose</string>
     <string name="medications_also_logged">Also logged</string>

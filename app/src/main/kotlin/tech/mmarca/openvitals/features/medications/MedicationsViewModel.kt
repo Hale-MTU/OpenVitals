@@ -36,6 +36,7 @@ import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
 import tech.mmarca.openvitals.data.repository.contract.suppliesLeft
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.DoseSlot
+import tech.mmarca.openvitals.domain.medication.DoseStanding
 import tech.mmarca.openvitals.domain.medication.DoseStatus
 import tech.mmarca.openvitals.domain.medication.takenMoment
 import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderSettings
@@ -199,14 +200,15 @@ class MedicationsViewModel(
         return _uiState.value.selectedDate.atTime(time).atZone(now.zone).takeUnless { it.isAfter(now) }
     }
 
+    fun isToday(date: LocalDate): Boolean = date == clock().toLocalDate()
+
     /**
-     * A dose of a medication taken when needed, on the day shown. On today it is taken now; on a
-     * day before, at this time of that day, unless the user gives the time with [logAsNeededAt].
+     * A dose of a medication taken when needed, taken now. Only today's: on a day before, the
+     * screen asks for the time and logs it with [logAsNeededAt].
      */
     fun logAsNeeded(row: AsNeededRow) {
-        val now = clock()
-        val date = _uiState.value.selectedDate
-        logAsNeeded(row, if (date == now.toLocalDate()) now else date.atTime(now.toLocalTime()).atZone(now.zone), row.offeredQuantity)
+        if (!isToday(_uiState.value.selectedDate)) return
+        logAsNeeded(row, clock(), row.offeredQuantity)
     }
 
     /** A dose taken as needed at [time] on the day shown, with [quantity]. */
@@ -259,7 +261,7 @@ class MedicationsViewModel(
 
     private fun say(dose: MedicationDoseRow, status: DoseStatus) {
         val now = clock()
-        val taken = status == DoseStatus.TAKEN
+        val takenAt = if (status == DoseStatus.TAKEN) takenOnTap(dose, now) else null
         write(
             DoseLog(
                 medicationId = dose.medicationId,
@@ -267,11 +269,22 @@ class MedicationsViewModel(
                 date = dose.date,
                 status = status,
                 updatedAt = now.toInstant(),
-                quantity = dose.quantity.takeIf { taken },
-                takenAt = now.toInstant().takeIf { taken },
-                zoneOffsetSeconds = now.offset.totalSeconds.takeIf { taken },
+                quantity = dose.quantity.takeIf { takenAt != null },
+                takenAt = takenAt?.toInstant(),
+                zoneOffsetSeconds = takenAt?.offset?.totalSeconds,
             ),
         )
+    }
+
+    /**
+     * When a dose marked taken with one tap was taken. Today's was taken now. One of an earlier
+     * day, or one due before its medication was added, was taken when it was due: the tap only
+     * says so later, and a supply counted since must not lose it.
+     */
+    private fun takenOnTap(dose: MedicationDoseRow, now: ZonedDateTime): ZonedDateTime {
+        val due = dose.time?.takeIf { dose.scheduled }?.let(dose.date::atTime) ?: return now
+        val afterTheFact = dose.standing == DoseStanding.EARLY || dose.date.isBefore(now.toLocalDate())
+        return if (afterTheFact) due.atZone(now.zone) else now
     }
 
     /**

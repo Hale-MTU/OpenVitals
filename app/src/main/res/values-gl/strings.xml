@@ -4143,6 +4143,7 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medications_skipped">Omitida</string>
     <string name="medications_not_logged">Sen rexistrar</string>
     <string name="medications_upcoming">Pendente</string>
+    <string name="medications_before_added">Antes de engadilo</string>
     <string name="medications_undo">Desfacer</string>
     <string name="medications_log_dose">Rexistrar unha toma</string>
     <string name="medications_also_logged">Tamén rexistradas</string>

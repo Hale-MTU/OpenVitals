@@ -4129,6 +4129,7 @@
     <string name="medications_skipped">スキップ済み</string>
     <string name="medications_not_logged">未記録</string>
     <string name="medications_upcoming">予定</string>
+    <string name="medications_before_added">追加前</string>
     <string name="medications_undo">元に戻す</string>
     <string name="medications_log_dose">服用を記録</string>
     <string name="medications_also_logged">ほかに記録した服用</string>

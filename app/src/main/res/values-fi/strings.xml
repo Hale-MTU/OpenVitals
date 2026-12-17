@@ -4072,6 +4072,7 @@
     <string name="medications_skipped">Ohitettu</string>
     <string name="medications_not_logged">Kirjaamatta</string>
     <string name="medications_upcoming">Tulossa</string>
+    <string name="medications_before_added">Ennen lisäämistä</string>
     <string name="medications_undo">Kumoa</string>
     <string name="medications_log_dose">Kirjaa annos</string>
     <string name="medications_also_logged">Lisäksi kirjattu</string>

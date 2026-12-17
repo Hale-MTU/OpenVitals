@@ -37,7 +37,8 @@ data class MedicationDoseRow(
     val color: String? = null,
 ) {
     /** Nothing has been said of it yet. */
-    val isOpen: Boolean get() = standing == DoseStanding.NOT_LOGGED || standing == DoseStanding.UPCOMING
+    val isOpen: Boolean
+        get() = standing == DoseStanding.NOT_LOGGED || standing == DoseStanding.UPCOMING || standing == DoseStanding.EARLY
 }
 
 /** The doses due at one time of the day. */

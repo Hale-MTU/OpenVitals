@@ -4116,6 +4116,7 @@
     <string name="medications_skipped">Omitida</string>
     <string name="medications_not_logged">Sin registrar</string>
     <string name="medications_upcoming">Pendiente</string>
+    <string name="medications_before_added">Antes de añadirlo</string>
     <string name="medications_undo">Deshacer</string>
     <string name="medications_log_dose">Registrar una toma</string>
     <string name="medications_also_logged">También registradas</string>

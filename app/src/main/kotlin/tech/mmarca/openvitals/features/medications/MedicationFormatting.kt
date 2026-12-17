@@ -65,6 +65,7 @@ internal val DoseStanding.labelRes: Int
         DoseStanding.SKIPPED -> R.string.medications_skipped
         DoseStanding.NOT_LOGGED -> R.string.medications_not_logged
         DoseStanding.UPCOMING -> R.string.medications_upcoming
+        DoseStanding.EARLY -> R.string.medications_before_added
     }
 
 /** An amount in the locale's numbers, without a trailing zero: 2, or 0.5 with the locale's decimal mark. */

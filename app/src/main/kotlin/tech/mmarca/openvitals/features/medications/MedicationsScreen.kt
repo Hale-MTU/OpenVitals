@@ -82,7 +82,8 @@ fun MedicationsScreen(
             onSkip = viewModel::skip,
             onUndo = viewModel::undo,
             onTakeAll = viewModel::takeAll,
-            onLogAsNeeded = viewModel::logAsNeeded,
+            // On a day before today the time is the user's to give: none is guessed for it.
+            onLogAsNeeded = { row -> if (viewModel.isToday(state.selectedDate)) viewModel.logAsNeeded(row) else entry = DoseEntryTarget.AsNeeded(row) },
             onLogOther = { entry = it },
             onOpenMedication = onOpenMedication,
             onExportList = onExportList,

@@ -291,6 +291,21 @@ class MedicationReminderPlannerTest {
     }
 
     @Test
+    fun `a dose due before its medication was added is neither prompted nor counted as missed`() {
+        val tuesday = day("2026-03-10")
+        val added = MedicationPlan(
+            medication("met", start = tuesday).copy(name = "Metformin"),
+            listOf(firstSchedule(tuesday, ScheduleRule.Daily, listOf(at("08:00"), at("20:00")), now = java.time.LocalDateTime.parse("2026-03-10T09:00"))),
+        )
+
+        val plan = Phone(listOf(added)).at("2026-03-10T09:01")
+
+        assertThat(plan.prompts).isEmpty()
+        assertThat(plan.writes).isEmpty()
+        assertThat(plan.nextEventAt).isEqualTo(instant("2026-03-10T20:00"))
+    }
+
+    @Test
     fun `a time the clock skips is announced when it is due, and the look before it wakes for it`() {
         val night = plan(ScheduleRule.Daily, at("02:30"))
         val phone = Phone(listOf(night), since = "2026-03-29T00:00")

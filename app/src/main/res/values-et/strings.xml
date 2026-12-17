@@ -4072,6 +4072,7 @@
     <string name="medications_skipped">Vahele jäetud</string>
     <string name="medications_not_logged">Kirja panemata</string>
     <string name="medications_upcoming">Tulekul</string>
+    <string name="medications_before_added">Enne lisamist</string>
     <string name="medications_undo">Võta tagasi</string>
     <string name="medications_log_dose">Pane annus kirja</string>
     <string name="medications_also_logged">Lisaks kirja pandud</string>

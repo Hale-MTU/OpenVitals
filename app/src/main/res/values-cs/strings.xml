@@ -4160,6 +4160,7 @@
     <string name="medications_skipped">Vynecháno</string>
     <string name="medications_not_logged">Nezapsáno</string>
     <string name="medications_upcoming">Čeká</string>
+    <string name="medications_before_added">Před přidáním</string>
     <string name="medications_undo">Vrátit zpět</string>
     <string name="medications_log_dose">Zapsat dávku</string>
     <string name="medications_also_logged">Zapsáno navíc</string>

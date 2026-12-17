@@ -43,8 +43,12 @@ fun takenMoment(due: LocalDateTime, time: LocalTime): LocalDateTime {
 
 private const val EarliestHoursBefore = 6L
 
-/** How a dose stands. A missed dose is one that came due and has no log; nothing stores a miss. */
-enum class DoseStanding { TAKEN, SKIPPED, NOT_LOGGED, UPCOMING }
+/**
+ * How a dose stands. A missed dose is one that came due and has no log; nothing stores a miss.
+ * [EARLY] is a dose of the day a medication was added, due before it was: it can be logged, and
+ * left alone it is neither missed nor counted.
+ */
+enum class DoseStanding { TAKEN, SKIPPED, NOT_LOGGED, UPCOMING, EARLY }
 
 /**
  * One dose on a day. [slot] is when it was due, null for one that was not scheduled. [quantity] is
@@ -75,7 +79,8 @@ data class PeriodCounts(val taken: Int = 0, val skipped: Int = 0, val notLogged:
 /**
  * The doses of each day from [from] to [to], both included, in the order of the day. Every dose
  * the schedules make due is there, with what was logged for it; one still ahead of [now] is
- * upcoming, and one that has come due without a log is not logged. A log that matches no due
+ * upcoming, and one that has come due without a log is not logged. The doses due on the day a
+ * medication was added, before it was, are there too, as early ones. A log that matches no due
  * dose is there too: a dose taken as needed, or one logged for a time since removed from the
  * schedule, which stays taken. A log taken back with nothing due behind it is not.
  */
@@ -88,7 +93,10 @@ fun dayDoses(
 ): Map<LocalDate, List<DayDose>> {
     val logged = logs.associateBy { it.medicationId to it.slot }
     val matched = mutableSetOf<Pair<String, String>>()
-    val due = plans.flatMap { it.occurrences(from, to) }.map { occurrence ->
+    val occurrences = plans.flatMap { plan ->
+        plan.occurrences(from, to).map { it to false } + plan.earlyOccurrences(from, to).map { it to true }
+    }
+    val due = occurrences.map { (occurrence, early) ->
         val key = occurrence.medicationId to occurrence.slot.key
         val log = logged[key]?.also { matched += key }
         DayDose(
@@ -98,7 +106,11 @@ fun dayDoses(
             standing = when (log?.status) {
                 DoseStatus.TAKEN -> DoseStanding.TAKEN
                 DoseStatus.SKIPPED -> DoseStanding.SKIPPED
-                DoseStatus.CLEARED, null -> if (occurrence.slot.at.isAfter(now)) DoseStanding.UPCOMING else DoseStanding.NOT_LOGGED
+                DoseStatus.CLEARED, null -> when {
+                    early -> DoseStanding.EARLY
+                    occurrence.slot.at.isAfter(now) -> DoseStanding.UPCOMING
+                    else -> DoseStanding.NOT_LOGGED
+                }
             },
             quantity = log?.takeIf { it.status == DoseStatus.TAKEN }?.quantity ?: occurrence.quantity,
             scheduled = true,
@@ -124,7 +136,7 @@ fun dayDoses(
         .mapValues { (_, doses) -> doses.sortedWith(compareBy<DayDose, LocalTime?>(nullsLast()) { it.time }.thenBy { it.medicationId }.thenBy { it.slotKey }) }
 }
 
-/** The counts of each day that has a dose to count. A dose still ahead is in none of them. */
+/** The counts of each day that has a dose to count. A dose still ahead, or an early one left alone, is in none of them. */
 fun doseCounts(
     plans: List<MedicationPlan>,
     logs: List<DoseLog>,

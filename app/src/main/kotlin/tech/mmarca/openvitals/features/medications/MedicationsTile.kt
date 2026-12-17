@@ -54,7 +54,7 @@ internal fun medicationsTile(plans: List<MedicationPlan>, logs: List<DoseLog>, n
             DoseStanding.TAKEN -> counts.copy(taken = counts.taken + 1)
             DoseStanding.SKIPPED -> counts.copy(skipped = counts.skipped + 1)
             DoseStanding.NOT_LOGGED -> counts.copy(notLogged = counts.notLogged + 1)
-            DoseStanding.UPCOMING -> counts
+            DoseStanding.UPCOMING, DoseStanding.EARLY -> counts
         }
     }
     // A dose of tonight taken early is no longer the next one. Past tomorrow nothing is logged yet, so the schedule alone says.

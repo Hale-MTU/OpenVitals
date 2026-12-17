@@ -4113,6 +4113,7 @@
     <string name="medications_skipped">Saltata</string>
     <string name="medications_not_logged">Non registrata</string>
     <string name="medications_upcoming">In arrivo</string>
+    <string name="medications_before_added">Prima di aggiungerlo</string>
     <string name="medications_undo">Annulla</string>
     <string name="medications_log_dose">Registra una dose</string>
     <string name="medications_also_logged">Registrate anche</string>

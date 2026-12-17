@@ -13,9 +13,12 @@ import tech.mmarca.openvitals.data.repository.contract.FakeMedicationPreferences
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.DoseStanding
 import tech.mmarca.openvitals.domain.medication.DoseStatus
+import tech.mmarca.openvitals.domain.medication.Medication
+import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.PeriodCounts
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.archived
+import tech.mmarca.openvitals.domain.medication.firstSchedule
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Now
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Today
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Zone
@@ -106,6 +109,26 @@ class MedicationsViewModelTest {
     }
 
     @Test
+    fun `one tap on a dose of a day before, or on one due before its medication was added, says it was taken when due`() = runTest {
+        // Added half an hour ago, after its 08:00 dose.
+        repository.stored["d3"] = MedicationPlan(
+            Medication(id = "d3", name = "Vitamin D3", startDate = Today, createdAt = Now.toInstant(), updatedAt = Now.toInstant()),
+            listOf(firstSchedule(Today, ScheduleRule.Daily, listOf(at("08:00")), now = Now.toLocalDateTime().minusMinutes(30))),
+        )
+        val viewModel = viewModel()
+        val early = viewModel.dose("d3", "08:00")
+
+        viewModel.take(early)
+        viewModel.selectDay(Today.minusDays(1))
+        viewModel.take(viewModel.dose("met", "20:00"))
+
+        assertThat(early.standing).isEqualTo(DoseStanding.EARLY)
+        assertThat(repository.logs.getValue("d3" to "2026-03-10T08:00").takenAt).isEqualTo(Today.atTime(8, 0).atZone(Zone).toInstant())
+        assertThat(repository.logs.getValue("met" to "2026-03-09T20:00").takenAt)
+            .isEqualTo(Today.minusDays(1).atTime(20, 0).atZone(Zone).toInstant())
+    }
+
+    @Test
     fun `a skip says nothing was taken, and undo takes back either word and leaves the row`() = runTest {
         val viewModel = viewModel()
 
@@ -139,14 +162,14 @@ class MedicationsViewModelTest {
 
         viewModel.logAsNeeded(row)
         viewModel.logAsNeeded(row)
+        // A day before has no "now": the screen asks for the time there, and one tap writes nothing.
         viewModel.selectDay(Today.minusDays(1))
         viewModel.logAsNeeded(viewModel.uiState.value.display.asNeeded.single())
 
-        assertThat(repository.logs.keys.map { it.second }).containsExactly("x-id-1", "x-id-2", "x-id-3").inOrder()
-        assertThat(repository.logs.values.map { it.date }).containsExactly(Today, Today, Today.minusDays(1)).inOrder()
+        assertThat(repository.logs.keys.map { it.second }).containsExactly("x-id-1", "x-id-2").inOrder()
+        assertThat(repository.logs.values.map { it.date }).containsExactly(Today, Today)
         assertThat(repository.logs.values.map { it.quantity }.distinct()).containsExactly(2.0)
-        // A dose logged for a day before is given this time of that day.
-        assertThat(repository.logs.values.last().takenAt).isEqualTo(Now.minusDays(1).toInstant())
+        assertThat(repository.logs.values.map { it.takenAt }.distinct()).containsExactly(Now.toInstant())
         viewModel.selectDay(Today)
         assertThat(viewModel.uiState.value.display.asNeeded.single().takenCount).isEqualTo(2)
         assertThat(viewModel.uiState.value.display.beside.map { it.scheduled }).containsExactly(false, false)

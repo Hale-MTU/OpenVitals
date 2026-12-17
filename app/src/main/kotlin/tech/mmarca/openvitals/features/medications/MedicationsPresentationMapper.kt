@@ -144,6 +144,6 @@ internal object MedicationsPresentationMapper {
         DoseStanding.TAKEN -> PeriodCounts(taken = 1)
         DoseStanding.SKIPPED -> PeriodCounts(skipped = 1)
         DoseStanding.NOT_LOGGED -> PeriodCounts(notLogged = 1)
-        DoseStanding.UPCOMING -> PeriodCounts()
+        DoseStanding.UPCOMING, DoseStanding.EARLY -> PeriodCounts()
     }
 }

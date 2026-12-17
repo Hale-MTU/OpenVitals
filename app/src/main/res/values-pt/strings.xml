@@ -4110,6 +4110,7 @@
     <string name="medications_skipped">Ignorada</string>
     <string name="medications_not_logged">Sem registo</string>
     <string name="medications_upcoming">Por tomar</string>
+    <string name="medications_before_added">Antes de o adicionar</string>
     <string name="medications_undo">Anular</string>
     <string name="medications_log_dose">Registar uma toma</string>
     <string name="medications_also_logged">Também registadas</string>
