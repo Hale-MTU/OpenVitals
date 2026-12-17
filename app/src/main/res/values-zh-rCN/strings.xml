@@ -4014,6 +4014,7 @@
     <string name="watch_workout_switch_title">在 %1$s 上记录</string>
     <string name="watch_workout_switch_body">手表记录这次锻炼（有 GPS 时使用 GPS），OpenWatch 将其保存到 Health Connect。此应用仅负责控制。</string>
     <string name="watch_workout_running_hint">关闭此应用后，手表会继续记录。可在此处或手表上暂停或结束。</string>
+    <string name="watch_workout_running_no_gps">手表尚无 GPS。请在手表上打开 OpenWatch，并在手表上确认位置信息已开启且允许 OpenWatch 使用。</string>
     <string name="watch_workout_phase_starting">正在手表上开始…</string>
     <string name="watch_workout_phase_recording">正在手表上记录</string>
     <string name="watch_workout_phase_paused">已暂停</string>

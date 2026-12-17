@@ -4021,6 +4021,7 @@
     <string name="watch_workout_switch_title">Opnemen op %1$s</string>
     <string name="watch_workout_switch_body">Het horloge neemt deze training op, met GPS als het dat heeft, en OpenWatch slaat hem op in Health Connect. Deze app bedient hem alleen.</string>
     <string name="watch_workout_running_hint">Het horloge blijft opnemen als je deze app sluit. Pauzeer of beëindig hier of op het horloge.</string>
+    <string name="watch_workout_running_no_gps">Het horloge heeft nog geen GPS. Open OpenWatch op het horloge en controleer daar of locatie aan staat en of OpenWatch die mag gebruiken.</string>
     <string name="watch_workout_phase_starting">Starten op je horloge…</string>
     <string name="watch_workout_phase_recording">Opnemen op je horloge</string>
     <string name="watch_workout_phase_paused">Gepauzeerd</string>

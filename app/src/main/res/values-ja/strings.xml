@@ -4081,6 +4081,7 @@
     <string name="watch_workout_switch_title">%1$s で記録</string>
     <string name="watch_workout_switch_body">このワークアウトはウォッチが記録し（GPS があれば使用）、OpenWatch が Health Connect に保存します。このアプリは操作のみを行います。</string>
     <string name="watch_workout_running_hint">このアプリを閉じてもウォッチは記録を続けます。一時停止や終了はここでもウォッチでもできます。</string>
+    <string name="watch_workout_running_no_gps">ウォッチはまだ GPS を使えていません。ウォッチで OpenWatch を開き、位置情報がオンで、OpenWatch に使用が許可されていることを確認してください。</string>
     <string name="watch_workout_phase_starting">ウォッチで開始しています…</string>
     <string name="watch_workout_phase_recording">ウォッチで記録中</string>
     <string name="watch_workout_phase_paused">一時停止中</string>

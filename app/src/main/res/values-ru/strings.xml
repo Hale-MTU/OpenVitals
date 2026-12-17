@@ -4113,6 +4113,7 @@
     <string name="watch_workout_switch_title">Записывать на %1$s</string>
     <string name="watch_workout_switch_body">Часы записывают эту тренировку, с GPS, если он есть, а OpenWatch сохраняет её в Health Connect. Это приложение только управляет ею.</string>
     <string name="watch_workout_running_hint">Часы продолжат запись, если вы закроете это приложение. Приостановите или завершите здесь или на часах.</string>
+    <string name="watch_workout_running_no_gps">У часов пока нет GPS. Откройте OpenWatch на часах и проверьте там, что геолокация включена и OpenWatch может её использовать.</string>
     <string name="watch_workout_phase_starting">Запуск на часах…</string>
     <string name="watch_workout_phase_recording">Запись на часах</string>
     <string name="watch_workout_phase_paused">Приостановлено</string>

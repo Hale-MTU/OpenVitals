@@ -4095,6 +4095,7 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="watch_workout_switch_title">Gravar en %1$s</string>
     <string name="watch_workout_switch_body">O reloxo grava este adestramento, con GPS se o ten, e OpenWatch gárdao en Health Connect. Esta app só o controla.</string>
     <string name="watch_workout_running_hint">O reloxo segue gravando se pechas esta app. Pausa ou remata aquí ou no reloxo.</string>
+    <string name="watch_workout_running_no_gps">O reloxo aínda non ten GPS. Abre OpenWatch no reloxo e comproba alí que a localización está activada e que OpenWatch pode usala.</string>
     <string name="watch_workout_phase_starting">Iniciando no teu reloxo…</string>
     <string name="watch_workout_phase_recording">Gravando no teu reloxo</string>
     <string name="watch_workout_phase_paused">En pausa</string>

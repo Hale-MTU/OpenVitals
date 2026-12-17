@@ -4111,6 +4111,7 @@
     <string name="watch_workout_switch_title">Записувати на %1$s</string>
     <string name="watch_workout_switch_body">Годинник записує це тренування, з GPS, якщо він є, а OpenWatch зберігає його в Health Connect. Цей застосунок лише керує ним.</string>
     <string name="watch_workout_running_hint">Годинник продовжить запис, якщо ви закриєте цей застосунок. Призупиніть або завершіть тут чи на годиннику.</string>
+    <string name="watch_workout_running_no_gps">Годинник поки не має GPS. Відкрийте OpenWatch на годиннику й перевірте там, що геолокацію ввімкнено і OpenWatch може її використовувати.</string>
     <string name="watch_workout_phase_starting">Запуск на годиннику…</string>
     <string name="watch_workout_phase_recording">Запис на годиннику</string>
     <string name="watch_workout_phase_paused">Пауза</string>

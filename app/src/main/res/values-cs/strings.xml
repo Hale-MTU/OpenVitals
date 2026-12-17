@@ -4112,6 +4112,7 @@
     <string name="watch_workout_switch_title">Zaznamenat na %1$s</string>
     <string name="watch_workout_switch_body">Hodinky zaznamenají tento trénink, s GPS, pokud ho mají, a OpenWatch ho uloží do Health Connect. Tato aplikace ho jen ovládá.</string>
     <string name="watch_workout_running_hint">Hodinky pokračují v záznamu, i když tuto aplikaci zavřete. Pozastavte nebo dokončete zde nebo na hodinkách.</string>
+    <string name="watch_workout_running_no_gps">Hodinky zatím nemají GPS. Otevřete na hodinkách OpenWatch a zkontrolujte tam, že je zapnutá poloha a že ji OpenWatch smí používat.</string>
     <string name="watch_workout_phase_starting">Spouští se na hodinkách…</string>
     <string name="watch_workout_phase_recording">Záznam na hodinkách</string>
     <string name="watch_workout_phase_paused">Pozastaveno</string>

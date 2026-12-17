@@ -4068,6 +4068,7 @@
     <string name="watch_workout_switch_title">Enregistrer sur %1$s</string>
     <string name="watch_workout_switch_body">La montre enregistre cet entraînement, avec le GPS si elle en a un, et OpenWatch l\'enregistre dans Santé Connect. Cette app ne fait que le piloter.</string>
     <string name="watch_workout_running_hint">La montre continue d\'enregistrer si vous fermez cette app. Mettez en pause ou terminez ici ou sur la montre.</string>
+    <string name="watch_workout_running_no_gps">La montre n\'a pas encore de GPS. Ouvrez OpenWatch sur la montre et vérifiez-y que la localisation est activée et qu\'OpenWatch peut l\'utiliser.</string>
     <string name="watch_workout_phase_starting">Démarrage sur votre montre…</string>
     <string name="watch_workout_phase_recording">Enregistrement sur votre montre</string>
     <string name="watch_workout_phase_paused">En pause</string>

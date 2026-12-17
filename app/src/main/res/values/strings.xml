@@ -4086,6 +4086,7 @@
     <string name="watch_workout_switch_title">Record on %1$s</string>
     <string name="watch_workout_switch_body">The watch records this workout, with GPS where it has one, and OpenWatch saves it to Health Connect. This app only controls it.</string>
     <string name="watch_workout_running_hint">The watch keeps recording if you close this app. Pause or finish here or on the watch.</string>
+    <string name="watch_workout_running_no_gps">No GPS on the watch yet. Open OpenWatch on the watch, and check there that Location is on and OpenWatch may use it.</string>
     <string name="watch_workout_phase_starting">Starting on your watch…</string>
     <string name="watch_workout_phase_recording">Recording on your watch</string>
     <string name="watch_workout_phase_paused">Paused</string>

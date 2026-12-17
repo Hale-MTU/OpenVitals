@@ -4024,6 +4024,7 @@
     <string name="watch_workout_switch_title">Tallenna laitteella %1$s</string>
     <string name="watch_workout_switch_body">Kello tallentaa tämän treenin, GPS:n kanssa jos siinä on sellainen, ja OpenWatch tallentaa sen Health Connectiin. Tämä sovellus vain ohjaa sitä.</string>
     <string name="watch_workout_running_hint">Kello jatkaa tallennusta, vaikka suljet tämän sovelluksen. Keskeytä tai lopeta täällä tai kellossa.</string>
+    <string name="watch_workout_running_no_gps">Kellossa ei ole vielä GPS:ää. Avaa OpenWatch kellossa ja tarkista sieltä, että sijainti on päällä ja että OpenWatch saa käyttää sitä.</string>
     <string name="watch_workout_phase_starting">Käynnistetään kellossa…</string>
     <string name="watch_workout_phase_recording">Tallennetaan kellossa</string>
     <string name="watch_workout_phase_paused">Tauolla</string>
