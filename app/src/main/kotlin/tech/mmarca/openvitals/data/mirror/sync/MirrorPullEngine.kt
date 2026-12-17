@@ -261,7 +261,11 @@ internal class MirrorPullEngine(
                 .map { it.record }
                 .filter { MirrorRecordType.of(it::class) != null }
                 .map { it.toMirrorRow() }
-            val deleted = response.changes.filterIsInstance<DeletionChange>().map { it.recordId }
+            // A page lists its upserts and its deletions apart, with no order between them, and an upsert
+            // only while Health Connect still holds the record. So an id in both was deleted and written
+            // again, as an app does that replaces a night under its client id: the record stays.
+            val present = upserted.mapNotNull { it.hcId }.toHashSet()
+            val deleted = response.changes.filterIsInstance<DeletionChange>().map { it.recordId }.filterNot { it in present }
             val next = response.nextChangesToken
             database.inTransaction {
                 if (upserted.isNotEmpty()) {

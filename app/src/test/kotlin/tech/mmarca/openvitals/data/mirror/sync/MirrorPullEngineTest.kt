@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.data.mirror.sync
 
 import android.util.Log
+import androidx.health.connect.client.changes.DeletionChange
 import androidx.health.connect.client.changes.UpsertionChange
 import androidx.health.connect.client.records.ExerciseRouteResult
 import androidx.health.connect.client.records.ExerciseSessionRecord
@@ -165,6 +166,33 @@ class MirrorPullEngineTest {
         assertThat(result.changesApplied).isAtLeast(2)
         assertCopyMatchesSource()
         assertThat(copied(MirrorRecordType.Weight)).doesNotContain(b.metadata.id)
+    }
+
+    @Test
+    fun `a record deleted and written again under its client id between two pulls stays in the copy`() = runTest {
+        seed(listOf(ownedWeight("night", "2026-01-01T08:00:00Z"), ownedWeight("gone", "2026-01-02T08:00:00Z")))
+        // Health Connect's page: the records written that are still there, then every id deleted, with no order between them.
+        val rewritten = mutableListOf<Record>()
+        val deleted = mutableListOf<String>()
+        val platform = object : androidx.health.connect.client.HealthConnectClient by source {
+            override suspend fun getChanges(changesToken: String) = source.getChanges(changesToken).let { page ->
+                ChangesResponse(
+                    changes = rewritten.map { UpsertionChange(it) } + deleted.map { DeletionChange(it) },
+                    nextChangesToken = page.nextChangesToken,
+                    hasMore = page.hasMore,
+                    changesTokenExpired = page.changesTokenExpired,
+                ).also { rewritten.clear(); deleted.clear() }
+            }
+        }
+        val engine = engine(healthConnect = platform)
+        engine.pull()
+        val (night, gone) = everything(source, WeightRecord::class).sortedBy { it.time }
+
+        rewritten += night
+        deleted += listOf(night.metadata.id, gone.metadata.id)
+        engine.pull()
+
+        assertThat(copied(MirrorRecordType.Weight)).containsExactly(night.metadata.id)
     }
 
     @Test
