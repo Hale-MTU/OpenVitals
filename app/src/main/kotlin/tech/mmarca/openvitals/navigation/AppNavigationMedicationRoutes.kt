@@ -39,6 +39,7 @@ internal fun NavGraphBuilder.medicationRoutes(
             onDeleted = { navController.popBackStack() },
             onOpenRecord = { ref -> navController.navigate(Screen.MedicalRecordDetail.createRoute(ref)) { launchSingleTop = true } },
             onOpenMedicalRecords = { navController.navigate(Screen.MedicalRecords.route) { launchSingleTop = true } },
+            onOpenReminders = { navController.navigate(Screen.SettingsReminders.createRoute(ReminderKind.MEDICATIONS)) { launchSingleTop = true } },
         )
     }
 

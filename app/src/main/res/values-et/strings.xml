@@ -4143,6 +4143,9 @@
     <string name="medications_discard_title">Lahkuda salvestamata?</string>
     <string name="medications_discard_body">Selle ravimi muudatused lähevad kaotsi.</string>
     <string name="medications_keep_editing">Jätka muutmist</string>
+    <string name="medications_archive_title">Kas arhiveerida see ravim?</string>
+    <string name="medications_archive_body">Rohkem annuseid ei saabu ja meeldetuletusi ei näidata. Kirja pandu jääb alles ja ravimit saab uuesti võtma hakata.</string>
+    <string name="medications_recent_doses">Viimased 7 päeva</string>
     <string name="medications_problem_no_days">Vali vähemalt üks päev.</string>
     <string name="medications_problem_interval">Vahemik on 2 kuni 365 päeva.</string>
     <string name="medications_problem_cycle">Võtmise ja pausi päevi on kumbagi 1 kuni 365.</string>

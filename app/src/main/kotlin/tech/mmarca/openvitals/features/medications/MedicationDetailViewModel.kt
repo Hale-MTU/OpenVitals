@@ -6,7 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZonedDateTime
+import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,8 +27,10 @@ import tech.mmarca.openvitals.domain.medication.MedicationForm
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.MedicationStrength
 import tech.mmarca.openvitals.domain.medication.PeriodCounts
+import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.SupplyLeft
 import tech.mmarca.openvitals.domain.medication.archived
+import tech.mmarca.openvitals.domain.medication.dayDoses
 import tech.mmarca.openvitals.domain.medication.doseCounts
 import tech.mmarca.openvitals.domain.medication.nextOccurrenceAfter
 import tech.mmarca.openvitals.domain.medication.refilled
@@ -34,6 +38,7 @@ import tech.mmarca.openvitals.domain.medication.supplyLastsUntil
 import tech.mmarca.openvitals.domain.medication.unarchived
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.usecase.MedicationRecordState
+import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderSettings
 import tech.mmarca.openvitals.navigation.MEDICATION_ID_ARG
 
 /**
@@ -73,7 +78,21 @@ data class MedicationDetailUiState(
     val nutritionPermissions: Set<String> = emptySet(),
     val supply: SupplyLeft? = null,
     val supplyLastsUntil: LocalDate? = null,
+    /** The number of units at which the supply is running low, when one is set. */
+    val supplyRemindAt: Double? = null,
+    /** The amount a dose taken as needed is offered with, for a medication taken so. */
+    val asNeededQuantity: Double? = null,
+    /** Whether this phone reminds of its doses: reminders are on, and this medication is not left out. Null when it has no doses due. */
+    val remindersOn: Boolean? = null,
+    /** Its doses of the last days, today first, each to be logged or put right from here. */
+    val recentDays: List<RecentDay> = emptyList(),
+    /** Its row as the day's screen has it, for a dose taken as needed logged from here. */
+    val asNeeded: AsNeededRow? = null,
 )
+
+/** One day of a medication's doses on its page. */
+@Immutable
+data class RecentDay(val date: LocalDate, val doses: List<MedicationDoseRow>)
 
 @HiltViewModel
 class MedicationDetailViewModel(
@@ -83,6 +102,9 @@ class MedicationDetailViewModel(
     private val recordMirror: MedicationRecordMirror = NoMedicationRecordMirror,
     private val medicalPreferences: MedicalRecordsPreferences? = null,
     private val nutrition: NutritionRepository? = null,
+    private val reminders: MedicationReminderSettings? = null,
+    newId: () -> String = { UUID.randomUUID().toString() },
+    doseNutrition: MedicationDoseNutrition = NoMedicationDoseNutrition,
 ) : ViewModel() {
 
     @Inject
@@ -91,6 +113,8 @@ class MedicationDetailViewModel(
         recordMirror: MedicationRecordMirror,
         medicalPreferences: MedicalRecordsPreferences,
         nutrition: NutritionRepository,
+        reminders: MedicationReminderSettings,
+        doseNutrition: MedicationDoseNutrition,
         savedStateHandle: SavedStateHandle,
     ) : this(
         repository,
@@ -98,6 +122,8 @@ class MedicationDetailViewModel(
         recordMirror = recordMirror,
         medicalPreferences = medicalPreferences,
         nutrition = nutrition,
+        reminders = reminders,
+        doseNutrition = doseNutrition,
     )
 
     private var stored: MedicationPlan? = null
@@ -109,6 +135,11 @@ class MedicationDetailViewModel(
     private var nutritionLookedAt = false
     private val _uiState = MutableStateFlow(MedicationDetailUiState(id = id))
     val uiState: StateFlow<MedicationDetailUiState> = _uiState.asStateFlow()
+
+    /** A dose logged or put right here is written as the day's screen writes it. */
+    private val actions = MedicationDoseActions(repository, viewModelScope, clock, newId, doseNutrition) { error ->
+        _uiState.update { it.copy(error = error) }
+    }
 
     init {
         // An edit made from here, and a dose logged anywhere, both show when the screen is back.
@@ -129,7 +160,11 @@ class MedicationDetailViewModel(
                 val today = now.toLocalDate()
                 val logs = repository.doses(today.minusDays(RecentDays - 1L), today)
                 val recent = doseCounts(listOf(plan), logs, today.minusDays(RecentDays - 1L), today, now.toLocalDateTime()).values.fold(PeriodCounts(), PeriodCounts::plus)
-                Loaded(plan, recent, repository.suppliesLeft(listOf(plan))[id])
+                val days = dayDoses(listOf(plan), logs, today.minusDays(ListedDays - 1L), today, now.toLocalDateTime())
+                val recentDays = days.toSortedMap(reverseOrder()).map { (date, doses) ->
+                    RecentDay(date, doses.map { MedicationsPresentationMapper.doseRow(it, plan, date) })
+                }.filter { it.doses.isNotEmpty() }
+                Loaded(plan, recent, repository.suppliesLeft(listOf(plan))[id], recentDays)
             }.onSuccess { loaded ->
                 if (_uiState.value.deleted) return@onSuccess
                 stored = loaded?.plan
@@ -150,6 +185,25 @@ class MedicationDetailViewModel(
             }
         }
     }
+
+    fun take(dose: MedicationDoseRow) = actions.take(dose)
+
+    fun skip(dose: MedicationDoseRow) = actions.skip(dose)
+
+    fun undo(dose: MedicationDoseRow) = actions.undo(dose)
+
+    fun timeNow(): LocalTime = actions.timeNow()
+
+    fun takenAt(dose: MedicationDoseRow, time: LocalTime): ZonedDateTime? = actions.takenAt(dose, time)
+
+    fun takeAt(dose: MedicationDoseRow, time: LocalTime, quantity: Double) = actions.takeAt(dose, time, quantity)
+
+    /** A dose taken as needed, from the page, is today's: an earlier day's is logged from that day on the screen of doses. */
+    fun asNeededAt(time: LocalTime): ZonedDateTime? = actions.asNeededAt(clock().toLocalDate(), time)
+
+    fun logAsNeeded(row: AsNeededRow) = actions.logAsNeeded(row, clock().toLocalDate())
+
+    fun logAsNeededAt(row: AsNeededRow, time: LocalTime, quantity: Double) = actions.logAsNeededAt(row, clock().toLocalDate(), time, quantity)
 
     /** Nothing more comes due. What was logged stays, and the medication can be taken up again. */
     fun archive() = change { plan, now -> plan.archived(now.toLocalDateTime(), now.toInstant()) }
@@ -233,7 +287,7 @@ class MedicationDetailViewModel(
         }
     }
 
-    private class Loaded(val plan: MedicationPlan, val recent: PeriodCounts, val supply: SupplyLeft?)
+    private class Loaded(val plan: MedicationPlan, val recent: PeriodCounts, val supply: SupplyLeft?, val recentDays: List<RecentDay>)
 
     private fun stateOf(loaded: Loaded): MedicationDetailUiState {
         val plan = loaded.plan
@@ -262,12 +316,30 @@ class MedicationDetailViewModel(
             nutritionPermissions = nutrition?.nutritionWritePermissions.orEmpty(),
             supply = loaded.supply,
             supplyLastsUntil = loaded.supply?.let { plan.supplyLastsUntil(it.units, clock().toLocalDateTime()) },
+            supplyRemindAt = medication.supply?.remindAt,
+            asNeededQuantity = version?.asNeededQuantity?.takeIf { version.rule == ScheduleRule.AsNeeded },
+            remindersOn = reminders?.takeIf { version?.rule != null && version.rule != ScheduleRule.AsNeeded && !medication.isArchived }
+                ?.let { it.enabled() && medication.id !in it.mutedMedications() },
+            recentDays = loaded.recentDays,
+            asNeeded = plan.takeIf { it.isAsNeeded && !medication.isArchived }?.let {
+                AsNeededRow(
+                    medicationId = medication.id,
+                    name = medication.displayName,
+                    form = medication.form,
+                    strength = medication.strength,
+                    offeredQuantity = version?.asNeededQuantity ?: 1.0,
+                    color = medication.color,
+                )
+            },
         )
     }
 
     companion object {
         /** How far back the counts on the page look. */
         const val RecentDays = 30
+
+        /** How many days of doses the page lists, to be put right from there. */
+        const val ListedDays = 7
         private const val TAG = "MedicationDetail"
     }
 }

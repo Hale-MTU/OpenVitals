@@ -4187,6 +4187,9 @@
     <string name="medications_discard_title">Quitter sans enregistrer ?</string>
     <string name="medications_discard_body">Vos modifications de ce médicament seront perdues.</string>
     <string name="medications_keep_editing">Continuer la modification</string>
+    <string name="medications_archive_title">Archiver ce médicament ?</string>
+    <string name="medications_archive_body">Plus aucune prise n\'est prévue et aucun rappel n\'est affiché. Ce qui a été enregistré reste, et il peut être repris.</string>
+    <string name="medications_recent_doses">7 derniers jours</string>
     <string name="medications_problem_no_days">Choisissez au moins un jour.</string>
     <string name="medications_problem_interval">L\'intervalle est compris entre 2 et 365 jours.</string>
     <string name="medications_problem_cycle">Les jours de prise et les jours de pause sont chacun compris entre 1 et 365.</string>

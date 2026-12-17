@@ -4230,6 +4230,9 @@
     <string name="medications_discard_title">Вийти без збереження?</string>
     <string name="medications_discard_body">Зміни в цих ліках буде втрачено.</string>
     <string name="medications_keep_editing">Продовжити редагування</string>
+    <string name="medications_archive_title">Архівувати ці ліки?</string>
+    <string name="medications_archive_body">Більше не буде прийомів і нагадувань. Записане залишиться, і ліки можна знову почати приймати.</string>
+    <string name="medications_recent_doses">Останні 7 днів</string>
     <string name="medications_problem_no_days">Виберіть хоча б один день.</string>
     <string name="medications_problem_interval">Інтервал — від 2 до 365 днів.</string>
     <string name="medications_problem_cycle">Днів прийому і днів перерви — від 1 до 365 кожного.</string>

@@ -73,11 +73,15 @@ Reminders use Android's inexact alarms, so one can arrive some minutes late, mos
 
 ## A Medication's Page
 
-Its schedule, its next dose, the last thirty days as counts, and:
+From the top:
 
-- **Edit**;
-- **Archive**, for a medication no longer taken, which keeps its history, and **Take up again**;
-- **Delete**, which removes the medication and its doses. What its doses added to nutrition stays.
+- **Schedule**: the schedule in words, each time with its amount (or the amount of a dose taken as needed), the next dose, and a Reminders row that says whether this phone reminds of it and opens Settings → Reminders. A medication taken as needed has **Log a dose** and **Other time or amount** here.
+- **Supply**, when it is counted: what is left, until when, the number at which it runs low, and **Add a refill**.
+- **Last 7 days**: its doses, today first, each with the check and the menu of the day's screen, so a dose is logged or put right from here.
+- **Last 30 days**, as counts.
+- **What it is**: the register's name, form, strength, substance, first and last day, note.
+- Nutrients and the medical record, when there are any.
+- **Edit** and **Delete** in the app bar; **Archive**, for a medication no longer taken, which asks first and keeps its history, and **Take up again**. **Delete** removes the medication and its doses. What its doses added to nutrition stays.
 
 A medication with nutrients lists them, a line each in the unit its label uses, and asks for permission to write nutrition when OpenVitals does not have it.
 

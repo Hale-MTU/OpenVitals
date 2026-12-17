@@ -4231,6 +4231,9 @@
     <string name="medications_discard_title">Odejít bez uložení?</string>
     <string name="medications_discard_body">Změny tohoto léku budou ztraceny.</string>
     <string name="medications_keep_editing">Pokračovat v úpravách</string>
+    <string name="medications_archive_title">Archivovat tento lék?</string>
+    <string name="medications_archive_body">Nic dalšího nebude na řadě a nebude se pro něj zobrazovat připomenutí. Co bylo zaznamenáno, zůstane, a lék lze znovu začít užívat.</string>
+    <string name="medications_recent_doses">Posledních 7 dní</string>
     <string name="medications_problem_no_days">Vyberte aspoň jeden den.</string>
     <string name="medications_problem_interval">Interval je 2 až 365 dní.</string>
     <string name="medications_problem_cycle">Dny užívání i dny pauzy jsou každé v rozmezí 1 až 365.</string>

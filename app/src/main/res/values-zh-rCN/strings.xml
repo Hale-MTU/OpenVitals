@@ -4133,6 +4133,9 @@
     <string name="medications_discard_title">不保存就离开？</string>
     <string name="medications_discard_body">对此药物的更改将会丢失。</string>
     <string name="medications_keep_editing">继续编辑</string>
+    <string name="medications_archive_title">要归档此药物吗？</string>
+    <string name="medications_archive_body">之后不再有到期剂量，也不会显示提醒。已记录的内容会保留，之后也可以重新开始服用。</string>
+    <string name="medications_recent_doses">最近 7 天</string>
     <string name="medications_problem_no_days">请至少选择一天。</string>
     <string name="medications_problem_interval">间隔为 2 到 365 天。</string>
     <string name="medications_problem_cycle">服药天数和停药天数均为 1 到 365。</string>

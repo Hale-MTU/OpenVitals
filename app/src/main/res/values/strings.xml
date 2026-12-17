@@ -4205,6 +4205,9 @@
     <string name="medications_discard_title">Leave without saving?</string>
     <string name="medications_discard_body">Your changes to this medication will be lost.</string>
     <string name="medications_keep_editing">Keep editing</string>
+    <string name="medications_archive_title">Archive this medication?</string>
+    <string name="medications_archive_body">Nothing more comes due and no reminder is shown for it. What was logged stays, and it can be taken up again.</string>
+    <string name="medications_recent_doses">Last 7 days</string>
     <string name="medications_problem_no_days">Pick at least one day.</string>
     <string name="medications_problem_interval">The interval is between 2 and 365 days.</string>
     <string name="medications_problem_cycle">Days on and days off are each between 1 and 365.</string>

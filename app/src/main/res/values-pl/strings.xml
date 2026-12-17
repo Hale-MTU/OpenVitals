@@ -4231,6 +4231,9 @@
     <string name="medications_discard_title">Wyjść bez zapisywania?</string>
     <string name="medications_discard_body">Zmiany w tym leku zostaną utracone.</string>
     <string name="medications_keep_editing">Edytuj dalej</string>
+    <string name="medications_archive_title">Zarchiwizować ten lek?</string>
+    <string name="medications_archive_body">Nie będzie kolejnych dawek ani przypomnień. To, co zapisano, zostaje, a lek można przyjmować ponownie.</string>
+    <string name="medications_recent_doses">Ostatnie 7 dni</string>
     <string name="medications_problem_no_days">Wybierz co najmniej jeden dzień.</string>
     <string name="medications_problem_interval">Odstęp wynosi od 2 do 365 dni.</string>
     <string name="medications_problem_cycle">Dni przyjmowania i dni przerwy mieszczą się w zakresie od 1 do 365.</string>

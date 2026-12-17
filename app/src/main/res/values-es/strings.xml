@@ -4187,6 +4187,9 @@
     <string name="medications_discard_title">¿Salir sin guardar?</string>
     <string name="medications_discard_body">Se perderán los cambios en este medicamento.</string>
     <string name="medications_keep_editing">Seguir editando</string>
+    <string name="medications_archive_title">¿Archivar este medicamento?</string>
+    <string name="medications_archive_body">No vence ninguna toma más ni se muestra ningún recordatorio. Lo registrado se conserva y puedes retomarlo.</string>
+    <string name="medications_recent_doses">Últimos 7 días</string>
     <string name="medications_problem_no_days">Elige al menos un día.</string>
     <string name="medications_problem_interval">El intervalo va de 2 a 365 días.</string>
     <string name="medications_problem_cycle">Los días de toma y los de descanso van de 1 a 365.</string>

@@ -4143,6 +4143,9 @@
     <string name="medications_discard_title">Ohne Speichern verlassen?</string>
     <string name="medications_discard_body">Deine Änderungen an diesem Medikament gehen verloren.</string>
     <string name="medications_keep_editing">Weiter bearbeiten</string>
+    <string name="medications_archive_title">Dieses Medikament archivieren?</string>
+    <string name="medications_archive_body">Es wird nichts mehr fällig und keine Erinnerung mehr gezeigt. Was erfasst wurde, bleibt, und es kann wieder aufgenommen werden.</string>
+    <string name="medications_recent_doses">Letzte 7 Tage</string>
     <string name="medications_problem_no_days">Wähle mindestens einen Tag.</string>
     <string name="medications_problem_interval">Der Abstand liegt zwischen 2 und 365 Tagen.</string>
     <string name="medications_problem_cycle">Einnahmetage und Pausentage liegen jeweils zwischen 1 und 365.</string>

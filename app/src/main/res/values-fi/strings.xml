@@ -4143,6 +4143,9 @@
     <string name="medications_discard_title">Poistutaanko tallentamatta?</string>
     <string name="medications_discard_body">Tämän lääkkeen muutokset menetetään.</string>
     <string name="medications_keep_editing">Jatka muokkausta</string>
+    <string name="medications_archive_title">Arkistoidaanko tämä lääke?</string>
+    <string name="medications_archive_body">Annoksia ei enää eräänny eikä muistutuksia näytetä. Kirjattu säilyy, ja lääkkeen voi ottaa uudelleen käyttöön.</string>
+    <string name="medications_recent_doses">Viimeiset 7 päivää</string>
     <string name="medications_problem_no_days">Valitse vähintään yksi päivä.</string>
     <string name="medications_problem_interval">Väli on 2–365 päivää.</string>
     <string name="medications_problem_cycle">Ottopäiviä ja taukopäiviä on kumpiakin 1–365.</string>

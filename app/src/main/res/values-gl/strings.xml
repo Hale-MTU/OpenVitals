@@ -4214,6 +4214,9 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medications_discard_title">Saír sen gardar?</string>
     <string name="medications_discard_body">Perderanse os cambios neste medicamento.</string>
     <string name="medications_keep_editing">Seguir editando</string>
+    <string name="medications_archive_title">Arquivar este medicamento?</string>
+    <string name="medications_archive_body">Non vence ningunha toma máis nin se mostra ningún recordatorio. O rexistrado consérvase e podes retomalo.</string>
+    <string name="medications_recent_doses">Últimos 7 días</string>
     <string name="medications_problem_no_days">Escolle polo menos un día.</string>
     <string name="medications_problem_interval">O intervalo vai de 2 a 365 días.</string>
     <string name="medications_problem_cycle">Os días de toma e os de descanso van de 1 a 365.</string>

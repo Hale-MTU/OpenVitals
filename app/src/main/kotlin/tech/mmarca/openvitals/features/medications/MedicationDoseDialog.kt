@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import java.time.LocalTime
+import java.time.ZonedDateTime
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.features.manualentry.ManualEntryTimePickerDialog
@@ -93,6 +94,50 @@ internal fun MedicationDoseDialog(
             onConfirm = { picked ->
                 pickingTime = false
                 time = picked
+            },
+        )
+    }
+}
+
+/** What the dialog of a dose asks of the screen it is on: the time now, and what a time and an amount would write. */
+internal class DoseLogging(
+    val timeNow: () -> LocalTime,
+    val takenAt: (MedicationDoseRow, LocalTime) -> ZonedDateTime?,
+    val takeAt: (MedicationDoseRow, LocalTime, Double) -> Unit,
+    val asNeededAt: (LocalTime) -> ZonedDateTime?,
+    val logAsNeededAt: (AsNeededRow, LocalTime, Double) -> Unit,
+)
+
+/**
+ * The dialog for [target]. A dose already taken opens on the time and the amount it has; any other
+ * on the time it is now and the amount the schedule asks for.
+ */
+@Composable
+internal fun DoseEntry(target: DoseEntryTarget, logging: DoseLogging, formatters: DateTimeFormatterProvider, onDone: () -> Unit) {
+    val now = remember(target) { logging.timeNow() }
+    when (target) {
+        is DoseEntryTarget.Dose -> MedicationDoseDialog(
+            title = target.dose.name,
+            initialTime = target.dose.takenTime ?: now,
+            initialQuantity = target.dose.quantity ?: 1.0,
+            formatters = formatters,
+            isAhead = { time -> logging.takenAt(target.dose, time) == null },
+            onDismiss = onDone,
+            onConfirm = { time, quantity ->
+                logging.takeAt(target.dose, time, quantity)
+                onDone()
+            },
+        )
+        is DoseEntryTarget.AsNeeded -> MedicationDoseDialog(
+            title = target.row.name,
+            initialTime = now,
+            initialQuantity = target.row.offeredQuantity,
+            formatters = formatters,
+            isAhead = { time -> logging.asNeededAt(time) == null },
+            onDismiss = onDone,
+            onConfirm = { time, quantity ->
+                logging.logAsNeededAt(target.row, time, quantity)
+                onDone()
             },
         )
     }

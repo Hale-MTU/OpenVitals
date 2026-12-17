@@ -23,7 +23,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import java.time.LocalDate
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
@@ -265,16 +264,7 @@ private fun LazyListScope.medicationList(
 private fun MedicationListItem(row: MedicationListRow, formatters: DateTimeFormatterProvider, onOpenMedication: (String) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val resources = LocalResources.current
-    val next = row.nextDose?.let { slot ->
-        val today = LocalDate.now()
-        val time = formatters.shortTime().format(slot.time)
-        val at = when (slot.date) {
-            today -> time
-            today.plusDays(1) -> stringResource(R.string.medications_next_tomorrow, time)
-            else -> formatters.mediumDateTime().format(slot.at)
-        }
-        stringResource(R.string.medications_next_dose) + ": " + at
-    }
+    val next = row.nextDose?.let { slot -> stringResource(R.string.medications_next_dose) + ": " + nextDoseText(slot, formatters) }
     OpenVitalsListRow(
         title = listOfNotNull(row.name, row.strength?.let { strengthText(it, locale) }).joinToString(" · "),
         icon = row.form.icon,

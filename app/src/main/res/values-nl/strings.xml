@@ -4140,6 +4140,9 @@
     <string name="medications_discard_title">Verlaten zonder opslaan?</string>
     <string name="medications_discard_body">Je wijzigingen aan deze medicatie gaan verloren.</string>
     <string name="medications_keep_editing">Verder bewerken</string>
+    <string name="medications_archive_title">Deze medicatie archiveren?</string>
+    <string name="medications_archive_body">Er komt niets meer aan de beurt en er wordt geen herinnering meer getoond. Wat is vastgelegd blijft, en het kan weer worden hervat.</string>
+    <string name="medications_recent_doses">Laatste 7 dagen</string>
     <string name="medications_problem_no_days">Kies minstens één dag.</string>
     <string name="medications_problem_interval">Het interval ligt tussen 2 en 365 dagen.</string>
     <string name="medications_problem_cycle">Dagen aan en dagen uit liggen elk tussen 1 en 365.</string>

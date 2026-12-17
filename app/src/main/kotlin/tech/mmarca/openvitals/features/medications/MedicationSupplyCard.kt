@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -28,6 +29,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
 internal fun MedicationSupplyCard(
     supply: SupplyLeft,
     lastsUntil: LocalDate?,
+    remindAt: Double?,
     formatters: DateTimeFormatterProvider,
     onRefill: (Double) -> Unit,
     modifier: Modifier = Modifier,
@@ -40,6 +42,7 @@ internal fun MedicationSupplyCard(
             color = if (supply.isLow) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
         )
         lastsUntil?.let { DetailRow(label = stringResource(R.string.medications_supply_until), value = formatters.mediumDate().format(it)) }
+        remindAt?.let { DetailRow(label = stringResource(R.string.medications_field_supply_remind), value = amountText(it, LocalConfiguration.current.locales[0])) }
         OpenVitalsOutlinedButton(onClick = { refilling = true }) { Text(stringResource(R.string.medications_supply_refill)) }
     }
     if (refilling) {

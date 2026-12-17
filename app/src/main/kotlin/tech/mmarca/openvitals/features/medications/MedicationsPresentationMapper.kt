@@ -47,7 +47,7 @@ internal object MedicationsPresentationMapper {
         date: LocalDate,
         now: LocalDateTime,
     ): MedicationsDisplayState {
-        val doses = dayDoses(plans, logs, date, date, now)[date].orEmpty().mapNotNull { dose -> byId[dose.medicationId]?.let { dose.toRow(it, date) } }
+        val doses = dayDoses(plans, logs, date, date, now)[date].orEmpty().mapNotNull { dose -> byId[dose.medicationId]?.let { doseRow(dose, it, date) } }
         val (scheduled, beside) = doses.partition { it.scheduled && it.time != null }
         val asNeeded = plans.filter { it.isAsNeeded && !it.medication.isArchived && it.medication.covers(date) }
             .sortedBy { it.medication.displayName.lowercase() }
@@ -129,7 +129,8 @@ internal object MedicationsPresentationMapper {
         )
     }
 
-    private fun DayDose.toRow(plan: MedicationPlan, date: LocalDate): MedicationDoseRow = MedicationDoseRow(
+    /** A dose of [plan] on [date], as a screen shows it. */
+    fun doseRow(dose: DayDose, plan: MedicationPlan, date: LocalDate): MedicationDoseRow = with(dose) { MedicationDoseRow(
         medicationId = medicationId,
         slotKey = slotKey,
         date = log?.date ?: slot?.date ?: date,
@@ -142,7 +143,7 @@ internal object MedicationsPresentationMapper {
         scheduled = scheduled,
         takenTime = log?.takeIf { it.status == DoseStatus.TAKEN }?.takenTime,
         color = plan.medication.color,
-    )
+    ) }
 
     private fun DoseStanding.asCounts(): PeriodCounts = when (this) {
         DoseStanding.TAKEN -> PeriodCounts(taken = 1)
