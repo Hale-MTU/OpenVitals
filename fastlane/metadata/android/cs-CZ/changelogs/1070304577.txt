@@ -1,0 +1,1 @@
+Oprava léků v Androidu 17: lék s dávkou v „9:00 AM“ nešlo zapsat do zdravotních záznamů, protože Health Connect odmítl neviditelnou mezeru, kterou Android vkládá před AM a PM. Zapíše se, až příště otevřete stránku léku. Léků, připomínek ani záznamu dávek se chyba netýkala.

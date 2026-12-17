@@ -1,0 +1,1 @@
+Poprawka leków w Androidzie 17: leku z dawką o „9:00 AM” nie dało się zapisać w dokumentacji medycznej, bo Health Connect odrzucał niewidoczną spację, którą Android wstawia przed AM i PM. Lek zostanie zapisany, gdy następnym razem otworzysz jego stronę. Błąd nie dotyczył leków, przypomnień ani dziennika dawek.

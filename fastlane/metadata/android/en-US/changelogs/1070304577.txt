@@ -1,0 +1,1 @@
+Fixes medications on Android 17: one with a dose at "9:00 AM" could not be written to your medical records, because Health Connect refused an invisible space that Android puts before AM and PM. It is written the next time you open the medication's page. Your medications, reminders and dose log were not affected.

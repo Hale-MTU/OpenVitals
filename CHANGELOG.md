@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.22.1 - 2026-12-17
+
+### English
+
+- **Medications reach medical records on Android 17.** A medication with a dose at "9:00 AM" could not be written there: with a 12-hour clock, Android puts an invisible narrow space before AM and PM, and Health Connect on Android 17 refuses it. It is written the next time you open the medication's page. The same goes for a record whose name or note was pasted with such a space.
+
+### Espanol
+
+- **Los medicamentos llegan al historial medico en Android 17.** Un medicamento con una dosis a las "9:00 AM" no se podia escribir alli: con el reloj de 12 horas, Android pone un espacio estrecho invisible antes de AM y PM, y Health Connect en Android 17 lo rechaza. Se escribe la proxima vez que abras la pagina del medicamento. Lo mismo vale para un registro cuyo nombre o nota se pego con un espacio asi.
+
+### Deutsch
+
+- **Medikamente kommen unter Android 17 in die medizinischen Unterlagen.** Ein Medikament mit einer Dosis um "9:00 AM" konnte dort nicht geschrieben werden: bei 12-Stunden-Uhr setzt Android ein unsichtbares schmales Leerzeichen vor AM und PM, und Health Connect lehnt es unter Android 17 ab. Es wird geschrieben, sobald du die Seite des Medikaments das naechste Mal oeffnest. Dasselbe gilt fuer einen Eintrag, dessen Name oder Notiz mit so einem Leerzeichen eingefuegt wurde.
+
+### Italiano
+
+- **I farmaci arrivano nella cartella clinica su Android 17.** Un farmaco con una dose alle "9:00 AM" non poteva esservi scritto: con l'orologio a 12 ore Android mette uno spazio stretto invisibile prima di AM e PM, e Health Connect su Android 17 lo rifiuta. Viene scritto la prossima volta che apri la pagina del farmaco. Lo stesso vale per una voce il cui nome o la cui nota e stata incollata con uno spazio simile.
+
+### Eesti
+
+- **Ravimid jouavad Android 17-s meditsiinilistesse andmetesse.** Ravimit, mille annus on kell "9:00 AM", ei saanud sinna kirjutada: 12-tunnise kella puhul paneb Android AM-i ja PM-i ette nahtamatu kitsa tuhiku ja Health Connect keeldub sellest Android 17-s. Ravim kirjutatakse jargmisel korral, kui avad selle lehe. Sama kehtib kirje kohta, mille nimi voi markus kleebiti sellise tuhikuga.
+
+### Portugues
+
+- **Os medicamentos chegam aos registos medicos no Android 17.** Um medicamento com uma dose as "9:00 AM" nao podia ser escrito ai: com o relogio de 12 horas, o Android poe um espaco estreito invisivel antes de AM e PM, e o Health Connect no Android 17 recusa-o. E escrito da proxima vez que abrir a pagina do medicamento. O mesmo vale para um registo cujo nome ou nota foi colado com um espaco assim.
+
 ## 2.22.0 - 2026-12-17
 
 ### English
