@@ -13,6 +13,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import tech.mmarca.openvitals.core.performance.DefaultDispatcherProvider
 import tech.mmarca.openvitals.core.performance.DispatcherProvider
+import tech.mmarca.openvitals.core.performance.HealthDataChangeTime
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.BodyEnergyRepository
 import tech.mmarca.openvitals.data.repository.contract.BodyEnergyTimelineQuery
@@ -60,6 +61,8 @@ class BodyEnergyRepositoryImpl(
     private val now: () -> Instant = Instant::now,
     private val zoneSource: () -> ZoneId = ZoneId::systemDefault,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
+    /** When the health data last changed, in epoch millis: a day computed before is read again. */
+    private val dataChangedMillis: () -> Long = { 0L },
 ) : BodyEnergyRepository {
 
     /** Read per use: this singleton outlives a time zone change. */
@@ -75,6 +78,7 @@ class BodyEnergyRepositoryImpl(
         healthRepository: HealthRepository,
         preferencesRepository: PreferencesRepository,
         timelineStore: BodyEnergyTimelineStore,
+        changeTime: HealthDataChangeTime,
     ) : this(
         heartRepository = heartRepository,
         sleepRepository = sleepRepository,
@@ -85,6 +89,7 @@ class BodyEnergyRepositoryImpl(
         preferencesRepository = preferencesRepository,
         timelineStore = timelineStore,
         now = Instant::now,
+        dataChangedMillis = { changeTime.lastMillis },
     )
 
     override suspend fun loadTimeline(query: BodyEnergyTimelineQuery): BodyEnergyTimelineResult {
@@ -278,6 +283,8 @@ class BodyEnergyRepositoryImpl(
         seed: ChainSeed,
         rippleForward: Boolean,
     ): BodyEnergyTimeline = coroutineScope {
+        // Before the reads: a change that lands while they run leaves the day out of date.
+        val readsFrom = now()
         val signature = signatureFor(date, context)
         val dayStart = date.atStartOfDay(zone).toInstant()
         val dayEnd = date.plusDays(1).atStartOfDay(zone).toInstant()
@@ -331,7 +338,7 @@ class BodyEnergyRepositoryImpl(
                     zone = zone,
                 )
             )
-        }.copy(signature = signature, generatedAt = now())
+        }.copy(signature = signature, generatedAt = readsFrom)
 
         val store = timelineStore
         if (store != null) {
@@ -460,15 +467,19 @@ class BodyEnergyRepositoryImpl(
     /**
      * Whether [timeline] should be recomputed. Today re-reads every 15 minutes,
      * a day inside [BodyEnergyChainSettlingDays] daily, a settled day never.
-     * A signature mismatch or [RefreshMode.FORCE] still rebuilds a settled day.
+     * Today and a settling day are also read again once the health data changed
+     * after they were computed: a night that came late, a record another app
+     * wrote again. A signature mismatch or [RefreshMode.FORCE] still rebuilds a
+     * settled day.
      */
     private fun timelineIsStale(timeline: BodyEnergyTimeline, date: LocalDate): Boolean {
         val instant = now()
         val age = Duration.between(timeline.generatedAt, instant)
         val today = instant.atZone(zone).toLocalDate()
-        if (date == today) return age.toMinutes() >= CurrentDayCacheMinutes
         val daysOld = today.toEpochDay() - date.toEpochDay()
         if (daysOld > BodyEnergyChainSettlingDays) return false
+        if (timeline.generatedAt.toEpochMilli() < dataChangedMillis()) return true
+        if (date == today) return age.toMinutes() >= CurrentDayCacheMinutes
         return age.toHours() >= PastDayCacheHours
     }
 

@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.features.sleep
 
 import androidx.compose.runtime.Immutable
+import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -42,6 +43,7 @@ class SleepDetailViewModel(
     private val repository: SleepRepository,
     private val sleepId: String,
     private val notes: SleepNoteRepository,
+    private val mirrorSync: MirrorSync? = null,
     private val now: () -> Instant = Instant::now,
 ) : ViewModel() {
 
@@ -50,10 +52,12 @@ class SleepDetailViewModel(
         repository: SleepRepository,
         notes: SleepNoteRepository,
         savedStateHandle: SavedStateHandle,
+        mirrorSync: MirrorSync,
     ) : this(
         repository = repository,
         sleepId = savedStateHandle[SLEEP_DETAIL_ID_ARG] ?: "",
         notes = notes,
+        mirrorSync = mirrorSync,
     )
 
     private val _uiState = MutableStateFlow(SleepDetailUiState())
@@ -64,6 +68,8 @@ class SleepDetailViewModel(
         load()
         // A note saved here, or one a sync brought, shows without a reload of the session.
         notes.changes().onEach { refreshNote() }.launchIn(viewModelScope)
+        // The night written again by the app that recorded it reaches the copy: show it as it is now.
+        mirrorSync?.dataChanged?.onEach { onResume() }?.launchIn(viewModelScope)
     }
 
     fun load() {

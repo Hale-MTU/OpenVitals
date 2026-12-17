@@ -28,6 +28,7 @@ import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
 import tech.mmarca.openvitals.data.repository.contract.BodyEnergyRepository
 import tech.mmarca.openvitals.data.repository.contract.BodyEnergyTimelineQuery
 import tech.mmarca.openvitals.data.repository.contract.BodyEnergyTimelineResult
+import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
 import tech.mmarca.openvitals.data.sync.BodyEnergyChainSyncService
 import tech.mmarca.openvitals.domain.model.RefreshMode
 import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
@@ -52,6 +53,7 @@ class BodyEnergyViewModel @Inject constructor(
     private val calibrationPreferences: BodyEnergyCalibrationPreferences,
     private val bodyProfilePreferences: BodyProfilePreferences,
     private val chainSyncService: BodyEnergyChainSyncService,
+    private val mirrorSync: MirrorSync? = null,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
 ) : ViewModel() {
 
@@ -75,7 +77,14 @@ class BodyEnergyViewModel @Inject constructor(
         observeCalibration()
         observeBodyProfile()
         observeChainRebuilt()
+        observeMirror()
         load()
+    }
+
+    /** The local copy brought something new: the day is read again, and recomputed if it was computed before. */
+    private fun observeMirror() {
+        val sync = mirrorSync ?: return
+        viewModelScope.launch { sync.dataChanged.collect { load() } }
     }
 
     private fun observeCalibration() {

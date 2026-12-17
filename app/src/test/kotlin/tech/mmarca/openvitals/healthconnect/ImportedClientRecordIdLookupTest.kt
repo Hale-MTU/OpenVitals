@@ -123,6 +123,7 @@ class ImportedClientRecordIdLookupTest {
                 mindfulnessGate = mockk(relaxed = true),
                 foregroundGate = foregroundGate,
                 writeEpoch = tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch(),
+                changeTime = tech.mmarca.openvitals.core.performance.HealthDataChangeTime(),
                 mirrorDatabase = mirrorDatabase,
             ),
         )

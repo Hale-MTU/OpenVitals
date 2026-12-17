@@ -321,6 +321,7 @@ class CsvImportFlowTest {
                 mindfulnessGate = MindfulnessIntegrationGate(preferences),
                 foregroundGate = foregroundGate,
                 writeEpoch = tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch(),
+                changeTime = tech.mmarca.openvitals.core.performance.HealthDataChangeTime(),
                 mirrorDatabase = mirrorDatabase,
             ),
         )

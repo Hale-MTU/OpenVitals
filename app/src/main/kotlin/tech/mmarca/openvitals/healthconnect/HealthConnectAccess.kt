@@ -5,6 +5,7 @@ import androidx.health.connect.client.HealthConnectClient
 import dagger.hilt.android.qualifiers.ApplicationContext
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
+import tech.mmarca.openvitals.core.performance.HealthDataChangeTime
 import tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch
 import tech.mmarca.openvitals.data.mirror.aggregate.MirrorAggregates
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
@@ -32,6 +33,7 @@ class HealthConnectAccess @Inject constructor(
     mindfulnessGate: MindfulnessIntegrationGate,
     private val foregroundGate: AppForegroundGate,
     private val writeEpoch: HealthDataWriteEpoch,
+    private val changeTime: HealthDataChangeTime,
     mirrorDatabase: HealthMirrorDatabase,
 ) {
     private val diagnostics = HealthConnectDiagnostics(context)
@@ -79,7 +81,10 @@ class HealthConnectAccess @Inject constructor(
             aggregates = mirrorAggregates,
             database = mirrorDatabase,
             outbox = outbox,
-            onLocalWrite = writeEpoch::bump,
+            onLocalWrite = {
+                writeEpoch.bump()
+                changeTime.mark()
+            },
             trace = { android.util.Log.d("OpenVitalsPerf", it) },
         )
     }

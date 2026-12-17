@@ -48,6 +48,7 @@ class SleepViewModelTest {
         heartRepository: HeartRepository? = null,
         preferences: FakePreferences = FakePreferences(),
         notes: SleepNoteRepository = FakeSleepNoteRepository(),
+        copyChanged: kotlinx.coroutines.flow.MutableSharedFlow<Unit>? = null,
     ) = SleepViewModel(
         loadSleepPeriodUseCase = LoadSleepPeriodUseCase(repository, heartRepository),
         periodPreferences = preferences,
@@ -55,9 +56,28 @@ class SleepViewModelTest {
         sleepWindowPreferences = preferences,
         bodyProfilePreferences = preferences,
         sleepNotes = notes,
+        mirrorSync = copyChanged?.let { changes ->
+            mockk<tech.mmarca.openvitals.data.mirror.sync.MirrorSync> { io.mockk.every { dataChanged } returns changes }
+        },
         dispatchers = mainDispatcherRule.dispatcherProvider,
         savedStateHandle = SavedStateHandle(),
     )
+
+    @Test fun `a night the local copy brings shows on the open screen`() = runTest {
+        val night = localNight(pastAnchor, 7.5)
+        val repo = emptyRepo()
+        val copyChanged = kotlinx.coroutines.flow.MutableSharedFlow<Unit>()
+        val vm = sleepViewModel(repo, copyChanged = copyChanged)
+        vm.selectDate(pastAnchor)
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.sessions.isEmpty())
+
+        coEvery { repo.loadSleepSessions(any(), any()) } returns listOf(night)
+        copyChanged.emit(Unit)
+        advanceUntilIdle()
+
+        assertEquals(listOf(night), vm.uiState.value.sessions)
+    }
 
     private fun emptyRepo() = mockk<SleepRepository>().also { repo ->
         coEvery { repo.loadSleepSessions(any(), any()) } returns emptyList()
