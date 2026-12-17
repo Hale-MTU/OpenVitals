@@ -4258,6 +4258,8 @@
     <string name="medications_export_pdf">Eksportuj listę do PDF</string>
     <string name="widget_medications_description">Dzisiejsze dawki i następna, według pory dnia. Nie pokazuje nazw leków.</string>
     <string name="medications_registers_title">Nazwy leków</string>
+    <string name="medications_registers_more">Więcej nazw leków</string>
+    <string name="settings_medicine_names_body">Skąd pochodzą nazwy proponowane przy dodawaniu leku oraz import rejestru hiszpańskiego</string>
     <string name="medications_registers_body">Podczas wpisywania nazwy OpenVitals podpowiada nazwy z rejestrów, które zawiera: rejestru EMA dla większości Europy oraz rejestrów Francji, Finlandii, Szwecji i Estonii. Rejestru Hiszpanii nie wolno rozpowszechniać z aplikacją. Możesz go pobrać z właściwego urzędu i zaimportować plik tutaj.</string>
     <string name="medications_registers_import">Importuj plik rejestru</string>
     <string name="medications_registers_reading">Odczytywanie pliku…</string>

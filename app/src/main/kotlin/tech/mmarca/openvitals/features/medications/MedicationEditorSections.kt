@@ -45,6 +45,7 @@ import tech.mmarca.openvitals.ui.components.DetailSectionCard
 import tech.mmarca.openvitals.ui.components.HealthDatePickerDialog
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsListRow
+import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OptionDropdown
 import tech.mmarca.openvitals.ui.theme.Spacing
@@ -58,12 +59,13 @@ internal fun MedicationIdentitySection(
     onChange: Change,
     onNameChange: (String) -> Unit,
     onPick: (MedicineSuggestion) -> Unit,
+    onOpenMedicineNames: () -> Unit,
 ) {
     OpenVitalsCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             TextEntry(R.string.medical_entry_name_medication, state.name, onValueChange = onNameChange)
             Problem(state, MedicationProblem.NAME_MISSING, R.string.medications_problem_name)
-            MedicineSuggestions(state, onPick)
+            MedicineSuggestions(state, onPick, onOpenMedicineNames)
             TextEntry(R.string.medications_field_nickname, state.nickname) { nickname -> onChange { it.copy(nickname = nickname) } }
             OptionDropdown(
                 label = stringResource(R.string.medications_field_form),
@@ -103,7 +105,7 @@ internal fun MedicationIdentitySection(
  * with it the substance and the codes the register gives.
  */
 @Composable
-private fun MedicineSuggestions(state: MedicationEditorUiState, onPick: (MedicineSuggestion) -> Unit) {
+private fun MedicineSuggestions(state: MedicationEditorUiState, onPick: (MedicineSuggestion) -> Unit, onOpenMedicineNames: () -> Unit) {
     if (state.suggestions.isEmpty()) return
     state.suggestions.forEach { suggestion ->
         OpenVitalsListRow(
@@ -120,6 +122,8 @@ private fun MedicineSuggestions(state: MedicationEditorUiState, onPick: (Medicin
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    // A medicine the lists do not have may be in a register the app cannot carry, such as Spain's.
+    OpenVitalsTextButton(onClick = onOpenMedicineNames) { Text(stringResource(R.string.medications_registers_more)) }
 }
 
 /** When it is taken: which days, and for a schedule with dose days, at which times and how much each time. */

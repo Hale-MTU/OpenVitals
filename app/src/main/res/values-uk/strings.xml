@@ -4257,6 +4257,8 @@
     <string name="medications_export_pdf">Експортувати список у PDF</string>
     <string name="widget_medications_description">Сьогоднішні дози та наступна, за часом доби. Назви ліків не показуються.</string>
     <string name="medications_registers_title">Назви ліків</string>
+    <string name="medications_registers_more">Більше назв ліків</string>
+    <string name="settings_medicine_names_body">Звідки беруться назви, що пропонуються під час додавання ліків, та імпорт реєстру Іспанії</string>
     <string name="medications_registers_body">Коли ви вводите назву, OpenVitals пропонує назви з реєстрів, які містить: реєстру EMA для більшої частини Європи та реєстрів Франції, Фінляндії, Швеції й Естонії. Реєстр Іспанії не можна поширювати разом із застосунком. Його можна завантажити у відповідного відомства й імпортувати файл тут.</string>
     <string name="medications_registers_import">Імпортувати файл реєстру</string>
     <string name="medications_registers_reading">Читання файлу…</string>

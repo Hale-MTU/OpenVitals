@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Medication
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +33,7 @@ import tech.mmarca.openvitals.features.imports.applehealth.AppleHealthImportCate
 import tech.mmarca.openvitals.features.manualentry.activity.routeimport.FitImportMimeTypes
 import tech.mmarca.openvitals.features.manualentry.activity.routeimport.RouteImportMimeTypes
 import tech.mmarca.openvitals.ui.components.ConfirmLeaveWhileImporting
+import tech.mmarca.openvitals.ui.components.OpenVitalsListRow
 import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 
@@ -49,6 +53,7 @@ fun DataImportScreen(
     onOpenReportExport: () -> Unit = {},
     /** Opens the medical import, with the analysed Apple Health export when there is one. */
     onOpenMedicalImport: (String?) -> Unit = {},
+    onOpenMedicineNames: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -151,6 +156,7 @@ fun DataImportScreen(
         onOpenReportExport = onOpenReportExport,
         onOpenMedicalImport = { onOpenMedicalImport(null) },
         onImportAppleClinicalRecords = { onOpenMedicalImport(viewModel.appleHealthExportUri()?.toString()) },
+        onOpenMedicineNames = onOpenMedicineNames,
     )
 
     LazyColumn(contentPadding = PaddingValues(vertical = LayoutMetrics.screenGutter)) {
@@ -177,6 +183,7 @@ data class DataImportActions(
     val onOpenReportExport: () -> Unit,
     val onOpenMedicalImport: () -> Unit = {},
     val onImportAppleClinicalRecords: () -> Unit = {},
+    val onOpenMedicineNames: () -> Unit = {},
 )
 
 private fun LazyListScope.dataImportCards(
@@ -278,6 +285,18 @@ private fun LazyListScope.dataImportCards(
                 modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
             )
         }
+    }
+    item { SettingsCardSpacer() }
+    item {
+        // Spain's register of medicines may not travel with the app: it is downloaded and imported here.
+        OpenVitalsListRow(
+            title = stringResource(R.string.medications_registers_title),
+            icon = Icons.Outlined.Medication,
+            iconTint = MaterialTheme.colorScheme.primary,
+            supporting = stringResource(R.string.settings_medicine_names_body),
+            onClick = actions.onOpenMedicineNames,
+            modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
+        )
     }
     item { SettingsCardSpacer() }
     item {

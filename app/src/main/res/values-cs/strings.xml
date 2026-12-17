@@ -4258,6 +4258,8 @@
     <string name="medications_export_pdf">Exportovat seznam jako PDF</string>
     <string name="widget_medications_description">Dnešní dávky a ta příští, podle denní doby. Názvy léků nezobrazuje.</string>
     <string name="medications_registers_title">Názvy léků</string>
+    <string name="medications_registers_more">Další názvy léků</string>
+    <string name="settings_medicine_names_body">Odkud pocházejí názvy nabízené při přidávání léku a import španělského registru</string>
     <string name="medications_registers_body">Při psaní názvu nabízí OpenVitals názvy z registrů, které obsahuje: registr EMA pro většinu Evropy a registry Francie, Finska, Švédska a Estonska. Registr Španělska se s aplikací šířit nesmí. Můžete si jej stáhnout od příslušného úřadu a soubor sem importovat.</string>
     <string name="medications_registers_import">Importovat soubor registru</string>
     <string name="medications_registers_reading">Načítání souboru…</string>

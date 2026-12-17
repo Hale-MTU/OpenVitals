@@ -4170,6 +4170,8 @@
     <string name="medications_export_pdf">Ekspordi loend PDF-ina</string>
     <string name="widget_medications_description">Tänased annused ja järgmine, kellaaja järgi. Ravimite nimesid ei näidata.</string>
     <string name="medications_registers_title">Ravimite nimed</string>
+    <string name="medications_registers_more">Rohkem ravimite nimesid</string>
+    <string name="settings_medicine_names_body">Kust pärinevad ravimi lisamisel pakutavad nimed ja Hispaania registri import</string>
     <string name="medications_registers_body">Nime tippimisel pakub OpenVitals nimesid registritest, mis on rakendusega kaasas: EMA register suurema osa Euroopa kohta ning Prantsusmaa, Soome, Rootsi ja Eesti registrid. Hispaania registrit ei tohi rakendusega edasi anda. Saate selle alla laadida vastavast ametist ja faili siia importida.</string>
     <string name="medications_registers_import">Impordi registrifail</string>
     <string name="medications_registers_reading">Faili lugemine…</string>

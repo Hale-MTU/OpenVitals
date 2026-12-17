@@ -4170,6 +4170,8 @@
     <string name="medications_export_pdf">Vie luettelo PDF-tiedostona</string>
     <string name="widget_medications_description">Tämän päivän annokset ja seuraava, kellonajan mukaan. Lääkkeiden nimiä ei näytetä.</string>
     <string name="medications_registers_title">Lääkkeiden nimet</string>
+    <string name="medications_registers_more">Lisää lääkkeiden nimiä</string>
+    <string name="settings_medicine_names_body">Mistä lääkettä lisättäessä tarjotut nimet tulevat, ja Espanjan rekisterin tuonti</string>
     <string name="medications_registers_body">Kun kirjoitat nimeä, OpenVitals ehdottaa nimiä mukanaan olevista rekistereistä: EMA:n rekisteristä suurimmalle osalle Eurooppaa sekä Ranskan, Suomen, Ruotsin ja Viron rekistereistä. Espanjan rekisteriä ei saa jakaa sovelluksen mukana. Voit ladata sen Espanjan viranomaiselta ja tuoda tiedoston tähän.</string>
     <string name="medications_registers_import">Tuo rekisteritiedosto</string>
     <string name="medications_registers_reading">Luetaan tiedostoa…</string>

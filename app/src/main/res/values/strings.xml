@@ -4232,6 +4232,8 @@
     <string name="medications_export_pdf">Export the list as a PDF</string>
     <string name="widget_medications_description">Today\'s doses and the next one, by time of day. It shows no medication names.</string>
     <string name="medications_registers_title">Medicine names</string>
+    <string name="medications_registers_more">More medicine names</string>
+    <string name="settings_medicine_names_body">Where the names offered while adding a medication come from, and Spain\'s register to import</string>
     <string name="medications_registers_body">As you type a name, OpenVitals offers names from the registers it carries: the EMA\'s for most of Europe, and those of France, Finland, Sweden and Estonia. Spain\'s register may not be passed on with the app. You can download it from its agency and import the file here.</string>
     <string name="medications_registers_import">Import a register file</string>
     <string name="medications_registers_reading">Reading the file…</string>

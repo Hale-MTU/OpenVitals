@@ -133,7 +133,7 @@ The names offered while typing come from public registers of authorised medicine
 
 The lists ship inside the app, which has no network access, so they are as new as the release that carries them. Under the names offered, the editor says which registers they came from and the day each one's data is of. `THIRD_PARTY_NOTICES.md` records each licence.
 
-Spain's register may not be carried by the app: its agency allows a copy for your own use only. [Import a medicine register](../how-to/import-medicine-register.md) explains how to download it and import it.
+Spain's register may not be carried by the app: its agency allows a copy for your own use only. It is imported in Settings → Data import → Medicine names, which the editor's **More medicine names** also opens. [Import a medicine register](../how-to/import-medicine-register.md) explains how to download it and import it.
 
 A name is a convenience for typing. Any name can be typed, with or without a register.
 

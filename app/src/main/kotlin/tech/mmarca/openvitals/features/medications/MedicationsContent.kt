@@ -27,7 +27,6 @@ import java.time.LocalDate
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
-import tech.mmarca.openvitals.data.repository.MedicineRegistersState
 import tech.mmarca.openvitals.domain.medication.PeriodCounts
 import tech.mmarca.openvitals.ui.components.DetailRow
 import tech.mmarca.openvitals.ui.components.DetailSectionCard
@@ -58,8 +57,6 @@ internal data class MedicationsScreenActions(
     val onOpenReminders: () -> Unit,
     val onDismissNotice: () -> Unit,
     val onToggleArchived: () -> Unit,
-    val onImportRegister: (String) -> Unit,
-    val onRemoveRegister: (String) -> Unit,
 )
 
 /**
@@ -73,7 +70,6 @@ internal fun LazyListScope.medicationsContent(
     actions: MedicationsScreenActions,
     canNotify: Boolean,
     archivedOpen: Boolean,
-    registers: MedicineRegistersState,
 ) {
     val display = state.display
     val gutter = Modifier.padding(horizontal = LayoutMetrics.screenGutter)
@@ -93,8 +89,6 @@ internal fun LazyListScope.medicationsContent(
                 OpenVitalsFilledButton(onClick = actions.onAddMedication) { Text(stringResource(R.string.medications_add)) }
             }
         }
-        // Names are for adding a medication, so the registers show before there is one.
-        item(key = "registers") { MedicineRegistersCard(registers, actions.onImportRegister, actions.onRemoveRegister) }
         return
     }
     if (state.selectedRange == TimeRange.DAY) {
@@ -116,7 +110,6 @@ internal fun LazyListScope.medicationsContent(
         item(key = "archived-header") { ArchivedHeader(display.archived.size, archivedOpen, actions.onToggleArchived) }
         if (archivedOpen) medicationList(display.archived, formatters, actions.onOpenMedication, header = false)
     }
-    item(key = "registers") { MedicineRegistersCard(registers, actions.onImportRegister, actions.onRemoveRegister) }
 }
 
 private fun LazyListScope.dayContent(

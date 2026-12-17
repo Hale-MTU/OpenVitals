@@ -10,7 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,10 +33,8 @@ fun MedicationsScreen(
     onOpenMedication: (String) -> Unit,
     onExportList: () -> Unit = {},
     onOpenReminders: () -> Unit = {},
-    registersViewModel: MedicineRegistersViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val registers by registersViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var canNotify by remember { mutableStateOf(hasNotificationPermission(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -59,7 +56,7 @@ fun MedicationsScreen(
     var entry by remember { mutableStateOf<DoseEntryTarget?>(null) }
     entry?.let { target -> DoseEntry(target, viewModel, dateTimeFormatterProvider, onDone = { entry = null }) }
     var archivedOpen by rememberSaveable { mutableStateOf(false) }
-    val actions = remember(viewModel, registersViewModel, onAddMedication, onOpenMedication, onOpenReminders) {
+    val actions = remember(viewModel, onAddMedication, onOpenMedication, onOpenReminders) {
         MedicationsScreenActions(
             dose = DoseRowActions(
                 onTake = viewModel::take,
@@ -79,8 +76,6 @@ fun MedicationsScreen(
             onOpenReminders = onOpenReminders,
             onDismissNotice = viewModel::onBetaNoticeDismissed,
             onToggleArchived = { archivedOpen = !archivedOpen },
-            onImportRegister = registersViewModel::import,
-            onRemoveRegister = registersViewModel::remove,
         )
     }
     MetricDetailScaffold(
@@ -102,7 +97,6 @@ fun MedicationsScreen(
             actions = actions,
             canNotify = canNotify,
             archivedOpen = archivedOpen,
-            registers = registers,
         )
     }
 }

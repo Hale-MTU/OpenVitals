@@ -48,6 +48,11 @@ internal fun NavGraphBuilder.medicationRoutes(
             navArgument(name) { type = NavType.StringType; nullable = true; defaultValue = null }
         },
     ) {
-        MedicationEditorScreen(viewModel = hiltViewModel(), dateTimeFormatterProvider = dateTimeFormatterProvider, onDone = { navController.popBackStack() })
+        MedicationEditorScreen(
+            viewModel = hiltViewModel(),
+            dateTimeFormatterProvider = dateTimeFormatterProvider,
+            onDone = { navController.popBackStack() },
+            onOpenMedicineNames = { navController.navigate(Screen.SettingsMedicineNames.route) { launchSingleTop = true } },
+        )
     }
 }

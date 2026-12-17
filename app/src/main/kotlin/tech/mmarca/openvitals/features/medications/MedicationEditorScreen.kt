@@ -28,7 +28,12 @@ import tech.mmarca.openvitals.ui.theme.Spacing
 
 /** Adds or edits a medication, in one form: what it is, then when it is taken. */
 @Composable
-fun MedicationEditorScreen(viewModel: MedicationEditorViewModel, dateTimeFormatterProvider: DateTimeFormatterProvider, onDone: () -> Unit) {
+fun MedicationEditorScreen(
+    viewModel: MedicationEditorViewModel,
+    dateTimeFormatterProvider: DateTimeFormatterProvider,
+    onDone: () -> Unit,
+    onOpenMedicineNames: () -> Unit = {},
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val title = stringResource(if (state.isEdit) R.string.medications_edit else R.string.medications_add)
     DeclareAppBar(remember(title) { ScreenAppBar(title = title) })
@@ -42,7 +47,7 @@ fun MedicationEditorScreen(viewModel: MedicationEditorViewModel, dateTimeFormatt
                 contentPadding = PaddingValues(LayoutMetrics.screenGutter),
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                item { MedicationIdentitySection(state, viewModel::update, viewModel::onNameChange, viewModel::pick) }
+                item { MedicationIdentitySection(state, viewModel::update, viewModel::onNameChange, viewModel::pick, onOpenMedicineNames) }
                 item { MedicationScheduleSection(state, dateTimeFormatterProvider, viewModel::update, viewModel::addTime, viewModel::removeTime) }
                 item { MedicationSupplySection(state, viewModel::update) }
                 item { MedicationNutrientsSection(state, viewModel::addNutrient, viewModel::setNutrientAmount, viewModel::removeNutrient, viewModel::setNutrientUnit) }

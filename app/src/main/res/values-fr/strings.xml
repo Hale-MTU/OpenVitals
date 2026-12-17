@@ -4214,6 +4214,8 @@
     <string name="medications_export_pdf">Exporter la liste en PDF</string>
     <string name="widget_medications_description">Les doses du jour et la suivante, par heure de la journée. Aucun nom de médicament n\'est affiché.</string>
     <string name="medications_registers_title">Noms de médicaments</string>
+    <string name="medications_registers_more">Plus de noms de médicaments</string>
+    <string name="settings_medicine_names_body">D\'où viennent les noms proposés à l\'ajout d\'un médicament, et le registre espagnol à importer</string>
     <string name="medications_registers_body">Quand vous saisissez un nom, OpenVitals propose des noms issus des registres qu\'il contient : celui de l\'EMA pour la majeure partie de l\'Europe, et ceux de la France, de la Finlande, de la Suède et de l\'Estonie. Le registre de l\'Espagne ne peut pas être redistribué avec l\'application. Vous pouvez le télécharger auprès de son agence et importer le fichier ici.</string>
     <string name="medications_registers_import">Importer un fichier de registre</string>
     <string name="medications_registers_reading">Lecture du fichier…</string>

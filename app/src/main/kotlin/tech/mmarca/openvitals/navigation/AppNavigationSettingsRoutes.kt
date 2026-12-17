@@ -13,6 +13,7 @@ import tech.mmarca.openvitals.core.reminders.ReminderKind
 import tech.mmarca.openvitals.features.backup.BackupScreen
 import tech.mmarca.openvitals.features.devicesync.DeviceSyncScreen
 import tech.mmarca.openvitals.features.imports.csv.CsvImportScreen
+import tech.mmarca.openvitals.features.medications.MedicineNamesScreen
 import tech.mmarca.openvitals.features.reports.ReportBuilderScreen
 import tech.mmarca.openvitals.features.settings.ActivitiesSettingsScreen
 import tech.mmarca.openvitals.features.settings.BodyProfileSettingsScreen
@@ -131,7 +132,12 @@ internal fun NavGraphBuilder.settingsRoutes(
             onOpenMedicalImport = { uri ->
                 navController.navigate(Screen.SettingsMedicalImport.createRoute(uri)) { launchSingleTop = true }
             },
+            onOpenMedicineNames = { navController.navigate(Screen.SettingsMedicineNames.route) { launchSingleTop = true } },
         )
+    }
+
+    composable(Screen.SettingsMedicineNames.route) {
+        MedicineNamesScreen(viewModel = hiltViewModel())
     }
 
     composable(Screen.SettingsCsvImport.route) {

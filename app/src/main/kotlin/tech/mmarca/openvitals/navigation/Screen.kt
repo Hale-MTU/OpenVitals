@@ -237,6 +237,7 @@ sealed class Screen(
     data object SettingsBodyEnergy : Screen("settings/body_energy", R.string.settings_recovery_group_title)
     data object SettingsDataImport : Screen("settings/data_import", R.string.settings_data_transfer_group_title)
     data object SettingsCsvImport : Screen("settings/data_import/csv", R.string.settings_csv_import_screen_title)
+    data object SettingsMedicineNames : Screen("settings/data_import/medicine_names", R.string.medications_registers_title)
     data object SettingsMedicalImport : Screen("settings/data_import/medical", R.string.medical_import_title) {
         /** The route with an optional file to read straight away, such as an analysed Apple Health export. */
         val routePattern: String = "$route?$MEDICAL_IMPORT_URI_ARG={$MEDICAL_IMPORT_URI_ARG}"
@@ -376,6 +377,7 @@ sealed class Screen(
                 SettingsBodyEnergy,
                 SettingsDataImport,
                 SettingsCsvImport,
+                SettingsMedicineNames,
                 SettingsReportExport,
                 SettingsDeviceSync,
                 SettingsBackup,

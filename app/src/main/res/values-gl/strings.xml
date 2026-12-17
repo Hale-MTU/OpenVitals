@@ -4241,6 +4241,8 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medications_export_pdf">Exportar a lista en PDF</string>
     <string name="widget_medications_description">As doses de hoxe e a seguinte, por hora do día. Non mostra nomes de medicamentos.</string>
     <string name="medications_registers_title">Nomes de medicamentos</string>
+    <string name="medications_registers_more">Máis nomes de medicamentos</string>
+    <string name="settings_medicine_names_body">De onde veñen os nomes que se ofrecen ao engadir un medicamento, e o rexistro de España para importar</string>
     <string name="medications_registers_body">Ao escribir un nome, OpenVitals ofrece nomes dos rexistros que inclúe: o da EMA para a maior parte de Europa e os de Francia, Finlandia, Suecia e Estonia. O rexistro de España non se pode distribuír coa app. Podes descargalo da súa axencia e importar aquí o ficheiro.</string>
     <string name="medications_registers_import">Importar un ficheiro de rexistro</string>
     <string name="medications_registers_reading">Lendo o ficheiro…</string>
