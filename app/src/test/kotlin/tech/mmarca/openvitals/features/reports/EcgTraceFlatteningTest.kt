@@ -45,4 +45,15 @@ class EcgTraceFlatteningTest {
 
         assertTrue(flat.all { it == Short.MIN_VALUE })
     }
+
+    @Test
+    fun `an even count of seconds takes the mean of the two middle swings as the typical beat`() {
+        // 500 Hz, 4 s: beats of 100, 100, 300 and 300. The typical beat is the median, 200, not the upper middle, 300.
+        val raw = ShortArray(2_000) { i ->
+            (if (i % 500 == 250) (if (i / 500 < 2) 100 else 300) else 0).toShort()
+        }
+        val flat = flattenedEcg(raw, 500)
+
+        assertTrue(flat[1_750].toInt() in 1_650..2_050)
+    }
 }

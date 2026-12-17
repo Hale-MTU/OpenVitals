@@ -36,7 +36,12 @@ internal fun flattenedEcg(microvolts: ShortArray, sampleRateHz: Int): ShortArray
         // A second with no sample at all says nothing about a beat's height: it is left out, not counted as flat.
         (from until minOf(from + sampleRateHz, n)).filter { !flat[it].isNaN() }.maxOfOrNull { abs(flat[it]) }
     }.sorted()
-    val beat = swings.getOrNull(swings.size / 2) ?: 0f
+    // The median: for an even count of seconds the mean of the two middle swings.
+    val beat = when {
+        swings.isEmpty() -> 0f
+        swings.size % 2 == 1 -> swings[swings.size / 2]
+        else -> (swings[swings.size / 2 - 1] + swings[swings.size / 2]) / 2f
+    }
     if (beat <= 0f) return ShortArray(n) { if (flat[it].isNaN()) MISSING else 0 }
     val gain = BEAT_MICROVOLTS / beat
     return ShortArray(n) { i ->
