@@ -2793,6 +2793,14 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals renders every imported pack in the selected format together.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Import offline map</string>
+    <string name="offline_map_handoff_title">Import maps?</string>
+    <string name="offline_map_handoff_body">%1$s offers these files to OpenVitals:</string>
+    <string name="offline_map_handoff_unknown_app">An app</string>
+    <string name="offline_map_handoff_map">Map: %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Elevation tiles: %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">A map import is still running. Try again when it is done.</string>
+    <string name="offline_map_handoff_nothing">None of these files is a map or an elevation tile that OpenVitals can import.</string>
+    <string name="offline_map_handoff_import">Import</string>
     <string name="settings_offline_maps_importing">Importing...</string>
     <string name="settings_offline_maps_import_progress_queued">Queued</string>
     <string name="settings_offline_maps_import_progress_copying">Copying map</string>

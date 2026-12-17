@@ -2746,6 +2746,14 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals отображает все импортированные наборы в выбранном формате.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Импортировать офлайн-карту</string>
+    <string name="offline_map_handoff_title">Импортировать карты?</string>
+    <string name="offline_map_handoff_body">%1$s предлагает OpenVitals эти файлы:</string>
+    <string name="offline_map_handoff_unknown_app">Приложение</string>
+    <string name="offline_map_handoff_map">Карта: %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Тайлы высот: %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">Импорт карты ещё выполняется. Повторите попытку, когда он завершится.</string>
+    <string name="offline_map_handoff_nothing">Ни один из этих файлов не является картой или тайлом высот, которые OpenVitals может импортировать.</string>
+    <string name="offline_map_handoff_import">Импортировать</string>
     <string name="settings_offline_maps_importing">Импорт…</string>
     <string name="settings_offline_maps_import_progress_queued">В очереди</string>
     <string name="settings_offline_maps_import_progress_copying">Копирование карты</string>

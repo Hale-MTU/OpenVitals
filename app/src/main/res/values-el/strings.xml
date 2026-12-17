@@ -3077,6 +3077,14 @@
     <string name="settings_offline_maps_render_format_body">Το OpenVitals αποδίδει μαζί όλα τα πακέτα που έχουν εισαχθεί, χρησιμοποιώντας την επιλεγμένη μορφή.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Εισαγωγή χάρτη εκτός σύνδεσης</string>
+    <string name="offline_map_handoff_title">Εισαγωγή χαρτών;</string>
+    <string name="offline_map_handoff_body">Το %1$s προσφέρει αυτά τα αρχεία στο OpenVitals:</string>
+    <string name="offline_map_handoff_unknown_app">Μια εφαρμογή</string>
+    <string name="offline_map_handoff_map">Χάρτης: %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Πλακίδια υψομέτρου: %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">Μια εισαγωγή χάρτη βρίσκεται ακόμη σε εξέλιξη. Δοκιμάστε ξανά όταν ολοκληρωθεί.</string>
+    <string name="offline_map_handoff_nothing">Κανένα από αυτά τα αρχεία δεν είναι χάρτης ή πλακίδιο υψομέτρου που μπορεί να εισαγάγει το OpenVitals.</string>
+    <string name="offline_map_handoff_import">Εισαγωγή</string>
     <string name="settings_offline_maps_importing">Γίνεται εισαγωγή...</string>
     <string name="settings_offline_maps_import_progress_queued">Σε ουρά</string>
     <string name="settings_offline_maps_import_progress_copying">Αντιγραφή χάρτη</string>

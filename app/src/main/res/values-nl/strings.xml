@@ -2771,6 +2771,14 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals geeft alle geïmporteerde pakketten samen weer in het geselecteerde formaat.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Offline kaart importeren</string>
+    <string name="offline_map_handoff_title">Kaarten importeren?</string>
+    <string name="offline_map_handoff_body">%1$s biedt OpenVitals deze bestanden aan:</string>
+    <string name="offline_map_handoff_unknown_app">Een app</string>
+    <string name="offline_map_handoff_map">Kaart: %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Hoogtetegels: %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">Er loopt nog een kaartimport. Probeer het opnieuw als die klaar is.</string>
+    <string name="offline_map_handoff_nothing">Geen van deze bestanden is een kaart of hoogtetegel die OpenVitals kan importeren.</string>
+    <string name="offline_map_handoff_import">Importeren</string>
     <string name="settings_offline_maps_importing">Importeren...</string>
     <string name="settings_offline_maps_import_progress_queued">In de wachtrij</string>
     <string name="settings_offline_maps_import_progress_copying">Kaart kopiëren</string>

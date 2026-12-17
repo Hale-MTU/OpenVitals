@@ -2746,6 +2746,14 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals は選択した形式のインポート済みパックをすべてまとめて描画します。</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">オフライン地図をインポート</string>
+    <string name="offline_map_handoff_title">地図をインポートしますか？</string>
+    <string name="offline_map_handoff_body">%1$s が次のファイルを OpenVitals に提供しています:</string>
+    <string name="offline_map_handoff_unknown_app">アプリ</string>
+    <string name="offline_map_handoff_map">地図: %1$s、%2$s</string>
+    <string name="offline_map_handoff_tiles">標高タイル: %1$d 個、%2$s</string>
+    <string name="offline_map_handoff_busy">地図のインポートがまだ実行中です。完了してからもう一度お試しください。</string>
+    <string name="offline_map_handoff_nothing">OpenVitals でインポートできる地図または標高タイルは、これらのファイルに含まれていません。</string>
+    <string name="offline_map_handoff_import">インポート</string>
     <string name="settings_offline_maps_importing">インポート中...</string>
     <string name="settings_offline_maps_import_progress_queued">待機中</string>
     <string name="settings_offline_maps_import_progress_copying">地図をコピー中</string>

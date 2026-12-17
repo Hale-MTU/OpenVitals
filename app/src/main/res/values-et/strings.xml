@@ -1841,6 +1841,14 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals renderdab kõik imporditud paketid koos valitud vormingus.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Impordi võrguühenduseta kaart</string>
+    <string name="offline_map_handoff_title">Kas importida kaardid?</string>
+    <string name="offline_map_handoff_body">%1$s pakub OpenVitalsile neid faile:</string>
+    <string name="offline_map_handoff_unknown_app">Rakendus</string>
+    <string name="offline_map_handoff_map">Kaart: %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Kõrguspaanid: %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">Kaardi import on veel pooleli. Proovi uuesti, kui see on lõppenud.</string>
+    <string name="offline_map_handoff_nothing">Ükski neist failidest pole kaart ega kõrguspaan, mida OpenVitals saaks importida.</string>
+    <string name="offline_map_handoff_import">Impordi</string>
     <string name="settings_offline_maps_importing">Importimine...</string>
     <string name="settings_offline_maps_import_progress_queued">Järjekorras</string>
     <string name="settings_offline_maps_import_progress_copying">Kaardi kopeerimine</string>

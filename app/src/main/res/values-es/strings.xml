@@ -1850,6 +1850,14 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals renderiza juntos todos los paquetes importados del formato seleccionado.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Importar mapa sin conexión</string>
+    <string name="offline_map_handoff_title">¿Importar mapas?</string>
+    <string name="offline_map_handoff_body">%1$s ofrece estos archivos a OpenVitals:</string>
+    <string name="offline_map_handoff_unknown_app">Una app</string>
+    <string name="offline_map_handoff_map">Mapa: %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Teselas de elevación: %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">Todavía hay una importación de mapa en curso. Vuelve a intentarlo cuando termine.</string>
+    <string name="offline_map_handoff_nothing">Ninguno de estos archivos es un mapa ni una tesela de elevación que OpenVitals pueda importar.</string>
+    <string name="offline_map_handoff_import">Importar</string>
     <string name="settings_offline_maps_importing">Importando...</string>
     <string name="settings_offline_maps_import_progress_queued">En cola</string>
     <string name="settings_offline_maps_import_progress_copying">Copiando mapa</string>

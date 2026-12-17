@@ -750,6 +750,23 @@
             </intent-filter>
         </activity-alias>
 
+        <!--
+            A map and its elevation tiles that another app hands over, OpenBridge first: it can
+            download them, OpenVitals cannot. Asks the user, then imports in the background.
+            features/activity/maps/handoff/OfflineMapHandoffActivity.kt.
+        -->
+        <activity
+            android:name=".features.activity.maps.handoff.OfflineMapHandoffActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@style/Theme.OpenVitals.Translucent">
+            <intent-filter>
+                <action android:name="tech.mmarca.openvitals.action.IMPORT_OFFLINE_MAPS" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".HealthConnectOnboardingActivity"
             android:exported="false"
