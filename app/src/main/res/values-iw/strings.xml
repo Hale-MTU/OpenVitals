@@ -274,7 +274,6 @@
     <string name="medication_reminder_snooze">בעוד 10 דקות</string>
     <string name="medication_reminder_all_taken">הכול נלקח</string>
     <string name="medication_reminder_skip_all">דילוג על הכול</string>
-    <string name="medications_reminders_on_body">תקבלו הודעה כשמגיע זמן של מנה. Android עשויה למסור תזכורת באיחור של כמה דקות.</string>
     <string name="medications_reminders_follow_up">תזכורת נוספת אחרי 30 דקות</string>
     <string name="reminders_permission_missing">ל-OpenVitals אין הרשאה להציג התראות, ולכן אי אפשר להציג תזכורות.</string>
     <string name="medications_reminders_dnd_hint">מצב נא לא להפריע משתיק תזכורות. בהגדרות ההתראות אפשר לאפשר לתזכורות התרופות לעקוף אותו.</string>

@@ -289,7 +289,6 @@
     <string name="medication_reminder_snooze">بعد 10 دقائق</string>
     <string name="medication_reminder_all_taken">تم أخذ الكل</string>
     <string name="medication_reminder_skip_all">تخطي الكل</string>
-    <string name="medications_reminders_on_body">يصلك تنبيه عند حلول موعد جرعة. قد يسلّم Android التذكير متأخرًا بضع دقائق.</string>
     <string name="medications_reminders_follow_up">التذكير مرة أخرى بعد 30 دقيقة</string>
     <string name="reminders_permission_missing">لا يملك OpenVitals إذن عرض الإشعارات، لذا لا يمكن عرض أي تذكير.</string>
     <string name="medications_reminders_dnd_hint">وضع عدم الإزعاج يُسكت التذكيرات. يمكنك في إعدادات الإشعارات السماح لتذكيرات الأدوية بتجاوزه.</string>

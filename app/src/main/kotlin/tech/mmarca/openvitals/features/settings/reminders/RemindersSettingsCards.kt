@@ -82,7 +82,7 @@ internal fun MedicationRemindersSettingsCard(
             Text(text = stringResource(R.string.medication_reminder_channel), style = MaterialTheme.typography.titleSmall)
             SettingsSwitchRow(
                 title = stringResource(R.string.medications_reminders_switch),
-                body = stringResource(R.string.medications_reminders_on_body),
+                body = stringResource(R.string.medication_reminder_channel_desc),
                 checked = state.enabled,
                 onCheckedChange = { enabled -> if (enabled) onTurnOn() else onTurnOff() },
             )

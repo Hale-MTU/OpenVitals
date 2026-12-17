@@ -4163,6 +4163,12 @@
     <string name="medications_not_logged">Nezapsáno</string>
     <string name="medications_upcoming">Čeká</string>
     <string name="medications_before_added">Před přidáním</string>
+    <string name="medications_dose_take">Označit %1$s jako užitý</string>
+    <string name="medications_dose_change">Změnit %1$s</string>
+    <string name="medications_dose_more">Další pro %1$s</string>
+    <string name="medications_change_dose">Změnit čas nebo množství</string>
+    <string name="medications_open_medication">Otevřít lék</string>
+    <string name="medications_next_tomorrow">zítra, %1$s</string>
     <string name="medications_undo">Vrátit zpět</string>
     <string name="medications_log_dose">Zapsat dávku</string>
     <string name="medications_also_logged">Zapsáno navíc</string>
@@ -4170,6 +4176,7 @@
     <string name="medications_archived">Archivované</string>
     <string name="medications_doses_title">Dávky</string>
     <string name="medications_by_medication">Podle léku</string>
+    <string name="medications_by_day">Podle dne</string>
     <string name="medications_beta_body">Sledování léků je nové. OpenVitals neposkytuje lékařské rady: nekontroluje dávky ani interakce. Android může připomenutí zpozdit nebo ho vůbec nezobrazit, hlavně když šetří baterii, takže u léku, který nesmíte vynechat, nespoléhejte jen na připomenutí.</string>
     <string name="medications_schedule">Rozvrh</string>
     <string name="medications_archive">Archivovat</string>
@@ -4229,7 +4236,6 @@
     <string name="medication_reminder_snooze">Za 10 minut</string>
     <string name="medication_reminder_all_taken">Vše užito</string>
     <string name="medication_reminder_skip_all">Vynechat vše</string>
-    <string name="medications_reminders_on_body">Dozvíte se, kdy má být dávka. Android může připomenutí doručit o několik minut později.</string>
     <string name="medications_reminders_follow_up">Připomenout znovu po 30 minutách</string>
     <string name="medications_reminders_switch">Připomenutí v čase každé dávky</string>
     <string name="medications_reminders_follow_up_body">Ještě jednou, pokud dávka stále není zaznamenaná.</string>

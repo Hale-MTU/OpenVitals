@@ -4113,6 +4113,12 @@
     <string name="medications_not_logged">Sem registo</string>
     <string name="medications_upcoming">Por tomar</string>
     <string name="medications_before_added">Antes de o adicionar</string>
+    <string name="medications_dose_take">Marcar %1$s como tomado</string>
+    <string name="medications_dose_change">Alterar %1$s</string>
+    <string name="medications_dose_more">Mais opções de %1$s</string>
+    <string name="medications_change_dose">Alterar hora ou quantidade</string>
+    <string name="medications_open_medication">Abrir medicamento</string>
+    <string name="medications_next_tomorrow">amanhã, %1$s</string>
     <string name="medications_undo">Anular</string>
     <string name="medications_log_dose">Registar uma toma</string>
     <string name="medications_also_logged">Também registadas</string>
@@ -4120,6 +4126,7 @@
     <string name="medications_archived">Arquivados</string>
     <string name="medications_doses_title">Tomas</string>
     <string name="medications_by_medication">Por medicamento</string>
+    <string name="medications_by_day">Por dia</string>
     <string name="medications_beta_body">O acompanhamento de medicamentos é novo. O OpenVitals não dá aconselhamento médico: não verifica doses nem interações. O Android pode atrasar um lembrete ou não o mostrar, sobretudo quando poupa bateria, por isso não dependa apenas dos lembretes para um medicamento que não pode falhar.</string>
     <string name="medications_schedule">Esquema</string>
     <string name="medications_archive">Arquivar</string>
@@ -4179,7 +4186,6 @@
     <string name="medication_reminder_snooze">Daqui a 10 minutos</string>
     <string name="medication_reminder_all_taken">Todas tomadas</string>
     <string name="medication_reminder_skip_all">Ignorar todas</string>
-    <string name="medications_reminders_on_body">É avisado quando for hora de uma toma. O Android pode entregar um lembrete com alguns minutos de atraso.</string>
     <string name="medications_reminders_follow_up">Lembrar de novo após 30 minutos</string>
     <string name="medications_reminders_switch">Um lembrete em cada toma</string>
     <string name="medications_reminders_follow_up_body">Mais uma vez, se a toma ainda não estiver registada.</string>

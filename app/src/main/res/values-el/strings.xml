@@ -3462,7 +3462,6 @@
     <string name="medication_reminder_snooze">Σε 10 λεπτά</string>
     <string name="medication_reminder_all_taken">Ελήφθησαν όλα</string>
     <string name="medication_reminder_skip_all">Παράλειψη όλων</string>
-    <string name="medications_reminders_on_body">Ειδοποιείστε όταν είναι ώρα για μια δόση. Το Android μπορεί να παραδώσει μια υπενθύμιση με καθυστέρηση λίγων λεπτών.</string>
     <string name="medications_reminders_follow_up">Νέα υπενθύμιση μετά από 30 λεπτά</string>
     <string name="reminders_permission_missing">Το OpenVitals δεν έχει άδεια εμφάνισης ειδοποιήσεων, οπότε δεν μπορεί να εμφανιστεί καμία υπενθύμιση.</string>
     <string name="medications_reminders_dnd_hint">Η λειτουργία «Μην ενοχλείτε» σιγεί τις υπενθυμίσεις. Στις ρυθμίσεις ειδοποιήσεων μπορείτε να επιτρέψετε στις υπενθυμίσεις φαρμάκων να την παρακάμπτουν.</string>

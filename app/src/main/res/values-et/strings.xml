@@ -4075,6 +4075,12 @@
     <string name="medications_not_logged">Kirja panemata</string>
     <string name="medications_upcoming">Tulekul</string>
     <string name="medications_before_added">Enne lisamist</string>
+    <string name="medications_dose_take">Märgi %1$s võetuks</string>
+    <string name="medications_dose_change">Muuda: %1$s</string>
+    <string name="medications_dose_more">Veel: %1$s</string>
+    <string name="medications_change_dose">Muuda aega või kogust</string>
+    <string name="medications_open_medication">Ava ravim</string>
+    <string name="medications_next_tomorrow">homme, %1$s</string>
     <string name="medications_undo">Võta tagasi</string>
     <string name="medications_log_dose">Pane annus kirja</string>
     <string name="medications_also_logged">Lisaks kirja pandud</string>
@@ -4082,6 +4088,7 @@
     <string name="medications_archived">Arhiivitud</string>
     <string name="medications_doses_title">Annused</string>
     <string name="medications_by_medication">Ravimite kaupa</string>
+    <string name="medications_by_day">Päevade kaupa</string>
     <string name="medications_beta_body">Ravimite jälgimine on uus. OpenVitals ei anna meditsiinilist nõu: see ei kontrolli annuseid ega koostoimeid. Android võib meeldetuletust viivitada või selle ära jätta, eriti akut säästes, seega ära looda ainult meeldetuletustele ravimi puhul, mida ei tohi vahele jätta.</string>
     <string name="medications_schedule">Ajakava</string>
     <string name="medications_archive">Arhiivi</string>
@@ -4141,7 +4148,6 @@
     <string name="medication_reminder_snooze">10 minuti pärast</string>
     <string name="medication_reminder_all_taken">Kõik võetud</string>
     <string name="medication_reminder_skip_all">Jäta kõik vahele</string>
-    <string name="medications_reminders_on_body">Saad teada, kui annus on ette nähtud. Android võib meeldetuletuse kohale toimetada mõneminutilise hilinemisega.</string>
     <string name="medications_reminders_follow_up">Tuleta 30 minuti pärast uuesti meelde</string>
     <string name="medications_reminders_switch">Meeldetuletus iga annuse ajal</string>
     <string name="medications_reminders_follow_up_body">Veel kord, kui annus pole ikka veel kirja pandud.</string>

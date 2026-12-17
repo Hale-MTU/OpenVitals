@@ -4163,6 +4163,12 @@
     <string name="medications_not_logged">Nie zapisano</string>
     <string name="medications_upcoming">Nadchodzi</string>
     <string name="medications_before_added">Przed dodaniem</string>
+    <string name="medications_dose_take">Oznacz %1$s jako przyjęty</string>
+    <string name="medications_dose_change">Zmień %1$s</string>
+    <string name="medications_dose_more">Więcej dla %1$s</string>
+    <string name="medications_change_dose">Zmień godzinę lub ilość</string>
+    <string name="medications_open_medication">Otwórz lek</string>
+    <string name="medications_next_tomorrow">jutro, %1$s</string>
     <string name="medications_undo">Cofnij</string>
     <string name="medications_log_dose">Zapisz dawkę</string>
     <string name="medications_also_logged">Zapisane dodatkowo</string>
@@ -4170,6 +4176,7 @@
     <string name="medications_archived">Zarchiwizowane</string>
     <string name="medications_doses_title">Dawki</string>
     <string name="medications_by_medication">Według leku</string>
+    <string name="medications_by_day">Według dnia</string>
     <string name="medications_beta_body">Śledzenie leków jest nowością. OpenVitals nie udziela porad medycznych: nie sprawdza dawek ani interakcji. Android może opóźnić przypomnienie albo go nie pokazać, zwłaszcza gdy oszczędza baterię, więc przy leku, którego nie wolno pominąć, nie polegaj wyłącznie na przypomnieniach.</string>
     <string name="medications_schedule">Harmonogram</string>
     <string name="medications_archive">Archiwizuj</string>
@@ -4229,7 +4236,6 @@
     <string name="medication_reminder_snooze">Za 10 minut</string>
     <string name="medication_reminder_all_taken">Wszystkie przyjęte</string>
     <string name="medication_reminder_skip_all">Pomiń wszystkie</string>
-    <string name="medications_reminders_on_body">Dowiesz się, kiedy przypada dawka. Android może dostarczyć przypomnienie z kilkuminutowym opóźnieniem.</string>
     <string name="medications_reminders_follow_up">Przypomnij ponownie po 30 minutach</string>
     <string name="medications_reminders_switch">Przypomnienie o każdej porze dawki</string>
     <string name="medications_reminders_follow_up_body">Jeszcze raz, jeśli dawka nadal nie jest zapisana.</string>

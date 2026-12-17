@@ -48,7 +48,7 @@ data class MedicationTimeGroup(val time: LocalTime, val doses: List<MedicationDo
     val canLogAll: Boolean get() = doses.count { it.isOpen } > 1
 }
 
-/** A medication taken when needed, on the day shown: how many doses of it are logged there, and the amount a new one is offered with. */
+/** A medication taken when needed, on the day shown: the doses of it logged there, and the amount a new one is offered with. */
 @Immutable
 data class AsNeededRow(
     val medicationId: String,
@@ -56,9 +56,11 @@ data class AsNeededRow(
     val form: MedicationForm,
     val strength: MedicationStrength?,
     val offeredQuantity: Double,
-    val takenCount: Int,
+    val doses: List<MedicationDoseRow> = emptyList(),
     val color: String? = null,
-)
+) {
+    val takenCount: Int get() = doses.count { it.standing == DoseStanding.TAKEN }
+}
 
 /** A medication in the list. [nextDose] is null when nothing more is due, and [supply] when nobody counts what is left. */
 @Immutable
@@ -84,8 +86,9 @@ data class DayCounts(val date: LocalDate, val counts: PeriodCounts)
 data class LogsBar(val start: LocalDate, val counts: PeriodCounts)
 
 /**
- * What the medications screen shows. A day has [groups], [beside] (doses logged that the
- * schedule did not ask for) and [asNeeded]. A longer period has [counts], [dayCounts], [bars] and
+ * What the medications screen shows. A day has [groups], [asNeeded] with the doses logged of
+ * each, [beside] (other doses logged that the schedule did not ask for) and [nextDose], the time
+ * of the first dose still ahead. A longer period has [counts], [dayCounts], [bars] and
  * [byMedication]. The lists of medications show in both.
  */
 @Immutable
@@ -93,6 +96,7 @@ data class MedicationsDisplayState(
     val groups: List<MedicationTimeGroup> = emptyList(),
     val beside: List<MedicationDoseRow> = emptyList(),
     val asNeeded: List<AsNeededRow> = emptyList(),
+    val nextDose: LocalTime? = null,
     val counts: PeriodCounts = PeriodCounts(),
     val dayCounts: List<DayCounts> = emptyList(),
     val bars: List<LogsBar> = emptyList(),

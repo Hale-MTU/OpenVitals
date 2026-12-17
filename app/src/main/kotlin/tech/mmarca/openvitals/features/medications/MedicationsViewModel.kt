@@ -8,11 +8,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
-import java.time.temporal.ChronoUnit
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,7 +21,6 @@ import kotlinx.coroutines.withContext
 import tech.mmarca.openvitals.core.performance.DispatcherProvider
 import tech.mmarca.openvitals.core.performance.LoadCoordinator
 import tech.mmarca.openvitals.core.period.PeriodLoadQuery
-import tech.mmarca.openvitals.core.period.PeriodRangePreferenceKey
 import tech.mmarca.openvitals.core.period.PeriodSelection
 import tech.mmarca.openvitals.core.period.PeriodSelectionDriver
 import tech.mmarca.openvitals.core.period.TimeRange
@@ -34,11 +31,6 @@ import tech.mmarca.openvitals.data.repository.contract.MedicationPreferences
 import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
 import tech.mmarca.openvitals.data.repository.contract.suppliesLeft
-import tech.mmarca.openvitals.domain.medication.DoseLog
-import tech.mmarca.openvitals.domain.medication.DoseSlot
-import tech.mmarca.openvitals.domain.medication.DoseStanding
-import tech.mmarca.openvitals.domain.medication.DoseStatus
-import tech.mmarca.openvitals.domain.medication.takenMoment
 import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderSettings
 import tech.mmarca.openvitals.navigation.selectedDayOrNull
 
@@ -85,16 +77,15 @@ class MedicationsViewModel(
         doseNutrition: MedicationDoseNutrition,
     ) : this(repository, periodPreferences, preferences, reminders, dispatchers, savedStateHandle.selectedDayOrNull(), doseNutrition = doseNutrition)
 
-    private val initialRange = periodPreferences.timeRangeFor(PeriodRangePreferenceKey.MEDICATIONS)
+    // The screen is where doses are logged, so it always opens on a day: today, or the one asked for.
     private val periodDriver = PeriodSelectionDriver(
-        initialRange = initialRange,
+        initialRange = TimeRange.DAY,
         initialDate = initialDate ?: clock().toLocalDate(),
         initialWeekPeriodMode = periodPreferences.weekPeriodMode,
-        onRangeSelected = { range -> periodPreferences.setTimeRangeFor(PeriodRangePreferenceKey.MEDICATIONS, range) },
     )
     private val _uiState = MutableStateFlow(
         MedicationsUiState(
-            selectedRange = initialRange,
+            selectedRange = TimeRange.DAY,
             selectedDate = periodDriver.selection.selectedDate,
             weekPeriodMode = periodPreferences.weekPeriodMode,
             betaNoticeSeen = preferences.betaNoticeSeen,
@@ -103,6 +94,9 @@ class MedicationsViewModel(
     )
     val uiState: StateFlow<MedicationsUiState> = _uiState.asStateFlow()
     private val loadCoordinator = LoadCoordinator()
+    private val actions = MedicationDoseActions(repository, viewModelScope, clock, newId, doseNutrition) { error ->
+        _uiState.update { it.copy(error = error) }
+    }
 
     init {
         viewModelScope.launch {
@@ -140,84 +134,30 @@ class MedicationsViewModel(
         _uiState.update { it.copy(betaNoticeSeen = true) }
     }
 
-    fun take(dose: MedicationDoseRow) = say(dose, DoseStatus.TAKEN)
+    fun take(dose: MedicationDoseRow) = actions.take(dose)
 
-    fun skip(dose: MedicationDoseRow) = say(dose, DoseStatus.SKIPPED)
+    fun skip(dose: MedicationDoseRow) = actions.skip(dose)
 
-    /** Takes back what was said of [dose]. The row stays, marked cleared, so another phone learns of it. */
-    fun undo(dose: MedicationDoseRow) = say(dose, DoseStatus.CLEARED)
+    fun undo(dose: MedicationDoseRow) = actions.undo(dose)
 
-    /** Every dose of [group] nothing has been said of yet, as taken. One already taken or skipped is left alone. */
-    fun takeAll(group: MedicationTimeGroup) {
-        group.doses.filter { it.isOpen }.forEach(::take)
-    }
+    fun takeAll(group: MedicationTimeGroup) = actions.takeAll(group.doses)
 
-    /** The time it is now, to the minute: what a dose logged with a time of the user's choosing starts on. */
-    fun timeNow(): LocalTime = clock().toLocalTime().truncatedTo(ChronoUnit.MINUTES)
+    fun timeNow(): LocalTime = actions.timeNow()
 
-    /**
-     * When [dose] would stand as taken if it was at [time] on the clock, or null while that moment
-     * is still ahead. A dose with a time it was due is placed by [takenMoment]; any other on its day.
-     */
-    fun takenAt(dose: MedicationDoseRow, time: LocalTime): ZonedDateTime? {
-        val now = clock()
-        val due = dose.time?.takeIf { dose.scheduled }?.let(dose.date::atTime)
-        return (due?.let { takenMoment(it, time) } ?: dose.date.atTime(time)).atZone(now.zone).takeUnless { it.isAfter(now) }
-    }
+    fun takenAt(dose: MedicationDoseRow, time: LocalTime): ZonedDateTime? = actions.takenAt(dose, time)
 
-    /** [dose] as taken at [time] with [quantity], whatever was said of it before. Nothing is written for a moment still ahead. */
-    fun takeAt(dose: MedicationDoseRow, time: LocalTime, quantity: Double) {
-        val at = takenAt(dose, time) ?: return
-        write(
-            DoseLog(
-                medicationId = dose.medicationId,
-                slot = dose.slotKey,
-                date = dose.date,
-                status = DoseStatus.TAKEN,
-                updatedAt = clock().toInstant(),
-                quantity = quantity,
-                takenAt = at.toInstant(),
-                zoneOffsetSeconds = at.offset.totalSeconds,
-            ),
-        )
-    }
+    fun takeAt(dose: MedicationDoseRow, time: LocalTime, quantity: Double) = actions.takeAt(dose, time, quantity)
+
+    fun isToday(date: LocalDate): Boolean = actions.isToday(date)
 
     /** When a dose taken as needed at [time] on the day shown would be, or null while that is still ahead. */
-    fun asNeededAt(time: LocalTime): ZonedDateTime? {
-        val now = clock()
-        return _uiState.value.selectedDate.atTime(time).atZone(now.zone).takeUnless { it.isAfter(now) }
-    }
+    fun asNeededAt(time: LocalTime): ZonedDateTime? = actions.asNeededAt(_uiState.value.selectedDate, time)
 
-    fun isToday(date: LocalDate): Boolean = date == clock().toLocalDate()
-
-    /**
-     * A dose of a medication taken when needed, taken now. Only today's: on a day before, the
-     * screen asks for the time and logs it with [logAsNeededAt].
-     */
-    fun logAsNeeded(row: AsNeededRow) {
-        if (!isToday(_uiState.value.selectedDate)) return
-        logAsNeeded(row, clock(), row.offeredQuantity)
-    }
+    /** A dose of a medication taken when needed, taken now. Only today's: on a day before, the screen asks for the time. */
+    fun logAsNeeded(row: AsNeededRow) = actions.logAsNeeded(row, _uiState.value.selectedDate)
 
     /** A dose taken as needed at [time] on the day shown, with [quantity]. */
-    fun logAsNeededAt(row: AsNeededRow, time: LocalTime, quantity: Double) {
-        logAsNeeded(row, asNeededAt(time) ?: return, quantity)
-    }
-
-    private fun logAsNeeded(row: AsNeededRow, takenAt: ZonedDateTime, quantity: Double) {
-        write(
-            DoseLog(
-                medicationId = row.medicationId,
-                slot = DoseSlot.unscheduledKey(newId()),
-                date = _uiState.value.selectedDate,
-                status = DoseStatus.TAKEN,
-                updatedAt = clock().toInstant(),
-                quantity = quantity,
-                takenAt = takenAt.toInstant(),
-                zoneOffsetSeconds = takenAt.offset.totalSeconds,
-            ),
-        )
-    }
+    fun logAsNeededAt(row: AsNeededRow, time: LocalTime, quantity: Double) = actions.logAsNeededAt(row, _uiState.value.selectedDate, time, quantity)
 
     fun load(quiet: Boolean = false) {
         loadCoordinator.launch(viewModelScope) load@{
@@ -244,49 +184,6 @@ class MedicationsViewModel(
                 if (failure is CancellationException) throw failure
                 if (isCurrent) _uiState.update { it.copy(isLoading = false, error = failure.toScreenError(logTag = TAG)) }
             }
-        }
-    }
-
-    private fun say(dose: MedicationDoseRow, status: DoseStatus) {
-        val now = clock()
-        val takenAt = if (status == DoseStatus.TAKEN) takenOnTap(dose, now) else null
-        write(
-            DoseLog(
-                medicationId = dose.medicationId,
-                slot = dose.slotKey,
-                date = dose.date,
-                status = status,
-                updatedAt = now.toInstant(),
-                quantity = dose.quantity.takeIf { takenAt != null },
-                takenAt = takenAt?.toInstant(),
-                zoneOffsetSeconds = takenAt?.offset?.totalSeconds,
-            ),
-        )
-    }
-
-    /**
-     * When a dose marked taken with one tap was taken. Today's was taken now. One of an earlier
-     * day, or one due before its medication was added, was taken when it was due: the tap only
-     * says so later, and a supply counted since must not lose it.
-     */
-    private fun takenOnTap(dose: MedicationDoseRow, now: ZonedDateTime): ZonedDateTime {
-        val due = dose.time?.takeIf { dose.scheduled }?.let(dose.date::atTime) ?: return now
-        val afterTheFact = dose.standing == DoseStanding.EARLY || dose.date.isBefore(now.toLocalDate())
-        return if (afterTheFact) due.atZone(now.zone) else now
-    }
-
-    /**
-     * The screen reads again when the repository announces the change. What the dose holds goes to
-     * nutrition after it, and still does when the screen closes in between.
-     */
-    private fun write(log: DoseLog) {
-        viewModelScope.launch {
-            runCatching { repository.log(log) }
-                .onSuccess { withContext(NonCancellable) { doseNutrition.logged(log) } }
-                .onFailure { failure ->
-                    if (failure is CancellationException) throw failure
-                    _uiState.update { it.copy(error = failure.toScreenError(logTag = TAG)) }
-                }
         }
     }
 

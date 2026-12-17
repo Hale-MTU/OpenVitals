@@ -2,10 +2,12 @@ package tech.mmarca.openvitals.features.medications
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -15,8 +17,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.reminders.hasNotificationPermission
-import tech.mmarca.openvitals.ui.components.MetricAction
+import tech.mmarca.openvitals.ui.components.AppBarAction
+import tech.mmarca.openvitals.ui.components.DeclareAppBar
 import tech.mmarca.openvitals.ui.components.MetricDetailScaffold
+import tech.mmarca.openvitals.ui.components.ScreenAppBar
 
 /**
  * The medications screen. It is not behind the Health Connect shell: a medication, its schedule
@@ -40,12 +44,45 @@ fun MedicationsScreen(
         canNotify = hasNotificationPermission(context)
         viewModel.resume()
     }
-    if (!state.betaNoticeSeen) {
-        MedicationBetaNotice(onDismiss = viewModel::onBetaNoticeDismissed)
-    }
+    // Adding a medication and the list as a PDF are not what the screen is opened for: they sit in the app bar.
+    val hasMedications = state.display.hasMedications
+    DeclareAppBar(
+        remember(hasMedications, onAddMedication, onExportList) {
+            ScreenAppBar(
+                actions = listOfNotNull(
+                    AppBarAction(Icons.Outlined.PictureAsPdf, R.string.medications_export_pdf, onClick = onExportList).takeIf { hasMedications },
+                    AppBarAction(Icons.Outlined.Add, R.string.medications_add, onClick = onAddMedication),
+                ),
+            )
+        },
+    )
     var entry by remember { mutableStateOf<DoseEntryTarget?>(null) }
     entry?.let { target -> DoseEntry(target, viewModel, dateTimeFormatterProvider, onDone = { entry = null }) }
-    val add = remember(onAddMedication) { MetricAction(R.string.medications_add, Icons.Outlined.Add, onAddMedication) }
+    var archivedOpen by rememberSaveable { mutableStateOf(false) }
+    val actions = remember(viewModel, registersViewModel, onAddMedication, onOpenMedication, onOpenReminders) {
+        MedicationsScreenActions(
+            dose = DoseRowActions(
+                onTake = viewModel::take,
+                onSkip = viewModel::skip,
+                onUndo = viewModel::undo,
+                onLogOther = { dose -> entry = DoseEntryTarget.Dose(dose) },
+                onOpenMedication = onOpenMedication,
+            ),
+            onTakeAll = viewModel::takeAll,
+            // On a day before today the time is the user's to give: none is guessed for it.
+            onLogAsNeeded = { row ->
+                if (viewModel.isToday(viewModel.uiState.value.selectedDate)) viewModel.logAsNeeded(row) else entry = DoseEntryTarget.AsNeeded(row)
+            },
+            onLogAsNeededOther = { row -> entry = DoseEntryTarget.AsNeeded(row) },
+            onAddMedication = onAddMedication,
+            onOpenMedication = onOpenMedication,
+            onOpenReminders = onOpenReminders,
+            onDismissNotice = viewModel::onBetaNoticeDismissed,
+            onToggleArchived = { archivedOpen = !archivedOpen },
+            onImportRegister = registersViewModel::import,
+            onRemoveRegister = registersViewModel::remove,
+        )
+    }
     MetricDetailScaffold(
         isLoading = state.isLoading,
         selectedRange = state.selectedRange,
@@ -57,26 +94,15 @@ fun MedicationsScreen(
         onNextPeriod = viewModel::nextPeriod,
         onSelectDate = viewModel::selectDate,
         onSelectDay = viewModel::selectDay,
-        primaryAction = add,
         weekPeriodMode = state.weekPeriodMode,
     ) {
         medicationsContent(
             state = state,
             formatters = dateTimeFormatterProvider,
-            onTake = viewModel::take,
-            onSkip = viewModel::skip,
-            onUndo = viewModel::undo,
-            onTakeAll = viewModel::takeAll,
-            // On a day before today the time is the user's to give: none is guessed for it.
-            onLogAsNeeded = { row -> if (viewModel.isToday(state.selectedDate)) viewModel.logAsNeeded(row) else entry = DoseEntryTarget.AsNeeded(row) },
-            onLogOther = { entry = it },
-            onOpenMedication = onOpenMedication,
-            onExportList = onExportList,
-            registers = registers,
-            onImportRegister = registersViewModel::import,
-            onRemoveRegister = registersViewModel::remove,
+            actions = actions,
             canNotify = canNotify,
-            onOpenReminders = onOpenReminders,
+            archivedOpen = archivedOpen,
+            registers = registers,
         )
     }
 }

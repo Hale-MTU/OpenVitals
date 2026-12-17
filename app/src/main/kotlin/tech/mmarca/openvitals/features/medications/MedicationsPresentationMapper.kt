@@ -49,23 +49,27 @@ internal object MedicationsPresentationMapper {
     ): MedicationsDisplayState {
         val doses = dayDoses(plans, logs, date, date, now)[date].orEmpty().mapNotNull { dose -> byId[dose.medicationId]?.let { dose.toRow(it, date) } }
         val (scheduled, beside) = doses.partition { it.scheduled && it.time != null }
-        val takenBeside = beside.filter { it.standing == DoseStanding.TAKEN }.groupingBy { it.medicationId }.eachCount()
+        val asNeeded = plans.filter { it.isAsNeeded && !it.medication.isArchived && it.medication.covers(date) }
+            .sortedBy { it.medication.displayName.lowercase() }
+        val asNeededIds = asNeeded.map { it.medication.id }.toSet()
+        // A dose of a medication taken as needed shows under it, not a second time among the others.
+        val (ofAsNeeded, others) = beside.partition { it.medicationId in asNeededIds }
+        val byMedication = ofAsNeeded.groupBy { it.medicationId }
         return copy(
             groups = scheduled.groupBy { it.time!! }.toSortedMap().map { (time, group) -> MedicationTimeGroup(time, group.sortedBy { it.name.lowercase() }) },
-            beside = beside,
-            asNeeded = plans.filter { it.isAsNeeded && !it.medication.isArchived && it.medication.covers(date) }
-                .sortedBy { it.medication.displayName.lowercase() }
-                .map { plan ->
-                    AsNeededRow(
-                        medicationId = plan.medication.id,
-                        name = plan.medication.displayName,
-                        form = plan.medication.form,
-                        strength = plan.medication.strength,
-                        offeredQuantity = plan.current?.asNeededQuantity ?: 1.0,
-                        takenCount = takenBeside[plan.medication.id] ?: 0,
-                        color = plan.medication.color,
-                    )
-                },
+            beside = others,
+            asNeeded = asNeeded.map { plan ->
+                AsNeededRow(
+                    medicationId = plan.medication.id,
+                    name = plan.medication.displayName,
+                    form = plan.medication.form,
+                    strength = plan.medication.strength,
+                    offeredQuantity = plan.current?.asNeededQuantity ?: 1.0,
+                    doses = byMedication[plan.medication.id].orEmpty(),
+                    color = plan.medication.color,
+                )
+            },
+            nextDose = scheduled.filter { it.standing == DoseStanding.UPCOMING }.mapNotNull { it.time }.minOrNull(),
             counts = doses.fold(PeriodCounts()) { counts, row -> counts + row.standing.asCounts() },
         )
     }

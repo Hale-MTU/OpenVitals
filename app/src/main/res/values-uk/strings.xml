@@ -4162,6 +4162,12 @@
     <string name="medications_not_logged">Не відмічено</string>
     <string name="medications_upcoming">Попереду</string>
     <string name="medications_before_added">До додавання</string>
+    <string name="medications_dose_take">Позначити %1$s як прийняте</string>
+    <string name="medications_dose_change">Змінити %1$s</string>
+    <string name="medications_dose_more">Ще для %1$s</string>
+    <string name="medications_change_dose">Змінити час або кількість</string>
+    <string name="medications_open_medication">Відкрити ліки</string>
+    <string name="medications_next_tomorrow">завтра, %1$s</string>
     <string name="medications_undo">Скасувати</string>
     <string name="medications_log_dose">Відмітити прийом</string>
     <string name="medications_also_logged">Відмічено додатково</string>
@@ -4169,6 +4175,7 @@
     <string name="medications_archived">В архіві</string>
     <string name="medications_doses_title">Прийоми</string>
     <string name="medications_by_medication">За ліками</string>
+    <string name="medications_by_day">За днями</string>
     <string name="medications_beta_body">Відстеження ліків з\'явилося нещодавно. OpenVitals не дає медичних порад: він не перевіряє дози та взаємодії. Android може затримати нагадування або не показати його, особливо коли заощаджує заряд, тож не покладайтеся лише на нагадування, якщо прийом ліків не можна пропускати.</string>
     <string name="medications_schedule">Розклад</string>
     <string name="medications_archive">В архів</string>
@@ -4228,7 +4235,6 @@
     <string name="medication_reminder_snooze">Через 10 хвилин</string>
     <string name="medication_reminder_all_taken">Усі прийнято</string>
     <string name="medication_reminder_skip_all">Пропустити всі</string>
-    <string name="medications_reminders_on_body">Ви дізнаєтеся, коли час прийняти ліки. Android може доставити нагадування із запізненням на кілька хвилин.</string>
     <string name="medications_reminders_follow_up">Нагадати ще раз через 30 хвилин</string>
     <string name="medications_reminders_switch">Нагадування в час кожного прийому</string>
     <string name="medications_reminders_follow_up_body">Ще раз, якщо прийом досі не відмічено.</string>

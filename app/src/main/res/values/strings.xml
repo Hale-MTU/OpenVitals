@@ -4137,6 +4137,12 @@
     <string name="medications_not_logged">Not logged</string>
     <string name="medications_upcoming">Upcoming</string>
     <string name="medications_before_added">Before you added it</string>
+    <string name="medications_dose_take">Mark %1$s as taken</string>
+    <string name="medications_dose_change">Change %1$s</string>
+    <string name="medications_dose_more">More for %1$s</string>
+    <string name="medications_change_dose">Change time or amount</string>
+    <string name="medications_open_medication">Open medication</string>
+    <string name="medications_next_tomorrow">tomorrow, %1$s</string>
     <string name="medications_undo">Undo</string>
     <string name="medications_log_dose">Log a dose</string>
     <string name="medications_also_logged">Also logged</string>
@@ -4144,6 +4150,7 @@
     <string name="medications_archived">Archived</string>
     <string name="medications_doses_title">Doses</string>
     <string name="medications_by_medication">By medication</string>
+    <string name="medications_by_day">By day</string>
     <string name="medications_beta_body">Medication tracking is new. OpenVitals gives no medical advice: it does not check doses or interactions. Android can delay a reminder or drop it, most of all when it is saving battery, so do not rely on reminders alone for a medication you must not miss.</string>
     <string name="medications_schedule">Schedule</string>
     <string name="medications_archive">Archive</string>
@@ -4203,7 +4210,6 @@
     <string name="medication_reminder_snooze">In 10 minutes</string>
     <string name="medication_reminder_all_taken">All taken</string>
     <string name="medication_reminder_skip_all">Skip all</string>
-    <string name="medications_reminders_on_body">You are told when a dose is due. Android may deliver a reminder some minutes late.</string>
     <string name="medications_reminders_follow_up">Remind again after 30 minutes</string>
     <string name="medications_reminders_switch">A reminder at each dose time</string>
     <string name="medications_reminders_follow_up_body">Once more, if the dose is still not logged.</string>

@@ -4116,6 +4116,12 @@
     <string name="medications_not_logged">Non registrata</string>
     <string name="medications_upcoming">In arrivo</string>
     <string name="medications_before_added">Prima di aggiungerlo</string>
+    <string name="medications_dose_take">Segna %1$s come assunto</string>
+    <string name="medications_dose_change">Modifica %1$s</string>
+    <string name="medications_dose_more">Altro per %1$s</string>
+    <string name="medications_change_dose">Modifica ora o quantità</string>
+    <string name="medications_open_medication">Apri farmaco</string>
+    <string name="medications_next_tomorrow">domani, %1$s</string>
     <string name="medications_undo">Annulla</string>
     <string name="medications_log_dose">Registra una dose</string>
     <string name="medications_also_logged">Registrate anche</string>
@@ -4123,6 +4129,7 @@
     <string name="medications_archived">Archiviati</string>
     <string name="medications_doses_title">Dosi</string>
     <string name="medications_by_medication">Per farmaco</string>
+    <string name="medications_by_day">Per giorno</string>
     <string name="medications_beta_body">Il monitoraggio dei farmaci è nuovo. OpenVitals non fornisce consigli medici: non controlla dosi né interazioni. Android può ritardare un promemoria o non mostrarlo, soprattutto quando risparmia batteria, quindi non affidarti solo ai promemoria per un farmaco che non devi saltare.</string>
     <string name="medications_schedule">Programma</string>
     <string name="medications_archive">Archivia</string>
@@ -4182,7 +4189,6 @@
     <string name="medication_reminder_snooze">Tra 10 minuti</string>
     <string name="medication_reminder_all_taken">Tutte assunte</string>
     <string name="medication_reminder_skip_all">Salta tutte</string>
-    <string name="medications_reminders_on_body">Vieni avvisato quando è prevista una dose. Android può consegnare un promemoria con qualche minuto di ritardo.</string>
     <string name="medications_reminders_follow_up">Ricorda di nuovo dopo 30 minuti</string>
     <string name="medications_reminders_switch">Un promemoria a ogni dose</string>
     <string name="medications_reminders_follow_up_body">Ancora una volta, se la dose non è ancora registrata.</string>

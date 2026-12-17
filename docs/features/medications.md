@@ -45,12 +45,16 @@ Tracking starts when a medication is added: a morning dose is not shown as misse
 
 ## The Day
 
-The medications screen opens on today.
+The medications screen always opens on a day: today, from the dashboard, the Log grid, the widget or a reminder. Week, month and year are a tap away and are not remembered. Adding a medication and the list as a PDF are in the app bar.
 
-- Doses are grouped by time. Each has **Taken** and **Skip**, and once something was said of it, **Undo**. **Taken** on today's dose records the moment of the tap. On an earlier day's dose, or on one due before the medication was added, it records the time the dose was due: the tap only says so later.
-- A time with more than one open dose offers **Log all as taken**.
-- The clock button beside a dose logs it as taken at another time or with another amount, and corrects one already logged. A time still ahead is not accepted. Only a time is asked for, and the day is worked out: last night's dose taken after midnight keeps its day.
-- A medication taken as needed has **Log dose**, as many times as it is taken, and the same clock button. On an earlier day, **Log dose** asks for the time.
+- **The day's line** says what was taken, skipped and not logged, and when the next dose is.
+- **A Reminders row** says whether reminders are on, or what keeps them from showing, and opens Settings → Reminders.
+- **Doses**, one card, grouped by time. Each dose has a round check: a tap marks it taken. A taken dose's check is filled and a skipped one's crossed; a tap on either opens its menu, as the ⋮ beside every dose does. The menu offers **Other time or amount** and **Skip** for an open dose, **Change time or amount** and **Undo** for a taken one, and **Open medication**. **Taken** on today's dose records the moment of the tap. On an earlier day's dose, or on one due before the medication was added, it records the time the dose was due: the tap only says so later.
+- A time with more than one open dose offers **Log all as taken** beside it.
+- **Other time or amount** logs a dose as taken at another time or with another amount, and corrects one already logged. A time still ahead is not accepted. Only a time is asked for, and the day is worked out: last night's dose taken after midnight keeps its day.
+- **As needed**: each medication taken as needed has **Log a dose**, as many times as it is taken, and **Other time or amount**. The doses of the day are listed under it, by the time they were taken, each with the same check and menu. On an earlier day, **Log a dose** asks for the time.
+- **Also logged**: a dose of a scheduled medication logged for no time the schedule has.
+- **Your medications** lists each one with how it is taken, its next dose and what is left, in red when that is little, then **Add medication**. Archived ones fold under one line.
 - Earlier days are reached with the date controls, to fix a log.
 
 A dose that came due with nothing said of it reads **Not logged**. Nothing stores a miss: a dose is not logged until it is.
@@ -65,7 +69,7 @@ Off until turned on in Settings → Reminders, which asks for the notification p
 
 Each medication with doses due can be left out of the reminders, from its editor or in Settings → Reminders; the others are still reminded of.
 
-Reminders use Android's inexact alarms, so one can arrive some minutes late, most of all while the phone saves battery. The feature opens with a notice that says so. Do Not Disturb silences reminders; Settings → Reminders links to the system page where their channel can be let through it.
+Reminders use Android's inexact alarms, so one can arrive some minutes late, most of all while the phone saves battery. The screen says so in a notice on its first open, which stays until it is read and dismissed. Do Not Disturb silences reminders; Settings → Reminders links to the system page where their channel can be let through it.
 
 ## A Medication's Page
 
@@ -141,7 +145,7 @@ A name is a convenience for typing. Any name can be typed, with or without a reg
 
 ## Report And List
 
-The [health report](health-report-export.md) has a Medications option once a medication is tracked: the medications taken in the report's range, how each is taken, and the doses of the range as counts. **Export the list as a PDF** on the medications screen opens the report builder with that option alone, which makes a PDF titled Medications.
+The [health report](health-report-export.md) has a Medications option once a medication is tracked: the medications taken in the report's range, how each is taken, and the doses of the range as counts. **Export the list as a PDF**, in the medications screen's app bar, opens the report builder with that option alone, which makes a PDF titled Medications.
 
 ## Sync With Another Phone
 

@@ -4119,6 +4119,12 @@
     <string name="medications_not_logged">Non enregistré</string>
     <string name="medications_upcoming">À venir</string>
     <string name="medications_before_added">Avant l\'ajout</string>
+    <string name="medications_dose_take">Marquer %1$s comme pris</string>
+    <string name="medications_dose_change">Modifier %1$s</string>
+    <string name="medications_dose_more">Plus pour %1$s</string>
+    <string name="medications_change_dose">Modifier l\'heure ou la quantité</string>
+    <string name="medications_open_medication">Ouvrir le médicament</string>
+    <string name="medications_next_tomorrow">demain, %1$s</string>
     <string name="medications_undo">Annuler</string>
     <string name="medications_log_dose">Enregistrer une prise</string>
     <string name="medications_also_logged">Également enregistré</string>
@@ -4126,6 +4132,7 @@
     <string name="medications_archived">Archivés</string>
     <string name="medications_doses_title">Prises</string>
     <string name="medications_by_medication">Par médicament</string>
+    <string name="medications_by_day">Par jour</string>
     <string name="medications_beta_body">Le suivi des médicaments est nouveau. OpenVitals ne donne aucun avis médical : il ne vérifie ni les doses ni les interactions. Android peut retarder un rappel ou ne pas l\'afficher, surtout lorsqu\'il économise la batterie ; ne comptez donc pas uniquement sur les rappels pour un médicament à ne pas manquer.</string>
     <string name="medications_schedule">Calendrier</string>
     <string name="medications_archive">Archiver</string>
@@ -4185,7 +4192,6 @@
     <string name="medication_reminder_snooze">Dans 10 minutes</string>
     <string name="medication_reminder_all_taken">Tout pris</string>
     <string name="medication_reminder_skip_all">Tout ignorer</string>
-    <string name="medications_reminders_on_body">Vous êtes prévenu quand une prise est prévue. Android peut délivrer un rappel avec quelques minutes de retard.</string>
     <string name="medications_reminders_follow_up">Rappeler de nouveau après 30 minutes</string>
     <string name="medications_reminders_switch">Un rappel à chaque prise</string>
     <string name="medications_reminders_follow_up_body">Une fois de plus, si la prise n\'est toujours pas enregistrée.</string>

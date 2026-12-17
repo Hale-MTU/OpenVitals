@@ -4065,6 +4065,12 @@
     <string name="medications_not_logged">未记录</string>
     <string name="medications_upcoming">待服用</string>
     <string name="medications_before_added">添加前</string>
+    <string name="medications_dose_take">将 %1$s 标记为已服用</string>
+    <string name="medications_dose_change">更改 %1$s</string>
+    <string name="medications_dose_more">%1$s 的更多操作</string>
+    <string name="medications_change_dose">更改时间或剂量</string>
+    <string name="medications_open_medication">打开药物</string>
+    <string name="medications_next_tomorrow">明天 %1$s</string>
     <string name="medications_undo">撤销</string>
     <string name="medications_log_dose">记录一次服药</string>
     <string name="medications_also_logged">另外记录的服药</string>
@@ -4072,6 +4078,7 @@
     <string name="medications_archived">已归档</string>
     <string name="medications_doses_title">服药次数</string>
     <string name="medications_by_medication">按药物</string>
+    <string name="medications_by_day">按天</string>
     <string name="medications_beta_body">用药记录是新功能。OpenVitals 不提供医疗建议：它不检查剂量，也不检查药物相互作用。Android 可能会延迟提醒甚至不显示提醒，在省电时尤其如此，因此对于不能漏服的药物，请不要只依赖提醒。</string>
     <string name="medications_schedule">服药计划</string>
     <string name="medications_archive">归档</string>
@@ -4131,7 +4138,6 @@
     <string name="medication_reminder_snooze">10 分钟后</string>
     <string name="medication_reminder_all_taken">全部已服用</string>
     <string name="medication_reminder_skip_all">全部跳过</string>
-    <string name="medications_reminders_on_body">到服药时间时会提醒你。Android 可能会晚几分钟送达提醒。</string>
     <string name="medications_reminders_follow_up">30 分钟后再次提醒</string>
     <string name="medications_reminders_switch">每次服药时提醒</string>
     <string name="medications_reminders_follow_up_body">若仍未记录，再提醒一次。</string>

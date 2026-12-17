@@ -4146,6 +4146,12 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medications_not_logged">Sen rexistrar</string>
     <string name="medications_upcoming">Pendente</string>
     <string name="medications_before_added">Antes de engadilo</string>
+    <string name="medications_dose_take">Marcar %1$s como tomado</string>
+    <string name="medications_dose_change">Cambiar %1$s</string>
+    <string name="medications_dose_more">Máis opcións de %1$s</string>
+    <string name="medications_change_dose">Cambiar hora ou cantidade</string>
+    <string name="medications_open_medication">Abrir medicamento</string>
+    <string name="medications_next_tomorrow">mañá, %1$s</string>
     <string name="medications_undo">Desfacer</string>
     <string name="medications_log_dose">Rexistrar unha toma</string>
     <string name="medications_also_logged">Tamén rexistradas</string>
@@ -4153,6 +4159,7 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medications_archived">Arquivados</string>
     <string name="medications_doses_title">Tomas</string>
     <string name="medications_by_medication">Por medicamento</string>
+    <string name="medications_by_day">Por día</string>
     <string name="medications_beta_body">O seguimento de medicamentos é novo. OpenVitals non dá consello médico: non comproba doses nin interaccións. Android pode atrasar un recordatorio ou non mostralo, sobre todo cando aforra batería, así que non dependas só dos recordatorios para un medicamento que non debes saltar.</string>
     <string name="medications_schedule">Pauta</string>
     <string name="medications_archive">Arquivar</string>
@@ -4212,7 +4219,6 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medication_reminder_snooze">En 10 minutos</string>
     <string name="medication_reminder_all_taken">Todas tomadas</string>
     <string name="medication_reminder_skip_all">Omitir todas</string>
-    <string name="medications_reminders_on_body">Avisámoste cando toca unha toma. Android pode entregar un recordatorio con algúns minutos de atraso.</string>
     <string name="medications_reminders_follow_up">Lembrar de novo aos 30 minutos</string>
     <string name="medications_reminders_switch">Un recordatorio en cada toma</string>
     <string name="medications_reminders_follow_up_body">Unha vez máis, se a toma segue sen rexistrar.</string>

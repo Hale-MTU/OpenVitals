@@ -4075,6 +4075,12 @@
     <string name="medications_not_logged">Kirjaamatta</string>
     <string name="medications_upcoming">Tulossa</string>
     <string name="medications_before_added">Ennen lisäämistä</string>
+    <string name="medications_dose_take">Merkitse %1$s otetuksi</string>
+    <string name="medications_dose_change">Muuta: %1$s</string>
+    <string name="medications_dose_more">Lisää: %1$s</string>
+    <string name="medications_change_dose">Muuta aikaa tai määrää</string>
+    <string name="medications_open_medication">Avaa lääke</string>
+    <string name="medications_next_tomorrow">huomenna, %1$s</string>
     <string name="medications_undo">Kumoa</string>
     <string name="medications_log_dose">Kirjaa annos</string>
     <string name="medications_also_logged">Lisäksi kirjattu</string>
@@ -4082,6 +4088,7 @@
     <string name="medications_archived">Arkistoidut</string>
     <string name="medications_doses_title">Annokset</string>
     <string name="medications_by_medication">Lääkkeittäin</string>
+    <string name="medications_by_day">Päivittäin</string>
     <string name="medications_beta_body">Lääkkeiden seuranta on uusi. OpenVitals ei anna lääketieteellisiä neuvoja: se ei tarkista annoksia eikä yhteisvaikutuksia. Android voi viivästyttää muistutusta tai jättää sen näyttämättä, etenkin säästäessään akkua, joten älä luota pelkkiin muistutuksiin lääkkeessä, jota et saa jättää väliin.</string>
     <string name="medications_schedule">Aikataulu</string>
     <string name="medications_archive">Arkistoi</string>
@@ -4141,7 +4148,6 @@
     <string name="medication_reminder_snooze">10 minuutin päästä</string>
     <string name="medication_reminder_all_taken">Kaikki otettu</string>
     <string name="medication_reminder_skip_all">Ohita kaikki</string>
-    <string name="medications_reminders_on_body">Saat tiedon, kun annos on määrä ottaa. Android voi toimittaa muistutuksen muutaman minuutin myöhässä.</string>
     <string name="medications_reminders_follow_up">Muistuta uudelleen 30 minuutin kuluttua</string>
     <string name="medications_reminders_switch">Muistutus jokaisen annoksen aikaan</string>
     <string name="medications_reminders_follow_up_body">Vielä kerran, jos annosta ei ole vieläkään kirjattu.</string>

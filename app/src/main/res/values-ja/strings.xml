@@ -4132,6 +4132,12 @@
     <string name="medications_not_logged">未記録</string>
     <string name="medications_upcoming">予定</string>
     <string name="medications_before_added">追加前</string>
+    <string name="medications_dose_take">%1$s を服用済みにする</string>
+    <string name="medications_dose_change">%1$s を変更</string>
+    <string name="medications_dose_more">%1$s のその他の操作</string>
+    <string name="medications_change_dose">時刻または量を変更</string>
+    <string name="medications_open_medication">薬を開く</string>
+    <string name="medications_next_tomorrow">明日 %1$s</string>
     <string name="medications_undo">元に戻す</string>
     <string name="medications_log_dose">服用を記録</string>
     <string name="medications_also_logged">ほかに記録した服用</string>
@@ -4139,6 +4145,7 @@
     <string name="medications_archived">アーカイブ済み</string>
     <string name="medications_doses_title">服用回数</string>
     <string name="medications_by_medication">薬ごと</string>
+    <string name="medications_by_day">日別</string>
     <string name="medications_beta_body">服薬の記録は新しい機能です。OpenVitals は医学的な助言を行いません。用量や相互作用の確認もしません。Android は、特にバッテリー節約中にリマインダーを遅らせたり表示しなかったりすることがあります。飲み忘れてはいけない薬では、リマインダーだけに頼らないでください。</string>
     <string name="medications_schedule">スケジュール</string>
     <string name="medications_archive">アーカイブ</string>
@@ -4198,7 +4205,6 @@
     <string name="medication_reminder_snooze">10分後</string>
     <string name="medication_reminder_all_taken">すべて服用済み</string>
     <string name="medication_reminder_skip_all">すべてスキップ</string>
-    <string name="medications_reminders_on_body">服用の時刻にお知らせします。Android によってリマインダーが数分遅れることがあります。</string>
     <string name="medications_reminders_follow_up">30分後にもう一度通知する</string>
     <string name="medications_reminders_switch">服用時刻ごとにリマインダー</string>
     <string name="medications_reminders_follow_up_body">まだ記録されていない場合にもう一度。</string>

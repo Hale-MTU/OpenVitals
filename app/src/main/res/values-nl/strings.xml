@@ -4072,6 +4072,12 @@
     <string name="medications_not_logged">Niet gelogd</string>
     <string name="medications_upcoming">Binnenkort</string>
     <string name="medications_before_added">Voor het toevoegen</string>
+    <string name="medications_dose_take">%1$s als ingenomen markeren</string>
+    <string name="medications_dose_change">%1$s wijzigen</string>
+    <string name="medications_dose_more">Meer voor %1$s</string>
+    <string name="medications_change_dose">Tijd of hoeveelheid wijzigen</string>
+    <string name="medications_open_medication">Medicatie openen</string>
+    <string name="medications_next_tomorrow">morgen, %1$s</string>
     <string name="medications_undo">Ongedaan maken</string>
     <string name="medications_log_dose">Een dosis loggen</string>
     <string name="medications_also_logged">Ook gelogd</string>
@@ -4079,6 +4085,7 @@
     <string name="medications_archived">Gearchiveerd</string>
     <string name="medications_doses_title">Doses</string>
     <string name="medications_by_medication">Per medicijn</string>
+    <string name="medications_by_day">Per dag</string>
     <string name="medications_beta_body">Medicatie bijhouden is nieuw. OpenVitals geeft geen medisch advies: het controleert geen doses of interacties. Android kan een herinnering vertragen of laten vallen, vooral bij batterijbesparing, vertrouw dus niet alleen op herinneringen voor medicatie die je niet mag missen.</string>
     <string name="medications_schedule">Schema</string>
     <string name="medications_archive">Archiveren</string>
@@ -4138,7 +4145,6 @@
     <string name="medication_reminder_snooze">Over 10 minuten</string>
     <string name="medication_reminder_all_taken">Alles ingenomen</string>
     <string name="medication_reminder_skip_all">Alles overslaan</string>
-    <string name="medications_reminders_on_body">Je hoort het wanneer een dosis aan de beurt is. Android kan een herinnering enkele minuten te laat bezorgen.</string>
     <string name="medications_reminders_follow_up">Na 30 minuten opnieuw herinneren</string>
     <string name="medications_reminders_switch">Een herinnering bij elk innamemoment</string>
     <string name="medications_reminders_follow_up_body">Nog één keer, als de inname nog niet is vastgelegd.</string>

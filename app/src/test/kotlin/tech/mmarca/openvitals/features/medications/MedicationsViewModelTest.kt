@@ -5,7 +5,6 @@ import java.time.LocalTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
-import tech.mmarca.openvitals.core.period.PeriodRangePreferenceKey
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
 import tech.mmarca.openvitals.data.repository.contract.FakePreferences
@@ -79,6 +78,7 @@ class MedicationsViewModelTest {
         assertThat(display.asNeeded.map { Triple(it.name, it.offeredQuantity, it.takenCount) }).containsExactly(Triple("Ibuprofen", 2.0, 0))
         assertThat(display.medications.map { it.name }).containsExactly("Atorvastatin", "Ibuprofen", "Metformin").inOrder()
         assertThat(display.medications.first().nextDose?.key).isEqualTo("2026-03-10T20:00")
+        assertThat(display.nextDose).isEqualTo(LocalTime.of(20, 0))
     }
 
     @Test
@@ -162,7 +162,9 @@ class MedicationsViewModelTest {
         assertThat(repository.logs.values.map { it.takenAt }.distinct()).containsExactly(Now.toInstant())
         viewModel.selectDay(Today)
         assertThat(viewModel.uiState.value.display.asNeeded.single().takenCount).isEqualTo(2)
-        assertThat(viewModel.uiState.value.display.beside.map { it.scheduled }).containsExactly(false, false)
+        // Its doses show under it, with their times, and not a second time among the other doses.
+        assertThat(viewModel.uiState.value.display.asNeeded.single().doses.map { it.scheduled }).containsExactly(false, false)
+        assertThat(viewModel.uiState.value.display.beside).isEmpty()
     }
 
     @Test
@@ -212,7 +214,7 @@ class MedicationsViewModelTest {
         assertThat(listOf(log.slot, log.quantity, log.date)).containsExactly("x-id-1", 1.5, Today).inOrder()
         assertThat(log.takenAt).isEqualTo(Today.atTime(9, 0).atZone(Zone).toInstant())
         assertThat(viewModel.asNeededAt(LocalTime.of(11, 0))).isNull()
-        assertThat(viewModel.uiState.value.display.beside.single().takenTime).isEqualTo(LocalTime.of(9, 0))
+        assertThat(viewModel.uiState.value.display.asNeeded.single().doses.single().takenTime).isEqualTo(LocalTime.of(9, 0))
     }
 
     @Test
@@ -229,14 +231,13 @@ class MedicationsViewModelTest {
     }
 
     @Test
-    fun `a longer period shows counts, by medication and by day, and remembers the range`() = runTest {
+    fun `a longer period shows counts, by medication and by day, and the screen opens on the day again`() = runTest {
         val viewModel = viewModel()
         viewModel.take(viewModel.dose("met", "08:00"))
 
         viewModel.selectRange(TimeRange.WEEK)
 
         val display = viewModel.uiState.value.display
-        assertThat(preferences.timeRangeFor(PeriodRangePreferenceKey.MEDICATIONS)).isEqualTo(TimeRange.WEEK)
         assertThat(display.groups).isEmpty()
         // Monday held three doses, none logged; today holds the one taken. Tonight's are still ahead.
         assertThat(display.counts).isEqualTo(PeriodCounts(taken = 1, notLogged = 3))
@@ -245,6 +246,8 @@ class MedicationsViewModelTest {
             "Metformin" to PeriodCounts(taken = 1, notLogged = 2),
         ).inOrder()
         assertThat(display.dayCounts.map { it.date }).containsExactly(Today.minusDays(1), Today).inOrder()
+        // It is where doses are logged: opened again, it shows the day, whatever was looked at last.
+        assertThat(viewModel().uiState.value.selectedRange).isEqualTo(TimeRange.DAY)
     }
 
     @Test
