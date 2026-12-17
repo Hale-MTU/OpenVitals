@@ -25,4 +25,24 @@ class EcgTraceFlatteningTest {
         assertEquals(Short.MIN_VALUE, flat[7])
         assertTrue(flat.filterIndexed { i, _ -> i != 7 }.all { it == 0.toShort() })
     }
+
+    @Test
+    fun `seconds with no sample do not change the scale of the rest`() {
+        // 500 Hz, 10 s, a beat of 100 each second; the same trace with six whole seconds missing.
+        val whole = ShortArray(5_000) { (if (it % 500 == 250) 100 else 0).toShort() }
+        val gappy = ShortArray(5_000) { if (it in 0 until 3_000) Short.MIN_VALUE else whole[it] }
+
+        val a = flattenedEcg(whole, 500)
+        val b = flattenedEcg(gappy, 500)
+
+        assertTrue(kotlin.math.abs(a[3_250] - b[3_250]) <= 20)
+        assertTrue(kotlin.math.abs(a[4_750] - b[4_750]) <= 20)
+    }
+
+    @Test
+    fun `a trace with no sample at all stays missing`() {
+        val flat = flattenedEcg(ShortArray(1_000) { Short.MIN_VALUE }, 500)
+
+        assertTrue(flat.all { it == Short.MIN_VALUE })
+    }
 }

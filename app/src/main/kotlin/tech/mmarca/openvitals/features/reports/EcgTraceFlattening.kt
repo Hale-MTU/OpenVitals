@@ -32,10 +32,11 @@ internal fun flattenedEcg(microvolts: ShortArray, sampleRateHz: Int): ShortArray
         val to = minOf(n, i + half + 1)
         microvolts[i] - ((sums[to] - sums[from]) / (counts[to] - counts[from])).toFloat()
     }
-    val swings = (0 until n step sampleRateHz).map { from ->
-        (from until minOf(from + sampleRateHz, n)).maxOf { i -> if (flat[i].isNaN()) 0f else abs(flat[i]) }
+    val swings = (0 until n step sampleRateHz).mapNotNull { from ->
+        // A second with no sample at all says nothing about a beat's height: it is left out, not counted as flat.
+        (from until minOf(from + sampleRateHz, n)).filter { !flat[it].isNaN() }.maxOfOrNull { abs(flat[it]) }
     }.sorted()
-    val beat = swings[swings.size / 2]
+    val beat = swings.getOrNull(swings.size / 2) ?: 0f
     if (beat <= 0f) return ShortArray(n) { if (flat[it].isNaN()) MISSING else 0 }
     val gain = BEAT_MICROVOLTS / beat
     return ShortArray(n) { i ->
