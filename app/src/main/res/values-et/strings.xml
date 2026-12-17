@@ -3945,6 +3945,7 @@
     <string name="openwatch_capability_settings">Jagada päevast vedelikueesmärki, jookide kiirsuurusi ja ühikuid</string>
     <string name="openwatch_capability_elevation">Anda OpenWatchile oma kõrguspaanid, et korrigeerida Garmini kella salvestatud kõrgust</string>
     <string name="openwatch_capability_dynamics">Loe oma jooksude dünaamikat kellast</string>
+    <string name="openwatch_capability_ecg">Lugeda kellal salvestatud EKG-sid</string>
     <string name="openwatch_drink_sizes_title">Jookide kiirsuurused kellas</string>
     <string name="openwatch_drink_sizes_body">Kolm suurust, mida Garmini kella vedelikuvidin pakub. Kell võtab need kasutusele järgmisel sünkroonimisel.</string>
     <string name="openwatch_drink_size_label">Suurus %1$d</string>

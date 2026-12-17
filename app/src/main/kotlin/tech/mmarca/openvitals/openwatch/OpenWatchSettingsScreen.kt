@@ -266,6 +266,7 @@ private fun CapabilityLine(capability: String, allowed: Boolean) {
                     OpenLink.CAPABILITY_SETTINGS -> R.string.openwatch_capability_settings
                     OpenLink.CAPABILITY_ELEVATION -> R.string.openwatch_capability_elevation
                     OpenLink.CAPABILITY_DYNAMICS -> R.string.openwatch_capability_dynamics
+                    OpenLink.CAPABILITY_ECG -> R.string.openwatch_capability_ecg
                     else -> R.string.openwatch_capability_live
                 },
             ),

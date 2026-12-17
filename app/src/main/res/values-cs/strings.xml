@@ -4033,6 +4033,7 @@
     <string name="openwatch_capability_settings">Sdílet denní cíl hydratace, rychlé velikosti nápojů a jednotky</string>
     <string name="openwatch_capability_elevation">Předat OpenWatch vaše výškové dlaždice k opravě nadmořské výšky, kterou zaznamenají hodinky Garmin</string>
     <string name="openwatch_capability_dynamics">Číst dynamiku tvých běhů z hodinek</string>
+    <string name="openwatch_capability_ecg">Číst EKG zaznamenaná na hodinkách</string>
     <string name="openwatch_drink_sizes_title">Rychlé velikosti nápojů na hodinkách</string>
     <string name="openwatch_drink_sizes_body">Tři velikosti, které nabízí widget hydratace na hodinkách Garmin. Hodinky je převezmou při příští synchronizaci.</string>
     <string name="openwatch_drink_size_label">Velikost %1$d</string>

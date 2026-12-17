@@ -3944,6 +3944,7 @@
     <string name="openwatch_capability_settings">Je dagelijkse hydratatiedoel, je snelle drankgroottes en je eenheden delen</string>
     <string name="openwatch_capability_elevation">OpenWatch je hoogtetegels geven, om de hoogte te corrigeren die een Garmin-horloge opneemt</string>
     <string name="openwatch_capability_dynamics">De dynamiek van je hardloopsessies van het horloge lezen</string>
+    <string name="openwatch_capability_ecg">De ecg\'s lezen die je op het horloge hebt opgenomen</string>
     <string name="openwatch_drink_sizes_title">Snelle drankgroottes op het horloge</string>
     <string name="openwatch_drink_sizes_body">De drie groottes die de hydratatiewidget van een Garmin-horloge biedt. Het horloge neemt ze over bij de volgende synchronisatie.</string>
     <string name="openwatch_drink_size_label">Grootte %1$d</string>
