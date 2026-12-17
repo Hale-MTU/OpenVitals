@@ -4235,6 +4235,9 @@
     <string name="medications_reminders_switch">Напоминание в момент каждого приёма</string>
     <string name="medications_reminders_follow_up_body">Ещё раз, если приём всё ещё не отмечен.</string>
     <string name="medications_reminders_reliability">Не полагайтесь только на напоминания, если лекарство нельзя пропустить.</string>
+    <string name="medications_reminders_each">Напоминать о</string>
+    <string name="medications_editor_remind">Напоминать о каждом приёме</string>
+    <string name="medications_editor_remind_body">На этом телефоне, пока напоминания о лекарствах включены в разделе Настройки → Напоминания.</string>
     <string name="reminders_permission_missing">У OpenVitals нет разрешения показывать уведомления, поэтому напоминания показать нельзя.</string>
     <string name="reminders_state_on">Включены</string>
     <string name="reminders_state_off">Выключены</string>

@@ -291,6 +291,24 @@ class MedicationReminderPlannerTest {
     }
 
     @Test
+    fun `a medication whose reminders are off is left out, and turned back on it watches from then`() {
+        fun plan(plans: List<MedicationPlan>, now: String, muted: Set<String> = emptySet(), backOn: Map<String, Instant> = emptyMap()) =
+            MedicationReminderPlanner.plan(plans, emptyList(), emptyList(), instant(now), madrid, instant("2026-03-10T00:00"), muted = muted, backOnSince = backOn)
+
+        val mixed = plan(listOf(metformin, statin), "2026-03-10T08:00", muted = setOf("met"))
+        val none = plan(listOf(metformin, statin), "2026-03-10T08:00", muted = setOf("met", "stat"))
+        // Back on at 09:00: the 08:00 dose that came due while they were off is neither announced nor counted as missed.
+        val back = plan(listOf(metformin), "2026-03-10T09:05", backOn = mapOf("met" to instant("2026-03-10T09:00")))
+
+        assertThat(mixed.prompts.single().doses.map { it.medicationId }).containsExactly("stat")
+        assertThat(none.prompts).isEmpty()
+        assertThat(none.writes).isEmpty()
+        assertThat(back.prompts).isEmpty()
+        assertThat(back.writes).isEmpty()
+        assertThat(back.nextEventAt).isEqualTo(instant("2026-03-10T20:00"))
+    }
+
+    @Test
     fun `a dose due before its medication was added is neither prompted nor counted as missed`() {
         val tuesday = day("2026-03-10")
         val added = MedicationPlan(

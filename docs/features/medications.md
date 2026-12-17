@@ -63,6 +63,8 @@ The longer periods show counts: doses taken, skipped and not logged, in total, b
 
 Off until turned on in Settings → Reminders, which asks for the notification permission first. The medications screen has a Reminders row that says whether they are on and opens that screen. One notification per time of day, with Taken, Skip and In 10 minutes, and a follow-up after 30 minutes when that is on. [Reminders](reminders.md) has the full behaviour, including what Android can do to a reminder.
 
+Each medication with doses due can be left out of the reminders, from its editor or in Settings → Reminders; the others are still reminded of.
+
 Reminders use Android's inexact alarms, so one can arrive some minutes late, most of all while the phone saves battery. The feature opens with a notice that says so. Do Not Disturb silences reminders; Settings → Reminders links to the system page where their channel can be let through it.
 
 ## A Medication's Page

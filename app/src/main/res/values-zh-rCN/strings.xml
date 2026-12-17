@@ -4136,6 +4136,9 @@
     <string name="medications_reminders_switch">每次服药时提醒</string>
     <string name="medications_reminders_follow_up_body">若仍未记录，再提醒一次。</string>
     <string name="medications_reminders_reliability">对于不能漏服的药物，请不要只依赖提醒。</string>
+    <string name="medications_reminders_each">提醒我</string>
+    <string name="medications_editor_remind">每次服药都提醒我</string>
+    <string name="medications_editor_remind_body">在此手机上，且已在“设置 → 提醒”中开启用药提醒时。</string>
     <string name="reminders_permission_missing">OpenVitals 没有显示通知的权限，因此无法显示任何提醒。</string>
     <string name="reminders_state_on">已开启</string>
     <string name="reminders_state_off">已关闭</string>

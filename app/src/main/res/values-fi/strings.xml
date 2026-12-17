@@ -4146,6 +4146,9 @@
     <string name="medications_reminders_switch">Muistutus jokaisen annoksen aikaan</string>
     <string name="medications_reminders_follow_up_body">Vielä kerran, jos annosta ei ole vieläkään kirjattu.</string>
     <string name="medications_reminders_reliability">Älä luota pelkkiin muistutuksiin lääkkeessä, jota et saa jättää väliin.</string>
+    <string name="medications_reminders_each">Muistuta</string>
+    <string name="medications_editor_remind">Muistuta jokaisesta annoksesta</string>
+    <string name="medications_editor_remind_body">Tässä puhelimessa, kun lääkemuistutukset ovat päällä kohdassa Asetukset → Muistutukset.</string>
     <string name="reminders_permission_missing">OpenVitalsilla ei ole lupaa näyttää ilmoituksia, joten muistutuksia ei voi näyttää.</string>
     <string name="reminders_state_on">Päällä</string>
     <string name="reminders_state_off">Pois päältä</string>

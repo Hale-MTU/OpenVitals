@@ -4233,6 +4233,9 @@
     <string name="medications_reminders_switch">Нагадування в час кожного прийому</string>
     <string name="medications_reminders_follow_up_body">Ще раз, якщо прийом досі не відмічено.</string>
     <string name="medications_reminders_reliability">Не покладайтеся лише на нагадування, якщо ліки не можна пропустити.</string>
+    <string name="medications_reminders_each">Нагадувати про</string>
+    <string name="medications_editor_remind">Нагадувати про кожен прийом</string>
+    <string name="medications_editor_remind_body">На цьому телефоні, поки нагадування про ліки увімкнено в розділі Налаштування → Нагадування.</string>
     <string name="reminders_permission_missing">OpenVitals не має дозволу показувати сповіщення, тому жодне нагадування показати не можна.</string>
     <string name="reminders_state_on">Увімкнено</string>
     <string name="reminders_state_off">Вимкнено</string>

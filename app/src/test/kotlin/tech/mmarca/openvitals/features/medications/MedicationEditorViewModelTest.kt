@@ -32,6 +32,7 @@ import tech.mmarca.openvitals.domain.medication.MedicineSuggestion
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.archived
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Now
+import tech.mmarca.openvitals.features.medications.reminders.FakeMedicationReminderSettings
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Today
 import tech.mmarca.openvitals.features.medications.MedicationTestData.at
 import tech.mmarca.openvitals.features.medications.MedicationTestData.plan
@@ -76,7 +77,10 @@ class MedicationEditorViewModelTest {
         clock = { Now },
         newId = { "new-id" },
         recordMirror = recordMirror,
+        reminders = reminders,
     )
+
+    private val reminders = FakeMedicationReminderSettings()
 
     /** What was asked of medical records after a save. */
     private val recordRequests = mutableListOf<String>()
@@ -233,6 +237,24 @@ class MedicationEditorViewModelTest {
         assertThat(plan.medication.createdAt).isEqualTo(Now.toInstant())
         assertThat(plan.versions.single().effectiveFrom).isEqualTo(LocalDateTime.of(2026, 3, 10, 10, 16))
         assertThat(plan.versions.single().times).containsExactly(at("08:00"), at("20:00", 2.0)).inOrder()
+    }
+
+    @Test
+    fun `whether this phone reminds of a medication opens as stored and is saved apart from it`() = runTest {
+        repository.stored["met"] = plan("met", "Metformin")
+        reminders.muted += "met"
+        val editor = editor(editId = "met")
+        assertThat(editor.uiState.value.remindMe).isFalse()
+
+        editor.update { it.copy(remindMe = true) }
+        editor.save()
+        val added = editor()
+        added.update { it.copy(name = "Ibuprofen", remindMe = false) }
+        added.save()
+
+        assertThat(reminders.muted).containsExactly("new-id")
+        // A new medication is reminded of unless the switch is turned off.
+        assertThat(editor().uiState.value.remindMe).isTrue()
     }
 
     @Test

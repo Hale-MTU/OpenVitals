@@ -4146,6 +4146,9 @@
     <string name="medications_reminders_switch">Eine Erinnerung zu jeder Einnahmezeit</string>
     <string name="medications_reminders_follow_up_body">Noch einmal, wenn die Einnahme noch nicht erfasst ist.</string>
     <string name="medications_reminders_reliability">Verlass dich bei einem Medikament, das du nicht auslassen darfst, nicht allein auf Erinnerungen.</string>
+    <string name="medications_reminders_each">Erinnere mich an</string>
+    <string name="medications_editor_remind">An jede Einnahme erinnern</string>
+    <string name="medications_editor_remind_body">Auf diesem Telefon, solange Medikamentenerinnerungen unter Einstellungen → Erinnerungen an sind.</string>
     <string name="reminders_permission_missing">OpenVitals darf keine Benachrichtigungen anzeigen, daher kann keine Erinnerung erscheinen.</string>
     <string name="reminders_state_on">An</string>
     <string name="reminders_state_off">Aus</string>

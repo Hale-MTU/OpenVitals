@@ -4146,6 +4146,9 @@
     <string name="medications_reminders_switch">Meeldetuletus iga annuse ajal</string>
     <string name="medications_reminders_follow_up_body">Veel kord, kui annus pole ikka veel kirja pandud.</string>
     <string name="medications_reminders_reliability">Ära looda ainult meeldetuletustele ravimi puhul, mida ei tohi vahele jätta.</string>
+    <string name="medications_reminders_each">Tuleta meelde</string>
+    <string name="medications_editor_remind">Tuleta iga annust meelde</string>
+    <string name="medications_editor_remind_body">Selles telefonis, kui ravimite meeldetuletused on sisse lülitatud jaotises Seaded → Meeldetuletused.</string>
     <string name="reminders_permission_missing">OpenVitalsil pole luba teavitusi näidata, seega ei saa ühtegi meeldetuletust näidata.</string>
     <string name="reminders_state_on">Sees</string>
     <string name="reminders_state_off">Väljas</string>

@@ -4203,6 +4203,9 @@
     <string name="medications_reminders_switch">服用時刻ごとにリマインダー</string>
     <string name="medications_reminders_follow_up_body">まだ記録されていない場合にもう一度。</string>
     <string name="medications_reminders_reliability">飲み忘れてはいけない薬では、リマインダーだけに頼らないでください。</string>
+    <string name="medications_reminders_each">リマインドする薬</string>
+    <string name="medications_editor_remind">服用ごとにリマインド</string>
+    <string name="medications_editor_remind_body">このスマートフォンで、設定 → リマインダーで服薬リマインダーがオンのとき。</string>
     <string name="reminders_permission_missing">OpenVitals には通知を表示する権限がないため、リマインダーを表示できません。</string>
     <string name="reminders_state_on">オン</string>
     <string name="reminders_state_off">オフ</string>

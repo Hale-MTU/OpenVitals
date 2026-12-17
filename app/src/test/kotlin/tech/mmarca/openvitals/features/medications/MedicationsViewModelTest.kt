@@ -24,7 +24,7 @@ import tech.mmarca.openvitals.features.medications.MedicationTestData.Today
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Zone
 import tech.mmarca.openvitals.features.medications.MedicationTestData.at
 import tech.mmarca.openvitals.features.medications.MedicationTestData.plan
-import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderSettings
+import tech.mmarca.openvitals.features.medications.reminders.FakeMedicationReminderSettings
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
 /** The day's doses and what a tap on each writes; a longer period's counts; the lists of medications. */
@@ -42,17 +42,7 @@ class MedicationsViewModelTest {
     }
     private val preferences = FakePreferences()
     private val medicationPreferences = FakeMedicationPreferences()
-    private val reminders = object : MedicationReminderSettings {
-        var on = false
-        var followUpOn = true
-        var late = 0
-        override fun enabled() = on
-        override fun followUp() = followUpOn
-        override fun setEnabled(enabled: Boolean) { on = enabled }
-        override fun setFollowUp(enabled: Boolean) { followUpOn = enabled }
-        override fun applyStored() = Unit
-        override suspend fun lateOrMissedLastWeek() = late
-    }
+    private val reminders = FakeMedicationReminderSettings()
     private var ids = 0
 
     /** The doses handed on to nutrition, in order. */

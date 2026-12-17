@@ -4143,6 +4143,9 @@
     <string name="medications_reminders_switch">Een herinnering bij elk innamemoment</string>
     <string name="medications_reminders_follow_up_body">Nog één keer, als de inname nog niet is vastgelegd.</string>
     <string name="medications_reminders_reliability">Vertrouw niet alleen op herinneringen voor medicatie die je niet mag missen.</string>
+    <string name="medications_reminders_each">Herinner me aan</string>
+    <string name="medications_editor_remind">Herinner me aan elke inname</string>
+    <string name="medications_editor_remind_body">Op deze telefoon, zolang medicatieherinneringen aan staan in Instellingen → Herinneringen.</string>
     <string name="reminders_permission_missing">Meldingen zijn niet toegestaan voor OpenVitals, dus er kan geen herinnering worden getoond.</string>
     <string name="reminders_state_on">Aan</string>
     <string name="reminders_state_off">Uit</string>

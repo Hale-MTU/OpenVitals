@@ -4190,6 +4190,9 @@
     <string name="medications_reminders_switch">Un rappel à chaque prise</string>
     <string name="medications_reminders_follow_up_body">Une fois de plus, si la prise n\'est toujours pas enregistrée.</string>
     <string name="medications_reminders_reliability">Ne comptez pas uniquement sur les rappels pour un médicament à ne pas manquer.</string>
+    <string name="medications_reminders_each">Me rappeler</string>
+    <string name="medications_editor_remind">Me rappeler chaque prise</string>
+    <string name="medications_editor_remind_body">Sur ce téléphone, tant que les rappels de médicaments sont activés dans Réglages → Rappels.</string>
     <string name="reminders_permission_missing">OpenVitals n\'est pas autorisé à afficher des notifications ; aucun rappel ne peut donc être affiché.</string>
     <string name="reminders_state_on">Activés</string>
     <string name="reminders_state_off">Désactivés</string>

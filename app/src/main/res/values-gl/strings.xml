@@ -4217,6 +4217,9 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medications_reminders_switch">Un recordatorio en cada toma</string>
     <string name="medications_reminders_follow_up_body">Unha vez máis, se a toma segue sen rexistrar.</string>
     <string name="medications_reminders_reliability">Non dependas só dos recordatorios para un medicamento que non debes saltar.</string>
+    <string name="medications_reminders_each">Lembrarme</string>
+    <string name="medications_editor_remind">Lembrarme cada toma</string>
+    <string name="medications_editor_remind_body">Neste teléfono, mentres os recordatorios de medicamentos estean activados en Axustes → Recordatorios.</string>
     <string name="reminders_permission_missing">OpenVitals non ten permiso para mostrar notificacións, así que non se pode mostrar ningún recordatorio.</string>
     <string name="reminders_state_on">Activados</string>
     <string name="reminders_state_off">Desactivados</string>

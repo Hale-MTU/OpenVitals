@@ -31,9 +31,21 @@ import tech.mmarca.openvitals.features.hydration.reminders.HydrationReminderSett
 import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderSettings
 import tech.mmarca.openvitals.features.mindfulness.reminders.MindfulnessReminderSettings
 
-/** The medication reminders, shown once there is a medication to remind of. [late] counts the last week's late or lost ones. */
+/**
+ * The medication reminders, shown once there is a medication to remind of. [late] counts the last
+ * week's late or lost ones. [medications] are those with doses to remind of, each with its own switch.
+ */
 @Immutable
-data class MedicationRemindersState(val enabled: Boolean, val followUp: Boolean, val late: Int = 0)
+data class MedicationRemindersState(
+    val enabled: Boolean,
+    val followUp: Boolean,
+    val late: Int = 0,
+    val medications: List<MedicationReminderRow> = emptyList(),
+)
+
+/** One medication's reminders, on or off on this phone. */
+@Immutable
+data class MedicationReminderRow(val id: String, val name: String, val on: Boolean)
 
 /** A planned visit with a reminder still to come: the day it comes, and how often the visit repeats. */
 @Immutable
@@ -127,6 +139,17 @@ class RemindersSettingsViewModel(
         _uiState.update { state -> state.copy(medications = state.medications?.copy(enabled = enabled, late = if (enabled) state.medications.late else 0)) }
     }
 
+    fun setMedicationReminders(medicationId: String, on: Boolean) {
+        medications.setMedicationReminders(medicationId, on)
+        _uiState.update { state ->
+            state.copy(
+                medications = state.medications?.copy(
+                    medications = state.medications.medications.map { if (it.id == medicationId) it.copy(on = on) else it },
+                ),
+            )
+        }
+    }
+
     fun setMedicationFollowUp(enabled: Boolean) {
         medications.setFollowUp(enabled)
         _uiState.update { state -> state.copy(medications = state.medications?.copy(followUp = enabled)) }
@@ -198,10 +221,20 @@ class RemindersSettingsViewModel(
 
     private suspend fun loadMedications() {
         val state = runCatching {
-            val any = medicationRepository.plans().any { !it.medication.isDeleted }
-            if (!any) return@runCatching null
+            val plans = medicationRepository.plans().filterNot { it.medication.isDeleted }
+            if (plans.isEmpty()) return@runCatching null
             val enabled = medications.enabled()
-            MedicationRemindersState(enabled = enabled, followUp = medications.followUp(), late = if (enabled) medications.lateOrMissedLastWeek() else 0)
+            val muted = medications.mutedMedications()
+            // Only a medication with doses due has reminders: not one taken as needed, nor an archived one.
+            val rows = plans.filter { it.current != null && !it.isAsNeeded && !it.medication.isArchived }
+                .sortedBy { it.medication.displayName.lowercase() }
+                .map { MedicationReminderRow(it.medication.id, it.medication.displayName, it.medication.id !in muted) }
+            MedicationRemindersState(
+                enabled = enabled,
+                followUp = medications.followUp(),
+                late = if (enabled) medications.lateOrMissedLastWeek() else 0,
+                medications = rows,
+            )
         }.onFailure { if (it is CancellationException) throw it }.getOrNull()
         _uiState.update { it.copy(medications = state) }
     }

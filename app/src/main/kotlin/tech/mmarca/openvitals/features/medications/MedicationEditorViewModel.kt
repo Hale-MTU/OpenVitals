@@ -69,6 +69,7 @@ import tech.mmarca.openvitals.features.manualentry.nutrition.toMedicationNutrien
 import tech.mmarca.openvitals.features.manualentry.nutrition.withAmount
 import tech.mmarca.openvitals.features.manualentry.nutrition.withInternationalUnits
 import tech.mmarca.openvitals.features.manualentry.nutrition.without
+import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderSettings
 import tech.mmarca.openvitals.navigation.MEDICATION_ID_ARG
 import tech.mmarca.openvitals.navigation.MEDICATION_RECORD_ID_ARG
 import tech.mmarca.openvitals.navigation.MEDICATION_RECORD_SOURCE_ARG
@@ -120,6 +121,8 @@ data class MedicationEditorUiState(
     /** How many units are left at home, blank when nobody counts, and the number to say they are running low at. */
     val supplyLeft: String = "",
     val supplyRemindAt: String = DefaultRemindAt,
+    /** Whether this phone reminds of its doses, while medication reminders are on. Not stored with the medication. */
+    val remindMe: Boolean = true,
     val problems: Set<MedicationProblem> = emptySet(),
     val isSaving: Boolean = false,
     val saved: Boolean = false,
@@ -144,6 +147,7 @@ class MedicationEditorViewModel(
     /** The medical record a new medication starts from, and where to read it. */
     private val trackFrom: MedicalRecordRef? = null,
     private val medicalRecords: MedicalRecordsRepository? = null,
+    private val reminders: MedicationReminderSettings? = null,
 ) : ViewModel() {
 
     @Inject
@@ -152,6 +156,7 @@ class MedicationEditorViewModel(
         catalog: MedicineCatalog,
         recordMirror: MedicationRecordMirror,
         medicalRecords: MedicalRecordsRepository,
+        reminders: MedicationReminderSettings,
         savedStateHandle: SavedStateHandle,
     ) : this(
         repository,
@@ -165,6 +170,7 @@ class MedicationEditorViewModel(
             if (source.isNullOrBlank() || type.isNullOrBlank() || id.isNullOrBlank()) null else MedicalRecordRef(source, type, id)
         },
         medicalRecords = medicalRecords,
+        reminders = reminders,
     )
 
     private var stored: MedicationPlan? = null
@@ -423,6 +429,8 @@ class MedicationEditorViewModel(
         viewModelScope.launch {
             runCatching { repository.save(plan) }
                 .onSuccess {
+                    // The reminders switch is this phone's own, kept apart from the medication.
+                    if (state.kind != ScheduleKind.AS_NEEDED) reminders?.setMedicationReminders(plan.medication.id, state.remindMe)
                     // The medication is saved. Its record in medical records follows, and this screen does not wait for it.
                     recordMirror.request(plan.medication.id)
                     _uiState.update { it.copy(isSaving = false, saved = true) }
@@ -442,6 +450,7 @@ class MedicationEditorViewModel(
         val rule = version?.rule
         return copy(
             isLoading = false,
+            remindMe = reminders?.mutedMedications()?.contains(medication.id) != true,
             name = medication.name,
             nickname = medication.nickname.orEmpty(),
             form = medication.form,

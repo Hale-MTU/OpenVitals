@@ -31,6 +31,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.features.settings.SettingsSwitchRow
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.domain.medical.SummaryField
 import tech.mmarca.openvitals.domain.medication.MedicationForm
@@ -176,6 +177,12 @@ internal fun MedicationScheduleSection(
             }
             if (state.kind != ScheduleKind.AS_NEEDED) {
                 DoseTimes(state, formatters, onChange, onAddTime, onRemoveTime)
+                SettingsSwitchRow(
+                    title = stringResource(R.string.medications_editor_remind),
+                    body = stringResource(R.string.medications_editor_remind_body),
+                    checked = state.remindMe,
+                    onCheckedChange = { on -> onChange { it.copy(remindMe = on) } },
+                )
             }
             Problem(state, MedicationProblem.QUANTITY_NOT_POSITIVE, R.string.medications_problem_quantity)
             if (state.isEdit) Note(R.string.medications_schedule_from_now)

@@ -88,6 +88,7 @@ private fun LazyListScope.remindersItems(
                 onTurnOn = { permission.request { viewModel.setMedicationRemindersEnabled(true) } },
                 onTurnOff = { viewModel.setMedicationRemindersEnabled(false) },
                 onFollowUpChange = viewModel::setMedicationFollowUp,
+                onMedicationChange = viewModel::setMedicationReminders,
                 modifier = card,
             )
         }

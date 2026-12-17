@@ -4190,6 +4190,9 @@
     <string name="medications_reminders_switch">Un recordatorio en cada toma</string>
     <string name="medications_reminders_follow_up_body">Una vez más, si la toma sigue sin registrar.</string>
     <string name="medications_reminders_reliability">No dependas solo de los recordatorios para un medicamento que no debes saltarte.</string>
+    <string name="medications_reminders_each">Recordarme</string>
+    <string name="medications_editor_remind">Recordarme cada toma</string>
+    <string name="medications_editor_remind_body">En este teléfono, mientras los recordatorios de medicamentos estén activados en Ajustes → Recordatorios.</string>
     <string name="reminders_permission_missing">OpenVitals no tiene permiso para mostrar notificaciones, así que no se puede mostrar ningún recordatorio.</string>
     <string name="reminders_state_on">Activados</string>
     <string name="reminders_state_off">Desactivados</string>

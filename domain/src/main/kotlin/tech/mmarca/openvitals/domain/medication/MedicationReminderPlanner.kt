@@ -67,6 +67,8 @@ data class ReminderPlan(val prompts: List<ReminderPrompt>, val writes: List<Remi
  *   is not too old, and the others are recorded as never announced.
  * - Nothing is said of a dose that came due before reminders were watching: it was never theirs to
  *   announce, so it is neither prompted nor counted as missed.
+ * - A medication whose reminders are off on this phone has nothing said of it. Turned back on, its
+ *   reminders watch from then, as if they had just been turned on.
  */
 object MedicationReminderPlanner {
     /** How far back a late alarm looks for doses that came due. Also how long a state is worth keeping. */
@@ -83,6 +85,10 @@ object MedicationReminderPlanner {
         settings: ReminderSettings = ReminderSettings(),
         /** What is left of each medication whose supply is counted. Said in its prompt; it decides nothing. */
         supplies: Map<String, SupplyLeft> = emptyMap(),
+        /** The medications whose reminders are off on this phone. */
+        muted: Set<String> = emptySet(),
+        /** When a medication's reminders were last turned back on, for those that ever were. */
+        backOnSince: Map<String, Instant> = emptyMap(),
     ): ReminderPlan {
         val nowLocal = LocalDateTime.ofInstant(now, zone)
         val said = logs.filter { it.status != DoseStatus.CLEARED }.map { it.medicationId to it.slot }.toSet()
@@ -91,8 +97,9 @@ object MedicationReminderPlanner {
         val shown = mutableListOf<Shown>()
         val wakeAt = mutableListOf<Instant>()
 
-        plans.filterNot { it.medication.isDeleted || it.medication.isArchived }.forEach { plan ->
+        plans.filterNot { it.medication.isDeleted || it.medication.isArchived || it.medication.id in muted }.forEach { plan ->
             val id = plan.medication.id
+            val since = backOnSince[id]?.let { maxOf(it, watchingSince) } ?: watchingSince
             val today = nowLocal.toLocalDate()
             // Around a clock change a slot's place on the clock and the instant it is due disagree, so
             // what is due and what is next are both told by the instant.
@@ -101,7 +108,7 @@ object MedicationReminderPlanner {
             upcoming?.let { wakeAt += it.slot.dueAt(zone) }
             val due = around.filter { occurrence ->
                 val dueAt = occurrence.slot.dueAt(zone)
-                !dueAt.isAfter(now) && !dueAt.isBefore(watchingSince)
+                !dueAt.isAfter(now) && !dueAt.isBefore(since)
             }
             // An earlier dose gives way to the latest. One never announced is recorded as such.
             due.dropLast(1).forEach { missed ->

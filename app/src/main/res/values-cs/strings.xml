@@ -4234,6 +4234,9 @@
     <string name="medications_reminders_switch">Připomenutí v čase každé dávky</string>
     <string name="medications_reminders_follow_up_body">Ještě jednou, pokud dávka stále není zaznamenaná.</string>
     <string name="medications_reminders_reliability">U léku, který nesmíte vynechat, se nespoléhejte jen na připomenutí.</string>
+    <string name="medications_reminders_each">Připomínat</string>
+    <string name="medications_editor_remind">Připomínat každou dávku</string>
+    <string name="medications_editor_remind_body">Na tomto telefonu, pokud jsou připomenutí léků zapnutá v Nastavení → Připomenutí.</string>
     <string name="reminders_permission_missing">OpenVitals nemá povolení zobrazovat oznámení, takže žádné připomenutí nelze zobrazit.</string>
     <string name="reminders_state_on">Zapnuto</string>
     <string name="reminders_state_off">Vypnuto</string>

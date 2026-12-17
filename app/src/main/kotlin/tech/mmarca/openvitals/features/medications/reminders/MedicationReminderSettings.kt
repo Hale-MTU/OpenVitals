@@ -11,6 +11,12 @@ interface MedicationReminderSettings {
 
     fun setFollowUp(enabled: Boolean)
 
+    /** The medications whose reminders are off on this phone, while reminders as a whole may be on. */
+    fun mutedMedications(): Set<String>
+
+    /** Turns one medication's reminders on or off. Turned back on, they watch from this moment, as reminders do when turned on. */
+    fun setMedicationReminders(medicationId: String, on: Boolean)
+
     /** Plans the alarms again from what is stored. */
     fun applyStored()
 

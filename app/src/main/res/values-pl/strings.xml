@@ -4234,6 +4234,9 @@
     <string name="medications_reminders_switch">Przypomnienie o każdej porze dawki</string>
     <string name="medications_reminders_follow_up_body">Jeszcze raz, jeśli dawka nadal nie jest zapisana.</string>
     <string name="medications_reminders_reliability">Przy leku, którego nie wolno pominąć, nie polegaj wyłącznie na przypomnieniach.</string>
+    <string name="medications_reminders_each">Przypominaj o</string>
+    <string name="medications_editor_remind">Przypominaj o każdej dawce</string>
+    <string name="medications_editor_remind_body">Na tym telefonie, gdy przypomnienia o lekach są włączone w Ustawienia → Przypomnienia.</string>
     <string name="reminders_permission_missing">OpenVitals nie ma uprawnienia do wyświetlania powiadomień, więc nie można pokazać żadnego przypomnienia.</string>
     <string name="reminders_state_on">Włączone</string>
     <string name="reminders_state_off">Wyłączone</string>

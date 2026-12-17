@@ -13,7 +13,7 @@ OpenVitals reminders are local device notifications for supported wellness workf
 Every reminder is set on one screen, Settings → Reminders:
 
 - **What all reminders share**, at the top: a way to allow notifications when they are not allowed, that Android may deliver a reminder some minutes late, that Do Not Disturb silences them unless they are let through, and a link to the app's notification settings.
-- **Medications**, once a medication exists: the switch, the follow-up, how many reminders of the last week came late or not at all, and the medication channel's own settings.
+- **Medications**, once a medication exists: the switch, the follow-up, a switch for each medication with doses due (shown when there is more than one, or one is off), how many reminders of the last week came late or not at all, and the medication channel's own settings.
 - **Hydration**: the switch, the interval and the active window.
 - **Mindfulness**: the switch and the time.
 - **Cycle**: the three cycle reminders and what they may say, and the pill reminder while a pill scheme is kept.
@@ -57,6 +57,7 @@ Medication reminders are off until turned on in Settings → Reminders, which as
 
 - **One notification per time of day.** The medications due at 08:00 share one notification. With one medication it reads its name and amount, with several it lists them. Where the [supply](medications.md#supply) of a medication is counted, it also says how many units are left, and when it is time to buy more.
 - **Three buttons:** Taken, Skip, and In 10 minutes. With several medications the first two read All taken and Skip all. A button names the day, the time and the medications its notification showed, so a tap after midnight logs last night's dose, and never a medication added since.
+- **One medication can be left out.** Its own switch, in Settings → Reminders or in its editor ("Remind me of each dose"), keeps the others reminded and says nothing of it. The switch is this phone's own, like every reminder switch, and a backup carries it. Turned back on, its reminders watch from then: a dose that came due while it was off is neither announced nor counted as late.
 - **A button does not overwrite the app.** Taken and Skip write only where nothing was said of the dose yet.
 - **A follow-up, once,** half an hour after the first, when the dose is still not logged. It can be turned off.
 - **A snooze** takes the notification away and brings it back ten minutes later, with a sound.

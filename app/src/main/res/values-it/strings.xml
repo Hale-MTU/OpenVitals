@@ -4187,6 +4187,9 @@
     <string name="medications_reminders_switch">Un promemoria a ogni dose</string>
     <string name="medications_reminders_follow_up_body">Ancora una volta, se la dose non è ancora registrata.</string>
     <string name="medications_reminders_reliability">Non affidarti solo ai promemoria per un farmaco che non devi saltare.</string>
+    <string name="medications_reminders_each">Ricordami</string>
+    <string name="medications_editor_remind">Ricordami ogni dose</string>
+    <string name="medications_editor_remind_body">Su questo telefono, finché i promemoria dei farmaci sono attivi in Impostazioni → Promemoria.</string>
     <string name="reminders_permission_missing">OpenVitals non ha il permesso di mostrare notifiche, quindi non è possibile mostrare alcun promemoria.</string>
     <string name="reminders_state_on">Attivi</string>
     <string name="reminders_state_off">Disattivati</string>

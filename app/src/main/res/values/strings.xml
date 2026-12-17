@@ -4208,6 +4208,9 @@
     <string name="medications_reminders_switch">A reminder at each dose time</string>
     <string name="medications_reminders_follow_up_body">Once more, if the dose is still not logged.</string>
     <string name="medications_reminders_reliability">Do not rely on reminders alone for a medication you must not miss.</string>
+    <string name="medications_reminders_each">Remind me of</string>
+    <string name="medications_editor_remind">Remind me of each dose</string>
+    <string name="medications_editor_remind_body">On this phone, while medication reminders are on in Settings → Reminders.</string>
     <string name="reminders_permission_missing">Notifications are not allowed for OpenVitals, so no reminder can be shown.</string>
     <string name="reminders_state_on">On</string>
     <string name="reminders_state_off">Off</string>

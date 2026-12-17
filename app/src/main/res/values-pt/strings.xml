@@ -4184,6 +4184,9 @@
     <string name="medications_reminders_switch">Um lembrete em cada toma</string>
     <string name="medications_reminders_follow_up_body">Mais uma vez, se a toma ainda não estiver registada.</string>
     <string name="medications_reminders_reliability">Não dependa apenas dos lembretes para um medicamento que não pode falhar.</string>
+    <string name="medications_reminders_each">Lembrar-me de</string>
+    <string name="medications_editor_remind">Lembrar-me de cada toma</string>
+    <string name="medications_editor_remind_body">Neste telemóvel, enquanto os lembretes de medicamentos estiverem ativados em Definições → Lembretes.</string>
     <string name="reminders_permission_missing">O OpenVitals não tem permissão para mostrar notificações, por isso não é possível mostrar lembretes.</string>
     <string name="reminders_state_on">Ativados</string>
     <string name="reminders_state_off">Desativados</string>

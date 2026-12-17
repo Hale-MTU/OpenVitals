@@ -16,13 +16,14 @@ import tech.mmarca.openvitals.data.repository.contract.FakeVisitReminderReposito
 import tech.mmarca.openvitals.domain.medical.ReminderLeadUnit
 import tech.mmarca.openvitals.domain.medical.VisitReminder
 import tech.mmarca.openvitals.domain.medical.VisitReminderLead
+import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.model.HydrationReminderConfig
 import tech.mmarca.openvitals.domain.model.MindfulnessReminderConfig
 import tech.mmarca.openvitals.domain.model.PillPlan
 import tech.mmarca.openvitals.features.cycle.reminders.FakeCycleReminderSettings
 import tech.mmarca.openvitals.features.hydration.reminders.FakeHydrationReminderSettings
 import tech.mmarca.openvitals.features.medications.MedicationTestData.plan
-import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderSettings
+import tech.mmarca.openvitals.features.medications.reminders.FakeMedicationReminderSettings
 import tech.mmarca.openvitals.features.mindfulness.reminders.FakeMindfulnessReminderSettings
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
@@ -33,17 +34,7 @@ class RemindersSettingsViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val today = LocalDate.of(2026, 3, 10)
-    private val medications = object : MedicationReminderSettings {
-        var on = false
-        var followUpOn = true
-        var late = 0
-        override fun enabled() = on
-        override fun followUp() = followUpOn
-        override fun setEnabled(enabled: Boolean) { on = enabled }
-        override fun setFollowUp(enabled: Boolean) { followUpOn = enabled }
-        override fun applyStored() = Unit
-        override suspend fun lateOrMissedLastWeek() = late
-    }
+    private val medications = FakeMedicationReminderSettings()
     private val medicationRepository = FakeMedicationRepository()
     private val hydration = FakeHydrationReminderSettings(HydrationReminderConfig(intervalMinutes = 120))
     private val mindfulness = FakeMindfulnessReminderSettings(MindfulnessReminderConfig(reminderTime = LocalTime.of(17, 0)))
@@ -71,7 +62,8 @@ class RemindersSettingsViewModelTest {
 
         medicationRepository.stored["met"] = plan("met", "Metformin")
         val viewModel = viewModel()
-        assertThat(viewModel.uiState.value.medications).isEqualTo(MedicationRemindersState(enabled = false, followUp = true, late = 0))
+        val rows = listOf(MedicationReminderRow("met", "Metformin", on = true))
+        assertThat(viewModel.uiState.value.medications).isEqualTo(MedicationRemindersState(enabled = false, followUp = true, late = 0, medications = rows))
 
         viewModel.setMedicationRemindersEnabled(true)
         viewModel.setMedicationFollowUp(false)
@@ -79,7 +71,25 @@ class RemindersSettingsViewModelTest {
 
         assertThat(medications.on).isTrue()
         assertThat(medications.followUpOn).isFalse()
-        assertThat(viewModel.uiState.value.medications).isEqualTo(MedicationRemindersState(enabled = true, followUp = false, late = 3))
+        assertThat(viewModel.uiState.value.medications).isEqualTo(MedicationRemindersState(enabled = true, followUp = false, late = 3, medications = rows))
+    }
+
+    @Test
+    fun `each medication with doses due has its own switch, on until it is turned off`() = runTest {
+        medicationRepository.stored["met"] = plan("met", "Metformin")
+        medicationRepository.stored["ibu"] = plan("ibu", "Ibuprofen", ScheduleRule.AsNeeded, asNeededQuantity = 1.0)
+        medicationRepository.stored["ator"] = plan("ator", "Atorvastatin")
+        medications.muted += "ator"
+        val viewModel = viewModel()
+
+        assertThat(viewModel.uiState.value.medications?.medications).containsExactly(
+            MedicationReminderRow("ator", "Atorvastatin", on = false),
+            MedicationReminderRow("met", "Metformin", on = true),
+        ).inOrder()
+        viewModel.setMedicationReminders("ator", on = true)
+
+        assertThat(medications.muted).isEmpty()
+        assertThat(viewModel.uiState.value.medications?.medications?.map { it.on }).containsExactly(true, true)
     }
 
     @Test
