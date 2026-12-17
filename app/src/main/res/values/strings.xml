@@ -4143,6 +4143,7 @@
     <string name="medications_change_dose">Change time or amount</string>
     <string name="medications_open_medication">Open medication</string>
     <string name="medications_next_tomorrow">tomorrow, %1$s</string>
+    <string name="medications_tomorrow">Tomorrow</string>
     <string name="medications_undo">Undo</string>
     <string name="medications_log_dose">Log a dose</string>
     <string name="medications_also_logged">Also logged</string>

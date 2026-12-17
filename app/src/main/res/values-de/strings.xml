@@ -4081,6 +4081,7 @@
     <string name="medications_change_dose">Zeit oder Menge ändern</string>
     <string name="medications_open_medication">Medikament öffnen</string>
     <string name="medications_next_tomorrow">morgen, %1$s</string>
+    <string name="medications_tomorrow">Morgen</string>
     <string name="medications_undo">Rückgängig</string>
     <string name="medications_log_dose">Dosis eintragen</string>
     <string name="medications_also_logged">Außerdem eingetragen</string>

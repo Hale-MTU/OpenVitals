@@ -4081,6 +4081,7 @@
     <string name="medications_change_dose">Muuda aega või kogust</string>
     <string name="medications_open_medication">Ava ravim</string>
     <string name="medications_next_tomorrow">homme, %1$s</string>
+    <string name="medications_tomorrow">Homme</string>
     <string name="medications_undo">Võta tagasi</string>
     <string name="medications_log_dose">Pane annus kirja</string>
     <string name="medications_also_logged">Lisaks kirja pandud</string>

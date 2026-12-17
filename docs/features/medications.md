@@ -143,7 +143,7 @@ A name is a convenience for typing. Any name can be typed, with or without a reg
 
 ## Dashboard, Log And Widget
 
-- **Dashboard tile.** Shown once a medication is in use. One figure: the doses not logged today, else the time of the next dose, else how many were taken.
+- **Dashboard tile.** Shown once a medication is in use. Small, it is one figure: the doses not logged today, else the time of the next dose (with "Tomorrow" when it is tomorrow's), else how many were taken. Tall and wide, it also lists today's doses with how each stands, from the first one still open; large, the whole day. The dashboard is inside the app, so the tile names the medications. A tap opens the day; nothing is logged from the tile.
 - **Log grid.** A Medications tile opens the screen.
 - **Home-screen widget.** Today's doses by time of day and the next one. It shows no medication names and logs nothing; see [Home widgets](home-widgets.md).
 

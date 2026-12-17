@@ -2,10 +2,12 @@ package tech.mmarca.openvitals.features.medications
 
 import com.google.common.truth.Truth.assertThat
 import java.time.Instant
+import java.time.LocalTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import tech.mmarca.openvitals.data.repository.contract.FakeMedicationRepository
 import tech.mmarca.openvitals.domain.medication.DoseLog
+import tech.mmarca.openvitals.domain.medication.DoseStanding
 import tech.mmarca.openvitals.domain.medication.DoseStatus
 import tech.mmarca.openvitals.domain.medication.PeriodCounts
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
@@ -27,8 +29,13 @@ class MedicationsTileTest {
     fun `the morning dose nobody logged is counted, and the evening one is next`() {
         val tile = medicationsTile(listOf(metformin), emptyList(), now)
 
-        assertThat(tile).isEqualTo(MedicationsTileDisplay(PeriodCounts(notLogged = 1), Today.atTime(20, 0)))
+        assertThat(tile?.copy(doses = emptyList())).isEqualTo(MedicationsTileDisplay(PeriodCounts(notLogged = 1), Today.atTime(20, 0)))
         assertThat(tile!!.hasUnlogged).isTrue()
+        // Today's doses in order, for a tile with room to list them.
+        assertThat(tile.doses).containsExactly(
+            MedicationsTileDose(LocalTime.of(8, 0), "Metformin", DoseStanding.NOT_LOGGED),
+            MedicationsTileDose(LocalTime.of(20, 0), "Metformin", DoseStanding.UPCOMING),
+        ).inOrder()
     }
 
     @Test
@@ -37,7 +44,9 @@ class MedicationsTileTest {
 
         val tile = medicationsTile(listOf(metformin), logs, now)
 
-        assertThat(tile).isEqualTo(MedicationsTileDisplay(PeriodCounts(taken = 2), Today.plusDays(1).atTime(8, 0)))
+        assertThat(tile?.copy(doses = emptyList()))
+            .isEqualTo(MedicationsTileDisplay(PeriodCounts(taken = 2), Today.plusDays(1).atTime(8, 0), nextDoseTomorrow = true))
+        assertThat(tile!!.doses.map { it.standing }).containsExactly(DoseStanding.TAKEN, DoseStanding.TAKEN)
     }
 
     @Test
@@ -46,7 +55,7 @@ class MedicationsTileTest {
 
         val tile = medicationsTile(listOf(weekly), emptyList(), now)
 
-        assertThat(tile).isEqualTo(MedicationsTileDisplay(PeriodCounts(), Today.plusDays(6).atTime(9, 0), nextDoseSoon = false))
+        assertThat(tile?.copy(doses = emptyList())).isEqualTo(MedicationsTileDisplay(PeriodCounts(), Today.plusDays(6).atTime(9, 0), nextDoseSoon = false))
     }
 
     @Test
@@ -72,6 +81,6 @@ class MedicationsTileTest {
             logs["met" to "2026-03-10T08:00"] = log("2026-03-10T08:00", DoseStatus.SKIPPED)
         }
 
-        assertThat(repository.dashboardTile(now)).isEqualTo(MedicationsTileDisplay(PeriodCounts(skipped = 1), Today.atTime(20, 0)))
+        assertThat(repository.dashboardTile(now)?.copy(doses = emptyList())).isEqualTo(MedicationsTileDisplay(PeriodCounts(skipped = 1), Today.atTime(20, 0)))
     }
 }

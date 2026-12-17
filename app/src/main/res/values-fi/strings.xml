@@ -4081,6 +4081,7 @@
     <string name="medications_change_dose">Muuta aikaa tai määrää</string>
     <string name="medications_open_medication">Avaa lääke</string>
     <string name="medications_next_tomorrow">huomenna, %1$s</string>
+    <string name="medications_tomorrow">Huomenna</string>
     <string name="medications_undo">Kumoa</string>
     <string name="medications_log_dose">Kirjaa annos</string>
     <string name="medications_also_logged">Lisäksi kirjattu</string>

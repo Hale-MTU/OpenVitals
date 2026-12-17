@@ -4119,6 +4119,7 @@
     <string name="medications_change_dose">Alterar hora ou quantidade</string>
     <string name="medications_open_medication">Abrir medicamento</string>
     <string name="medications_next_tomorrow">amanhã, %1$s</string>
+    <string name="medications_tomorrow">Amanhã</string>
     <string name="medications_undo">Anular</string>
     <string name="medications_log_dose">Registar uma toma</string>
     <string name="medications_also_logged">Também registadas</string>

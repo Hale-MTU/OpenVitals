@@ -4170,6 +4170,7 @@
     <string name="medications_change_dose">Изменить время или количество</string>
     <string name="medications_open_medication">Открыть лекарство</string>
     <string name="medications_next_tomorrow">завтра, %1$s</string>
+    <string name="medications_tomorrow">Завтра</string>
     <string name="medications_undo">Отменить</string>
     <string name="medications_log_dose">Отметить приём</string>
     <string name="medications_also_logged">Отмечено дополнительно</string>

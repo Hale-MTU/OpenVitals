@@ -4169,6 +4169,7 @@
     <string name="medications_change_dose">Změnit čas nebo množství</string>
     <string name="medications_open_medication">Otevřít lék</string>
     <string name="medications_next_tomorrow">zítra, %1$s</string>
+    <string name="medications_tomorrow">Zítra</string>
     <string name="medications_undo">Vrátit zpět</string>
     <string name="medications_log_dose">Zapsat dávku</string>
     <string name="medications_also_logged">Zapsáno navíc</string>

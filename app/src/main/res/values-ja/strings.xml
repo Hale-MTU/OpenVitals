@@ -4138,6 +4138,7 @@
     <string name="medications_change_dose">時刻または量を変更</string>
     <string name="medications_open_medication">薬を開く</string>
     <string name="medications_next_tomorrow">明日 %1$s</string>
+    <string name="medications_tomorrow">明日</string>
     <string name="medications_undo">元に戻す</string>
     <string name="medications_log_dose">服用を記録</string>
     <string name="medications_also_logged">ほかに記録した服用</string>

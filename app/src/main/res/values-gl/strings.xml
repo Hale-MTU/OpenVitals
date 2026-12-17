@@ -4152,6 +4152,7 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="medications_change_dose">Cambiar hora ou cantidade</string>
     <string name="medications_open_medication">Abrir medicamento</string>
     <string name="medications_next_tomorrow">mañá, %1$s</string>
+    <string name="medications_tomorrow">Mañá</string>
     <string name="medications_undo">Desfacer</string>
     <string name="medications_log_dose">Rexistrar unha toma</string>
     <string name="medications_also_logged">Tamén rexistradas</string>

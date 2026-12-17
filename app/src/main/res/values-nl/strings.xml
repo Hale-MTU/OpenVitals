@@ -4078,6 +4078,7 @@
     <string name="medications_change_dose">Tijd of hoeveelheid wijzigen</string>
     <string name="medications_open_medication">Medicatie openen</string>
     <string name="medications_next_tomorrow">morgen, %1$s</string>
+    <string name="medications_tomorrow">Morgen</string>
     <string name="medications_undo">Ongedaan maken</string>
     <string name="medications_log_dose">Een dosis loggen</string>
     <string name="medications_also_logged">Ook gelogd</string>

@@ -4071,6 +4071,7 @@
     <string name="medications_change_dose">更改时间或剂量</string>
     <string name="medications_open_medication">打开药物</string>
     <string name="medications_next_tomorrow">明天 %1$s</string>
+    <string name="medications_tomorrow">明天</string>
     <string name="medications_undo">撤销</string>
     <string name="medications_log_dose">记录一次服药</string>
     <string name="medications_also_logged">另外记录的服药</string>

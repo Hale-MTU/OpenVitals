@@ -4169,6 +4169,7 @@
     <string name="medications_change_dose">Zmień godzinę lub ilość</string>
     <string name="medications_open_medication">Otwórz lek</string>
     <string name="medications_next_tomorrow">jutro, %1$s</string>
+    <string name="medications_tomorrow">Jutro</string>
     <string name="medications_undo">Cofnij</string>
     <string name="medications_log_dose">Zapisz dawkę</string>
     <string name="medications_also_logged">Zapisane dodatkowo</string>
