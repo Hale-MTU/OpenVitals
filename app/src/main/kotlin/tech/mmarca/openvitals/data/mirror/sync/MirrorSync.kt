@@ -71,7 +71,7 @@ class MirrorSync @Inject internal constructor(
             push(retryErrors = true)
             for (pass in 0 until MaxPassesPerRun) {
                 val result = pull()
-                val more = result is MirrorPullResult.Pulled && !result.backfillComplete
+                val more = result is MirrorPullResult.Pulled && (!result.backfillComplete || result.checkGoesOn)
                 if (!more || !foregroundGate.isForeground) break
             }
             // Heart rate by the minute, a step after a step while the app is in front.
@@ -112,9 +112,14 @@ class MirrorSync @Inject internal constructor(
         when (result) {
             is MirrorPullResult.Pulled -> {
                 // Counts only: what changed is the user's.
-                Log.d(TAG, "Pulled: ${result.changesApplied} changes, ${result.windowsRead} history steps, ${result.routesRead} routes")
+                Log.d(
+                    TAG,
+                    "Pulled: ${result.changesApplied} changes, ${result.windowsRead} history steps, " +
+                        "${result.routesRead} routes, ${result.recordsFound} records the log never named",
+                )
                 result.medicalFailure?.let { Log.w(TAG, "Medical records not brought level", it) }
-                if (result.changesApplied > 0 || result.windowsRead > 0 || result.routesRead > 0) changes.tryEmit(Unit)
+                val brought = result.changesApplied + result.windowsRead + result.routesRead + result.recordsFound
+                if (brought > 0) changes.tryEmit(Unit)
             }
             is MirrorPullResult.Skipped -> Log.d(TAG, "Pull skipped: ${result.reason}")
             is MirrorPullResult.Stopped -> Log.w(TAG, "Pull stopped, rate limited=${result.rateLimited}", result.cause)

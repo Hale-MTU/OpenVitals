@@ -24,6 +24,7 @@ import org.junit.Before
 import org.junit.Test
 import tech.mmarca.openvitals.data.mirror.MirrorSampleRecords
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
+import tech.mmarca.openvitals.data.mirror.db.MirrorTombstoneEntity
 import tech.mmarca.openvitals.data.mirror.openMirrorTestDatabase
 import tech.mmarca.openvitals.data.mirror.read.MirrorHealthConnectClient
 import tech.mmarca.openvitals.healthconnect.AggregatingFakeHealthConnectClient
@@ -62,6 +63,7 @@ class MirrorPullEngineTest {
             pacingGapMillis = 0L,
         ),
         access = access,
+        nowMillis = nowMillis,
         windowBudget = budget,
     )
 
@@ -403,5 +405,168 @@ class MirrorPullEngineTest {
         engine(healthConnect = healthConnect).pull()
 
         assertCopyMatchesSource()
+    }
+
+    /** Health Connect after its own "Import data": [imported] records are there, and the change log does not name them. */
+    private inner class ImportingClient : androidx.health.connect.client.HealthConnectClient by source {
+        val imported = mutableSetOf<String>()
+        var reads = 0
+        var refuses = false
+
+        override suspend fun <T : Record> readRecords(request: ReadRecordsRequest<T>): ReadRecordsResponse<T> {
+            reads++
+            if (refuses) throw IllegalStateException("Quota has been exceeded")
+            return source.readRecords(request)
+        }
+
+        override suspend fun getChanges(changesToken: String): ChangesResponse {
+            val response = source.getChanges(changesToken)
+            val named = response.changes.filterNot { it is UpsertionChange && it.record.metadata.id in imported }
+            return ChangesResponse(named, response.nextChangesToken, response.hasMore, response.changesTokenExpired)
+        }
+
+        suspend fun import(records: List<Record>) {
+            val before = ids()
+            seed(records)
+            imported += ids() - before
+        }
+
+        private suspend fun ids() =
+            MirrorRecordType.entries.flatMap { everything(source, it.recordClass) }.map { it.metadata.id }.toSet()
+    }
+
+    private fun weightDaysAgo(id: String, days: Long) =
+        ownedWeight(id, Instant.now().minusSeconds(days * 24 * 3_600).toString())
+
+    /** Pulls until the check has nothing left to do in this round. */
+    private suspend fun settle(engine: MirrorPullEngine, healthConnect: ImportingClient) {
+        do {
+            val before = healthConnect.reads
+            engine.pull()
+        } while (healthConnect.reads > before)
+    }
+
+    @Test
+    fun `records the change log never named are found the next day, the old ones with the recent`() = runTest {
+        var now = System.currentTimeMillis()
+        val healthConnect = ImportingClient()
+        healthConnect.seedHeld()
+        val engine = engine(healthConnect = healthConnect, nowMillis = { now + testScheduler.currentTime })
+        settle(engine, healthConnect)
+
+        healthConnect.import(listOf(weightDaysAgo("recent", 3), weightDaysAgo("old", 900)))
+        engine.pull()
+        assertThat(copied(MirrorRecordType.Weight)).hasSize(1)
+
+        now += OneDay
+        settle(engine, healthConnect)
+
+        assertThat(copied(MirrorRecordType.Weight)).hasSize(3)
+        assertCopyMatchesSource()
+    }
+
+    private suspend fun ImportingClient.seedHeld() = seed(listOf(weightDaysAgo("held", 10)))
+
+    @Test
+    fun `old records alone are found by the month's whole round`() = runTest {
+        var now = System.currentTimeMillis()
+        val healthConnect = ImportingClient()
+        healthConnect.seedHeld()
+        val engine = engine(healthConnect = healthConnect, nowMillis = { now + testScheduler.currentTime })
+        settle(engine, healthConnect)
+        healthConnect.import(listOf(weightDaysAgo("old", 900)))
+
+        now += OneDay
+        settle(engine, healthConnect)
+        assertThat(copied(MirrorRecordType.Weight)).hasSize(1)
+        now += 30 * OneDay
+        settle(engine, healthConnect)
+
+        assertCopyMatchesSource()
+    }
+
+    @Test
+    fun `a copy that lacks records asks for another pull at once, a whole one does not`() = runTest {
+        var now = System.currentTimeMillis()
+        val healthConnect = ImportingClient()
+        healthConnect.seedHeld()
+        val engine = engine(budget = MirrorRecordType.entries.size, healthConnect = healthConnect, nowMillis = { now + testScheduler.currentTime })
+        settle(engine, healthConnect)
+        assertThat((engine.pull() as MirrorPullResult.Pulled).checkGoesOn).isFalse()
+
+        healthConnect.import(listOf(MirrorSampleRecords.steps(metadata = MirrorSampleRecords.metadata(clientRecordId = "s")), weightDaysAgo("recent", 3)))
+        now += OneDay
+        val result = engine.pull() as MirrorPullResult.Pulled
+
+        assertThat(result.recordsFound).isAtLeast(1)
+        assertThat(result.checkGoesOn).isTrue()
+    }
+
+    @Test
+    fun `a copy just made whole is not read again the same day, an older one is looked through`() = runTest {
+        val healthConnect = ImportingClient()
+        healthConnect.seedHeld()
+        val engine = engine(healthConnect = healthConnect)
+        engine.pull()
+        val before = healthConnect.reads
+        engine.pull()
+        assertThat(healthConnect.reads).isEqualTo(before)
+
+        // A copy made whole before the check came: the app updated on a phone with records imported.
+        listOf("check_round", "check_started_millis", "check_whole_started_millis").forEach { database.stateDao().deleteMeta(it) }
+        healthConnect.import(listOf(weightDaysAgo("old", 900)))
+        settle(engine, healthConnect)
+
+        assertCopyMatchesSource()
+    }
+
+    @Test
+    fun `a check only adds, and leaves out what the app deleted`() = runTest {
+        var now = System.currentTimeMillis()
+        val healthConnect = ImportingClient()
+        healthConnect.seedHeld()
+        seed(listOf(weightDaysAgo("deleted here", 5)))
+        val engine = engine(healthConnect = healthConnect, nowMillis = { now + testScheduler.currentTime })
+        settle(engine, healthConnect)
+        val (held, deleted) = everything(source, WeightRecord::class).sortedBy { it.time }.map { it.metadata.id }
+        // Out of reach without the history grant, so a read no longer returns it; the log names no deletion.
+        val blind = object : androidx.health.connect.client.HealthConnectClient by healthConnect {
+            override suspend fun <T : Record> readRecords(request: ReadRecordsRequest<T>): ReadRecordsResponse<T> {
+                val page = healthConnect.readRecords(request)
+                return HealthRecordInternals.readRecordsResponse(page.records.filterNot { it.metadata.id == held }, page.pageToken)
+            }
+        }
+        database.recordDao().deleteByHcIds(listOf(deleted))
+        database.outboxDao().addTombstones(
+            listOf(MirrorTombstoneEntity(type = MirrorRecordType.Weight.code, hcId = deleted, clientRecordId = null, createdMillis = now)),
+        )
+
+        now += 8 * OneDay
+        repeat(5) { engine(healthConnect = blind, nowMillis = { now + testScheduler.currentTime }).pull() }
+
+        assertThat(copied(MirrorRecordType.Weight)).containsExactly(held)
+    }
+
+    @Test
+    fun `a check Health Connect refuses leaves the pull standing and goes on from its place`() = runTest {
+        var now = System.currentTimeMillis()
+        val healthConnect = ImportingClient()
+        healthConnect.seedHeld()
+        val engine = engine(healthConnect = healthConnect, nowMillis = { now + testScheduler.currentTime })
+        settle(engine, healthConnect)
+        healthConnect.import(listOf(weightDaysAgo("recent", 3)))
+        now += OneDay
+
+        healthConnect.refuses = true
+        assertThat(engine.pull()).isInstanceOf(MirrorPullResult.Pulled::class.java)
+        healthConnect.refuses = false
+        HealthConnectRateLimitBackoff.resetForTest()
+        settle(engine, healthConnect)
+
+        assertCopyMatchesSource()
+    }
+
+    private companion object {
+        const val OneDay = 24L * 60 * 60 * 1000
     }
 }
