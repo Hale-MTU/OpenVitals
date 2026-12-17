@@ -18,6 +18,7 @@ import tech.mmarca.openvitals.domain.model.MedicalRecordRef
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.usecase.MedicationRecordState
 import tech.mmarca.openvitals.domain.medication.DoseLog
+import tech.mmarca.openvitals.domain.medication.DoseStanding
 import tech.mmarca.openvitals.domain.medication.DoseStatus
 import tech.mmarca.openvitals.domain.medication.PeriodCounts
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
@@ -25,6 +26,7 @@ import tech.mmarca.openvitals.features.medications.MedicationTestData.Now
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Today
 import tech.mmarca.openvitals.features.medications.MedicationTestData.at
 import tech.mmarca.openvitals.features.medications.MedicationTestData.plan
+import tech.mmarca.openvitals.features.medications.reminders.FakeMedicationReminderSettings
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
 /** A medication's page: what it shows, and what archive, taking it up again and delete leave behind. */
@@ -124,6 +126,41 @@ class MedicationDetailViewModelTest {
         // Nine days of two doses, and this morning's: one of them taken. The other medication's dose is not counted.
         assertThat(state.recent).isEqualTo(PeriodCounts(taken = 1, notLogged = 18))
         assertThat(state.archived).isFalse()
+    }
+
+    @Test
+    fun `it lists its own doses of the last days, today first, and a dose is logged and put right from the page`() = runTest {
+        val detail = detail()
+        val days = detail.uiState.value.recentDays
+
+        assertThat(days.map { it.date }).containsExactlyElementsIn((0L..6L).map { Today.minusDays(it) }).inOrder()
+        assertThat(days.flatMap { day -> day.doses.map { it.medicationId } }.distinct()).containsExactly("met")
+        detail.take(days.first().doses.first { it.time == java.time.LocalTime.of(8, 0) })
+        detail.undo(days[1].doses.first())
+
+        assertThat(repository.logs.getValue("met" to "2026-03-10T08:00").status).isEqualTo(DoseStatus.TAKEN)
+        assertThat(repository.logs.getValue("met" to "2026-03-09T08:00").status).isEqualTo(DoseStatus.CLEARED)
+        assertThat(detail.uiState.value.recentDays.first().doses.first().standing).isEqualTo(DoseStanding.TAKEN)
+    }
+
+    @Test
+    fun `it says whether this phone reminds of it, and each time with its amount`() = runTest {
+        val reminders = FakeMedicationReminderSettings(on = true)
+        repository.stored["met"] = plan("met", "Metformin", ScheduleRule.Daily, at("08:00", quantity = 2.0))
+        val on = MedicationDetailViewModel(repository, "met", clock = { Now }, reminders = reminders)
+        reminders.muted += "met"
+        val off = MedicationDetailViewModel(repository, "met", clock = { Now }, reminders = reminders)
+        repository.stored["ibu"] = plan("ibu", "Ibuprofen", ScheduleRule.AsNeeded, asNeededQuantity = 2.0)
+        val asNeeded = MedicationDetailViewModel(repository, "ibu", clock = { Now }, reminders = reminders)
+
+        assertThat(on.uiState.value.remindersOn).isTrue()
+        assertThat(on.uiState.value.schedule.times).containsExactly(at("08:00", quantity = 2.0))
+        assertThat(off.uiState.value.remindersOn).isFalse()
+        // Taken as needed, it has no reminder to speak of, and a dose is logged from its page.
+        assertThat(asNeeded.uiState.value.remindersOn).isNull()
+        assertThat(asNeeded.uiState.value.asNeededQuantity).isEqualTo(2.0)
+        asNeeded.logAsNeeded(asNeeded.uiState.value.asNeeded!!)
+        assertThat(repository.logs.values.filter { it.medicationId == "ibu" }.map { it.quantity }).containsExactly(2.0)
     }
 
     @Test

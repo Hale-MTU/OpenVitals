@@ -1,0 +1,1 @@
+Korjaus lääkkeisiin Android 17:ssä: lääkettä, jonka annos on kello ”9:00 AM”, ei voitu kirjoittaa terveystietoihin, koska Health Connect hylkäsi näkymättömän välilyönnin, jonka Android lisää ennen AM- ja PM-merkintää. Se kirjoitetaan, kun avaat lääkkeen sivun seuraavan kerran. Lääkkeisiin, muistutuksiin ja annoslokiin vika ei vaikuttanut.

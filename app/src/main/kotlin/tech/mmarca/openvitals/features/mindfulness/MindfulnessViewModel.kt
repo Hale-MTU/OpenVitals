@@ -28,7 +28,6 @@ import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
 import tech.mmarca.openvitals.data.repository.contract.SleepRepository
 import tech.mmarca.openvitals.features.mindfulness.reminders.MindfulnessReminderSettings
 import java.time.LocalDate
-import java.time.LocalTime
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -159,12 +158,9 @@ class MindfulnessViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(dailyGoalMinutes = goal).withDisplay()
     }
 
-    fun setMindfulnessRemindersEnabled(enabled: Boolean) {
-        updateReminderConfig { config -> config.copy(enabled = enabled) }
-    }
-
-    fun setMindfulnessReminderTime(time: LocalTime) {
-        updateReminderConfig { config -> config.copy(reminderTime = time) }
+    /** The reminders are set in Settings → Reminders; back from there, the screen says what they are now. */
+    fun refreshReminderStatus() {
+        _uiState.value = _uiState.value.copy(reminderConfig = reminders.config().normalized())
     }
 
     fun deleteMindfulnessSessionEntry(entryId: String) {
@@ -252,12 +248,6 @@ class MindfulnessViewModel @Inject constructor(
             selectedRange = selection.selectedRange,
             selectedDate = selection.selectedDate,
         )
-    }
-
-    private fun updateReminderConfig(update: (MindfulnessReminderConfig) -> MindfulnessReminderConfig) {
-        val normalized = update(_uiState.value.reminderConfig).normalized()
-        _uiState.value = _uiState.value.copy(reminderConfig = normalized)
-        reminders.updateConfig(normalized)
     }
 }
 

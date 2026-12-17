@@ -2,6 +2,7 @@ package tech.mmarca.openvitals.features.medications
 
 import androidx.compose.runtime.Immutable
 import java.time.LocalDateTime
+import java.time.LocalTime
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
 import tech.mmarca.openvitals.domain.medication.DoseLog
@@ -23,6 +24,10 @@ data class MedicationsTileDisplay(
     val nextDose: LocalDateTime? = null,
     /** Whether [nextDose] is today or tomorrow, when its time alone says enough. */
     val nextDoseSoon: Boolean = true,
+    /** Whether [nextDose] is tomorrow's, which the tile says beside its time. */
+    val nextDoseTomorrow: Boolean = false,
+    /** Today's doses in the order of the day, for a tile with room to list them. */
+    val doses: List<MedicationsTileDose> = emptyList(),
 ) {
     /** A dose came due and nothing was said of it: the tile leads with that. */
     val hasUnlogged: Boolean get() = today.notLogged > 0
@@ -36,6 +41,12 @@ data class MedicationsTileDisplay(
         nextDose != null -> if (nextDoseSoon) formatters.shortTime().format(nextDose) else formatters.chartDay().format(nextDose)
         else -> today.taken.toString()
     }
+}
+
+/** One of today's doses on the tile: when, which medication, and how it stands. Names show only inside the app. */
+@Immutable
+data class MedicationsTileDose(val time: LocalTime, val name: String, val standing: DoseStanding) {
+    val isOpen: Boolean get() = standing == DoseStanding.NOT_LOGGED || standing == DoseStanding.UPCOMING || standing == DoseStanding.EARLY
 }
 
 /**
@@ -54,13 +65,24 @@ internal fun medicationsTile(plans: List<MedicationPlan>, logs: List<DoseLog>, n
             DoseStanding.TAKEN -> counts.copy(taken = counts.taken + 1)
             DoseStanding.SKIPPED -> counts.copy(skipped = counts.skipped + 1)
             DoseStanding.NOT_LOGGED -> counts.copy(notLogged = counts.notLogged + 1)
-            DoseStanding.UPCOMING -> counts
+            DoseStanding.UPCOMING, DoseStanding.EARLY -> counts
         }
     }
     // A dose of tonight taken early is no longer the next one. Past tomorrow nothing is logged yet, so the schedule alone says.
     val soon = doses.values.flatten().filter { it.standing == DoseStanding.UPCOMING }.mapNotNull { it.slot?.at }.minOrNull()
     val later = soon ?: inUse.mapNotNull { it.nextOccurrenceAfter(tomorrow.plusDays(1).atStartOfDay().minusNanos(1))?.slot?.at }.minOrNull()
-    return MedicationsTileDisplay(today = counts, nextDose = later, nextDoseSoon = soon != null)
+    val names = inUse.associate { it.medication.id to it.medication.displayName }
+    val listed = doses[today].orEmpty().filter { it.scheduled }.mapNotNull { dose ->
+        val time = dose.time ?: return@mapNotNull null
+        MedicationsTileDose(time, names[dose.medicationId] ?: return@mapNotNull null, dose.standing)
+    }.sortedWith(compareBy({ it.time }, { it.name.lowercase() }))
+    return MedicationsTileDisplay(
+        today = counts,
+        nextDose = later,
+        nextDoseSoon = soon != null,
+        nextDoseTomorrow = later?.toLocalDate() == tomorrow,
+        doses = listed,
+    )
 }
 
 /** Reads the tile as it stands at [now]. */

@@ -1,0 +1,1 @@
+Korrektur für Medikamente unter Android 17: Ein Medikament mit einer Dosis um „9:00 AM“ konnte nicht in die medizinischen Unterlagen geschrieben werden, weil Health Connect ein unsichtbares Leerzeichen vor AM und PM ablehnte. Es wird geschrieben, sobald du die Seite des Medikaments wieder öffnest. Medikamente, Erinnerungen und Dosisprotokoll waren nicht betroffen.

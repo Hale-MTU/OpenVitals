@@ -24,6 +24,12 @@ internal interface MirrorAccess {
      */
     suspend fun readsOtherAppsDataNow(): Boolean
 
+    /**
+     * True when a read now would carry the routes other apps wrote: on screen, with the route grant.
+     * The background-read grant does not cover routes.
+     */
+    suspend fun readsOtherAppsRoutesNow(): Boolean
+
     /** The record types the app holds the read grant for. */
     suspend fun readableTypes(): Set<MirrorRecordType>
 
@@ -51,6 +57,8 @@ internal class HealthConnectMirrorAccess @Inject constructor(
     override fun enabled(): Boolean = syncGate.isEnabled
 
     override suspend fun readsOtherAppsDataNow(): Boolean = manager.readsOtherAppsDataNow()
+
+    override suspend fun readsOtherAppsRoutesNow(): Boolean = manager.readsOtherAppsRoutesNow()
 
     override suspend fun readableTypes(): Set<MirrorRecordType> {
         val granted = manager.grantedPermissions()

@@ -1,0 +1,1 @@
+Corrixe os medicamentos en Android 17: un cunha dose ás «9:00 AM» non se podía escribir no teu historial médico, porque Health Connect rexeitaba un espazo invisible que Android pon antes de AM e PM. Escríbese a próxima vez que abras a páxina do medicamento. Os teus medicamentos, recordatorios e doses rexistradas non se viron afectados.

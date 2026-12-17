@@ -14,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import org.junit.Rule
 import org.junit.Test
@@ -237,12 +236,7 @@ class TextScalingSweepTest {
                     hasNotificationPermission = true,
                     onDecreaseGoal = {},
                     onIncreaseGoal = {},
-                    onToggleReminders = {},
-                    onRequestNotificationPermission = {},
-                    onDecreaseInterval = {},
-                    onIncreaseInterval = {},
-                    onSelectActiveStartTime = { _: LocalTime -> },
-                    onSelectActiveEndTime = { _: LocalTime -> },
+                    onOpenReminders = {},
                     onEditHydrationEntry = {},
                     onDeleteHydrationEntry = {},
                 )
@@ -354,9 +348,7 @@ class TextScalingSweepTest {
                     hasNotificationPermission = true,
                     onDecreaseGoal = {},
                     onIncreaseGoal = {},
-                    onToggleReminders = {},
-                    onRequestNotificationPermission = {},
-                    onSelectReminderTime = { _: LocalTime -> },
+                    onOpenReminders = {},
                     onEditMindfulnessSession = {},
                     onDeleteMindfulnessSession = {},
                 )

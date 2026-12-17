@@ -19,6 +19,7 @@ import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
@@ -66,10 +67,13 @@ import tech.mmarca.openvitals.navigation.Screen
 class HomeMedicationsWidget : GlanceAppWidget() {
     override val stateDefinition = HomeMedicationsWidgetState.definition
     override val sizeMode = SizeMode.Responsive(HomeMedicationsWidgetSizes)
+    override val previewSizeMode: PreviewSizeMode get() = sizeMode
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        provideContent { HomeMedicationsWidgetContent() }
+        provideContent { HomeMedicationsWidgetContentFromState() }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) = provideMedicationsPreview()
 }
 
 /** The medications are the app's own, in Room: the refresh skips WorkManager and its queue delay. */
@@ -108,7 +112,8 @@ internal data class HomeMedicationsSnapshot(
             val today = now.toLocalDate()
             val inUse = plans.filterNot { it.medication.isDeleted || it.medication.isArchived }
             val doses = dayDoses(inUse, logs, today, today, now)[today].orEmpty()
-            val (scheduled, beside) = doses.partition { it.scheduled && it.slot != null }
+            // A dose due before its medication was added is no reminder's business, nor the widget's, until it is logged.
+            val (scheduled, beside) = doses.filter { it.standing != DoseStanding.EARLY }.partition { it.scheduled && it.slot != null }
             val groups = scheduled.groupBy { it.slot!!.time }.toSortedMap().map { (time, group) ->
                 HomeMedicationGroup(
                     time = time,
@@ -236,10 +241,14 @@ class HomeMedicationsWidgetUpdater @Inject constructor(
 internal fun homeMedicationsWidgetRoute(): String = Screen.Medications.route
 
 @Composable
-private fun HomeMedicationsWidgetContent() {
+private fun HomeMedicationsWidgetContentFromState() {
+    HomeMedicationsWidgetContent(snapshot = currentState<Preferences>().toMedicationsSnapshot(), now = LocalDateTime.now())
+}
+
+@Composable
+internal fun HomeMedicationsWidgetContent(snapshot: HomeMedicationsSnapshot, now: LocalDateTime) {
     val context = LocalContext.current
-    val snapshot = currentState<Preferences>().toMedicationsSnapshot()
-    val view = HomeMedicationsView.of(snapshot, LocalDateTime.now())
+    val view = HomeMedicationsView.of(snapshot, now)
     val expanded = LocalSize.current.height >= HomeMedicationsWidgetSizes.maxOf { it.height }
     val times = DateTimeFormatterProvider().shortTime()
     val muted = TextStyle(color = ColorProvider(WidgetMutedText), fontSize = LabelSize)

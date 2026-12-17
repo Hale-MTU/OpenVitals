@@ -9,9 +9,11 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import tech.mmarca.openvitals.BuildConfig
+import tech.mmarca.openvitals.core.reminders.ReminderKind
 import tech.mmarca.openvitals.features.backup.BackupScreen
 import tech.mmarca.openvitals.features.devicesync.DeviceSyncScreen
 import tech.mmarca.openvitals.features.imports.csv.CsvImportScreen
+import tech.mmarca.openvitals.features.medications.MedicineNamesScreen
 import tech.mmarca.openvitals.features.reports.ReportBuilderScreen
 import tech.mmarca.openvitals.features.settings.ActivitiesSettingsScreen
 import tech.mmarca.openvitals.features.settings.BodyProfileSettingsScreen
@@ -24,6 +26,7 @@ import tech.mmarca.openvitals.features.settings.RecoverySettingsScreen
 import tech.mmarca.openvitals.features.settings.SensorsSettingsScreen
 import tech.mmarca.openvitals.features.settings.SettingsScreen
 import tech.mmarca.openvitals.features.settings.SettingsSection
+import tech.mmarca.openvitals.features.settings.reminders.RemindersSettingsScreen
 import tech.mmarca.openvitals.openwatch.OpenWatchSettingsScreen
 
 /**
@@ -85,7 +88,21 @@ internal fun NavGraphBuilder.settingsRoutes(
     }
 
     composable(Screen.SettingsCycle.route) {
-        CycleSettingsScreen(viewModel = hiltViewModel())
+        CycleSettingsScreen(
+            viewModel = hiltViewModel(),
+            onOpenReminders = { navController.navigate(Screen.SettingsReminders.createRoute(ReminderKind.CYCLE)) { launchSingleTop = true } },
+        )
+    }
+
+    composable(
+        route = Screen.SettingsReminders.routePattern,
+        arguments = listOf(navArgument(REMINDER_KIND_ARG) { type = NavType.StringType; nullable = true; defaultValue = null }),
+    ) { entry ->
+        RemindersSettingsScreen(
+            viewModel = hiltViewModel(),
+            focus = entry.arguments?.getString(REMINDER_KIND_ARG)?.let { name -> ReminderKind.entries.firstOrNull { it.name == name } },
+            onOpenVisit = { visitId -> navController.navigate(Screen.MedicalRecordDetail.createManualVisitRoute(visitId)) { launchSingleTop = true } },
+        )
     }
 
     composable(Screen.SettingsSleep.route) {
@@ -115,7 +132,12 @@ internal fun NavGraphBuilder.settingsRoutes(
             onOpenMedicalImport = { uri ->
                 navController.navigate(Screen.SettingsMedicalImport.createRoute(uri)) { launchSingleTop = true }
             },
+            onOpenMedicineNames = { navController.navigate(Screen.SettingsMedicineNames.route) { launchSingleTop = true } },
         )
+    }
+
+    composable(Screen.SettingsMedicineNames.route) {
+        MedicineNamesScreen(viewModel = hiltViewModel())
     }
 
     composable(Screen.SettingsCsvImport.route) {
@@ -168,6 +190,7 @@ internal fun NavGraphBuilder.settingsRoutes(
 private fun settingsSectionRoute(section: SettingsSection): String =
     when (section) {
         SettingsSection.DISPLAY -> Screen.SettingsDisplay.route
+        SettingsSection.REMINDERS -> Screen.SettingsReminders.route
         SettingsSection.ACTIVITIES -> Screen.SettingsActivities.route
         SettingsSection.SENSORS -> Screen.SettingsSensors.route
         SettingsSection.NUTRITION -> Screen.SettingsNutrition.route
@@ -182,7 +205,6 @@ private fun settingsSectionRoute(section: SettingsSection): String =
         SettingsSection.DATA_SHARING -> Screen.SettingsDataSharing.route
         SettingsSection.HEALTH_CONNECT -> Screen.SettingsHealthConnect.route
         SettingsSection.DEBUG_DIAGNOSTICS -> Screen.SettingsDebugDiagnostics.route
-        SettingsSection.MEDICATIONS -> Screen.Medications.route
     }
 
 /** The sections that still share the root's ViewModel. */

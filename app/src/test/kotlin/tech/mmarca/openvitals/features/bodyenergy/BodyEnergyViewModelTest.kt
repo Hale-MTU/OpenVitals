@@ -71,14 +71,34 @@ class BodyEnergyViewModelTest {
         repository: BodyEnergyRepository,
         preferences: FakePreferences = FakePreferences(),
         chainRebuilt: MutableSharedFlow<Unit> = MutableSharedFlow(),
+        copyChanged: MutableSharedFlow<Unit>? = null,
     ): BodyEnergyViewModel =
         BodyEnergyViewModel(
             repository = repository,
             calibrationPreferences = preferences,
             bodyProfilePreferences = preferences,
             chainSyncService = chainSync(chainRebuilt),
+            mirrorSync = copyChanged?.let { changes ->
+                mockk<tech.mmarca.openvitals.data.mirror.sync.MirrorSync> { every { dataChanged } returns changes }
+            },
             dispatchers = mainDispatcherRule.dispatcherProvider,
         )
+
+    @Test
+    fun `the day is read again when the local copy brings something new`() = runTest {
+        val repo = mockk<BodyEnergyRepository>()
+        coEvery { repo.loadTimeline(any()) } coAnswers {
+            BodyEnergyTimelineResult(firstArg(), listOf(timeline(today)))
+        }
+        val copyChanged = MutableSharedFlow<Unit>()
+        viewModel(repo, copyChanged = copyChanged)
+        advanceUntilIdle()
+
+        copyChanged.emit(Unit)
+        advanceUntilIdle()
+
+        coVerify(exactly = 2) { repo.loadTimeline(any()) }
+    }
 
     private fun chainSync(rebuilt: MutableSharedFlow<Unit>): BodyEnergyChainSyncService =
         mockk<BodyEnergyChainSyncService>(relaxed = true).also { service ->

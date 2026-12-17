@@ -16,6 +16,7 @@ import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
@@ -63,10 +64,13 @@ import tech.mmarca.openvitals.navigation.Screen
 class HomeCycleWidget : GlanceAppWidget() {
     override val stateDefinition = HomeCycleWidgetState.definition
     override val sizeMode = SizeMode.Responsive(HomeCycleWidgetSizes)
+    override val previewSizeMode: PreviewSizeMode get() = sizeMode
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        provideContent { HomeCycleWidgetContent() }
+        provideContent { HomeCycleWidgetContentFromState() }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) = provideCyclePreview()
 }
 
 class HomeCycleWidgetReceiver : UpdatingHomeWidgetReceiver() {
@@ -220,10 +224,17 @@ suspend fun refreshHomeCycleWidget(context: Context, appWidgetId: Int) {
 }
 
 @Composable
-private fun HomeCycleWidgetContent() {
-    val context = LocalContext.current
+private fun HomeCycleWidgetContentFromState() {
     val preferences = currentState<Preferences>()
-    val concealed = preferences[HomeCycleWidgetState.concealedKey] ?: false
+    HomeCycleWidgetContent(
+        concealed = preferences[HomeCycleWidgetState.concealedKey] ?: false,
+        snapshot = preferences.toCycleSnapshot(),
+    )
+}
+
+@Composable
+internal fun HomeCycleWidgetContent(concealed: Boolean, snapshot: HomeCycleSnapshot) {
+    val context = LocalContext.current
     val size = LocalSize.current
     val expanded = size.height >= HomeCycleWidgetSizes.maxOf { it.height }
     val openCycle = actionStartActivity(
@@ -263,7 +274,7 @@ private fun HomeCycleWidgetContent() {
             )
             return@Column
         }
-        HomeCycleRevealed(snapshot = preferences.toCycleSnapshot(), expanded = expanded)
+        HomeCycleRevealed(snapshot = snapshot, expanded = expanded)
     }
 }
 

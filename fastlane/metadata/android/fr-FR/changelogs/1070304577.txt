@@ -1,0 +1,1 @@
+Corrige les médicaments sous Android 17 : un médicament avec une dose à « 9:00 AM » ne pouvait pas être écrit dans vos dossiers médicaux, car Santé Connect refusait une espace invisible qu'Android place avant AM et PM. Il est écrit dès que vous rouvrez la page du médicament. Vos médicaments, rappels et doses notées n'étaient pas touchés.

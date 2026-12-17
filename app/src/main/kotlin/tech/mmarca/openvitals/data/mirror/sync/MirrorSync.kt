@@ -14,6 +14,7 @@ import androidx.health.connect.client.records.Record
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
 import kotlin.reflect.KClass
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
+import tech.mmarca.openvitals.core.performance.HealthDataChangeTime
 import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
 import tech.mmarca.openvitals.healthconnect.HealthConnectAccess
 import tech.mmarca.openvitals.healthconnect.HealthConnectMedicalRecordsClient
@@ -34,6 +35,7 @@ class MirrorSync @Inject internal constructor(
     access: HealthConnectAccess,
     mirrorAccess: HealthConnectMirrorAccess,
     private val foregroundGate: AppForegroundGate,
+    private val changeTime: HealthDataChangeTime,
     @param:ApplicationContext private val context: Context,
 ) {
     private val recordDao = database.recordDao()
@@ -62,6 +64,12 @@ class MirrorSync @Inject internal constructor(
     /** Emits after a pull that brought records, totals or medical records the copy did not have. */
     val dataChanged: SharedFlow<Unit> = changes
 
+    /** The copy changed: what was computed from it before is out of date, and a screen on display reads again. */
+    private fun changed() {
+        changeTime.mark()
+        changes.tryEmit(Unit)
+    }
+
     /** Starts pulling unless a run is already going. Returns at once. */
     @Synchronized
     fun pullSoon() {
@@ -71,7 +79,7 @@ class MirrorSync @Inject internal constructor(
             push(retryErrors = true)
             for (pass in 0 until MaxPassesPerRun) {
                 val result = pull()
-                val more = result is MirrorPullResult.Pulled && !result.backfillComplete
+                val more = result is MirrorPullResult.Pulled && (!result.backfillComplete || result.checkGoesOn)
                 if (!more || !foregroundGate.isForeground) break
             }
             // Heart rate by the minute, a step after a step while the app is in front.
@@ -100,7 +108,7 @@ class MirrorSync @Inject internal constructor(
         }
         if (written > 0 || deleted > 0) {
             Log.d(TAG, "Pushed: $written written, $deleted deleted")
-            changes.tryEmit(Unit)
+            changed()
         }
     }
 
@@ -112,9 +120,14 @@ class MirrorSync @Inject internal constructor(
         when (result) {
             is MirrorPullResult.Pulled -> {
                 // Counts only: what changed is the user's.
-                Log.d(TAG, "Pulled: ${result.changesApplied} changes, ${result.windowsRead} history steps")
+                Log.d(
+                    TAG,
+                    "Pulled: ${result.changesApplied} changes, ${result.windowsRead} history steps, " +
+                        "${result.routesRead} routes, ${result.recordsFound} records the log never named",
+                )
                 result.medicalFailure?.let { Log.w(TAG, "Medical records not brought level", it) }
-                if (result.changesApplied > 0 || result.windowsRead > 0) changes.tryEmit(Unit)
+                val brought = result.changesApplied + result.windowsRead + result.routesRead + result.recordsFound
+                if (brought > 0) changed()
             }
             is MirrorPullResult.Skipped -> Log.d(TAG, "Pull skipped: ${result.reason}")
             is MirrorPullResult.Stopped -> Log.w(TAG, "Pull stopped, rate limited=${result.rateLimited}", result.cause)
@@ -143,13 +156,13 @@ class MirrorSync @Inject internal constructor(
     /** Gives up on what Health Connect refused to take: it leaves the copy. */
     suspend fun discardRefused() {
         outboxDao.discardRefused()
-        changes.tryEmit(Unit)
+        changed()
     }
 
     /** Forgets the copy and fills it again from Health Connect. */
     suspend fun rebuild() {
         engine.reset()
-        changes.tryEmit(Unit)
+        changed()
         pullSoon()
     }
 

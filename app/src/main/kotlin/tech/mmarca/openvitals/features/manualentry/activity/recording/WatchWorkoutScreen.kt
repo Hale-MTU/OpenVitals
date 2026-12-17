@@ -64,6 +64,13 @@ internal fun WatchWorkoutScreen(
     OpenVitalsCard(modifier = modifier.fillMaxWidth().padding(16.dp)) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text = stringResource(watchWorkoutPhaseText(state)), style = MaterialTheme.typography.titleMedium)
+            if (state.lacksGps) {
+                Text(
+                    text = stringResource(R.string.watch_workout_running_no_gps),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             if (!state.phase.isOver) {
                 Text(
                     text = stringResource(R.string.watch_workout_running_hint),

@@ -1,0 +1,1 @@
+Corregge i farmaci su Android 17: un farmaco con una dose alle "9:00 AM" non poteva essere scritto nella cartella clinica, perché Health Connect rifiutava uno spazio invisibile che Android mette prima di AM e PM. Viene scritto la prossima volta che apri la pagina del farmaco. Farmaci, promemoria e dosi registrate non erano interessati.

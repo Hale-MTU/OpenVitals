@@ -10,8 +10,11 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.junit.Test
 import tech.mmarca.openvitals.domain.model.MedicalCategory
+import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.medical.FhirTestFiles.json
 
 /** Manual entries are written as valid FHIR: required fields filled, empty ones left out, other fields kept on edit. */
@@ -132,6 +135,27 @@ class ManualFhirWriterTest {
         assertThat(record.string("status")).isEqualTo("active")
         assertThat(record.keys).containsNoneOf("effectivePeriod", "dosage", "note")
         assertThat(record.obj("medicationCodeableConcept")).isEqualTo(json("""{"text":"Metformin"}"""))
+    }
+
+    /** Health Connect refuses the record on Android 17 otherwise, and Android puts U+202F in "9:00 AM". */
+    @Test
+    fun `every space is written as a plain one, in what was typed, what was stored and a medication's own Medication`() {
+        val draft = ManualRecordDraft(
+            ManualRecordKind.MEDICATION,
+            name = "Vitamin\u00A0D3",
+            detail = "Every day \u00B7 9:00\u202FAM",
+            note = "With food\nand water",
+            nutrients = mapOf(NutritionNutrient.VITAMIN_D to 0.00005),
+        )
+        val stored = buildJsonObject { put("implicitRules", "a\u2009b") }
+
+        val record = ManualFhirWriter.resource(draft, "d3", today, base = stored)
+
+        assertThat(record.objects("dosage").single().string("text")).isEqualTo("Every day \u00B7 9:00 AM")
+        assertThat(record.obj("medicationReference")?.string("display")).isEqualTo("Vitamin D3")
+        assertThat(record.string("implicitRules")).isEqualTo("a b")
+        assertThat(record.objects("note").single().string("text")).isEqualTo("With food\nand water")
+        assertThat(ManualFhirWriter.medication(draft, "d3")?.obj("code")?.string("text")).isEqualTo("Vitamin D3")
     }
 
     @Test

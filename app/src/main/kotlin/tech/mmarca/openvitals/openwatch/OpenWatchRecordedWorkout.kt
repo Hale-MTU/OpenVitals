@@ -35,7 +35,10 @@ data class WatchWorkoutState(
     val reason: String?,
     /** The workout's summary, the fuller of the ones reported; null until OpenWatch sends one. */
     val summary: OpenLinkWorkoutSummary?,
-)
+) {
+    /** The workout runs, its sport has a route, and the watch gets no position: the user has to act on the watch. */
+    val lacksGps: Boolean get() = !phase.isOver && reason == OpenLinkRecordingState.REASON_NO_GPS
+}
 
 /** The device that can record [exerciseType] for the user now, if any: connected, and it lists the type. */
 internal fun recordingDeviceFor(devices: List<OpenLinkDevice>, exerciseType: Int): OpenLinkDevice? =

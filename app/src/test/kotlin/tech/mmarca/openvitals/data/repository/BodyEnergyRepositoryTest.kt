@@ -43,6 +43,9 @@ class BodyEnergyRepositoryTest {
         vitals = emptyVitalsRepository()
     }
 
+    /** When the health data last changed, as the copy's pull and the app's writes report it. */
+    private var dataChanged = Instant.EPOCH
+
     private fun repo() = BodyEnergyRepositoryImpl(
         heartRepository = heart.repository,
         sleepRepository = emptySleepRepository(),
@@ -55,6 +58,7 @@ class BodyEnergyRepositoryTest {
         now = { clock },
         zoneSource = { TestZone },
         dispatchers = TestDispatcherProvider,
+        dataChangedMillis = { dataChanged.toEpochMilli() },
     )
 
     private val query = BodyEnergyTimelineQuery(
@@ -141,6 +145,39 @@ class BodyEnergyRepositoryTest {
 
         assertEquals("stale timeline recomputes", 2, heart.dayGraphCalls)
         assertEquals("baselines are read with the day", 2, heart.dailyRestingCalls)
+    }
+
+    @Test
+    fun `a day computed before the data changed is computed again, within the freshness window too`() = runTest {
+        val r = repo()
+        r.loadTimeline(query)
+        assertEquals(1, heart.dayGraphCalls)
+
+        // A minute later the copy brings last night: today is out of date, though only a minute old.
+        clock = clock.plusSeconds(60)
+        dataChanged = clock
+        r.loadTimeline(query)
+        assertEquals("a change after the day was computed recomputes it", 2, heart.dayGraphCalls)
+
+        // Computed after that change: served cached again.
+        clock = clock.plusSeconds(60)
+        r.loadTimeline(query)
+        assertEquals(2, heart.dayGraphCalls)
+    }
+
+    @Test
+    fun `a settled day is not computed again when the data changes`() = runTest {
+        val settled = today.minusDays(30)
+        val r = repo()
+        val old = query.copy(period = DatePeriod(settled, settled))
+        r.loadTimeline(old)
+        val before = heart.dayGraphCalls
+
+        clock = clock.plusSeconds(60)
+        dataChanged = clock
+        r.loadTimeline(old)
+
+        assertEquals(before, heart.dayGraphCalls)
     }
 
     @Test

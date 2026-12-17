@@ -26,6 +26,7 @@ import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AppWidgetId
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
@@ -68,13 +69,14 @@ import tech.mmarca.openvitals.navigation.Screen
 class HomeQuickBeverageWidget : GlanceAppWidget() {
     override val stateDefinition: GlanceStateDefinition<Preferences> = HomeQuickBeverageWidgetState.definition
 
-    override val sizeMode: SizeMode = SizeMode.Responsive(
+    override val sizeMode = SizeMode.Responsive(
         setOf(
             DpSize(180.dp, 88.dp),
             DpSize(240.dp, 110.dp),
             DpSize(320.dp, 140.dp),
         )
     )
+    override val previewSizeMode: PreviewSizeMode get() = sizeMode
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
@@ -91,6 +93,8 @@ class HomeQuickBeverageWidget : GlanceAppWidget() {
         }
     }
 
+    override suspend fun providePreview(context: Context, widgetCategory: Int) = provideQuickBeveragePreview(context, oneTap = false)
+
     override suspend fun onDelete(context: Context, glanceId: GlanceId) {
         homeQuickBeverageWidgetSelection(context).clearDrink(glanceId)
         super.onDelete(context, glanceId)
@@ -100,9 +104,10 @@ class HomeQuickBeverageWidget : GlanceAppWidget() {
 class HomeQuickBeverageOneTapWidget : GlanceAppWidget() {
     override val stateDefinition: GlanceStateDefinition<Preferences> = HomeQuickBeverageWidgetState.definition
 
-    override val sizeMode: SizeMode = SizeMode.Responsive(
+    override val sizeMode = SizeMode.Responsive(
         setOf(DpSize(88.dp, 88.dp))
     )
+    override val previewSizeMode: PreviewSizeMode get() = sizeMode
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
@@ -118,6 +123,8 @@ class HomeQuickBeverageOneTapWidget : GlanceAppWidget() {
             HomeQuickBeverageOneTapWidgetContent(snapshot = snapshot)
         }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) = provideQuickBeveragePreview(context, oneTap = true)
 
     override suspend fun onDelete(context: Context, glanceId: GlanceId) {
         homeQuickBeverageWidgetSelection(context).clearDrink(glanceId)
@@ -344,7 +351,7 @@ internal fun Preferences.toQuickBeverageSnapshot(context: Context): HomeQuickBev
 private fun GlanceId.appWidgetIdOrNull(): Int? = (this as? AppWidgetId)?.appWidgetId
 
 @Composable
-private fun HomeQuickBeverageWidgetContent(snapshot: HomeQuickBeverageSnapshot) {
+internal fun HomeQuickBeverageWidgetContent(snapshot: HomeQuickBeverageSnapshot) {
     val context = LocalContext.current
     val size = LocalSize.current
     val isCompact = size.width <= 220.dp || size.height <= 110.dp
@@ -408,7 +415,7 @@ private fun HomeQuickBeverageWidgetContent(snapshot: HomeQuickBeverageSnapshot) 
 }
 
 @Composable
-private fun HomeQuickBeverageOneTapWidgetContent(snapshot: HomeQuickBeverageSnapshot) {
+internal fun HomeQuickBeverageOneTapWidgetContent(snapshot: HomeQuickBeverageSnapshot) {
     val context = LocalContext.current
     val action = quickBeverageWidgetLogAction(context, snapshot)
     Column(

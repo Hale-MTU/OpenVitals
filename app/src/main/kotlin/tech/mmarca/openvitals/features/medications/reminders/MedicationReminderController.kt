@@ -93,6 +93,17 @@ class MedicationReminderController(
         applyStored()
     }
 
+    override fun mutedMedications(): Set<String> = preferences.remindersOff
+
+    override fun setMedicationReminders(medicationId: String, on: Boolean) {
+        val off = preferences.remindersOff
+        if (on == (medicationId !in off)) return
+        preferences.remindersOff = if (on) off - medicationId else off + medicationId
+        // Back on, the doses that came due while they were off are not theirs, as when all reminders are turned on.
+        if (on) preferences.remindersBackOn = preferences.remindersBackOn + (medicationId to clock().toInstant())
+        applyStored()
+    }
+
     override fun applyStored() = run({}) { look() }
 
     override suspend fun lateOrMissedLastWeek(): Int {
@@ -185,6 +196,8 @@ class MedicationReminderController(
             watchingSince = since,
             settings = ReminderSettings(followUp = preferences.followUpEnabled),
             supplies = repository.suppliesLeft(plans),
+            muted = preferences.remindersOff,
+            backOnSince = preferences.remindersBackOn,
         )
         val shown = runCatching { notifications.shownSlots() }.getOrDefault(emptyMap())
         val unposted = mutableSetOf<String>()

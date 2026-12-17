@@ -18,4 +18,10 @@ interface MedicationPreferences {
 
     /** Whether a dose not logged is announced once more, half an hour after the first time. */
     var followUpEnabled: Boolean
+
+    /** The ids of the medications whose reminders are off on this phone. */
+    var remindersOff: Set<String>
+
+    /** When each medication's reminders were last turned back on, for those that ever were. */
+    var remindersBackOn: Map<String, Instant>
 }

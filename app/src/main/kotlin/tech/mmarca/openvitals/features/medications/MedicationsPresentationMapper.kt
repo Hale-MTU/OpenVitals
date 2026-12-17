@@ -47,25 +47,29 @@ internal object MedicationsPresentationMapper {
         date: LocalDate,
         now: LocalDateTime,
     ): MedicationsDisplayState {
-        val doses = dayDoses(plans, logs, date, date, now)[date].orEmpty().mapNotNull { dose -> byId[dose.medicationId]?.let { dose.toRow(it, date) } }
+        val doses = dayDoses(plans, logs, date, date, now)[date].orEmpty().mapNotNull { dose -> byId[dose.medicationId]?.let { doseRow(dose, it, date) } }
         val (scheduled, beside) = doses.partition { it.scheduled && it.time != null }
-        val takenBeside = beside.filter { it.standing == DoseStanding.TAKEN }.groupingBy { it.medicationId }.eachCount()
+        val asNeeded = plans.filter { it.isAsNeeded && !it.medication.isArchived && it.medication.covers(date) }
+            .sortedBy { it.medication.displayName.lowercase() }
+        val asNeededIds = asNeeded.map { it.medication.id }.toSet()
+        // A dose of a medication taken as needed shows under it, not a second time among the others.
+        val (ofAsNeeded, others) = beside.partition { it.medicationId in asNeededIds }
+        val byMedication = ofAsNeeded.groupBy { it.medicationId }
         return copy(
             groups = scheduled.groupBy { it.time!! }.toSortedMap().map { (time, group) -> MedicationTimeGroup(time, group.sortedBy { it.name.lowercase() }) },
-            beside = beside,
-            asNeeded = plans.filter { it.isAsNeeded && !it.medication.isArchived && it.medication.covers(date) }
-                .sortedBy { it.medication.displayName.lowercase() }
-                .map { plan ->
-                    AsNeededRow(
-                        medicationId = plan.medication.id,
-                        name = plan.medication.displayName,
-                        form = plan.medication.form,
-                        strength = plan.medication.strength,
-                        offeredQuantity = plan.current?.asNeededQuantity ?: 1.0,
-                        takenCount = takenBeside[plan.medication.id] ?: 0,
-                        color = plan.medication.color,
-                    )
-                },
+            beside = others,
+            asNeeded = asNeeded.map { plan ->
+                AsNeededRow(
+                    medicationId = plan.medication.id,
+                    name = plan.medication.displayName,
+                    form = plan.medication.form,
+                    strength = plan.medication.strength,
+                    offeredQuantity = plan.current?.asNeededQuantity ?: 1.0,
+                    doses = byMedication[plan.medication.id].orEmpty(),
+                    color = plan.medication.color,
+                )
+            },
+            nextDose = scheduled.filter { it.standing == DoseStanding.UPCOMING }.mapNotNull { it.time }.minOrNull(),
             counts = doses.fold(PeriodCounts()) { counts, row -> counts + row.standing.asCounts() },
         )
     }
@@ -125,7 +129,8 @@ internal object MedicationsPresentationMapper {
         )
     }
 
-    private fun DayDose.toRow(plan: MedicationPlan, date: LocalDate): MedicationDoseRow = MedicationDoseRow(
+    /** A dose of [plan] on [date], as a screen shows it. */
+    fun doseRow(dose: DayDose, plan: MedicationPlan, date: LocalDate): MedicationDoseRow = with(dose) { MedicationDoseRow(
         medicationId = medicationId,
         slotKey = slotKey,
         date = log?.date ?: slot?.date ?: date,
@@ -138,12 +143,12 @@ internal object MedicationsPresentationMapper {
         scheduled = scheduled,
         takenTime = log?.takeIf { it.status == DoseStatus.TAKEN }?.takenTime,
         color = plan.medication.color,
-    )
+    ) }
 
     private fun DoseStanding.asCounts(): PeriodCounts = when (this) {
         DoseStanding.TAKEN -> PeriodCounts(taken = 1)
         DoseStanding.SKIPPED -> PeriodCounts(skipped = 1)
         DoseStanding.NOT_LOGGED -> PeriodCounts(notLogged = 1)
-        DoseStanding.UPCOMING -> PeriodCounts()
+        DoseStanding.UPCOMING, DoseStanding.EARLY -> PeriodCounts()
     }
 }

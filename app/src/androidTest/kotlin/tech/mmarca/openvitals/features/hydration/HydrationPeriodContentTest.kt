@@ -6,7 +6,6 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -181,12 +180,7 @@ class HydrationPeriodContentTest {
                         hasNotificationPermission = true,
                         onDecreaseGoal = {},
                         onIncreaseGoal = {},
-                        onToggleReminders = {},
-                        onRequestNotificationPermission = {},
-                        onDecreaseInterval = {},
-                        onIncreaseInterval = {},
-                        onSelectActiveStartTime = { _: LocalTime -> },
-                        onSelectActiveEndTime = { _: LocalTime -> },
+                        onOpenReminders = {},
                         onEditHydrationEntry = {},
                         onDeleteHydrationEntry = {},
                     )

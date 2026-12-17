@@ -1,0 +1,1 @@
+Corrige os medicamentos no Android 17: um medicamento com uma dose às "9:00 AM" não podia ser escrito nos registos médicos, porque o Health Connect recusava um espaço invisível que o Android põe antes de AM e PM. É escrito da próxima vez que abrir a página do medicamento. Os medicamentos, lembretes e doses registadas não foram afetados.

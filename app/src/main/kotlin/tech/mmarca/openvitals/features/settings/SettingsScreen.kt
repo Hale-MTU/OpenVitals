@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -149,7 +151,7 @@ fun SettingsScreen(
 
 /** The column every settings section renders into: full width on a phone, capped on a tablet. */
 @Composable
-internal fun SettingsSectionList(content: LazyListScope.() -> Unit) {
+internal fun SettingsSectionList(state: LazyListState = rememberLazyListState(), content: LazyListScope.() -> Unit) {
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter,
@@ -158,6 +160,7 @@ internal fun SettingsSectionList(content: LazyListScope.() -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = 920.dp),
+            state = state,
             contentPadding = PaddingValues(vertical = 8.dp),
             content = content,
         )

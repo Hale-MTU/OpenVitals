@@ -1,9 +1,5 @@
 package tech.mmarca.openvitals.features.hydration
 
-import android.Manifest
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,6 +26,7 @@ fun HydrationScreen(
     unitFormatter: UnitFormatter,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
     onEditHydrationEntry: (String) -> Unit = {},
+    onOpenReminders: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val sectionContext = rememberMetricDetailSectionOrdering()
@@ -38,29 +35,10 @@ fun HydrationScreen(
     var hasNotificationPermission by remember {
         mutableStateOf(HydrationReminderController.hasNotificationPermission(context))
     }
-    var enableRemindersAfterPermission by remember { mutableStateOf(false) }
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        hasNotificationPermission = granted || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-        if (hasNotificationPermission && enableRemindersAfterPermission) {
-            viewModel.setHydrationRemindersEnabled(true)
-        }
-        enableRemindersAfterPermission = false
-    }
-    val requestNotificationPermission = {
-        enableRemindersAfterPermission = true
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            hasNotificationPermission = true
-            viewModel.setHydrationRemindersEnabled(true)
-            enableRemindersAfterPermission = false
-        }
-    }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         hasNotificationPermission = HydrationReminderController.hasNotificationPermission(context)
+        viewModel.refreshReminderStatus()
         viewModel.resumeCurrentPeriod(refreshCurrent = true)
     }
 
@@ -94,12 +72,7 @@ fun HydrationScreen(
                 hasNotificationPermission = hasNotificationPermission,
                 onDecreaseGoal = viewModel::decreaseDailyGoal,
                 onIncreaseGoal = viewModel::increaseDailyGoal,
-                onToggleReminders = viewModel::setHydrationRemindersEnabled,
-                onRequestNotificationPermission = requestNotificationPermission,
-                onDecreaseInterval = viewModel::decreaseHydrationReminderInterval,
-                onIncreaseInterval = viewModel::increaseHydrationReminderInterval,
-                onSelectActiveStartTime = viewModel::setHydrationReminderActiveStartTime,
-                onSelectActiveEndTime = viewModel::setHydrationReminderActiveEndTime,
+                onOpenReminders = onOpenReminders,
                 onEditHydrationEntry = onEditHydrationEntry,
                 onDeleteHydrationEntry = viewModel::deleteHydrationEntry,
             )

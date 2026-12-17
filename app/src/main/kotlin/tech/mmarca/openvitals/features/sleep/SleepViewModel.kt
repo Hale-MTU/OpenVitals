@@ -17,6 +17,7 @@ import tech.mmarca.openvitals.core.period.PeriodSelection
 import tech.mmarca.openvitals.core.period.PeriodSelectionDriver
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.period.WeekPeriodMode
+import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
 import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.healthcalculations.model.DailyHrv
 import tech.mmarca.healthcalculations.model.SleepData
@@ -67,6 +68,7 @@ class SleepViewModel @Inject constructor(
     private val sleepWindowPreferences: SleepWindowPreferences,
     private val bodyProfilePreferences: BodyProfilePreferences,
     private val sleepNotes: SleepNoteRepository,
+    private val mirrorSync: MirrorSync? = null,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
     savedStateHandle: androidx.lifecycle.SavedStateHandle,
 ) : ViewModel() {
@@ -117,6 +119,8 @@ class SleepViewModel @Inject constructor(
             .launchIn(viewModelScope)
         // A note saved here, on a session's screen, or by a sync shows without asking Health Connect again.
         sleepNotes.changes().onEach { refreshNotes() }.launchIn(viewModelScope)
+        // A night that reached the local copy after the screen read it: read it again.
+        mirrorSync?.dataChanged?.onEach { load() }?.launchIn(viewModelScope)
         load()
     }
 

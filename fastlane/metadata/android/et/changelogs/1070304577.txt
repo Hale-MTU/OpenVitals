@@ -1,0 +1,1 @@
+Parandus Android 17 jaoks: ravimit, mille annus on kell „9:00 AM“, ei saanud meditsiinilistesse andmetesse kirjutada, sest Health Connect keeldus nähtamatust tühikust, mille Android paneb AM-i ja PM-i ette. Ravim kirjutatakse järgmisel korral, kui avad selle lehe. Ravimeid, meeldetuletusi ega annuste logi see ei mõjutanud.

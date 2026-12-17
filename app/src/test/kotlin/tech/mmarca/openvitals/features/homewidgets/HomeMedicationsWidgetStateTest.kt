@@ -6,8 +6,11 @@ import java.time.LocalTime
 import org.junit.Test
 import tech.mmarca.openvitals.domain.medication.DoseLog
 import tech.mmarca.openvitals.domain.medication.DoseStatus
+import tech.mmarca.openvitals.domain.medication.Medication
+import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.archived
+import tech.mmarca.openvitals.domain.medication.firstSchedule
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Created
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Now
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Today
@@ -42,6 +45,21 @@ class HomeMedicationsWidgetStateTest {
         val stored = mutablePreferencesOf().apply { putMedicationsSnapshot(snapshot) }
         assertThat(stored.toMedicationsSnapshot()).isEqualTo(snapshot)
         assertThat(stored.asMap().values.joinToString()).doesNotContain("Metformin")
+    }
+
+    @Test
+    fun `a dose due before its medication was added shows only once it is logged`() {
+        val added = MedicationPlan(
+            Medication(id = "d3", name = "Vitamin D3", startDate = Today, createdAt = Now.toInstant(), updatedAt = Now.toInstant()),
+            listOf(firstSchedule(Today, ScheduleRule.Daily, listOf(at("08:00")), now = now.minusMinutes(30))),
+        )
+
+        val alone = HomeMedicationsSnapshot.from(listOf(added), emptyList(), now)
+        val taken = HomeMedicationsSnapshot.from(listOf(added), listOf(log("d3", "2026-03-10T08:00", DoseStatus.TAKEN)), now)
+
+        assertThat(alone.groups).isEmpty()
+        assertThat(HomeMedicationsView.of(alone, now)!!.notLogged).isEqualTo(0)
+        assertThat(taken.groups).containsExactly(HomeMedicationGroup(LocalTime.of(8, 0), open = 0, taken = 1, skipped = 0))
     }
 
     @Test

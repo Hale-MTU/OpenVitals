@@ -31,6 +31,8 @@ fun OpenVitalsListRow(
     supporting: String? = null,
     note: String? = null,
     onClick: (() -> Unit)? = null,
+    /** For a note that is a warning. Null takes the quiet colour of the supporting text. */
+    noteColor: Color? = null,
 ) {
     OpenVitalsCard(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Row(modifier = Modifier.padding(Spacing.lg), verticalAlignment = Alignment.CenterVertically) {
@@ -55,7 +57,7 @@ fun OpenVitalsListRow(
                     Text(
                         text = note,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = noteColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = Spacing.xs),
                     )
                 }

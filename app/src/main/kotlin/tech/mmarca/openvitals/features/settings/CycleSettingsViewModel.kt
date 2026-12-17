@@ -8,7 +8,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,7 +19,6 @@ import tech.mmarca.healthcalculations.cycle.HormonalContraception
 import tech.mmarca.healthcalculations.cycle.HormonalContraceptionKind
 import tech.mmarca.healthcalculations.cycle.TrackingContext
 import tech.mmarca.healthcalculations.model.CycleReminderConfig
-import tech.mmarca.healthcalculations.model.CycleReminderVisibility
 import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
 import tech.mmarca.openvitals.data.repository.contract.CycleJournalRepository
 import tech.mmarca.openvitals.data.repository.contract.CyclePreferences
@@ -67,22 +65,8 @@ class CycleSettingsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(snapshot())
     val uiState: StateFlow<CycleSettingsUiState> = _uiState.asStateFlow()
 
-    /** Set while the notification prompt is up, so a grant turns the reminders on. */
-    private var enableAfterPermission = false
-
     fun refresh() {
         _uiState.value = snapshot()
-    }
-
-    fun requestEnableAfterPermission() {
-        enableAfterPermission = true
-    }
-
-    /** Enabling before the grant would plan alarms the controller cancels at once. */
-    fun onNotificationPermissionResult(granted: Boolean) {
-        refresh()
-        if (granted && enableAfterPermission) setRemindersEnabled(true)
-        enableAfterPermission = false
     }
 
     fun setContext(trackingContext: TrackingContext, enabled: Boolean) {
@@ -106,26 +90,6 @@ class CycleSettingsViewModel @Inject constructor(
         saveProfile(_uiState.value.profile.copy(hormonalContraception = current.copy(stoppedOn = date)))
     }
 
-    fun setRemindersEnabled(enabled: Boolean) = updateReminders { copy(enabled = enabled) }
-
-    fun setDailyCheckIn(enabled: Boolean) = updateReminders { copy(dailyCheckInEnabled = enabled) }
-
-    fun setDailyCheckInTime(time: LocalTime) = updateReminders { copy(dailyCheckInTime = time) }
-
-    fun setPeriodWindow(enabled: Boolean) = updateReminders { copy(periodWindowEnabled = enabled) }
-
-    fun setPeriodWindowLeadDays(days: Int) = updateReminders { copy(periodWindowLeadDays = days) }
-
-    fun setLateCycle(enabled: Boolean) = updateReminders { copy(lateCycleEnabled = enabled) }
-
-    fun setLateCycleGraceDays(days: Int) = updateReminders { copy(lateCycleGraceDays = days) }
-
-    fun setVisibility(visibility: CycleReminderVisibility) = updateReminders { copy(visibility = visibility) }
-
-    fun setCustomTitle(title: String) = updateReminders { copy(customTitle = title) }
-
-    fun setCustomBody(body: String) = updateReminders { copy(customBody = body) }
-
     /** Turning the pill on without a pack start counts today as one. */
     fun setPillEnabled(enabled: Boolean) = updatePill { copy(enabled = enabled, packStart = packStart ?: LocalDate.now()) }
 
@@ -134,10 +98,6 @@ class CycleSettingsViewModel @Inject constructor(
     fun setPillPauseDays(days: Int) = updatePill { copy(pauseDays = days) }
 
     fun setPillPackStart(date: LocalDate) = updatePill { copy(packStart = date) }
-
-    fun setPillReminder(enabled: Boolean) = updatePill { copy(reminderEnabled = enabled) }
-
-    fun setPillReminderTime(time: LocalTime) = updatePill { copy(reminderTime = time) }
 
     /** The whole journal as the backup file's text. */
     suspend fun exportJson(): String = cycleJournalExportJson(
@@ -204,12 +164,6 @@ class CycleSettingsViewModel @Inject constructor(
         reminders.applyStoredConfig()
         homeWidgetRefreshScheduler?.refreshNow()
         _uiState.value = _uiState.value.copy(profile = profile)
-    }
-
-    private inline fun updateReminders(transform: CycleReminderConfig.() -> CycleReminderConfig) {
-        val config = _uiState.value.reminders.transform().normalized()
-        reminders.updateConfig(config)
-        _uiState.value = _uiState.value.copy(reminders = config)
     }
 
     /** Every edit is stamped, so the newer scheme wins when two phones sync. */

@@ -48,6 +48,14 @@ class OpenWatchRecordedWorkoutTest {
     }
 
     @Test
+    fun `a running workout lacks GPS while the watch says so, and not once it has a position`() {
+        val without = held.after(report(OpenLinkRecordingPhase.RECORDING, reason = OpenLinkRecordingState.REASON_NO_GPS))
+        assertEquals(true, without.lacksGps)
+        assertEquals(false, without.after(report(OpenLinkRecordingPhase.RECORDING)).lacksGps)
+        assertEquals(false, held.copy(phase = OpenLinkRecordingPhase.FAILED, reason = OpenLinkRecordingState.REASON_NO_GPS).lacksGps)
+    }
+
+    @Test
     fun `a fuller end replaces the summary, a later report without one keeps it`() {
         val first = OpenLinkWorkoutSummary(zoneSeconds = listOf(60, 120))
         val fuller = first.copy(heartRateRecovery1MinBpm = 22)

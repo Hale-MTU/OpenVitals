@@ -193,6 +193,10 @@ class HealthConnectManager @Inject constructor(
         return HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in grantedPermissions()
     }
 
+    /** Health Connect gives another app's route only to an app on screen that holds the route grant. */
+    suspend fun readsOtherAppsRoutesNow(): Boolean =
+        foregroundGate.isForeground && grantedPermissions().containsAll(routePermissions)
+
     /**
      * True when this Health Connect offers the background-read grant and the user has not
      * given it. A feature that reads while no screen is up asks for it when it is switched on.

@@ -29,7 +29,7 @@ The widget keeps dates, not text, and counts the cycle day when it draws, and a 
 
 ## Medications Widget
 
-The medications widget shows one figure for today: the doses that came due with nothing said of them, else the time of the next dose, else how many were taken. Made taller, it adds a line for each time of the day with how it stands: taken, skipped, not logged or upcoming. A tap opens the medications screen, where a dose is logged; the widget logs nothing itself.
+The medications widget shows one figure for today: the doses that came due with nothing said of them, else the time of the next dose, else how many were taken. Made taller, it adds a line for each time of the day with how it stands: taken, skipped, not logged or upcoming. A dose due before its medication was added shows only once it is logged. A tap opens the medications screen, where a dose is logged; the widget logs nothing itself.
 
 It shows no medication names. A home screen is seen by whoever is near the phone, and the times are enough for the person who takes them.
 

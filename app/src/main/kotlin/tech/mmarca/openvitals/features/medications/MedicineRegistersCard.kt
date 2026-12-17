@@ -3,6 +3,11 @@ package tech.mmarca.openvitals.features.medications
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,10 +45,10 @@ class MedicineRegistersViewModel @Inject constructor(private val registers: Medi
  * permission is asked for.
  */
 @Composable
-internal fun MedicineRegistersCard(state: MedicineRegistersState, onImport: (String) -> Unit, onRemove: (String) -> Unit) {
+internal fun MedicineRegistersCard(state: MedicineRegistersState, onImport: (String) -> Unit, onRemove: (String) -> Unit, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { onImport(it.toString()) } }
-    DetailSectionCard(title = stringResource(R.string.medications_registers_title), modifier = Modifier.fillMaxWidth()) {
+    DetailSectionCard(title = stringResource(R.string.medications_registers_title), modifier = modifier.fillMaxWidth()) {
         Text(text = stringResource(R.string.medications_registers_body), style = MaterialTheme.typography.bodyMedium)
         state.imported.forEach { register ->
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -72,3 +77,12 @@ internal fun MedicineRegistersCard(state: MedicineRegistersState, onImport: (Str
 /** The country a register is of, in the reader's language. */
 internal fun registerCountryName(code: String, locale: Locale): String =
     Locale.Builder().setRegion(code.uppercase()).build().getDisplayCountry(locale).ifBlank { code.uppercase() }
+
+/** Settings → Data import → Medicine names: where the names offered come from, and the register to import. */
+@Composable
+fun MedicineNamesScreen(viewModel: MedicineRegistersViewModel) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LazyColumn(contentPadding = PaddingValues(LayoutMetrics.screenGutter)) {
+        item { MedicineRegistersCard(state, viewModel::import, viewModel::remove) }
+    }
+}

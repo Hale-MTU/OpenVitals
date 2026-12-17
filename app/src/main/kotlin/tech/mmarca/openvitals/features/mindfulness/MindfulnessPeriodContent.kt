@@ -50,6 +50,7 @@ import tech.mmarca.openvitals.ui.components.MetricLinePlot
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.PaginatedEntryList
 import tech.mmarca.openvitals.ui.components.PeriodChartValue
+import tech.mmarca.openvitals.ui.components.ReminderLinkRow
 import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.components.entryListTitle
 import tech.mmarca.openvitals.ui.components.localizedPeriodTitle
@@ -59,7 +60,6 @@ import tech.mmarca.openvitals.ui.theme.MindfulnessColor
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.roundToLong
 
@@ -72,9 +72,7 @@ internal fun LazyListScope.mindfulnessPeriodContent(
     hasNotificationPermission: Boolean,
     onDecreaseGoal: () -> Unit,
     onIncreaseGoal: () -> Unit,
-    onToggleReminders: (Boolean) -> Unit,
-    onRequestNotificationPermission: () -> Unit,
-    onSelectReminderTime: (LocalTime) -> Unit,
+    onOpenReminders: () -> Unit,
     onEditMindfulnessSession: (String) -> Unit,
     onDeleteMindfulnessSession: (String) -> Unit,
 ) {
@@ -108,9 +106,7 @@ internal fun LazyListScope.mindfulnessPeriodContent(
             hasNotificationPermission = hasNotificationPermission,
             onDecreaseGoal = onDecreaseGoal,
             onIncreaseGoal = onIncreaseGoal,
-            onToggleReminders = onToggleReminders,
-            onRequestNotificationPermission = onRequestNotificationPermission,
-            onSelectReminderTime = onSelectReminderTime,
+            onOpenReminders = onOpenReminders,
         )
         return
     }
@@ -176,9 +172,7 @@ internal fun LazyListScope.mindfulnessPeriodContent(
             hasNotificationPermission = hasNotificationPermission,
             onDecreaseGoal = onDecreaseGoal,
             onIncreaseGoal = onIncreaseGoal,
-            onToggleReminders = onToggleReminders,
-            onRequestNotificationPermission = onRequestNotificationPermission,
-            onSelectReminderTime = onSelectReminderTime,
+            onOpenReminders = onOpenReminders,
         )
         mindfulnessStatistics(
             display = display,
@@ -371,9 +365,7 @@ private fun LazyListScope.mindfulnessGoalAndReminderItems(
     hasNotificationPermission: Boolean,
     onDecreaseGoal: () -> Unit,
     onIncreaseGoal: () -> Unit,
-    onToggleReminders: (Boolean) -> Unit,
-    onRequestNotificationPermission: () -> Unit,
-    onSelectReminderTime: (LocalTime) -> Unit,
+    onOpenReminders: () -> Unit,
 ) {
     val progress = display.goalProgress ?: return
     item {
@@ -388,13 +380,10 @@ private fun LazyListScope.mindfulnessGoalAndReminderItems(
         )
     }
     item {
-        MindfulnessReminderCard(
-            config = state.reminderConfig,
-            hasNotificationPermission = hasNotificationPermission,
-            dateTimeFormatterProvider = dateTimeFormatterProvider,
-            onToggleReminders = onToggleReminders,
-            onRequestNotificationPermission = onRequestNotificationPermission,
-            onSelectReminderTime = onSelectReminderTime,
+        ReminderLinkRow(
+            enabled = state.reminderConfig.enabled,
+            onOpen = onOpenReminders,
+            problem = stringResource(R.string.reminders_permission_missing).takeIf { state.reminderConfig.enabled && !hasNotificationPermission },
             modifier = metricModifier(),
         )
     }

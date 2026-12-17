@@ -11,12 +11,15 @@ import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import java.text.NumberFormat
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
+import tech.mmarca.openvitals.domain.medication.DoseSlot
 import tech.mmarca.openvitals.domain.medication.DoseStanding
 import tech.mmarca.openvitals.domain.medication.DoseTime
 import tech.mmarca.openvitals.domain.medication.MedicationForm
@@ -65,6 +68,7 @@ internal val DoseStanding.labelRes: Int
         DoseStanding.SKIPPED -> R.string.medications_skipped
         DoseStanding.NOT_LOGGED -> R.string.medications_not_logged
         DoseStanding.UPCOMING -> R.string.medications_upcoming
+        DoseStanding.EARLY -> R.string.medications_before_added
     }
 
 /** An amount in the locale's numbers, without a trailing zero: 2, or 0.5 with the locale's decimal mark. */
@@ -112,3 +116,15 @@ internal fun supplyWords(resources: Resources, supply: SupplyLeft): String = res
     if (supply.isLow) R.string.medications_supply_low else R.string.medications_supply_left,
     amountText(supply.units, resources.configuration.locales[0]),
 )
+
+/** When a dose is due, as briefly as it can be said: its time today, "tomorrow" and its time, else the day and the time. */
+@Composable
+internal fun nextDoseText(slot: DoseSlot, formatters: DateTimeFormatterProvider): String {
+    val today = LocalDate.now()
+    val time = formatters.shortTime().format(slot.time)
+    return when (slot.date) {
+        today -> time
+        today.plusDays(1) -> stringResource(R.string.medications_next_tomorrow, time)
+        else -> formatters.mediumDateTime().format(slot.at)
+    }
+}

@@ -90,6 +90,22 @@ class SleepDetailViewModelTest {
         coVerify(exactly = 0) { repo.deleteSleepEntry("another") }
     }
 
+    @Test fun `a session written again by its app shows as it is now`() = runTest {
+        val rewritten = sleepSession(id = "sleep-1").let { it.copy(endTime = it.endTime.plusSeconds(1_800)) }
+        val repo = mockk<SleepRepository>()
+        coEvery { repo.loadSleepSession("sleep-1") } returnsMany listOf(sleepSession(id = "sleep-1"), rewritten)
+        coEvery { repo.loadEditableSleepEntries(any()) } returns emptyList()
+        val copyChanged = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        val mirrorSync = mockk<tech.mmarca.openvitals.data.mirror.sync.MirrorSync> {
+            io.mockk.every { dataChanged } returns copyChanged
+        }
+        val vm = SleepDetailViewModel(repo, "sleep-1", notes, mirrorSync = mirrorSync)
+
+        copyChanged.emit(Unit)
+
+        assertEquals(rewritten, vm.uiState.value.session)
+    }
+
     @Test fun `coming back from the form shows the edited session`() = runTest {
         val edited = sleepSession(id = "typed").let { it.copy(endTime = it.endTime.plusSeconds(600)) }
         val repo = mockk<SleepRepository>()
