@@ -26,10 +26,10 @@ import tech.mmarca.openvitals.core.period.PeriodRangePreferenceKey
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
-import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardField
-import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardItemSize
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardLayout
-import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardTemplate
+import tech.mmarca.openvitals.domain.preferences.NamedRecordingLayout
+import tech.mmarca.openvitals.domain.preferences.RecordingSamplingOverrides
+import tech.mmarca.openvitals.domain.preferences.RecordingSportSnapshot
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
 import tech.mmarca.openvitals.domain.preferences.ActivitySplitDistance
 import tech.mmarca.openvitals.domain.preferences.AppLanguage
@@ -66,6 +66,7 @@ import tech.mmarca.openvitals.domain.preferences.NutritionAverageBasis
 import tech.mmarca.openvitals.healthconnect.HealthConnectFeature
 import java.net.URLDecoder
 import java.net.URLEncoder
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import javax.inject.Inject
@@ -99,12 +100,22 @@ class PreferencesRepository @Inject constructor(
     HealthConnectPreferences {
 
     private val prefs = context.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE)
+    private val recordingVoicePrefs by lazy { context.getSharedPreferences(RecordingVoicePrefsFile, Context.MODE_PRIVATE) }
     private val changeCount = java.util.concurrent.atomic.AtomicLong()
+    private val _appLockEnabled = MutableStateFlow(appLockEnabled)
+    internal val appLockEnabledFlow = _appLockEnabled.asStateFlow()
+    private val _recordingLockScreenStatus = MutableStateFlow(prefs.getBoolean(KEY_RECORDING_LOCK_SCREEN_STATUS, false))
+    internal val recordingLockScreenStatusFlow = _recordingLockScreenStatus.asStateFlow()
     // A field, not a lambda at the call: the preferences hold their listeners weakly. @Keep, or R8 drops the
     // field only init reads and the listener goes at the first GC: 2.21.0's changeEpoch stopped moving.
     @field:Keep
-    private val changeListener =
-        android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> changeCount.incrementAndGet() }
+    private val changeListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        changeCount.incrementAndGet()
+        if (key == null || key == KEY_APP_LOCK_ENABLED) _appLockEnabled.value = appLockEnabled
+        if (key == null || key == KEY_RECORDING_LOCK_SCREEN_STATUS) {
+            _recordingLockScreenStatus.value = prefs.getBoolean(KEY_RECORDING_LOCK_SCREEN_STATUS, false)
+        }
+    }
     init { prefs.registerOnSharedPreferenceChangeListener(changeListener) }
 
     /** Moves when any setting in this file is written. A screen compares it to tell whether its inputs changed. */
@@ -566,108 +577,62 @@ class PreferencesRepository @Inject constructor(
         prefs.edit { putString(key.storageKey, range.name) }
     }
 
+    override fun recordingSports(): List<RecordingSportSnapshot> =
+        prefs.recorderRows(RecordingSportPrefix).mapNotNull { (id, value) -> decodeRecordingSport(id, value) }.sortedBy { it.title }
+
+    fun saveRecordingSport(sport: RecordingSportSnapshot) =
+        prefs.saveRecorderRow(RecordingSportPrefix, sport.id, sport.encodeSport())
+
+    fun deleteRecordingSport(id: String) = prefs.edit {
+        remove(RecordingSportPrefix + id)
+        remove(RecordingSamplingPrefix + id)
+        remove(activityRecordingDashboardLayoutKey(id))
+        remove(activityRecordingDashboardLayoutKey("timed_$id"))
+        if (lastRecordingSportId == id) remove("last_recording_sport_id")
+    }
+
+    override var lastRecordingSportId: String?
+        get() = prefs.getString("last_recording_sport_id", null)
+        set(value) { prefs.edit { putString("last_recording_sport_id", value) } }
+
+    override fun recordingSampling(id: String): RecordingSamplingOverrides =
+        prefs.getString(RecordingSamplingPrefix + id, null)?.let(::decodeRecordingSampling) ?: RecordingSamplingOverrides()
+
+    fun saveRecordingSampling(id: String, overrides: RecordingSamplingOverrides) =
+        prefs.saveRecorderRow(RecordingSamplingPrefix, id, overrides.takeUnless { it == RecordingSamplingOverrides() }?.encodeSampling())
+
+    fun namedRecordingLayouts(): List<NamedRecordingLayout> = prefs.recorderRows(NamedRecordingLayoutPrefix)
+        .mapNotNull { (id, value) -> decodeNamedRecordingLayout(id, value) }.sortedBy { it.name }
+
+    fun saveNamedRecordingLayout(layout: NamedRecordingLayout) =
+        prefs.saveRecorderRow(NamedRecordingLayoutPrefix, layout.id, layout.encodeNamedLayout())
+
+    fun deleteNamedRecordingLayout(id: String) = prefs.saveRecorderRow(NamedRecordingLayoutPrefix, id, null)
+
     override fun activityRecordingPreferences(): ActivityRecordingPreferences =
-        ActivityRecordingPreferences(
-            autoIdleEnabled = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_AUTO_IDLE_ENABLED,
-                ActivityRecordingPreferences.DefaultAutoIdleEnabled,
-            ),
-            autoIdleTimeoutSeconds = prefs.getInt(
-                KEY_ACTIVITY_RECORDING_AUTO_IDLE_TIMEOUT_SECONDS,
-                ActivityRecordingPreferences.DefaultAutoIdleTimeoutSeconds,
-            ),
-            keepScreenOnDuringRecording = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_KEEP_SCREEN_ON,
-                ActivityRecordingPreferences.DefaultKeepScreenOnDuringRecording,
-            ),
-            requiredGpsAccuracyMeters = prefs.getInt(
-                KEY_ACTIVITY_RECORDING_REQUIRED_GPS_ACCURACY_METERS,
-                ActivityRecordingPreferences.DefaultRequiredGpsAccuracyMeters,
-            ),
-            routeGapMeters = prefs.getInt(
-                KEY_ACTIVITY_RECORDING_ROUTE_GAP_METERS,
-                ActivityRecordingPreferences.DefaultRouteGapMeters ?: ROUTE_GAP_OFF,
-            ).takeIf { it != ROUTE_GAP_OFF },
-            barometerClimbEnabled = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_BAROMETER_CLIMB_ENABLED,
-                ActivityRecordingPreferences.DefaultBarometerClimbEnabled,
-            ),
-            recordingDistanceIntervalMeters = prefs.getInt(
-                KEY_ACTIVITY_RECORDING_DISTANCE_INTERVAL_METERS,
-                ActivityRecordingPreferences.DefaultRecordingDistanceIntervalMeters ?: RECORDING_INTERVAL_OFF,
-            ).takeIf { it != RECORDING_INTERVAL_OFF },
-            recordingTimeIntervalMillis = prefs.getInt(
-                KEY_ACTIVITY_RECORDING_TIME_INTERVAL_MILLIS,
-                ActivityRecordingPreferences.DefaultRecordingTimeIntervalMillis,
-            ),
-            voiceAnnouncementsEnabled = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_VOICE_ENABLED,
-                ActivityRecordingPreferences.DefaultVoiceAnnouncementsEnabled,
-            ),
-            voiceAnnouncementTimeIntervalMinutes = prefs.getInt(
-                KEY_ACTIVITY_RECORDING_VOICE_TIME_INTERVAL_MINUTES,
-                ActivityRecordingPreferences.DefaultVoiceAnnouncementTimeIntervalMinutes ?: RECORDING_INTERVAL_OFF,
-            ).takeIf { it != RECORDING_INTERVAL_OFF },
-            voiceAnnouncementDistanceIntervalMeters = prefs.getInt(
-                KEY_ACTIVITY_RECORDING_VOICE_DISTANCE_INTERVAL_METERS,
-                ActivityRecordingPreferences.DefaultVoiceAnnouncementDistanceIntervalMeters ?: RECORDING_INTERVAL_OFF,
-            ).takeIf { it != RECORDING_INTERVAL_OFF },
-            voiceIdleAnnouncementsEnabled = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_VOICE_IDLE_ENABLED,
-                ActivityRecordingPreferences.DefaultVoiceIdleAnnouncementsEnabled,
-            ),
-            voiceLapAnnouncementsEnabled = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_VOICE_LAP_ENABLED,
-                ActivityRecordingPreferences.DefaultVoiceLapAnnouncementsEnabled,
-            ),
-            restTimerBellEnabled = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_REST_TIMER_BELL_ENABLED,
-                ActivityRecordingPreferences.DefaultRestTimerBellEnabled,
-            ),
-            coMapsNavigationContextEnabled = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_COMAPS_ENABLED,
-                ActivityRecordingPreferences.DefaultCoMapsNavigationContextEnabled,
-            ),
-            saveCoMapsNavigationContext = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_COMAPS_SAVE,
-                ActivityRecordingPreferences.DefaultSaveCoMapsNavigationContext,
-            ),
-        ).normalized()
+        prefs.readActivityRecordingPreferences().copy(voice = recordingVoicePrefs.readRecordingVoicePreferences())
 
     override fun setActivityRecordingPreferences(preferences: ActivityRecordingPreferences) {
-        val normalized = preferences.normalized()
-        prefs.edit {
-            putBoolean(KEY_ACTIVITY_RECORDING_AUTO_IDLE_ENABLED, normalized.autoIdleEnabled)
-            putInt(KEY_ACTIVITY_RECORDING_AUTO_IDLE_TIMEOUT_SECONDS, normalized.autoIdleTimeoutSeconds)
-            putBoolean(KEY_ACTIVITY_RECORDING_KEEP_SCREEN_ON, normalized.keepScreenOnDuringRecording)
-            putInt(KEY_ACTIVITY_RECORDING_REQUIRED_GPS_ACCURACY_METERS, normalized.requiredGpsAccuracyMeters)
-            putInt(KEY_ACTIVITY_RECORDING_ROUTE_GAP_METERS, normalized.routeGapMeters ?: ROUTE_GAP_OFF)
-            putBoolean(KEY_ACTIVITY_RECORDING_BAROMETER_CLIMB_ENABLED, normalized.barometerClimbEnabled)
-            putInt(
-                KEY_ACTIVITY_RECORDING_DISTANCE_INTERVAL_METERS,
-                normalized.recordingDistanceIntervalMeters ?: RECORDING_INTERVAL_OFF,
-            )
-            putInt(KEY_ACTIVITY_RECORDING_TIME_INTERVAL_MILLIS, normalized.recordingTimeIntervalMillis)
-            putBoolean(KEY_ACTIVITY_RECORDING_VOICE_ENABLED, normalized.voiceAnnouncementsEnabled)
-            putInt(
-                KEY_ACTIVITY_RECORDING_VOICE_TIME_INTERVAL_MINUTES,
-                normalized.voiceAnnouncementTimeIntervalMinutes ?: RECORDING_INTERVAL_OFF,
-            )
-            putInt(
-                KEY_ACTIVITY_RECORDING_VOICE_DISTANCE_INTERVAL_METERS,
-                normalized.voiceAnnouncementDistanceIntervalMeters ?: RECORDING_INTERVAL_OFF,
-            )
-            putBoolean(KEY_ACTIVITY_RECORDING_VOICE_IDLE_ENABLED, normalized.voiceIdleAnnouncementsEnabled)
-            putBoolean(KEY_ACTIVITY_RECORDING_VOICE_LAP_ENABLED, normalized.voiceLapAnnouncementsEnabled)
-            putBoolean(KEY_ACTIVITY_RECORDING_REST_TIMER_BELL_ENABLED, normalized.restTimerBellEnabled)
-            putBoolean(KEY_ACTIVITY_RECORDING_COMAPS_ENABLED, normalized.coMapsNavigationContextEnabled)
-            putBoolean(KEY_ACTIVITY_RECORDING_COMAPS_SAVE, normalized.saveCoMapsNavigationContext)
+        prefs.writeActivityRecordingPreferences(preferences)
+        recordingVoicePrefs.writeRecordingVoicePreferences(preferences.voice)
+    }
+
+    internal fun wasRecordingSpeechDisconnected(start: Instant): Boolean =
+        recordingVoicePrefs.getLong(RecordingVoiceDisconnectKey, Long.MIN_VALUE) == start.toEpochMilli()
+
+    internal fun setRecordingSpeechDisconnected(start: Instant, disconnected: Boolean) {
+        if (wasRecordingSpeechDisconnected(start) == disconnected) return
+        recordingVoicePrefs.edit {
+            if (disconnected) putLong(RecordingVoiceDisconnectKey, start.toEpochMilli())
+            else remove(RecordingVoiceDisconnectKey)
         }
     }
 
     fun activityRecordingDashboardLayout(activityTypeId: String): ActivityRecordingDashboardLayout =
-        prefs.getString(activityRecordingDashboardLayoutKey(activityTypeId), null)
-            ?.toActivityRecordingDashboardLayout()
+        (prefs.getString(activityRecordingDashboardLayoutKey(activityTypeId), null)
+            ?: activityTypeId.takeIf { it.startsWith("timed_") }
+                ?.let { prefs.getString(activityRecordingDashboardLayoutKey(it.removePrefix("timed_")), null) })
+            ?.let(::decodeRecorderLayout)
             ?: ActivityRecordingDashboardLayout()
 
     fun setActivityRecordingDashboardLayout(
@@ -678,7 +643,7 @@ class PreferencesRepository @Inject constructor(
         prefs.edit {
             putString(
                 activityRecordingDashboardLayoutKey(activityTypeId),
-                layout.normalized().toPreferenceString(),
+                layout.encodeRecorderLayout(),
             )
         }
     }
@@ -1244,44 +1209,6 @@ class PreferencesRepository @Inject constructor(
     private fun activityRecordingDashboardLayoutKey(activityTypeId: String): String =
         "$KEY_ACTIVITY_RECORDING_DASHBOARD_LAYOUT_PREFIX$activityTypeId"
 
-    private fun ActivityRecordingDashboardLayout.toPreferenceString(): String {
-        val normalized = normalized()
-        return normalized.template.name + KEY_LAYOUT_SECTION_SEPARATOR +
-            normalized.items.joinToString(KEY_VALUE_SEPARATOR) { item ->
-                item.field.name + KEY_VALUE_PAIR_SEPARATOR + item.size.toPreferenceString()
-            }
-    }
-
-    private fun String.toActivityRecordingDashboardLayout(): ActivityRecordingDashboardLayout? {
-        val sections = split(KEY_LAYOUT_SECTION_SEPARATOR, limit = 2)
-        val template = sections.firstOrNull()
-            ?.let { value ->
-                runCatching { ActivityRecordingDashboardTemplate.valueOf(value) }.getOrNull()
-            }
-            ?: return null
-        val items = sections.getOrNull(1)
-            ?.split(KEY_VALUE_SEPARATOR)
-            ?.mapNotNull { value ->
-                val itemSections = value.split(KEY_VALUE_PAIR_SEPARATOR, limit = 2)
-                val field = itemSections.firstOrNull()
-                    ?.let { fieldName ->
-                        runCatching { ActivityRecordingDashboardField.valueOf(fieldName) }.getOrNull()
-                    }
-                    ?: return@mapNotNull null
-                val size = itemSections.getOrNull(1)
-                    ?.let { sizeName ->
-                        ActivityRecordingDashboardItemSize.fromPreferenceString(sizeName)
-                    }
-                field to size
-            }
-            .orEmpty()
-        return ActivityRecordingDashboardLayout(
-            template = template,
-            fields = items.map { it.first },
-            sizes = items.mapNotNull { (field, size) -> size?.let { field to it } }.toMap(),
-        ).normalized()
-    }
-
     companion object {
         const val PREFS_FILE = "openvitals_prefs"
         private const val KEY_ONBOARDING_DONE = "onboarding_done"
@@ -1302,24 +1229,23 @@ class PreferencesRepository @Inject constructor(
         private const val KEY_SLEEP_NIGHT_END_HOUR = "sleep_night_end_hour"
         private const val KEY_ACTIVITY_WEEK_MODE = "activity_week_mode"
         private const val KEY_ACTIVITY_SPLIT_DISTANCE_METERS = "activity_split_distance_meters"
-        private const val KEY_ACTIVITY_RECORDING_AUTO_IDLE_ENABLED = "activity_recording_auto_idle_enabled"
-        private const val KEY_ACTIVITY_RECORDING_AUTO_IDLE_TIMEOUT_SECONDS = "activity_recording_auto_idle_timeout_seconds"
-        private const val KEY_ACTIVITY_RECORDING_KEEP_SCREEN_ON = "activity_recording_keep_screen_on"
-        private const val KEY_ACTIVITY_RECORDING_REQUIRED_GPS_ACCURACY_METERS = "activity_recording_required_gps_accuracy_meters"
-        private const val KEY_ACTIVITY_RECORDING_ROUTE_GAP_METERS = "activity_recording_route_gap_meters"
-        private const val KEY_ACTIVITY_RECORDING_BAROMETER_CLIMB_ENABLED = "activity_recording_barometer_climb_enabled"
-        private const val KEY_ACTIVITY_RECORDING_DISTANCE_INTERVAL_METERS = "activity_recording_distance_interval_meters"
-        private const val KEY_ACTIVITY_RECORDING_TIME_INTERVAL_MILLIS = "activity_recording_time_interval_millis"
-        private const val KEY_ACTIVITY_RECORDING_VOICE_ENABLED = "activity_recording_voice_enabled"
-        private const val KEY_ACTIVITY_RECORDING_VOICE_TIME_INTERVAL_MINUTES = "activity_recording_voice_time_interval_minutes"
-        private const val KEY_ACTIVITY_RECORDING_VOICE_DISTANCE_INTERVAL_METERS = "activity_recording_voice_distance_interval_meters"
-        private const val KEY_ACTIVITY_RECORDING_VOICE_IDLE_ENABLED = "activity_recording_voice_idle_enabled"
-        private const val KEY_ACTIVITY_RECORDING_VOICE_LAP_ENABLED = "activity_recording_voice_lap_enabled"
-        private const val KEY_ACTIVITY_RECORDING_COMAPS_ENABLED =
-            "activity_recording_comaps_navigation_enabled"
-        private const val KEY_ACTIVITY_RECORDING_COMAPS_SAVE =
-            "activity_recording_comaps_navigation_save"
-        private const val KEY_ACTIVITY_RECORDING_REST_TIMER_BELL_ENABLED = "activity_recording_rest_timer_bell_enabled"
+        internal const val KEY_RECORDING_GPS_START_MODE = "recording_gps_start_mode"
+        internal const val KEY_RECORDING_INACTIVITY_FINISH_MINUTES = "recording_inactivity_finish_minutes"
+        internal const val KEY_ACTIVITY_RECORDING_MOTION_PAUSE_ENABLED = "activity_recording_motion_pause_enabled"
+        internal const val KEY_ACTIVITY_RECORDING_AUTO_IDLE_ENABLED = "activity_recording_auto_idle_enabled"
+        internal const val KEY_ACTIVITY_RECORDING_AUTO_IDLE_TIMEOUT_SECONDS = "activity_recording_auto_idle_timeout_seconds"
+        internal const val KEY_ACTIVITY_RECORDING_KEEP_SCREEN_ON = "activity_recording_keep_screen_on"
+        internal const val KEY_ACTIVITY_RECORDING_REQUIRED_GPS_ACCURACY_METERS = "activity_recording_required_gps_accuracy_meters"
+        internal const val KEY_ACTIVITY_RECORDING_ROUTE_GAP_METERS = "activity_recording_route_gap_meters"
+        internal const val KEY_ACTIVITY_RECORDING_BAROMETER_CLIMB_ENABLED = "activity_recording_barometer_climb_enabled"
+        internal const val KEY_ACTIVITY_RECORDING_DISTANCE_INTERVAL_METERS = "activity_recording_distance_interval_meters"
+        internal const val KEY_ACTIVITY_RECORDING_TIME_INTERVAL_MILLIS = "activity_recording_time_interval_millis"
+        internal const val KEY_ACTIVITY_RECORDING_VOICE_ENABLED = "activity_recording_voice_enabled"
+        internal const val KEY_ACTIVITY_RECORDING_VOICE_TIME_INTERVAL_MINUTES = "activity_recording_voice_time_interval_minutes"
+        internal const val KEY_ACTIVITY_RECORDING_VOICE_DISTANCE_INTERVAL_METERS = "activity_recording_voice_distance_interval_meters"
+        internal const val KEY_ACTIVITY_RECORDING_VOICE_IDLE_ENABLED = "activity_recording_voice_idle_enabled"
+        internal const val KEY_ACTIVITY_RECORDING_VOICE_LAP_ENABLED = "activity_recording_voice_lap_enabled"
+        internal const val KEY_ACTIVITY_RECORDING_REST_TIMER_BELL_ENABLED = "activity_recording_rest_timer_bell_enabled"
         private const val KEY_ACTIVITY_RECORDING_DASHBOARD_LAYOUT_PREFIX = "activity_recording_dashboard_layout_"
         private const val KEY_SHOW_OPENVITALS_CALCULATED_CALORIES = "show_openvitals_calculated_calories"
         private const val KEY_NUTRITION_AVERAGE_LOGGED_DAYS_ONLY = "nutrition_average_logged_days_only"
@@ -1425,6 +1351,6 @@ class PreferencesRepository @Inject constructor(
         private const val MISSING_BODY_PROFILE_FLOAT = -1.0f
         private const val MAX_CUSTOM_HYDRATION_DRINKS = 25
         private const val ROUTE_GAP_OFF = 0
-        private const val RECORDING_INTERVAL_OFF = 0
+        internal const val RECORDING_INTERVAL_OFF = 0
     }
 }

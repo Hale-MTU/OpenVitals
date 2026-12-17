@@ -1,5 +1,9 @@
 package tech.mmarca.openvitals.features.activity
 
+import tech.mmarca.openvitals.domain.preferences.RecordingSportSnapshot
+import tech.mmarca.openvitals.features.manualentry.activity.tint
+import tech.mmarca.openvitals.features.manualentry.activity.vector
+
 import tech.mmarca.openvitals.ui.theme.Spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -54,6 +58,7 @@ internal fun WorkoutSummaryCard(
     dateTimeFormatterProvider: DateTimeFormatterProvider,
     onManageDataSources: () -> Unit = {},
     modifier: Modifier = Modifier,
+    customSport: RecordingSportSnapshot? = null,
 ) {
     val zone = ZoneId.systemDefault()
     val start = workout.startTime.atZone(zone)
@@ -74,19 +79,19 @@ internal fun WorkoutSummaryCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AccentIconChip(
-                        icon = exerciseTypeIcon(workout.exerciseType),
-                        color = WorkoutColor,
+                        icon = customSport?.icon?.vector ?: exerciseTypeIcon(workout.exerciseType),
+                        color = customSport?.color?.tint() ?: WorkoutColor,
                         size = 40.dp,
                         iconSize = 20.dp,
                     )
                     Column(modifier = Modifier.padding(start = 12.dp)) {
                         Text(
-                            text = workout.title ?: exerciseTypeLabel(workout.exerciseType),
+                            text = workout.title ?: customSport?.title ?: exerciseTypeLabel(workout.exerciseType),
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = exerciseTypeLabel(workout.exerciseType),
+                            text = if (workout.title != null) customSport?.title ?: exerciseTypeLabel(workout.exerciseType) else exerciseTypeLabel(workout.exerciseType),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -277,6 +282,7 @@ internal fun SessionDetailsCard(
     workout: ExerciseData,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
     modifier: Modifier = Modifier,
+    customSport: RecordingSportSnapshot? = null,
 ) {
     val zone = ZoneId.systemDefault()
     val start = workout.startTime.atZone(zone)
@@ -285,6 +291,7 @@ internal fun SessionDetailsCard(
     val notAvailable = stringResource(R.string.not_available)
 
     CollapsibleSectionCard(title = stringResource(R.string.detail_session_details), modifier = modifier) {
+        customSport?.let { DetailRow(stringResource(R.string.recording_sports_title), it.title) }
         DetailRow(stringResource(R.string.detail_type), exerciseTypeLabel(workout.exerciseType))
         DetailRow(stringResource(R.string.detail_started), formatDateTime(start, dateTimeFormatterProvider))
         DetailRow(stringResource(R.string.detail_ended), formatDateTime(end, dateTimeFormatterProvider))

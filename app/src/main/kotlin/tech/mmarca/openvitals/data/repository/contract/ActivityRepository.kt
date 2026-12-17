@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.data.repository.contract
 
+import tech.mmarca.openvitals.domain.preferences.RecordingSportSnapshot
+
 import java.time.Instant
 import java.time.LocalDate
 import tech.mmarca.openvitals.core.period.PeriodLoadQuery
@@ -48,6 +50,8 @@ interface ActivityRepository {
     suspend fun loadWorkoutsWithMetrics(start: LocalDate, end: LocalDate): List<ExerciseData>
 
     suspend fun loadWorkout(id: String): ExerciseData?
+
+    suspend fun workoutSport(workout: ExerciseData): RecordingSportSnapshot? = null
 
     /**
      * [loadWorkout] for the edit form: steps, distance, elevation and calories hold only what

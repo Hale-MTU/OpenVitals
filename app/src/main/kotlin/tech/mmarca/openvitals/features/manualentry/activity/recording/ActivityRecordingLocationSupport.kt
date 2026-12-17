@@ -54,8 +54,8 @@ fun Location.activityGpsFixQuality(
     val isPrecise = provider == LocationManager.GPS_PROVIDER &&
         accuracy != null &&
         accuracy <= requiredAccuracyMeters &&
-        locationAgeMillis() <= MaxLocationAgeMillis &&
-        startTime?.let { locationTime.isAfter(it) } != false &&
+        locationAgeMillis(now) <= MaxLocationAgeMillis &&
+        startTime?.let { locationTime.isBefore(it) } != true &&
         !locationTime.isAfter(now.plusSeconds(MaxLocationFutureSkewSeconds))
     return ActivityGpsFixQuality(
         isPrecise = isPrecise,
@@ -64,12 +64,12 @@ fun Location.activityGpsFixQuality(
     )
 }
 
-private fun Location.locationAgeMillis(): Long =
+private fun Location.locationAgeMillis(now: Instant): Long =
     if (elapsedRealtimeNanos > 0L) {
         ((SystemClock.elapsedRealtimeNanos() - elapsedRealtimeNanos) / 1_000_000L)
             .coerceAtLeast(0L)
     } else {
-        (System.currentTimeMillis() - time).coerceAtLeast(0L)
+        (now.toEpochMilli() - time).coerceAtLeast(0L)
     }
 
 internal fun ActivityRecordingState.withDroppedLocation(
@@ -94,7 +94,7 @@ internal fun ActivityRecordingState.withLocationMetadata(
         gpsStatus = gpsStatus,
         keepScreenOnDuringRecording = recordingPreferences?.keepScreenOnDuringRecording
             ?: keepScreenOnDuringRecording,
-        autoIdleEnabled = recordingPreferences?.autoIdleEnabled ?: autoIdleEnabled,
+        autoIdleEnabled = (recordingPreferences?.autoIdleEnabled ?: autoIdleEnabled) && !motionPauseEnabled,
         autoIdleTimeoutMillis = recordingPreferences?.autoIdleTimeoutSeconds?.times(1_000L) ?: autoIdleTimeoutMillis,
         lastAccuracyMeters = accuracyMeters ?: lastAccuracyMeters,
         lastLocationTime = locationTime,
@@ -131,6 +131,7 @@ internal fun ActivityRecordingState.withAcceptedLocation(
     point: ExerciseRoutePoint,
     accuracyMeters: Double,
     recordingPreferences: ActivityRecordingPreferences,
+    smoothSpeed: Boolean = false,
 ): ActivityRecordingState {
     val lastPoint = points.lastOrNull()
     var distanceIncrement = 0.0
@@ -140,7 +141,13 @@ internal fun ActivityRecordingState.withAcceptedLocation(
     var routeBreakIndexes = this.routeBreakIndexes
     var lastMovementAt = this.lastMovementAt ?: startTime ?: point.time
     var totalIdleMillis = this.totalIdleMillis
-    if (lastPoint != null) {
+    val resumedAt = pauseIntervals.lastOrNull()?.endTime
+    if (resumedAt != null && point.time.isBefore(resumedAt)) return this
+    if (resumedAt != null && (lastPoint == null || lastPoint.time.isBefore(resumedAt))) {
+        if (lastPoint != null) routeBreakIndexes = routeBreakIndexes + points.size
+        totalIdleMillis += openIdleMillis(point.time)
+        lastMovementAt = point.time
+    } else if (lastPoint != null) {
         if (!point.time.isAfter(lastPoint.time)) {
             return withDroppedLocation(accuracyMeters, point.time, ActivityGpsStatus.FIX)
         }
@@ -192,7 +199,7 @@ internal fun ActivityRecordingState.withAcceptedLocation(
         distanceMeters = distanceMeters + distanceIncrement,
         elevationGainedMeters = elevationGainedMeters + elevationIncrement,
         elevationLostMeters = elevationLostMeters + elevationLossIncrement,
-        currentSpeedMetersPerSecond = currentSpeedMetersPerSecond,
+        currentSpeedMetersPerSecond = smoothedGpsSpeed(this.currentSpeedMetersPerSecond, currentSpeedMetersPerSecond, smoothSpeed),
         // A speed sensor sets the top speed; GPS spikes would beat it.
         maxSpeedMetersPerSecond = if (currentSensorSpeedMetersPerSecond != null) {
             maxSpeedMetersPerSecond
@@ -201,7 +208,7 @@ internal fun ActivityRecordingState.withAcceptedLocation(
         },
         gpsStatus = ActivityGpsStatus.FIX,
         keepScreenOnDuringRecording = recordingPreferences.keepScreenOnDuringRecording,
-        autoIdleEnabled = recordingPreferences.autoIdleEnabled,
+        autoIdleEnabled = recordingPreferences.autoIdleEnabled && !motionPauseEnabled,
         autoIdleTimeoutMillis = recordingPreferences.autoIdleTimeoutSeconds * 1_000L,
         lastMovementAt = lastMovementAt,
         totalIdleMillis = totalIdleMillis,
@@ -225,3 +232,6 @@ internal fun isImplausibleJump(
     return metersPerSecond > MaxPlausibleSpeedMetersPerSecond &&
         distanceMeters > combinedAccuracyMeters
 }
+
+internal fun smoothedGpsSpeed(previous: Double, latest: Double, enabled: Boolean): Double =
+    if (enabled && previous > 0 && latest > 0) (previous + latest) / 2 else latest

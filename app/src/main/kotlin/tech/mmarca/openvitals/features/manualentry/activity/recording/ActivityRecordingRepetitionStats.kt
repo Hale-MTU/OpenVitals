@@ -87,7 +87,7 @@ internal fun RepetitionRecordingStats(
     onAdjustRepetitionCount: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val activityType = activityEntryTypeById(state.activityTypeId)
+    val activityType = state.resolvedActivityType()
     val countLabel = stringResource(
         if (activityType?.repetitionUnit == ActivityRepetitionUnit.STEPS) {
             R.string.activity_entry_steps_title

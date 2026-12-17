@@ -1,10 +1,12 @@
 package tech.mmarca.openvitals.features.manualentry.activity.recording
 
+import android.location.Location
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -17,6 +19,7 @@ import org.junit.Test
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.testing.string
 import tech.mmarca.openvitals.testing.testUnitFormatter
+import tech.mmarca.openvitals.domain.model.CoMapsNavigationSnapshot
 import tech.mmarca.openvitals.domain.model.CoMapsNavigationState
 import tech.mmarca.openvitals.ui.theme.OpenVitalsTheme
 
@@ -273,6 +276,7 @@ class ActivityRecordingScreenTest {
         }
 
         val guidanceTitle = string(R.string.recording_comaps_title)
+        composeRule.onNodeWithText(string(R.string.activity_entry_recording_tab_map)).performClick()
         composeRule.onNodeWithText(guidanceTitle).assertIsDisplayed()
 
         composeRule.onNodeWithContentDescription(string(R.string.action_close)).performClick()
@@ -331,7 +335,7 @@ class ActivityRecordingScreenTest {
 
     @Test
     fun startingWithNoRouteSetAsksBeforeItStartsAndStartsWhenAnswered() {
-        // Start is a question, not a refusal. It used to raise a toast the user could not follow from any tab but the map.
+        var fix by mutableStateOf<Location?>(null)
         var started = 0
         composeRule.setContent {
             OpenVitalsTheme {
@@ -352,17 +356,22 @@ class ActivityRecordingScreenTest {
                     onStartNextRepetitionSet = {},
                     onFinishRecording = {},
                     coMapsNavigation = CoMapsNavigationState.NotNavigating,
+                    preStartFix = fix,
                 )
             }
         }
 
+        composeRule.onNodeWithText(string(R.string.action_start)).assertIsNotEnabled()
+        composeRule.runOnIdle { fix = syntheticFix() }
         composeRule.onNodeWithText(string(R.string.action_start)).performClick()
         composeRule.waitForIdle()
 
         // The question, and nothing recording behind it.
         composeRule.onNodeWithText(string(R.string.recording_comaps_no_route_title)).assertIsDisplayed()
         assertEquals(0, started)
-
+        composeRule.runOnIdle { fix = null }
+        composeRule.onNodeWithText(string(R.string.recording_comaps_no_route_confirm)).assertIsNotEnabled()
+        composeRule.runOnIdle { fix = syntheticFix() }
         composeRule.onNodeWithText(string(R.string.recording_comaps_no_route_confirm)).performClick()
         composeRule.waitForIdle()
 
@@ -392,7 +401,8 @@ class ActivityRecordingScreenTest {
                     onEndRepetitionSet = {},
                     onStartNextRepetitionSet = {},
                     onFinishRecording = {},
-                    coMapsNavigation = CoMapsNavigationState.Disabled,
+                    coMapsNavigation = CoMapsNavigationState.Active(CoMapsNavigationSnapshot(START, "OnRoute")),
+                    preStartFix = remember { syntheticFix() },
                 )
             }
         }
@@ -408,9 +418,11 @@ class ActivityRecordingScreenTest {
         recordingKind = ActivityRecordingKind.GPS_ROUTE,
         activityTypeId = "running",
         status = status,
-        startTime = START,
+        startTime = START.takeUnless { status == ActivityRecordingStatus.IDLE },
         pausedStartedAt = if (status == ActivityRecordingStatus.PAUSED) PAUSED_AT else null,
     )
+
+    private fun syntheticFix() = Location("fixture").apply { time = START.toEpochMilli(); accuracy = 3f }
 
     private companion object {
         /** Fixed, so nothing here depends on when the suite runs. */

@@ -48,6 +48,7 @@ import tech.mmarca.openvitals.ui.theme.Spacing
 fun AppLockGate(
     enabled: Boolean,
     modifier: Modifier = Modifier,
+    unlockedOverlay: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -92,6 +93,7 @@ fun AppLockGate(
                 content()
             }
         }
+        if (!locked) unlockedOverlay()
         if (locked) {
             AppLockedScreen(onUnlock = state::requestPrompt)
             // Back must not reach the screens under the lock.

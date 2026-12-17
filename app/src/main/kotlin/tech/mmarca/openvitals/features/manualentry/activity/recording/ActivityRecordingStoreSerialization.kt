@@ -1,7 +1,9 @@
 package tech.mmarca.openvitals.features.manualentry.activity.recording
 
+import tech.mmarca.openvitals.data.repository.decodeRecordingSport
+import tech.mmarca.openvitals.data.repository.encodeSport
+
 import android.content.SharedPreferences
-import androidx.core.content.edit
 import java.nio.charset.StandardCharsets
 import java.time.Instant
 import java.util.Base64
@@ -22,22 +24,45 @@ import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardLayou
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardTemplate
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
 
+
+internal const val KeyRecordingPauseReason = "pause_reason"
+internal const val KeyRecordingMotionPauseEnabled = "motion_pause_enabled"
+
 internal fun SharedPreferences.restoreRecordingState(): ActivityRecordingState {
     val status = getString(KeyStatus, null)
         ?.let { runCatching { ActivityRecordingStatus.valueOf(it) }.getOrNull() }
         ?: ActivityRecordingStatus.IDLE
     if (status == ActivityRecordingStatus.IDLE) return ActivityRecordingState()
 
+    val kind = getString(KeyRecordingKind, null)
+        ?.let { runCatching { ActivityRecordingKind.valueOf(it) }.getOrNull() }
+        ?: ActivityRecordingKind.GPS_ROUTE
+    val exerciseType = getInt(KeyExerciseType, MissingInt).takeIf { it != MissingInt }
+    val pausedStartedAt = getLong(KeyPausedStartedAt, MissingLong).toInstantOrNull()
+    val motionPauseEnabled = getBoolean(KeyRecordingMotionPauseEnabled, false) &&
+        kind == ActivityRecordingKind.GPS_ROUTE && supportsRecordingMotionPause(exerciseType)
+
     return ActivityRecordingState(
         status = status,
-        recordingKind = getString(KeyRecordingKind, null)
-            ?.let { runCatching { ActivityRecordingKind.valueOf(it) }.getOrNull() }
-            ?: ActivityRecordingKind.GPS_ROUTE,
+        recordingKind = kind,
         activityTypeId = getString(KeyActivityTypeId, null),
-        exerciseType = getInt(KeyExerciseType, MissingInt).takeIf { it != MissingInt },
+        customSport = getString(KeyActivityTypeId, null)?.let { id ->
+            getString("custom_sport", null)?.let { decodeRecordingSport(id, it) }
+        },
+        exerciseType = exerciseType,
         startTime = getLong(KeyStartTime, MissingLong).toInstantOrNull(),
         endTime = getLong(KeyEndTime, MissingLong).toInstantOrNull(),
-        pausedStartedAt = getLong(KeyPausedStartedAt, MissingLong).toInstantOrNull(),
+        pausedStartedAt = pausedStartedAt,
+        motionPauseEnabled = motionPauseEnabled,
+        inactivityFinishMinutes = getInt(KeyInactivityFinishMinutes, 0)
+            .takeIf { it in ActivityRecordingPreferences.AllowedInactivityFinishMinutes },
+        pauseReason = if (status == ActivityRecordingStatus.PAUSED) {
+            if (motionPauseEnabled && pausedStartedAt != null &&
+                getString(KeyRecordingPauseReason, null) == ActivityRecordingPauseReason.MOTION.name
+            ) ActivityRecordingPauseReason.MOTION else ActivityRecordingPauseReason.MANUAL
+        } else {
+            null
+        },
         totalPausedMillis = getLong(KeyTotalPausedMillis, 0L),
         pauseIntervals = getString(KeyPauseIntervals, null).orEmpty().decodePauseIntervals(),
         points = getString(KeyPoints, null).orEmpty().decodeRoutePoints(),
@@ -65,7 +90,7 @@ internal fun SharedPreferences.restoreRecordingState(): ActivityRecordingState {
             KeyKeepScreenOnDuringRecording,
             ActivityRecordingPreferences.DefaultKeepScreenOnDuringRecording,
         ),
-        autoIdleEnabled = getBoolean(
+        autoIdleEnabled = !motionPauseEnabled && getBoolean(
             KeyAutoIdleEnabled,
             ActivityRecordingPreferences.DefaultAutoIdleEnabled,
         ),
@@ -99,15 +124,19 @@ internal fun SharedPreferences.restoreRecordingState(): ActivityRecordingState {
     )
 }
 
-internal fun SharedPreferences.storeRecordingMetadata(state: ActivityRecordingState) {
-    edit {
+internal fun SharedPreferences.recordingMetadataEditor(state: ActivityRecordingState): SharedPreferences.Editor =
+    edit().apply {
         putString(KeyStatus, state.status.name)
         putString(KeyRecordingKind, state.recordingKind.name)
         putString(KeyActivityTypeId, state.activityTypeId)
         putInt(KeyExerciseType, state.exerciseType ?: MissingInt)
+        putString("custom_sport", state.customSport?.encodeSport())
         putLong(KeyStartTime, state.startTime?.toEpochMilli() ?: MissingLong)
         putLong(KeyEndTime, state.endTime?.toEpochMilli() ?: MissingLong)
         putLong(KeyPausedStartedAt, state.pausedStartedAt?.toEpochMilli() ?: MissingLong)
+        putString(KeyRecordingPauseReason, state.pauseReason?.name)
+        putBoolean(KeyRecordingMotionPauseEnabled, state.motionPauseEnabled)
+        putInt(KeyInactivityFinishMinutes, state.inactivityFinishMinutes ?: 0)
         putLong(KeyTotalPausedMillis, state.totalPausedMillis)
         putString(KeyPauseIntervals, state.pauseIntervals.encodePauseIntervals())
         putString(KeyRouteBreakIndexes, state.routeBreakIndexes.encodeIntList())
@@ -147,10 +176,9 @@ internal fun SharedPreferences.storeRecordingMetadata(state: ActivityRecordingSt
         putLong(KeyLastLocationTime, state.lastLocationTime?.toEpochMilli() ?: MissingLong)
         putInt(KeyDroppedPointCount, state.droppedPointCount)
         putString(KeyErrorMessage, state.errorMessage)
-        putString(KeyDashboardTemplate, state.dashboardLayout.template.name)
+        putString(KeyDashboardTemplate, state.dashboardLayout.selectedColumns?.let { "columns-$it" } ?: state.dashboardLayout.template.name)
         putString(KeyDashboardFields, state.dashboardLayout.encodeDashboardItems())
     }
-}
 
 internal fun Instant.toPauseInterval(endTime: Instant): ActivityPauseInterval? =
     takeIf { it.isBefore(endTime) }?.let { startTime ->
@@ -332,6 +360,7 @@ private fun SharedPreferences.restoreDashboardLayout(): ActivityRecordingDashboa
         .decodeDashboardItems()
     return ActivityRecordingDashboardLayout(
         template = template,
+        selectedColumns = getString(KeyDashboardTemplate, null)?.removePrefix("columns-")?.toIntOrNull()?.takeIf { it in 2..4 },
         fields = items.map { it.first },
         sizes = items.mapNotNull { (field, size) -> size?.let { field to it } }.toMap(),
     ).normalized()
@@ -423,3 +452,5 @@ internal fun String.decodeRoutePoints(): List<ExerciseRoutePoint> =
 
 private fun Long.toInstantOrNull(): Instant? =
     takeIf { it != MissingLong }?.let(Instant::ofEpochMilli)
+
+private const val KeyInactivityFinishMinutes = "inactivity_finish_minutes"

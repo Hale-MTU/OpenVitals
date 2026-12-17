@@ -99,6 +99,28 @@ class ActivityRecordingAcceptedLocationTest {
         recordingPreferences = prefs,
     )
 
+    @Test fun `the first fix after a pause begins a separate leg even with route gaps off`() {
+        val beforePause = point(seconds = 10, altitudeMeters = 0.0)
+        val active = recording(points = listOf(beforePause)).copy(motionPauseEnabled = true)
+        val resumed = active.pausedFor(ActivityRecordingPauseReason.MOTION, start.plusSeconds(11))
+            .resumedAt(start.plusSeconds(25))
+        val pausedFix = point(seconds = 20, latMilliDegrees = 1.0, altitudeMeters = 100.0)
+        assertEquals(resumed, accept(resumed, pausedFix))
+
+        val newAnchor = point(seconds = 26, latMilliDegrees = 1.0, altitudeMeters = 100.0)
+        val first = accept(resumed, newAnchor)
+        assertEquals(listOf(beforePause, newAnchor), first.points)
+        assertEquals(listOf(1), first.routeBreakIndexes)
+        assertEquals(0.0, first.distanceMeters, 0.0)
+        assertEquals(0.0, first.elevationGainedMeters, 0.0)
+        assertEquals(0.0, first.currentSpeedMetersPerSecond, 0.0)
+
+        val second = accept(first, point(seconds = 30, latMilliDegrees = 1.1, altitudeMeters = 103.0))
+        assertEquals(0.1 * metersPerMilliDegreeLat, second.distanceMeters, 0.1)
+        assertEquals(3.0, second.elevationGainedMeters, 0.0)
+        assertEquals(listOf(1), second.routeBreakIndexes)
+    }
+
     @Test fun `the first fix opens the route but banks no distance or speed`() {
         val result = accept(recording(), point(seconds = 0))
 
@@ -218,6 +240,20 @@ class ActivityRecordingAcceptedLocationTest {
 
         assertEquals(20_000L, result.totalIdleMillis)
         assertEquals(start.plusSeconds(30), result.lastMovementAt)
+    }
+
+    @Test fun `the first resumed fix banks prior idle and resets the idle baseline`() {
+        val idlePreferences = preferences.copy(autoIdleEnabled = true)
+        for (points in listOf(emptyList(), listOf(point(10)))) {
+            val resumed = recording(points = points, autoIdleEnabled = true)
+                .pausedFor(ActivityRecordingPauseReason.MANUAL, start.plusSeconds(11))
+                .resumedAt(start.plusSeconds(60))
+            val first = accept(resumed, point(73, latMilliDegrees = 1.0), prefs = idlePreferences)
+            assertEquals(3_000L, first.totalIdleMillis)
+            assertEquals(start.plusSeconds(73), first.lastMovementAt)
+            val second = accept(first, point(75, latMilliDegrees = 1.1), prefs = idlePreferences)
+            assertEquals(3_000L, second.totalIdleMillis)
+        }
     }
 
     @Test fun `moving again inside the timeout accrues no idle at all`() {

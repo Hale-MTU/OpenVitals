@@ -25,7 +25,7 @@ class ActivityRecordingServiceRulesTest {
     private val off = plan(location = false, pressure = false, sensor = RecordingSensorUse.OFF)
 
     @Test
-    fun `nothing runs unless the state is recording`() {
+    fun `nothing runs during manual pause rest or idle`() {
         ActivityRecordingStatus.entries
             .filter { it != ActivityRecordingStatus.RECORDING }
             .forEach { status ->
@@ -33,6 +33,44 @@ class ActivityRecordingServiceRulesTest {
                     assertEquals("$status $kind", off, recordingSensorPlan(status, kind, run))
                 }
             }
+    }
+
+    @Test
+    fun `only GPS stays registered during a motion pause`() {
+        val paused = ActivityRecordingStatus.PAUSED
+        val gps = ActivityRecordingKind.GPS_ROUTE
+        assertEquals(plan(true, false, RecordingSensorUse.OFF),
+            recordingSensorPlan(paused, gps, run, ActivityRecordingPauseReason.MOTION))
+        assertEquals(off, recordingSensorPlan(paused, gps, run, ActivityRecordingPauseReason.MANUAL))
+        assertEquals(off, recordingSensorPlan(paused, ActivityRecordingKind.TIMED, run, ActivityRecordingPauseReason.MOTION))
+    }
+
+    @Test
+    fun `stale resume cannot request foreground GPS and a refused promotion cannot resume`() {
+        val paused = ActivityRecordingState(
+            status = ActivityRecordingStatus.PAUSED,
+            pauseReason = ActivityRecordingPauseReason.MANUAL,
+            motionPauseEnabled = true,
+        )
+        var preparations = 0
+        var resumes = 0
+        fun request(generation: Long, foregroundReady: Boolean) {
+            paused.resumeMotionIfCurrent(
+                requestedGeneration = generation,
+                pauseGeneration = 12L,
+                prepareForegroundGps = { preparations++; foregroundReady },
+                resume = { resumes++ },
+            )
+        }
+        request(generation = 11L, foregroundReady = true)
+        assertEquals(0, preparations)
+        assertEquals(0, resumes)
+        request(generation = 12L, foregroundReady = false)
+        assertEquals(1, preparations)
+        assertEquals(0, resumes)
+        request(generation = 12L, foregroundReady = true)
+        assertEquals(2, preparations)
+        assertEquals(1, resumes)
     }
 
     @Test

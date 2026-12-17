@@ -80,6 +80,7 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 - Export or share any workout's metrics without its GPS route, as TCX or FIT (with heart-rate, speed and cadence samples) or CSV.
 - View activity segments, laps, repetitions, and set information where available.
 - Configure the activity recording dashboard, use Focus mode, keep the screen awake while recording, and monitor heart rate for supported strength and repetition training recordings.
+- Opt in to [automatic pause and resume](docs/features/activity-recording.md#auto-pause-and-resume) for GPS walks, runs, and rides recorded on your phone.
 
 ### Cardio Load
 

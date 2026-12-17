@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.data.repository
 
+import tech.mmarca.openvitals.domain.preferences.RecordingSportSnapshot
+
 import android.util.Log
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
@@ -46,6 +48,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
@@ -331,6 +335,9 @@ class ActivityRepositoryImpl @Inject constructor(
 
     private fun ExerciseData.withPreferredDistance(): ExerciseData =
         if (sessionDistancePreferences?.preferRouteDistance == true) withRouteDistance() else this
+
+    override suspend fun workoutSport(workout: ExerciseData): RecordingSportSnapshot? =
+        withContext(Dispatchers.IO) { workout.clientRecordId?.takeIf { workout.isOwnEntry }?.let(hc.workoutSportStore::read) }
 
     override suspend fun loadWorkout(id: String): ExerciseData? {
         val granted = grantedPermissionsIfAvailable()

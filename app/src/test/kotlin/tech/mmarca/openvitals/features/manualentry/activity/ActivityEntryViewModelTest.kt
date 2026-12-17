@@ -36,6 +36,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.abs
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -97,6 +98,28 @@ class ActivityEntryViewModelTest {
         assertEquals("Easy effort", request.notes)
         assertEquals(10_500.0, request.distanceMeters ?: 0.0, 0.001)
         assertTrue(request.startTime.isBefore(request.endTime))
+    }
+
+    @Test fun `route validation uses recorded instants when untouched form text is from another zone`() {
+        val start = Instant.parse("2026-05-26T10:00:00Z")
+        val end = start.plusSeconds(60)
+        val differentLocal = start.plusSeconds(8 * 3600).atZone(ZoneId.systemDefault())
+        val date = differentLocal.toLocalDate().toString()
+        val time = TimeFormatter.format(differentLocal.toLocalTime())
+        val state = ActivityEntryUiState(
+            editRecordId = "saved-workout", startDateText = date, startTimeText = time, durationMinutesText = "1",
+            recordedActivityTiming = RecordedActivityTiming(start, end, date, time, "1"),
+            importedRoute = RouteFileImport(
+                fileName = null, points = listOf(routePoint(start), routePoint(start.plusSeconds(30))),
+                distanceMeters = 0.0, elevationGainedMeters = 0.0, startTime = start, endTime = end,
+                hasRecordedTimestamps = true,
+            ),
+        )
+        val units = ActivityEntryUnits.uniform(UnitSystem.METRIC)
+
+        assertEquals(start, buildWriteRequest(state, units)?.startTime)
+        assertTrue(ActivityEntryValidationError.START_TIME_AFTER_ROUTE_START in
+            validateActivityEntry(state.copy(durationMinutesText = "2"), units))
     }
 
     @Test fun `buildWriteRequest combines selected feeling and notes`() {
@@ -849,7 +872,7 @@ class ActivityEntryViewModelTest {
                             exerciseType = ExerciseSegment.EXERCISE_SEGMENT_TYPE_RUNNING,
                             exercisePhase = androidx.health.connect.client.records.PlannedExerciseStep.EXERCISE_PHASE_ACTIVE,
                             description = null,
-                            completion = PlannedExerciseCompletion.DurationSeconds(600),
+                            completion = PlannedExerciseCompletion.DistanceAndDuration(1_000.0, 600),
                         ),
                     ),
                 ),
@@ -869,13 +892,14 @@ class ActivityEntryViewModelTest {
 
         assertEquals(ActivityEntryMode.MANUAL, vm.uiState.value.mode)
         assertNull(vm.uiState.value.guidedPlan)
+        assertNull(vm.uiState.value.entryError)
         assertEquals("run-plan", vm.uiState.value.linkedPlan?.id)
     }
 
     @Test fun `a finished plan run lands in the form with its exercises and the plan linked`() = runTest {
         val start = Instant.parse("2026-05-27T09:45:00Z")
         val recorder = recorderMock()
-        every { recorder.finishRecording() } returns ActivityRecordingSnapshot(
+        coEvery { recorder.finishRecording() } returns ActivityRecordingSnapshot(
             exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_CALISTHENICS,
             recordingKind = ActivityRecordingKind.REPETITION,
             activityTypeId = "calisthenics",
@@ -1050,7 +1074,7 @@ class ActivityEntryViewModelTest {
         val prefs = activityPrefs()
         val start = Instant.parse("2026-05-26T08:30:00Z")
         val recorder = recorderMock()
-        every { recorder.finishRecording() } returns ActivityRecordingSnapshot(
+        coEvery { recorder.finishRecording() } returns ActivityRecordingSnapshot(
             exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
             startTime = start,
             endTime = start.plusSeconds(30 * 60),
@@ -1083,7 +1107,7 @@ class ActivityEntryViewModelTest {
     @Test fun `a recording without a weight in the body profile is not estimated, and says so`() = runTest {
         val start = Instant.parse("2026-05-26T08:30:00Z")
         val recorder = recorderMock()
-        every { recorder.finishRecording() } returns ActivityRecordingSnapshot(
+        coEvery { recorder.finishRecording() } returns ActivityRecordingSnapshot(
             exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
             startTime = start,
             endTime = start.plusSeconds(30 * 60),
@@ -1116,7 +1140,7 @@ class ActivityEntryViewModelTest {
         val repo = activityRepo(canWrite = true)
         val start = Instant.parse("2026-05-26T08:30:00Z")
         val recorder = recorderMock()
-        every { recorder.finishRecording() } returns ActivityRecordingSnapshot(
+        coEvery { recorder.finishRecording() } returns ActivityRecordingSnapshot(
             exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY,
             recordingKind = ActivityRecordingKind.TIMED,
             activityTypeId = "stationary_bike",
@@ -1146,7 +1170,7 @@ class ActivityEntryViewModelTest {
         val draftStore = ActivityRecordingDraftStore()
         val start = Instant.parse("2026-05-26T08:30:00Z")
         val recorder = recorderMock()
-        every { recorder.finishRecording() } returns unsavedRecording(start)
+        coEvery { recorder.finishRecording() } returns unsavedRecording(start)
         val firstVm = ActivityEntryViewModel(
             repository = repo,
             activityRecorder = recorder,
@@ -1174,11 +1198,51 @@ class ActivityEntryViewModelTest {
         assertTrue(restoredVm.uiState.value.isRecordingDraft)
     }
 
+    @Test fun `a screen reopened during finish waits for publication before restoring the review`() = runTest {
+        val start = Instant.parse("2026-05-26T08:30:00Z")
+        val snapshot = unsavedRecording(start)
+        val units = ActivityEntryUnits.uniform(UnitSystem.METRIC)
+        val recording = MutableStateFlow(ActivityRecordingState())
+        val recorder = recorderMock(state = recording)
+        val allowPublish = CompletableDeferred<Unit>()
+        var published = false
+        coEvery { recorder.finishRecording() } coAnswers {
+            recording.value = ActivityRecordingState(finishStatus = ActivityRecordingFinishStatus.WRITING)
+            allowPublish.await()
+            published = true
+            recording.value = ActivityRecordingState()
+            snapshot
+        }
+        every { recorder.finishedRecording() } answers { snapshot.takeIf { published } }
+        val first = recordingViewModel(recorder)
+        first.startGpsRecording()
+        first.finishGpsRecording(units)
+        assertFalse(first.uiState.value.isRecordingDraft)
+        verify(exactly = 1) { recorder.finishedRecording() }
+
+        val reopened = ActivityEntryViewModel(
+            repository = activityRepo(canWrite = true),
+            activityRecorder = recorder,
+            launchMode = tech.mmarca.openvitals.navigation.Screen.ActivityEntryMode.MANUAL,
+        )
+        assertFalse(reopened.uiState.value.isRecordingDraft)
+        verify(exactly = 1) { recorder.finishedRecording() }
+        first.finishGpsRecording(units)
+        coVerify(exactly = 1) { recorder.finishRecording() }
+
+        allowPublish.complete(Unit)
+        advanceUntilIdle()
+
+        assertTrue(first.uiState.value.isRecordingDraft)
+        assertTrue(reopened.uiState.value.isRecordingDraft)
+        assertEquals(ActivityEntryMode.ROUTE_IMPORT, reopened.uiState.value.mode)
+    }
+
     @Test fun `after the process is killed the review form comes back from the recording kept on disk`() = runTest {
         val repo = activityRepo(canWrite = true)
         val start = Instant.parse("2026-05-26T08:30:00Z")
         val recorder = recorderMock()
-        every { recorder.finishedRecording() } returns unsavedRecording(start)
+        every { recorder.finishedRecording() } returns unsavedRecording(start).copy(planId = "outdoor-plan", planTitle = "Intervals")
 
         // A fresh process: the in-memory draft store is empty.
         val vm = ActivityEntryViewModel(
@@ -1192,13 +1256,14 @@ class ActivityEntryViewModelTest {
         assertTrue(vm.uiState.value.isRecordingDraft)
         assertEquals(ActivityEntryMode.ROUTE_IMPORT, vm.uiState.value.mode)
         assertEquals("1.2", vm.uiState.value.distanceText)
+        assertEquals(ActivityLinkedPlan("outdoor-plan", "Intervals"), vm.uiState.value.linkedPlan)
     }
 
     @Test fun `finished walking route recording keeps recorded steps`() = runTest {
         val repo = activityRepo(canWrite = true)
         val start = Instant.parse("2026-05-26T08:30:00Z")
         val recorder = recorderMock()
-        every { recorder.finishRecording() } returns ActivityRecordingSnapshot(
+        coEvery { recorder.finishRecording() } returns ActivityRecordingSnapshot(
             exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_WALKING,
             activityTypeId = DefaultActivityEntryTypes.first {
                 it.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_WALKING
@@ -1239,7 +1304,7 @@ class ActivityEntryViewModelTest {
         val elevationPrefs = mockk<PreferencesRepository> { every { elevationCorrectionEnabled } returns true }
         val start = Instant.parse("2026-05-26T08:30:00Z")
         val recorder = recorderMock()
-        every { recorder.finishRecording() } returns ActivityRecordingSnapshot(
+        coEvery { recorder.finishRecording() } returns ActivityRecordingSnapshot(
             exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_WALKING,
             startTime = start,
             endTime = start.plusSeconds(30 * 60),
@@ -1275,7 +1340,7 @@ class ActivityEntryViewModelTest {
         val draftStore = ActivityRecordingDraftStore()
         val start = Instant.parse("2026-05-26T08:30:00Z")
         val recorder = recorderMock()
-        every { recorder.finishRecording() } returns ActivityRecordingSnapshot(
+        coEvery { recorder.finishRecording() } returns ActivityRecordingSnapshot(
             exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
             startTime = start,
             endTime = start.plusSeconds(30 * 60),
@@ -1313,7 +1378,7 @@ class ActivityEntryViewModelTest {
         val draftStore = ActivityRecordingDraftStore()
         val start = Instant.parse("2026-05-26T08:30:00Z")
         val recorder = recorderMock()
-        every { recorder.finishRecording() } returns unsavedRecording(start)
+        coEvery { recorder.finishRecording() } returns unsavedRecording(start)
         val vm = ActivityEntryViewModel(
             repository = repo,
             activityRecorder = recorder,
@@ -1767,9 +1832,9 @@ class ActivityEntryViewModelTest {
         assertFalse(ActivityFormMetric.WHEELCHAIR_PUSHES in edited)
     }
 
-    @Test fun `editing a recovery test keeps the mark where the effort stopped`() = runTest {
+    @Test fun `a title-only edit keeps the exact workout bounds and recovery mark`() = runTest {
         // The trailing REST segment is what puts the session on the recovery screen.
-        val start = Instant.parse("2026-05-26T08:30:00Z")
+        val start = Instant.parse("2026-05-26T08:30:29Z")
         val effortEnded = start.plusSeconds(40 * 60)
         val workout = ExerciseData(
             id = "activity-id",
@@ -1793,28 +1858,32 @@ class ActivityEntryViewModelTest {
         coEvery { repo.updateActivityEntry(any(), any()) } returns Unit
         val vm = ActivityEntryViewModel(
             repository = repo,
-            // The save reads the form's times in the system zone, so the form must be filled in it too.
             clock = Clock.fixed(start, ZoneId.systemDefault()),
             editActivityId = "activity-id",
         )
+        val units = ActivityEntryUnits.uniform(UnitSystem.METRIC)
         advanceUntilIdle()
-        vm.loadEditEntry(ActivityEntryUnits.uniform(UnitSystem.METRIC))
+        vm.loadEditEntry(units)
         advanceUntilIdle()
 
         vm.updateTitle("Recovery test, evening")
-        vm.addEntry(ActivityEntryUnits.uniform(UnitSystem.METRIC))
+        vm.addEntry(units)
         advanceUntilIdle()
 
         coVerify {
             repo.updateActivityEntry(
                 "activity-id",
                 match<ActivityWriteRequest> { request ->
-                    request.exerciseSegments.any {
-                        it.segmentType == ExerciseSegment.EXERCISE_SEGMENT_TYPE_REST && it.startTime == effortEnded
-                    }
+                    request.startTime == workout.startTime && request.endTime == workout.endTime &&
+                        request.exerciseSegments.any {
+                            it.segmentType == ExerciseSegment.EXERCISE_SEGMENT_TYPE_REST && it.startTime == effortEnded
+                        }
                 },
             )
         }
+        vm.updateDurationMinutes("46")
+        val retimed = requireNotNull(buildWriteRequest(vm.uiState.value, units))
+        assertEquals(start.minusSeconds(29).plusSeconds(46 * 60), retimed.endTime)
     }
 
     @Test fun `the route import runs and returns to rest`() = runTest {
@@ -1993,8 +2062,10 @@ class ActivityEntryViewModelTest {
         state: MutableStateFlow<ActivityRecordingState> = MutableStateFlow(ActivityRecordingState()),
     ) = mockk<ActivityRecordingController>().also { recorder ->
         every { recorder.finishedRecording() } returns null
+        every { recorder.hasUnreviewedRecording() } returns false
         every { recorder.clearFinishedRecording() } just Runs
         every { recorder.state } returns state
+        every { recorder.speechSilenced } returns MutableStateFlow(false)
         every { recorder.coMapsNavigation } returns
             MutableStateFlow<CoMapsNavigationState>(CoMapsNavigationState.Disabled)
         every { recorder.coMapsRoute } returns MutableStateFlow<CoMapsRoutePolyline?>(null)
@@ -2020,7 +2091,7 @@ class ActivityEntryViewModelTest {
             state.value = ActivityRecordingState(status = ActivityRecordingStatus.RECORDING)
             true
         }
-        every { recorder.finishRecording() } returns null
+        coEvery { recorder.finishRecording() } returns null
     }
 
     private fun recordingViewModel(recorder: ActivityRecordingController) =
@@ -2044,6 +2115,44 @@ class ActivityEntryViewModelTest {
         verify(exactly = 1) { recorder.startRecording(any(), any(), any(), any()) }
         // The controller's session is what the screen shows.
         assertEquals(ActivityRecordingStatus.RECORDING, recorder.state.value.status)
+    }
+
+    @Test fun `targeted recorder setup selects the requested activity without starting`() = runTest {
+        val recorder = recorderMock()
+        val vm = ActivityEntryViewModel(
+            repository = activityRepo(canWrite = true),
+            activityRecorder = recorder,
+            launchMode = tech.mmarca.openvitals.navigation.Screen.ActivityEntryMode.RECORD,
+            launchActivityTypeId = "stationary_bike",
+        )
+        advanceUntilIdle()
+        assertEquals(ActivityEntryMode.RECORDING, vm.uiState.value.mode)
+        assertEquals("stationary_bike", vm.uiState.value.selectedActivityType.id)
+        assertFalse(recorder.state.value.isActive)
+        verify(exactly = 0) { recorder.startRecording(any(), any(), any(), any()) }
+    }
+
+    @Test fun `a finished recorder session opens review and a new setup cannot replace the draft`() = runTest {
+        val live = MutableStateFlow(ActivityRecordingState(status = ActivityRecordingStatus.RECORDING))
+        val recorder = recorderMock(state = live)
+        val vm = recordingViewModel(recorder)
+        advanceUntilIdle()
+        every { recorder.hasUnreviewedRecording() } returns true
+        every { recorder.finishedRecording() } returns ActivityRecordingSnapshot(
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+            startTime = Instant.parse("2026-04-04T08:00:00Z"),
+            endTime = Instant.parse("2026-04-04T08:10:00Z"),
+            points = emptyList(),
+            pauseIntervals = emptyList(),
+            distanceMeters = 500.0,
+            elevationGainedMeters = 0.0,
+        )
+        live.value = ActivityRecordingState()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.isRecordingDraft)
+        vm.prepareGpsRecording()
+        assertTrue(vm.uiState.value.isRecordingDraft)
+        verify(exactly = 0) { recorder.clearFinishedRecording() }
     }
 
     @Test fun `a refused start fails with the reason the service gave`() = runTest {
@@ -2146,6 +2255,7 @@ class ActivityEntryViewModelTest {
         loadWorkoutFailure: Throwable? = null,
     ): ActivityRepository =
         mockk<ActivityRepository>().also { repo ->
+            coEvery { repo.workoutSport(any()) } returns null
             every { repo.activityWritePermissions() } returns ActivityWritePermissions
             every { repo.activityWritePermissions(any(), any(), any(), any(), any()) } returns ActivityWritePermissions
             every { repo.activityWritePermissions(any<ActivityWriteRequest>()) } returns ActivityWritePermissions

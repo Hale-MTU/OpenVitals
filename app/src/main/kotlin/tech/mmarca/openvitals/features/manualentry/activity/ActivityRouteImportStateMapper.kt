@@ -11,9 +11,10 @@ internal fun ActivityEntryUiState.withRouteImport(
     units: ActivityEntryUnits,
     clock: Clock,
     calorieContext: CalorieEstimateContext,
+    recordedType: ActivityEntryType? = null,
 ): ActivityEntryUiState {
     val start = routeImport.startTime.atZone(clock.zone)
-    val selectedActivityType = inferActivityType(routeImport, selectedActivityType)
+    val selectedActivityType = recordedType ?: inferActivityType(routeImport, selectedActivityType)
     val routeDurationMinutes = if (routeImport.hasImportedTimeRange) {
         val routeDurationSeconds = Duration.between(routeImport.startTime, routeImport.endTime).seconds.coerceAtLeast(1)
         val durationSecondsForDisplay = if (routeImport.points.isNotEmpty() && routeImport.hasRecordedTimestamps) {

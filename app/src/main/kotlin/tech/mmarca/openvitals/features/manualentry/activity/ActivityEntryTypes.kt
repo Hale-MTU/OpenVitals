@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.manualentry.activity
 
+import tech.mmarca.openvitals.domain.preferences.RecordingSportSnapshot
+
 import tech.mmarca.openvitals.features.manualentry.*
 import tech.mmarca.openvitals.features.manualentry.activity.*
 import tech.mmarca.openvitals.features.manualentry.activity.recording.*
@@ -48,6 +50,7 @@ data class ActivityEntryType(
     val segmentType: Int? = null,
     val defaultTitle: String? = null,
     val repetitionUnit: ActivityRepetitionUnit? = null,
+    val customSport: RecordingSportSnapshot? = null,
 )
 
 val ActivityEntryType.supportsLiveRecording: Boolean

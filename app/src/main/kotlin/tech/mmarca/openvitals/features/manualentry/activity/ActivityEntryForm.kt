@@ -106,7 +106,9 @@ internal fun ActivityEntryCard(
             }
 
             ActivityTypeSelector(
-                types = if (state.importedRoute?.points?.isNotEmpty() == true) {
+                types = if (isEditMode && state.selectedActivityType.customSport != null) {
+                    listOf(state.selectedActivityType)
+                } else if (state.importedRoute?.points?.isNotEmpty() == true) {
                     state.activityTypes.filter { it.supportsGpsRoute }
                 } else {
                     state.activityTypes

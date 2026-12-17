@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,10 +19,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import javax.inject.Provider
 import tech.mmarca.openvitals.features.dashboard.DashboardWidgetId
+import tech.mmarca.openvitals.features.manualentry.activity.ActivityEntryType
+import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingController
+import tech.mmarca.openvitals.features.manualentry.activity.recording.LocalRecordingAction
+import tech.mmarca.openvitals.features.manualentry.activity.recording.LocalRecordingActivityTypeExtra
+import tech.mmarca.openvitals.features.manualentry.activity.recording.LocalRecordingConfirmation
+import tech.mmarca.openvitals.features.manualentry.activity.recording.LocalRecordingConsent
+import tech.mmarca.openvitals.features.manualentry.activity.recording.localRecordingAction
+import tech.mmarca.openvitals.features.manualentry.activity.recording.localRecordingActivityType
+import tech.mmarca.openvitals.features.manualentry.activity.recording.recorderDeviceUnlocked
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
@@ -53,6 +65,11 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var unitFormatter: UnitFormatter
     @Inject lateinit var dateTimeFormatterProvider: DateTimeFormatterProvider
 
+    @Inject lateinit var activityRecorder: Provider<ActivityRecordingController>
+
+    private data class PendingRecordingControl(val consent: LocalRecordingConsent, val type: ActivityEntryType?)
+    private var pendingRecordingControl by mutableStateOf<PendingRecordingControl?>(null)
+
     private var nextRouteImportRequestId = 0L
     private var routeImportRequest by mutableStateOf<ExternalRouteImportRequest?>(null)
     private var externalNavigationRoute by mutableStateOf<String?>(null)
@@ -69,13 +86,13 @@ class MainActivity : AppCompatActivity() {
         // pushed a second copy of a widget's screen, and re-ran a file import over the user's
         // edits and their unsaved recording draft.
         if (savedInstanceState == null) {
-            updateRouteImportRequest(intent)
-            updateExternalNavigationRoute(intent)
+            handleEntryIntent(intent)
         }
 
         setContent {
             val appThemeMode by preferencesRepository.appThemeModeFlow.collectAsStateWithLifecycle()
             val dynamicColor by preferencesRepository.dynamicColorFlow.collectAsStateWithLifecycle()
+            val appLockEnabled by preferencesRepository.appLockEnabledFlow.collectAsStateWithLifecycle()
             val blockScreenshots by screenshotPreferences.blockScreenshotsFlow.collectAsStateWithLifecycle()
             val appDarkTheme = appThemeMode.isDarkTheme(isSystemInDarkTheme())
 
@@ -131,7 +148,19 @@ class MainActivity : AppCompatActivity() {
                     // Where each screen declares what it wants in the app bar.
                     LocalAppBarState provides rememberedAppBarState,
                 ) {
-                    AppLockGate(enabled = preferencesRepository.appLockEnabled) {
+                    AppLockGate(
+                        enabled = appLockEnabled,
+                        unlockedOverlay = {
+                            pendingRecordingControl?.let { request ->
+                                LocalRecordingConfirmation(
+                                    request.consent.action,
+                                    request.type?.labelRes,
+                                    onConfirm = { confirmRecordingControl(request) },
+                                    onCancel = ::cancelRecordingControl,
+                                )
+                            }
+                        },
+                    ) {
                         AppNavigation(
                             unitFormatter = unitFormatter,
                             dateTimeFormatterProvider = dateTimeFormatterProvider,
@@ -164,8 +193,63 @@ class MainActivity : AppCompatActivity() {
         if (redirectHealthConnectOnboardingIfNeeded(intent)) {
             return
         }
-        updateRouteImportRequest(intent)
-        updateExternalNavigationRoute(intent)
+        handleEntryIntent(intent)
+    }
+
+    override fun onStop() {
+        cancelRecordingControl()
+        super.onStop()
+    }
+
+    private fun handleEntryIntent(intent: Intent) {
+        cancelRecordingControl()
+        val action = intent.localRecordingAction
+        if (action == null) {
+            updateRouteImportRequest(intent)
+            updateExternalNavigationRoute(intent)
+            return
+        }
+        if (!recorderDeviceUnlocked() || !preferencesRepository.activityRecordingPreferences().localControlEnabled) return
+        val type = if (action == LocalRecordingAction.START) {
+            runCatching { intent.getStringExtra(LocalRecordingActivityTypeExtra) }.getOrNull()
+                ?.let(::localRecordingActivityType) ?: return
+        } else null
+        val recorder = activityRecorder.get()
+        if (!recorder.allowsLocalControl(action)) return
+        pendingRecordingControl = PendingRecordingControl(
+            LocalRecordingConsent(action, recorder.controlToken, SystemClock.elapsedRealtime()),
+            type,
+        )
+    }
+
+    private fun confirmRecordingControl(request: PendingRecordingControl) {
+        if (pendingRecordingControl !== request) return
+        pendingRecordingControl = null
+        val recorder = activityRecorder.get()
+        val action = request.consent.action
+        if (!request.consent.confirm(
+                enabled = preferencesRepository.activityRecordingPreferences().localControlEnabled,
+                unlocked = recorderDeviceUnlocked() && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED),
+                currentToken = recorder.controlToken,
+                nowMillis = SystemClock.elapsedRealtime(),
+            ) || !recorder.allowsLocalControl(action)
+        ) return
+        when (action) {
+            LocalRecordingAction.START -> externalNavigationRoute = Screen.ActivityEntry.createRoute(
+                mode = Screen.ActivityEntryMode.RECORD,
+                activityTypeId = checkNotNull(request.type).id,
+            )
+            LocalRecordingAction.FINISH -> {
+                recorder.finishForReview()
+                externalNavigationRoute = Screen.ActivityEntry.createRoute()
+            }
+            LocalRecordingAction.MARKER -> recorder.addLocalControlMarker()
+        }
+    }
+
+    private fun cancelRecordingControl() {
+        pendingRecordingControl?.consent?.cancel()
+        pendingRecordingControl = null
     }
 
     private fun redirectHealthConnectOnboardingIfNeeded(intent: Intent?): Boolean {

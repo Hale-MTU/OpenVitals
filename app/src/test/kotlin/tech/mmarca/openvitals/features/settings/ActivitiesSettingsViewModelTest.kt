@@ -269,6 +269,7 @@ class ActivitiesSettingsViewModelTest {
             every { prefs.stepDistanceBackfillEnabled = any() } just runs
             every { prefs.strideLengthMeters } returns 0.7
             every { prefs.strideLengthMeters = any() } just runs
+            every { prefs.recordingSports() } returns emptyList()
             every { prefs.activityRecordingPreferences() } returns ActivityRecordingPreferences()
             every { prefs.setActivityRecordingPreferences(any()) } just runs
             every { prefs.elevationCorrectionEnabled } returns true

@@ -325,7 +325,7 @@ internal fun availableRecordingDashboardFields(
         add(ActivityRecordingDashboardField.MAX_SPEED)
         add(ActivityRecordingDashboardField.ELEVATION_GAIN)
         add(ActivityRecordingDashboardField.POWER)
-        if (activityEntryTypeById(state.activityTypeId)?.supportsStepCounting == true) {
+        if (state.resolvedActivityType()?.supportsStepCounting == true) {
             add(ActivityRecordingDashboardField.STEPS)
         }
         if (coMapsGuidance) {
@@ -367,15 +367,15 @@ internal fun RecordingDashboardGrid(
     val gridItems = normalizedLayout.items.filter { it.field in stats }
     if (gridItems.isEmpty()) return
 
-    val spacing = if (normalizedLayout.template == ActivityRecordingDashboardTemplate.THREE_BY_FOUR) {
+    val spacing = if (normalizedLayout.grid.columns == 3) {
         8.dp
     } else {
         10.dp
     }
-    val cellHeight = when (normalizedLayout.template) {
-        ActivityRecordingDashboardTemplate.LARGE_TOP -> 78.dp
-        ActivityRecordingDashboardTemplate.TWO_BY_FOUR -> 96.dp
-        ActivityRecordingDashboardTemplate.THREE_BY_FOUR -> 86.dp
+    val cellHeight = when (normalizedLayout.grid.columns) {
+        2 -> 96.dp
+        3 -> 86.dp
+        else -> 78.dp
     }
     val latestLayout = rememberUpdatedState(normalizedLayout)
     val latestOnUpdateLayout = rememberUpdatedState(onUpdateLayout)
@@ -389,10 +389,10 @@ internal fun RecordingDashboardGrid(
     }
     val lazyGridRows = recordingDashboardLazyGridRows(
         items = gridItems,
-        columns = normalizedLayout.template.columns,
+        columns = normalizedLayout.grid.columns,
     )
     val measuredRows = if (fillHeight) {
-        maxOf(normalizedLayout.template.rows, lazyGridRows)
+        maxOf(normalizedLayout.grid.rows, lazyGridRows)
     } else {
         lazyGridRows
     }
@@ -417,7 +417,7 @@ internal fun RecordingDashboardGrid(
         }
 
         LazyVerticalGrid(
-            columns = GridCells.Fixed(normalizedLayout.template.columns),
+            columns = GridCells.Fixed(normalizedLayout.grid.columns),
             state = lazyGridState,
             userScrollEnabled = false,
             modifier = Modifier
@@ -436,7 +436,7 @@ internal fun RecordingDashboardGrid(
                 val field = item.field
                 val stat = stats[field] ?: return@itemsIndexed
                 val index = normalizedLayout.fields.indexOf(field)
-                val rowSpan = item.size.rowSpan.coerceIn(1, normalizedLayout.template.rows)
+                val rowSpan = item.size.rowSpan.coerceIn(1, normalizedLayout.grid.rows)
                 ReorderableItem(
                     state = reorderableState,
                     key = field,
@@ -450,6 +450,7 @@ internal fun RecordingDashboardGrid(
                     ) {
                     RecordingDashboardTile(
                         field = field,
+                        grid = normalizedLayout.grid,
                         stat = stat,
                         size = item.size,
                         emphasized = item.size.hasRoomyMetricText(),
@@ -500,6 +501,7 @@ internal fun RecordingDashboardTile(
     onMovePrevious: (() -> Unit)?,
     onMoveNext: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    grid: ActivityRecordingDashboardTemplate = ActivityRecordingDashboardTemplate.LARGE_TOP,
 ) {
     val wiggleRotation = if (isEditingDashboard && loopingMotionAllowed()) {
         val wiggleTransition = rememberInfiniteTransition(label = "RecordingDashboardWiggle")
@@ -554,10 +556,10 @@ internal fun RecordingDashboardTile(
                         }
                     )
                 }
-                if (size.canGrow()) {
+                if (size.canGrow(grid)) {
                     add(
                         CustomAccessibilityAction(growLabel) {
-                            onResize(size.nextSize())
+                            onResize(size.nextSize(grid))
                             true
                         }
                     )
@@ -629,6 +631,7 @@ internal fun RecordingDashboardTile(
                     .padding(6.dp),
                 onResize = onResize,
                 latestSize = { latestSize.value },
+                grid = grid,
             )
         }
     }
@@ -639,12 +642,13 @@ internal fun RecordingDashboardResizeHandle(
     onResize: (ActivityRecordingDashboardItemSize) -> Unit,
     latestSize: () -> ActivityRecordingDashboardItemSize,
     modifier: Modifier = Modifier,
+    grid: ActivityRecordingDashboardTemplate = ActivityRecordingDashboardTemplate.LARGE_TOP,
 ) {
     val handleColor = MaterialTheme.colorScheme.primary
     Box(
         modifier = modifier
             .size(38.dp)
-            .pointerInput(Unit) {
+            .pointerInput(grid) {
                 var dragStartSize = ActivityRecordingDashboardItemSize.SMALL
                 var appliedSize = ActivityRecordingDashboardItemSize.SMALL
                 var dragOffset = Offset.Zero
@@ -660,6 +664,7 @@ internal fun RecordingDashboardResizeHandle(
                         val targetSize = dragStartSize.sizeForResizeDrag(
                             dragOffset = dragOffset,
                             stepPx = RecordingDashboardResizeStep.toPx(),
+                            grid = grid,
                         )
                         if (targetSize != appliedSize) {
                             appliedSize = targetSize
@@ -812,7 +817,7 @@ internal fun ActivityRecordingDashboardLayout.withMovedFieldToTarget(
     val fromIndex = fields.indexOf(field)
     val targetIndex = fields.indexOf(targetField)
     if (fromIndex == -1 || targetIndex == -1 || fromIndex == targetIndex) return this
-    return copy(fields = fields.move(fromIndex, targetIndex)).normalized()
+    return copy(fields = fields.move(fromIndex, targetIndex)).normalized().takeIf { it.fields.size == fields.size } ?: this
 }
 
 internal fun ActivityRecordingDashboardLayout.withRemovedField(
@@ -833,14 +838,14 @@ internal fun ActivityRecordingDashboardLayout.withAddedField(
         fields = fields + field,
         sizes = sizes - field,
     ).normalized()
-    return if (field in updated.fields) updated else this
+    return if (updated.fields.size == fields.size + 1) updated else this
 }
 
-internal fun ActivityRecordingDashboardItemSize.nextSize(): ActivityRecordingDashboardItemSize =
-    if (columnSpan < ActivityRecordingDashboardTemplate.LARGE_TOP.columns) {
+internal fun ActivityRecordingDashboardItemSize.nextSize(grid: ActivityRecordingDashboardTemplate = ActivityRecordingDashboardTemplate.LARGE_TOP): ActivityRecordingDashboardItemSize =
+    if (columnSpan < grid.columns) {
         copy(columnSpan = columnSpan + 1)
     } else {
-        copy(rowSpan = (rowSpan + 1).coerceAtMost(ActivityRecordingDashboardTemplate.LARGE_TOP.rows))
+        copy(rowSpan = (rowSpan + 1).coerceAtMost(grid.rows))
     }
 
 internal fun ActivityRecordingDashboardItemSize.previousSize(): ActivityRecordingDashboardItemSize =
@@ -850,9 +855,9 @@ internal fun ActivityRecordingDashboardItemSize.previousSize(): ActivityRecordin
         copy(columnSpan = (columnSpan - 1).coerceAtLeast(1))
     }
 
-internal fun ActivityRecordingDashboardItemSize.canGrow(): Boolean =
-    columnSpan < ActivityRecordingDashboardTemplate.LARGE_TOP.columns ||
-        rowSpan < ActivityRecordingDashboardTemplate.LARGE_TOP.rows
+internal fun ActivityRecordingDashboardItemSize.canGrow(grid: ActivityRecordingDashboardTemplate = ActivityRecordingDashboardTemplate.LARGE_TOP): Boolean =
+    columnSpan < grid.columns ||
+        rowSpan < grid.rows
 
 internal fun ActivityRecordingDashboardItemSize.canShrink(): Boolean =
     columnSpan > 1 || rowSpan > 1
@@ -868,11 +873,12 @@ internal fun ActivityRecordingDashboardItemSize.hasRoomyMetricText(): Boolean =
 internal fun ActivityRecordingDashboardItemSize.sizeForResizeDrag(
     dragOffset: Offset,
     stepPx: Float,
+    grid: ActivityRecordingDashboardTemplate = ActivityRecordingDashboardTemplate.LARGE_TOP,
 ): ActivityRecordingDashboardItemSize {
     val targetColumnSpan = (columnSpan + dragOffset.x.dragSteps(stepPx))
-        .coerceIn(1, ActivityRecordingDashboardTemplate.LARGE_TOP.columns)
+        .coerceIn(1, grid.columns)
     val targetRowSpan = (rowSpan + dragOffset.y.dragSteps(stepPx))
-        .coerceIn(1, ActivityRecordingDashboardTemplate.LARGE_TOP.rows)
+        .coerceIn(1, grid.rows)
     return ActivityRecordingDashboardItemSize(
         columnSpan = targetColumnSpan,
         rowSpan = targetRowSpan,
@@ -930,13 +936,6 @@ internal fun RecordingDashboardEditor(
         }
     }
 }
-
-internal val ActivityRecordingDashboardTemplate.labelRes: Int
-    get() = when (this) {
-        ActivityRecordingDashboardTemplate.TWO_BY_FOUR -> R.string.activity_entry_recording_dashboard_layout_two_by_four
-        ActivityRecordingDashboardTemplate.THREE_BY_FOUR -> R.string.activity_entry_recording_dashboard_layout_three_by_four
-        ActivityRecordingDashboardTemplate.LARGE_TOP -> R.string.activity_entry_recording_dashboard_layout_large_top
-    }
 
 internal val ActivityRecordingDashboardField.labelRes: Int
     get() = when (this) {

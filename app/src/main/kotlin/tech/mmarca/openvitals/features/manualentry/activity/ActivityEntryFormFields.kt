@@ -126,7 +126,7 @@ internal fun ActivityTypeSelector(
             modifier = Modifier.fillMaxWidth(),
         ) {
             OutlinedTextField(
-                value = stringResource(selectedType.labelRes),
+                value = selectedType.sportLabel(),
                 onValueChange = {},
                 readOnly = true,
                 singleLine = true,
@@ -145,7 +145,10 @@ internal fun ActivityTypeSelector(
             ) {
                 types.forEach { type ->
                     DropdownMenuItem(
-                        text = { Text(stringResource(type.labelRes)) },
+                        text = { Text(type.sportLabel()) },
+                        leadingIcon = type.customSport?.let { sport ->
+                            { androidx.compose.material3.Icon(sport.icon.vector, null, tint = sport.color.tint()) }
+                        },
                         onClick = {
                             onSelectActivityType(type)
                             expanded = false

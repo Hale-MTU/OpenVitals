@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.activity
 
+import tech.mmarca.openvitals.domain.preferences.RecordingSportSnapshot
+
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -64,6 +66,7 @@ internal data class ActivityDetailUiState(
     val isLoading: Boolean = true,
     val isDeleting: Boolean = false,
     val workout: ExerciseData? = null,
+    val customSport: RecordingSportSnapshot? = null,
     val heartRateSamples: List<HeartRateSample> = emptyList(),
     val speedSamples: List<SpeedSample> = emptyList(),
     val cadenceSamples: List<ActivityCadenceSample> = emptyList(),
@@ -186,6 +189,7 @@ internal class ActivityDetailViewModel @Inject constructor(
         val workout = repository.loadWorkout(activityId)
             ?: return ActivityDetailUiState(isLoading = false, error = ScreenError.NotFound)
                 .withSplitsCutAt(splitDistanceMeters)
+        val customSport = runCatchingCancellable { repository.workoutSport(workout) }.getOrNull()
         return coroutineScope {
             // Speed, cadence, power, markers and recovery degrade to empty on failure.
             // The session and the heart-rate read do not.
@@ -256,6 +260,7 @@ internal class ActivityDetailViewModel @Inject constructor(
                 ActivityDetailUiState(
                     isLoading = false,
                     workout = backfilledWorkout,
+                    customSport = customSport,
                     heartRateSamples = heartRate,
                     speedSamples = speed,
                     cadenceSamples = cadence,

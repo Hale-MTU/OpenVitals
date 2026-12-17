@@ -33,6 +33,18 @@ class ActivityRecordingDashboardEditTest {
     val composeRule = createComposeRule()
 
     @Test
+    fun choosingColumnsRetainsTheSelectedFields() {
+        var updated: ActivityRecordingDashboardLayout? = null
+        setContent { RecordingLayoutControls(layout(), null) { updated = it } }
+        composeRule.onNodeWithText("4").performClick()
+        composeRule.onNodeWithText("2").performClick()
+        composeRule.runOnIdle {
+            assertEquals(2, checkNotNull(updated).grid.columns)
+            assertEquals(DEFAULT_FIELDS, checkNotNull(updated).fields)
+        }
+    }
+
+    @Test
     fun outsideEditModeTilesCarryNoEditControls() {
         setGrid(isEditing = false)
 

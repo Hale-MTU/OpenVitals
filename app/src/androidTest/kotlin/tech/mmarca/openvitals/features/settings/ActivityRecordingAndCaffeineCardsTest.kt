@@ -7,6 +7,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -18,6 +21,8 @@ import org.junit.Test
 import tech.mmarca.healthcalculations.preferences.CaffeinePreferences
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
+import tech.mmarca.openvitals.domain.preferences.RecordingVoicePreferences
+import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.testing.string
 import tech.mmarca.openvitals.ui.theme.OpenVitalsTheme
 
@@ -34,7 +39,11 @@ class ActivityRecordingAndCaffeineCardsTest {
     fun activityRecordingCard_rendersTheIntroAndEverySubControl() {
         setCard {
             ActivityRecordingPreferencesCard(
-                preferences = ActivityRecordingPreferences(),
+                preferences = ActivityRecordingPreferences(
+                    voiceAnnouncementsEnabled = true,
+                    voice = RecordingVoicePreferences(systemOutputAllowed = true),
+                ),
+                distanceUnitSystem = UnitSystem.METRIC,
                 onChange = {},
             )
         }
@@ -43,6 +52,7 @@ class ActivityRecordingAndCaffeineCardsTest {
             R.string.settings_activity_recording_title,
             // Switches.
             R.string.settings_activity_recording_keep_screen_on_title,
+            R.string.settings_activity_recording_motion_pause_title,
             R.string.settings_activity_recording_auto_idle_title,
             R.string.settings_activity_recording_barometer_title,
             R.string.settings_activity_recording_rest_bell_title,
@@ -65,12 +75,34 @@ class ActivityRecordingAndCaffeineCardsTest {
     }
 
     @Test
+    fun activityRecordingCard_motionPauseUsesOneLabeledOptInSwitch() {
+        var changed: ActivityRecordingPreferences? = null
+        setCard {
+            ActivityRecordingPreferencesCard(
+                preferences = ActivityRecordingPreferences(),
+                distanceUnitSystem = UnitSystem.METRIC,
+                onChange = { changed = it },
+            )
+        }
+        composeRule.onNode(hasText(string(R.string.settings_activity_recording_motion_pause_title)) and isToggleable())
+            .performScrollTo()
+            .assertIsOff()
+            .performClick()
+
+        composeRule.runOnIdle {
+            assertEquals(true, changed?.motionPauseEnabled)
+            assertEquals(true, changed?.autoIdleEnabled)
+        }
+    }
+
+    @Test
     fun activityRecordingCard_idleTimeoutIsDeadWhileAutoIdleIsOff() {
         // With auto-idle off the timeout must read as unavailable, and tapping it must not rewrite the stored value.
         var changed: ActivityRecordingPreferences? = null
         setCard {
             ActivityRecordingPreferencesCard(
                 preferences = ActivityRecordingPreferences(autoIdleEnabled = false),
+                distanceUnitSystem = UnitSystem.METRIC,
                 onChange = { changed = it },
             )
         }

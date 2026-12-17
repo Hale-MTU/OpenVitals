@@ -9,8 +9,6 @@ import tech.mmarca.openvitals.features.manualentry.hydration.*
 import tech.mmarca.openvitals.features.manualentry.mindfulness.*
 import tech.mmarca.openvitals.features.manualentry.vitals.*
 
-
-
 import android.content.ClipData
 import android.graphics.Color as AndroidColor
 import android.content.ClipDescription
@@ -152,6 +150,7 @@ internal fun ActivityRecordingFocusMode(
     onPauseRecording: () -> Unit,
     onResumeRecording: () -> Unit,
     onExitFocusMode: () -> Unit,
+    speechResume: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val availableFields = availableRecordingDashboardFields(state)
@@ -212,6 +211,8 @@ internal fun ActivityRecordingFocusMode(
             fillHeight = true,
         )
 
+        speechResume()
+        RecordingMotionPauseControls(state, onPauseRecording)
         OpenVitalsButton(
             onClick = if (isPaused) onResumeRecording else onPauseRecording,
             enabled = state.status == ActivityRecordingStatus.RECORDING || isPaused,

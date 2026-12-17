@@ -289,6 +289,9 @@
     <uses-permission android:name="tech.mmarca.openwatch.debug.permission.OPENLINK" />
 
     <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
         <!-- OpenWatch, the OpenLink host. -->
         <package android:name="tech.mmarca.openwatch" />
         <package android:name="tech.mmarca.openwatch.debug" />

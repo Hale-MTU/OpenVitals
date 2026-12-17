@@ -58,10 +58,37 @@ private class PlatformSpeechEngine(
         mainHandler.post { report(id) }
     }
 
-    override fun setLanguage(locale: Locale): Boolean =
-        runCatching { textToSpeech.setLanguage(locale) >= TextToSpeech.LANG_AVAILABLE }.getOrDefault(false)
+    /** Whether a voice that speaks on the phone itself was found for the language asked for. */
+    private var offlineVoice = false
+
+    /**
+     * Only a voice installed on the phone will do: one that needs the network would send the
+     * spoken text, a pace or a heart rate, off the phone through the engine's app.
+     */
+    override fun setLanguage(locale: Locale): Boolean = runCatching {
+        val voice = textToSpeech.voices.orEmpty().filter {
+            !it.isNetworkConnectionRequired && it.locale.language == locale.language &&
+                TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty()
+        }.maxWithOrNull(compareBy({ it.locale == locale }, { it.quality }))
+        offlineVoice = voice != null && textToSpeech.setVoice(voice) == TextToSpeech.SUCCESS
+        offlineVoice
+    }.getOrDefault(false)
+
+    override fun setSpeechRate(rate: Float) {
+        runCatching { textToSpeech.setSpeechRate(rate) }
+    }
+
+    override fun stop() {
+        runCatching { textToSpeech.stop() }
+        focus.release()
+    }
 
     override fun speak(text: String, utteranceId: String, flush: Boolean): Boolean {
+        if (!offlineVoice) {
+            // Taken and not said: the voice reports it as a language it has no voice for.
+            mainHandler.post { events.onError(utteranceId) }
+            return true
+        }
         focus.onUtteranceQueued(utteranceId)
         val mode = if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
         val accepted = runCatching {

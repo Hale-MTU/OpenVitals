@@ -849,6 +849,7 @@ internal fun FavoriteActivityDropdown(
 @Composable
 internal fun ActivityRecordingPreferencesCard(
     preferences: ActivityRecordingPreferences,
+    distanceUnitSystem: UnitSystem,
     onChange: (ActivityRecordingPreferences) -> Unit,
     modifier: Modifier = Modifier,
     coMapsPermissionName: () -> String? = { null },
@@ -887,6 +888,10 @@ internal fun ActivityRecordingPreferencesCard(
                 onCheckedChange = { enabled -> onChange(preferences.copy(keepScreenOnDuringRecording = enabled)) },
             )
 
+            MotionPauseSettingsRow(preferences.motionPauseEnabled) { enabled ->
+                onChange(preferences.copy(motionPauseEnabled = enabled))
+            }
+
             SettingsSwitchRow(
                 title = stringResource(R.string.settings_activity_recording_auto_idle_title),
                 body = stringResource(R.string.settings_activity_recording_auto_idle_body),
@@ -898,10 +903,12 @@ internal fun ActivityRecordingPreferencesCard(
                 title = stringResource(R.string.settings_activity_recording_idle_timeout_title),
                 options = listOf(5, 10, 30, 60),
                 selected = preferences.autoIdleTimeoutSeconds,
-                enabled = preferences.autoIdleEnabled,
+                enabled = preferences.autoIdleEnabled || preferences.motionPauseEnabled,
                 label = { seconds -> stringResource(R.string.settings_activity_recording_seconds, seconds) },
                 onSelect = { seconds -> onChange(preferences.copy(autoIdleTimeoutSeconds = seconds)) },
             )
+
+            ActivityRecordingControlSettings(preferences, onChange)
 
             ActivityRecordingSegmentedChoice(
                 title = stringResource(R.string.settings_activity_recording_accuracy_title),
@@ -940,46 +947,7 @@ internal fun ActivityRecordingPreferencesCard(
                 onCheckedChange = { enabled -> onChange(preferences.copy(restTimerBellEnabled = enabled)) },
             )
 
-            SettingsSwitchRow(
-                title = stringResource(R.string.settings_activity_recording_voice_title),
-                body = stringResource(R.string.settings_activity_recording_voice_body),
-                checked = preferences.voiceAnnouncementsEnabled,
-                onCheckedChange = { enabled -> onChange(preferences.copy(voiceAnnouncementsEnabled = enabled)) },
-            )
-
-            ActivityRecordingNullableChoice(
-                title = stringResource(R.string.settings_activity_recording_voice_time_title),
-                options = ActivityRecordingPreferences.AllowedVoiceAnnouncementTimeIntervalMinutes,
-                selected = preferences.voiceAnnouncementTimeIntervalMinutes,
-                enabled = preferences.voiceAnnouncementsEnabled,
-                label = { minutes -> stringResource(R.string.activity_entry_recording_split_minutes, minutes) },
-                onSelect = { minutes -> onChange(preferences.copy(voiceAnnouncementTimeIntervalMinutes = minutes)) },
-            )
-
-            ActivityRecordingNullableChoice(
-                title = stringResource(R.string.settings_activity_recording_voice_distance_title),
-                options = ActivityRecordingPreferences.AllowedVoiceAnnouncementDistanceIntervalMeters,
-                selected = preferences.voiceAnnouncementDistanceIntervalMeters,
-                enabled = preferences.voiceAnnouncementsEnabled,
-                label = { meters -> stringResource(R.string.settings_activity_recording_meters, meters) },
-                onSelect = { meters -> onChange(preferences.copy(voiceAnnouncementDistanceIntervalMeters = meters)) },
-            )
-
-            SettingsSwitchRow(
-                title = stringResource(R.string.settings_activity_recording_voice_idle_title),
-                body = stringResource(R.string.settings_activity_recording_voice_idle_body),
-                checked = preferences.voiceIdleAnnouncementsEnabled,
-                onCheckedChange = { enabled -> onChange(preferences.copy(voiceIdleAnnouncementsEnabled = enabled)) },
-                modifier = Modifier.padding(start = 8.dp),
-            )
-
-            SettingsSwitchRow(
-                title = stringResource(R.string.settings_activity_recording_voice_lap_title),
-                body = stringResource(R.string.settings_activity_recording_voice_lap_body),
-                checked = preferences.voiceLapAnnouncementsEnabled,
-                onCheckedChange = { enabled -> onChange(preferences.copy(voiceLapAnnouncementsEnabled = enabled)) },
-                modifier = Modifier.padding(start = 8.dp),
-            )
+            RecordingVoiceSettings(preferences, distanceUnitSystem, onChange)
 
             VoiceCheckRow(state = voiceCheck, onCheck = onCheckVoice, modifier = Modifier.padding(start = Spacing.sm))
 
@@ -1256,6 +1224,7 @@ internal fun SettingsSwitchRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -1274,6 +1243,7 @@ internal fun SettingsSwitchRow(
             checked = checked,
             onCheckedChange = onCheckedChange,
             modifier = Modifier.padding(start = 12.dp),
+            enabled = enabled,
         )
     }
 }
@@ -1399,7 +1369,7 @@ private fun ActivityRecordingDistanceIntervalChoice(
 }
 
 @Composable
-private fun ActivityRecordingNullableChoice(
+internal fun ActivityRecordingNullableChoice(
     title: String,
     options: List<Int>,
     selected: Int?,

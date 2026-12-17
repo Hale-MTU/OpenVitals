@@ -84,12 +84,20 @@ private fun LazyListScope.activitiesSettingsCards(
     item {
         ActivityRecordingPreferencesCard(
             preferences = state.activityRecordingPreferences,
+            distanceUnitSystem = state.distanceUnitSystem,
             onChange = viewModel::updateActivityRecordingPreferences,
             modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
             coMapsPermissionName = viewModel::coMapsPermissionName,
             onCoMapsPermissionResult = viewModel::onCoMapsPermissionChanged,
             voiceCheck = state.voiceCheck,
             onCheckVoice = viewModel::checkVoice,
+        )
+    }
+    item { SettingsCardSpacer() }
+    item(key = "recording-sports") {
+        RecordingSportSettingsCard(
+            state.sportTypes, viewModel::recordingSampling, viewModel::saveSport, viewModel::removeSport,
+            viewModel::saveRecordingSampling, Modifier.padding(horizontal = LayoutMetrics.screenGutter),
         )
     }
     item { SettingsCardSpacer() }

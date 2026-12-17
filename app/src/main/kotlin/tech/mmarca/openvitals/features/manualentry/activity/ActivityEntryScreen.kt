@@ -6,13 +6,18 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,15 +30,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
+import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
 import tech.mmarca.openvitals.domain.preferences.isDarkTheme
@@ -44,8 +52,10 @@ import tech.mmarca.openvitals.sensors.ble.hasBluetoothScanPermission
 import tech.mmarca.openvitals.sensors.ble.recordingRuntimePermissionsToRequest
 import tech.mmarca.openvitals.ui.components.AppBarAction
 import tech.mmarca.openvitals.ui.components.DeclareAppBar
+import tech.mmarca.openvitals.ui.components.OpenVitalsFilledButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
 import tech.mmarca.openvitals.ui.components.ScreenAppBar
+import tech.mmarca.openvitals.ui.components.ScreenErrorContent
 import tech.mmarca.openvitals.ui.theme.recordingOutdoorAccentForAppTheme
 
 @Composable
@@ -65,6 +75,7 @@ fun ActivityEntryScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val recordingState by viewModel.recordingState.collectAsStateWithLifecycle()
+    val finishStatus = recordingState.finishStatus
     val watchWorkout = hiltViewModel<WatchWorkoutViewModel>()
     val watchState by watchWorkout.state.collectAsStateWithLifecycle()
     val watchDevices by watchWorkout.devices.collectAsStateWithLifecycle()
@@ -158,10 +169,10 @@ fun ActivityEntryScreen(
     LaunchedEffect(ActivityEntryUnits.from(unitFormatter)) {
         viewModel.loadEditEntry(ActivityEntryUnits.from(unitFormatter))
     }
-    LaunchedEffect(pendingRouteImportRequestId, pendingRouteImportUri, ActivityEntryUnits.from(unitFormatter)) {
+    LaunchedEffect(pendingRouteImportRequestId, pendingRouteImportUri, ActivityEntryUnits.from(unitFormatter), finishStatus) {
         val requestId = pendingRouteImportRequestId
         val uri = pendingRouteImportUri
-        if (requestId != null && uri != null) {
+        if (requestId != null && uri != null && finishStatus == null) {
             viewModel.importRouteFile(uri, ActivityEntryUnits.from(unitFormatter))
             onPendingRouteImportHandled(requestId)
         }
@@ -184,7 +195,7 @@ fun ActivityEntryScreen(
         viewModel.reapplyPlan(planId)
     }
 
-    if (state.confirmRouteImportOverRecording) {
+    if (state.confirmRouteImportOverRecording && finishStatus == null) {
         AlertDialog(
             onDismissRequest = viewModel::keepRecordingInsteadOfRouteImport,
             title = { Text(stringResource(R.string.activity_entry_route_import_replace_title)) },
@@ -202,9 +213,20 @@ fun ActivityEntryScreen(
         )
     }
 
-    val isRecordingDashboardVisible =
-        state.mode == ActivityEntryMode.RECORDING &&
-        (recordingState.isActive || recordingState.activityTypeId != null)
+    val isRecordingDashboardVisible = !state.isEditMode && !state.isRecordingDraft &&
+        (recordingState.isActive || (state.mode == ActivityEntryMode.RECORDING && recordingState.activityTypeId != null))
+    val canDiscardLive = isRecordingDashboardVisible && recordingState.startTime != null && !isRecordingFocusMode
+    var confirmDiscardLive by remember(recordingState.startTime) { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { confirmDiscardLive = false }
+    if (canDiscardLive && confirmDiscardLive) {
+        DiscardLiveRecordingDialog(
+            onDiscard = {
+                confirmDiscardLive = false
+                if (context.recorderDeviceUnlocked()) viewModel.discardGpsRecording()
+            },
+            onCancel = { confirmDiscardLive = false },
+        )
+    }
     LaunchedEffect(isRecordingDashboardVisible) {
         if (!isRecordingDashboardVisible) {
             setRecordingFocusMode(false)
@@ -216,7 +238,7 @@ fun ActivityEntryScreen(
     val outdoorModeAvailable = isRecordingDashboardVisible && !isRecordingFocusMode
     val outdoorAccent = recordingOutdoorAccentForAppTheme(appThemeMode)
     val editingTint = MaterialTheme.colorScheme.primary
-    val recordingTitle = stringResource(R.string.activity_entry_recording_title)
+    val recordingTitle = recordingState.customSport?.title ?: stringResource(R.string.activity_entry_recording_title)
     val outdoorBackground = if (appThemeMode.isDarkTheme(isSystemInDarkTheme())) Color.Black else Color.White
     DeclareAppBar(
         remember(
@@ -229,6 +251,7 @@ fun ActivityEntryScreen(
             editingTint,
             recordingTitle,
             outdoorBackground,
+            canDiscardLive,
         ) {
             ScreenAppBar(
                 title = recordingTitle.takeIf { isRecordingDashboardVisible },
@@ -242,6 +265,9 @@ fun ActivityEntryScreen(
                                 onClick = { isRecordingOutdoorMode = !isRecordingOutdoorMode },
                             ),
                         )
+                    }
+                    if (canDiscardLive) {
+                        add(AppBarAction(Icons.Outlined.Delete, R.string.action_discard, onClick = { confirmDiscardLive = true }))
                     }
                     recordingDashboardEdit?.let { edit ->
                         add(
@@ -273,6 +299,10 @@ fun ActivityEntryScreen(
             onFinish = watchWorkout::finish,
             onDone = watchWorkout::done,
         )
+    } else if (finishStatus != null && !state.isEditMode) {
+        RecordingFinishContent(finishStatus) {
+            viewModel.finishGpsRecording(ActivityEntryUnits.from(unitFormatter))
+        }
     } else if (isRecordingDashboardVisible) {
         ActivityEntryRecordingContent(
             recordingState = recordingState,
@@ -313,6 +343,22 @@ fun ActivityEntryScreen(
             watchDevice = watchWorkout.deviceFor(watchDevices, state.selectedActivityType.exerciseType),
             onStartOnWatch = { deviceId -> watchWorkout.start(deviceId, state.selectedActivityType.exerciseType) },
         )
+    }
+}
+
+@Composable
+private fun RecordingFinishContent(status: ActivityRecordingFinishStatus, onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (status == ActivityRecordingFinishStatus.FAILED) {
+            ScreenErrorContent(ScreenError.Text(R.string.screen_error_generic))
+            OpenVitalsFilledButton(onClick = onRetry) { Text(stringResource(R.string.action_finish)) }
+        } else {
+            CircularProgressIndicator()
+        }
     }
 }
 

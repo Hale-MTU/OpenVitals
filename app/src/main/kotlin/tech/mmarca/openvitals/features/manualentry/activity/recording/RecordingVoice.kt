@@ -42,6 +42,12 @@ internal interface SpeechEngine {
     /** False when the engine refused the line: it is gone, or never came up. */
     fun speak(text: String, utteranceId: String, flush: Boolean): Boolean
 
+    /** How fast the next lines are said; 1 is the engine's own pace. */
+    fun setSpeechRate(rate: Float) {}
+
+    /** Cuts off what is being said and drops what the engine holds. */
+    fun stop() {}
+
     fun shutdown()
 }
 
@@ -81,7 +87,7 @@ class RecordingVoice internal constructor(
         volumeOff = { context.mediaVolumeOff() },
     )
 
-    private class Line(val text: String, val onResult: ((SpeechOutcome) -> Unit)?) {
+    private class Line(val text: String, val rate: Float, val onResult: ((SpeechOutcome) -> Unit)?) {
         var attempts = 0
 
         fun finish(outcome: SpeechOutcome) {
@@ -103,17 +109,24 @@ class RecordingVoice internal constructor(
     private var startTimeout: Job? = null
     private var closeTimeout: Job? = null
 
-    /** Says [text] after what is queued, or instead of it when [flush]. [onResult] hears what came of it. */
-    fun say(text: String, flush: Boolean = false, onResult: ((SpeechOutcome) -> Unit)? = null) {
+    /** Says [text] after what is queued, or instead of it when [flush], at [rate]. [onResult] hears what came of it. */
+    fun say(text: String, flush: Boolean = false, rate: Float = 1f, onResult: ((SpeechOutcome) -> Unit)? = null) {
         stopClosing()
         if (flush) interruptAll()
-        val line = Line(text, onResult)
+        val line = Line(text, rate, onResult)
         val current = engine
         if (current != null && ready) speakOn(current, line, flush) else wait(line)
     }
 
     suspend fun sayAndWait(text: String): SpeechOutcome = suspendCancellableCoroutine { continuation ->
         say(text) { outcome -> if (continuation.isActive) continuation.resume(outcome) }
+    }
+
+    /** Cuts off the line being said and drops the ones waiting. The engine stays up for the next line. */
+    fun silence() {
+        interruptAll()
+        engine?.stop()
+        closeIfQuiet()
     }
 
     /** True when the stream speech plays on is muted, so a spoken line is not heard. */
@@ -174,6 +187,7 @@ class RecordingVoice internal constructor(
 
     private fun speakOn(current: SpeechEngine, line: Line, flush: Boolean) {
         applyLanguage(current)
+        current.setSpeechRate(line.rate)
         val utteranceId = "openvitals_voice_${nextUtterance++}"
         line.attempts += 1
         speaking[utteranceId] = line

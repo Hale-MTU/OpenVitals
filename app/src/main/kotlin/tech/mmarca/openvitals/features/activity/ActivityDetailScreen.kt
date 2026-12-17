@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.features.activity
 
 import android.net.Uri
+import tech.mmarca.openvitals.domain.preferences.RecordingSportSnapshot
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -209,6 +210,7 @@ internal fun ActivityDetailScreen(
         error != null -> ErrorMessage(message = error.resolve().orEmpty())
         workout != null -> ActivityDetailContent(
             workout = workout,
+            customSport = state.customSport,
             heartRateSamples = state.heartRateSamples,
             heartRateRecovery = state.heartRateRecovery,
             heartRateZones = state.heartRateZones,
@@ -303,6 +305,7 @@ internal fun ActivityDetailContent(
     onShareWorkoutAsFit: () -> Unit = {},
     onSaveWorkoutAsFitWithRoute: () -> Unit = {},
     onShareWorkoutAsFitWithRoute: () -> Unit = {},
+    customSport: RecordingSportSnapshot? = null,
 ) {
     val context = LocalContext.current
     val goal = remember(workout.notes) { WorkoutGoalResult.parse(workout.notes) }
@@ -316,6 +319,7 @@ internal fun ActivityDetailContent(
         item {
             WorkoutSummaryCard(
                 workout = workout,
+                customSport = customSport,
                 unitFormatter = unitFormatter,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
                 onManageDataSources = { openHealthConnectPermissionSettings(context) },
@@ -571,6 +575,7 @@ internal fun ActivityDetailContent(
         item(key = "session-details") {
             SessionDetailsCard(
                 workout = workout,
+                customSport = customSport,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
                 modifier = Modifier
                     .fillMaxWidth()

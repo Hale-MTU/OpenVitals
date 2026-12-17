@@ -43,8 +43,9 @@ internal fun ExerciseData.toEditState(
     repository: ActivityRepository,
     canWrite: Boolean,
     isCheckingPermission: Boolean,
+    storedType: ActivityEntryType = inferStoredActivityType(),
 ): ActivityEntryUiState {
-    val selectedType = inferStoredActivityType()
+    val selectedType = storedType
     val routeImport = route.takeIf { it.status == ExerciseRouteStatus.DATA && it.points.isNotEmpty() }
         ?.let { routeData ->
             RouteFileImport(
@@ -61,9 +62,11 @@ internal fun ExerciseData.toEditState(
             )
         }
     val start = startTime.atZone(clock.zone)
-    val durationMinutes = ceil(
+    val dateText = DateTimeFormatter.ISO_LOCAL_DATE.format(start)
+    val timeText = TimeFormatter.format(start.toLocalTime())
+    val durationText = ceil(
         Duration.between(startTime, endTime).seconds.coerceAtLeast(1).toDouble() / 60.0
-    ).toLong().coerceIn(1, MaxActivityDurationMinutes)
+    ).toLong().coerceIn(1, MaxActivityDurationMinutes).toString()
     val repetitionEditState = toRepetitionEditState(selectedType)
     val distanceText = totalDistanceMeters?.takeIf { it > 0.0 }?.toDistanceInputText(units.distance).orEmpty()
     val elevationText = elevationGainedMeters?.takeIf { it > 0.0 }?.toElevationInputText(units.elevation).orEmpty()
@@ -74,9 +77,10 @@ internal fun ExerciseData.toEditState(
         selectedActivityType = selectedType,
         titleText = title.orEmpty(),
         notesText = notes.orEmpty(),
-        startDateText = DateTimeFormatter.ISO_LOCAL_DATE.format(start),
-        startTimeText = TimeFormatter.format(start.toLocalTime()),
-        durationMinutesText = durationMinutes.toString(),
+        startDateText = dateText,
+        startTimeText = timeText,
+        durationMinutesText = durationText,
+        recordedActivityTiming = RecordedActivityTiming(startTime, endTime, dateText, timeText, durationText),
         distanceText = distanceText,
         elevationText = elevationText,
         activeCaloriesText = activeCaloriesText,
@@ -308,6 +312,13 @@ internal fun activityCalorieEstimate(
     val durationMinutes = durationMinutesText.trim().toLongOrNull()
         ?.takeIf { it in 1..MaxActivityDurationMinutes }
         ?: return null
+    activityType.customSport?.met?.let { met ->
+        val weight = context.profile.weightKg?.takeIf { it > 0.0 && it <= 1_000.0 } ?: return null
+        val total = CompendiumMet.grossKcal(met, weight, durationMinutes.toDouble())
+        // Explicit MET uses the same gross-energy primitive and a standard 1-MET resting baseline.
+        val active = total - CompendiumMet.grossKcal(1.0, weight, durationMinutes.toDouble())
+        return ActivityCalorieEstimate(active.takeIf { it > 0 }?.toCaloriesInputText().orEmpty(), total.toCaloriesInputText())
+    }
     val estimate = estimateWorkoutEnergy(
         exerciseType = activityType.exerciseType,
         durationMinutes = durationMinutes.toDouble(),
@@ -331,7 +342,9 @@ internal fun calorieEstimateMissingInputs(
     activityType: ActivityEntryType,
     context: CalorieEstimateContext,
 ): Set<BmrInput> =
-    if (CompendiumMet.forExerciseType(activityType.exerciseType) != null) {
+    if (activityType.customSport?.met != null) {
+        if (context.profile.weightKg == null) setOf(BmrInput.WEIGHT) else emptySet()
+    } else if (CompendiumMet.forExerciseType(activityType.exerciseType) != null) {
         context.profile.bmrMissingInputs(context.today)
     } else {
         emptySet()

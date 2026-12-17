@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.domain.model
 
+import tech.mmarca.openvitals.domain.preferences.RecordingSportSnapshot
+
 import java.time.Instant
 import java.time.ZoneOffset
 import tech.mmarca.healthcalculations.model.ActivityPauseInterval
@@ -112,6 +114,7 @@ data class ActivityWriteRequest(
      * total in this request is a decision, as for a new entry.
      */
     val editedMetrics: Set<ActivityFormMetric>? = null,
+    val customSport: RecordingSportSnapshot? = null,
 ) {
     /** This request with every total the user did not change taken from [own]. */
     fun keepingUntouchedMetrics(own: OwnActivityMetrics): ActivityWriteRequest {

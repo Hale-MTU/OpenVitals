@@ -4,15 +4,20 @@ data class ActivityRecordingDashboardLayout(
     val template: ActivityRecordingDashboardTemplate = ActivityRecordingDashboardTemplate.LARGE_TOP,
     val fields: List<ActivityRecordingDashboardField> = DefaultFields,
     val sizes: Map<ActivityRecordingDashboardField, ActivityRecordingDashboardItemSize> = emptyMap(),
+    val selectedColumns: Int? = null,
 ) {
+    val grid: ActivityRecordingDashboardTemplate
+        get() = ActivityRecordingDashboardTemplate.entries.lastOrNull { it.columns == selectedColumns }
+            ?: ActivityRecordingDashboardTemplate.LARGE_TOP
+
     val capacity: Int
-        get() = RecordingDashboardTemplate.capacity
+        get() = grid.capacity
 
     val items: List<ActivityRecordingDashboardItem>
         get() = fields.mapIndexed { index, field ->
             ActivityRecordingDashboardItem(
                 field = field,
-                size = (sizes[field] ?: defaultItemSize(index)).coercedFor(RecordingDashboardTemplate),
+                size = (sizes[field] ?: defaultItemSize(index)).coercedFor(grid),
             )
         }
 
@@ -22,45 +27,55 @@ data class ActivityRecordingDashboardLayout(
             .mapIndexed { index, field ->
                 ActivityRecordingDashboardItem(
                     field = field,
-                    size = (sizes[field] ?: defaultItemSize(index)).coercedFor(RecordingDashboardTemplate),
+                    size = (sizes[field] ?: defaultItemSize(index)).coercedFor(grid),
                 )
             }
-            .placedIn(RecordingDashboardTemplate)
+            .placedIn(grid)
             .map { it.item }
             .ifEmpty {
                 DefaultFields
                     .mapIndexed { index, field ->
                         ActivityRecordingDashboardItem(
                             field = field,
-                            size = defaultItemSize(index).coercedFor(RecordingDashboardTemplate),
+                            size = defaultItemSize(index).coercedFor(grid),
                         )
                     }
-                    .placedIn(RecordingDashboardTemplate)
+                    .placedIn(grid)
                     .map { it.item }
             }
         return copy(
-            template = RecordingDashboardTemplate,
+            template = grid,
             fields = normalizedItems.map { it.field },
             sizes = normalizedItems.associate { item -> item.field to item.size },
         )
     }
 
     fun withTemplate(template: ActivityRecordingDashboardTemplate): ActivityRecordingDashboardLayout =
-        copy(template = RecordingDashboardTemplate).normalized()
+        copy(template = grid).normalized()
+
+    fun withColumns(columns: Int): ActivityRecordingDashboardLayout {
+        require(columns in 2..4)
+        val next = copy(selectedColumns = columns).normalized()
+        // If larger tiles no longer fit, keep the fields instead of silently dropping them.
+        return if (next.fields == fields) next else copy(
+            selectedColumns = columns,
+            sizes = fields.associateWith { ActivityRecordingDashboardItemSize.SMALL },
+        ).normalized()
+    }
 
     fun withFieldSize(
         field: ActivityRecordingDashboardField,
         size: ActivityRecordingDashboardItemSize,
     ): ActivityRecordingDashboardLayout {
         val updated = copy(
-            template = RecordingDashboardTemplate,
-            sizes = sizes + (field to size.coercedFor(RecordingDashboardTemplate)),
+            template = grid,
+            sizes = sizes + (field to size.coercedFor(grid)),
         ).normalized()
-        return if (field in updated.fields) updated else this
+        return if (updated.fields == fields) updated else this
     }
 
     fun placements(): List<ActivityRecordingDashboardItemPlacement> =
-        normalized().items.placedIn(RecordingDashboardTemplate)
+        normalized().items.placedIn(grid)
 
     companion object {
         val DefaultFields = listOf(
@@ -132,7 +147,9 @@ enum class ActivityRecordingDashboardTemplate(
 ) {
     TWO_BY_FOUR(columns = 2, rows = 4),
     THREE_BY_FOUR(columns = 3, rows = 4),
-    LARGE_TOP(columns = 4, rows = 6);
+    LARGE_TOP(columns = 4, rows = 6),
+    TWO_COLUMNS(columns = 2, rows = 7),
+    THREE_COLUMNS(columns = 3, rows = 5);
 
     val capacity: Int
         get() = columns * rows
@@ -153,8 +170,6 @@ enum class ActivityRecordingDashboardField {
     STEPS,
     CO_MAPS_GUIDANCE,
 }
-
-private val RecordingDashboardTemplate = ActivityRecordingDashboardTemplate.LARGE_TOP
 
 private fun defaultItemSize(index: Int): ActivityRecordingDashboardItemSize =
     if (index == 0) {

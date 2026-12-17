@@ -8,7 +8,18 @@ import tech.mmarca.healthcalculations.insights.RouteElevation
 import tech.mmarca.healthcalculations.insights.activityRecordingRouteDistanceMeters
 import tech.mmarca.healthcalculations.model.ActivityRecordingLap
 import tech.mmarca.openvitals.domain.model.BleRecordingMetrics
+import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
+import tech.mmarca.openvitals.domain.model.CoMapsNavigationSnapshot
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
+import tech.mmarca.openvitals.features.manualentry.activity.ActivityEntryType
+import tech.mmarca.openvitals.features.manualentry.activity.isRepetitionLike
+
+internal fun ActivityEntryType.recordingKind(): ActivityRecordingKind =
+    when {
+        supportsGpsRoute -> ActivityRecordingKind.GPS_ROUTE
+        isRepetitionLike -> ActivityRecordingKind.REPETITION
+        else -> ActivityRecordingKind.TIMED
+    }
 
 /** Whether focus mode has a session to focus on: an idle or repetition session has none. */
 internal val ActivityRecordingState.canUseFocusMode: Boolean
@@ -70,16 +81,88 @@ fun ActivityRecordingState.restDuration(now: Instant = Instant.now()): Duration 
 
 fun ActivityRecordingState.movingDuration(now: Instant = Instant.now()): Duration {
     val elapsedMillis = elapsedDuration(now).toMillis()
-    val openPauseMillis = pausedStartedAt
-        ?.takeIf { status == ActivityRecordingStatus.PAUSED }
-        ?.let { Duration.between(it, now).toMillis().coerceAtLeast(0L) }
-        ?: 0L
-    val pausedMillis = totalPausedMillis + openPauseMillis
-    val idleMillis = totalIdleMillis + openIdleMillis(now)
-    val restMillis = restDuration(now).toMillis().takeIf {
+    // Elapsed already stops at the start of an open pause.
+    val pausedMillis = totalPausedMillis
+    val idleMillis = totalIdleMillis + openIdleMillis(endTime ?: now)
+    val restMillis = restDuration(endTime ?: now).toMillis().takeIf {
         recordingKind == ActivityRecordingKind.REPETITION
     } ?: 0L
     return Duration.ofMillis((elapsedMillis - pausedMillis - idleMillis - restMillis).coerceAtLeast(0L))
+}
+
+internal fun ActivityRecordingState.pausedFor(reason: ActivityRecordingPauseReason, now: Instant): ActivityRecordingState =
+    when {
+        status == ActivityRecordingStatus.RECORDING -> copy(
+            status = ActivityRecordingStatus.PAUSED,
+            pauseReason = reason,
+            pausedStartedAt = now,
+            totalIdleMillis = totalIdleMillis + openIdleMillis(now),
+            currentSpeedMetersPerSecond = 0.0,
+            errorMessage = null,
+        )
+        isMotionPaused && reason == ActivityRecordingPauseReason.MANUAL -> copy(pauseReason = reason)
+        else -> this
+    }
+
+internal fun ActivityRecordingState.finishedAt(end: Instant): ActivityRecordingState {
+    val openPause = pausedStartedAt?.toPauseInterval(end)
+    return copy(
+        endTime = end,
+        pausedStartedAt = null,
+        totalPausedMillis = totalPausedMillis + (openPause?.let { Duration.between(it.startTime, it.endTime).toMillis() } ?: 0L),
+        pauseIntervals = pauseIntervals + listOfNotNull(openPause),
+    )
+}
+
+internal fun ActivityRecordingState.toSnapshot(
+    end: Instant,
+    bleSamples: BleRecordingSampleBuffer,
+    coMapsSamples: List<CoMapsNavigationSnapshot>,
+): ActivityRecordingSnapshot? {
+    val start = startTime ?: return null
+    return ActivityRecordingSnapshot(
+        exerciseType = exerciseType ?: return null,
+        recordingKind = recordingKind,
+        activityTypeId = activityTypeId,
+        customSport = customSport,
+        startTime = start,
+        endTime = end,
+        points = points,
+        pauseIntervals = pauseIntervals,
+        routeBreakIndexes = routeBreakIndexes,
+        manualLaps = closedManualLaps(end),
+        markers = markers,
+        distanceMeters = liveDistanceMeters,
+        // The filtered figure the dashboard showed, not the raw running sum.
+        elevationGainedMeters = displayElevationGainedMeters(),
+        repetitionCount = repetitionCount,
+        repetitionSets = recordedRepetitionSets(end),
+        planId = planId,
+        planTitle = planTitle,
+        bleSamples = bleSamples,
+        // Only with heart rate behind it, or the rest segment claims a measurement never taken.
+        hrrEffortEndedAt = if (bleSamples.heartRateSamples.isEmpty()) null else hrrEffortEndedAt,
+        coMapsNavigationSamples = coMapsSamples,
+        goalNote = goalNote(end),
+    )
+}
+
+internal fun ActivityRecordingState.resumedAt(now: Instant): ActivityRecordingState {
+    if (status != ActivityRecordingStatus.PAUSED) return this
+    val closedPause = pausedStartedAt?.toPauseInterval(now)
+    val pausedMillis = closedPause?.let { Duration.between(it.startTime, it.endTime).toMillis() } ?: 0L
+    return copy(
+        status = ActivityRecordingStatus.RECORDING,
+        pauseReason = null,
+        pausedStartedAt = null,
+        totalPausedMillis = totalPausedMillis + pausedMillis,
+        pauseIntervals = pauseIntervals + listOfNotNull(closedPause),
+        lastMovementAt = now.takeIf { recordingKind == ActivityRecordingKind.GPS_ROUTE } ?: lastMovementAt,
+        lastBarometerAltitudeMeters = null,
+        // A paused plank stops counting down.
+        currentSetStartedAt = if (isPlanRun) currentSetStartedAt?.plusMillis(pausedMillis) else currentSetStartedAt,
+        errorMessage = null,
+    )
 }
 
 fun ActivityRecordingState.restRemainingDuration(now: Instant = Instant.now()): Duration {

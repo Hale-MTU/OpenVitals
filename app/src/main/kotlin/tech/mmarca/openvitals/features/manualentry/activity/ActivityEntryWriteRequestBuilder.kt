@@ -39,6 +39,7 @@ internal const val MaxActivityStepCount = 1_000_000L
 internal fun buildWriteRequest(
     state: ActivityEntryUiState,
     units: ActivityEntryUnits,
+    calorieContext: CalorieEstimateContext? = null,
 ): ActivityWriteRequest? {
     if (validateActivityEntry(state, units).isNotEmpty()) return null
 
@@ -100,13 +101,17 @@ internal fun buildWriteRequest(
         routePoints.isNotEmpty() -> state.importedRoute?.elevationGainedMeters?.takeIf { it > 0.0 }
         else -> null
     }
+    val customEstimate = calorieContext?.takeIf {
+        !state.isEditMode && state.selectedActivityType.customSport?.met != null &&
+            state.activeCaloriesText.isBlank() && state.totalCaloriesText.isBlank()
+    }?.let { activityCalorieEstimate(state.selectedActivityType, distanceMeters, state.durationMinutesText, emptyList(), it) }
     val activeCalories = if (state.activeCaloriesText.isBlank()) {
-        null
+        customEstimate?.activeCaloriesText?.toPositiveDoubleOrNull()
     } else {
         state.activeCaloriesText.toPositiveDoubleOrNull() ?: return null
     }
     val totalCalories = if (state.totalCaloriesText.isBlank()) {
-        null
+        customEstimate?.totalCaloriesText?.toPositiveDoubleOrNull()
     } else {
         state.totalCaloriesText.toPositiveDoubleOrNull() ?: return null
     }
@@ -150,6 +155,7 @@ internal fun buildWriteRequest(
         totalCaloriesKcal = totalCalories,
         bleSamples = bleSamples,
         editedMetrics = state.editedMetrics(),
+        customSport = state.selectedActivityType.customSport.takeUnless { state.isEditMode },
     )
 }
 
@@ -228,22 +234,17 @@ internal fun validateActivityEntry(
     if (startDate == null) errors += ActivityEntryValidationError.START_DATE_INVALID
     if (startTime == null) errors += ActivityEntryValidationError.START_TIME_INVALID
     if (durationMinutes == null) errors += ActivityEntryValidationError.DURATION_INVALID
+    val sessionRange = if (errors.isEmpty()) activityEntrySessionRange(state) else null
 
     val importedRoute = state.importedRoute
     val routePoints = importedRoute?.points.orEmpty()
     if (routePoints.isNotEmpty() && !state.selectedActivityType.supportsGpsRoute) {
         errors += ActivityEntryValidationError.ACTIVITY_TYPE_DOES_NOT_SUPPORT_ROUTE
     }
-    if (
-        routePoints.isNotEmpty() &&
-        importedRoute?.hasRecordedTimestamps != false &&
-        startDate != null &&
-        startTime != null
+    if (sessionRange != null && importedRoute?.hasRecordedTimestamps != false &&
+        routePoints.firstOrNull()?.time?.isBefore(sessionRange.first) == true
     ) {
-        val start = LocalDateTime.of(startDate, startTime).atZone(ZoneId.systemDefault()).toInstant()
-        if (routePoints.first().time.isBefore(start)) {
-            errors += ActivityEntryValidationError.START_TIME_AFTER_ROUTE_START
-        }
+        errors += ActivityEntryValidationError.START_TIME_AFTER_ROUTE_START
     }
 
     if (state.distanceText.isNotBlank() && state.selectedActivityType.supportsDistance) {
@@ -287,11 +288,8 @@ internal fun validateActivityEntry(
     if (activeCalories != null && totalCalories != null && totalCalories < activeCalories) {
         errors += ActivityEntryValidationError.TOTAL_CALORIES_BELOW_ACTIVE
     }
-    if (startDate != null && startTime != null && durationMinutes != null) {
-        val start = LocalDateTime.of(startDate, startTime).atZone(ZoneId.systemDefault()).toInstant()
-        if (!state.hasValidRepetitionInput(start, start.plus(Duration.ofMinutes(durationMinutes)))) {
-            errors += ActivityEntryValidationError.REPETITIONS_INVALID
-        }
+    if (sessionRange != null && !state.hasValidRepetitionInput(sessionRange.first, sessionRange.second)) {
+        errors += ActivityEntryValidationError.REPETITIONS_INVALID
     }
 
     return errors
@@ -416,6 +414,12 @@ internal fun String.toWeightKgOrNull(): Double? = toPositiveDoubleOrNull()?.take
 internal fun Double.toWeightKgText(): String = toInputText(3)
 
 internal fun activityEntrySessionRange(state: ActivityEntryUiState): Pair<Instant, Instant>? {
+    // Whole-minute fields must not retime an existing workout or round a draft's pause boundaries.
+    state.recordedActivityTiming?.takeIf {
+        (state.isEditMode || state.isRecordingDraft && state.recordedPauseIntervals.isNotEmpty()) &&
+            state.startDateText.trim() == it.dateText && state.startTimeText.trim() == it.timeText &&
+            state.durationMinutesText.trim() == it.durationText
+    }?.let { return it.start to it.end }
     val startDate = state.startDateText.trim().let { runCatching { LocalDate.parse(it) }.getOrNull() }
         ?: return null
     val startTime = state.startTimeText.trim().let { runCatching { LocalTime.parse(it, TimeFormatter) }.getOrNull() }

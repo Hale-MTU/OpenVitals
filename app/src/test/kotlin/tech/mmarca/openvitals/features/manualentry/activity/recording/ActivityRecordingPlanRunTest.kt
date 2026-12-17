@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.manualentry.activity.recording
 
+import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
@@ -19,6 +20,7 @@ import java.nio.file.Files
 import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -78,6 +80,9 @@ class ActivityRecordingPlanRunTest {
         context = mockk(relaxed = true)
         every { context.getSharedPreferences(any(), any()) } returns preferences
         every { context.filesDir } returns filesDir
+        val activityManager = mockk<ActivityManager>()
+        every { context.getSystemService(ActivityManager::class.java) } returns activityManager
+        every { activityManager.getRunningServices(any()) } returns emptyList()
         every { context.getString(any()) } returns "recording error"
         every { context.getString(any(), *anyVararg()) } returns "cue"
         preferencesRepository = mockk()
@@ -208,7 +213,7 @@ class ActivityRecordingPlanRunTest {
         assertEquals(1, next.planStepIndex)
     }
 
-    @Test fun `a completed step records the plan's weight on its set`() {
+    @Test fun `a completed step records the plan's weight on its set`() = runTest {
         val pushUps = plan().blocks.first()
         val weighted = plan().copy(
             blocks = listOf(
@@ -273,7 +278,7 @@ class ActivityRecordingPlanRunTest {
         assertNull(done.currentSetStartedAt)
     }
 
-    @Test fun `finishing mid-plank closes the open step and names the plan`() {
+    @Test fun `finishing mid-plank closes the open step and names the plan`() = runTest {
         val recorder = controller()
         recorder.startPlanRecording(plan(), calisthenics)
         recorder.skipPlanStep()

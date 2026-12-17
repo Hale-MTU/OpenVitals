@@ -61,6 +61,7 @@ import tech.mmarca.openvitals.domain.model.PlannedExerciseStepData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseWriteRequest
 import tech.mmarca.openvitals.domain.model.PowerSample
 import tech.mmarca.openvitals.domain.model.deduplicateExerciseSessions
+import tech.mmarca.openvitals.data.local.WorkoutSportStore
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -71,6 +72,7 @@ import kotlin.reflect.KClass
 internal class ActivityHealthReader(
     private val support: HealthConnectReaderSupport,
     private val appPackageName: String,
+    private val workoutSportStore: WorkoutSportStore? = null,
 ) {
     suspend fun readSteps(date: LocalDate): Long {
         val (start, end) = support.wholeDayRange(date)
@@ -716,6 +718,7 @@ internal class ActivityHealthReader(
                 "segments=${exerciseSegments.size} laps=${exerciseLaps.size} " +
                 "extras=${extraRecords.size} ${support.diagnosticsSummary()}",
         )
+        request.customSport?.let { check(checkNotNull(workoutSportStore).storeIfAbsent(sessionClientRecordId, it)) }
         insertShrinkingRoutes(listOf(session) + extraRecords)
             .firstOrNull()
             ?: sessionClientRecordId
@@ -731,7 +734,10 @@ internal class ActivityHealthReader(
         withRouteSpeed: Boolean = true,
     ): List<String> = withContext(Dispatchers.IO) {
         if (requests.isEmpty()) return@withContext emptyList()
-        requests.forEach { validateActivityWriteRequest(it) }
+        requests.forEach {
+            require(it.customSport == null) { "Sport snapshots are recorded by the single-workout writer." }
+            validateActivityWriteRequest(it)
+        }
 
         val zone = ZoneId.systemDefault()
         val records = ArrayList<androidx.health.connect.client.records.Record>(requests.size * 2)
@@ -766,14 +772,8 @@ internal class ActivityHealthReader(
         val zone = ZoneId.systemDefault()
         val exerciseSegments = request.toExerciseSegments()
         val exerciseLaps = request.toExerciseLaps()
-        val session = request.toExerciseSessionRecord(
-            metadata = Metadata.manualEntryWithId(
-                id = id,
-                device = existing.metadata.device ?: Device(type = Device.TYPE_PHONE),
-            ),
-            exerciseSegments = exerciseSegments,
-            zone = zone,
-        )
+        // The custom sport is stored under the original client ID.
+        val session = request.toExerciseSessionRecord(existing.metadata, exerciseSegments, zone)
         // The edit form never carries the stored sensor series. Sweeping them with the form's
         // own values deleted heart rate, power, cadence and speed on every edit.
         val carriesSeries = !request.bleSamples.isEmpty()
@@ -880,6 +880,8 @@ internal class ActivityHealthReader(
                 existing.endTime,
             )
             deleteRecordsById(ExerciseSessionRecord::class, listOf(existing.metadata.id))
+            existing.metadata.clientRecordId?.let { workoutSportStore?.remove(it) }
+            Unit
         }
     }
 

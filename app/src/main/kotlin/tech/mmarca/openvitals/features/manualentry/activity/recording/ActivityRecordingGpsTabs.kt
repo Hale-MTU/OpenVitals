@@ -159,6 +159,7 @@ internal fun GpsRecordingTabs(
     modifier: Modifier = Modifier,
     coMapsNavigation: CoMapsNavigationState = CoMapsNavigationState.Disabled,
     coMapsRoute: CoMapsRoutePolyline? = null,
+    layoutLibrary: RecordingLayoutLibrary? = null,
     onRequestCoMapsPermission: () -> Unit = {},
     onPlanInCoMaps: (() -> Unit)? = null,
     coMapsGuidanceDismissed: Boolean = false,
@@ -181,6 +182,7 @@ internal fun GpsRecordingTabs(
             modifier = modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            RecordingLayoutControls(state.dashboardLayout, layoutLibrary, onUpdateDashboardLayout)
             RecordingDashboardEditor(
                 layout = state.dashboardLayout.withAvailableFields(availableFields),
                 availableFields = availableFields,
@@ -252,16 +254,18 @@ internal fun GpsRecordingTabs(
                     )
                 }
             }
-            ActivityRecordingTab.STATS -> RecordingStatsTab(
-                state = state,
-                totalTime = totalTime,
-                movingTime = movingTime,
-                now = now,
-                unitFormatter = unitFormatter,
-                isEditingDashboard = isEditingDashboard,
-                onUpdateDashboardLayout = onUpdateDashboardLayout,
-                coMapsNavigation = coMapsNavigation,
-            )
+            ActivityRecordingTab.STATS -> Column {
+                RecordingStatsTab(
+                    state = state,
+                    totalTime = totalTime,
+                    movingTime = movingTime,
+                    now = now,
+                    unitFormatter = unitFormatter,
+                    isEditingDashboard = isEditingDashboard,
+                    onUpdateDashboardLayout = onUpdateDashboardLayout,
+                    coMapsNavigation = coMapsNavigation,
+                )
+            }
             ActivityRecordingTab.INTERVALS -> RecordingSplitsTab(
                 splits = if (state.manualLaps.isNotEmpty()) {
                     activityRecordingLapSplits(

@@ -89,7 +89,8 @@ class HealthConnectManager @Inject constructor(
     private val availabilityService = access.availabilityService
     private val permissionService = access.permissionService
     private val readerSupport = access.readerSupport
-    private val activityReader = ActivityHealthReader(readerSupport, context.packageName)
+    internal val workoutSportStore = access.workoutSportStore
+    private val activityReader = ActivityHealthReader(readerSupport, context.packageName, workoutSportStore)
     private val hydrationReader = HydrationHealthReader(readerSupport, context.packageName)
     private val sleepReader = SleepHealthReader(readerSupport)
     private val sleepEntries = SleepEntryStore(readerSupport, context.packageName)

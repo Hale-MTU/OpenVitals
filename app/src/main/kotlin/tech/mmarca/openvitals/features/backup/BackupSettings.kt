@@ -69,6 +69,9 @@ private val appStateKeys = setOf(
     "privacy_policy_accepted_at",
     // The lock belongs to the phone it was set on: restored, it could shut the user out of another.
     "app_lock_enabled",
+    // Consent to what another app may ask of the recorder, and to what the lock screen shows.
+    "recording_local_control",
+    "recording_lock_screen_status",
     // Each follows a permission held on this phone.
     "mindfulness_opt_in",
     "health_connect_mindfulness_enabled",

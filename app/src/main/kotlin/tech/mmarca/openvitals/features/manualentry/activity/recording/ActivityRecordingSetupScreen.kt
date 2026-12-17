@@ -11,18 +11,10 @@ import tech.mmarca.openvitals.features.manualentry.hydration.*
 import tech.mmarca.openvitals.features.manualentry.mindfulness.*
 import tech.mmarca.openvitals.features.manualentry.vitals.*
 
-
-
-import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
-import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.location.Location
-import android.location.LocationListener
-import android.location.LocationManager
-import android.os.Looper
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,7 +25,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -43,8 +34,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,15 +46,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import java.time.Instant
-import kotlinx.coroutines.delay
 import tech.mmarca.openlink.OpenLinkDevice
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
+import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
+import tech.mmarca.openvitals.domain.preferences.ActivityRecordingStartMode
 import tech.mmarca.openvitals.domain.model.BleConnectionStatus
 import tech.mmarca.openvitals.domain.model.BleSensorCapability
-import tech.mmarca.openvitals.ui.theme.WorkoutColor
 import tech.mmarca.openvitals.ui.components.OpenVitalsButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsSurface
@@ -93,10 +80,14 @@ internal fun ActivityRecordingSetupScreen(
     watchDevice: OpenLinkDevice? = null,
     onStartOnWatch: (String) -> Unit = {},
     modifier: Modifier = Modifier,
+    gpsStartMode: ActivityRecordingStartMode = ActivityRecordingStartMode.Manual,
+    requiredAccuracyMeters: Int = ActivityRecordingPreferences.DefaultRequiredGpsAccuracyMeters,
+    onOpenDashboard: () -> Unit = {},
 ) {
     val selectedType = state.selectedActivityType
     var onWatch by rememberSaveable(selectedType.id) { mutableStateOf(false) }
-    val watchMode = onWatch && watchDevice != null && state.guidedPlan == null
+    val canUseWatch = watchDevice != null && state.guidedPlan == null && selectedType.customSport == null
+    val watchMode = onWatch && canUseWatch
     var restSecondsText by rememberSaveable(selectedType.id) { mutableStateOf("") }
     var withoutGps by rememberSaveable(selectedType.id) { mutableStateOf(false) }
     var hrrTest by rememberSaveable(selectedType.id) { mutableStateOf(false) }
@@ -104,6 +95,7 @@ internal fun ActivityRecordingSetupScreen(
     var hrrTargetBpmText by rememberSaveable(selectedType.id) { mutableStateOf("") }
     val recordingWithoutGps = selectedType.supportsGpsRoute && withoutGps
     val gpsFixState = rememberPreRecordingGpsFixState(
+        requiredAccuracyMeters = requiredAccuracyMeters,
         enabled = selectedType.supportsGpsRoute &&
             !recordingWithoutGps &&
             state.canWrite &&
@@ -113,6 +105,8 @@ internal fun ActivityRecordingSetupScreen(
     )
     val sensorReadiness = rememberRecordingSensorReadiness(selectedType)
     val latestPreciseFix = gpsFixState.latestPreciseFix
+    val automaticGpsStart = gpsStartMode != ActivityRecordingStartMode.Manual &&
+        !watchMode && state.guidedPlan == null && selectedType.supportsGpsRoute && !recordingWithoutGps
     val baseEnabled = state.canWrite &&
         !state.isCheckingPermission &&
         !state.isImportingRoute &&
@@ -122,7 +116,7 @@ internal fun ActivityRecordingSetupScreen(
         recordingWithoutGps = recordingWithoutGps,
         supportsGpsRoute = selectedType.supportsGpsRoute,
         hasPrecisePermission = gpsFixState.hasPrecisePermission,
-        hasPreciseFix = latestPreciseFix != null,
+        hasPreciseFix = latestPreciseFix != null || (automaticGpsStart && gpsFixState.gpsProviderEnabled),
         hasRequiredSensor = sensorReadiness.hasRequiredSensor,
     )
 
@@ -168,7 +162,7 @@ internal fun ActivityRecordingSetupScreen(
                 errorText = state.validationErrorText(ActivityEntryField.ACTIVITY_TYPE),
             )
 
-            if (watchDevice != null && state.guidedPlan == null) {
+            if (canUseWatch && watchDevice != null) {
                 RecordOnWatchSwitch(watchDevice.displayName, onWatch, onCheckedChange = { onWatch = it })
             }
             if (!watchMode && !hrrTest && guidedPlan == null) {
@@ -192,13 +186,13 @@ internal fun ActivityRecordingSetupScreen(
                     enabled = baseEnabled,
                     onCheckedChange = { withoutGps = it },
                 )
-                if (withoutGps) {
+                if (recordingWithoutGps) {
                     RecordingWithoutGpsWarning(
                         countsSteps = selectedType.supportsStepCounting,
                     )
                 }
                 // The fix status is about GPS, so it goes away with GPS.
-                if (!withoutGps) {
+                if (!recordingWithoutGps) {
                     PreRecordingGpsFixStatus(
                         state = gpsFixState,
                     )
@@ -278,6 +272,11 @@ internal fun ActivityRecordingSetupScreen(
 
             }
 
+            if (!watchMode && guidedPlan == null && selectedType.supportsGpsRoute && !recordingWithoutGps && !hrrTest) {
+                OpenVitalsOutlinedButton(enabled = baseEnabled, onClick = onOpenDashboard) {
+                    Text(stringResource(R.string.cd_edit_recording_dashboard))
+                }
+            }
             OpenVitalsButton(
                 onClick = {
                     if (guidedPlan != null) {
@@ -322,7 +321,7 @@ internal fun ActivityRecordingSetupScreen(
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
-                    text = stringResource(R.string.action_start),
+                    text = if (automaticGpsStart) gpsStartMode.startModeLabel() else stringResource(R.string.action_start),
                     modifier = Modifier.padding(start = 6.dp),
                 )
             }
@@ -498,151 +497,6 @@ internal fun RecordingGuidancePanel(
         }
     }
 }
-
-internal data class PreRecordingGpsFixState(
-    val hasPrecisePermission: Boolean,
-    val gpsProviderEnabled: Boolean,
-    val latestLocation: Location?,
-    val fixQuality: ActivityGpsFixQuality?,
-) {
-    val latestPreciseFix: Location?
-        get() = latestLocation?.takeIf {
-            hasPrecisePermission && gpsProviderEnabled && fixQuality?.isPrecise == true
-        }
-}
-
-@SuppressLint("MissingPermission")
-@Composable
-internal fun rememberPreRecordingGpsFixState(enabled: Boolean): PreRecordingGpsFixState {
-    val context = LocalContext.current
-    val hasPrecisePermission = hasActivityRecordingPreciseLocationPermission(context)
-    var latestLocation by remember { mutableStateOf<Location?>(null) }
-    var gpsProviderEnabled by remember {
-        mutableStateOf(context.isGpsProviderEnabled())
-    }
-    var now by remember { mutableStateOf(Instant.now()) }
-
-    LaunchedEffect(context, enabled, hasPrecisePermission) {
-        while (enabled) {
-            now = Instant.now()
-            if (hasPrecisePermission) {
-                gpsProviderEnabled = context.isGpsProviderEnabled()
-            }
-            delay(1_000L)
-        }
-    }
-
-    DisposableEffect(context, enabled, hasPrecisePermission, gpsProviderEnabled) {
-        if (!enabled || !hasPrecisePermission || !gpsProviderEnabled) {
-            onDispose { }
-        } else {
-            val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-            val listener = object : LocationListener {
-                override fun onLocationChanged(location: Location) {
-                    latestLocation = Location(location)
-                }
-
-                override fun onProviderDisabled(provider: String) {
-                    if (provider == LocationManager.GPS_PROVIDER) {
-                        gpsProviderEnabled = false
-                    }
-                }
-
-                override fun onProviderEnabled(provider: String) {
-                    if (provider == LocationManager.GPS_PROVIDER) {
-                        gpsProviderEnabled = true
-                    }
-                }
-            }
-
-            runCatching {
-                locationManager.requestLocationUpdates(
-                    LocationManager.GPS_PROVIDER,
-                    PreRecordingGpsIntervalMillis,
-                    PreRecordingGpsDistanceMeters,
-                    listener,
-                    Looper.getMainLooper(),
-                )
-                locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
-                    ?.let { latestLocation = Location(it) }
-            }.onFailure {
-                gpsProviderEnabled = false
-            }
-
-            onDispose {
-                runCatching {
-                    locationManager.removeUpdates(listener)
-                }
-            }
-        }
-    }
-
-    val fixQuality = latestLocation?.activityGpsFixQuality(now = now)
-    return PreRecordingGpsFixState(
-        hasPrecisePermission = hasPrecisePermission,
-        gpsProviderEnabled = gpsProviderEnabled,
-        latestLocation = latestLocation,
-        fixQuality = fixQuality,
-    )
-}
-
-@Composable
-internal fun PreRecordingGpsFixStatus(
-    state: PreRecordingGpsFixState,
-    modifier: Modifier = Modifier,
-) {
-    val isReady = state.latestPreciseFix != null
-    val statusColor = if (isReady) {
-        WorkoutColor
-    } else {
-        MaterialTheme.colorScheme.error
-    }
-    val statusDescription = stringResource(
-        if (isReady) {
-            R.string.activity_entry_recording_gps_fix
-        } else {
-            R.string.activity_entry_recording_gps_waiting
-        },
-    )
-
-    OpenVitalsSurface(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        shape = CircleShape,
-        modifier = modifier,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(10.dp),
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.MyLocation,
-            contentDescription = statusDescription,
-            tint = statusColor,
-            modifier = Modifier.size(24.dp),
-        )
-    }
-}
-
-internal fun activityRecordingLocationPermissions(): Array<String> =
-    arrayOf(
-        Manifest.permission.ACCESS_FINE_LOCATION,
-        Manifest.permission.ACCESS_COARSE_LOCATION,
-    )
-
-internal fun hasActivityRecordingPreciseLocationPermission(context: Context): Boolean =
-    ContextCompat.checkSelfPermission(
-        context,
-        Manifest.permission.ACCESS_FINE_LOCATION,
-    ) == PackageManager.PERMISSION_GRANTED
-
-internal fun hasActivityRecordingNotificationPermission(context: Context): Boolean =
-    ActivityRecordingController.hasNotificationPermission(context)
-
-internal fun Context.isGpsProviderEnabled(): Boolean =
-    runCatching {
-        (getSystemService(Context.LOCATION_SERVICE) as LocationManager)
-            .isProviderEnabled(LocationManager.GPS_PROVIDER)
-    }.getOrDefault(false)
-
-internal const val PreRecordingGpsIntervalMillis = 1_000L
-internal const val PreRecordingGpsDistanceMeters = 0f
 
 /** Says what a GPS-less recording will cost. Barometer and steps keep running. */
 @Composable

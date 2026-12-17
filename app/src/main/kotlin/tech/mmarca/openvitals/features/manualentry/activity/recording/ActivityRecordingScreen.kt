@@ -126,6 +126,8 @@ import tech.mmarca.openvitals.domain.model.CoMapsNavigationState
 import tech.mmarca.openvitals.domain.model.CoMapsRoutePolyline
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.openvitals.features.activity.maps.OfflineRouteMapOrPreview
+import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
+import tech.mmarca.openvitals.domain.preferences.ActivityRecordingStartMode
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardField
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardItemSize
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardLayout
@@ -164,6 +166,7 @@ internal fun ActivityRecordingScreen(
     onSkipPlanStep: () -> Unit = {},
     onUndoPlanStep: () -> Unit = {},
     onEndHeartRateRecoveryEffort: () -> Unit = {},
+    speechResume: @Composable () -> Unit = {},
     onDashboardEditStateChanged: (Boolean, Boolean, () -> Unit) -> Unit = { _, _, _ -> },
     isFocusMode: Boolean = false,
     onFocusModeChanged: (Boolean) -> Unit = {},
@@ -176,18 +179,27 @@ internal fun ActivityRecordingScreen(
     onPlanInCoMaps: (() -> Unit)? = null,
     onCoMapsPrestartWatch: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
+    gpsStartMode: ActivityRecordingStartMode = ActivityRecordingStartMode.Manual,
+    onCancelArmedStart: () -> Unit = {},
+    layoutLibrary: RecordingLayoutLibrary? = null,
+    requiredAccuracyMeters: Int = ActivityRecordingPreferences.DefaultRequiredGpsAccuracyMeters,
+    preStartFix: Location? = rememberPreRecordingGpsFixState(
+        requiredAccuracyMeters = requiredAccuracyMeters,
+        enabled = state.recordingKind == ActivityRecordingKind.GPS_ROUTE && !state.isActive,
+    ).latestPreciseFix,
 ) {
+    if (state.armedStartMode != null) {
+        ArmedRecordingStartContent(state, onCancelArmedStart, modifier)
+        return
+    }
+    val canStartGps = preStartFix != null || gpsStartMode != ActivityRecordingStartMode.Manual
     var now by remember { mutableStateOf(Instant.now()) }
     var isEditingDashboard by rememberSaveable(state.activityTypeId) { mutableStateOf(false) }
     val currentOnDashboardEditStateChanged by rememberUpdatedState(onDashboardEditStateChanged)
     val canUseFocusMode = state.canUseFocusMode
     val canEditDashboard = !isFocusMode &&
-        state.recordingKind == ActivityRecordingKind.GPS_ROUTE &&
-        (state.status == ActivityRecordingStatus.IDLE || state.status == ActivityRecordingStatus.PAUSED)
-    val idleGpsFixState = rememberPreRecordingGpsFixState(
-        enabled = state.recordingKind == ActivityRecordingKind.GPS_ROUTE &&
-            state.status == ActivityRecordingStatus.IDLE,
-    )
+        state.recordingKind != ActivityRecordingKind.REPETITION &&
+        (state.status == ActivityRecordingStatus.IDLE || (state.status == ActivityRecordingStatus.PAUSED && !state.isMotionPaused))
     val view = LocalView.current
     if (state.isActive && state.keepScreenOnDuringRecording) {
         DisposableEffect(view) {
@@ -272,11 +284,12 @@ internal fun ActivityRecordingScreen(
                 text = { Text(stringResource(R.string.recording_comaps_no_route_body)) },
                 confirmButton = {
                     OpenVitalsButton(
+                        enabled = canStartGps,
                         onClick = {
                             askBeforeStartingWithoutRoute = false
                             // Answered for this state; a reroute re-arms the question.
                             dismissedCoMapsGuidanceKey = coMapsGuidanceKey
-                            onStartRecording(idleGpsFixState.latestPreciseFix)
+                            onStartRecording(preStartFix)
                         },
                     ) {
                         Text(stringResource(R.string.recording_comaps_no_route_confirm))
@@ -321,6 +334,7 @@ internal fun ActivityRecordingScreen(
                 appThemeMode = appThemeMode,
                 onPauseRecording = onPauseRecording,
                 onResumeRecording = onResumeRecording,
+                speechResume = speechResume,
                 onExitFocusMode = { onFocusModeChanged(false) },
                 modifier = modifier,
             )
@@ -347,6 +361,7 @@ internal fun ActivityRecordingScreen(
                     onEndEffort = onEndHeartRateRecoveryEffort,
                 )
             }
+            speechResume()
             RecordingGoalStatus(state = state, now = now)
             when (state.recordingKind) {
             ActivityRecordingKind.REPETITION -> {
@@ -419,13 +434,18 @@ internal fun ActivityRecordingScreen(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
+                    if (isEditingDashboard) {
+                        val fields = availableRecordingDashboardFields(state, coMapsGuidance = false)
+                        RecordingLayoutControls(state.dashboardLayout, layoutLibrary, onUpdateDashboardLayout)
+                        RecordingDashboardEditor(state.dashboardLayout.withAvailableFields(fields), fields, onUpdateDashboardLayout)
+                    }
                     RecordingStatsTab(
                         state = state,
                         totalTime = totalTime,
                         movingTime = movingTime,
                         now = now,
                         unitFormatter = unitFormatter,
-                        isEditingDashboard = false,
+                        isEditingDashboard = isEditingDashboard,
                         onUpdateDashboardLayout = onUpdateDashboardLayout,
                     )
 
@@ -448,13 +468,14 @@ internal fun ActivityRecordingScreen(
             ActivityRecordingKind.GPS_ROUTE -> {
                 GpsRecordingTabs(
                     state = state,
-                    preStartPoint = idleGpsFixState.latestPreciseFix?.toRoutePoint(),
+                    preStartPoint = preStartFix?.toRoutePoint(),
                     totalTime = totalTime,
                     movingTime = movingTime,
                     now = now,
                     unitFormatter = unitFormatter,
                     isEditingDashboard = isEditingDashboard,
                     onUpdateDashboardLayout = onUpdateDashboardLayout,
+                    layoutLibrary = layoutLibrary,
                     coMapsNavigation = coMapsNavigation,
                     coMapsRoute = coMapsRoute,
                     onRequestCoMapsPermission = onRequestCoMapsPermission,
@@ -467,12 +488,12 @@ internal fun ActivityRecordingScreen(
                 )
                 GpsRecordingControls(
                     state = state,
-                    canStartRecording = idleGpsFixState.latestPreciseFix != null,
+                    canStartRecording = canStartGps,
                     onStartRecording = {
                         if (coMapsStartGateActive) {
                             askBeforeStartingWithoutRoute = true
                         } else {
-                            onStartRecording(idleGpsFixState.latestPreciseFix)
+                            onStartRecording(preStartFix)
                         }
                     },
                     onPauseRecording = onPauseRecording,

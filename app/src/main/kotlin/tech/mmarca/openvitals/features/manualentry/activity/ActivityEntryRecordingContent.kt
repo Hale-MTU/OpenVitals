@@ -6,13 +6,17 @@ import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRe
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
+import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
 
 @Composable
@@ -28,6 +32,7 @@ internal fun ActivityEntryRecordingContent(
     appThemeMode: AppThemeMode,
 ) {
     val coMapsNavigation by viewModel.coMapsNavigation.collectAsStateWithLifecycle()
+    val speechSilenced by viewModel.recordingSpeechSilenced.collectAsStateWithLifecycle()
     val coMapsRoute by viewModel.coMapsRoute.collectAsStateWithLifecycle()
     // CoMaps' permission is resolved at tap time: CoMaps may be installed while this screen is open.
     val coMapsPermissionLauncher = rememberLauncherForActivityResult(
@@ -38,13 +43,22 @@ internal fun ActivityEntryRecordingContent(
         state = recordingState,
         unitFormatter = unitFormatter,
         onStartRecording = viewModel::startGpsRecording,
+        gpsStartMode = viewModel.gpsStartMode(),
+        onCancelArmedStart = viewModel::cancelArmedRecordingStart,
         onPauseRecording = viewModel::pauseGpsRecording,
         onResumeRecording = viewModel::resumeGpsRecording,
+        speechResume = {
+            if (speechSilenced) OpenVitalsOutlinedButton(onClick = viewModel::resumeSpokenCues) {
+                Text(stringResource(R.string.recording_voice_resume))
+            }
+        },
         onAddLap = viewModel::addRecordingLap,
         onAddMarker = viewModel::addRecordingMarker,
         onUpdateMarker = viewModel::updateRecordingMarker,
         onDeleteMarker = viewModel::deleteRecordingMarker,
         onUpdateDashboardLayout = viewModel::updateRecordingDashboardLayout,
+        layoutLibrary = viewModel.layoutLibrary,
+        requiredAccuracyMeters = viewModel.requiredGpsAccuracy(recordingState.activityTypeId),
         onChooseSource = viewModel::chooseSource,
         onAdjustRepetitionCount = viewModel::adjustRepetitionRecording,
         onEndRepetitionSet = viewModel::endRepetitionSet,

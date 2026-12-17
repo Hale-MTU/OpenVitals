@@ -150,6 +150,15 @@ data class ActivityRepetitionSetInput(
 )
 
 @Immutable
+data class RecordedActivityTiming(
+    val start: Instant,
+    val end: Instant,
+    val dateText: String,
+    val timeText: String,
+    val durationText: String,
+)
+
+@Immutable
 data class ActivityEntryUiState(
     val mode: ActivityEntryMode = ActivityEntryMode.START_HUB,
     val activityTypes: List<ActivityEntryType> = DefaultActivityEntryTypes,
@@ -185,6 +194,7 @@ data class ActivityEntryUiState(
     val pendingBuilderPlanId: String? = null,
     val importedRoute: RouteFileImport? = null,
     val recordedPauseIntervals: List<ActivityPauseInterval> = emptyList(),
+    val recordedActivityTiming: RecordedActivityTiming? = null,
     val recordedLaps: List<ExerciseLapData> = emptyList(),
     val recordedMarkers: List<ActivityRecordingMarker> = emptyList(),
     val writePermissions: Set<String> = emptySet(),

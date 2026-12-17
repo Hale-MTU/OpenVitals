@@ -27,6 +27,7 @@ class PreferencesRepositoryCodecTest {
         every {
             getSharedPreferences(PreferencesRepository.PREFS_FILE, Context.MODE_PRIVATE)
         } returns prefs
+        every { getSharedPreferences(RecordingVoicePrefsFile, Context.MODE_PRIVATE) } returns FakeSharedPreferences()
     }
 
     private fun newRepo(initial: Map<String, String> = emptyMap()): Pair<PreferencesRepository, FakeSharedPreferences> {
@@ -191,6 +192,21 @@ class PreferencesRepositoryCodecTest {
     // region activity recording preferences: the null sentinels
 
     // Stored as 0 meaning "off". Losing the distinction turns "no route-gap limit" into a limit of zero metres.
+
+    @Test fun `motion pause and inactivity finish are separate opt-ins independent of auto idle`() {
+        val (repo, _) = newRepo()
+        val defaults = repo.activityRecordingPreferences()
+        assertFalse(defaults.motionPauseEnabled)
+        assertNull(defaults.inactivityFinishMinutes)
+        assertTrue(defaults.autoIdleEnabled)
+        val saved = roundTrip(
+            write = { it.setActivityRecordingPreferences(ActivityRecordingPreferences(motionPauseEnabled = true)) },
+            read = { it.activityRecordingPreferences() },
+        )
+        assertTrue(saved.motionPauseEnabled)
+        assertNull(saved.inactivityFinishMinutes)
+        assertTrue(saved.autoIdleEnabled)
+    }
 
     @Test fun `null route gap survives a round-trip as null, not zero`() {
         val result = roundTrip(

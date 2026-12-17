@@ -1,6 +1,12 @@
 package tech.mmarca.openvitals.features.manualentry.activity.recording
 
+import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardLayout
+import tech.mmarca.openvitals.domain.preferences.RecordingSportColor
+import tech.mmarca.openvitals.domain.preferences.RecordingSportIcon
+import tech.mmarca.openvitals.domain.preferences.RecordingSportSnapshot
+
 import android.content.Context
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import io.mockk.every
 import io.mockk.mockk
 import java.io.File
@@ -9,6 +15,7 @@ import java.time.Duration
 import java.time.Instant
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -27,12 +34,13 @@ import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 class ActivityRecordingSerializationTest {
 
     private lateinit var filesDir: File
+    private lateinit var context: Context
     private lateinit var store: ActivityRecordingStore
     private lateinit var preferences: FakeSharedPreferences
 
     @Before fun setUp() {
         filesDir = Files.createTempDirectory("activity-recording-store").toFile()
-        val context = mockk<Context>()
+        context = mockk()
         preferences = FakeSharedPreferences()
         every { context.getSharedPreferences(any(), any()) } returns preferences
         every { context.filesDir } returns filesDir
@@ -41,6 +49,20 @@ class ActivityRecordingSerializationTest {
 
     @After fun tearDown() {
         filesDir.deleteRecursively()
+    }
+
+    @Test fun `recording recovers its sport display and chosen columns without a catalog lookup`() {
+        val base = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING
+        val sport = RecordingSportSnapshot("a".repeat(32), "Track", base.toString(), RecordingSportIcon.RUN, RecordingSportColor.PRIMARY, 8.5)
+        val layout = ActivityRecordingDashboardLayout().withColumns(3)
+        store.storeMetadata(ActivityRecordingState(
+            status = ActivityRecordingStatus.PAUSED, activityTypeId = sport.id, customSport = sport,
+            exerciseType = base, startTime = Instant.parse("2026-01-01T00:00:00Z"), dashboardLayout = layout,
+        ))
+        val restored = store.restore()
+        assertEquals(sport, restored.customSport)
+        assertEquals(layout, restored.dashboardLayout)
+        assertEquals(base, restored.resolvedActivityType()?.exerciseType)
     }
 
     @Test fun `sensor samples survive their text round-trip`() {
@@ -147,6 +169,51 @@ class ActivityRecordingSerializationTest {
         assertEquals("calories:400", restored.goal)
         assertEquals(412.0, restored.goalKcal!!, 1e-3)
         assertEquals(start.plus(Duration.ofMinutes(40)), restored.goalReachedAt)
+    }
+
+    @Test fun `an interrupted route or sample rewrite keeps the last complete recording`() {
+        val start = Instant.parse("2026-05-26T08:30:00Z")
+        val point = ExerciseRoutePoint(start, 59.0, 24.0, null, null, null)
+        val samples = BleRecordingSampleBuffer(heartRateSamples = listOf(BleHeartRateSample(start, 142L)))
+        val state = ActivityRecordingState(status = ActivityRecordingStatus.RECORDING, startTime = start, points = listOf(point))
+        store.storeFinished(state, start.plusSeconds(60), samples)
+        val stagedRoute = File(filesDir, RecordingRoutePointsFileName + RecordingRewriteSuffix)
+        val stagedSamples = File(filesDir, FinishedRecordingSamplesFileName + RecordingRewriteSuffix)
+        stagedRoute.writeText(point.copy(latitude = 60.0).encodeRoutePoint() + "\npartial")
+        stagedSamples.writeText("H,${start.toEpochMilli()},180\npartial")
+
+        val recovered = requireNotNull(ActivityRecordingStore(context).restoreFinished())
+
+        assertEquals(listOf(point), recovered.state.points)
+        assertEquals(samples, recovered.bleSamples)
+        assertFalse(stagedRoute.exists())
+        assertFalse(stagedSamples.exists())
+    }
+
+    @Test fun `pause reasons survive restart and legacy and unknown reasons stay manual`() {
+        val start = Instant.parse("2026-05-26T08:30:00Z")
+        val motion = ActivityRecordingState(
+            status = ActivityRecordingStatus.PAUSED,
+            recordingKind = ActivityRecordingKind.GPS_ROUTE,
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+            startTime = start,
+            pausedStartedAt = start.plusSeconds(10),
+            pauseReason = ActivityRecordingPauseReason.MOTION,
+            motionPauseEnabled = true,
+        )
+        store.storeMetadata(motion)
+        val restored = store.restore()
+        assertEquals(ActivityRecordingPauseReason.MOTION, restored.pauseReason)
+        assertEquals(motion.pausedStartedAt, restored.pausedStartedAt)
+        assertTrue(restored.canObserveRecordingMotion)
+
+        store.storeMetadata(motion.copy(pauseReason = ActivityRecordingPauseReason.MANUAL))
+        assertEquals(ActivityRecordingPauseReason.MANUAL, store.restore().pauseReason)
+
+        preferences.edit().putString(KeyRecordingPauseReason, "unknown").apply()
+        assertEquals(ActivityRecordingPauseReason.MANUAL, store.restore().pauseReason)
+        preferences.edit().remove(KeyRecordingPauseReason).remove(KeyRecordingMotionPauseEnabled).apply()
+        assertEquals(ActivityRecordingPauseReason.MANUAL, store.restore().pauseReason)
     }
 
     @Test fun `idle state clears persisted recording keys`() {

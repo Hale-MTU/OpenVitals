@@ -24,14 +24,18 @@ internal data class RecordingSensorPlan(
     val sensor: RecordingSensorUse,
 )
 
-/** Everything is off unless the state is recording: a pause or a rest reads no sensor. */
+/** A motion pause keeps only GPS running so it can detect movement again. */
 internal fun recordingSensorPlan(
     status: ActivityRecordingStatus,
     kind: ActivityRecordingKind,
     activityType: ActivityEntryType?,
+    pauseReason: ActivityRecordingPauseReason? = null,
 ): RecordingSensorPlan {
     val off = RecordingSensorPlan(location = false, pressure = false, sensor = RecordingSensorUse.OFF)
-    if (status != ActivityRecordingStatus.RECORDING) return off
+    if (status != ActivityRecordingStatus.RECORDING) {
+        return off.copy(location = status == ActivityRecordingStatus.PAUSED &&
+            kind == ActivityRecordingKind.GPS_ROUTE && pauseReason == ActivityRecordingPauseReason.MOTION)
+    }
     val steps = if (activityType?.supportsStepCounting == true) {
         RecordingSensorUse.STEPS
     } else {

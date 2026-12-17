@@ -1,5 +1,20 @@
 package tech.mmarca.openvitals.domain.preferences
 
+sealed interface ActivityRecordingStartMode {
+    data object Manual : ActivityRecordingStartMode
+    data object GpsReady : ActivityRecordingStartMode
+    data object Movement : ActivityRecordingStartMode
+
+    data class Countdown(val seconds: Int) : ActivityRecordingStartMode {
+        init { require(seconds in Seconds) }
+
+        companion object {
+            val Seconds = 1..120
+            const val DefaultSeconds = 5
+        }
+    }
+}
+
 data class ActivityRecordingPreferences(
     val autoIdleEnabled: Boolean = DefaultAutoIdleEnabled,
     val autoIdleTimeoutSeconds: Int = DefaultAutoIdleTimeoutSeconds,
@@ -17,9 +32,17 @@ data class ActivityRecordingPreferences(
     val restTimerBellEnabled: Boolean = DefaultRestTimerBellEnabled,
     val coMapsNavigationContextEnabled: Boolean = DefaultCoMapsNavigationContextEnabled,
     val saveCoMapsNavigationContext: Boolean = DefaultSaveCoMapsNavigationContext,
+    val motionPauseEnabled: Boolean = false,
+    val gpsStartMode: ActivityRecordingStartMode = ActivityRecordingStartMode.Manual,
+    val inactivityFinishMinutes: Int? = null,
+    val localControlEnabled: Boolean = false,
+    val lockScreenStatusEnabled: Boolean = false,
+    val voice: RecordingVoicePreferences = RecordingVoicePreferences(),
 ) {
     fun normalized(): ActivityRecordingPreferences =
         copy(
+            voice = voice.normalized(),
+            inactivityFinishMinutes = inactivityFinishMinutes?.takeIf { it in AllowedInactivityFinishMinutes },
             autoIdleTimeoutSeconds = autoIdleTimeoutSeconds.coerceIn(
                 MinAutoIdleTimeoutSeconds,
                 MaxAutoIdleTimeoutSeconds,
@@ -55,6 +78,7 @@ data class ActivityRecordingPreferences(
         const val DefaultVoiceLapAnnouncementsEnabled = true
         const val DefaultRestTimerBellEnabled = true
         val DefaultRouteGapMeters: Int? = 200
+        val AllowedInactivityFinishMinutes = listOf(5, 10, 20, 30)
         val AllowedGpsAccuracyMeters = listOf(10, 30, 50, 100)
         val AllowedRouteGapMeters = listOf(100, 200, 500)
         val AllowedRecordingDistanceIntervalMeters = listOf(5, 10, 25, 50)

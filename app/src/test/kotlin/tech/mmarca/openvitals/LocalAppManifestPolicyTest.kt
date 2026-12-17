@@ -6,6 +6,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
+import tech.mmarca.openvitals.data.repository.RecordingVoicePrefsFile
+import tech.mmarca.openvitals.features.manualentry.activity.recording.FinishedRecordingSamplesFileName
+import tech.mmarca.openvitals.features.manualentry.activity.recording.RecordingPreferencesName
+import tech.mmarca.openvitals.features.manualentry.activity.recording.RecordingRewriteSuffix
+import tech.mmarca.openvitals.features.manualentry.activity.recording.RecordingRoutePointsFileName
 import tech.mmarca.openvitals.sharing.contract.DataSharingGroup
 
 class LocalAppManifestPolicyTest {
@@ -88,6 +93,19 @@ class LocalAppManifestPolicyTest {
                 "$directory must be excluded from device transfer.",
                 transfer.contains("""<exclude domain="file" path="$directory" />"""),
             )
+        }
+    }
+
+    @Test
+    fun `recording drafts and save checkpoints stay behind when the phone is transferred`() {
+        val rules = File("src/main/res/xml/data_extraction_rules.xml").readText()
+        val transfer = rules.substringAfter("<device-transfer>").substringBefore("</device-transfer>")
+        for (name in listOf(RecordingPreferencesName, RecordingVoicePrefsFile)) {
+            assertTrue(transfer.contains("""<exclude domain="sharedpref" path="$name.xml" />"""))
+        }
+        for (file in listOf(RecordingRoutePointsFileName, FinishedRecordingSamplesFileName)) {
+            assertTrue(transfer.contains("""<exclude domain="file" path="$file" />"""))
+            assertTrue(transfer.contains("""<exclude domain="file" path="$file$RecordingRewriteSuffix" />"""))
         }
     }
 

@@ -1,6 +1,6 @@
 # OpenVitals Privacy Policy
 
-Last updated: December 16, 2026
+Last updated: December 17, 2026
 
 OpenVitals is a local-first Android app for viewing health and fitness data from Health Connect.
 
@@ -17,7 +17,7 @@ OpenVitals is designed to keep health data on your device.
 - The app has no internet permission. Android itself stops it from using the network.
 - No ads are shown.
 - No analytics SDKs are included.
-- No health data is sold. OpenVitals itself sends none to anyone. Another app on your phone can read it only if you switch sharing on and allow that app (see "Sharing With Other Apps").
+- No health data is sold. Other apps can read data you allow through sharing (see "Sharing With Other Apps"). Optional recording cues give only the text to be spoken to your Android voice engine (see "Activity Recording").
 - OpenVitals reads Health Connect data only after you grant the relevant Android permissions.
 - OpenVitals writes to Health Connect only through something you start or switch on: saving an entry, recording an activity, running an import, adding a medical record, syncing from another phone, or the distance backfill setting.
 - Data leaves OpenVitals only over Bluetooth, to a second phone you paired yourself, in a file you choose to export or share, or to another app on your phone that you allowed to read it.
@@ -85,6 +85,8 @@ OpenVitals can delete only the medical records it wrote. Records from other apps
 ## Activity Recording
 
 While you record an activity, OpenVitals uses location to build the route, and motion sensors and Bluetooth sensors you added to measure steps, heart rate, power, speed and cadence. A notification shows that a recording is running. The recording is kept in the app's private storage until you save it to Health Connect or discard it. If you switch on the CoMaps integration, OpenVitals reads turn guidance from the CoMaps app on your phone to show it during the recording and, if you choose, keeps it with the activity on the device.
+
+If you turn on recording voice announcements, OpenVitals hands the spoken cue text to your phone’s installed Android text-to-speech engine and selects a voice that does not require the network. The text may contain the workout progress and sensor fields you selected; heart rate, pace, and power are off by default. Android can play speech through the speaker, including briefly during a headphone disconnect before OpenVitals can stop playback. Leave personal fields off if others must not hear them. OpenVitals does not log or export cue text, and does not back up or transfer the phone’s speech consent or field choices.
 
 ## OpenWatch On The Same Phone
 
@@ -156,7 +158,7 @@ Health Connect remains the source of truth for the health data it has a record t
 
 If reminders are enabled, Android may restore the local reminder schedule after a device restart. OpenVitals uses the notification permission for reminders, active recording notifications and sync notifications.
 
-OpenVitals opts out of Android's cloud backup. When you move to a new phone, Android can copy the app's data across; the crash report and the import and sync reports stay behind. The shipping app manifest removes inherited Android network permissions, including `INTERNET`.
+OpenVitals opts out of Android's cloud backup. When you move to a new phone, Android can copy the app's data across; the crash report, import and sync reports, in-progress recording data, and the Health Connect mirror stay behind. The shipping app manifest removes inherited Android network permissions, including `INTERNET`.
 
 ## Diagnostics
 

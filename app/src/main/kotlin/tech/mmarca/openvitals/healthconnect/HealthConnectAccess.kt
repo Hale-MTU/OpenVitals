@@ -7,6 +7,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
 import tech.mmarca.openvitals.core.performance.HealthDataChangeTime
 import tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch
+import tech.mmarca.openvitals.data.local.WorkoutSportStore
 import tech.mmarca.openvitals.data.mirror.aggregate.MirrorAggregates
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
 import tech.mmarca.openvitals.data.mirror.aggregate.MirrorHeartRateMinutes
@@ -37,6 +38,7 @@ class HealthConnectAccess @Inject constructor(
     mirrorDatabase: HealthMirrorDatabase,
 ) {
     private val diagnostics = HealthConnectDiagnostics(context)
+    internal val workoutSportStore = WorkoutSportStore(context)
 
     internal val availabilityService = HealthConnectAvailabilityService(
         context = context,

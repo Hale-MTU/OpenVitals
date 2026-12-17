@@ -1,5 +1,10 @@
 package tech.mmarca.openvitals.features.settings
 
+import tech.mmarca.openvitals.domain.preferences.RecordingSportSnapshot
+import tech.mmarca.openvitals.domain.preferences.RecordingSamplingOverrides
+import tech.mmarca.openvitals.features.manualentry.activity.ActivityEntryType
+import tech.mmarca.openvitals.features.manualentry.activity.selectableSportTypes
+
 import android.net.Uri
 import android.util.Log
 import androidx.compose.runtime.Immutable
@@ -43,6 +48,7 @@ data class ActivitiesSettingsUiState(
     val stepDistanceBackfillEnabled: Boolean = false,
     val strideLengthMeters: Double = StrideLength.defaultMeters,
     val preferRouteDistance: Boolean = false,
+    val sportTypes: List<ActivityEntryType> = emptyList(),
     val activityRecordingPreferences: ActivityRecordingPreferences = ActivityRecordingPreferences(),
     val offlineMapPacks: List<OfflineMapPack> = emptyList(),
     val activeOfflineMapFormat: OfflineMapPackFormat? = null,
@@ -105,9 +111,24 @@ class ActivitiesSettingsViewModel @Inject constructor(
             stepDistanceBackfillEnabled = preferencesRepository.stepDistanceBackfillEnabled,
             strideLengthMeters = preferencesRepository.strideLengthMeters,
             preferRouteDistance = sessionDistancePreferences.preferRouteDistance,
+            sportTypes = preferencesRepository.selectableSportTypes(),
             activityRecordingPreferences = preferencesRepository.activityRecordingPreferences(),
             elevationCorrectionEnabled = preferencesRepository.elevationCorrectionEnabled,
         )
+
+    internal fun saveSport(sport: RecordingSportSnapshot) {
+        preferencesRepository.saveRecordingSport(sport)
+        refresh()
+    }
+
+    internal fun removeSport(id: String) {
+        preferencesRepository.deleteRecordingSport(id)
+        refresh()
+    }
+
+    internal fun recordingSampling(id: String) = preferencesRepository.recordingSampling(id)
+
+    internal fun saveRecordingSampling(id: String, value: RecordingSamplingOverrides) = preferencesRepository.saveRecordingSampling(id, value)
 
     fun selectFavoriteActivity(exerciseType: Int?) {
         preferencesRepository.favoriteActivityExerciseType = exerciseType
