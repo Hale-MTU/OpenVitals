@@ -18,7 +18,7 @@ Mindfulness can show:
 - Previous-period comparison and baseline context.
 - Session entry history.
 - Sleep-adjacent context when enough sleep data is available.
-- Local reminder settings.
+- A Reminders row that says whether the reminder is on and opens it in Settings → Reminders.
 
 ## Detail Pattern
 
@@ -35,7 +35,7 @@ OpenVitals-created mindfulness sessions can be edited or deleted when ownership 
 
 ## Entry And Reminders
 
-Manual mindfulness entry lives under `features/manualentry/mindfulness` and can save timed or manually entered sessions to Health Connect. Mindfulness reminders are local notifications controlled by app preferences and notification permission.
+Manual mindfulness entry lives under `features/manualentry/mindfulness` and can save timed or manually entered sessions to Health Connect. Mindfulness reminders are local notifications controlled by app preferences and notification permission, and set in Settings → Reminders.
 
 ## Related Features
 

@@ -19,7 +19,7 @@ Hydration can show:
 - Hydration entries, including entries created from beverage logging.
 - Nutrition-only drinks: a drink logged in OpenVitals without water, or another app's nutrition record that carries caffeine or a known drink's name. Records OpenVitals imported from Apple Health or synced from another phone count as another app's, so a meal from them never shows as a drink. Foods, typed nutrition totals and CSV rows never do.
 - Data confidence and source labels.
-- Hydration reminder configuration.
+- A Reminders row that says whether the reminders are on and opens them in Settings → Reminders.
 
 ## Detail Pattern
 
@@ -46,7 +46,7 @@ Settings, OpenWatch has a card for the three drink sizes a Garmin watch's hydrat
 
 ## Reminders
 
-Hydration reminders are local notification reminders. The feature stores reminder preferences locally, checks notification permission on supported Android versions, and does not create Health Connect records when reminders fire.
+Hydration reminders are local notification reminders, set in Settings → Reminders. The feature stores reminder preferences locally, checks notification permission on supported Android versions, and does not create Health Connect records when reminders fire.
 
 A reminder carries one-tap add buttons for recently used container sizes, so a drink can be logged without opening the app. Logging a drink re-anchors the countdown to that drink. See [Reminders](reminders.md).
 

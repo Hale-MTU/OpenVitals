@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -126,9 +125,7 @@ class MindfulnessPeriodContentTest {
                         hasNotificationPermission = true,
                         onDecreaseGoal = {},
                         onIncreaseGoal = {},
-                        onToggleReminders = {},
-                        onRequestNotificationPermission = {},
-                        onSelectReminderTime = { _: LocalTime -> },
+                        onOpenReminders = {},
                         onEditMindfulnessSession = {},
                         onDeleteMindfulnessSession = {},
                     )
@@ -204,9 +201,7 @@ class MindfulnessPeriodContentTest {
                         hasNotificationPermission = true,
                         onDecreaseGoal = {},
                         onIncreaseGoal = {},
-                        onToggleReminders = {},
-                        onRequestNotificationPermission = {},
-                        onSelectReminderTime = { _: LocalTime -> },
+                        onOpenReminders = {},
                         onEditMindfulnessSession = {},
                         onDeleteMindfulnessSession = {},
                     )

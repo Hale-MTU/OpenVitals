@@ -177,12 +177,7 @@ class OpenVitalsVisualRegressionTest {
                         hasNotificationPermission = true,
                         onDecreaseGoal = {},
                         onIncreaseGoal = {},
-                        onToggleReminders = {},
-                        onRequestNotificationPermission = {},
-                        onDecreaseInterval = {},
-                        onIncreaseInterval = {},
-                        onSelectActiveStartTime = {},
-                        onSelectActiveEndTime = {},
+                        onOpenReminders = {},
                         onEditHydrationEntry = {},
                         onDeleteHydrationEntry = {},
                     )

@@ -40,13 +40,13 @@ import tech.mmarca.openvitals.ui.components.MetricBarChart
 import tech.mmarca.openvitals.ui.components.MetricLinePlot
 import tech.mmarca.openvitals.ui.components.MetricCardPlaceholder
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
+import tech.mmarca.openvitals.ui.components.ReminderLinkRow
 import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.components.renderOrderedMetricDetailSections
 import tech.mmarca.openvitals.ui.theme.HydrationColor
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.roundToLong
 
@@ -60,12 +60,7 @@ internal fun LazyListScope.hydrationPeriodContent(
     hasNotificationPermission: Boolean,
     onDecreaseGoal: () -> Unit,
     onIncreaseGoal: () -> Unit,
-    onToggleReminders: (Boolean) -> Unit,
-    onRequestNotificationPermission: () -> Unit,
-    onDecreaseInterval: () -> Unit,
-    onIncreaseInterval: () -> Unit,
-    onSelectActiveStartTime: (LocalTime) -> Unit,
-    onSelectActiveEndTime: (LocalTime) -> Unit,
+    onOpenReminders: () -> Unit,
     onEditHydrationEntry: (String) -> Unit,
     onDeleteHydrationEntry: (String) -> Unit,
 ) {
@@ -125,12 +120,7 @@ internal fun LazyListScope.hydrationPeriodContent(
                     hasNotificationPermission = hasNotificationPermission,
                     onDecreaseGoal = onDecreaseGoal,
                     onIncreaseGoal = onIncreaseGoal,
-                    onToggleReminders = onToggleReminders,
-                    onRequestNotificationPermission = onRequestNotificationPermission,
-                    onDecreaseInterval = onDecreaseInterval,
-                    onIncreaseInterval = onIncreaseInterval,
-                    onSelectActiveStartTime = onSelectActiveStartTime,
-                    onSelectActiveEndTime = onSelectActiveEndTime,
+                    onOpenReminders = onOpenReminders,
                 )
             }
         }
@@ -192,12 +182,7 @@ internal fun LazyListScope.hydrationPeriodContent(
                 hasNotificationPermission = hasNotificationPermission,
                 onDecreaseGoal = onDecreaseGoal,
                 onIncreaseGoal = onIncreaseGoal,
-                onToggleReminders = onToggleReminders,
-                onRequestNotificationPermission = onRequestNotificationPermission,
-                onDecreaseInterval = onDecreaseInterval,
-                onIncreaseInterval = onIncreaseInterval,
-                onSelectActiveStartTime = onSelectActiveStartTime,
-                onSelectActiveEndTime = onSelectActiveEndTime,
+                onOpenReminders = onOpenReminders,
             )
         }
         section(MetricDetailSectionId.STATISTICS) {
@@ -402,12 +387,7 @@ private fun HydrationGoalAndReminderContent(
     hasNotificationPermission: Boolean,
     onDecreaseGoal: () -> Unit,
     onIncreaseGoal: () -> Unit,
-    onToggleReminders: (Boolean) -> Unit,
-    onRequestNotificationPermission: () -> Unit,
-    onDecreaseInterval: () -> Unit,
-    onIncreaseInterval: () -> Unit,
-    onSelectActiveStartTime: (LocalTime) -> Unit,
-    onSelectActiveEndTime: (LocalTime) -> Unit,
+    onOpenReminders: () -> Unit,
 ) {
     HydrationGoalCard(
         display = display,
@@ -417,16 +397,10 @@ private fun HydrationGoalAndReminderContent(
         onIncreaseGoal = onIncreaseGoal,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
     )
-    HydrationReminderCard(
-        config = state.reminderConfig,
-        hasNotificationPermission = hasNotificationPermission,
-        dateTimeFormatterProvider = dateTimeFormatterProvider,
-        onToggleReminders = onToggleReminders,
-        onRequestNotificationPermission = onRequestNotificationPermission,
-        onDecreaseInterval = onDecreaseInterval,
-        onIncreaseInterval = onIncreaseInterval,
-        onSelectActiveStartTime = onSelectActiveStartTime,
-        onSelectActiveEndTime = onSelectActiveEndTime,
+    ReminderLinkRow(
+        enabled = state.reminderConfig.enabled,
+        onOpen = onOpenReminders,
+        problem = stringResource(R.string.reminders_permission_missing).takeIf { state.reminderConfig.enabled && !hasNotificationPermission },
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
     )
 }

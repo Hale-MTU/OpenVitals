@@ -36,6 +36,25 @@ class MedicationDaySummaryTest {
     }
 
     @Test
+    fun `on the day a medication was added, a dose due before it can be logged, and left alone is neither missed nor counted`() {
+        // Added at 10:15 on the 10th: the schedule stands from 10:16, and 08:00 came before it.
+        val added = MedicationPlan(medication(start = today), listOf(firstSchedule(today, ScheduleRule.Daily, listOf(at("08:00"), at("20:00")), now = moment("2026-03-10T10:15"))))
+        val evening = moment("2026-03-10T21:00")
+
+        assertThat(standings(listOf(added), emptyList(), now = "2026-03-10T21:00"))
+            .containsExactly("2026-03-10T08:00" to DoseStanding.EARLY, "2026-03-10T20:00" to DoseStanding.NOT_LOGGED).inOrder()
+        assertThat(doseCounts(listOf(added), emptyList(), today, today, evening)[today]).isEqualTo(PeriodCounts(notLogged = 1))
+        // Logged, it is a dose of its time like any other, and counts.
+        val taken = listOf(log("2026-03-10T08:00"))
+        assertThat(dayDoses(listOf(added), taken, today, today, evening).getValue(today).first().let { it.standing to it.scheduled })
+            .isEqualTo(DoseStanding.TAKEN to true)
+        assertThat(doseCounts(listOf(added), taken, today, today, evening)[today]).isEqualTo(PeriodCounts(taken = 1, notLogged = 1))
+        // The next day it is a medication like any other.
+        assertThat(standings(listOf(added), emptyList(), now = "2026-03-11T09:00", on = day("2026-03-11")).first().second)
+            .isEqualTo(DoseStanding.NOT_LOGGED)
+    }
+
+    @Test
     fun `a log taken back stands as if nothing was said`() {
         val cleared = listOf(log("2026-03-10T08:00", DoseStatus.CLEARED))
 

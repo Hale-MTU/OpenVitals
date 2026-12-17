@@ -31,12 +31,26 @@ class MedicationPreferencesRepository @Inject constructor(
         get() = prefs.getBoolean(KEY_FOLLOW_UP_ENABLED, true)
         set(value) = prefs.edit { putBoolean(KEY_FOLLOW_UP_ENABLED, value) }
 
+    override var remindersOff: Set<String>
+        get() = prefs.getStringSet(KEY_REMINDERS_OFF, null).orEmpty().toSet()
+        set(value) = prefs.edit { putStringSet(KEY_REMINDERS_OFF, value) }
+
+    /** Stored as `id@millis`: a medication's id is a UUID and never holds an @. */
+    override var remindersBackOn: Map<String, Instant>
+        get() = prefs.getStringSet(KEY_REMINDERS_BACK_ON, null).orEmpty().mapNotNull { entry ->
+            val at = entry.lastIndexOf('@')
+            entry.substring(at + 1).toLongOrNull()?.takeIf { at > 0 }?.let { entry.substring(0, at) to Instant.ofEpochMilli(it) }
+        }.toMap()
+        set(value) = prefs.edit { putStringSet(KEY_REMINDERS_BACK_ON, value.map { (id, at) -> "$id@${at.toEpochMilli()}" }.toSet()) }
+
     companion object {
         const val PREFS_FILE = "openvitals_medication_preferences"
         private const val KEY_BETA_NOTICE_SEEN = "beta_notice_seen"
         private const val KEY_REMINDERS_ENABLED = "reminders_enabled"
         private const val KEY_REMINDERS_SINCE = "reminders_since_millis"
         private const val KEY_FOLLOW_UP_ENABLED = "follow_up_enabled"
+        private const val KEY_REMINDERS_OFF = "reminders_off_ids"
+        private const val KEY_REMINDERS_BACK_ON = "reminders_back_on"
         private const val NOT_SET = Long.MIN_VALUE
     }
 }

@@ -1,7 +1,5 @@
 package tech.mmarca.openvitals.features.settings
 
-import android.Manifest
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
@@ -20,19 +18,18 @@ import tech.mmarca.openvitals.core.performance.offMainIo
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.features.cycle.CycleJournalExport
 import tech.mmarca.openvitals.features.manualentry.activity.routeimport.readBytesBounded
+import tech.mmarca.openvitals.ui.components.ReminderLinkRow
 import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 
-/** Cycle: the declared contexts, the age band, the reminders, and what the estimates are. */
+/** Cycle: the declared contexts, the age band, the pill scheme, and what the estimates are. The reminders are set in Settings → Reminders. */
 @Composable
 fun CycleSettingsScreen(
     viewModel: CycleSettingsViewModel,
     dateTimeFormatterProvider: DateTimeFormatterProvider = DateTimeFormatterProvider(),
+    onOpenReminders: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        viewModel.onNotificationPermissionResult(granted)
-    }
 
     val context = LocalContext.current
     val fileScope = rememberCoroutineScope()
@@ -93,18 +90,11 @@ fun CycleSettingsScreen(
         }
         item { SettingsCardSpacer() }
         item {
-            CycleRemindersCard(
-                state = state,
-                viewModel = viewModel,
-                dateTimeFormatterProvider = dateTimeFormatterProvider,
-                onRequestNotificationPermission = {
-                    viewModel.requestEnableAfterPermission()
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    } else {
-                        viewModel.onNotificationPermissionResult(granted = true)
-                    }
-                },
+            val enabled = state.reminders.enabled || (state.pill.enabled && state.pill.reminderEnabled)
+            ReminderLinkRow(
+                enabled = enabled,
+                onOpen = onOpenReminders,
+                problem = stringResource(R.string.reminders_permission_missing).takeIf { enabled && !state.hasNotificationPermission },
                 modifier = gutter,
             )
         }
@@ -114,13 +104,6 @@ fun CycleSettingsScreen(
                 state = state,
                 viewModel = viewModel,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
-                onRequestNotificationPermission = {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    } else {
-                        viewModel.onNotificationPermissionResult(granted = true)
-                    }
-                },
                 modifier = gutter,
             )
         }

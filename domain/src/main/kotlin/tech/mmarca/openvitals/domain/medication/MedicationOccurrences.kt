@@ -74,6 +74,23 @@ fun MedicationPlan.occurrences(from: LocalDate, to: LocalDate): List<DoseOccurre
 }
 
 /**
+ * The doses due from [from] to [to] that came before tracking began: those of the first schedule
+ * on the day it starts, at a time earlier than the minute it starts. A medication added in the
+ * afternoon has its morning dose here. They can be logged, but nothing reminds of them, and one
+ * left alone is not a miss. A start on a day ahead begins at midnight, so it has none.
+ */
+fun MedicationPlan.earlyOccurrences(from: LocalDate, to: LocalDate): List<DoseOccurrence> {
+    if (medication.isDeleted) return emptyList()
+    val first = versions.minByOrNull { it.effectiveFrom } ?: return emptyList()
+    val day = first.effectiveFrom.toLocalDate()
+    val inRange = !day.isBefore(from) && !day.isAfter(to)
+    val inCourse = !day.isBefore(medication.startDate) && medication.endDate?.let { !day.isAfter(it) } != false
+    if (!inRange || !inCourse || !first.rule.matches(day)) return emptyList()
+    return first.times.map { DoseOccurrence(medication.id, DoseSlot(day, it.time), it.quantity) }
+        .filter { it.slot.at.isBefore(first.effectiveFrom) }
+}
+
+/**
  * The first dose due after [after], or null when none ever is: an as-needed medication, an
  * archived one, a course that ended. The search starts at the day of [after] and at each later
  * day a schedule or its count begins, and looks one full cycle ahead of each.

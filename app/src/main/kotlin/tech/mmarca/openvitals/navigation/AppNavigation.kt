@@ -612,6 +612,9 @@ fun AppNavigation(
                     onOpenCycleSettings = {
                         navController.navigate(Screen.SettingsCycle.route)
                     },
+                    onOpenReminders = { kind ->
+                        navController.navigate(Screen.SettingsReminders.createRoute(kind)) { launchSingleTop = true }
+                    },
                 )
             }
 

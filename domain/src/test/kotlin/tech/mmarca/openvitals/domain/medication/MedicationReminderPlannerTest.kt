@@ -291,6 +291,39 @@ class MedicationReminderPlannerTest {
     }
 
     @Test
+    fun `a medication whose reminders are off is left out, and turned back on it watches from then`() {
+        fun plan(plans: List<MedicationPlan>, now: String, muted: Set<String> = emptySet(), backOn: Map<String, Instant> = emptyMap()) =
+            MedicationReminderPlanner.plan(plans, emptyList(), emptyList(), instant(now), madrid, instant("2026-03-10T00:00"), muted = muted, backOnSince = backOn)
+
+        val mixed = plan(listOf(metformin, statin), "2026-03-10T08:00", muted = setOf("met"))
+        val none = plan(listOf(metformin, statin), "2026-03-10T08:00", muted = setOf("met", "stat"))
+        // Back on at 09:00: the 08:00 dose that came due while they were off is neither announced nor counted as missed.
+        val back = plan(listOf(metformin), "2026-03-10T09:05", backOn = mapOf("met" to instant("2026-03-10T09:00")))
+
+        assertThat(mixed.prompts.single().doses.map { it.medicationId }).containsExactly("stat")
+        assertThat(none.prompts).isEmpty()
+        assertThat(none.writes).isEmpty()
+        assertThat(back.prompts).isEmpty()
+        assertThat(back.writes).isEmpty()
+        assertThat(back.nextEventAt).isEqualTo(instant("2026-03-10T20:00"))
+    }
+
+    @Test
+    fun `a dose due before its medication was added is neither prompted nor counted as missed`() {
+        val tuesday = day("2026-03-10")
+        val added = MedicationPlan(
+            medication("met", start = tuesday).copy(name = "Metformin"),
+            listOf(firstSchedule(tuesday, ScheduleRule.Daily, listOf(at("08:00"), at("20:00")), now = java.time.LocalDateTime.parse("2026-03-10T09:00"))),
+        )
+
+        val plan = Phone(listOf(added)).at("2026-03-10T09:01")
+
+        assertThat(plan.prompts).isEmpty()
+        assertThat(plan.writes).isEmpty()
+        assertThat(plan.nextEventAt).isEqualTo(instant("2026-03-10T20:00"))
+    }
+
+    @Test
     fun `a time the clock skips is announced when it is due, and the look before it wakes for it`() {
         val night = plan(ScheduleRule.Daily, at("02:30"))
         val phone = Phone(listOf(night), since = "2026-03-29T00:00")

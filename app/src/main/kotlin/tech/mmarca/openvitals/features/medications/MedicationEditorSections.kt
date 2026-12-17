@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,6 +33,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.features.settings.SettingsSwitchRow
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.domain.medical.SummaryField
 import tech.mmarca.openvitals.domain.medication.MedicationForm
@@ -44,36 +47,28 @@ import tech.mmarca.openvitals.ui.components.DetailSectionCard
 import tech.mmarca.openvitals.ui.components.HealthDatePickerDialog
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsListRow
+import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
+import tech.mmarca.openvitals.ui.components.foldToggle
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OptionDropdown
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 private typealias Change = ((MedicationEditorUiState) -> MedicationEditorUiState) -> Unit
 
-/** What the medication is: its name, a name of the user's own, its form and strength, the days it is taken between, and a note. */
+/** What the medication is: its name, its strength and its form. The rest is under "More details". */
 @Composable
 internal fun MedicationIdentitySection(
     state: MedicationEditorUiState,
     onChange: Change,
     onNameChange: (String) -> Unit,
     onPick: (MedicineSuggestion) -> Unit,
+    onOpenMedicineNames: () -> Unit,
 ) {
     OpenVitalsCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             TextEntry(R.string.medical_entry_name_medication, state.name, onValueChange = onNameChange)
             Problem(state, MedicationProblem.NAME_MISSING, R.string.medications_problem_name)
-            MedicineSuggestions(state, onPick)
-            TextEntry(R.string.medications_field_nickname, state.nickname) { nickname -> onChange { it.copy(nickname = nickname) } }
-            OptionDropdown(
-                label = stringResource(R.string.medications_field_form),
-                options = MedicationForm.entries,
-                selected = state.form,
-                optionText = { stringResource(it.labelRes) },
-                enabled = true,
-                onSelect = { form -> form?.let { picked -> onChange { it.copy(form = picked) } } },
-                allowNone = false,
-            )
-            MedicationColorPicker(state.color) { color -> onChange { it.copy(color = color) } }
+            MedicineSuggestions(state, onPick, onOpenMedicineNames)
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 NumberEntry(R.string.medications_field_strength, state.strength, Modifier.weight(1f), KeyboardType.Decimal) { strength ->
                     onChange { it.copy(strength = strength) }
@@ -87,12 +82,16 @@ internal fun MedicationIdentitySection(
                     modifier = Modifier.weight(1f),
                 )
             }
-            DateEntry(R.string.medical_entry_date_started, state.startDate, optional = false) { date ->
-                onChange { state -> state.copy(startDate = date ?: state.startDate) }
-            }
-            DateEntry(R.string.medical_entry_date_ended, state.endDate, optional = true) { date -> onChange { it.copy(endDate = date) } }
-            Problem(state, MedicationProblem.END_BEFORE_START, R.string.medical_entry_end_before_start)
-            TextEntry(SummaryField.NOTE.labelRes, state.note, singleLine = false) { note -> onChange { it.copy(note = note) } }
+            Problem(state, MedicationProblem.STRENGTH_NOT_POSITIVE, R.string.medications_problem_strength)
+            OptionDropdown(
+                label = stringResource(R.string.medications_field_form),
+                options = MedicationForm.entries,
+                selected = state.form,
+                optionText = { stringResource(it.labelRes) },
+                enabled = true,
+                onSelect = { form -> form?.let { picked -> onChange { it.copy(form = picked) } } },
+                allowNone = false,
+            )
         }
     }
 }
@@ -102,7 +101,7 @@ internal fun MedicationIdentitySection(
  * with it the substance and the codes the register gives.
  */
 @Composable
-private fun MedicineSuggestions(state: MedicationEditorUiState, onPick: (MedicineSuggestion) -> Unit) {
+private fun MedicineSuggestions(state: MedicationEditorUiState, onPick: (MedicineSuggestion) -> Unit, onOpenMedicineNames: () -> Unit) {
     if (state.suggestions.isEmpty()) return
     state.suggestions.forEach { suggestion ->
         OpenVitalsListRow(
@@ -118,6 +117,38 @@ private fun MedicineSuggestions(state: MedicationEditorUiState, onPick: (Medicin
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+    // A medicine the lists do not have may be in a register the app cannot carry, such as Spain's.
+    OpenVitalsTextButton(onClick = onOpenMedicineNames) { Text(stringResource(R.string.medications_registers_more)) }
+}
+
+/**
+ * What most medications do without: a name of the user's own, a colour, the days it is taken
+ * between, and a note. Folded until opened, and open from the start when any of them is set or
+ * the dates are wrong, so nothing filled in is hidden.
+ */
+@Composable
+internal fun MedicationDetailsSection(state: MedicationEditorUiState, onChange: Change) {
+    val filled = state.nickname.isNotBlank() || state.note.isNotBlank() || state.color != null || state.endDate != null
+    val wrong = MedicationProblem.END_BEFORE_START in state.problems
+    var open by rememberSaveable { mutableStateOf(filled) }
+    val shown = open || wrong
+    OpenVitalsCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            Row(modifier = Modifier.fillMaxWidth().foldToggle(shown) { open = it }, verticalAlignment = Alignment.CenterVertically) {
+                Text(text = stringResource(R.string.medications_more_details), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Icon(imageVector = if (shown) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
+            }
+            if (!shown) return@Column
+            TextEntry(R.string.medications_field_nickname, state.nickname) { nickname -> onChange { it.copy(nickname = nickname) } }
+            MedicationColorPicker(state.color) { color -> onChange { it.copy(color = color) } }
+            DateEntry(R.string.medical_entry_date_started, state.startDate, optional = false) { date ->
+                onChange { state -> state.copy(startDate = date ?: state.startDate) }
+            }
+            DateEntry(R.string.medical_entry_date_ended, state.endDate, optional = true) { date -> onChange { it.copy(endDate = date) } }
+            Problem(state, MedicationProblem.END_BEFORE_START, R.string.medical_entry_end_before_start)
+            TextEntry(SummaryField.NOTE.labelRes, state.note, singleLine = false) { note -> onChange { it.copy(note = note) } }
+        }
     }
 }
 
@@ -176,6 +207,12 @@ internal fun MedicationScheduleSection(
             }
             if (state.kind != ScheduleKind.AS_NEEDED) {
                 DoseTimes(state, formatters, onChange, onAddTime, onRemoveTime)
+                SettingsSwitchRow(
+                    title = stringResource(R.string.medications_editor_remind),
+                    body = stringResource(R.string.medications_editor_remind_body),
+                    checked = state.remindMe,
+                    onCheckedChange = { on -> onChange { it.copy(remindMe = on) } },
+                )
             }
             Problem(state, MedicationProblem.QUANTITY_NOT_POSITIVE, R.string.medications_problem_quantity)
             if (state.isEdit) Note(R.string.medications_schedule_from_now)
@@ -183,7 +220,10 @@ internal fun MedicationScheduleSection(
     }
 }
 
-/** What one unit of a dose holds, as the label prints it. A dose marked as taken adds them to nutrition, times its amount. */
+/**
+ * What one unit of a dose holds, as the label prints it. A dose marked as taken adds them to
+ * nutrition, times its amount. Most medications have none, so it is a button until opened.
+ */
 @Composable
 internal fun MedicationNutrientsSection(
     state: MedicationEditorUiState,
@@ -192,6 +232,11 @@ internal fun MedicationNutrientsSection(
     onRemove: (NutritionNutrient) -> Unit,
     onUnitChange: (NutritionNutrient, Boolean) -> Unit,
 ) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    if (!open && state.nutrientRows.isEmpty()) {
+        OpenVitalsOutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.medications_nutrients_add)) }
+        return
+    }
     MedicationNutrientsCard(
         rows = state.nutrientRows,
         hint = stringResource(R.string.medications_nutrients_hint),
@@ -203,9 +248,14 @@ internal fun MedicationNutrientsSection(
     )
 }
 
-/** How many units are at home, and when to say there are few. Left blank, nothing is counted. */
+/** How many units are at home, and when to say there are few. Left blank, nothing is counted, and it is a button until opened. */
 @Composable
 internal fun MedicationSupplySection(state: MedicationEditorUiState, onChange: Change) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    if (!open && state.supplyLeft.isBlank() && MedicationProblem.SUPPLY_AMOUNT !in state.problems) {
+        OpenVitalsOutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.medications_supply_count)) }
+        return
+    }
     DetailSectionCard(title = stringResource(R.string.medications_supply_title), modifier = Modifier.fillMaxWidth()) {
         Note(R.string.medications_supply_hint)
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {

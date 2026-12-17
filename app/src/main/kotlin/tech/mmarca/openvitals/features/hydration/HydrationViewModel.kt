@@ -37,7 +37,6 @@ import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
 import tech.mmarca.openvitals.domain.insights.CaffeineHealthDrinkCatalog
 import tech.mmarca.openvitals.features.hydration.reminders.HydrationReminderSettings
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -175,28 +174,9 @@ class HydrationViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(dailyGoalLiters = goal).withDisplay()
     }
 
-    fun setHydrationRemindersEnabled(enabled: Boolean) {
-        updateReminderConfig { config -> config.copy(enabled = enabled) }
-    }
-
-    fun increaseHydrationReminderInterval() {
-        updateReminderConfig { config ->
-            config.copy(intervalMinutes = config.intervalMinutes + HydrationReminderConfig.IntervalStepMinutes)
-        }
-    }
-
-    fun decreaseHydrationReminderInterval() {
-        updateReminderConfig { config ->
-            config.copy(intervalMinutes = config.intervalMinutes - HydrationReminderConfig.IntervalStepMinutes)
-        }
-    }
-
-    fun setHydrationReminderActiveStartTime(time: LocalTime) {
-        updateReminderConfig { config -> config.copy(activeStartTime = time.withSecond(0).withNano(0)) }
-    }
-
-    fun setHydrationReminderActiveEndTime(time: LocalTime) {
-        updateReminderConfig { config -> config.copy(activeEndTime = time.withSecond(0).withNano(0)) }
+    /** The reminders are set in Settings → Reminders; back from there, the screen says what they are now. */
+    fun refreshReminderStatus() {
+        _uiState.value = _uiState.value.copy(reminderConfig = reminders.config().normalized())
     }
 
     fun deleteHydrationEntry(entryId: String) {
@@ -292,12 +272,6 @@ class HydrationViewModel @Inject constructor(
             selectedRange = selection.selectedRange,
             selectedDate = selection.selectedDate,
         )
-    }
-
-    private fun updateReminderConfig(update: (HydrationReminderConfig) -> HydrationReminderConfig) {
-        val config = update(_uiState.value.reminderConfig).normalized()
-        reminders.updateConfig(config)
-        _uiState.value = _uiState.value.copy(reminderConfig = config)
     }
 
     private fun normalizeHydrationGoalLiters(liters: Double): Double =

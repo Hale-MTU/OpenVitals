@@ -69,6 +69,7 @@ import tech.mmarca.openvitals.features.manualentry.nutrition.toMedicationNutrien
 import tech.mmarca.openvitals.features.manualentry.nutrition.withAmount
 import tech.mmarca.openvitals.features.manualentry.nutrition.withInternationalUnits
 import tech.mmarca.openvitals.features.manualentry.nutrition.without
+import tech.mmarca.openvitals.features.medications.reminders.MedicationReminderSettings
 import tech.mmarca.openvitals.navigation.MEDICATION_ID_ARG
 import tech.mmarca.openvitals.navigation.MEDICATION_RECORD_ID_ARG
 import tech.mmarca.openvitals.navigation.MEDICATION_RECORD_SOURCE_ARG
@@ -120,6 +121,8 @@ data class MedicationEditorUiState(
     /** How many units are left at home, blank when nobody counts, and the number to say they are running low at. */
     val supplyLeft: String = "",
     val supplyRemindAt: String = DefaultRemindAt,
+    /** Whether this phone reminds of its doses, while medication reminders are on. Not stored with the medication. */
+    val remindMe: Boolean = true,
     val problems: Set<MedicationProblem> = emptySet(),
     val isSaving: Boolean = false,
     val saved: Boolean = false,
@@ -144,6 +147,7 @@ class MedicationEditorViewModel(
     /** The medical record a new medication starts from, and where to read it. */
     private val trackFrom: MedicalRecordRef? = null,
     private val medicalRecords: MedicalRecordsRepository? = null,
+    private val reminders: MedicationReminderSettings? = null,
 ) : ViewModel() {
 
     @Inject
@@ -152,6 +156,7 @@ class MedicationEditorViewModel(
         catalog: MedicineCatalog,
         recordMirror: MedicationRecordMirror,
         medicalRecords: MedicalRecordsRepository,
+        reminders: MedicationReminderSettings,
         savedStateHandle: SavedStateHandle,
     ) : this(
         repository,
@@ -165,10 +170,14 @@ class MedicationEditorViewModel(
             if (source.isNullOrBlank() || type.isNullOrBlank() || id.isNullOrBlank()) null else MedicalRecordRef(source, type, id)
         },
         medicalRecords = medicalRecords,
+        reminders = reminders,
     )
 
     private var stored: MedicationPlan? = null
     private var search: Job? = null
+
+    /** The form as it stood before the first change made to it: what leaving it would go back to. */
+    private var opened: MedicationEditorUiState? = null
 
     /** The units left as the form opened with them. Left as they were, the count and the doses since stand. */
     private var openedWithLeft: String? = null
@@ -342,10 +351,21 @@ class MedicationEditorViewModel(
         catalog.release()
     }
 
-    /** A change to a field. What an earlier save was refused for is cleared: the form has moved on. */
+    /**
+     * A change to a field. What an earlier save was refused for is cleared for the fields it
+     * touched: the others still say what is wrong with them.
+     */
     fun update(change: (MedicationEditorUiState) -> MedicationEditorUiState) {
-        _uiState.update { change(it).copy(problems = emptySet(), error = null) }
+        if (opened == null) opened = _uiState.value
+        _uiState.update { before ->
+            val after = change(before)
+            after.copy(problems = before.problems.filterNot { it.touchedBy(before, after) }.toSet(), error = null)
+        }
     }
+
+    /** Whether the form says something other than what it opened with, so leaving it would lose that. */
+    fun hasChanges(state: MedicationEditorUiState = _uiState.value): Boolean =
+        !state.saved && opened?.let { it.fields() != state.fields() } == true
 
     fun addTime() = update { state ->
         val last = state.times.maxOfOrNull { it.time } ?: LocalTime.of(7, 0)
@@ -380,7 +400,7 @@ class MedicationEditorViewModel(
             (if (state.scheduleLocked) emptySet() else scheduleProblems(rule, times, asNeededQuantity)) +
             (if (supplyLeft == null) emptySet() else supplyProblems(supplyLeft, supplyRemindAt)) +
             setOfNotNull(
-                MedicationProblem.QUANTITY_NOT_POSITIVE.takeIf { strength != null && !(strength > 0.0) },
+                MedicationProblem.STRENGTH_NOT_POSITIVE.takeIf { state.strength.isNotBlank() && !(strength != null && strength > 0.0) },
                 MedicationProblem.NUTRIENT_AMOUNT.takeIf { nutrients == null },
             )
         if (problems.isNotEmpty()) {
@@ -423,6 +443,8 @@ class MedicationEditorViewModel(
         viewModelScope.launch {
             runCatching { repository.save(plan) }
                 .onSuccess {
+                    // The reminders switch is this phone's own, kept apart from the medication.
+                    if (state.kind != ScheduleKind.AS_NEEDED) reminders?.setMedicationReminders(plan.medication.id, state.remindMe)
                     // The medication is saved. Its record in medical records follows, and this screen does not wait for it.
                     recordMirror.request(plan.medication.id)
                     _uiState.update { it.copy(isSaving = false, saved = true) }
@@ -442,6 +464,7 @@ class MedicationEditorViewModel(
         val rule = version?.rule
         return copy(
             isLoading = false,
+            remindMe = reminders?.mutedMedications()?.contains(medication.id) != true,
             name = medication.name,
             nickname = medication.nickname.orEmpty(),
             form = medication.form,
@@ -503,3 +526,25 @@ internal fun String.toAmount(): Double = trim().replace(',', '.').toDoubleOrNull
 
 /** A stored number as a person would type it: 2, not 2.0. */
 internal fun Double.asTyped(): String = if (this == Math.rint(this) && !isInfinite()) toLong().toString() else toString()
+
+/** What the user typed or chose, without what the screen says about it. */
+private fun MedicationEditorUiState.fields(): MedicationEditorUiState =
+    copy(suggestions = emptyList(), catalogSources = emptyList(), problems = emptySet(), isSaving = false, saved = false, error = null)
+
+/** Whether a change from [before] to [after] was to the field [this] is about. */
+private fun MedicationProblem.touchedBy(before: MedicationEditorUiState, after: MedicationEditorUiState): Boolean {
+    val scheduleChanged = before.kind != after.kind
+    return when (this) {
+        MedicationProblem.NAME_MISSING -> before.name != after.name
+        MedicationProblem.END_BEFORE_START -> before.startDate != after.startDate || before.endDate != after.endDate
+        MedicationProblem.NO_TIMES, MedicationProblem.DUPLICATE_TIME -> scheduleChanged || before.times != after.times
+        MedicationProblem.QUANTITY_NOT_POSITIVE ->
+            scheduleChanged || before.times != after.times || before.asNeededQuantity != after.asNeededQuantity
+        MedicationProblem.NO_DAYS -> scheduleChanged || before.days != after.days
+        MedicationProblem.INTERVAL_OUT_OF_RANGE -> scheduleChanged || before.interval != after.interval
+        MedicationProblem.CYCLE_OUT_OF_RANGE -> scheduleChanged || before.daysOn != after.daysOn || before.daysOff != after.daysOff
+        MedicationProblem.NUTRIENT_AMOUNT -> before.nutrientRows != after.nutrientRows
+        MedicationProblem.SUPPLY_AMOUNT -> before.supplyLeft != after.supplyLeft || before.supplyRemindAt != after.supplyRemindAt
+        MedicationProblem.STRENGTH_NOT_POSITIVE -> before.strength != after.strength
+    }
+}

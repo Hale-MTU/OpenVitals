@@ -1,9 +1,6 @@
 package tech.mmarca.openvitals.features.medical
 
-import android.Manifest
 import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -36,6 +33,7 @@ import tech.mmarca.openvitals.domain.medical.ReminderLeadUnit
 import tech.mmarca.openvitals.domain.medical.VisitReminderLead
 import tech.mmarca.openvitals.domain.medical.VisitRepeats
 import tech.mmarca.openvitals.ui.components.InlineGrantPrompt
+import tech.mmarca.openvitals.ui.components.rememberNotificationPermissionRequest
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.theme.Spacing
 
@@ -159,9 +157,7 @@ private fun ReminderLeadField(lead: VisitReminderLead?, onLead: (VisitReminderLe
 private fun ReminderNote(remindOn: LocalDate, today: LocalDate) {
     val context = LocalContext.current
     var canNotify by remember { mutableStateOf(hasNotificationPermission(context)) }
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        canNotify = granted || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-    }
+    val permission = rememberNotificationPermissionRequest(onResult = { granted -> canNotify = granted || hasNotificationPermission(context) })
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { canNotify = hasNotificationPermission(context) }
     val formatter = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
     if (remindOn.isBefore(today)) {
@@ -181,7 +177,7 @@ private fun ReminderNote(remindOn: LocalDate, today: LocalDate) {
         InlineGrantPrompt(
             message = stringResource(R.string.medical_followup_permission),
             actionLabel = stringResource(R.string.action_grant_permission),
-            onGrant = { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
+            onGrant = { permission.request {} },
         )
     }
 }

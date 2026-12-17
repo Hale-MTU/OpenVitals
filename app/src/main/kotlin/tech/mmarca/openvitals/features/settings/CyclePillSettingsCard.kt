@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,28 +26,24 @@ import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.domain.model.PillPlan
 import tech.mmarca.openvitals.features.cycle.pillStatusText
 import tech.mmarca.openvitals.features.manualentry.ManualEntryPickerButton
-import tech.mmarca.openvitals.features.manualentry.ManualEntryTimePickerDialog
 import tech.mmarca.openvitals.features.manualentry.localizedDateText
 import tech.mmarca.openvitals.ui.components.HealthDatePickerDialog
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsIconButton
-import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
 import java.time.LocalDate
 
-/** The pill scheme: taking days, pause days, a pack's first day, and the daily reminder. */
+/** The pill scheme: taking days, pause days and a pack's first day. Its daily reminder is set in Settings → Reminders. */
 @Composable
 internal fun CyclePillCard(
     state: CycleSettingsUiState,
     viewModel: CycleSettingsViewModel,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
-    onRequestNotificationPermission: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val plan = state.pill
     var editingStart by remember { mutableStateOf(false) }
-    var editingTime by remember { mutableStateOf(false) }
     OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(LayoutMetrics.cardPadding), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             Text(text = stringResource(R.string.cycle_pill_title), style = MaterialTheme.typography.titleSmall)
@@ -65,32 +60,6 @@ internal fun CyclePillCard(
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
                     onEditStart = { editingStart = true },
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                SettingsSwitchRow(
-                    title = stringResource(R.string.cycle_pill_reminder),
-                    body = stringResource(R.string.cycle_pill_reminder_body),
-                    checked = plan.reminderEnabled,
-                    onCheckedChange = { enabled ->
-                        if (enabled && !state.hasNotificationPermission) onRequestNotificationPermission()
-                        viewModel.setPillReminder(enabled)
-                    },
-                )
-                if (plan.reminderEnabled) {
-                    if (!state.hasNotificationPermission) {
-                        OpenVitalsOutlinedButton(onClick = onRequestNotificationPermission) {
-                            Text(stringResource(R.string.action_grant_permission))
-                        }
-                    }
-                    val time = dateTimeFormatterProvider.shortTime().format(plan.reminderTime)
-                    ManualEntryPickerButton(
-                        label = stringResource(R.string.cycle_reminders_time, time),
-                        value = time,
-                        icon = Icons.Outlined.Schedule,
-                        enabled = true,
-                        onClick = { editingTime = true },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
             }
         }
     }
@@ -101,16 +70,6 @@ internal fun CyclePillCard(
             onConfirm = { date ->
                 editingStart = false
                 viewModel.setPillPackStart(date)
-            },
-        )
-    }
-    if (editingTime) {
-        ManualEntryTimePickerDialog(
-            selectedTime = plan.reminderTime,
-            onDismiss = { editingTime = false },
-            onConfirm = { time ->
-                editingTime = false
-                viewModel.setPillReminderTime(time)
             },
         )
     }

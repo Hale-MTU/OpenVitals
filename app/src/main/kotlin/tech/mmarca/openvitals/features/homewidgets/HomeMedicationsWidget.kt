@@ -108,7 +108,8 @@ internal data class HomeMedicationsSnapshot(
             val today = now.toLocalDate()
             val inUse = plans.filterNot { it.medication.isDeleted || it.medication.isArchived }
             val doses = dayDoses(inUse, logs, today, today, now)[today].orEmpty()
-            val (scheduled, beside) = doses.partition { it.scheduled && it.slot != null }
+            // A dose due before its medication was added is no reminder's business, nor the widget's, until it is logged.
+            val (scheduled, beside) = doses.filter { it.standing != DoseStanding.EARLY }.partition { it.scheduled && it.slot != null }
             val groups = scheduled.groupBy { it.slot!!.time }.toSortedMap().map { (time, group) ->
                 HomeMedicationGroup(
                     time = time,

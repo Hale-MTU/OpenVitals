@@ -148,26 +148,6 @@ class CycleSettingsViewModelTest {
     }
 
     @Test
-    fun `reminders are enabled only once the notification grant lands`() {
-        val reminders = FakeCycleReminderSettings()
-        val vm = viewModel(reminders = reminders)
-
-        vm.requestEnableAfterPermission()
-        vm.onNotificationPermissionResult(granted = false)
-        assertFalse(reminders.config().enabled)
-
-        vm.requestEnableAfterPermission()
-        vm.onNotificationPermissionResult(granted = true)
-        assertTrue(reminders.config().enabled)
-        assertTrue(vm.uiState.value.reminders.enabled)
-
-        // A grant that nobody asked for changes nothing.
-        reminders.updateConfig(CycleReminderConfig())
-        vm.onNotificationPermissionResult(granted = true)
-        assertFalse(reminders.config().enabled)
-    }
-
-    @Test
     fun `deleting the journal wipes rows, exclusions and settings, then turns the reminders off`() = runTest {
         val journal = FakeCycleJournalRepository(
             initialEntries = listOf(CycleJournalEntry(date = today, painLevel = 3)),

@@ -46,7 +46,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.LocalDrink
 import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.Medication
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.AddCircleOutline
@@ -213,6 +213,7 @@ internal fun SettingsCategoryCard(
 internal val SettingsSection.icon: ImageVector
     get() = when (this) {
         SettingsSection.DISPLAY -> Icons.Outlined.Settings
+        SettingsSection.REMINDERS -> Icons.Outlined.Notifications
         SettingsSection.ACTIVITIES -> Icons.AutoMirrored.Outlined.DirectionsRun
         SettingsSection.SENSORS -> Icons.Outlined.Bluetooth
         SettingsSection.NUTRITION -> Icons.Outlined.Restaurant
@@ -226,7 +227,6 @@ internal val SettingsSection.icon: ImageVector
         SettingsSection.BACKUP -> Icons.Outlined.Lock
         SettingsSection.DATA_SHARING -> Icons.Outlined.Share
         SettingsSection.HEALTH_CONNECT -> Icons.Outlined.HealthAndSafety
-        SettingsSection.MEDICATIONS -> Icons.Outlined.Medication
         SettingsSection.DEBUG_DIAGNOSTICS -> Icons.Outlined.BugReport
     }
 

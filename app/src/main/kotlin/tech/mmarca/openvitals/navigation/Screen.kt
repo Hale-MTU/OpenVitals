@@ -7,6 +7,7 @@ import java.time.LocalDate
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.medical.ManualRecordKind
 import tech.mmarca.openvitals.domain.model.MedicalCategory
+import tech.mmarca.openvitals.core.reminders.ReminderKind
 import tech.mmarca.openvitals.domain.model.MedicalRecordRef
 
 const val ACTIVITY_DETAIL_ID_ARG = "activityId"
@@ -56,6 +57,7 @@ const val MEDICATION_RECORD_ID_ARG = "recordId"
 
 /** What the report builder opens with ticked, when it is not opened bare. */
 const val REPORT_ONLY_ARG = "only"
+const val REMINDER_KIND_ARG = "kind"
 const val REPORT_ONLY_MEDICATIONS = "medications"
 const val METRIC_ID_ARG = "metricId"
 const val BODY_MEASUREMENT_TYPE_ARG = "bodyMeasurementType"
@@ -216,6 +218,12 @@ sealed class Screen(
     }
     data object Settings : Screen("settings", R.string.screen_settings)
     data object SettingsDisplay : Screen("settings/display", R.string.settings_display_group_title)
+    data object SettingsReminders : Screen("settings/reminders", R.string.settings_reminders_group_title) {
+        /** The route with an optional kind of reminder to scroll to. */
+        val routePattern: String = "$route?$REMINDER_KIND_ARG={$REMINDER_KIND_ARG}"
+
+        fun createRoute(kind: ReminderKind? = null): String = if (kind == null) route else "$route?$REMINDER_KIND_ARG=${kind.name}"
+    }
     data object SettingsActivities : Screen("settings/activities", R.string.settings_activities_group_title)
     data object SettingsSensors : Screen("settings/sensors", R.string.settings_sensors_group_title)
     data object SettingsNutrition : Screen("settings/nutrition", R.string.settings_nutrition_group_title)
@@ -229,6 +237,7 @@ sealed class Screen(
     data object SettingsBodyEnergy : Screen("settings/body_energy", R.string.settings_recovery_group_title)
     data object SettingsDataImport : Screen("settings/data_import", R.string.settings_data_transfer_group_title)
     data object SettingsCsvImport : Screen("settings/data_import/csv", R.string.settings_csv_import_screen_title)
+    data object SettingsMedicineNames : Screen("settings/data_import/medicine_names", R.string.medications_registers_title)
     data object SettingsMedicalImport : Screen("settings/data_import/medical", R.string.medical_import_title) {
         /** The route with an optional file to read straight away, such as an analysed Apple Health export. */
         val routePattern: String = "$route?$MEDICAL_IMPORT_URI_ARG={$MEDICAL_IMPORT_URI_ARG}"
@@ -363,10 +372,12 @@ sealed class Screen(
                 SettingsVitals,
                 SettingsRecovery,
                 SettingsCycle,
+                SettingsReminders,
                 SettingsSleep,
                 SettingsBodyEnergy,
                 SettingsDataImport,
                 SettingsCsvImport,
+                SettingsMedicineNames,
                 SettingsReportExport,
                 SettingsDeviceSync,
                 SettingsBackup,

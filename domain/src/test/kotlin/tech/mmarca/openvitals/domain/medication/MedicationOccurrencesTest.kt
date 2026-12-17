@@ -6,6 +6,7 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 import org.junit.Test
+import tech.mmarca.openvitals.domain.medication.MedicationTestPlans.Created
 import tech.mmarca.openvitals.domain.medication.MedicationTestPlans.at
 import tech.mmarca.openvitals.domain.medication.MedicationTestPlans.day
 import tech.mmarca.openvitals.domain.medication.MedicationTestPlans.medication
@@ -150,6 +151,30 @@ class MedicationOccurrencesTest {
         assertThat(future.nextOccurrenceAfter(moment("2026-03-10T10:00"))?.slot?.key).isEqualTo("2030-05-01T08:00")
         assertThat(ended.nextOccurrenceAfter(moment("2026-03-10T19:59"))?.slot?.key).isEqualTo("2026-03-10T20:00")
         assertThat(ended.nextOccurrenceAfter(moment("2026-03-10T20:00"))).isNull()
+    }
+
+    @Test
+    fun `doses before tracking began are those of its first day before its first minute, and only those`() {
+        val tuesday = day("2026-03-10")
+        val added = MedicationPlan(
+            medication(start = tuesday),
+            listOf(firstSchedule(tuesday, ScheduleRule.Daily, listOf(at("08:00"), at("10:15"), at("20:00")), now = moment("2026-03-10T10:15:20"))),
+        )
+
+        assertThat(added.earlyOccurrences(day("2026-03-09"), day("2026-03-11")).map { it.slot.key })
+            .containsExactly("2026-03-10T08:00", "2026-03-10T10:15").inOrder()
+        assertThat(added.slotsOn("2026-03-10")).containsExactly("2026-03-10T20:00")
+        assertThat(added.earlyOccurrences(day("2026-03-11"), day("2026-03-12"))).isEmpty()
+        // A start on a day ahead begins at its midnight, so nothing comes before it.
+        val ahead = MedicationPlan(
+            medication(start = day("2026-03-12")),
+            listOf(firstSchedule(day("2026-03-12"), ScheduleRule.Daily, listOf(at("08:00")), now = moment("2026-03-10T10:15"))),
+        )
+        assertThat(ahead.earlyOccurrences(tuesday, day("2026-03-12"))).isEmpty()
+        // A day the rule leaves out has none, and neither has a deleted medication.
+        val mondays = added.copy(versions = listOf(added.versions.single().copy(rule = ScheduleRule.Weekdays(setOf(DayOfWeek.MONDAY)))))
+        assertThat(mondays.earlyOccurrences(tuesday, tuesday)).isEmpty()
+        assertThat(added.copy(medication = added.medication.copy(deletedAt = Created)).earlyOccurrences(tuesday, tuesday)).isEmpty()
     }
 
     @Test
