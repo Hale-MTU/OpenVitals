@@ -57,3 +57,18 @@ internal fun JsonObject.with(key: String, value: JsonElement): JsonObject =
 
 internal fun JsonObject.without(vararg keys: String): JsonObject =
     JsonObject(LinkedHashMap(this).apply { keys.forEach { remove(it) } })
+
+/**
+ * A copy with every space in its texts a plain one. Health Connect checks each text against FHIR's
+ * `[ \r\n\t\S]+`, and on Android `\S` leaves out all of Unicode's spaces: from Android 17 one
+ * no-break space, such as the one Android's own clock puts in "9:00 AM", has the record refused.
+ */
+internal fun JsonObject.withPlainSpaces(): JsonObject = JsonObject(mapValues { (_, value) -> value.plainSpaces() })
+
+private fun JsonElement.plainSpaces(): JsonElement = when (this) {
+    is JsonObject -> withPlainSpaces()
+    is JsonArray -> JsonArray(map { it.plainSpaces() })
+    is JsonPrimitive -> if (isString) JsonPrimitive(content.map { if (it.isOtherSpace()) ' ' else it }.joinToString("")) else this
+}
+
+private fun Char.isOtherSpace(): Boolean = this != ' ' && (Character.isSpaceChar(this) || this == '\u000C')

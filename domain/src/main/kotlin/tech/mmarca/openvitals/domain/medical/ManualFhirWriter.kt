@@ -18,7 +18,7 @@ import kotlinx.serialization.json.put
  * Writes manual entries as FHIR R4. Every record about the owner references the owner's
  * Patient, [PatientId], in the manual source. Each fills what FHIR requires of its type and only
  * the fields the type has: Health Connect refuses a missing required field, an unknown top-level
- * field and an empty value.
+ * field, an empty value and a text with any space but a plain one ([withPlainSpaces]).
  */
 object ManualFhirWriter {
     const val SourceBaseUri = "openvitals://manual"
@@ -56,7 +56,7 @@ object ManualFhirWriter {
         if (draft.kind.hasNote) {
             draft.note.trim().takeIf { it.isNotEmpty() }?.let { fields["note"] = buildJsonArray { add(text(it)) } }
         }
-        return JsonObject(fields)
+        return JsonObject(fields).withPlainSpaces()
     }
 
     /**
@@ -65,6 +65,7 @@ object ManualFhirWriter {
      */
     fun medication(draft: ManualRecordDraft, id: String, base: JsonObject? = null, savedAt: Instant? = null): JsonObject? =
         draft.takeIf { it.kind.hasDosage }?.let { ManualMedicationIngredients.medication(id, concept(it), it.nutrients, base, savedAt) }
+            ?.withPlainSpaces()
 
     /**
      * [draft] with an id for each doctor or clinic typed as a new name, and the records those ids
@@ -106,7 +107,7 @@ object ManualFhirWriter {
         }
         if (name.size > 1) put("name", buildJsonArray { add(name) })
         identity.birthDate?.takeIf { it.isNotBlank() }?.let { put("birthDate", it) }
-    }
+    }.withPlainSpaces()
 
     /**
      * A stored record read back into a form. Fields the form does not show stay in the record. A
