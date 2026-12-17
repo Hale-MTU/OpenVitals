@@ -2274,7 +2274,6 @@
     <string name="privacy_reconsent_title">Tietosuojakäytäntö päivitetty</string>
     <string name="privacy_reconsent_body">Tietosuojakäytäntömme on muuttunut. Tarkista ja hyväksy jatkaaksesi synkronointia Health Connectin kanssa.</string>
     <string name="privacy_reconsent_action">Tarkista käytäntö</string>
-    <string name="privacy_reconsent_no_browser">Mikään tämän puhelimen sovellus ei voi avata linkkiä. Käytäntö on osoitteessa %1$s</string>
     <string name="openwatch_move_title">Kellot ja vaa\'at siirtyivät OpenWatchiin</string>
     <string name="openwatch_move_body">Garmin- ja Wear OS -kellot sekä Xiaomi-vaaka synkronoituvat nyt OpenWatchin kautta, joka on saman projektin erillinen sovellus. OpenVitals pitää koontinäytön ja lukee kaiken, mitä OpenWatch kirjoittaa Health Connectiin, joten sovellus on pienempi ja avautuu nopeammin.\n\nJos haluat jatkaa kellon tai vaa\'an synkronointia, asenna OpenWatch ja yhdistä laite siellä. Mitään tallentamaasi ei katoa: se pysyy Health Connectissa.</string>
     <string name="openwatch_move_action_get">Hae OpenWatch</string>

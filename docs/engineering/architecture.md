@@ -496,6 +496,8 @@ Manual entry is a separate screen family from the dashboard. It is the only app 
 
 The other write paths are all imports or transfers rather than typed entry: `features/imports/applehealth`, `features/imports/csv`, `features/imports/garmin` (the HRV of a FIT wellness file) and `features/devicesync`. They share one write door, `AppleHealthImportRepository.insertImportedRecords`, so deterministic `clientRecordId` upserts behave identically across them. The workouts of the app's own CSV export are the one import that takes another door: `features/imports/csv/CsvWorkoutWriter.kt` writes them through `ActivityRepository.writeActivityEntries`, as the route and FIT bulk import do, so they land as the app's own activities with the session's totals and series beside them. Medical records (FHIR) are the exception. They have no `clientRecordId`, so they are written through `healthconnect/MedicalRecordsWriter`, where a record's data source, type and id make a rewrite an update.
 
+A phone recording reserves its session id before its first Health Connect write and keeps it with the finished recording. A save tried again after an answer that never came writes the same session and metric ids, so it replaces the first attempt and does not double the workout. Every other workout is written, edited and deleted by the rules above.
+
 Current files:
 
 - [`features/manualentry/ManualEntryScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/manualentry/ManualEntryScreen.kt)
@@ -631,7 +633,7 @@ Anything the user can copy, save, share or email holds structure only: counts, r
 - **A crash draft carries the masked log.** The saved crash report holds the masked crash and the masked log of the crashed process, is attached for seven days at most, and is deleted once it has gone into an email, a copy or a file. The "Report an issue" draft adds the current process's masked log. The log, there and in the diagnostics log export (debug and nightly builds), keeps every line and tag and masks each through `maskLogcat`; a release build has no log to give and says so.
 - **A log line never splices in a value.** Log a count, a class name, or pass the throwable as the last argument; the export masks a throwable's message whole. `LogMessageInterpolationRatchetTest` holds the log calls that splice in an exception message, and its count may only fall.
 - **A copy is marked sensitive.** Every clipboard write of a report goes through `sensitiveTextClip` (`core/presentation/SensitiveClipboard.kt`), so Android 13 and later keep it out of the copy preview.
-- **The diagnostic files stay on the phone.** `res/xml/data_extraction_rules.xml` leaves `crash_reports/`, `import_reports/` and `device_sync/` out of a transfer to a new phone; `LocalAppManifestPolicyTest` checks it.
+- **Diagnostics and pending recording saves stay on the phone.** `res/xml/data_extraction_rules.xml` excludes diagnostic files, recording preferences (including partial-save IDs), and draft route and sample files from device transfer. `LocalAppManifestPolicyTest` checks the exclusions.
 
 Each report and the crash draft have a test that seeds `PrivacySentinels` (the `:domain` test fixtures) and asserts none comes out.
 

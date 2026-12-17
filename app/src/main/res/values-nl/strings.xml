@@ -2254,7 +2254,6 @@
     <string name="privacy_reconsent_title">Privacybeleid bijgewerkt</string>
     <string name="privacy_reconsent_body">Ons privacybeleid is gewijzigd. Bekijk en accepteer het om door te gaan met synchroniseren met Health Connect.</string>
     <string name="privacy_reconsent_action">Beleid bekijken</string>
-    <string name="privacy_reconsent_no_browser">Geen enkele app op deze telefoon kan de link openen. Het beleid staat op %1$s</string>
     <string name="openwatch_move_title">Horloges en weegschalen verhuisd naar OpenWatch</string>
     <string name="openwatch_move_body">Garmin- en Wear OS-horloges en de Xiaomi-weegschaal synchroniseren nu via OpenWatch, een aparte app van hetzelfde project. OpenVitals behoudt het overzicht en leest alles wat OpenWatch naar Health Connect schrijft, zodat de app kleiner is en sneller opent.\n\nWil je een horloge of weegschaal blijven synchroniseren, installeer dan OpenWatch en koppel het daar. Er gaat niets verloren van wat je hebt vastgelegd: het blijft in Health Connect.</string>
     <string name="openwatch_move_action_get">OpenWatch downloaden</string>

@@ -175,6 +175,8 @@ class MirrorWritePathsTest {
         // Known by Health Connect's id from now on; the id the screen had still finds it.
         assertThat(body.readWeightEntries(from, to).single().id).isEqualTo(inHc.metadata.id)
         assertThat(body.readBodyMeasurementEntry(BodyMeasurementType.WEIGHT, weight.id)).isNotNull()
+        body.updateBodyMeasurementEntry(inHc.metadata.id, BodyMeasurementWriteRequest(BodyMeasurementType.WEIGHT, time, 79.0))
+        assertThat(body.readBodyMeasurementEntry(BodyMeasurementType.WEIGHT, weight.id)).isNotNull()
     }
 
     @Test

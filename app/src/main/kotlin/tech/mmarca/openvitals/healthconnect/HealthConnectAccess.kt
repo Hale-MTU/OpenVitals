@@ -2,6 +2,9 @@ package tech.mmarca.openvitals.healthconnect
 
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.records.Record
+import java.time.Instant
+import kotlin.reflect.KClass
 import dagger.hilt.android.qualifiers.ApplicationContext
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
@@ -11,6 +14,7 @@ import tech.mmarca.openvitals.data.mirror.aggregate.MirrorAggregates
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
 import tech.mmarca.openvitals.data.mirror.aggregate.MirrorHeartRateMinutes
 import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
+import tech.mmarca.openvitals.data.mirror.db.MirrorRecordDao
 import tech.mmarca.openvitals.data.mirror.read.MirrorHealthConnectClient
 import tech.mmarca.openvitals.data.mirror.read.MirrorMedicalRecordsClient
 import tech.mmarca.openvitals.data.mirror.sync.MirrorMedicalPull
@@ -54,6 +58,24 @@ class HealthConnectAccess @Inject constructor(
     )
 
     private val mirrorStates = mirrorDatabase.stateDao()
+    private val mirrorRecords = mirrorDatabase.recordDao()
+
+    /** Pending local saves count as imports even when Health Connect must answer the range. */
+    internal suspend fun knownImportedClientRecordIds(
+        recordType: KClass<out Record>, start: Instant, end: Instant, wantedIds: Set<String>,
+    ): Set<String> {
+        val type = MirrorRecordType.of(recordType) ?: return emptySet()
+        val range = start.toEpochMilli() until end.toEpochMilli()
+        return buildSet {
+            for (ids in wantedIds.chunked(MirrorRecordDao.MaxBoundIds)) {
+                mirrorRecords.keysByClientRecordIds(type.code, ids).forEach { row ->
+                    if (row.originPackage == context.packageName && row.startMillis in range) {
+                        row.clientRecordId?.let(::add)
+                    }
+                }
+            }
+        }
+    }
 
     /** Health Connect's totals, kept bucket by bucket in the local copy. */
     internal val mirrorAggregates = MirrorAggregates(

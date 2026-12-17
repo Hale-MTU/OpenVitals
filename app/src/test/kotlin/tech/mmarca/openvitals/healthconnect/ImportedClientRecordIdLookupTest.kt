@@ -31,7 +31,7 @@ import tech.mmarca.openvitals.features.imports.csv.buildCsvClientRecordId
  */
 class ImportedClientRecordIdLookupTest {
 
-    private val fake = FakeHealthConnectClient()
+    private val fake = FakeHealthConnectClient().apply { setPackageName(APP_PACKAGE) }
     private val mirrorDatabase = tech.mmarca.openvitals.data.mirror.openMirrorTestDatabase()
 
     @Before
@@ -71,10 +71,6 @@ class ImportedClientRecordIdLookupTest {
         Unit
     }
 
-    /**
-     * FAILS TODAY. The lookup drops every id not starting with `apple_health_`, so
-     * `CsvImportService.countExisting` never finds anything.
-     */
     @Test
     fun `a csv id already in Health Connect comes back as a match`() = runBlocking {
         val id = buildCsvClientRecordId(targetType = "WeightRecord", utc = TIME)
@@ -108,10 +104,22 @@ class ImportedClientRecordIdLookupTest {
         assertThat(matched).isEmpty()
     }
 
+    @Test
+    fun `an identical ID from a different origin is not an imported match`() = runBlocking {
+        val id = "csv_synthetic_id"
+        fake.setPackageName("example.other.app")
+        fake.insertRecords(listOf(weightWith(id)))
+        fake.setPackageName(APP_PACKAGE)
+
+        val matched = manager().findMatchingImportedClientRecordIds(WeightRecord::class, TIME.minusSeconds(1), TIME.plusSeconds(1), setOf(id))
+
+        assertThat(matched).isEmpty()
+    }
+
     private fun manager(): HealthConnectManager {
         val context = mockk<Context>(relaxed = true)
         every { context.packageName } returns APP_PACKAGE
-        val syncGate = mockk<HealthConnectSyncGate>(relaxed = true)
+        val syncGate = mockk<HealthConnectSyncGate>(relaxed = true) { every { isEnabled } returns true }
         val foregroundGate = AppForegroundGate()
         return HealthConnectManager(
             context = context,

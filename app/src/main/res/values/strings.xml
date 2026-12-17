@@ -2273,7 +2273,6 @@
     <string name="privacy_reconsent_title">Privacy policy updated</string>
     <string name="privacy_reconsent_body">Our privacy policy has changed. Review and accept to continue syncing with Health Connect.</string>
     <string name="privacy_reconsent_action">Review policy</string>
-    <string name="privacy_reconsent_no_browser">No app on this phone can open the link. The policy is at %1$s</string>
     <!-- OpenWatch move notice (ui/components) -->
     <string name="openwatch_move_title">Watches and scales moved to OpenWatch</string>
     <string name="openwatch_move_body">Garmin and Wear OS watches and the Xiaomi scale now sync through OpenWatch, a separate app from the same project. OpenVitals keeps the dashboard and reads everything OpenWatch writes to Health Connect, so the app is smaller and faster to open.\n\nTo keep syncing a watch or scale, install OpenWatch and pair it there. Nothing you recorded is lost: it stays in Health Connect.</string>
@@ -2289,7 +2288,6 @@
     <string name="settings_debug_logs_saved">Debug logs saved</string>
     <string name="settings_debug_logs_save_failed">Could not save diagnostics logs</string>
     <string name="settings_privacy_policy_link">View privacy policy</string>
-    <string name="settings_privacy_policy_url" translatable="false">https://github.com/Hale-MTU/OpenVitals/blob/main/PRIVACY.md</string>
     <string name="settings_app_lock_title">App lock</string>
     <string name="settings_app_lock_body">Require device unlock to open OpenVitals.</string>
     <string name="settings_block_screenshots_title">Block screenshots</string>

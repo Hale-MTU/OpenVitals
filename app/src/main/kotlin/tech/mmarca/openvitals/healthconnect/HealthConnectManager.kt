@@ -2,8 +2,6 @@ package tech.mmarca.openvitals.healthconnect
 
 import android.content.Context
 import androidx.health.connect.client.permission.HealthPermission
-import androidx.health.connect.client.request.ReadRecordsRequest
-import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.records.Record
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.StateFlow
@@ -746,38 +744,14 @@ class HealthConnectManager @Inject constructor(
         action: suspend (List<Record>) -> Unit,
     ) = syncRecordsReader.forEachRecordPage(recordType, start, end, action)
 
-    @Suppress("UNCHECKED_CAST")
     suspend fun findMatchingImportedClientRecordIds(
         recordType: KClass<out Record>,
         start: Instant,
         end: Instant,
         wantedIds: Set<String>,
     ): Set<String> {
-        if (wantedIds.isEmpty()) return emptySet()
-        val typedRecordType = recordType as KClass<Record>
-        val matches = mutableSetOf<String>()
-        var pageToken: String? = null
-        do {
-            val response = readerSupport.client().readRecords(
-                ReadRecordsRequest(
-                    recordType = typedRecordType,
-                    timeRangeFilter = TimeRangeFilter.between(start, end),
-                    pageSize = ImportedClientRecordIdPageSize,
-                    pageToken = pageToken,
-                ),
-            )
-            for (record in response.records) {
-                val clientRecordId = record.metadata.clientRecordId ?: continue
-                // No namespace filter: [wantedIds] is the authority. A hardcoded
-                // "apple_health_" check here once hid every CSV duplicate.
-                if (clientRecordId in wantedIds) {
-                    matches += clientRecordId
-                }
-            }
-            if (matches.size == wantedIds.size) break
-            pageToken = response.pageToken
-        } while (!pageToken.isNullOrBlank())
-        return matches
+        val known = access.knownImportedClientRecordIds(recordType, start, end, wantedIds)
+        return known + syncRecordsReader.findMatchingImportedClientRecordIds(recordType, start, end, wantedIds - known, context.packageName)
     }
 
     private suspend fun <T> withSyncEnabled(block: suspend () -> T): T {
@@ -791,5 +765,3 @@ class HealthConnectManager @Inject constructor(
         availabilityService.invalidate()
     }
 }
-
-private const val ImportedClientRecordIdPageSize = 500

@@ -21,7 +21,7 @@ class ActivityRecordingDraftStore @Inject constructor() {
     fun restore(): ActivityEntryUiState? = draft
 
     fun store(state: ActivityEntryUiState) {
-        if (state.isRecordingDraft && !state.isEditMode) {
+        if (state.isRecordingDraft) {
             draft = state
         }
     }

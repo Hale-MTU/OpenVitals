@@ -1,6 +1,14 @@
 import com.android.build.api.artifact.SingleArtifact
-import org.gradle.api.tasks.testing.Test
+import javax.inject.Inject
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.FileSystemOperations
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
+import org.gradle.api.tasks.testing.Test
 import org.gradle.process.CommandLineArgumentProvider
 
 plugins {
@@ -222,13 +230,41 @@ tasks.configureEach {
     }
 }
 
-// Nothing runs the minified build before it ships, so every R8 task is followed by a check
-// that it kept what is reached by name: manifest components, Glance action callbacks and the
-// record names phone sync puts on the wire. R8 once stripped a callback's no-arg constructor
-// and widget taps were dead from 2.7.0 to 2.7.1. A failure here fails the build.
+abstract class GeneratePrivacyPolicyAsset : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val policyFile: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @get:Inject
+    abstract val fileSystemOperations: FileSystemOperations
+
+    @TaskAction
+    fun generate() {
+        fileSystemOperations.sync {
+            from(policyFile) { into("privacy-policy") }
+            into(outputDirectory)
+        }
+    }
+}
+
 androidComponents {
     onVariants { variant ->
         val variantName = variant.name.replaceFirstChar { it.uppercase() }
+        val generatePolicyAsset = tasks.register<GeneratePrivacyPolicyAsset>("generate${variantName}PrivacyPolicyAsset") {
+            policyFile.set(rootProject.layout.projectDirectory.file("PRIVACY.md"))
+        }
+        checkNotNull(variant.sources.assets).addGeneratedSourceDirectory(
+            generatePolicyAsset,
+            GeneratePrivacyPolicyAsset::outputDirectory,
+        )
+
+        // Nothing runs the minified build before it ships, so every R8 task is followed by a check
+        // that it kept what is reached by name: manifest components, Glance action callbacks and the
+        // record names phone sync puts on the wire. R8 once stripped a callback's no-arg constructor
+        // and widget taps were dead from 2.7.0 to 2.7.1. A failure here fails the build.
         // AGP's public artifacts, not build paths: AGP 9.4 stopped writing outputs/mapping.
         val mapping = variant.artifacts.get(SingleArtifact.OBFUSCATION_MAPPING_FILE)
         val manifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)

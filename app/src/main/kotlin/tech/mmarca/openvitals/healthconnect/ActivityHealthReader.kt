@@ -702,7 +702,8 @@ internal class ActivityHealthReader(
         validateActivityWriteRequest(request)
 
         val zone = ZoneId.systemDefault()
-        val sessionClientRecordId = request.sessionClientRecordId()
+        // A recording reserves its id before the save, so a save tried again writes the same records.
+        val sessionClientRecordId = request.recordingSessionClientId ?: request.sessionClientRecordId()
         val sessionMetadata = request.recordMetadata(sessionClientRecordId)
         val exerciseSegments = request.toExerciseSegments()
         val exerciseLaps = request.toExerciseLaps()
@@ -1246,8 +1247,11 @@ internal class ActivityHealthReader(
     private fun ActivityWriteRequest.metricMetadata(kind: String, startTime: Instant, index: Int = 0): Metadata =
         recordMetadata(
             manualActivityMetricIdPrefix(kind, startTime) +
-                (importKey?.let { key -> if (index == 0) key else "${key}_$index" } ?: UUID.randomUUID()),
+                ((importKey ?: recordingSaveKey())?.let { key -> if (index == 0) key else "${key}_$index" } ?: UUID.randomUUID()),
         )
+
+    /** The key a recording reserved for its save: the same ids again when the save is tried again. */
+    private fun ActivityWriteRequest.recordingSaveKey(): String? = recordingSessionClientId?.substringAfterLast('_')
 
     /** The records beside a new session: its totals and series, and speed along its route. */
     private fun ActivityWriteRequest.toNewActivityMetricRecords(zone: ZoneId, withRouteSpeed: Boolean): List<Record> =
