@@ -29,8 +29,10 @@ import java.time.ZoneOffset
  * So a year of daily steps is asked once, and after a new day of records only that day is asked
  * again. The values are Health Connect's own, priority, proration and basal baseline included.
  *
- * A bucket goes stale when a record of a type behind it changes in its span ([recordsChanged]);
- * one that was open when asked (today's, up to "now") also when such a record comes after it.
+ * A bucket goes stale when a record of a type behind it changes in its span ([recordsChanged]), the
+ * span a moved record had before included, or when it was asked while a change waited to be given to
+ * Health Connect ([askedWhileWaiting]); one that was open when asked (today's, up to "now") also
+ * when such a record comes after it.
  * Today's total calories go stale on every pull ([pulled]): Health Connect adds a basal part that
  * grows with the clock, with no record behind it. Any bucket goes stale once older than
  * [MaxAgeMillis]: a change of app priority in Health Connect rewrites totals without a change in
@@ -282,6 +284,15 @@ internal class MirrorAggregates(
         val end = maxOf(toMillis, fromMillis + 1)
         // A new weight or BMR moves the basal baseline of every later day's total calories.
         dao.markStale(type.code, fromMillis, if (type in BaselineInputs) Long.MAX_VALUE else end, OpenSlackMillis)
+    }
+
+    /**
+     * A change or a deletion of a record of [type] waited for Health Connect since [sinceMillis],
+     * and no longer does. A total asked in between counted the record as Health Connect had it, at
+     * a time the copy no longer knows, so every total of the type asked since is asked again.
+     */
+    suspend fun askedWhileWaiting(type: MirrorRecordType, sinceMillis: Long) {
+        dao.markFetchedSinceStale(type.code, sinceMillis)
     }
 
     /**

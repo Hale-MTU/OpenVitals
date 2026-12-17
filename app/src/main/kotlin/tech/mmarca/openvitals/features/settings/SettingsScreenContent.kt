@@ -217,6 +217,14 @@ private fun LazyListScope.healthConnectCards(
         )
     }
     item { SettingsCardSpacer() }
+    item {
+        BlockScreenshotsCard(
+            enabled = state.blockScreenshots,
+            onEnabledChange = viewModel::setBlockScreenshots,
+            modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
+        )
+    }
+    item { SettingsCardSpacer() }
 }
 
 /** The sections a release build does not list: the developer tools. */

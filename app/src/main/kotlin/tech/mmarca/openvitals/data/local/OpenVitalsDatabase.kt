@@ -96,7 +96,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
 
     companion object {
         /** Raise it with a new migration in [ALL_MIGRATIONS], and commit the schema file Room then writes. */
-        const val VERSION = 28
+        const val VERSION = 29
 
         val MIGRATION_1_3 = beverageMigration(1)
         val MIGRATION_2_3 = beverageMigration(2)
@@ -363,6 +363,19 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
         }
 
         /**
+         * How much of a tracked medication is at home, when that was counted, and the number to say
+         * it is running low at. Three columns added and left empty: nobody has counted yet.
+         * As with the nutrients, a table made in 18 → 19 on the way up already has them.
+         */
+        val MIGRATION_28_29 = object : Migration(28, 29) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                addColumnIfMissing(db, "medications", "supply_count", "REAL")
+                addColumnIfMissing(db, "medications", "supply_counted_at_millis", "INTEGER")
+                addColumnIfMissing(db, "medications", "supply_remind_at", "REAL")
+            }
+        }
+
+        /**
          * Every migration, in one place. The database builder takes this list, so a migration
          * cannot be written and then left out of it.
          */
@@ -395,6 +408,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                 MIGRATION_25_26,
                 MIGRATION_26_27,
                 MIGRATION_27_28,
+                MIGRATION_28_29,
             )
 
         /** `ALTER TABLE ADD COLUMN`, skipped when an earlier creation already carries the column. */

@@ -8,5 +8,8 @@ interface FoodRepository {
 
     suspend fun saveCustomFood(food: CustomFood)
 
+    /** Saves [foods] from an imported file in one go. Returns how many replaced a food already in the catalog. */
+    suspend fun importCustomFoods(foods: List<CustomFood>): Int
+
     suspend fun deleteCustomFood(foodId: String)
 }

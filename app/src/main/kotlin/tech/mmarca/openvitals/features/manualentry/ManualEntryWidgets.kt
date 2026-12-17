@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Bed
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.LocalDrink
@@ -77,6 +78,7 @@ import tech.mmarca.openvitals.ui.theme.MedicalRecordsColor
 import tech.mmarca.openvitals.ui.theme.CycleColor
 import tech.mmarca.openvitals.ui.theme.MindfulnessColor
 import tech.mmarca.openvitals.ui.theme.NutritionColor
+import tech.mmarca.openvitals.ui.theme.SleepColor
 import tech.mmarca.openvitals.ui.theme.WeightColor
 import tech.mmarca.openvitals.ui.theme.WorkoutColor
 
@@ -265,6 +267,7 @@ internal fun manualEntryWidgetSpecs(
     onOpenNutritionEntry: () -> Unit,
     onOpenActivityEntry: () -> Unit,
     onOpenMindfulnessEntry: () -> Unit,
+    onOpenSleepEntry: () -> Unit,
     onOpenBodyCompositionEntry: () -> Unit,
     onOpenBodyMeasurementEntry: (BodyMeasurementType) -> Unit,
     onOpenVitalsMeasurementEntry: (VitalsMeasurementType) -> Unit,
@@ -321,6 +324,14 @@ internal fun manualEntryWidgetSpecs(
             accentColor = MindfulnessColor,
             isEditingWidgets = isEditingWidgets,
             onOpen = onOpenMindfulnessEntry,
+        ),
+        metricTileWidgetSpec(
+            id = ManualEntryWidgetId.SLEEP,
+            titleRes = R.string.metric_sleep,
+            icon = Icons.Outlined.Bed,
+            accentColor = SleepColor,
+            isEditingWidgets = isEditingWidgets,
+            onOpen = onOpenSleepEntry,
         ),
         metricTileWidgetSpec(
             id = ManualEntryWidgetId.BODY_COMPOSITION,

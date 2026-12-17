@@ -522,6 +522,16 @@
     <string name="nutrition_entry_no_values">Enter at least one amount.</string>
     <string name="nutrition_entry_invalid_value">Enter a valid amount in every filled field.</string>
     <string name="nutrition_entry_write_failed">Could not save nutrition: %1$s</string>
+    <string name="screen_sleep_entry">Sleep entry</string>
+    <string name="sleep_entry_subtitle">For a night or a nap that no device tracked. It is saved to Health Connect without sleep stages.</string>
+    <string name="sleep_entry_permission_needed">To save sleep, OpenVitals needs Health Connect write permission. The app will not store this data; entries are saved in Health Connect.</string>
+    <string name="sleep_entry_wake_date_label">Day you woke up</string>
+    <string name="sleep_entry_fell_asleep_label">Fell asleep</string>
+    <string name="sleep_entry_woke_up_label">Woke up</string>
+    <string name="sleep_entry_same_times">Both times are the same. Set when you fell asleep and when you woke up.</string>
+    <string name="sleep_entry_not_over_yet">The time you woke up is still ahead.</string>
+    <string name="sleep_entry_write_failed">Could not save sleep: %1$s</string>
+    <string name="sleep_entry_delete_body">The entry is removed from Health Connect. This can\'t be undone.</string>
     <string name="vitals_entry_subtitle">%1$s entries are saved directly to Health Connect.</string>
     <string name="vitals_entry_permission_needed">To add %1$s entries, OpenVitals needs Health Connect write permission. The app will not store this data; entries are saved in Health Connect.</string>
     <string name="vitals_entry_value_label">%1$s (%2$s)</string>
@@ -1506,7 +1516,7 @@
     <string name="onboarding_category_nutrition_hydration">Nutrition &amp; hydration</string>
     <string name="onboarding_category_nutrition_hydration_desc">Health Connect will ask for:\n* Hydration\n* Nutrition</string>
     <string name="onboarding_category_manual_entry_write">Manual entry write access</string>
-    <string name="onboarding_category_manual_entry_write_desc">Health Connect will ask for write access to:\n* Exercise\n* Distance\n* Elevation gained\n* Active calories burned\n* Total calories burned\n* Exercise route\n* Hydration\n* Weight\n* Height\n* Body fat\n* Blood pressure\n* Oxygen saturation\n* Respiratory rate\n* Body temperature\n* Heart rate variability\n* Mindfulness, when supported</string>
+    <string name="onboarding_category_manual_entry_write_desc">Health Connect will ask for write access to:\n* Exercise\n* Distance\n* Elevation gained\n* Active calories burned\n* Total calories burned\n* Exercise route\n* Hydration\n* Weight\n* Height\n* Body fat\n* Blood pressure\n* Oxygen saturation\n* Respiratory rate\n* Body temperature\n* Heart rate variability\n* Sleep\n* Mindfulness, when supported</string>
     <string name="onboarding_category_mindfulness">Mindfulness</string>
     <string name="onboarding_category_mindfulness_desc">Health Connect will ask for:\n* Mindfulness sessions</string>
     <string name="onboarding_category_mindfulness_unavailable">Mindfulness sessions require a newer Health Connect version.</string>
@@ -2280,6 +2290,8 @@
     <string name="settings_privacy_policy_url" translatable="false">https://github.com/Hale-MTU/OpenVitals/blob/main/PRIVACY.md</string>
     <string name="settings_app_lock_title">App lock</string>
     <string name="settings_app_lock_body">Require device unlock to open OpenVitals.</string>
+    <string name="settings_block_screenshots_title">Block screenshots</string>
+    <string name="settings_block_screenshots_body">Keep OpenVitals out of screenshots and screen recordings. The recent apps list shows no preview either.</string>
     <string name="app_lock_locked_title">OpenVitals is locked</string>
     <string name="app_lock_unlock_action">Unlock</string>
     <string name="onboarding_core_required">Activity and sleep are needed to show you anything at all. The rest are optional \u2014 you can add them now or later from Settings.</string>
@@ -2577,6 +2589,19 @@
     <string name="settings_csv_import_role_timestamp">Date and time</string>
     <string name="settings_csv_import_role_end_timestamp">End date and time</string>
     <string name="settings_csv_import_role_food_name">Food name</string>
+    <string name="settings_csv_import_target_label">Import into</string>
+    <string name="settings_csv_import_target_foods_hint">Each row becomes a food in your saved foods, ready to log. It needs no date, and nothing is added to your nutrition log.</string>
+    <string name="settings_csv_import_role_food_amount">Food amount</string>
+    <string name="settings_csv_import_food_amount_hint">The amount the nutrients of the row are for. A cell can state its own unit, such as 8 oz. One like \"1 cup\" gives no weight, so its row is rejected.</string>
+    <string name="settings_csv_import_food_default_amount_label">Default amount (g)</string>
+    <string name="settings_csv_import_food_default_amount_body">How much food the nutrients are for, in a row that does not say. Use 100 for values per 100 g.</string>
+    <string name="settings_csv_import_unit_ounces">Ounces (oz)</string>
+    <string name="settings_csv_import_confirm_foods">%1$s · Each row becomes a saved food</string>
+    <string name="settings_csv_import_issue_no_food_name">Choose which column holds the food name.</string>
+    <string name="settings_csv_import_issue_no_nutrient">Choose at least one nutrient column.</string>
+    <string name="settings_csv_import_issue_default_food_amount">Enter a default amount from 1 to 10,000 g.</string>
+    <string name="settings_csv_import_reason_missing_food_name">No food name</string>
+    <string name="settings_csv_import_reason_food_amount_not_a_weight">Food amount is not a weight</string>
     <string name="settings_csv_import_interval_end_hint">Each row spans from the date and time to the \"End date and time\" column. Without one, a row counts as one minute.</string>
     <string name="settings_csv_import_metric_weight">Weight</string>
     <string name="settings_csv_import_metric_body_fat">Body fat</string>
@@ -4218,6 +4243,16 @@
     <string name="medications_problem_nutrient">A nutrient amount must be a number above zero.</string>
     <string name="medications_nutrients_needs_access">OpenVitals may not write nutrition, so the doses you take add nothing to it.</string>
     <string name="medications_delete_nutrition_stays">What its doses added to Nutrition stays there.</string>
+    <string name="medications_supply_title">Supply</string>
+    <string name="medications_supply_hint">How many units you have at home, counted as a dose is: tablets, capsules, puffs. Each dose you mark as taken comes off. Leave it blank to keep no count.</string>
+    <string name="medications_field_supply_left">Units left</string>
+    <string name="medications_field_supply_remind">Running low at</string>
+    <string name="medications_problem_supply">Enter zero or a number above it.</string>
+    <string name="medications_supply_left">%1$s left</string>
+    <string name="medications_supply_low">%1$s left, time to buy more</string>
+    <string name="medications_supply_until">Enough until</string>
+    <string name="medications_supply_refill">Add a refill</string>
+    <string name="medications_field_refill">Units added</string>
     <string name="medications_track_this">Track this medication</string>
     <string name="medications_open_in_medications">Open in Medications</string>
     <string name="medications_record_linked">Tracked from a record in your medical records.</string>
@@ -4363,4 +4398,25 @@
     <string name="recording_goal_voice">Goal reached.</string>
     <string name="recording_goal_pace">%1$d km in %2$d min</string>
     <string name="recording_goal_interval">%1$d × %2$d s hard, %3$d s easy</string>
+    <string name="activity_run_dynamics_tap_hint">Tap a figure for its chart and what it means.</string>
+    <string name="activity_run_dynamics_legend_mean">Average of this run</string>
+    <string name="activity_run_dynamics_guide_note">No figure has a value that is right for everyone, and none of this is medical advice. Compare runs at a similar pace on a similar route, over weeks; with pain that keeps coming back, ask a professional.</string>
+    <string name="activity_run_dynamics_guide_cadence" formatted="false">Steps per minute. It rises with pace, and no number is right for everyone. If your foot lands well ahead of you, or your knees hurt when you run, about 5 % more at the same pace, kept for a few weeks, is what research has tried.</string>
+    <string name="activity_run_dynamics_guide_contact">How long each foot stays on the ground. It shortens as you speed up. Shorter is not better in itself: read it as a description of your style, not as a goal.</string>
+    <string name="activity_run_dynamics_guide_flight">The time with neither foot on the ground. It grows with pace. Trust the change between your runs more than the value.</string>
+    <string name="activity_run_dynamics_guide_variability">How much the time from one step to the next varies. A steady run on even ground gives a low figure; trails, stops and intervals raise it, and that is not worse running. A rise late in a run at the same pace may be a sign of tiring.</string>
+    <string name="activity_run_dynamics_guide_impact">How hard each step jolts the wrist, in g. It is not the load on your leg and does not measure injury risk. Compare it with your own runs at the same pace; a rise may come from tired legs or worn shoes.</string>
+    <string name="activity_run_dynamics_guide_swing">How far your arm swings with each step. A relaxed, natural swing is the aim. One that gets large and tense late in a run may be a sign of fatigue; a very small one may come from a stiff shoulder or from holding something.</string>
+    <string name="activity_run_dynamics_guide_forearm">The angle of your forearm from horizontal. It describes how you carry your arm and is useful only when it changes.</string>
+    <string name="activity_run_dynamics_guide_impact_balance">The difference in impact between your two sides. The watch cannot tell which side is which, and the arm it is on adds to the difference. If it stays the same from run to run, it is probably just how you run.</string>
+    <string name="activity_run_dynamics_guide_contact_balance">The difference in ground contact between your two sides. A sloping road or the bend of a track changes it for a while. If it grows over weeks together with pain on one side, show it to a physiotherapist.</string>
+    <string name="workout_figures_title">Training figures</string>
+    <string name="workout_figure_max_hr">Max heart rate</string>
+    <string name="workout_figure_trimp">Training load (TRIMP)</string>
+    <string name="workout_figure_power">Power (estimated)</string>
+    <string name="workout_figure_stride">Stride length</string>
+    <string name="workout_figure_best_km">Fastest km (km %1$d)</string>
+    <string name="workout_figure_second_half">Second half</string>
+    <string name="workout_figure_decoupling">Decoupling</string>
+    <string name="workout_figure_sweat">Sweat loss</string>
 </resources>

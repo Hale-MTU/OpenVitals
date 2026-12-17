@@ -36,6 +36,28 @@ interface FoodDao {
         insertNutrients(nutrients)
     }
 
+    /**
+     * Foods from an imported file, all or none. One already here keeps its place, and its category when the
+     * file names none. Returns how many were already in the catalog.
+     */
+    @Transaction
+    suspend fun importAll(foods: List<FoodWithNutrients>): Int {
+        var sortOrder = nextSortOrder()
+        var alreadyPresent = 0
+        for ((food, nutrients) in foods) {
+            val existing = foodById(food.id)
+            if (existing?.isDeleted == false) alreadyPresent++
+            save(
+                food = food.copy(
+                    sortOrder = existing?.sortOrder ?: sortOrder++,
+                    category = food.category ?: existing?.category,
+                ),
+                nutrients = nutrients,
+            )
+        }
+        return alreadyPresent
+    }
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun replaceFood(food: FoodEntity)
 

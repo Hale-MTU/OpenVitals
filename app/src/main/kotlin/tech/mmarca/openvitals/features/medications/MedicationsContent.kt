@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.period.TimeRange
@@ -178,7 +179,8 @@ private fun LazyListScope.medicationList(
             title = listOfNotNull(row.name, row.strength?.let { strengthText(it, locale) }).joinToString(" · "),
             icon = row.form.icon,
             iconTint = medicationColor(row.color) ?: MaterialTheme.colorScheme.onSurface,
-            supporting = scheduleText(row.schedule, formatters),
+            supporting = listOfNotNull(scheduleText(row.schedule, formatters), row.supply?.let { supplyWords(LocalResources.current, it) })
+                .joinToString(" · ").takeIf { it.isNotEmpty() },
             onClick = { onOpenMedication(row.id) },
         )
     }

@@ -110,7 +110,16 @@ App lock asks for the device's own unlock (PIN, pattern, password or biometrics)
 - It asks again after the app has spent a minute in the background. The screens stay loaded under the lock screen, so a file picker's result or the place in a form is not lost.
 - A cancelled prompt leaves a lock screen with an Unlock button.
 - While the lock is on, the recent-apps list shows no thumbnail of the app. On Android 12 and older that needs a window flag that also blocks screenshots of OpenVitals.
+- On Android 13 and newer the lock leaves screenshots alone; Block screenshots is the switch for them.
 - The lock hides the screen. It does not encrypt anything; app-private storage and Health Connect's own permissions protect the data.
+
+## Block Screenshots
+
+A switch under the app lock, off by default and independent of it. While it is on, Android keeps every OpenVitals screen, dialog and sheet out of screenshots, screen recordings, screen sharing and casting to a display that is not secure, and the recent-apps list shows no thumbnail. It takes effect at once.
+
+- It covers the app's own screens. Home-screen widgets and notifications belong to the launcher and the system and can still be captured.
+- A backup with Settings in it carries the choice, unlike the app lock: it cannot shut anyone out.
+- In the code, `SecureWindow` (`ui/components`) is the one place that sets `FLAG_SECURE`. This switch, the app lock before Android 13 and the backup's password steps each hold it, and the flag goes when the last one leaves.
 
 ## Diagnostics And App Information
 

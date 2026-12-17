@@ -35,6 +35,7 @@ import tech.mmarca.openvitals.features.devicesync.DeviceSyncHero
 import tech.mmarca.openvitals.features.devicesync.DeviceSyncStatRow
 import tech.mmarca.openvitals.ui.components.InlineGrantPrompt
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
+import tech.mmarca.openvitals.ui.components.SecureWindow
 import tech.mmarca.openvitals.ui.components.rememberHealthConnectPermissionLauncher
 
 /**
@@ -69,7 +70,7 @@ fun BackupScreen(
 
     // Back steps out of the flow first, and stops what runs; from the start it leaves.
     BackHandler(enabled = state.step != BackupStep.HOME) { viewModel.reset() }
-    if (state.step == BackupStep.EXPORT_PASSWORD || state.step == BackupStep.RESTORE_PASSWORD) BackupSecureWindow()
+    if (state.step == BackupStep.EXPORT_PASSWORD || state.step == BackupStep.RESTORE_PASSWORD) SecureWindow()
 
     Column(
         modifier = Modifier

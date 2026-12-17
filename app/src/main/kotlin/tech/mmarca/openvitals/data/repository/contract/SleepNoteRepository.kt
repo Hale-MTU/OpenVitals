@@ -22,6 +22,9 @@ interface SleepNoteRepository {
     /** Saves [text] as the note of the session from [start] to [end]. A blank text removes it. */
     suspend fun save(start: Instant, end: Instant, text: String, now: Instant)
 
+    /** Keeps the notes of the session from [start] to [end] with it when it moves to [newStart] to [newEnd]. */
+    suspend fun move(start: Instant, end: Instant, newStart: Instant, newEnd: Instant, now: Instant)
+
     /** Takes another phone's [note] when it is the newer edit of its anchor, and says whether it did. */
     suspend fun merge(note: SleepNote): Boolean
 }

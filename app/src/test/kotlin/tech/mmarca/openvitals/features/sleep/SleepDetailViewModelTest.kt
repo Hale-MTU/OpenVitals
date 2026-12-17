@@ -71,6 +71,37 @@ class SleepDetailViewModelTest {
         assertEquals(ScreenError.Message("timeout"), vm.uiState.value.error)
     }
 
+    @Test fun `a deleted entry closes the screen, a failed delete says why and leaves it`() = runTest {
+        val session = sleepSession(id = "typed")
+        val repo = mockk<SleepRepository>()
+        coEvery { repo.loadSleepSession("typed") } returns session
+        coEvery { repo.loadEditableSleepEntries(session) } returns listOf(session)
+        coEvery { repo.deleteSleepEntry("typed") } throws RuntimeException("timeout") andThen Unit
+        val vm = SleepDetailViewModel(repo, "typed", notes)
+        var closed = 0
+
+        vm.deleteEntry("another", onDeleted = { closed++ })
+        vm.deleteEntry("typed", onDeleted = { closed++ })
+        assertEquals(0, closed)
+        assertEquals(ScreenError.Message("timeout"), vm.uiState.value.deleteError)
+
+        vm.deleteEntry("typed", onDeleted = { closed++ })
+        assertEquals(1, closed)
+        coVerify(exactly = 0) { repo.deleteSleepEntry("another") }
+    }
+
+    @Test fun `coming back from the form shows the edited session`() = runTest {
+        val edited = sleepSession(id = "typed").let { it.copy(endTime = it.endTime.plusSeconds(600)) }
+        val repo = mockk<SleepRepository>()
+        coEvery { repo.loadSleepSession("typed") } returnsMany listOf(sleepSession(id = "typed"), edited)
+        coEvery { repo.loadEditableSleepEntries(any()) } returns emptyList()
+        val vm = SleepDetailViewModel(repo, "typed", notes)
+
+        vm.onResume()
+
+        assertEquals(edited, vm.uiState.value.session)
+    }
+
     @Test fun `the session opens with its note`() = runTest {
         val session = sleepSession(id = "sleep-1")
         notes.stored[session.startTime] = SleepNote(session.startTime, "late coffee", savedAt)

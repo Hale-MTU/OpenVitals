@@ -47,4 +47,12 @@ class MedicationValidationTest {
         assertThat(scheduleProblems(ScheduleRule.AsNeeded, emptyList(), asNeededQuantity = 2.0)).isEmpty()
         assertThat(scheduleProblems(ScheduleRule.AsNeeded, emptyList(), asNeededQuantity = -1.0)).containsExactly(MedicationProblem.QUANTITY_NOT_POSITIVE)
     }
+
+    @Test
+    fun `what is left can be nothing but not less, and the number to warn at can be left out`() {
+        assertThat(supplyProblems(left = 0.0, remindAt = null)).isEmpty()
+        assertThat(supplyProblems(left = 28.0, remindAt = 7.0)).isEmpty()
+        assertThat(supplyProblems(left = -1.0, remindAt = 7.0)).containsExactly(MedicationProblem.SUPPLY_AMOUNT)
+        assertThat(supplyProblems(left = 28.0, remindAt = Double.NaN)).containsExactly(MedicationProblem.SUPPLY_AMOUNT)
+    }
 }

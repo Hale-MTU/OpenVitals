@@ -28,6 +28,8 @@ import tech.mmarca.openvitals.features.manualentry.mindfulness.MindfulnessEntryS
 import tech.mmarca.openvitals.features.manualentry.mindfulness.MindfulnessEntryViewModel
 import tech.mmarca.openvitals.features.manualentry.nutrition.NutritionEntryScreen
 import tech.mmarca.openvitals.features.manualentry.nutrition.NutritionEntryViewModel
+import tech.mmarca.openvitals.features.manualentry.sleep.SleepEntryScreen
+import tech.mmarca.openvitals.features.manualentry.sleep.SleepEntryViewModel
 import tech.mmarca.openvitals.features.manualentry.vitals.VitalsMeasurementEntryScreen
 import tech.mmarca.openvitals.features.manualentry.vitals.VitalsMeasurementEntryViewModel
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
@@ -69,6 +71,9 @@ internal fun NavGraphBuilder.manualEntryRoutes(
                 },
                 onOpenMindfulnessEntry = {
                     navController.navigate(Screen.MindfulnessEntry.route)
+                },
+                onOpenSleepEntry = {
+                    navController.navigate(Screen.SleepEntry.route)
                 },
                 onOpenBodyCompositionEntry = {
                     navController.navigate(Screen.BodyCompositionEntry.route)
@@ -271,6 +276,27 @@ internal fun NavGraphBuilder.manualEntryRoutes(
         val mindfulnessEntryViewModel = hiltViewModel<MindfulnessEntryViewModel>()
         MindfulnessEntryScreen(
             viewModel = mindfulnessEntryViewModel,
+            onEntrySaved = onEntrySavedAndPopBack,
+        )
+    }
+
+    composable(Screen.SleepEntry.route) {
+        SleepEntryScreen(
+            viewModel = hiltViewModel<SleepEntryViewModel>(),
+            unitFormatter = unitFormatter,
+            dateTimeFormatterProvider = dateTimeFormatterProvider,
+            onEntrySaved = onEntrySavedAndPopBack,
+        )
+    }
+
+    composable(
+        route = Screen.SleepEntryEdit.route,
+        arguments = listOf(navArgument(SLEEP_ENTRY_ID_ARG) { type = NavType.StringType }),
+    ) {
+        SleepEntryScreen(
+            viewModel = hiltViewModel<SleepEntryViewModel>(),
+            unitFormatter = unitFormatter,
+            dateTimeFormatterProvider = dateTimeFormatterProvider,
             onEntrySaved = onEntrySavedAndPopBack,
         )
     }

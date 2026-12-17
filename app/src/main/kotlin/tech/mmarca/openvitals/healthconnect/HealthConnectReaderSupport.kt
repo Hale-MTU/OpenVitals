@@ -367,6 +367,16 @@ internal class HealthConnectReaderSupport(
         }
     }
 
+    /**
+     * The range of a day's total: to midnight, today's too. Health Connect gives a range its share of a
+     * record that runs past it, so a total cut at now loses steps an app keeps in one all-day record.
+     */
+    fun wholeDayRange(date: LocalDate): Pair<Instant, Instant> {
+        val zone = ZoneId.systemDefault()
+        return date.atStartOfDay(zone).toInstant() to date.plusDays(1).atStartOfDay(zone).toInstant()
+    }
+
+    /** The range of a day's records: today's stops at now. A total takes [wholeDayRange]. */
     fun dayRange(date: LocalDate): Pair<Instant, Instant> {
         val zone = ZoneId.systemDefault()
         val start = date.atStartOfDay(zone).toInstant()

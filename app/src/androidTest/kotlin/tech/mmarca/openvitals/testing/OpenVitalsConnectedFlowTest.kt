@@ -142,6 +142,7 @@ class OpenVitalsConnectedFlowTest {
                     onOpenNutritionEntry = { opened = "nutrition" },
                     onOpenActivityEntry = { opened = "activity" },
                     onOpenMindfulnessEntry = { opened = "mindfulness" },
+                    onOpenSleepEntry = { opened = "sleep" },
                     onOpenBodyCompositionEntry = { opened = "body_composition" },
                     onOpenBodyMeasurementEntry = { opened = it.name },
                     onOpenVitalsMeasurementEntry = { opened = it.name },

@@ -18,9 +18,18 @@ internal data class ActivityRunDynamics(
     val usual: DynamicsSummary?,
     val usualRuns: Int,
 ) {
+    /** Whether the minutes draw the cadence over the session: enough for a line, and for at least half of its minutes. */
+    fun chartsCadence(sessionStart: Instant, sessionEnd: Instant): Boolean {
+        val points = runDynamicsPoints(minutes, RunDynamicsFigure.CADENCE, sessionEnd).size
+        return points >= MIN_CHART_POINTS && points * 2 >= Duration.between(sessionStart, sessionEnd).toMinutes()
+    }
+
     companion object {
         val BASELINE: Duration = Duration.ofDays(90)
         const val MIN_BASELINE_RUNS = 3
+
+        /** Fewer minutes than this draw no line. */
+        const val MIN_CHART_POINTS = 2
     }
 }
 

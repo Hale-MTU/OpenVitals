@@ -10,6 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import tech.mmarca.healthcalculations.model.ActivityProgressPoint
+import tech.mmarca.healthcalculations.model.DailySteps
 import tech.mmarca.openvitals.domain.model.DailyHydration
 import tech.mmarca.openvitals.domain.model.DashboardMetric
 import tech.mmarca.openvitals.domain.model.DashboardQuery
@@ -37,7 +38,9 @@ class DashboardTileDetailLoaderTest {
         MetricReadPermissions.readHydrationPermission,
     )
 
-    private fun hc() = mockk<HealthConnectManager> {
+    private fun hc(daySteps: Long = 1_200) = mockk<HealthConnectManager> {
+        coEvery { readDailySteps(any(), any(), any(), any(), any(), any(), any(), any()) } returns
+            listOf(DailySteps(date, steps = daySteps, distanceMeters = 0.0))
         coEvery {
             readActivityProgress(any(), any(), any(), any(), any(), any(), any(), any(), any())
         } returns steps
@@ -83,6 +86,14 @@ class DashboardTileDetailLoaderTest {
                 includeElevation = false,
             )
         }
+    }
+
+    @Test
+    fun `the steps series ends at the day's total`() = runTest {
+        val loaded = DashboardTileDetailLoader(hc(daySteps = 2_700))
+            .load(query(setOf(DashboardTileDetail.STEPS_INTRADAY)), everything)
+
+        assertEquals(2_700L, loaded.stepsProgress?.last()?.totalSteps)
     }
 
     @Test

@@ -20,6 +20,7 @@ import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.OvulationTestRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Metadata
@@ -63,6 +64,7 @@ import tech.mmarca.openvitals.domain.model.HydrationWriteRequest
 import tech.mmarca.openvitals.domain.model.MindfulnessSessionWriteRequest
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.model.NutritionWriteRequest
+import tech.mmarca.openvitals.domain.model.SleepWriteRequest
 import tech.mmarca.openvitals.domain.model.bpPulseClientRecordId
 
 /**
@@ -389,6 +391,68 @@ class EntryWritePathsTest {
 
         reader.deleteMindfulnessSessionEntry(id)
         assertThat(all(MindfulnessSessionRecord::class)).isEmpty()
+    }
+
+    // Sleep.
+
+    @Test
+    fun `a sleep entry is written without stages, edited in place and deleted`() = onTheTestClock {
+        val store = SleepEntryStore(support(), APP_PACKAGE)
+        val clientId = store.write(SleepWriteRequest(NOON.minusSeconds(8 * 3_600), NOON))
+        val id = all(SleepSessionRecord::class).single().metadata.id
+        assertThat(store.editableEntry(id)?.durationMs).isEqualTo(8 * 3_600_000L)
+
+        store.update(id, SleepWriteRequest(NOON.minusSeconds(7 * 3_600), NOON))
+
+        val edited = all(SleepSessionRecord::class).single()
+        assertThat(edited.startTime).isEqualTo(NOON.minusSeconds(7 * 3_600))
+        assertThat(edited.stages).isEmpty()
+        assertThat(edited.metadata.id).isEqualTo(id)
+        assertThat(edited.metadata.clientRecordId).isEqualTo(clientId)
+
+        store.delete(id)
+        assertThat(all(SleepSessionRecord::class)).isEmpty()
+    }
+
+    @Test
+    fun `only OpenVitals' own sleep without stages can be edited`() = onTheTestClock {
+        fun session(stages: List<SleepSessionRecord.Stage>) = SleepSessionRecord(
+            startTime = NOON.minusSeconds(3_600),
+            startZoneOffset = ZoneOffset.UTC,
+            endTime = NOON,
+            endZoneOffset = ZoneOffset.UTC,
+            metadata = Metadata.manualEntry(),
+            stages = stages,
+        )
+        val store = SleepEntryStore(support(), APP_PACKAGE)
+        val foreignId = insertAsAnotherApp(session(emptyList()))
+        val deep = SleepSessionRecord.Stage(NOON.minusSeconds(3_600), NOON, SleepSessionRecord.STAGE_TYPE_DEEP)
+        val stagedId = client.insertRecords(listOf(session(listOf(deep)))).recordIdsList.single()
+        val request = SleepWriteRequest(NOON.minusSeconds(60), NOON)
+
+        assertThat(store.editableEntry(foreignId)).isNull()
+        assertThat(store.editableEntry(stagedId)).isNull()
+        assertThat(runCatching { store.update(foreignId, request) }.exceptionOrNull())
+            .isInstanceOf(IllegalArgumentException::class.java)
+        assertThat(runCatching { store.update(stagedId, request) }.exceptionOrNull())
+            .isInstanceOf(IllegalArgumentException::class.java)
+        assertThat(runCatching { store.delete(foreignId) }.exceptionOrNull())
+            .isInstanceOf(IllegalArgumentException::class.java)
+    }
+
+    @Test
+    fun `entries shown as one night are edited apart`() = onTheTestClock {
+        val support = support()
+        val store = SleepEntryStore(support, APP_PACKAGE)
+        store.write(SleepWriteRequest(NOON.minusSeconds(8 * 3_600), NOON.minusSeconds(4 * 3_600)))
+        store.write(SleepWriteRequest(NOON.minusSeconds(4 * 3_600 - 600), NOON))
+
+        val night = SleepHealthReader(support).readSleepSessions(NOON.minusSeconds(86_400), NOON.plusSeconds(60)).single()
+        val entries = store.editableEntries(night)
+
+        assertThat(entries.map { it.startTime })
+            .containsExactly(NOON.minusSeconds(8 * 3_600), NOON.minusSeconds(4 * 3_600 - 600))
+            .inOrder()
     }
 
     // A logged drink is two records. They are written together, so they must be edited together.

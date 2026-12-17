@@ -1,5 +1,17 @@
 package tech.mmarca.openvitals.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -194,6 +206,64 @@ fun DetailSectionCard(
                 fontWeight = FontWeight.Bold,
             )
             content()
+        }
+    }
+}
+
+/**
+ * A header that folds what is under it. The expand or collapse action makes a screen reader say
+ * whether it is open; put it on the header alone, so that a tap on the open content does not fold it.
+ */
+fun Modifier.foldToggle(open: Boolean, onOpenChange: (Boolean) -> Unit): Modifier =
+    clickable(role = Role.Button) { onOpenChange(!open) }
+        .semantics {
+            if (open) {
+                collapse { onOpenChange(false); true }
+            } else {
+                expand { onOpenChange(true); true }
+            }
+        }
+
+/**
+ * A [DetailSectionCard] whose content opens on a tap of its title row: for a section most readers
+ * skip, such as every raw figure or a record's ids. Closed by default; the state survives rotation,
+ * and in a lazy list only under an item key.
+ */
+@Composable
+fun CollapsibleSectionCard(
+    title: String,
+    modifier: Modifier = Modifier,
+    initiallyOpen: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    var open by rememberSaveable(title) { mutableStateOf(initiallyOpen) }
+    OpenVitalsCard(modifier = modifier) {
+        Column(modifier = Modifier.padding(OpenVitalsCardHorizontalPadding)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .foldToggle(open) { open = it },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    imageVector = if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            AnimatedVisibility(visible = open) {
+                Column(
+                    modifier = Modifier.padding(top = OpenVitalsSectionSpacing),
+                    verticalArrangement = Arrangement.spacedBy(OpenVitalsSectionSpacing),
+                    content = content,
+                )
+            }
         }
     }
 }

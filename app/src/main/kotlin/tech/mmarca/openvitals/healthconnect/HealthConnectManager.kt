@@ -48,6 +48,7 @@ import tech.mmarca.healthcalculations.model.MenstruationFlowEntry
 import tech.mmarca.healthcalculations.model.MenstruationPeriodEntry
 import tech.mmarca.openvitals.domain.model.MindfulnessSession
 import tech.mmarca.openvitals.domain.model.MindfulnessSessionWriteRequest
+import tech.mmarca.openvitals.domain.model.SleepWriteRequest
 import tech.mmarca.openvitals.domain.model.NutritionEntry
 import tech.mmarca.openvitals.domain.model.NutritionWriteRequest
 import tech.mmarca.healthcalculations.model.OvulationTestEntry
@@ -91,6 +92,7 @@ class HealthConnectManager @Inject constructor(
     private val activityReader = ActivityHealthReader(readerSupport, context.packageName)
     private val hydrationReader = HydrationHealthReader(readerSupport, context.packageName)
     private val sleepReader = SleepHealthReader(readerSupport)
+    private val sleepEntries = SleepEntryStore(readerSupport, context.packageName)
     private val heartReader = HeartHealthReader(readerSupport, context.packageName)
     private val bodyReader = BodyHealthReader(readerSupport, context.packageName)
     private val nutritionReader = NutritionHealthReader(readerSupport, context.packageName)
@@ -123,6 +125,7 @@ class HealthConnectManager @Inject constructor(
     val nutritionWritePermissions: Set<String> get() = permissionService.nutritionWritePermissions
     val mindfulnessPermissions: Set<String> get() = permissionService.mindfulnessPermissions
     val mindfulnessWritePermissions: Set<String> get() = permissionService.mindfulnessWritePermissions
+    val sleepWritePermissions: Set<String> get() = permissionService.sleepWritePermissions
     val additionalDataAccessPermissions: Set<String> get() = permissionService.additionalDataAccessPermissions
     val vitalsPermissions: Set<String> get() = permissionService.vitalsPermissions
     val vitalsWritePermissions: Set<String> get() = permissionService.vitalsWritePermissions
@@ -395,6 +398,19 @@ class HealthConnectManager @Inject constructor(
 
     suspend fun readSleepSession(id: String): SleepData? =
         sleepReader.readSleepSession(id)
+
+    suspend fun readEditableSleepEntries(session: SleepData): List<SleepData> = sleepEntries.editableEntries(session)
+
+    suspend fun readEditableSleepEntry(id: String): SleepData? = sleepEntries.editableEntry(id)
+
+    suspend fun writeSleepEntry(request: SleepWriteRequest): String =
+        withSyncEnabled { sleepEntries.write(request) }
+
+    suspend fun updateSleepEntry(id: String, request: SleepWriteRequest) =
+        withSyncEnabled { sleepEntries.update(id, request) }
+
+    suspend fun deleteSleepEntry(id: String) =
+        withSyncEnabled { sleepEntries.delete(id) }
 
     suspend fun readAvgHeartRate(date: LocalDate): Long? =
         heartReader.readAvgHeartRate(date)

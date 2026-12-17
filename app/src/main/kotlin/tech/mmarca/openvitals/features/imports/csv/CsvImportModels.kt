@@ -57,6 +57,12 @@ enum class CsvImportDiagnosticReason {
      * read the wrong way round. Whole row.
      */
     TIMESTAMP_IN_FUTURE,
+
+    /** Saved foods: the row has nutrients and no name. Whole row. */
+    MISSING_FOOD_NAME,
+
+    /** Saved foods: the amount is a serving and not a weight, "1 cup". Whole row. */
+    FOOD_AMOUNT_NOT_A_WEIGHT,
 }
 
 /** One rejected row or metric, named well enough for the user to go find it. */
@@ -75,6 +81,7 @@ data class CsvImportProgress(
     /**
      * Records handed to Health Connect. Includes upserts over existing records. For a
      * workout export, sessions, one per row: the totals and series beside each are not counted.
+     * For saved foods, foods saved on this phone.
      */
     val written: Int = 0,
 

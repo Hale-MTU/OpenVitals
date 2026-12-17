@@ -64,6 +64,7 @@ const val HYDRATION_ENTRY_ID_ARG = "hydrationEntryId"
 const val HYDRATION_DRINK_ID_ARG = "hydrationDrinkId"
 const val NUTRITION_ENTRY_ID_ARG = "nutritionEntryId"
 const val MINDFULNESS_ENTRY_ID_ARG = "mindfulnessEntryId"
+const val SLEEP_ENTRY_ID_ARG = "sleepEntryId"
 const val CAFFEINE_ENTRY_ID_ARG = "caffeineEntryId"
 const val VITALS_MEASUREMENT_TYPE_ARG = "vitalsMeasurementType"
 const val VITALS_ENTRY_ID_ARG = "vitalsEntryId"
@@ -161,6 +162,10 @@ sealed class Screen(
     data object MindfulnessEntry : Screen("manual_entry/mindfulness", R.string.screen_mindfulness_entry)
     data object MindfulnessEntryEdit : Screen("manual_entry/mindfulness/edit/{$MINDFULNESS_ENTRY_ID_ARG}", R.string.screen_mindfulness_entry) {
         fun createRoute(entryId: String): String = "manual_entry/mindfulness/edit/${Uri.encode(entryId)}"
+    }
+    data object SleepEntry : Screen("manual_entry/sleep", R.string.screen_sleep_entry)
+    data object SleepEntryEdit : Screen("manual_entry/sleep/edit/{$SLEEP_ENTRY_ID_ARG}", R.string.screen_sleep_entry) {
+        fun createRoute(entryId: String): String = "manual_entry/sleep/edit/${Uri.encode(entryId)}"
     }
     data object BodyCompositionEntry : Screen("manual_entry/body_composition", R.string.screen_body_composition_entry)
     data object BodyMeasurementEntry : Screen("manual_entry/body/{$BODY_MEASUREMENT_TYPE_ARG}", R.string.screen_body_measurement_entry) {
@@ -330,6 +335,8 @@ sealed class Screen(
                 ActivityEntryEdit,
                 MindfulnessEntry,
                 MindfulnessEntryEdit,
+                SleepEntry,
+                SleepEntryEdit,
                 BodyCompositionEntry,
                 BodyMeasurementEntry,
                 BodyMeasurementEntryEdit,

@@ -31,7 +31,7 @@ fun SleepScreen(
     val chartDaySelection = rememberChartDaySelection(state.selectedRange, state.selectedDate)
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        viewModel.resumeCurrentPeriod()
+        viewModel.resumeCurrentPeriod(refreshCurrent = true)
     }
 
     WithHealthConnectFeatureScreen(

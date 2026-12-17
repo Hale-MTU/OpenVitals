@@ -34,6 +34,16 @@ interface MirrorAggregateDao {
     )
     suspend fun markStale(typeCode: Int, fromMillis: Long, toMillis: Long, openSlackMillis: Long): Int
 
+    /** Marks the buckets of [typeCode] fetched at [sinceMillis] or later, wherever they are. */
+    @Query(
+        """
+        UPDATE mirror_aggregate_buckets SET stale = 1
+        WHERE stale = 0 AND fetched_millis >= :sinceMillis
+          AND type_codes LIKE '%,' || :typeCode || ',%'
+        """,
+    )
+    suspend fun markFetchedSinceStale(typeCode: Int, sinceMillis: Long): Int
+
     /** Marks the buckets of [typeCode] still open when they were fetched. */
     @Query(
         """

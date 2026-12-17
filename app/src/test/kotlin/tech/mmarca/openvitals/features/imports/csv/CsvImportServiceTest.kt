@@ -144,7 +144,7 @@ class CsvImportServiceTest {
     }
 
     private fun service(harness: RepositoryHarness): CsvImportService =
-        CsvImportService(harness.repository, harness.journal, harness.activityRepository)
+        CsvImportService(harness.repository, harness.journal, harness.activityRepository, mockk())
 
     private suspend fun runWorkouts(
         harness: RepositoryHarness,

@@ -33,6 +33,7 @@ import tech.mmarca.openvitals.domain.medication.MedicationForm
 import tech.mmarca.openvitals.domain.medication.MedicationOrigin
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.MedicationStrength
+import tech.mmarca.openvitals.domain.medication.MedicationSupply
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.domain.medication.ScheduleVersion
 
@@ -76,6 +77,16 @@ internal object MedicationSyncCodec {
         )
         put("note", medication.note)
         put(NutrientsKey, medication.nutrients.toNutrientJson())
+        put(
+            SupplyKey,
+            buildJsonObject {
+                medication.supply?.let { supply ->
+                    put("count", supply.count)
+                    put("countedAt", supply.countedAt.toEpochMilli())
+                    supply.remindAt?.let { put("remindAt", it) }
+                }
+            },
+        )
         medication.color?.let { put("color", it) }
         put("start", medication.startDate.toString())
         medication.endDate?.let { put("end", it.toString()) }
@@ -157,18 +168,31 @@ internal object MedicationSyncCodec {
             origin = origin,
             deletedAt = root.long("deletedAt")?.let(Instant::ofEpochMilli),
             nutrients = (root[NutrientsKey] as? JsonObject).toNutrients(),
+            supply = (root[SupplyKey] as? JsonObject)?.let(::supply),
         )
         // Every version or none: see the class comment.
         val versions = (root["versions"] as? JsonArray).orEmpty().map { version(it.jsonObject) ?: return null }
         MedicationPlan(medication, versions.sortedBy { it.effectiveFrom })
     }.getOrNull()
 
+    /** An empty object is a medication nobody keeps count of. A number no supply may have reads as that too. */
+    private fun supply(node: JsonObject): MedicationSupply? {
+        val count = node.double("count")?.takeIf { it.isFinite() && it >= 0.0 } ?: return null
+        val countedAt = node.long("countedAt") ?: return null
+        return MedicationSupply(count, Instant.ofEpochMilli(countedAt), node.double("remindAt")?.takeIf { it.isFinite() && it >= 0.0 })
+    }
+
     /**
      * Whether [payload] says what the medication holds. A build from before nutrients sends no
      * such field, and an edit made there must not empty them here.
      */
-    fun carriesNutrients(payload: ByteArray): Boolean = runCatching {
-        NutrientsKey in json.parseToJsonElement(payload.toString(Charsets.UTF_8)).jsonObject
+    fun carriesNutrients(payload: ByteArray): Boolean = carries(payload, NutrientsKey)
+
+    /** The same for what is left of it at home, which a build from before it does not send. */
+    fun carriesSupply(payload: ByteArray): Boolean = carries(payload, SupplyKey)
+
+    private fun carries(payload: ByteArray, key: String): Boolean = runCatching {
+        key in json.parseToJsonElement(payload.toString(Charsets.UTF_8)).jsonObject
     }.getOrDefault(false)
 
     private fun version(node: JsonObject): ScheduleVersion? {
@@ -235,6 +259,7 @@ internal object MedicationSyncCodec {
     private fun Double.amount(): Double = also { require(it.isFinite() && it > 0.0) }
 
     private const val NutrientsKey = "nutrients"
+    private const val SupplyKey = "supply"
     private const val Daily = "DAILY"
     private const val Weekdays = "WEEKDAYS"
     private const val EveryNDays = "EVERY_N_DAYS"

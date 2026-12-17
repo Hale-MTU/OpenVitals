@@ -8,6 +8,8 @@
 
 CSV import brings body measurements, vitals, blood pressure, sleep, steps, nutrition and workouts from a plain CSV file into Health Connect. It is meant for exports that have no importer of their own, such as a smart scale's weight and body-composition history, a blood pressure monitor's log, a sleep app's history such as Sleep Cycle's, a temperature log, a glucose export, a pedometer's step history, a spreadsheet of meals copied from nutrition labels, or a workout history rebuilt by hand from other apps' exports.
 
+A list of foods can go into the saved foods of the Log food screen instead, see [Saved Foods](#saved-foods).
+
 There are two presets, recognised by their header: the drip cycle tracker's export, see [drip Export](#drip-export), and OpenVitals' own workout export, see [OpenVitals Workout Export](#openvitals-workout-export). Every other file is read through the column mapping: the user says what each column means, which is why a file OpenVitals has never seen still imports.
 
 ## Import Flow
@@ -15,7 +17,7 @@ There are two presets, recognised by their header: the drip cycle tracker's expo
 CSV import lives in Settings, Data Importers, CSV Importer, and opens its own five-step screen.
 
 1. **Choose a file.** The file picker accepts CSV and plain-text documents. Only the head of the file is read at this point, so a large export opens immediately and nothing is written yet.
-2. **Map the columns.** OpenVitals shows the detected column separator, a "first row contains column names" switch, a short preview table, the date and time settings, and one row per column. Each column is set to not imported, date and time, an optional end date and time, a supported measurement, a part of a blood pressure reading or of a sleep session, a nutrient, or a food name. A measurement, nutrient or sleep duration column also picks what its numbers are.
+2. **Map the columns.** "Import into" says where the rows go: Health Connect, or [the saved foods](#saved-foods). OpenVitals shows the detected column separator, a "first row contains column names" switch, a short preview table, the date and time settings, and one row per column. Each column is set to not imported, date and time, an optional end date and time, a supported measurement, a part of a blood pressure reading or of a sleep session, a nutrient, or a food name. A measurement, nutrient or sleep duration column also picks what its numbers are.
 3. **Confirm.** The confirm step shows the date range the file covers and the value range each measurement, nutrient, and blood pressure's systolic and diastolic will actually be written with, and for sleep the range of time in bed and time asleep, so a mis-mapped column is visible before anything lands. The count of measurements per row counts records: a blood pressure reading is one, however many of its columns are mapped, and so are a food and a night. Missing Health Connect write permissions are requested here.
 4. **Import.** Progress shows the current row with running written, already-present, and rejected counts. The import can be cancelled; what was already written is kept.
 5. **Read the result.** The result step keeps three tallies apart, because they do not add up to each other: the rows of the file (read, imported, rejected, nothing to import, which do add up to the rows read), the Health Connect records (written, and how many of those replaced an earlier import), and, for a drip export, the cycle journal days. A row can produce several records or none. Rejections are grouped by reason below the tallies, and the full report can be copied or saved.
@@ -115,6 +117,21 @@ A blank nutrient cell is a gap, and so is a zero: a label's "0 g" adds nothing, 
 
 Imported foods appear on the nutrition screen and its charts like any other entry. They can be deleted there but not edited, like a logged food from the catalog: correct the spreadsheet and import it again instead. They never appear among the drinks on the hydration screen, even when one carries caffeine.
 
+## Saved Foods
+
+With "Import into" set to saved foods, a row is a food for [the food catalog](food-logging.md#the-food-catalog), not something eaten. It needs no date, asks for no Health Connect permission and writes nothing to Health Connect. This is the way to bring a food list over from another app.
+
+- **The columns** can be a food name, a food amount and the nutrients, or not imported. The name and at least one nutrient column are required. Switching "Import into" keeps the roles both have, drops the others, and looks for the date column again on the way back.
+- **The amount** is what the row's nutrients are for. The column is read in grams or ounces, as a header such as `Serving (oz)` says. A cell can state its own unit, which wins: g, kg, oz, lb, or ml, where a millilitre counts as a gram because the catalog holds grams only.
+- **A serving that is not a weight** ("1 cup", "1 cup (240 g)", "1/2") rejects the row. A wrong amount would scale every portion logged from the food.
+- **A row without an amount**, or a file without an amount column, takes the default amount set on the mapping step. It starts at 100 g, for values per 100 g.
+- **Nutrients** are read as for a meal: blank and zero cells are gaps, and a bad cell costs that nutrient only. A row with none above zero, such as water, has nothing to import.
+- **A food** has the catalog's own limits, 1 g to 10 kg. It has no category; that is set by editing it.
+
+The confirm step shows the range of the amounts and of each nutrient. The result counts foods instead of Health Connect records.
+
+A food is identified by its name, whatever its capitals, so importing a corrected file again updates the same foods and keeps the place and category each was given. Foods that share a name but differ are told apart by their order in the file; a row repeated word for word is one food. A food deleted from the catalog comes back when its file is imported again. One typed by hand is never matched by its name, so importing a food already made by hand adds a second.
+
 ## Blood Pressure
 
 A blood pressure reading is one Health Connect record made from several columns, so its columns are mapped under their own "Blood pressure" section of the column menu rather than as measurements:
@@ -187,7 +204,7 @@ Every column starts as not imported, so a column is only ever included on purpos
 
 The first column whose sampled values all parse as a date is pre-selected as the timestamp column. Measurements are never guessed from header text; the date guess is safe only because it is checked against the data.
 
-The step will not continue until the mapping is valid. It reports a missing or duplicated timestamp column, a duplicated end date and time column, a duplicated food-name column, no measurement, nutrient, blood pressure or sleep columns at all, two columns mapped to the same measurement, nutrient or part of a blood pressure reading or sleep session, a blood pressure column without both a systolic and a diastolic one, a sleep column without a Woke up or a Time in bed one, a body-fat mass column with no weight column to derive from, and a date format that matches none of the sampled rows, in the date and time, end date and time, or Woke up column.
+The step will not continue until the mapping is valid. It reports a missing or duplicated timestamp column, a duplicated end date and time column, a duplicated food-name column, for saved foods a missing food name, nutrient or valid default amount, no measurement, nutrient, blood pressure or sleep columns at all, two columns mapped to the same measurement, nutrient or part of a blood pressure reading or sleep session, a blood pressure column without both a systolic and a diastolic one, a sleep column without a Woke up or a Time in bed one, a body-fat mass column with no weight column to derive from, and a date format that matches none of the sampled rows, in the date and time, end date and time, or Woke up column.
 
 ## What Gets Rejected
 

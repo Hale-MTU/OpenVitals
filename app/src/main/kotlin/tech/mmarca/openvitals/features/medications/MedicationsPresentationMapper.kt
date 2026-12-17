@@ -10,6 +10,7 @@ import tech.mmarca.openvitals.domain.medication.DoseStanding
 import tech.mmarca.openvitals.domain.medication.DoseStatus
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.PeriodCounts
+import tech.mmarca.openvitals.domain.medication.SupplyLeft
 import tech.mmarca.openvitals.domain.medication.dayDoses
 import tech.mmarca.openvitals.domain.medication.doseCounts
 import tech.mmarca.openvitals.domain.medication.nextOccurrenceAfter
@@ -23,10 +24,11 @@ internal object MedicationsPresentationMapper {
         period: DatePeriod,
         range: TimeRange,
         now: LocalDateTime,
+        supplies: Map<String, SupplyLeft> = emptyMap(),
     ): MedicationsDisplayState {
         val known = plans.filterNot { it.medication.isDeleted }
         val byId = known.associateBy { it.medication.id }
-        val rows = known.sortedBy { it.medication.displayName.lowercase() }.map { it.toListRow(now) to it.medication.isArchived }
+        val rows = known.sortedBy { it.medication.displayName.lowercase() }.map { it.toListRow(now, supplies[it.medication.id]) to it.medication.isArchived }
         val lists = MedicationsDisplayState(
             medications = rows.filterNot { it.second }.map { it.first },
             archived = rows.filter { it.second }.map { it.first },
@@ -109,7 +111,7 @@ internal object MedicationsPresentationMapper {
         }
     }
 
-    private fun MedicationPlan.toListRow(now: LocalDateTime): MedicationListRow {
+    private fun MedicationPlan.toListRow(now: LocalDateTime, supply: SupplyLeft?): MedicationListRow {
         val version = current
         return MedicationListRow(
             id = medication.id,
@@ -119,6 +121,7 @@ internal object MedicationsPresentationMapper {
             color = medication.color,
             schedule = ScheduleSummary(version?.rule, version?.times.orEmpty()),
             nextDose = nextOccurrenceAfter(now)?.slot,
+            supply = supply,
         )
     }
 

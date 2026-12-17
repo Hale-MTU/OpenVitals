@@ -289,7 +289,7 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 ### Manual Entry Screen
 
 - Open a centralized manual entry area with configurable entry widgets.
-- Show entry widgets for beverages/hydration, food, activity, carbohydrate, mindfulness, cycle, weight, height, body fat, blood pressure, SpO2, respiratory rate, and body temperature.
+- Show entry widgets for beverages/hydration, food, activity, carbohydrate, mindfulness, sleep, cycle, weight, height, body fat, blood pressure, SpO2, respiratory rate, and body temperature.
 - Reorder, remove, and manage manual entry widgets.
 
 ### Beverages And Hydration
@@ -358,6 +358,12 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 - Update OpenVitals-created mindfulness sessions.
 - Delete OpenVitals-created mindfulness sessions.
 - Request Health Connect mindfulness write permission from the entry flow.
+
+### Sleep
+
+- Add a night or a nap by hand from the day you woke up, when you fell asleep and when you woke up; it has no sleep stages.
+- Update and delete sleep entries OpenVitals wrote without stages, from the sleep session's screen. A note on the session moves with it.
+- Request Health Connect sleep write permission from the entry flow.
 
 ### Cycle
 
@@ -472,7 +478,7 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 
 ### View-Only Or External-Only Data
 
-- Sleep sessions are view-only in the app.
+- Sleep sessions from other apps, and sleep sessions with stages, are view-only in the app.
 - Nutrition records other than logged foods, drinks, and manual carbohydrate totals are view-only in the manual UI.
 - Cycle records written by other apps are view-only; only OpenVitals' own records and the local journal are editable.
 - Heart rate, resting heart rate, HRV, VO2 max, blood glucose, and skin temperature are view-only in the manual UI.

@@ -31,6 +31,10 @@ data class SleepDetailUiState(
     /** The user's note on the session, kept in the app; null when there is none. */
     val note: String? = null,
     val noteSaveFailed: Boolean = false,
+    /** The sessions behind this one the user can edit and delete. Empty for another app's sleep. */
+    val editableEntries: List<SleepData> = emptyList(),
+    val isDeleting: Boolean = false,
+    val deleteError: ScreenError? = null,
 )
 
 @HiltViewModel
@@ -72,17 +76,20 @@ class SleepDetailViewModel(
         }
 
         loadCoordinator.launch(viewModelScope) load@{
-            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+            // A reload keeps the session on screen until the new one is here.
+            _uiState.value = _uiState.value.copy(isLoading = _uiState.value.session == null, error = null)
             runCatching { repository.loadSleepSession(sleepId) }
                 .onSuccess { session ->
                     if (!isCurrent) return@load
                     val note = session?.let { noteOf(it) }
+                    val editableEntries = session?.let { editableEntriesOf(it) }.orEmpty()
                     if (!isCurrent) return@load
                     _uiState.value = SleepDetailUiState(
                         isLoading = false,
                         session = session,
                         error = if (session == null) ScreenError.NotFound else null,
                         note = note,
+                        editableEntries = editableEntries,
                     )
                 }
                 .onFailure {
@@ -91,6 +98,25 @@ class SleepDetailViewModel(
                         isLoading = false,
                         error = it.toScreenError(),
                     )
+                }
+        }
+    }
+
+    /** Back on the screen, perhaps from the form that edits an entry. The first load is the constructor's. */
+    fun onResume() {
+        if (_uiState.value.session != null && !_uiState.value.isDeleting) load()
+    }
+
+    /** Deletes one of the editable entries. The session on screen is gone or another one by then, so the screen closes. */
+    fun deleteEntry(id: String, onDeleted: () -> Unit) {
+        val current = _uiState.value
+        if (current.isDeleting || current.editableEntries.none { it.id == id }) return
+        _uiState.value = current.copy(isDeleting = true, deleteError = null)
+        viewModelScope.launch {
+            runCatching { repository.deleteSleepEntry(id) }
+                .onSuccess { onDeleted() }
+                .onFailure { error ->
+                    _uiState.value = _uiState.value.copy(isDeleting = false, deleteError = error.toScreenError())
                 }
         }
     }
@@ -114,6 +140,15 @@ class SleepDetailViewModel(
     private suspend fun refreshNote() {
         val session = _uiState.value.session ?: return
         _uiState.value = _uiState.value.copy(note = noteOf(session))
+    }
+
+    /** Entries that cannot be looked up leave the session without its buttons, not the screen without the session. */
+    private suspend fun editableEntriesOf(session: SleepData): List<SleepData> = try {
+        repository.loadEditableSleepEntries(session)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        emptyList()
     }
 
     /** A missing note is no reason to fail the screen: the session shows without it. */
