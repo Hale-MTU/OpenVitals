@@ -18,6 +18,7 @@ import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
@@ -66,12 +67,15 @@ import tech.mmarca.openvitals.navigation.Screen
 class HomeDailyReadinessWidget : GlanceAppWidget() {
     override val stateDefinition = HomeMetricWidgetState.definition
     override val sizeMode = SizeMode.Responsive(HomeStatusWidgetSizes)
+    override val previewSizeMode: PreviewSizeMode get() = sizeMode
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
             HomeWidgetContentFromState(context.getString(R.string.screen_daily_readiness))
         }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) = provideDailyReadinessPreview(context)
 }
 
 class HomeDailyReadinessWidgetReceiver : UpdatingHomeWidgetReceiver() {
@@ -90,6 +94,8 @@ class HomeBodyEnergyWidget : GlanceAppWidget() {
             HomeBodyEnergyContentFromState(context.getString(R.string.screen_body_energy))
         }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) = provideBodyEnergyPreview(context)
 }
 
 class HomeBodyEnergyWidgetReceiver : UpdatingHomeWidgetReceiver() {
@@ -99,12 +105,15 @@ class HomeBodyEnergyWidgetReceiver : UpdatingHomeWidgetReceiver() {
 class HomeTodayVitalsWidget : GlanceAppWidget() {
     override val stateDefinition = HomeMetricWidgetState.definition
     override val sizeMode = SizeMode.Responsive(HomeTodayWidgetSizes)
+    override val previewSizeMode: PreviewSizeMode get() = sizeMode
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
             HomeTodayVitalsContentFromState()
         }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) = provideTodayVitalsPreview(context)
 }
 
 class HomeTodayVitalsWidgetReceiver : UpdatingHomeWidgetReceiver() {
@@ -221,7 +230,6 @@ private fun HomeWidgetContentFromState(fallbackTitle: String) {
 @Composable
 private fun HomeBodyEnergyContentFromState(fallbackTitle: String) {
     val context = LocalContext.current
-    val size = LocalSize.current
     val preferences = currentState<Preferences>()
     val snapshot = preferences.toWidgetSnapshot(context)
         ?: HomeMetricWidgetSnapshot(
@@ -231,6 +239,13 @@ private fun HomeBodyEnergyContentFromState(fallbackTitle: String) {
             subtitle = context.getString(R.string.home_metric_widget_open_for_details),
             route = Screen.Dashboard.route,
         )
+    HomeBodyEnergyContent(snapshot = snapshot)
+}
+
+@Composable
+internal fun HomeBodyEnergyContent(snapshot: HomeMetricWidgetSnapshot) {
+    val context = LocalContext.current
+    val size = LocalSize.current
 
     // Sized to the widest line ("Charged: +34" at 11sp); every dp here is taken from the curve.
     val textWidth = 108.dp
@@ -343,18 +358,23 @@ private fun HomeTodayVitalsContentFromState() {
 }
 
 @Composable
-private fun HomeTodayVitalsContent(snapshot: HomeMetricWidgetSnapshot) {
+internal fun HomeTodayVitalsContent(snapshot: HomeMetricWidgetSnapshot) {
     val context = LocalContext.current
     val size = LocalSize.current
     val useTwoColumns = size.width >= 320.dp && snapshot.rows.size > 6
-    val textSpec = todayVitalsTextSpec(size)
+    val rows = snapshot.rows.take(if (useTwoColumns) TodayVitalsWidgetMaxRows else CompactTodayVitalsWidgetMaxRows)
+    val columns = if (useTwoColumns) rows.chunked((rows.size + 1) / 2) else listOf(rows)
+    val textSpec = if (todayVitalsUsesLargeText(size, columns, context.resources.configuration.fontScale)) {
+        LargeTodayVitalsText
+    } else {
+        CompactTodayVitalsText
+    }
     val columnWidth = when {
         size.width >= 440.dp -> 192.dp
         size.width >= 400.dp -> 176.dp
         else -> 136.dp
     }
     val columnGap = if (textSpec.large) 18.dp else 10.dp
-    val rows = snapshot.rows.take(if (useTwoColumns) TodayVitalsWidgetMaxRows else CompactTodayVitalsWidgetMaxRows)
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
@@ -373,17 +393,16 @@ private fun HomeTodayVitalsContent(snapshot: HomeMetricWidgetSnapshot) {
             ),
         )
         Spacer(modifier = GlanceModifier.height(textSpec.titleBottomSpacing))
-        if (useTwoColumns) {
-            val splitIndex = (rows.size + 1) / 2
+        if (columns.size == 2) {
             Row(modifier = GlanceModifier.fillMaxWidth()) {
                 TodayVitalsColumn(
-                    rows = rows.take(splitIndex),
+                    rows = columns[0],
                     modifier = GlanceModifier.width(columnWidth),
                     textSpec = textSpec,
                 )
                 Spacer(modifier = GlanceModifier.width(columnGap))
                 TodayVitalsColumn(
-                    rows = rows.drop(splitIndex),
+                    rows = columns[1],
                     modifier = GlanceModifier.width(columnWidth),
                     textSpec = textSpec,
                 )
@@ -479,32 +498,48 @@ private fun TodayVitalsRow(
     }
 }
 
-private fun todayVitalsTextSpec(size: DpSize): TodayVitalsTextSpec =
-    if (size.height >= 280.dp || size.width >= 400.dp) {
-        TodayVitalsTextSpec(
-            large = true,
-            contentPadding = 20.dp,
-            titleFontSize = 22.sp,
-            titleBottomSpacing = 18.dp,
-            labelFontSize = 12.sp,
-            valueFontSize = 18.sp,
-            subtitleFontSize = 12.sp,
-            rowBottomPadding = 13.dp,
-            labelValueSpacing = 8.dp,
-        )
-    } else {
-        TodayVitalsTextSpec(
-            large = false,
-            contentPadding = 16.dp,
-            titleFontSize = 15.sp,
-            titleBottomSpacing = 10.dp,
-            labelFontSize = 10.sp,
-            valueFontSize = 13.sp,
-            subtitleFontSize = 9.sp,
-            rowBottomPadding = 8.dp,
-            labelValueSpacing = 6.dp,
-        )
-    }
+private val LargeTodayVitalsText = TodayVitalsTextSpec(
+    large = true,
+    contentPadding = 20.dp,
+    titleFontSize = 22.sp,
+    titleBottomSpacing = 18.dp,
+    labelFontSize = 12.sp,
+    valueFontSize = 18.sp,
+    subtitleFontSize = 12.sp,
+    rowBottomPadding = 13.dp,
+    labelValueSpacing = 8.dp,
+)
+
+private val CompactTodayVitalsText = TodayVitalsTextSpec(
+    large = false,
+    contentPadding = 16.dp,
+    titleFontSize = 15.sp,
+    titleBottomSpacing = 10.dp,
+    labelFontSize = 10.sp,
+    valueFontSize = 13.sp,
+    subtitleFontSize = 9.sp,
+    rowBottomPadding = 8.dp,
+    labelValueSpacing = 6.dp,
+)
+
+/**
+ * The large text where the widget is tall or wide enough and its tallest column fits under the
+ * title, a line being about 1.2 times its font size at [fontScale]. At the smallest size, five
+ * rows with two second lines ran past the bottom and the last ones were cut off.
+ */
+internal fun todayVitalsUsesLargeText(size: DpSize, columns: List<List<HomeMetricWidgetRow>>, fontScale: Float): Boolean {
+    if (size.height < 280.dp && size.width < 400.dp) return false
+    val spec = LargeTodayVitalsText
+    fun line(fontSize: TextUnit): Float = fontSize.value * fontScale * TodayVitalsLineHeight
+    val row = line(spec.labelFontSize) + line(spec.valueFontSize) + spec.rowBottomPadding.value
+    val tallest = columns.maxOfOrNull { column ->
+        column.sumOf { (row + if (it.subtitle.isNotBlank()) line(spec.subtitleFontSize) else 0f).toDouble() }
+    } ?: 0.0
+    val available = size.height.value - 2 * spec.contentPadding.value - line(spec.titleFontSize) - spec.titleBottomSpacing.value
+    return tallest <= available
+}
+
+private const val TodayVitalsLineHeight = 1.2f
 
 private data class TodayVitalsTextSpec(
     val large: Boolean,

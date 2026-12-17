@@ -21,6 +21,7 @@ import androidx.glance.LocalContext
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AppWidgetId
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
@@ -76,13 +77,14 @@ import tech.mmarca.openvitals.navigation.Screen
 class HomeMetricWidget : GlanceAppWidget() {
     override val stateDefinition: GlanceStateDefinition<Preferences> = HomeMetricWidgetState.definition
 
-    override val sizeMode: SizeMode = SizeMode.Responsive(
+    override val sizeMode = SizeMode.Responsive(
         setOf(
             DpSize(140.dp, 88.dp),
             DpSize(220.dp, 110.dp),
             DpSize(320.dp, 140.dp),
         )
     )
+    override val previewSizeMode: PreviewSizeMode get() = sizeMode
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
@@ -98,6 +100,8 @@ class HomeMetricWidget : GlanceAppWidget() {
             HomeMetricWidgetContent(snapshot = snapshot)
         }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) = provideMetricPreview(context)
 
     override suspend fun onDelete(context: Context, glanceId: GlanceId) {
         homeMetricWidgetSelection(context).clearMetric(glanceId)

@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.homewidgets
 
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.LocalDate
 import org.junit.After
@@ -37,6 +39,22 @@ class HomeStatusWidgetSnapshotTest {
     @After
     fun tearDown() {
         unmockUriCodec()
+    }
+
+    @Test
+    fun `the Today widget keeps its large text only where the tallest column fits`() {
+        // Nine rows in two columns, readiness, Body Energy and cardio load with a second line.
+        val rows = List(9) { index ->
+            HomeMetricWidgetRow(label = "Row $index", value = "1", subtitle = if (index in setOf(0, 1, 6)) "second line" else "")
+        }
+        val columns = rows.chunked(5)
+
+        // The smallest size cut off the last rows of the left column with the large text.
+        assertFalse(todayVitalsUsesLargeText(DpSize(320.dp, 280.dp), columns, fontScale = 1f))
+        assertFalse(todayVitalsUsesLargeText(DpSize(420.dp, 320.dp), columns, fontScale = 1f))
+        assertTrue(todayVitalsUsesLargeText(DpSize(520.dp, 360.dp), columns, fontScale = 1f))
+        // A larger system font needs more height for the same rows.
+        assertFalse(todayVitalsUsesLargeText(DpSize(520.dp, 360.dp), columns, fontScale = 1.3f))
     }
 
     // Daily Readiness.

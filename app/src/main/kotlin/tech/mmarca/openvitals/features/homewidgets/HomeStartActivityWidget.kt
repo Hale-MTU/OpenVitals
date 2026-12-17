@@ -48,6 +48,8 @@ class HomeStartActivityWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent { HomeStartActivityWidgetContent() }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) = provideStartActivityPreview()
 }
 
 class HomeStartActivityWidgetReceiver : GlanceAppWidgetReceiver() {
@@ -59,7 +61,7 @@ internal fun homeStartActivityWidgetRoute(): String =
     Screen.ActivityEntry.createRoute(mode = Screen.ActivityEntryMode.RECORD)
 
 @Composable
-private fun HomeStartActivityWidgetContent() {
+internal fun HomeStartActivityWidgetContent() {
     val context = LocalContext.current
     val label = context.getString(R.string.dashboard_action_start_workout)
     Column(

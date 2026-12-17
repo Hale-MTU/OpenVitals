@@ -10,6 +10,7 @@ import org.junit.Test
 import tech.mmarca.openvitals.core.performance.ReminderRestoreBootstrap
 import tech.mmarca.openvitals.data.mirror.sync.MirrorSyncTriggers
 import tech.mmarca.openvitals.data.repository.SyncedRecordOriginRepository
+import tech.mmarca.openvitals.features.homewidgets.HomeWidgetPreviewPublisher
 import tech.mmarca.openvitals.features.homewidgets.HomeWidgetRefreshScheduler
 import tech.mmarca.openvitals.features.imports.applehealth.AppleHealthImportWorkController
 
@@ -18,6 +19,7 @@ class AppStartupActorsTest {
     private val reminders = mockk<ReminderRestoreBootstrap>(relaxed = true)
     private val origins = mockk<SyncedRecordOriginRepository>(relaxed = true)
     private val widgets = mockk<HomeWidgetRefreshScheduler>(relaxed = true)
+    private val widgetPreviews = mockk<HomeWidgetPreviewPublisher>(relaxed = true)
     private val appleHealth = mockk<AppleHealthImportWorkController>(relaxed = true)
     private val openWatch = mockk<tech.mmarca.openvitals.openwatch.OpenWatchLink>(relaxed = true)
     private val mirror = mockk<MirrorSyncTriggers>(relaxed = true)
@@ -26,7 +28,7 @@ class AppStartupActorsTest {
 
     private val widgetsInApp = mockk<tech.mmarca.openvitals.features.homewidgets.HomeWidgetAppRefresher>(relaxed = true)
 
-    private fun subject() = AppStartupActors(reminders, origins, widgets, appleHealth, openWatch, medicationsWidget, mirror, widgetsInApp)
+    private fun subject() = AppStartupActors(reminders, origins, widgets, widgetPreviews, appleHealth, openWatch, medicationsWidget, mirror, widgetsInApp)
 
     @Test
     fun `every actor is started once`() {
@@ -34,6 +36,7 @@ class AppStartupActorsTest {
 
         verify(exactly = 1) { origins.warmOverlay() }
         verify(exactly = 1) { widgets.reconcile() }
+        verify(exactly = 1) { widgetPreviews.start() }
         verify(exactly = 1) { appleHealth.clearAbandonedStagedExport() }
         verify(exactly = 1) { openWatch.start() }
         verify(exactly = 1) { medicationsWidget.start() }
