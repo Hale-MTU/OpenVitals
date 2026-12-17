@@ -1,9 +1,5 @@
 package tech.mmarca.openvitals.features.mindfulness
 
-import android.Manifest
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +25,7 @@ fun MindfulnessScreen(
     unitFormatter: UnitFormatter,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
     onEditMindfulnessSession: (String) -> Unit = {},
+    onOpenReminders: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val chartDaySelection = rememberChartDaySelection(state.selectedRange, state.selectedDate)
@@ -36,29 +33,10 @@ fun MindfulnessScreen(
     var hasNotificationPermission by remember {
         mutableStateOf(MindfulnessReminderController.hasNotificationPermission(context))
     }
-    var enableRemindersAfterPermission by remember { mutableStateOf(false) }
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        hasNotificationPermission = granted || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-        if (hasNotificationPermission && enableRemindersAfterPermission) {
-            viewModel.setMindfulnessRemindersEnabled(true)
-        }
-        enableRemindersAfterPermission = false
-    }
-    val requestNotificationPermission = {
-        enableRemindersAfterPermission = true
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            hasNotificationPermission = true
-            viewModel.setMindfulnessRemindersEnabled(true)
-            enableRemindersAfterPermission = false
-        }
-    }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         hasNotificationPermission = MindfulnessReminderController.hasNotificationPermission(context)
+        viewModel.refreshReminderStatus()
         viewModel.resumeCurrentPeriod(refreshCurrent = true)
     }
 
@@ -90,9 +68,7 @@ fun MindfulnessScreen(
                 hasNotificationPermission = hasNotificationPermission,
                 onDecreaseGoal = viewModel::decreaseDailyGoal,
                 onIncreaseGoal = viewModel::increaseDailyGoal,
-                onToggleReminders = viewModel::setMindfulnessRemindersEnabled,
-                onRequestNotificationPermission = requestNotificationPermission,
-                onSelectReminderTime = viewModel::setMindfulnessReminderTime,
+                onOpenReminders = onOpenReminders,
                 onEditMindfulnessSession = onEditMindfulnessSession,
                 onDeleteMindfulnessSession = viewModel::deleteMindfulnessSessionEntry,
             )

@@ -73,6 +73,7 @@ internal fun LazyListScope.settingsScreenContent(
         }
         // These route to their own screens; the branches keep the `when` exhaustive.
         SettingsSection.DISPLAY,
+        SettingsSection.REMINDERS,
         SettingsSection.ACTIVITIES,
         SettingsSection.SENSORS,
         SettingsSection.NUTRITION,
@@ -84,7 +85,6 @@ internal fun LazyListScope.settingsScreenContent(
         SettingsSection.BACKUP,
         SettingsSection.OPENWATCH,
         SettingsSection.DATA_SHARING,
-        SettingsSection.MEDICATIONS,
         -> Unit
     }
 }

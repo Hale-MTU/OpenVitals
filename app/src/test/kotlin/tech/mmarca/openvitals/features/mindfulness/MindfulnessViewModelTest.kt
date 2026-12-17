@@ -83,24 +83,14 @@ class MindfulnessViewModelTest {
         assertEquals(LocalTime.of(18, 0), vm.uiState.value.reminderConfig.reminderTime)
     }
 
-    @Test fun `mindfulness reminder config updates and persists`() = runTest {
+    @Test fun `the reminders show as Settings left them when the screen comes back`() = runTest {
         val reminders = FakeMindfulnessReminderSettings(MindfulnessReminderConfig(reminderTime = LocalTime.of(17, 0)))
         val vm = viewModel(repository = emptyRepo(), reminders = reminders)
 
-        vm.setMindfulnessRemindersEnabled(true)
-        vm.setMindfulnessReminderTime(LocalTime.of(18, 30))
+        reminders.updateConfig(MindfulnessReminderConfig(enabled = true, reminderTime = LocalTime.of(18, 30)))
+        vm.refreshReminderStatus()
 
-        assertEquals(
-            MindfulnessReminderConfig(enabled = true, reminderTime = LocalTime.of(18, 30)),
-            vm.uiState.value.reminderConfig,
-        )
-        assertEquals(
-            listOf(
-                MindfulnessReminderConfig(enabled = true, reminderTime = LocalTime.of(17, 0)),
-                MindfulnessReminderConfig(enabled = true, reminderTime = LocalTime.of(18, 30)),
-            ),
-            reminders.updates,
-        )
+        assertEquals(MindfulnessReminderConfig(enabled = true, reminderTime = LocalTime.of(18, 30)), vm.uiState.value.reminderConfig)
     }
 
     @Test fun `initial load clears loading and sets empty list`() = runTest {

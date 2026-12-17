@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.period.TimeRange
@@ -34,8 +35,10 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsFilledButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsListRow
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
+import tech.mmarca.openvitals.ui.components.ReminderLinkRow
 import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.components.chartSemanticSummary
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 /** A day's doses, or a longer period's counts, and under either the medications themselves. */
@@ -54,9 +57,7 @@ internal fun LazyListScope.medicationsContent(
     onImportRegister: (String) -> Unit,
     onRemoveRegister: (String) -> Unit,
     canNotify: Boolean,
-    onTurnOnReminders: () -> Unit,
-    onTurnOffReminders: () -> Unit,
-    onFollowUpChange: (Boolean) -> Unit,
+    onOpenReminders: () -> Unit,
 ) {
     val display = state.display
     if (!display.hasMedications) {
@@ -72,7 +73,18 @@ internal fun LazyListScope.medicationsContent(
         return
     }
     item(key = "reminders") {
-        MedicationRemindersCard(state, canNotify, onTurnOnReminders, onTurnOffReminders, onFollowUpChange)
+        val problem = when {
+            !state.remindersEnabled -> null
+            !canNotify -> stringResource(R.string.reminders_permission_missing)
+            state.lateReminders > 0 -> pluralStringResource(R.plurals.medications_reminders_late, state.lateReminders, state.lateReminders)
+            else -> null
+        }
+        ReminderLinkRow(
+            enabled = state.remindersEnabled,
+            onOpen = onOpenReminders,
+            problem = problem,
+            modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
+        )
     }
     if (state.selectedRange == TimeRange.DAY) {
         dayContent(display, formatters, onTake, onSkip, onUndo, onTakeAll, onLogAsNeeded, onLogOther)

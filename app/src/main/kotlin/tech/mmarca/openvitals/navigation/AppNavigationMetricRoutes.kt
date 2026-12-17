@@ -10,6 +10,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import java.time.LocalDate
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
+import tech.mmarca.openvitals.core.reminders.ReminderKind
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.model.BodyMeasurementType
 import tech.mmarca.healthcalculations.model.VitalsMeasurementType
@@ -101,6 +102,7 @@ internal fun MetricRouteContent(
     onLogCycleEntry: (LocalDate) -> Unit = {},
     onChooseCycleEntry: () -> Unit = {},
     onOpenCycleSettings: () -> Unit = {},
+    onOpenReminders: (ReminderKind) -> Unit = {},
 ) {
     when (val destination = metricRouteDestinationFor(metricId)) {
         MetricRouteDestination.Calories -> {
@@ -203,6 +205,7 @@ internal fun MetricRouteContent(
                 unitFormatter = unitFormatter,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
                 onEditHydrationEntry = onEditHydrationEntry,
+                onOpenReminders = { onOpenReminders(ReminderKind.HYDRATION) },
             )
         }
         MetricRouteDestination.Caffeine -> {
@@ -221,6 +224,7 @@ internal fun MetricRouteContent(
                 unitFormatter = unitFormatter,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
                 onEditMindfulnessSession = onEditMindfulnessSession,
+                onOpenReminders = { onOpenReminders(ReminderKind.MINDFULNESS) },
             )
         }
         MetricRouteDestination.Cycle -> {

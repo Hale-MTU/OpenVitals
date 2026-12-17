@@ -7,6 +7,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
+import tech.mmarca.openvitals.core.reminders.ReminderKind
 import tech.mmarca.openvitals.features.medications.MedicationDetailScreen
 import tech.mmarca.openvitals.features.medications.MedicationEditorScreen
 import tech.mmarca.openvitals.features.medications.MedicationsScreen
@@ -23,6 +24,7 @@ internal fun NavGraphBuilder.medicationRoutes(
             onAddMedication = { navController.navigate(Screen.MedicationEditor.createRoute()) { launchSingleTop = true } },
             onOpenMedication = { id -> navController.navigate(Screen.MedicationDetail.createRoute(id)) { launchSingleTop = true } },
             onExportList = { navController.navigate(Screen.SettingsReportExport.medicationListRoute) { launchSingleTop = true } },
+            onOpenReminders = { navController.navigate(Screen.SettingsReminders.createRoute(ReminderKind.MEDICATIONS)) { launchSingleTop = true } },
         )
     }
 

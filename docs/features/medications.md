@@ -3,7 +3,7 @@
 > **Status:** Current implemented behavior. Built for [issue #410](https://github.com/Hale-MTU/OpenVitals/issues/410); see [the plan](../proposals/medication-tracking.md) for what was decided and why.
 > **Audience:** Users and contributors.
 > **Implementation:** `features/medications`, `features/medications/reminders`, `features/medications/MedicationDoseNutrition.kt`, `domain/medication`, `data/local/medication`, `data/repository/MedicationRepositoryImpl.kt`, `data/repository/AssetMedicineCatalog.kt`, `data/repository/MedicineRegisterStore.kt`, `features/devicesync/store/MedicationSyncStore.kt`, `features/reports/ReportMedicationSection.kt`, `features/homewidgets/HomeMedicationsWidget.kt`, `scripts/medicine-catalog`.
-> **Navigation:** `Screen.Medications`, `Screen.MedicationDetail`, `Screen.MedicationEditor`; dashboard widget `MEDICATIONS`; Log tile `MEDICATIONS`; settings section `MEDICATIONS`.
+> **Navigation:** `Screen.Medications`, `Screen.MedicationDetail`, `Screen.MedicationEditor`; dashboard widget `MEDICATIONS`; Log tile `MEDICATIONS`. Its reminders are set in Settings → Reminders.
 > **Related:** [Feature map](feature-map.md), [Reminders](reminders.md), [Medical records](medical-records.md), [Sync with another phone](device-sync.md), [Health report export](health-report-export.md), [Home widgets](home-widgets.md), [Import a medicine register](../how-to/import-medicine-register.md).
 
 OpenVitals tracks the medications a person takes: what each is, when it is taken, a reminder at each dose, and a log of the doses taken and skipped. It gives no medical advice. It does not check a dose, an interaction or a side effect, and nothing is concluded from a medicine's name.
@@ -61,9 +61,9 @@ The longer periods show counts: doses taken, skipped and not logged, in total, b
 
 ## Reminders
 
-Off until turned on from the medications screen, which asks for the notification permission first. One notification per time of day, with Taken, Skip and In 10 minutes, and a follow-up after 30 minutes when that is on. [Reminders](reminders.md) has the full behaviour, including what Android can do to a reminder.
+Off until turned on in Settings → Reminders, which asks for the notification permission first. The medications screen has a Reminders row that says whether they are on and opens that screen. One notification per time of day, with Taken, Skip and In 10 minutes, and a follow-up after 30 minutes when that is on. [Reminders](reminders.md) has the full behaviour, including what Android can do to a reminder.
 
-Reminders use Android's inexact alarms, so one can arrive some minutes late, most of all while the phone saves battery. The feature opens with a notice that says so. Do Not Disturb silences reminders; the reminders card links to the system page where their channel can be let through it.
+Reminders use Android's inexact alarms, so one can arrive some minutes late, most of all while the phone saves battery. The feature opens with a notice that says so. Do Not Disturb silences reminders; Settings → Reminders links to the system page where their channel can be let through it.
 
 ## A Medication's Page
 
@@ -135,7 +135,6 @@ A name is a convenience for typing. Any name can be typed, with or without a reg
 
 - **Dashboard tile.** Shown once a medication is in use. One figure: the doses not logged today, else the time of the next dose, else how many were taken.
 - **Log grid.** A Medications tile opens the screen.
-- **Settings.** A Medications row opens the screen.
 - **Home-screen widget.** Today's doses by time of day and the next one. It shows no medication names and logs nothing; see [Home widgets](home-widgets.md).
 
 ## Report And List

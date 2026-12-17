@@ -51,7 +51,6 @@ data class MedicationsUiState(
     val display: MedicationsDisplayState = MedicationsDisplayState(),
     val betaNoticeSeen: Boolean = true,
     val remindersEnabled: Boolean = false,
-    val followUpEnabled: Boolean = true,
     /** Reminders of the last seven days that arrived late or not at all, as far as this phone can tell. */
     val lateReminders: Int = 0,
     val error: ScreenError? = null,
@@ -100,7 +99,6 @@ class MedicationsViewModel(
             weekPeriodMode = periodPreferences.weekPeriodMode,
             betaNoticeSeen = preferences.betaNoticeSeen,
             remindersEnabled = reminders.enabled(),
-            followUpEnabled = reminders.followUp(),
         ),
     )
     val uiState: StateFlow<MedicationsUiState> = _uiState.asStateFlow()
@@ -130,26 +128,16 @@ class MedicationsViewModel(
 
     fun selectDay(date: LocalDate) = move(periodDriver.selectDay(date))
 
-    /** Back on screen: the day may have turned, and a dose may have come due. */
+    /** Back on screen: the day may have turned, a dose may have come due, and the reminders may have been switched in Settings. */
     fun resume() {
         periodDriver.resumeCurrentPeriod()?.let(::applySelection)
+        _uiState.update { it.copy(remindersEnabled = reminders.enabled()) }
         load(quiet = true)
     }
 
     fun onBetaNoticeDismissed() {
         preferences.betaNoticeSeen = true
         _uiState.update { it.copy(betaNoticeSeen = true) }
-    }
-
-    /** Called once the notification permission is there: reminders that cannot show are not turned on. */
-    fun setRemindersEnabled(enabled: Boolean) {
-        reminders.setEnabled(enabled)
-        _uiState.update { it.copy(remindersEnabled = enabled, lateReminders = if (enabled) it.lateReminders else 0) }
-    }
-
-    fun setFollowUpEnabled(enabled: Boolean) {
-        reminders.setFollowUp(enabled)
-        _uiState.update { it.copy(followUpEnabled = enabled) }
     }
 
     fun take(dose: MedicationDoseRow) = say(dose, DoseStatus.TAKEN)

@@ -281,21 +281,16 @@ class MedicationsViewModelTest {
     }
 
     @Test
-    fun `the reminder switches show as stored, change what is stored, and the late count shows only while reminders are on`() = runTest {
+    fun `the reminders show as stored, and as Settings left them when the screen comes back`() = runTest {
         reminders.late = 3
         val viewModel = viewModel()
         assertThat(viewModel.uiState.value.remindersEnabled).isFalse()
         assertThat(viewModel.uiState.value.lateReminders).isEqualTo(3)
 
-        viewModel.setRemindersEnabled(true)
-        viewModel.setFollowUpEnabled(false)
+        reminders.on = true
+        viewModel.resume()
 
-        assertThat(reminders.on).isTrue()
-        assertThat(reminders.followUpOn).isFalse()
         assertThat(viewModel.uiState.value.remindersEnabled).isTrue()
-        assertThat(viewModel.uiState.value.followUpEnabled).isFalse()
-        viewModel.setRemindersEnabled(false)
-        assertThat(viewModel.uiState.value.lateReminders).isEqualTo(0)
     }
 
     @Test

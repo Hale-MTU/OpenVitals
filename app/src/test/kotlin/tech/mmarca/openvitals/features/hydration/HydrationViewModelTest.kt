@@ -526,51 +526,15 @@ class HydrationViewModelTest {
         assertEquals(1, vm.uiState.value.display.summary.goalMetDays)
     }
 
-    @Test fun `updating reminder config saves normalized config`() = runTest {
+    @Test fun `the reminders show as Settings left them when the screen comes back`() = runTest {
         val reminders = FakeHydrationReminderSettings(HydrationReminderConfig(intervalMinutes = 120))
         val vm = hydrationViewModel(repository = emptyRepo(), reminders = reminders)
+        assertEquals(false, vm.uiState.value.reminderConfig.enabled)
 
-        vm.setHydrationRemindersEnabled(true)
-        vm.increaseHydrationReminderInterval()
-        vm.setHydrationReminderActiveStartTime(LocalTime.of(6, 30, 12))
+        reminders.updateConfig(HydrationReminderConfig(enabled = true, intervalMinutes = 90))
+        vm.refreshReminderStatus()
 
-        assertEquals(true, reminders.updates.last().enabled)
-        assertEquals(150, vm.uiState.value.reminderConfig.intervalMinutes)
-        assertEquals(LocalTime.of(6, 30), vm.uiState.value.reminderConfig.activeStartTime)
-    }
-
-    @Test fun `the reminder interval is clamped to its upper bound`() = runTest {
-        val reminders = FakeHydrationReminderSettings(
-            HydrationReminderConfig(intervalMinutes = HydrationReminderConfig.MaxIntervalMinutes),
-        )
-        val vm = hydrationViewModel(repository = emptyRepo(), reminders = reminders)
-
-        vm.increaseHydrationReminderInterval()
-
-        assertEquals(
-            HydrationReminderConfig.MaxIntervalMinutes,
-            vm.uiState.value.reminderConfig.intervalMinutes,
-        )
-        assertEquals(
-            HydrationReminderConfig.MaxIntervalMinutes,
-            reminders.updates.last().intervalMinutes,
-        )
-    }
-
-    @Test fun `the reminder interval cannot go below the minimum`() = runTest {
-        val vm = hydrationViewModel(
-            repository = emptyRepo(),
-            reminders = FakeHydrationReminderSettings(
-                HydrationReminderConfig(intervalMinutes = HydrationReminderConfig.MinIntervalMinutes),
-            ),
-        )
-
-        vm.decreaseHydrationReminderInterval()
-
-        assertEquals(
-            HydrationReminderConfig.MinIntervalMinutes,
-            vm.uiState.value.reminderConfig.intervalMinutes,
-        )
+        assertEquals(HydrationReminderConfig(enabled = true, intervalMinutes = 90), vm.uiState.value.reminderConfig)
     }
 
     @Test fun `a permission failure becomes ScreenError PermissionDenied`() = runTest {

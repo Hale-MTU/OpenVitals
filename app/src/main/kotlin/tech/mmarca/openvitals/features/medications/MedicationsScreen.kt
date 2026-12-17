@@ -1,9 +1,5 @@
 package tech.mmarca.openvitals.features.medications
 
-import android.Manifest
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.runtime.Composable
@@ -33,24 +29,13 @@ fun MedicationsScreen(
     onAddMedication: () -> Unit,
     onOpenMedication: (String) -> Unit,
     onExportList: () -> Unit = {},
+    onOpenReminders: () -> Unit = {},
     registersViewModel: MedicineRegistersViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val registers by registersViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var canNotify by remember { mutableStateOf(hasNotificationPermission(context)) }
-    // Reminders are turned on only once they can show: asking comes first, and a refusal leaves them off.
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        canNotify = granted || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-        if (canNotify) viewModel.setRemindersEnabled(true)
-    }
-    val turnOnReminders = {
-        if (canNotify || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            viewModel.setRemindersEnabled(true)
-        } else {
-            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
-    }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         canNotify = hasNotificationPermission(context)
         viewModel.resume()
@@ -91,9 +76,7 @@ fun MedicationsScreen(
             onImportRegister = registersViewModel::import,
             onRemoveRegister = registersViewModel::remove,
             canNotify = canNotify,
-            onTurnOnReminders = turnOnReminders,
-            onTurnOffReminders = { viewModel.setRemindersEnabled(false) },
-            onFollowUpChange = viewModel::setFollowUpEnabled,
+            onOpenReminders = onOpenReminders,
         )
     }
 }

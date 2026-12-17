@@ -11,6 +11,11 @@ enum class SettingsSection(
         titleRes = R.string.settings_display_group_title,
         summaryRes = R.string.settings_display_group_summary,
     ),
+    /** Every reminder the app has, on one screen. */
+    REMINDERS(
+        titleRes = R.string.settings_reminders_group_title,
+        summaryRes = R.string.settings_reminders_group_body,
+    ),
     ACTIVITIES(
         titleRes = R.string.settings_activities_group_title,
         summaryRes = R.string.settings_activities_group_summary,
@@ -39,11 +44,6 @@ enum class SettingsSection(
     CYCLE(
         titleRes = R.string.settings_cycle_group_title,
         summaryRes = R.string.settings_cycle_group_body,
-    ),
-    /** Opens the medications screen, where the reminder switches are. */
-    MEDICATIONS(
-        titleRes = R.string.medications_title,
-        summaryRes = R.string.settings_medications_group_body,
     ),
     DATA_IMPORT(
         titleRes = R.string.settings_data_transfer_group_title,
