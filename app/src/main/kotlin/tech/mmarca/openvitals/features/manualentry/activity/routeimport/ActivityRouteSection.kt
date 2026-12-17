@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -32,6 +33,8 @@ import java.time.Duration
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.healthcalculations.model.ActivityPauseInterval
+import tech.mmarca.openvitals.core.geo.pauseRouteBreakIndexes
+import tech.mmarca.openvitals.core.geo.routeGapBreakIndexes
 import tech.mmarca.openvitals.features.activity.maps.OfflineRouteMapOrPreview
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsSurface
@@ -83,6 +86,10 @@ internal fun ImportedActivityRouteSection(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OfflineRouteMapOrPreview(
                     points = route.points,
+                    routeBreakIndexes = remember(route, state.recordedPauseIntervals) {
+                        (route.points.pauseRouteBreakIndexes(state.recordedPauseIntervals) +
+                            route.points.routeGapBreakIndexes(route.routeGaps)).distinct().sorted()
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(160.dp),

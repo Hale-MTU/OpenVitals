@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import tech.mmarca.openvitals.features.activity.autoexport.WorkoutAutoExportSettingsCard
 import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 
@@ -91,6 +92,10 @@ private fun LazyListScope.activitiesSettingsCards(
             voiceCheck = state.voiceCheck,
             onCheckVoice = viewModel::checkVoice,
         )
+    }
+    item { SettingsCardSpacer() }
+    item(key = "workout-auto-export") {
+        WorkoutAutoExportSettingsCard(modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter))
     }
     item { SettingsCardSpacer() }
     item {

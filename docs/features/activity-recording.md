@@ -2,11 +2,26 @@
 
 > **Status:** Current implemented behavior.
 > **Audience:** Users and contributors.
-> **Implementation:** `features/manualentry/activity`, `features/manualentry/activity/recording`, `features/activity`.
+> **Implementation:** `features/manualentry/activity`, `features/manualentry/activity/recording`, `features/activity`, `features/activity/autoexport`.
 > **Navigation:** `Screen.ActivityEntry`, `Screen.ActivityEntryEdit`, `ManualEntryWidgetId.ACTIVITY`.
 > **Related:** [Feature map](feature-map.md), [Activity and training plans](activity-training-plans.md), [Bluetooth LE sensors](ble-sensors.md), [GPX/KML/KMZ/TCX route import](route-file-import.md).
 
 OpenVitals can record activities locally, review the result, and then save the activity to Health Connect.
+
+## Automatic workout export
+
+In **Settings → Activities → Automatic workout export**, choose a writable folder in Android’s device or SD card storage, choose a format, then turn on **Export after saving**. It is off by default. OpenVitals writes an unencrypted file to the folder you picked; use a folder whose contents you’re comfortable sharing with anyone who has access to it. Use a dedicated folder that other apps do not write to. Android cannot distinguish a newly created empty file from an empty replacement placed at the same path before OpenVitals opens it. Cloud document providers are not supported for unattended delivery.
+
+- **FIT, TCX, or CSV without a GPS route** omit GPS coordinates. Depending on the format, the file may still contain workout times, metrics and samples, or the title and notes.
+- **FIT with a GPS route, GPX, KML, or KMZ** contain GPS coordinates. GPX, KML, and KMZ are route files. If the recording has no GPS route, OpenVitals skips the export and shows why rather than switching formats. Automatic KMZ export never includes marker photos. To include them, export the saved workout manually and choose **Include photos**.
+
+For route formats, you can turn on [endpoint privacy](route-file-import.md#export) after any pending exports are delivered or cleared. It applies to future exports and does not change the saved workout.
+
+Only new OpenVitals recordings that save successfully are exported. Discarded drafts, failed saves, edits, manual entries, imports, and sessions from other apps are not exported. Changing the folder or format applies to new saves only. Turning export off clears private pending copies without deleting any files in the chosen folder. Set it up again on a new device; consent, folder access, and pending exports are not transferred.
+
+Check the same settings card for pending files and failures. If access was lost, select the original folder again, then tap **Retry export**. OpenVitals creates a new file and verifies its name and contents. Once creation may have started, a retry only checks for a complete copy at that name. It does not rewrite the file or make another copy.
+
+The file is visible while it is being written. A failed or interrupted export can leave an incomplete file with the usual extension, such as `.fit`. OpenVitals does not remove it. Check the folder for a usable copy before exporting manually from the saved workout details, and remove only files you recognize. Private pending copies are limited to eight files and 64 MiB total (16 MiB per file). A storage failure or interruption does not remove the saved workout. If the app stops while handing off a finished save to automatic export, recovery does not queue a second export to a possibly different folder or format. If no usable file was created, export manually from the saved workout details.
 
 ## GPS Activity
 
@@ -31,6 +46,16 @@ Besides the session and its route, a GPS activity stores what other apps chart a
 - Its speed along the route, one sample a second, with zero where the user stood still. A gap of more than 10 seconds between fixes is read as a stop, as auto-idle reads it. This is only written when no sensor measured speed, and only with the Health Connect grant to write speed; without that grant the activity is saved without it. A workout longer than six hours is sampled less often.
 
 Health Sync builds the activity it sends to Intervals.icu from these. With one distance record for the whole session and no speed, it put the whole distance in the first minute, so Intervals.icu showed a speed spike, then zero, and about one minute of moving time ([#444](https://github.com/Hale-MTU/OpenVitals/issues/444)). Activities saved before the fix keep the old records.
+
+## Marker photos
+
+During a GPS recording, add a marker as usual, then tap its photo button. **Choose photo** opens Android’s photo picker without library-wide access. **Take photo** opens the system camera and may ask for camera access. Cancel either one without changing the marker or its current photo.
+
+After saving, open **Analysis → Markers** to see photos offline. To add, replace, or remove a photo on an existing marker, open **Edit** on a workout you own and save the edit. Removing a photo keeps its marker, note, and location. Inaccessible photos show **Photo unavailable**; you can replace or remove the attachment. Read-only workouts cannot be changed.
+
+OpenVitals keeps one private JPEG per marker and up to 12 marker photos per workout. It accepts images up to 16 MiB, 12,000 pixels on either side, and 48 megapixels. The private copy is at most 1,600 pixels on its longest side and 512 KiB. The copy contains the image pixels, not the original file name, EXIF metadata, or location tags. Visible details in the picture can still identify a place.
+
+Attached copies survive recording recovery. They are not written to Health Connect or sent by Health Connect sync. Removing a saved attachment or deleting its workout removes the private copy once no other marker refers to it. Abandoned drafts and interrupted captures are cleaned up on a later app launch into the activity screens after the files are a day old. Your original gallery photo is never modified. To move a route with its marker photos, [export it as KMZ](route-file-import.md#export).
 
 ## Repetition Activity
 

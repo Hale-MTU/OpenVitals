@@ -15,6 +15,8 @@ import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
 import tech.mmarca.openvitals.data.mirror.db.MirrorRecordDao
 import tech.mmarca.openvitals.data.mirror.db.MirrorRecordEntity
 import tech.mmarca.openvitals.data.mirror.db.toRecord
+import tech.mmarca.openvitals.data.repository.decodeActivityMarkersOrNull
+import tech.mmarca.openvitals.data.repository.encodeActivityMarkers
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncItem
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncRecordStore
 import java.security.MessageDigest
@@ -75,12 +77,13 @@ class ActivityExtrasSyncStore(
                 .getOrNull() ?: continue
             val sessionKey = (json["session"] as? JsonPrimitive)?.content ?: continue
             val start = (json["start"] as? JsonPrimitive)?.longOrNull ?: continue
-            val raw = (json["value"] as? JsonPrimitive)?.content ?: continue
+            val raw = (json["value"] as? JsonPrimitive)?.content?.let { portableValue(item.recordType, it) } ?: continue
             val (preferences, prefix) = fileOf(item.recordType) ?: continue
             val session = localSession(sessionKey, start) ?: continue
-            val key = prefix + session.mirrorId
-            // Markers set on this phone stay; another phone's do not replace them.
-            if (preferences.getString(key, null).isNullOrEmpty()) preferences.edit { putString(key, raw) }
+            // Markers set on this phone stay; another phone's do not replace them. A copy can file them under its client id.
+            val held = listOfNotNull(session.mirrorId, session.clientRecordId)
+                .any { !preferences.getString(prefix + it, null).isNullOrEmpty() }
+            if (!held) preferences.edit { putString(prefix + session.mirrorId, raw) }
             landed += item.key
         }
         return landed
@@ -90,9 +93,12 @@ class ActivityExtrasSyncStore(
         for (type in types) {
             val (preferences, prefix) = fileOf(type) ?: continue
             for ((key, value) in preferences.all) {
-                val raw = value as? String ?: continue
-                if (!key.startsWith(prefix) || raw.isEmpty()) continue
-                val row = records.byAnyId(key.removePrefix(prefix)) ?: continue
+                if (!key.startsWith(prefix)) continue
+                val raw = (value as? String)?.let { portableValue(type, it) }?.takeIf { it.isNotEmpty() } ?: continue
+                val id = key.removePrefix(prefix)
+                val row = records.byAnyId(id)
+                    ?: records.byClientRecordIds(MirrorRecordType.ExerciseSession.code, listOf(id)).singleOrNull()
+                    ?: continue
                 val session = runCatching { row.toRecord() as? ExerciseSessionRecord }.getOrNull() ?: continue
                 add(Extra(type, syncFingerprint(session), row.startMillis, raw))
             }
@@ -108,6 +114,12 @@ class ActivityExtrasSyncStore(
                 runCatching { (row.toRecord() as? ExerciseSessionRecord)?.let(::syncFingerprint) == sessionKey }
                     .getOrDefault(false)
             }
+    }
+
+    /** A marker's photo stays on the phone that took it: the other phone has no file behind the id. */
+    private fun portableValue(type: String, raw: String): String? {
+        if (type != ActivityExtrasSyncTypes.MARKERS) return raw
+        return raw.decodeActivityMarkersOrNull()?.map { it.copy(photoId = null) }?.encodeActivityMarkers()
     }
 
     private fun fileOf(type: String): Pair<SharedPreferences, String>? = when (type) {

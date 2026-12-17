@@ -5,8 +5,14 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.presentation.isPermissionFailure
+import tech.mmarca.openvitals.features.activity.autoexport.isLocalWorkoutExportTree
+import tech.mmarca.openvitals.data.repository.ActivityMarkerRepository
 import tech.mmarca.openvitals.domain.model.ActivityRecordSource
+import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
 import tech.mmarca.openvitals.domain.model.ActivityWriteRequest
+import tech.mmarca.openvitals.domain.model.importSessionClientRecordId
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.HealthRepository
@@ -112,6 +118,9 @@ data class DataImportUiState(
     val fitFolderTruncatedAt: Int? = null,
     /** The scan itself failed. Import failures land in [routeImportError]. */
     val fitFolderScanError: String? = null,
+    val isPreparingGpxImport: Boolean = false,
+    val gpxFolderTruncatedAt: Int? = null,
+    val gpxPreparationMessage: Int? = null,
 ) {
     val missingDataImportWritePermissions: Set<String>
         get() = dataImportWritePermissions - grantedPermissions
@@ -133,6 +142,7 @@ class DataImportViewModel @Inject constructor(
     private val routeFolderScanner: RouteFolderScanner,
     private val medicalRecords: MedicalRecordsRepository? = null,
     private val bodyProfilePreferences: BodyProfilePreferences? = null,
+    private val markerRepository: ActivityMarkerRepository? = null,
 ) : ViewModel() {
     companion object {
         private const val TAG = "DataImportViewModel"
@@ -150,7 +160,7 @@ class DataImportViewModel @Inject constructor(
     private val clock: Clock = Clock.systemDefaultZone()
 
     private val isBulkImportBusy: Boolean
-        get() = _uiState.value.isImportingRouteFiles || _uiState.value.isScanningFitFolder
+        get() = _uiState.value.run { isImportingRouteFiles || isScanningFitFolder || isPreparingGpxImport }
 
     init {
         refresh()
@@ -412,8 +422,9 @@ class DataImportViewModel @Inject constructor(
     fun importRouteFiles(uris: List<Uri>) {
         if (uris.isEmpty() || isBulkImportBusy) return
 
+        _uiState.value = _uiState.value.copy(gpxPreparationMessage = null, gpxFolderTruncatedAt = null)
         viewModelScope.launch {
-            runBulkImport(uris, RouteBulkImportSource.ROUTE_FILES)
+            runBulkUriImport(uris, RouteBulkImportSource.ROUTE_FILES)
         }
     }
 
@@ -460,12 +471,62 @@ class DataImportViewModel @Inject constructor(
                 fitFolderTruncatedAt = scan.files.size.takeIf { scan.truncated },
             )
             // URIs, not bytes: each file is opened when the importer reaches it.
-            runBulkImport(scan.files.map { it.uri }, RouteBulkImportSource.FIT_FOLDER)
+            runBulkUriImport(scan.files.map { it.uri }, RouteBulkImportSource.FIT_FOLDER)
         }
     }
 
-    private suspend fun runBulkImport(uris: List<Uri>, source: RouteBulkImportSource) {
-        val totalFiles = uris.size
+    fun importGpxFolder(uri: Uri) = prepareGpxImport(R.string.workout_gpx_folder_failed) {
+        require(uri.isLocalWorkoutExportTree())
+        val scan = routeFolderScanner.scan(uri, listOf(".gpx"))
+        _uiState.value = _uiState.value.copy(
+            gpxFolderTruncatedAt = scan.files.size.takeIf { scan.truncated },
+            gpxPreparationMessage = R.string.workout_gpx_folder_empty.takeIf { scan.files.isEmpty() },
+        )
+        if (scan.files.isNotEmpty()) {
+            runBulkImport(scan.files.map { it.uri }, RouteBulkImportSource.ROUTE_FILES, routeFileImporter::importGpxDocument)
+        }
+    }
+
+    fun importGpxZip(uri: Uri) = prepareGpxImport(R.string.workout_gpx_zip_failed) {
+        routeFileImporter.withGpxArchive(uri) { entries ->
+            runBulkImport(entries, RouteBulkImportSource.ROUTE_FILES, load = { (name, file) ->
+                routeFileImporter.importGpxEntry(name, file)
+            })
+        }
+    }
+
+    private fun prepareGpxImport(errorRes: Int, block: suspend () -> Unit) {
+        if (isBulkImportBusy) return
+        _uiState.value = _uiState.value.copy(
+            isPreparingGpxImport = true, gpxPreparationMessage = null, gpxFolderTruncatedAt = null,
+            routeImportProgress = null, routeImportResult = null, routeImportError = null,
+        )
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (error: Exception) {
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                _uiState.value = _uiState.value.copy(
+                    gpxPreparationMessage = if (error.isPermissionFailure()) R.string.screen_error_permission_denied else errorRes,
+                    isImportingRouteFiles = false,
+                )
+            } finally {
+                _uiState.value = _uiState.value.copy(isPreparingGpxImport = false)
+            }
+        }
+    }
+
+    private suspend fun runBulkUriImport(uris: List<Uri>, source: RouteBulkImportSource) = runBulkImport(
+        uris, source, routeFileImporter::import, routeFileImporter::importFitWellnessHrv,
+    )
+
+    private suspend fun <T> runBulkImport(
+        files: List<T>,
+        source: RouteBulkImportSource,
+        load: suspend (T) -> RouteFileImport,
+        loadHrv: suspend (T) -> List<FitHrvReading> = { emptyList() },
+    ) {
+        val totalFiles = files.size
         var importedFiles = 0
         var failedFiles = 0
         var lastError: String? = null
@@ -480,7 +541,7 @@ class DataImportViewModel @Inject constructor(
 
         // Each insert also hands Health Connect what waits in the local copy, and Health Connect
         // rate-limits per call: one insert per file would be one call per file. Flush in batches.
-        val pending = mutableListOf<ActivityWriteRequest>()
+        val pending = mutableListOf<Pair<ActivityWriteRequest, List<ActivityRecordingMarker>>>()
         var pendingRoutePoints = 0
         // Garmin wellness FIT files carry nightly HRV; they batch separately.
         val pendingHrvFiles = mutableListOf<List<FitHrvReading>>()
@@ -506,19 +567,33 @@ class DataImportViewModel @Inject constructor(
             val batch = pending.toList()
             pending.clear()
             pendingRoutePoints = 0
-            try {
-                activityRepository.writeActivityEntries(batch)
-                importedFiles += batch.size
-                recordingPreferences.lastActivityExerciseType = batch.last().exerciseType
-                return
+            val ids = try {
+                activityRepository.writeActivityEntries(batch.map { it.first })
             } catch (error: Throwable) {
                 if (error is kotlinx.coroutines.CancellationException) throw error
                 Log.w(TAG, "Route bulk import batch failed; retrying file by file", error)
+                null
+            }
+            if (ids != null) {
+                batch.forEachIndexed { index, (request, markers) ->
+                    val id = request.importSessionClientRecordId() ?: ids.getOrNull(index)
+                    try {
+                        if (id != null) markerRepository?.storeImportedMarkers(id, markers)
+                        importedFiles++
+                    } catch (error: IllegalStateException) {
+                        // Health Connect has already saved the workout. Do not retry its write for local metadata.
+                        failedFiles++
+                        lastError = error.message
+                    }
+                }
+                recordingPreferences.lastActivityExerciseType = batch.last().first.exerciseType
+                return
             }
             // The batched insert is atomic; retry file by file so only the bad one fails.
-            for (request in batch) {
+            for ((request, markers) in batch) {
                 try {
-                    activityRepository.writeActivityEntry(request)
+                    val id = activityRepository.writeActivityEntry(request)
+                    markerRepository?.storeImportedMarkers(request.importSessionClientRecordId() ?: id, markers)
                     importedFiles += 1
                     recordingPreferences.lastActivityExerciseType = request.exerciseType
                 } catch (error: Throwable) {
@@ -530,7 +605,7 @@ class DataImportViewModel @Inject constructor(
             }
         }
 
-        for ((index, uri) in uris.withIndex()) {
+        for ((index, file) in files.withIndex()) {
             _uiState.value = _uiState.value.copy(
                 routeImportProgress = RouteBulkImportProgress(
                     totalFiles = totalFiles,
@@ -540,32 +615,16 @@ class DataImportViewModel @Inject constructor(
                 ),
             )
 
-            runCatching {
-                val routeImport = routeFileImporter.import(uri)
-                val preferredType = preferredActivityType(requireGpsRoute = routeImport.points.isNotEmpty())
-                // Straight from the file: exact times, and a client id that is a function of
-                // the file, so picking the same folder twice does not store each workout twice.
-                val request = routeImport.toImportWriteRequest(
-                    preferredType,
-                    ActivityRecordSource.FILE,
-                    calorieContext(),
-                )
-                    ?: formWriteRequest(routeImport, preferredType)
-                    ?: throw IllegalArgumentException("Imported route could not be converted into an activity.")
-                val hasPermission = activityRepository.hasActivityWritePermission(request)
-                if (!hasPermission) {
-                    throw SecurityException("Activity import write permissions are missing.")
-                }
-                request
-            }.onSuccess { request ->
-                pending += request
+            runCatching { loadBulkRoute(load(file)) }.onSuccess { (request, markers) ->
+                pending += request to markers
                 pendingRoutePoints += request.routePoints.size
                 if (pending.size >= MaxPendingImportFiles || pendingRoutePoints >= MaxPendingImportRoutePoints) {
                     flush()
                 }
             }.onFailure { error ->
                 // A non-activity FIT may be a wellness file with nightly HRV.
-                val hrvReadings = routeFileImporter.importFitWellnessHrv(uri)
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                val hrvReadings = loadHrv(file)
                 if (hrvReadings.isNotEmpty()) {
                     pendingHrvFiles += hrvReadings
                     if (pendingHrvFiles.size >= MaxPendingImportFiles) {
@@ -591,6 +650,18 @@ class DataImportViewModel @Inject constructor(
             ),
             routeImportError = lastError.takeIf { failedFiles > 0 },
         )
+    }
+
+    private suspend fun loadBulkRoute(routeImport: RouteFileImport): Pair<ActivityWriteRequest, List<ActivityRecordingMarker>> {
+        val preferredType = preferredActivityType(requireGpsRoute = routeImport.points.isNotEmpty())
+        // Exact times and a deterministic client id keep repeated imports from creating duplicate workouts.
+        val request = routeImport.toImportWriteRequest(preferredType, ActivityRecordSource.FILE, calorieContext())
+            ?: formWriteRequest(routeImport, preferredType)
+            ?: throw IllegalArgumentException("Imported route could not be converted into an activity.")
+        if (!activityRepository.hasActivityWritePermission(request)) {
+            throw SecurityException("Activity import write permissions are missing.")
+        }
+        return request to routeImport.markers
     }
 
     /** A route with no timestamps has no time of its own. The entry form's defaults supply one, as before. */

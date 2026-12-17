@@ -1,9 +1,6 @@
 package tech.mmarca.openvitals.features.activity
 
-import android.net.Uri
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,11 +18,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -39,6 +41,7 @@ import tech.mmarca.healthcalculations.insights.SplitSource
 import tech.mmarca.healthcalculations.model.ActivityCadenceKind
 import tech.mmarca.healthcalculations.insights.HeartRateRecoveryReading
 import tech.mmarca.healthcalculations.model.ActivityCadenceSample
+import tech.mmarca.openvitals.core.geo.RouteGap
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
 import tech.mmarca.openvitals.domain.model.CoMapsNavigationSnapshot
 import tech.mmarca.openvitals.domain.model.PowerSample
@@ -68,142 +71,33 @@ internal fun ActivityDetailScreen(
     val exportScope = rememberCoroutineScope()
     val error = state.error
     val workout = state.workout
-    val latestWorkout by rememberUpdatedState(workout)
-    fun showRouteExportFailure() {
-        Toast.makeText(
-            context,
-            R.string.activity_route_export_failed,
-            Toast.LENGTH_LONG,
-        ).show()
+    val routeGaps = state.routeGaps
+    val exportWorkout = workout.takeIf { routeGaps != null }
+    var hideEndpoints by rememberSaveable { mutableStateOf(false) }
+    var imageOptions by rememberSaveable { mutableStateOf(false) }
+    if (imageOptions && exportWorkout != null) {
+        WorkoutShareImageDialog(
+            exportWorkout, routeGaps.orEmpty(), unitFormatter, hideEndpoints,
+            viewModel::routeGapsStillAvailable, onDismiss = { imageOptions = false },
+        )
     }
-    // The picker answers on the main thread. Encoding a long route there froze the screen.
-    fun saveRouteExport(format: ActivityRouteExportFormat, destination: Uri?) {
-        val currentWorkout = latestWorkout ?: return
-        if (destination == null) return
-        exportScope.launch {
-            context.saveActivityRouteExport(
-                workout = currentWorkout,
-                format = format,
-                destination = destination,
-            )
-                .onSuccess {
-                    Toast.makeText(
-                        context,
-                        R.string.activity_route_export_saved,
-                        Toast.LENGTH_SHORT,
-                    ).show()
-                }
-                .onFailure { showRouteExportFailure() }
-        }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.refreshMarkers()
+        viewModel.refreshRouteGapState()
     }
-    val saveGpxRoute = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument(ActivityRouteExportFormat.GPX.mimeType),
-    ) { uri ->
-        saveRouteExport(ActivityRouteExportFormat.GPX, uri)
-    }
-    val saveKmzRoute = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument(ActivityRouteExportFormat.KMZ.mimeType),
-    ) { uri ->
-        saveRouteExport(ActivityRouteExportFormat.KMZ, uri)
-    }
-    fun launchRouteExport(format: ActivityRouteExportFormat) {
-        val currentWorkout = latestWorkout ?: return
-        val fileName = currentWorkout.routeExportFileName(format)
-        when (format) {
-            ActivityRouteExportFormat.GPX -> saveGpxRoute.launch(fileName)
-            ActivityRouteExportFormat.KMZ -> saveKmzRoute.launch(fileName)
-        }
-    }
-    val latestSeries by rememberUpdatedState(
-        ActivityWorkoutSeries(
-            heartRate = state.heartRateSamples,
-            speed = state.speedSamples,
-            cadence = state.cadenceSamples,
-            power = state.powerSamples,
-        ),
+    val routeExports = rememberActivityRouteExportActions(
+        exportWorkout, state.markers, routeGaps.orEmpty(), hideEndpoints, viewModel::routeGapsStillAvailable,
     )
-    fun showWorkoutExportFailure() {
-        Toast.makeText(
-            context,
-            R.string.activity_workout_export_failed,
-            Toast.LENGTH_LONG,
-        ).show()
-    }
-    fun saveWorkoutExport(format: ActivityWorkoutExportFormat, destination: Uri?) {
-        val currentWorkout = latestWorkout ?: return
-        if (destination == null) return
-        val series = latestSeries
-        exportScope.launch {
-            context.saveActivityWorkoutExport(
-                workout = currentWorkout,
-                series = series,
-                format = format,
-                destination = destination,
-            )
-                .onSuccess {
-                    Toast.makeText(
-                        context,
-                        R.string.activity_workout_export_saved,
-                        Toast.LENGTH_SHORT,
-                    ).show()
-                }
-                .onFailure { showWorkoutExportFailure() }
-        }
-    }
-    val saveTcxWorkout = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument(ActivityWorkoutExportFormat.TCX.mimeType),
-    ) { uri -> saveWorkoutExport(ActivityWorkoutExportFormat.TCX, uri) }
-    val saveCsvWorkout = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument(ActivityWorkoutExportFormat.CSV.mimeType),
-    ) { uri -> saveWorkoutExport(ActivityWorkoutExportFormat.CSV, uri) }
-    val saveFitWorkout = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument(ActivityWorkoutExportFormat.FIT.mimeType),
-    ) { uri -> saveWorkoutExport(ActivityWorkoutExportFormat.FIT, uri) }
-    val saveFitWithRouteWorkout = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument(ActivityWorkoutExportFormat.FIT_WITH_ROUTE.mimeType),
-    ) { uri -> saveWorkoutExport(ActivityWorkoutExportFormat.FIT_WITH_ROUTE, uri) }
-    fun launchWorkoutExport(format: ActivityWorkoutExportFormat) {
-        val currentWorkout = latestWorkout ?: return
-        val fileName = currentWorkout.workoutExportFileName(format)
-        when (format) {
-            ActivityWorkoutExportFormat.TCX -> saveTcxWorkout.launch(fileName)
-            ActivityWorkoutExportFormat.CSV -> saveCsvWorkout.launch(fileName)
-            ActivityWorkoutExportFormat.FIT -> saveFitWorkout.launch(fileName)
-            ActivityWorkoutExportFormat.FIT_WITH_ROUTE -> saveFitWithRouteWorkout.launch(fileName)
-        }
-    }
-    fun shareWorkout(format: ActivityWorkoutExportFormat) {
-        val currentWorkout = latestWorkout ?: return
-        val series = latestSeries
-        exportScope.launch {
-            context.shareActivityWorkout(
-                workout = currentWorkout,
-                series = series,
-                format = format,
-            )
-                .onFailure {
-                    Toast.makeText(
-                        context,
-                        R.string.activity_workout_share_failed,
-                        Toast.LENGTH_LONG,
-                    ).show()
-                }
-        }
-    }
-    fun shareRoute(format: ActivityRouteExportFormat) {
-        val currentWorkout = latestWorkout ?: return
-        exportScope.launch {
-            context.shareActivityRoute(workout = currentWorkout, format = format)
-                .onFailure {
-                    Toast.makeText(
-                        context,
-                        R.string.activity_route_share_failed,
-                        Toast.LENGTH_LONG,
-                    ).show()
-                }
-        }
-    }
-
+    val series = ActivityWorkoutSeries(
+        heartRate = state.heartRateSamples,
+        speed = state.speedSamples,
+        cadence = state.cadenceSamples,
+        routeGaps = routeGaps.orEmpty(),
+        power = state.powerSamples,
+    )
+    val workoutExports = rememberActivityWorkoutExportActions(
+        exportWorkout, series, hideEndpoints, viewModel::routeGapsStillAvailable,
+    )
     when {
         state.isLoading -> FullScreenLoading()
         error != null -> ErrorMessage(message = error.resolve().orEmpty())
@@ -220,6 +114,9 @@ internal fun ActivityDetailScreen(
             comparison = state.comparison,
             insights = state.insights,
             markers = state.markers,
+            routeAnalysis = state.routeAnalysis,
+            routeGaps = routeGaps,
+            onRouteGapsRecovered = viewModel::load,
             coMapsSamples = state.coMapsSamples,
             splits = state.splits,
             splitDistanceMeters = state.splitDistanceMeters,
@@ -235,29 +132,30 @@ internal fun ActivityDetailScreen(
             linkedPlanTitle = state.linkedPlan?.title,
             onOpenPlan = onOpenPlan,
             onOpenRouteInMap = {
-                exportScope.launch {
-                    context.openActivityRouteInMap(workout)
-                        .onFailure {
-                            Toast.makeText(
-                                context,
-                                R.string.activity_route_open_failed,
-                                Toast.LENGTH_LONG,
-                            ).show()
-                        }
+                val trimEndpoints = hideEndpoints
+                if (routeGaps != null) exportScope.launch {
+                    val opened = viewModel.routeGapsStillAvailable(workout, routeGaps) &&
+                        context.openActivityRouteInMap(workout, routeGaps, trimEndpoints).isSuccess
+                    if (!opened) Toast.makeText(context, R.string.activity_route_open_failed, Toast.LENGTH_LONG).show()
                 }
             },
-            onSaveRouteAsGpx = { launchRouteExport(ActivityRouteExportFormat.GPX) },
-            onSaveRouteAsKmz = { launchRouteExport(ActivityRouteExportFormat.KMZ) },
-            onShareRouteAsGpx = { shareRoute(ActivityRouteExportFormat.GPX) },
-            onShareRouteAsKmz = { shareRoute(ActivityRouteExportFormat.KMZ) },
-            onSaveWorkoutAsTcx = { launchWorkoutExport(ActivityWorkoutExportFormat.TCX) },
-            onSaveWorkoutAsCsv = { launchWorkoutExport(ActivityWorkoutExportFormat.CSV) },
-            onSaveWorkoutAsFit = { launchWorkoutExport(ActivityWorkoutExportFormat.FIT) },
-            onShareWorkoutAsTcx = { shareWorkout(ActivityWorkoutExportFormat.TCX) },
-            onShareWorkoutAsCsv = { shareWorkout(ActivityWorkoutExportFormat.CSV) },
-            onShareWorkoutAsFit = { shareWorkout(ActivityWorkoutExportFormat.FIT) },
-            onSaveWorkoutAsFitWithRoute = { launchWorkoutExport(ActivityWorkoutExportFormat.FIT_WITH_ROUTE) },
-            onShareWorkoutAsFitWithRoute = { shareWorkout(ActivityWorkoutExportFormat.FIT_WITH_ROUTE) },
+            onSaveRouteAsKml = { routeExports.save(ActivityRouteExportFormat.KML) },
+            onShareRouteAsKml = { routeExports.share(ActivityRouteExportFormat.KML) },
+            onHideEndpoints = { hideEndpoints = it },
+            hideEndpoints = hideEndpoints,
+            onShareImage = { imageOptions = true },
+            onSaveRouteAsGpx = { routeExports.save(ActivityRouteExportFormat.GPX) },
+            onSaveRouteAsKmz = { routeExports.save(ActivityRouteExportFormat.KMZ) },
+            onShareRouteAsGpx = { routeExports.share(ActivityRouteExportFormat.GPX) },
+            onShareRouteAsKmz = { routeExports.share(ActivityRouteExportFormat.KMZ) },
+            onSaveWorkoutAsTcx = { workoutExports.save(ActivityWorkoutExportFormat.TCX) },
+            onSaveWorkoutAsCsv = { workoutExports.save(ActivityWorkoutExportFormat.CSV) },
+            onSaveWorkoutAsFit = { workoutExports.save(ActivityWorkoutExportFormat.FIT) },
+            onShareWorkoutAsTcx = { workoutExports.share(ActivityWorkoutExportFormat.TCX) },
+            onShareWorkoutAsCsv = { workoutExports.share(ActivityWorkoutExportFormat.CSV) },
+            onShareWorkoutAsFit = { workoutExports.share(ActivityWorkoutExportFormat.FIT) },
+            onSaveWorkoutAsFitWithRoute = { workoutExports.save(ActivityWorkoutExportFormat.FIT_WITH_ROUTE) },
+            onShareWorkoutAsFitWithRoute = { workoutExports.share(ActivityWorkoutExportFormat.FIT_WITH_ROUTE) },
         )
     }
 }
@@ -303,6 +201,14 @@ internal fun ActivityDetailContent(
     onShareWorkoutAsFit: () -> Unit = {},
     onSaveWorkoutAsFitWithRoute: () -> Unit = {},
     onShareWorkoutAsFitWithRoute: () -> Unit = {},
+    routeGaps: List<RouteGap>? = emptyList(),
+    onRouteGapsRecovered: () -> Unit = {},
+    routeAnalysis: SavedRouteAnalysis? = null,
+    onSaveRouteAsKml: (() -> Unit)? = null,
+    onShareRouteAsKml: (() -> Unit)? = null,
+    onHideEndpoints: ((Boolean) -> Unit)? = null,
+    hideEndpoints: Boolean = false,
+    onShareImage: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val goal = remember(workout.notes) { WorkoutGoalResult.parse(workout.notes) }
@@ -323,6 +229,9 @@ internal fun ActivityDetailContent(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             )
+        }
+        if (routeGaps == null) item(key = "route-gap-recovery") {
+            WorkoutRouteGapRecoveryPrompt(workout.id, onRouteGapsRecovered, Modifier.padding(Spacing.lg))
         }
         item(key = "key-stats") {
             WorkoutKeyStats(
@@ -479,7 +388,7 @@ internal fun ActivityDetailContent(
                 )
             }
         }
-        if (elevationSamples.isNotEmpty()) {
+        if (elevationSamples.isNotEmpty() && routeGaps != null && routeAnalysis?.hasBrokenElevation != true) {
             item {
                 ActivityElevationChartCard(
                     samples = elevationSamples,
@@ -557,12 +466,19 @@ internal fun ActivityDetailContent(
                     .padding(horizontal = 16.dp, vertical = 4.dp),
             )
         }
-        item {
+        if (routeGaps != null && workout.route.points.isNotEmpty() && onHideEndpoints != null) item {
+            Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.xs)) {
+                WorkoutPrivacyOption(hideEndpoints, onHideEndpoints)
+            }
+        }
+        if (routeGaps != null) item {
             RouteCard(
-                route = workout.route,
+                workout = workout,
                 unitFormatter = unitFormatter,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
                 onOpenRouteInMap = onOpenRouteInMap,
+                routeGaps = routeGaps,
+                analysis = routeAnalysis,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
@@ -577,8 +493,8 @@ internal fun ActivityDetailContent(
                     .padding(horizontal = 16.dp, vertical = 4.dp),
             )
         }
-        item {
-            // Route formats only with a route; metric formats always.
+        if (routeGaps != null) item {
+            // Recovery blocks export; otherwise route formats need a route and metrics can stand alone.
             val hasExportableRoute = workout.route.status == ExerciseRouteStatus.DATA &&
                 workout.route.points.isNotEmpty()
             WorkoutExportCard(
@@ -588,6 +504,9 @@ internal fun ActivityDetailContent(
                 onShareAsTcx = onShareWorkoutAsTcx,
                 onShareAsCsv = onShareWorkoutAsCsv,
                 onShareAsFit = onShareWorkoutAsFit,
+                onSaveRouteAsKml = onSaveRouteAsKml.takeIf { hasExportableRoute },
+                onShareRouteAsKml = onShareRouteAsKml.takeIf { hasExportableRoute },
+                onShareImage = onShareImage,
                 onSaveRouteAsGpx = onSaveRouteAsGpx.takeIf { hasExportableRoute },
                 onSaveRouteAsKmz = onSaveRouteAsKmz.takeIf { hasExportableRoute },
                 onShareRouteAsGpx = onShareRouteAsGpx.takeIf { hasExportableRoute },
@@ -599,10 +518,12 @@ internal fun ActivityDetailContent(
                     .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
             )
         }
-        item {
+        if (routeGaps != null) item {
             ActivityRouteAnalysisCard(
                 workout = workout,
                 markers = markers,
+                histogram = routeAnalysis?.histogram.orEmpty(),
+                routeGaps = routeGaps,
                 unitFormatter = unitFormatter,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
                 modifier = Modifier

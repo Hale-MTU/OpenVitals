@@ -7,6 +7,8 @@ import kotlin.math.roundToLong
 import tech.mmarca.healthcalculations.model.ActivityCadenceKind
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
+import tech.mmarca.healthcalculations.model.movingDurationMs
+import tech.mmarca.openvitals.core.geo.recordedPauseIntervals
 import tech.mmarca.openvitals.core.fit.FitBaseType
 import tech.mmarca.openvitals.core.fit.FitEncoder
 import tech.mmarca.openvitals.core.fit.FitEncoderField
@@ -45,7 +47,19 @@ internal fun writeActivityWorkoutFit(
         ),
     )
     encoder.writeFitTimerEvent(totals.startTimestamp, FitEventTypeStart)
-    encoder.writeFitRecords(timeline, workout.exportCadenceKind())
+    val pauseEvents = workout.recordedPauseIntervals().flatMap { pause ->
+        val start = fitTimestamp(pause.startTime)
+        val end = fitTimestamp(pause.endTime)
+        if (start >= totals.startTimestamp && start < end && end <= totals.endTimestamp) {
+            buildList {
+                add(start to FitEventTypeStopAll)
+                if (end < totals.endTimestamp) add(end to FitEventTypeStart)
+            }
+        } else {
+            emptyList()
+        }
+    }.sortedBy { it.first }
+    encoder.writeFitRecords(timeline, workout.exportCadenceKind(), pauseEvents)
     encoder.writeFitTimerEvent(totals.endTimestamp, FitEventTypeStopAll)
     encoder.writeFitLap(totals)
     encoder.writeFitSession(totals, workout.exerciseType.toFitSport())
@@ -59,6 +73,7 @@ private class FitWorkoutTotals(
     val endTimestamp: Long,
     /** total_elapsed/timer_time carry ms directly (scale 1000). */
     val durationScaled: Long,
+    val timerDurationScaled: Long,
     val distanceScaled: Long?,
     val calories: Long?,
     val ascentMeters: Long?,
@@ -82,6 +97,7 @@ private fun ExerciseData.fitTotals(
         startTimestamp = fitTimestamp(startTime),
         endTimestamp = fitTimestamp(endTime),
         durationScaled = durationMs,
+        timerDurationScaled = movingDurationMs(),
         distanceScaled = totalDistanceMeters?.let { (it * FitDistanceScale).roundToLong() },
         calories = (totalCaloriesKcal ?: activeCaloriesKcal)?.roundToLong()?.coerceIn(0, 0xFFFE),
         ascentMeters = elevationGainedMeters?.roundToLong()?.coerceIn(0, 0xFFFE),
@@ -132,8 +148,19 @@ private fun FitEncoder.writeFitTimerEvent(timestamp: Long, eventType: Long) {
 private fun FitEncoder.writeFitRecords(
     timeline: List<WorkoutExportPoint>,
     cadenceKind: ActivityCadenceKind,
+    pauseEvents: List<Pair<Long, Long>>,
 ) {
-    if (timeline.isEmpty()) return
+    var nextPauseEvent = 0
+    fun writePauseEvents(throughTimestamp: Long) {
+        while (pauseEvents.getOrNull(nextPauseEvent)?.first?.let { it <= throughTimestamp } == true) {
+            val (time, event) = pauseEvents[nextPauseEvent++]
+            writeFitTimerEvent(time, event)
+        }
+    }
+    if (timeline.isEmpty()) {
+        writePauseEvents(Long.MAX_VALUE)
+        return
+    }
     val fields = buildList {
         add(FitEncoderField(FitTimestampField, FitBaseType.UINT32))
         if (timeline.any { it.position != null }) {
@@ -162,6 +189,7 @@ private fun FitEncoder.writeFitRecords(
     }
     defineMessage(FitLocalRecord, FitRecordMessage, fields)
     timeline.forEach { point ->
+        writePauseEvents(fitTimestamp(point.time))
         val cadence = point.cadence?.toFitCadence(cadenceKind)
         val wholeCadence = cadence?.let { floor(it).toLong().coerceIn(0, MaxFitCadence) }
         writeMessage(
@@ -184,6 +212,7 @@ private fun FitEncoder.writeFitRecords(
             ),
         )
     }
+    writePauseEvents(Long.MAX_VALUE)
 }
 
 private fun FitEncoder.writeFitLap(totals: FitWorkoutTotals) {
@@ -219,7 +248,7 @@ private fun FitEncoder.writeFitLap(totals: FitWorkoutTotals) {
             FitEventTypeField to FitEventTypeStop,
             FitStartTimeField to totals.startTimestamp,
             FitTotalElapsedTimeField to totals.durationScaled,
-            FitTotalTimerTimeField to totals.durationScaled,
+            FitTotalTimerTimeField to totals.timerDurationScaled,
             FitTotalDistanceField to totals.distanceScaled,
             FitTotalCaloriesField to totals.calories,
             FitLapAvgSpeedField to totals.averageSpeed,
@@ -274,7 +303,7 @@ private fun FitEncoder.writeFitSession(totals: FitWorkoutTotals, sport: Pair<Lon
             FitSessionSportField to sport.first,
             FitSessionSubSportField to sport.second,
             FitTotalElapsedTimeField to totals.durationScaled,
-            FitTotalTimerTimeField to totals.durationScaled,
+            FitTotalTimerTimeField to totals.timerDurationScaled,
             FitTotalDistanceField to totals.distanceScaled,
             FitTotalCaloriesField to totals.calories,
             FitSessionAvgSpeedField to totals.averageSpeed,
@@ -317,7 +346,7 @@ private fun FitEncoder.writeFitActivity(workout: ExerciseData, totals: FitWorkou
         FitLocalActivity,
         values = mapOf(
             FitTimestampField to totals.endTimestamp,
-            FitActivityTotalTimerTimeField to totals.durationScaled,
+            FitActivityTotalTimerTimeField to totals.timerDurationScaled,
             FitActivityNumSessionsField to 1L,
             FitActivityTypeField to FitActivityTypeManual,
             FitActivityEventField to FitEventActivity,

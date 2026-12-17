@@ -26,7 +26,8 @@ import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.loadObservedMaxHeartRate
 import tech.mmarca.healthcalculations.insights.ActivitySplits
 import tech.mmarca.healthcalculations.insights.HeartRateRecoveryReading
-import tech.mmarca.healthcalculations.insights.buildActivitySplits
+import tech.mmarca.openvitals.core.geo.RouteGap
+import tech.mmarca.openvitals.core.geo.buildActivitySplitsWithoutPauseBridges
 import tech.mmarca.healthcalculations.insights.calculateHeartRateRecovery
 import tech.mmarca.healthcalculations.insights.HeartRateZoneBasis
 import tech.mmarca.healthcalculations.insights.HeartRateZones
@@ -64,6 +65,8 @@ internal data class ActivityDetailUiState(
     val isLoading: Boolean = true,
     val isDeleting: Boolean = false,
     val workout: ExerciseData? = null,
+    val routeGaps: List<RouteGap>? = emptyList(),
+    val routeAnalysis: SavedRouteAnalysis? = null,
     val heartRateSamples: List<HeartRateSample> = emptyList(),
     val speedSamples: List<SpeedSample> = emptyList(),
     val cadenceSamples: List<ActivityCadenceSample> = emptyList(),
@@ -135,6 +138,7 @@ internal class ActivityDetailViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ActivityDetailUiState())
     val uiState: StateFlow<ActivityDetailUiState> = _uiState.asStateFlow()
     private val loadCoordinator = LoadCoordinator()
+    private val markerRefreshCoordinator = LoadCoordinator()
     private var comparisonJob: Job? = null
 
     init {
@@ -162,8 +166,9 @@ internal class ActivityDetailViewModel @Inject constructor(
             return
         }
 
+        markerRefreshCoordinator.cancel()
+        _uiState.value = _uiState.value.copy(isLoading = true, error = null)
         loadCoordinator.launch(viewModelScope) load@{
-            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             runCatchingCancellable { loadDetail() }
                 .onSuccess { loaded ->
                     if (!isCurrent) return@load
@@ -183,7 +188,7 @@ internal class ActivityDetailViewModel @Inject constructor(
     /** The session first. The reads that hang on it then run together. */
     private suspend fun loadDetail(): ActivityDetailUiState {
         val splitDistanceMeters = currentSplitDistanceMeters()
-        val workout = repository.loadWorkout(activityId)
+        val (workout, routeGaps) = repository.loadWorkoutSnapshot(activityId)
             ?: return ActivityDetailUiState(isLoading = false, error = ScreenError.NotFound)
                 .withSplitsCutAt(splitDistanceMeters)
         return coroutineScope {
@@ -251,11 +256,17 @@ internal class ActivityDetailViewModel @Inject constructor(
                     heartRateSamples = heartRate,
                     speedSamples = speed,
                     cadenceSamples = cadence,
-                )
+                ).let {
+                    if (routeGaps == null || routeGaps.isNotEmpty()) {
+                        it.copy(totalDistanceMeters = workout.totalDistanceMeters)
+                    } else it
+                }
                 val zoneTime = heartRateZoneTime(heartRate, profile, calibration, zoneHeartRates.await())
                 ActivityDetailUiState(
                     isLoading = false,
                     workout = backfilledWorkout,
+                    routeGaps = routeGaps,
+                    routeAnalysis = routeGaps?.let { savedRouteAnalysis(backfilledWorkout, it, heartRate) },
                     heartRateSamples = heartRate,
                     speedSamples = speed,
                     cadenceSamples = cadence,
@@ -327,13 +338,14 @@ internal class ActivityDetailViewModel @Inject constructor(
 
     fun deleteActivity(onDeleted: () -> Unit = {}) {
         val workout = _uiState.value.workout ?: return
-        if (!workout.isOwnEntry || workout.id.isBlank()) return
+        if (!workout.isOwnEntry || workout.id.isBlank() || _uiState.value.isDeleting) return
 
+        _uiState.value = _uiState.value.copy(isDeleting = true, error = null)
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isDeleting = true, error = null)
             runCatching {
                 repository.deleteActivityEntry(workout.id)
             }.onSuccess {
+                markerRefreshCoordinator.cancel()
                 _uiState.value = _uiState.value.copy(isDeleting = false, workout = null)
                 onDeleted()
             }.onFailure { error ->
@@ -345,14 +357,37 @@ internal class ActivityDetailViewModel @Inject constructor(
         }
     }
 
+    fun refreshRouteGapState() {
+        val state = _uiState.value
+        val workout = state.workout ?: return
+        if (state.isLoading || !workout.isOwnEntry || workout.clientRecordId == null) return
+        viewModelScope.launch {
+            val gaps = repository.routeGapsFor(workout)
+            if (gaps != state.routeGaps && _uiState.value.workout === workout && !_uiState.value.isLoading) load()
+        }
+    }
+
+    suspend fun routeGapsStillAvailable(workout: ExerciseData, expected: List<RouteGap>): Boolean =
+        !workout.isOwnEntry || workout.clientRecordId == null || repository.routeGapsFor(workout) == expected
+
+    fun refreshMarkers() {
+        val state = _uiState.value
+        val workout = state.workout ?: return
+        if (state.isLoading || markerRepository == null || !workout.isOwnEntry) return
+        markerRefreshCoordinator.launch(viewModelScope) refresh@{
+            val markers = runCatchingCancellable { loadMarkers(workout) }.getOrNull() ?: return@refresh
+            if (isCurrent) _uiState.update { if (it.workout?.id == workout.id) it.copy(markers = markers) else it }
+        }
+    }
+
     /** The recording marks of [workout], looked up by id and then by client id. */
-    private suspend fun loadMarkers(workout: ExerciseData): List<ActivityRecordingMarker> =
-        markerRepository?.markersForActivity(workout.id).orEmpty()
-            .ifEmpty {
-                workout.clientRecordId
-                    ?.let { markerRepository?.markersForActivity(it) }
-                    .orEmpty()
-            }
+    private suspend fun loadMarkers(workout: ExerciseData): List<ActivityRecordingMarker> = withContext(dispatchers.io) {
+        val repository = markerRepository ?: return@withContext emptyList()
+        if (!workout.isOwnEntry) return@withContext repository.markersForActivity(workout.id).map { it.copy(photoId = null) }
+        val markers = repository.markersForActivity(workout.id, workout.clientRecordId)
+        repository.recoverPhotoFiles()
+        markers
+    }
 
     /** The saved CoMaps guidance of [workout], looked up like the markers are. */
     private fun loadCoMapsSamples(workout: ExerciseData): List<CoMapsNavigationSnapshot> =
@@ -416,7 +451,9 @@ internal class ActivityDetailViewModel @Inject constructor(
     private fun ActivityDetailUiState.withSplitsCutAt(
         splitDistanceMeters: Double,
     ): ActivityDetailUiState {
-        val workout = workout ?: return copy(
+        val workout = workout
+        val gaps = routeGaps
+        if (workout == null || gaps == null) return copy(
             splitDistanceMeters = splitDistanceMeters,
             splits = ActivitySplits.none(),
             slowestSplitPaceSeconds = null,
@@ -427,12 +464,13 @@ internal class ActivityDetailViewModel @Inject constructor(
             .takeIf { it.status == ExerciseRouteStatus.DATA }
             ?.points
             .orEmpty()
-        val splits = buildActivitySplits(
+        val splits = buildActivitySplitsWithoutPauseBridges(
             workout = workout,
             routePoints = routePoints,
             speedSamples = speedSamples,
             heartRateSamples = heartRateSamples,
             splitDistanceMeters = splitDistanceMeters,
+            routeGaps = gaps,
         )
         return copy(
             splitDistanceMeters = splitDistanceMeters,

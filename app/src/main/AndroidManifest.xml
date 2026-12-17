@@ -164,9 +164,9 @@
     -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!--
-        Scans the QR code of a SMART Health Card in the medical records import.
-        Asked only when the user taps Scan. Frames are read on the phone and never
-        stored. A photo of the code can be picked instead, so no camera is needed.
+        Used for SMART Health Card QR scanning and required by Android when an app
+        that already declares CAMERA launches the system camera for a marker photo.
+        Asked only after Scan or Take photo. The photo picker does not need this grant.
     -->
     <uses-permission android:name="android.permission.CAMERA" />
 

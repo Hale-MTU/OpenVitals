@@ -77,9 +77,9 @@ internal fun ActivityEntryUiState.withRouteImport(
             emptySet()
         },
         importedRoute = routeImport,
-        recordedPauseIntervals = emptyList(),
+        recordedPauseIntervals = routeImport.pauseIntervals,
         recordedLaps = emptyList(),
-        recordedMarkers = emptyList(),
+        recordedMarkers = routeImport.markers,
         isRecordingDraft = false,
         startDateText = if (routeImport.hasImportedTimeRange) {
             DateTimeFormatter.ISO_LOCAL_DATE.format(start)

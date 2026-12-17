@@ -32,6 +32,8 @@ import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordCodec
 import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
 import tech.mmarca.openvitals.data.mirror.db.toRow
 import tech.mmarca.openvitals.data.mirror.openMirrorTestDatabase
+import tech.mmarca.openvitals.data.repository.encodeActivityMarkers
+import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
 import tech.mmarca.openvitals.data.repository.SleepNoteRepositoryImpl
 import tech.mmarca.openvitals.domain.model.CustomHydrationDrink
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
@@ -217,18 +219,23 @@ class LocalDataSyncStoresTest {
             ExerciseSessionRecord(
                 startTime = start, startZoneOffset = ZoneOffset.UTC,
                 endTime = start.plusSeconds(1_800), endZoneOffset = ZoneOffset.UTC,
-                metadata = Metadata.manualEntry(), exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+                metadata = Metadata.manualEntry(clientRecordId = "$id-client"),
+                exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
                 title = "Run",
             ),
         ).toRow(mirrorId = id, hcId = id)
         // Each phone holds the same workout under its own id.
         phoneA.mirror.recordDao().upsert(listOf(run("a-session")))
         phoneB.mirror.recordDao().upsert(listOf(run("b-session")))
-        phoneA.markers.edit().putString("m_a-session", "marker-data").commit()
+        val marker = ActivityRecordingMarker(
+            id = "marker", time = start, latitude = 0.1, longitude = 0.2, altitudeMeters = null,
+            name = "Synthetic", photoId = "12345678-1234-1234-1234-123456789abc",
+        )
+        phoneA.markers.edit().putString("m_a-session-client", listOf(marker).encodeActivityMarkers()).commit()
 
         sync()
 
-        assertEquals("marker-data", phoneB.markers.getString("m_b-session", null))
-        assertNull(phoneB.markers.getString("m_a-session", null))
+        assertEquals(listOf(marker.copy(photoId = null)).encodeActivityMarkers(), phoneB.markers.getString("m_b-session", null))
+        assertNull(phoneB.markers.getString("m_a-session-client", null))
     }
 }

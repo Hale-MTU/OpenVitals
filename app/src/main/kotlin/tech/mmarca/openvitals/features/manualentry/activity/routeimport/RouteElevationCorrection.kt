@@ -4,7 +4,9 @@ import android.util.Log
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
-import tech.mmarca.healthcalculations.insights.RouteElevation
+import tech.mmarca.openvitals.core.geo.pauseRouteBreakIndexes
+import tech.mmarca.openvitals.core.geo.routeElevationGainWithoutBridges
+import tech.mmarca.openvitals.core.geo.routeGapBreakIndexes
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.features.activity.elevation.ElevationTileRepository
@@ -29,11 +31,12 @@ internal fun correctRouteAltitudes(
 }
 
 /** The import with DEM altitudes and the gain recomputed from them, through the same filter a recording uses. */
-internal fun RouteFileImport.withDemElevation(correctedPoints: List<ExerciseRoutePoint>): RouteFileImport =
-    copy(
-        points = correctedPoints,
-        elevationGainedMeters = RouteElevation.routeElevationGain(correctedPoints),
-    )
+internal fun RouteFileImport.withDemElevation(correctedPoints: List<ExerciseRoutePoint>): RouteFileImport = copy(
+    points = correctedPoints,
+    elevationGainedMeters = correctedPoints.routeElevationGainWithoutBridges(
+        (points.routeGapBreakIndexes(routeGaps) + points.pauseRouteBreakIndexes(pauseIntervals)).distinct().sorted(),
+    ),
+)
 
 /**
  * Replaces an imported or recorded route's altitudes with offline DEM values.

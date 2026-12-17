@@ -357,6 +357,7 @@ internal fun GpsRecordingOverflowContent(
     unitFormatter: UnitFormatter,
     onUpdateMarker: (ActivityRecordingMarker) -> Unit,
     onDeleteMarker: (String) -> Unit,
+    onEditMarkerPhoto: ((String) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     if (state.markers.isEmpty() && state.errorMessage == null) return
@@ -370,6 +371,7 @@ internal fun GpsRecordingOverflowContent(
             unitFormatter = unitFormatter,
             onUpdateMarker = onUpdateMarker,
             onDeleteMarker = onDeleteMarker,
+            onEditMarkerPhoto = onEditMarkerPhoto,
         )
 
         state.errorMessage?.let { errorMessage ->

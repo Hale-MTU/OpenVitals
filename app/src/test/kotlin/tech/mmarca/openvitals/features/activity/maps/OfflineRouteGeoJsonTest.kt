@@ -5,12 +5,22 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.maplibre.geojson.LineString
+import org.maplibre.geojson.MultiLineString
 import tech.mmarca.healthcalculations.geo.haversineMeters
 import tech.mmarca.healthcalculations.insights.activityRecordingRouteDistanceMeters
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.openvitals.features.manualentry.activity.routeimport.routeDistanceMeters
 
 class OfflineRouteGeoJsonTest {
+
+    @Test
+    fun `equal shades on either side of an unmeasured edge remain separate lines`() {
+        val feature = coloredRouteFeatureCollection(routePoints(5), intArrayOf(-1, 2, -1, 2, 2))
+            .features().orEmpty().single()
+        val lines = (feature.geometry() as MultiLineString).coordinates()
+        assertEquals(listOf(2, 3), lines.map { it.size })
+        assertEquals(54.0, lines[1].first().latitude(), 0.0)
+    }
 
     @Test
     fun `route break indexes split route line features`() {

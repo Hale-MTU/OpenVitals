@@ -17,10 +17,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,34 +61,15 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
-import org.maplibre.android.style.expressions.Expression
-import org.maplibre.android.style.layers.CircleLayer
-import org.maplibre.android.style.layers.LineLayer
-import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.layers.Property
-import org.maplibre.android.style.layers.PropertyFactory.circleColor
-import org.maplibre.android.style.layers.PropertyFactory.circleRadius
-import org.maplibre.android.style.layers.PropertyFactory.circleStrokeColor
-import org.maplibre.android.style.layers.PropertyFactory.circleStrokeWidth
-import org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap
-import org.maplibre.android.style.layers.PropertyFactory.iconAnchor
-import org.maplibre.android.style.layers.PropertyFactory.iconIgnorePlacement
-import org.maplibre.android.style.layers.PropertyFactory.iconImage
-import org.maplibre.android.style.layers.PropertyFactory.iconRotate
-import org.maplibre.android.style.layers.PropertyFactory.iconRotationAlignment
-import org.maplibre.android.style.layers.PropertyFactory.iconSize
-import org.maplibre.android.style.layers.PropertyFactory.lineCap
 import org.maplibre.android.style.layers.PropertyFactory.visibility
-import org.maplibre.android.style.layers.PropertyFactory.lineColor
-import org.maplibre.android.style.layers.PropertyFactory.lineJoin
-import org.maplibre.android.style.layers.PropertyFactory.lineOpacity
-import org.maplibre.android.style.layers.PropertyFactory.lineWidth
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.FeatureCollection
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.model.CoMapsRoutePolyline
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.openvitals.features.activity.RoutePreview
+import tech.mmarca.openvitals.features.activity.nearestRouteFix
 
 @Composable
 internal fun OfflineRouteMapOrPreview(
@@ -96,6 +79,7 @@ internal fun OfflineRouteMapOrPreview(
     showRecenterControl: Boolean = false,
     plannedRoute: CoMapsRoutePolyline? = null,
     modifier: Modifier = Modifier,
+    savedRoute: SavedRouteMapControls? = null,
 ) {
     val context = LocalContext.current
     val repository = remember(context) {
@@ -118,22 +102,28 @@ internal fun OfflineRouteMapOrPreview(
                 showRecenterControl = showRecenterControl,
                 plannedRoute = plannedRoute,
                 modifier = modifier,
+                savedRoute = savedRoute,
             )
-            OfflineMapPackFormat.MAPSFORGE -> MapsforgeRouteMap(
-                mapPacks = activeMapPacks,
-                points = points,
-                routeBreakIndexes = routeBreakIndexes,
-                currentPoint = currentPoint,
-                showRecenterControl = showRecenterControl,
-                plannedRoute = plannedRoute,
-                modifier = modifier,
-            )
+            OfflineMapPackFormat.MAPSFORGE -> {
+                MapsforgeRouteMap(
+                    mapPacks = activeMapPacks,
+                    points = points,
+                    routeBreakIndexes = routeBreakIndexes,
+                    currentPoint = currentPoint,
+                    showRecenterControl = showRecenterControl,
+                    plannedRoute = plannedRoute,
+                    modifier = modifier,
+                    savedRoute = savedRoute,
+                )
+            }
         }
     } else {
         RoutePreview(
             points = points,
             routeBreakIndexes = routeBreakIndexes,
             modifier = modifier,
+            savedRoute = savedRoute,
+            selectedPoint = currentPoint.takeIf { savedRoute != null },
         )
     }
 }
@@ -147,6 +137,7 @@ private fun MapLibreRouteMap(
     showRecenterControl: Boolean,
     plannedRoute: CoMapsRoutePolyline?,
     modifier: Modifier = Modifier,
+    savedRoute: SavedRouteMapControls? = null,
 ) {
     // The conversion walks six figures of points. Once per revision, off the UI thread.
     val plannedRouteDisplay by produceState(
@@ -164,10 +155,19 @@ private fun MapLibreRouteMap(
             }
         }
     }
-    val headingDegrees by rememberDeviceHeadingDegrees(enabled = currentPoint != null)
+    val requestedColors = savedRoute?.edgeColors
+    val coloredRoute by produceState<ColoredRouteDisplay?>(null, points, requestedColors) {
+        value = requestedColors?.let { colors ->
+            withContext(Dispatchers.Default) { ColoredRouteDisplay(points, colors, coloredRouteFeatureCollection(points, colors)) }
+        }
+    }
+    val readyColors = coloredRoute?.takeIf { it.points === points && it.colors === requestedColors }
+    val headingDegrees by rememberDeviceHeadingDegrees(enabled = currentPoint != null && savedRoute == null)
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val renderState = remember { OfflineRouteMapRenderState() }
+    val tapPoints by rememberUpdatedState(points)
+    val tapControls by rememberUpdatedState(savedRoute)
     var mapLibreMap by remember { mutableStateOf<MapLibreMap?>(null) }
     val recenterDescription = stringResource(R.string.cd_recenter_map)
 
@@ -190,6 +190,17 @@ private fun MapLibreRouteMap(
                     override fun onMove(detector: MoveGestureDetector) = Unit
                     override fun onMoveEnd(detector: MoveGestureDetector) = Unit
                 })
+                map.addOnMapClickListener { at ->
+                    val controls = tapControls ?: return@addOnMapClickListener false
+                    val index = nearestRouteFix(tapPoints, at.latitude, at.longitude) ?: return@addOnMapClickListener false
+                    val point = tapPoints[index]
+                    val click = map.projection.toScreenLocation(at)
+                    val fix = map.projection.toScreenLocation(LatLng(point.latitude, point.longitude))
+                    if (kotlin.math.hypot(click.x - fix.x, click.y - fix.y) >
+                        RouteTapRadiusDp * context.resources.displayMetrics.density) return@addOnMapClickListener false
+                    controls.onSelectPoint(index)
+                    true
+                }
                 mapLibreMap = map
                 renderState.render(
                     context = context,
@@ -200,6 +211,8 @@ private fun MapLibreRouteMap(
                     currentPoint = currentPoint,
                     plannedRouteDisplay = plannedRouteDisplay,
                     headingDegrees = headingDegrees,
+                    inspectingSavedRoute = savedRoute != null,
+                    coloredRoute = readyColors,
                 )
             }
         }
@@ -241,6 +254,8 @@ private fun MapLibreRouteMap(
                         currentPoint = currentPoint,
                         plannedRouteDisplay = plannedRouteDisplay,
                         headingDegrees = headingDegrees,
+                        inspectingSavedRoute = savedRoute != null,
+                        coloredRoute = readyColors,
                     )
                 }
             },
@@ -250,7 +265,7 @@ private fun MapLibreRouteMap(
             FloatingActionButton(
                 onClick = {
                     mapLibreMap?.let { map ->
-                        renderState.recenter(map, points, currentPoint)
+                        renderState.recenter(map, points, currentPoint.takeIf { savedRoute == null })
                     }
                 },
                 shape = CircleShape,
@@ -322,6 +337,8 @@ private class OfflineRouteMapRenderState {
         currentPoint: ExerciseRoutePoint?,
         plannedRouteDisplay: PlannedRouteDisplay,
         headingDegrees: Float?,
+        inspectingSavedRoute: Boolean,
+        coloredRoute: ColoredRouteDisplay?,
     ) {
         val styleKey = mapPacks.joinToString(separator = "|") { pack -> "${pack.id}:${pack.path}" }
         if (loadedStyleKey != styleKey) {
@@ -330,13 +347,13 @@ private class OfflineRouteMapRenderState {
             val styleJson = context.offlineMapStyleJson(mapPacks)
             writtenPlannedRouteDisplay = null
             map.setStyle(Style.Builder().fromJson(styleJson)) { style ->
-                updateStyle(style, points, routeBreakIndexes, currentPoint, plannedRouteDisplay, headingDegrees)
-                updateCamera(map, points, currentPoint)
+                updateStyle(style, points, routeBreakIndexes, currentPoint, plannedRouteDisplay, headingDegrees, coloredRoute)
+                updateCamera(map, points, currentPoint.takeUnless { inspectingSavedRoute })
             }
         } else {
             map.getStyle { style ->
-                updateStyle(style, points, routeBreakIndexes, currentPoint, plannedRouteDisplay, headingDegrees)
-                updateCamera(map, points, currentPoint)
+                updateStyle(style, points, routeBreakIndexes, currentPoint, plannedRouteDisplay, headingDegrees, coloredRoute)
+                updateCamera(map, points, currentPoint.takeUnless { inspectingSavedRoute })
             }
         }
     }
@@ -368,6 +385,7 @@ private class OfflineRouteMapRenderState {
         currentPoint: ExerciseRoutePoint?,
         plannedRouteDisplay: PlannedRouteDisplay,
         headingDegrees: Float?,
+        coloredRoute: ColoredRouteDisplay?,
     ) {
         ensureRouteImages(style)
         ensureRouteSources(style)
@@ -390,10 +408,14 @@ private class OfflineRouteMapRenderState {
             writtenPlannedRouteDisplay = plannedRouteDisplay
         }
         // A compass step re-runs this. It must not hand MapLibre the whole track again.
-        val changes = written.changesFor(points, routeBreakIndexes, currentPoint, headingDegrees)
+        val changes = written.changesFor(points, routeBreakIndexes, currentPoint, headingDegrees, coloredRoute?.colors)
         if (changes.track) {
             style.getSourceAs<GeoJsonSource>(RouteSourceId)
                 ?.setGeoJson(routeLineFeatureCollection(points, routeBreakIndexes))
+            setRouteMetricColor(style, coloredRoute != null)
+            style.getSourceAs<GeoJsonSource>(ColoredRouteSourceId)?.setGeoJson(
+                coloredRoute?.features ?: EmptyColoredRoute,
+            )
             style.getSourceAs<GeoJsonSource>(StartSourceId)
                 ?.setGeoJson(pointFeatureCollection(points.firstOrNull()))
             style.getSourceAs<GeoJsonSource>(EndSourceId)
@@ -455,251 +477,9 @@ private class OfflineRouteMapRenderState {
 private fun ExerciseRoutePoint.hasFiniteCoordinates(): Boolean =
     latitude.isFinite() && longitude.isFinite()
 
-private fun ensureRouteSources(style: Style) {
-    if (style.getSource(PlannedRouteSourceId) == null) {
-        style.addSource(GeoJsonSource(PlannedRouteSourceId, plannedRouteFeatureCollection(null)))
-    }
-    if (style.getSource(PlannedArrowShaftsSourceId) == null) {
-        style.addSource(
-            GeoJsonSource(
-                PlannedArrowShaftsSourceId,
-                plannedRouteArrowShaftFeatureCollection(emptyList()),
-            ),
-        )
-    }
-    if (style.getSource(PlannedArrowsSourceId) == null) {
-        style.addSource(
-            GeoJsonSource(
-                PlannedArrowsSourceId,
-                plannedRouteArrowHeadFeatureCollection(emptyList()),
-            ),
-        )
-    }
-    if (style.getSource(HeadingSourceId) == null) {
-        style.addSource(GeoJsonSource(HeadingSourceId, headingFeatureCollection(null, null)))
-    }
-    if (style.getSource(DestinationSourceId) == null) {
-        style.addSource(GeoJsonSource(DestinationSourceId, destinationFeatureCollection(null)))
-    }
-    if (style.getSource(RouteSourceId) == null) {
-        style.addSource(GeoJsonSource(RouteSourceId, routeLineFeatureCollection(emptyList(), emptyList())))
-    }
-    if (style.getSource(StartSourceId) == null) {
-        style.addSource(GeoJsonSource(StartSourceId, pointFeatureCollection(null)))
-    }
-    if (style.getSource(EndSourceId) == null) {
-        style.addSource(GeoJsonSource(EndSourceId, pointFeatureCollection(null)))
-    }
-    if (style.getSource(CurrentLocationSourceId) == null) {
-        style.addSource(GeoJsonSource(CurrentLocationSourceId, pointFeatureCollection(null)))
-    }
-}
+private class ColoredRouteDisplay(val points: List<ExerciseRoutePoint>, val colors: IntArray, val features: FeatureCollection)
 
-private fun ensureRouteLayers(style: Style) {
-    if (style.getLayer(RouteLayerId) == null) {
-        style.addLayer(
-            LineLayer(RouteLayerId, RouteSourceId).withProperties(
-                lineColor(RouteLineColor),
-                lineOpacity(0.94f),
-                lineWidth(4.0f),
-                lineCap(Property.LINE_CAP_ROUND),
-                lineJoin(Property.LINE_JOIN_ROUND),
-            ),
-        )
-    }
-    // Under the recorded track. Drawn CoMaps' way: a wide fill in a casing, arrows at bends.
-    if (style.getLayer(PlannedCasingLayerId) == null) {
-        style.addLayerBelow(
-            LineLayer(PlannedCasingLayerId, PlannedRouteSourceId).withProperties(
-                lineColor(PlannedRouteCasingColor),
-                lineOpacity(0.9f),
-                lineWidth(14.0f),
-                lineCap(Property.LINE_CAP_ROUND),
-                lineJoin(Property.LINE_JOIN_ROUND),
-            ),
-            RouteLayerId,
-        )
-    }
-    if (style.getLayer(PlannedRouteLayerId) == null) {
-        style.addLayerBelow(
-            LineLayer(PlannedRouteLayerId, PlannedRouteSourceId).withProperties(
-                lineColor(PlannedRouteColor),
-                lineOpacity(0.95f),
-                lineWidth(10.0f),
-                lineCap(Property.LINE_CAP_ROUND),
-                lineJoin(Property.LINE_JOIN_ROUND),
-            ),
-            RouteLayerId,
-        )
-    }
-    // The bend arrows, CoMaps-style. City zooms only.
-    if (style.getLayer(PlannedArrowShaftsLayerId) == null) {
-        style.addLayerBelow(
-            LineLayer(PlannedArrowShaftsLayerId, PlannedArrowShaftsSourceId).withProperties(
-                lineColor(TurnArrowColor),
-                lineOpacity(1.0f),
-                lineWidth(4.0f),
-                lineCap(Property.LINE_CAP_ROUND),
-                lineJoin(Property.LINE_JOIN_ROUND),
-            ).apply { minZoom = TurnArrowMinZoom },
-            RouteLayerId,
-        )
-    }
-    if (style.getLayer(PlannedArrowsLayerId) == null) {
-        style.addLayerBelow(
-            SymbolLayer(PlannedArrowsLayerId, PlannedArrowsSourceId).withProperties(
-                iconImage(RouteArrowIconId),
-                iconRotate(Expression.get("bearing")),
-                iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP),
-                iconSize(0.55f),
-                iconAllowOverlap(true),
-                iconIgnorePlacement(true),
-            ).apply { minZoom = TurnArrowMinZoom },
-            RouteLayerId,
-        )
-    }
-    if (style.getLayer(StartLayerId) == null) {
-        style.addLayer(
-            CircleLayer(StartLayerId, StartSourceId).withProperties(
-                circleColor(StartMarkerColor),
-                circleRadius(6.0f),
-                circleStrokeColor(MarkerStrokeColor),
-                circleStrokeWidth(2.0f),
-            ),
-        )
-    }
-    if (style.getLayer(EndLayerId) == null) {
-        style.addLayer(
-            CircleLayer(EndLayerId, EndSourceId).withProperties(
-                circleColor(EndMarkerColor),
-                circleRadius(6.0f),
-                circleStrokeColor(MarkerStrokeColor),
-                circleStrokeWidth(2.0f),
-            ),
-        )
-    }
-    if (style.getLayer(CurrentLocationLayerId) == null) {
-        style.addLayer(
-            CircleLayer(CurrentLocationLayerId, CurrentLocationSourceId).withProperties(
-                circleColor(CurrentLocationColor),
-                circleRadius(7.0f),
-                circleStrokeColor(MarkerStrokeColor),
-                circleStrokeWidth(2.0f),
-            ),
-        )
-    }
-    if (style.getLayer(DestinationLayerId) == null) {
-        style.addLayer(
-            SymbolLayer(DestinationLayerId, DestinationSourceId).withProperties(
-                iconImage(DestinationIconId),
-                iconSize(1.0f),
-                iconAnchor(Property.ICON_ANCHOR_BOTTOM),
-                iconAllowOverlap(true),
-                iconIgnorePlacement(true),
-            ),
-        )
-    }
-    if (style.getLayer(HeadingLayerId) == null) {
-        style.addLayer(
-            SymbolLayer(HeadingLayerId, HeadingSourceId).withProperties(
-                iconImage(HeadingIconId),
-                iconRotate(Expression.get("bearing")),
-                iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP),
-                iconSize(1.0f),
-                iconAllowOverlap(true),
-                iconIgnorePlacement(true),
-            ),
-        )
-    }
-}
-
-/** The two chevrons, registered once per style: the route's and the phone's. */
-private fun ensureRouteImages(style: Style) {
-    if (style.getImage(RouteArrowIconId) == null) {
-        style.addImage(RouteArrowIconId, arrowHeadBitmap(sizePx = 34))
-    }
-    if (style.getImage(DestinationIconId) == null) {
-        style.addImage(DestinationIconId, destinationFlagBitmap(sizePx = 56))
-    }
-    if (style.getImage(HeadingIconId) == null) {
-        style.addImage(
-            HeadingIconId,
-            chevronBitmap(
-                sizePx = 52,
-                fillColor = android.graphics.Color.parseColor(CurrentLocationColor),
-                strokeColor = android.graphics.Color.WHITE,
-            ),
-        )
-    }
-}
-
-/** A solid triangular arrowhead pointing north; the layer rotates it. */
-private fun arrowHeadBitmap(sizePx: Int): android.graphics.Bitmap {
-    val bitmap =
-        android.graphics.Bitmap.createBitmap(sizePx, sizePx, android.graphics.Bitmap.Config.ARGB_8888)
-    val canvas = android.graphics.Canvas(bitmap)
-    val path = android.graphics.Path().apply {
-        moveTo(sizePx * 0.5f, sizePx * 0.05f)
-        lineTo(sizePx * 0.95f, sizePx * 0.95f)
-        lineTo(sizePx * 0.05f, sizePx * 0.95f)
-        close()
-    }
-    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-    paint.style = android.graphics.Paint.Style.FILL
-    paint.color = android.graphics.Color.WHITE
-    canvas.drawPath(path, paint)
-    return bitmap
-}
-
-/** A pennant on a pole, its base on the destination itself. */
-private fun destinationFlagBitmap(sizePx: Int): android.graphics.Bitmap {
-    val bitmap =
-        android.graphics.Bitmap.createBitmap(sizePx, sizePx, android.graphics.Bitmap.Config.ARGB_8888)
-    val canvas = android.graphics.Canvas(bitmap)
-    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-    paint.style = android.graphics.Paint.Style.STROKE
-    paint.strokeWidth = sizePx * 0.08f
-    paint.strokeCap = android.graphics.Paint.Cap.ROUND
-    paint.color = android.graphics.Color.parseColor(DestinationPoleColor)
-    canvas.drawLine(sizePx * 0.32f, sizePx * 0.96f, sizePx * 0.32f, sizePx * 0.08f, paint)
-    val pennant = android.graphics.Path().apply {
-        moveTo(sizePx * 0.32f, sizePx * 0.1f)
-        lineTo(sizePx * 0.92f, sizePx * 0.28f)
-        lineTo(sizePx * 0.32f, sizePx * 0.46f)
-        close()
-    }
-    paint.style = android.graphics.Paint.Style.FILL
-    paint.color = android.graphics.Color.parseColor(DestinationFlagColor)
-    canvas.drawPath(pennant, paint)
-    paint.style = android.graphics.Paint.Style.STROKE
-    paint.strokeWidth = sizePx * 0.045f
-    paint.color = android.graphics.Color.WHITE
-    canvas.drawPath(pennant, paint)
-    return bitmap
-}
-
-/** A north-pointing chevron; the symbol layers rotate it to any bearing. */
-private fun chevronBitmap(sizePx: Int, fillColor: Int, strokeColor: Int): android.graphics.Bitmap {
-    val bitmap =
-        android.graphics.Bitmap.createBitmap(sizePx, sizePx, android.graphics.Bitmap.Config.ARGB_8888)
-    val canvas = android.graphics.Canvas(bitmap)
-    val path = android.graphics.Path().apply {
-        moveTo(sizePx * 0.5f, sizePx * 0.06f)
-        lineTo(sizePx * 0.87f, sizePx * 0.9f)
-        lineTo(sizePx * 0.5f, sizePx * 0.68f)
-        lineTo(sizePx * 0.13f, sizePx * 0.9f)
-        close()
-    }
-    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-    paint.style = android.graphics.Paint.Style.FILL
-    paint.color = fillColor
-    canvas.drawPath(path, paint)
-    paint.style = android.graphics.Paint.Style.STROKE
-    paint.strokeWidth = sizePx * 0.06f
-    paint.color = strokeColor
-    canvas.drawPath(path, paint)
-    return bitmap
-}
+private val EmptyColoredRoute by lazy { coloredRouteFeatureCollection(emptyList(), IntArray(0)) }
 
 /** The planned route ready to hand to the style, built off the UI thread. */
 private class PlannedRouteDisplay(
@@ -829,39 +609,5 @@ private const val IdKey = "id"
 private const val SourceKey = "source"
 internal const val TemplatePmtilesSourceIdForTests = TemplatePmtilesSourceId
 internal const val PmtilesAttribution = "© OpenStreetMap contributors, Protomaps"
-private const val RouteSourceId = "openvitals-route"
-private const val PlannedRouteSourceId = "openvitals-planned-route"
-private const val PlannedArrowsSourceId = "openvitals-planned-route-arrows"
-private const val PlannedArrowShaftsSourceId = "openvitals-planned-route-arrow-shafts"
-private const val HeadingSourceId = "openvitals-heading"
-private const val DestinationSourceId = "openvitals-destination"
-private const val StartSourceId = "openvitals-route-start"
-private const val EndSourceId = "openvitals-route-end"
-private const val CurrentLocationSourceId = "openvitals-current-location"
-private const val RouteLayerId = "openvitals-route-line"
-private const val PlannedRouteLayerId = "openvitals-planned-route-line"
-private const val PlannedCasingLayerId = "openvitals-planned-route-casing"
-private const val PlannedArrowsLayerId = "openvitals-planned-route-arrows"
-private const val PlannedArrowShaftsLayerId = "openvitals-planned-route-arrow-shafts"
-private const val HeadingLayerId = "openvitals-heading"
-private const val RouteArrowIconId = "openvitals-route-arrow-icon"
-private const val HeadingIconId = "openvitals-heading-icon"
-private const val DestinationLayerId = "openvitals-destination"
-private const val DestinationIconId = "openvitals-destination-icon"
-private const val StartLayerId = "openvitals-route-start"
-private const val EndLayerId = "openvitals-route-end"
-private const val CurrentLocationLayerId = "openvitals-current-location"
-private const val RouteLineColor = "#D9462F"
-// Route blue, not guidance green: green vanished into park fills.
-private const val PlannedRouteColor = "#1E88E5"
-private const val PlannedRouteCasingColor = "#1256A0"
-private const val DestinationFlagColor = "#D32F2F"
-private const val TurnArrowColor = "#FFFFFF"
-private const val TurnArrowMinZoom = 13f
-private const val DestinationPoleColor = "#37474F"
-private const val StartMarkerColor = "#1F9D55"
-private const val EndMarkerColor = "#6B5DD3"
-private const val CurrentLocationColor = "#1D4ED8"
-private const val MarkerStrokeColor = "#FFFFFF"
 private const val SinglePointZoom = 15.5
 private const val CameraPaddingPx = 64

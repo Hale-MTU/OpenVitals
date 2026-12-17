@@ -79,6 +79,7 @@ internal fun ActivityEntryCard(
     onDiscardRecordingDraft: () -> Unit,
     isEditMode: Boolean,
     modifier: Modifier = Modifier,
+    onEditMarkerPhoto: ((String) -> Unit)? = null,
 ) {
     val enabled = state.canWrite && !state.isSavingEntry && !state.isCheckingPermission && !state.isImportingRoute &&
         state.canSaveEdit
@@ -204,6 +205,8 @@ internal fun ActivityEntryCard(
                 sessionEnd = sessionRange?.second,
                 savedHeartRateSamples = state.sessionHeartRateSamples,
             )
+
+            ActivityEntryMarkerPhotos(state, onEditMarkerPhoto)
 
             ActivitySaveAsPlanButton(
                 state = state,

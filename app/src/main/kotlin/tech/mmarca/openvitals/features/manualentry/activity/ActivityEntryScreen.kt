@@ -264,6 +264,11 @@ fun ActivityEntryScreen(
         },
     )
 
+    val editMarkerPhoto = rememberMarkerPhotoEditor(
+        markers = if (isRecordingDashboardVisible) recordingState.markers else state.recordedMarkers,
+        live = isRecordingDashboardVisible,
+        changes = viewModel.markerPhotoChanges,
+    )
     val heldWatchWorkout = watchState
     if (heldWatchWorkout != null) {
         WatchWorkoutScreen(
@@ -278,6 +283,7 @@ fun ActivityEntryScreen(
             recordingState = recordingState,
             unitFormatter = unitFormatter,
             viewModel = viewModel,
+            onEditMarkerPhoto = editMarkerPhoto,
             isFocusMode = isRecordingFocusMode,
             isOutdoorMode = isRecordingOutdoorMode,
             onFocusModeChanged = ::setRecordingFocusMode,
@@ -309,6 +315,7 @@ fun ActivityEntryScreen(
             },
             onOpenWorkoutPlans = onOpenWorkoutPlans,
             onOpenWorkoutPlanBuilder = onOpenWorkoutPlanBuilder,
+            onEditMarkerPhoto = editMarkerPhoto,
             viewModel = viewModel,
             watchDevice = watchWorkout.deviceFor(watchDevices, state.selectedActivityType.exerciseType),
             onStartOnWatch = { deviceId -> watchWorkout.start(deviceId, state.selectedActivityType.exerciseType) },

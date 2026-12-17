@@ -48,17 +48,22 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import tech.mmarca.openvitals.core.geo.HgtResolution
+import tech.mmarca.openvitals.core.geo.RouteGap
+import tech.mmarca.openvitals.core.geo.WorkoutRouteSnapshot
 import tech.mmarca.openvitals.core.performance.DefaultDispatcherProvider
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.features.activity.elevation.ElevationTileRepository
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.healthcalculations.model.ActivityPauseInterval
+import tech.mmarca.openvitals.domain.model.ActivityRecordSource
 import tech.mmarca.openvitals.domain.model.ActivityWriteRequest
 import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
 import tech.mmarca.openvitals.domain.model.CoMapsNavigationState
 import tech.mmarca.openvitals.domain.model.CoMapsRoutePolyline
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseLapData
+import tech.mmarca.healthcalculations.model.ExerciseRouteData
+import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.healthcalculations.model.ExerciseSegmentData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseBlockData
@@ -97,6 +102,28 @@ class ActivityEntryViewModelTest {
         assertEquals("Easy effort", request.notes)
         assertEquals(10_500.0, request.distanceMeters ?: 0.0, 0.001)
         assertTrue(request.startTime.isBefore(request.endTime))
+    }
+
+    @Test fun `route validation uses recorded instants when untouched form text is from another zone`() {
+        val start = Instant.parse("2026-05-26T10:00:00Z")
+        val end = start.plusSeconds(60)
+        val differentLocal = start.plusSeconds(8 * 3600).atZone(ZoneId.systemDefault())
+        val date = differentLocal.toLocalDate().toString()
+        val time = TimeFormatter.format(differentLocal.toLocalTime())
+        val state = ActivityEntryUiState(
+            editRecordId = "saved-workout", startDateText = date, startTimeText = time, durationMinutesText = "1",
+            recordedActivityTiming = RecordedActivityTiming(start, end, date, time, "1"),
+            importedRoute = RouteFileImport(
+                fileName = null, points = listOf(routePoint(start), routePoint(start.plusSeconds(30))),
+                distanceMeters = 0.0, elevationGainedMeters = 0.0, startTime = start, endTime = end,
+                hasRecordedTimestamps = true,
+            ),
+        )
+        val units = ActivityEntryUnits.uniform(UnitSystem.METRIC)
+
+        assertEquals(start, buildWriteRequest(state, units)?.startTime)
+        assertTrue(ActivityEntryValidationError.START_TIME_AFTER_ROUTE_START in
+            validateActivityEntry(state.copy(durationMinutesText = "2"), units))
     }
 
     @Test fun `buildWriteRequest combines selected feeling and notes`() {
@@ -207,6 +234,7 @@ class ActivityEntryViewModelTest {
             elevationGainedMeters = 12.0,
             startTime = start,
             endTime = last,
+            contentKey = "9f2c1a7b3e5d4f60a1b2c3d4",
         )
         val state = ActivityEntryUiState(
             startDateText = start.atZone(ZoneId.systemDefault()).toLocalDate().toString(),
@@ -222,20 +250,31 @@ class ActivityEntryViewModelTest {
         assertEquals(1200.0, request.distanceMeters ?: 0.0, 0.001)
         assertEquals(12.0, request.elevationGainedMeters ?: 0.0, 0.001)
         assertTrue(last.isBefore(request.endTime))
+        assertTrue(request.isReviewedFile)
+        assertFalse(request.isNativePhoneWorkout)
+        assertEquals(ActivityRecordSource.MANUAL_ENTRY, request.source)
+        assertNull(request.importKey)
+
+        val recording = requireNotNull(buildWriteRequest(
+            state.copy(importedRoute = route.copy(fileName = null, contentKey = null), isRecordingDraft = true),
+            ActivityEntryUnits.uniform(UnitSystem.METRIC),
+        ))
+        assertTrue(recording.isNativePhoneWorkout)
     }
 
-    @Test fun `buildWriteRequest retimes imported route without recorded timestamps`() {
+    @Test fun `buildWriteRequest remaps timestamp-free route gaps by break index`() {
         val originalStart = Instant.EPOCH
-        val originalLast = Instant.EPOCH.plusSeconds(20)
+        val times = List(5) { originalStart.plusSeconds(it * 5L) }
         val route = RouteFileImport(
             fileName = "route.kml",
-            points = listOf(routePoint(originalStart), routePoint(originalLast, latitude = 59.01)),
+            points = times.mapIndexed { index, time -> routePoint(time, latitude = 59.0 + index * 0.01) },
             distanceMeters = 1200.0,
             elevationGainedMeters = 12.0,
             startTime = originalStart,
-            endTime = originalLast,
+            endTime = times.last(),
             hasRecordedTimestamps = false,
             hasImportedTimeRange = false,
+            routeGaps = listOf(RouteGap(times[1], times[2]), RouteGap(times[2], times[3])),
         )
         val state = ActivityEntryUiState(
             startDateText = "2026-05-26",
@@ -254,6 +293,9 @@ class ActivityEntryViewModelTest {
         assertEquals(expectedStart, request.routePoints.first().time)
         assertTrue(request.routePoints.last().time.isBefore(request.endTime))
         assertTrue(request.routePoints.first().time != originalStart)
+        val retimed = request.routePoints.map { it.time }
+        assertEquals(listOf(RouteGap(retimed[1], retimed[2]), RouteGap(retimed[2], retimed[3])), request.routeGaps)
+        assertTrue(request.pauseIntervals.isEmpty())
     }
 
     @Test fun `buildWriteRequest includes recorded pause intervals inside session`() {
@@ -1270,6 +1312,49 @@ class ActivityEntryViewModelTest {
         assertEquals("120", vm.uiState.value.elevationText)
     }
 
+    @Test fun `recorded route review saves a GPS break separately from a pause with or without DEM`() = runTest {
+        val start = Instant.parse("2026-05-26T08:30:00Z")
+        val points = listOf(
+            routePoint(start), routePoint(start.plusSeconds(60), latitude = 59.01),
+            routePoint(start.plusSeconds(300), latitude = 59.02), routePoint(start.plusSeconds(420), latitude = 59.03),
+        )
+        val gap = RouteGap(points[1].time, points[2].time)
+        val pause = ActivityPauseInterval(start.plusSeconds(320), start.plusSeconds(390))
+        val snapshot = ActivityRecordingSnapshot(
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_WALKING,
+            startTime = start, endTime = start.plusSeconds(600), points = points,
+            pauseIntervals = listOf(pause), routeBreakIndexes = listOf(2, 3),
+            distanceMeters = 1200.0, elevationGainedMeters = 15.0,
+        )
+        val altitudes = listOf(100.0, 120.0, 600.0, 1600.0)
+        val dem = points.map { it.latitude }.zip(altitudes).toMap()
+        val tiles = mockk<ElevationTileRepository> {
+            every { hasTiles } returns true
+            every { elevationAt(any(), any()) } answers { dem.getValue(firstArg<Double>()) }
+        }
+        val units = ActivityEntryUnits.uniform(UnitSystem.METRIC)
+        for (demEnabled in listOf(false, true)) {
+            val preferences = mockk<PreferencesRepository> { every { elevationCorrectionEnabled } returns demEnabled }
+            val recorder = recorderMock()
+            every { recorder.finishRecording() } returns snapshot
+            val vm = ActivityEntryViewModel(
+                repository = activityRepo(canWrite = true), activityRecorder = recorder,
+                elevationCorrector = RouteElevationCorrector(tiles, preferences),
+                clock = Clock.fixed(start, ZoneId.systemDefault()),
+            )
+            vm.finishGpsRecording(units)
+            advanceUntilIdle()
+
+            val request = requireNotNull(buildWriteRequest(vm.uiState.value, units))
+            assertEquals(listOf(gap), request.routeGaps)
+            assertEquals(listOf(pause), request.pauseIntervals)
+            assertEquals(points.map { it.time }, request.routePoints.map { it.time })
+            val expectedAltitudes = if (demEnabled) altitudes else points.map { it.altitudeMeters }
+            assertEquals(expectedAltitudes, request.routePoints.map { it.altitudeMeters })
+            assertEquals(if (demEnabled) 20.0 else 15.0, requireNotNull(request.elevationGainedMeters), 0.01)
+        }
+    }
+
     @Test fun `saving a restored recording draft clears it`() = runTest {
         val repo = activityRepo(canWrite = true)
         val draftStore = ActivityRecordingDraftStore()
@@ -1603,6 +1688,45 @@ class ActivityEntryViewModelTest {
         assertNull(vm.uiState.value.detailError)
     }
 
+    @Test fun `reopened edit shows owned fields but does not save until route gaps are recovered`() = runTest {
+        val start = Instant.parse("2026-05-26T08:30:00Z")
+        val points = listOf(routePoint(start), routePoint(start.plusSeconds(30)))
+        val gap = RouteGap(points[0].time, points[1].time)
+        val workout = ExerciseData(
+            id = "activity-id", clientRecordId = "client-id", exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+            startTime = start, endTime = start.plusSeconds(60), durationMs = 60_000, source = "test",
+            title = "Interrupted edit", totalDistanceMeters = 1_200.0, isOwnEntry = true,
+            route = ExerciseRouteData(ExerciseRouteStatus.DATA, points),
+        )
+        val repo = activityRepo(canWrite = true, workout = workout)
+        coEvery { repo.loadWorkoutForEdit(workout.id) } returnsMany listOf(
+            WorkoutRouteSnapshot(workout.copy(route = ExerciseRouteData()), null),
+            WorkoutRouteSnapshot(workout, listOf(gap)),
+        )
+        val vm = ActivityEntryViewModel(repository = repo, clock = MorningClock, editActivityId = workout.id)
+        val units = ActivityEntryUnits.uniform(UnitSystem.METRIC)
+        vm.loadEditEntry(units)
+        advanceUntilIdle()
+
+        val pending = vm.uiState.value
+        assertEquals("Interrupted edit", pending.titleText)
+        assertEquals("1", pending.durationMinutesText)
+        assertEquals("1.2", pending.distanceText)
+        assertTrue(pending.routeGapsUnavailable)
+        assertNull(pending.importedRoute)
+        assertFalse(pending.canSaveEdit)
+        vm.addEntry(units)
+        coVerify(exactly = 0) { repo.updateActivityEntry(any(), any()) }
+
+        vm.updateTitle("Unsaved title")
+        vm.reloadEditRouteAfterRecovery(units)
+        advanceUntilIdle()
+
+        assertEquals("Unsaved title", vm.uiState.value.titleText)
+        assertEquals(listOf(gap), vm.uiState.value.importedRoute?.routeGaps)
+        assertTrue(vm.uiState.value.canSaveEdit)
+    }
+
     @Test fun `an edit prefill that cannot be read reports the failure`() = runTest {
         val repo = activityRepo(
             canWrite = true,
@@ -1767,9 +1891,9 @@ class ActivityEntryViewModelTest {
         assertFalse(ActivityFormMetric.WHEELCHAIR_PUSHES in edited)
     }
 
-    @Test fun `editing a recovery test keeps the mark where the effort stopped`() = runTest {
+    @Test fun `a title-only edit keeps the exact workout bounds and recovery mark`() = runTest {
         // The trailing REST segment is what puts the session on the recovery screen.
-        val start = Instant.parse("2026-05-26T08:30:00Z")
+        val start = Instant.parse("2026-05-26T08:30:29Z")
         val effortEnded = start.plusSeconds(40 * 60)
         val workout = ExerciseData(
             id = "activity-id",
@@ -1793,28 +1917,32 @@ class ActivityEntryViewModelTest {
         coEvery { repo.updateActivityEntry(any(), any()) } returns Unit
         val vm = ActivityEntryViewModel(
             repository = repo,
-            // The save reads the form's times in the system zone, so the form must be filled in it too.
             clock = Clock.fixed(start, ZoneId.systemDefault()),
             editActivityId = "activity-id",
         )
+        val units = ActivityEntryUnits.uniform(UnitSystem.METRIC)
         advanceUntilIdle()
-        vm.loadEditEntry(ActivityEntryUnits.uniform(UnitSystem.METRIC))
+        vm.loadEditEntry(units)
         advanceUntilIdle()
 
         vm.updateTitle("Recovery test, evening")
-        vm.addEntry(ActivityEntryUnits.uniform(UnitSystem.METRIC))
+        vm.addEntry(units)
         advanceUntilIdle()
 
         coVerify {
             repo.updateActivityEntry(
                 "activity-id",
                 match<ActivityWriteRequest> { request ->
-                    request.exerciseSegments.any {
-                        it.segmentType == ExerciseSegment.EXERCISE_SEGMENT_TYPE_REST && it.startTime == effortEnded
-                    }
+                    request.startTime == workout.startTime && request.endTime == workout.endTime &&
+                        request.exerciseSegments.any {
+                            it.segmentType == ExerciseSegment.EXERCISE_SEGMENT_TYPE_REST && it.startTime == effortEnded
+                        }
                 },
             )
         }
+        vm.updateDurationMinutes("46")
+        val retimed = requireNotNull(buildWriteRequest(vm.uiState.value, units))
+        assertEquals(start.minusSeconds(29).plusSeconds(46 * 60), retimed.endTime)
     }
 
     @Test fun `the route import runs and returns to rest`() = runTest {
@@ -2166,7 +2294,7 @@ class ActivityEntryViewModelTest {
                 if (loadWorkoutFailure != null) throw loadWorkoutFailure else workout
             }
             coEvery { repo.loadWorkoutForEdit(any()) } answers {
-                if (loadWorkoutFailure != null) throw loadWorkoutFailure else workout
+                if (loadWorkoutFailure != null) throw loadWorkoutFailure else workout?.let { WorkoutRouteSnapshot(it, emptyList()) }
             }
             coEvery { repo.loadPlannedWorkout(any()) } answers {
                 if (!canReadPlans) throw SecurityException("Missing Health Connect planned exercise read permission.")

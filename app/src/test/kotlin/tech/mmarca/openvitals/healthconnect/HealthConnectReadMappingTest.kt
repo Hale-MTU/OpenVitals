@@ -162,7 +162,7 @@ class HealthConnectReadMappingTest {
             includePower = true,
             includeStepsCadence = false,
             includeCyclingCadence = false,
-        )
+        )?.workout
 
         assertThat(read!!.averagePowerWatts).isWithin(1e-6).of(214.5)
         // A metric that was not asked for stays null rather than reading zero.

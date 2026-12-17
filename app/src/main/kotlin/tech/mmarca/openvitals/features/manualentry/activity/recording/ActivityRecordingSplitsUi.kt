@@ -54,7 +54,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Photo
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Fullscreen
@@ -183,6 +185,7 @@ internal fun RecordingMarkersList(
     unitFormatter: UnitFormatter,
     onUpdateMarker: (ActivityRecordingMarker) -> Unit,
     onDeleteMarker: (String) -> Unit,
+    onEditMarkerPhoto: ((String) -> Unit)?,
 ) {
     if (markers.isEmpty()) return
 
@@ -208,6 +211,20 @@ internal fun RecordingMarkersList(
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                     )
+                    if (onEditMarkerPhoto != null) {
+                        OpenVitalsIconButton(
+                            onClick = { onEditMarkerPhoto(marker.id) },
+                            modifier = Modifier.size(48.dp),
+                        ) {
+                            Icon(
+                                imageVector = if (marker.photoId == null) Icons.Outlined.AddAPhoto else Icons.Outlined.Photo,
+                                contentDescription = stringResource(
+                                    if (marker.photoId == null) R.string.activity_marker_photo_add
+                                    else R.string.activity_marker_photo_title,
+                                ),
+                            )
+                        }
+                    }
                     OpenVitalsIconButton(onClick = { onDeleteMarker(marker.id) }) {
                         Icon(
                             imageVector = Icons.Outlined.Delete,

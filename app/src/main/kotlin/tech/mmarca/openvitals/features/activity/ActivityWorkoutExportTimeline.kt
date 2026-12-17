@@ -11,6 +11,8 @@ import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.SpeedSample
+import tech.mmarca.openvitals.core.geo.RouteGap
+import tech.mmarca.openvitals.core.geo.routeBreakIndexes
 import tech.mmarca.openvitals.core.geo.RouteProgress
 import tech.mmarca.openvitals.domain.model.PowerSample
 
@@ -19,6 +21,7 @@ internal data class ActivityWorkoutSeries(
     val heartRate: List<HeartRateSample> = emptyList(),
     val speed: List<SpeedSample> = emptyList(),
     val cadence: List<ActivityCadenceSample> = emptyList(),
+    val routeGaps: List<RouteGap> = emptyList(),
     val power: List<PowerSample> = emptyList(),
 )
 
@@ -71,7 +74,9 @@ internal fun ExerciseData.workoutExportTimeline(
         .forEach { sample -> update(sample.time) { it.copy(powerWatts = sample.watts) } }
     routePoints.forEach { point -> update(point.time) { it.copy(position = point) } }
     if (routePoints.isEmpty()) return points.values.toList().withDistanceFromSpeed()
-    val progress = RouteProgress.of(routePoints)
+    // A leg across a gap in the route covers nothing: the route starts anew there.
+    val ordered = routePoints.sortedBy { it.time }
+    val progress = RouteProgress.of(ordered, routeBreakIndexes(ordered, series.routeGaps).toSet())
     return points.values.map { it.copy(distanceMeters = progress?.metersAt(it.time) ?: 0.0) }
 }
 

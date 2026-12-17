@@ -5,6 +5,7 @@ import java.time.ZoneOffset
 import tech.mmarca.healthcalculations.model.ActivityPauseInterval
 import tech.mmarca.healthcalculations.model.ExerciseLapData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
+import tech.mmarca.openvitals.core.geo.RouteGap
 
 /** One reading of a workout's power series, as Health Connect's `PowerRecord` holds it. */
 data class PowerSample(
@@ -21,6 +22,7 @@ data class ActivityRecordingMarker(
     val name: String,
     val note: String = "",
     val type: String = ActivityRecordingMarkerType.Generic.value,
+    val photoId: String? = null,
 )
 
 enum class ActivityRecordingMarkerType(val value: String) {
@@ -112,7 +114,13 @@ data class ActivityWriteRequest(
      * total in this request is a decision, as for a new entry.
      */
     val editedMetrics: Set<ActivityFormMetric>? = null,
+    /** A file saved through the review form, which uses neither a file key nor a native workout link. */
+    val isReviewedFile: Boolean = false,
+    val routeGaps: List<RouteGap> = emptyList(),
 ) {
+    val isNativePhoneWorkout: Boolean
+        get() = source == ActivityRecordSource.MANUAL_ENTRY && importKey == null && !isReviewedFile
+
     /** This request with every total the user did not change taken from [own]. */
     fun keepingUntouchedMetrics(own: OwnActivityMetrics): ActivityWriteRequest {
         val edited = editedMetrics ?: return this

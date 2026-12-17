@@ -17,8 +17,6 @@ import tech.mmarca.openvitals.features.manualentry.hydration.*
 import tech.mmarca.openvitals.features.manualentry.mindfulness.*
 import tech.mmarca.openvitals.features.manualentry.vitals.*
 
-
-
 import androidx.compose.runtime.Immutable
 import java.time.Instant
 import tech.mmarca.openvitals.core.presentation.ScreenError
@@ -150,6 +148,15 @@ data class ActivityRepetitionSetInput(
 )
 
 @Immutable
+data class RecordedActivityTiming(
+    val start: Instant,
+    val end: Instant,
+    val dateText: String,
+    val timeText: String,
+    val durationText: String,
+)
+
+@Immutable
 data class ActivityEntryUiState(
     val mode: ActivityEntryMode = ActivityEntryMode.START_HUB,
     val activityTypes: List<ActivityEntryType> = DefaultActivityEntryTypes,
@@ -185,6 +192,7 @@ data class ActivityEntryUiState(
     val pendingBuilderPlanId: String? = null,
     val importedRoute: RouteFileImport? = null,
     val recordedPauseIntervals: List<ActivityPauseInterval> = emptyList(),
+    val recordedActivityTiming: RecordedActivityTiming? = null,
     val recordedLaps: List<ExerciseLapData> = emptyList(),
     val recordedMarkers: List<ActivityRecordingMarker> = emptyList(),
     val writePermissions: Set<String> = emptySet(),
@@ -199,6 +207,7 @@ data class ActivityEntryUiState(
     val isRecordingDraft: Boolean = false,
     /** Set once the stored workout has filled the form. See [canSaveEdit]. */
     val editEntryLoaded: Boolean = false,
+    val routeGapsUnavailable: Boolean = false,
     /**
      * For an edit: the text each total was filled with. A total whose text is still this one
      * was not changed by the user, and the save leaves the stored value alone.
@@ -222,8 +231,8 @@ data class ActivityEntryUiState(
 
     /**
      * False while an edit still shows the empty form: the stored workout is loading, or the
-     * load failed. Saving then would overwrite the workout with the form's defaults.
+     * load failed. Also false while the owned route is withheld pending boundary confirmation.
      */
     val canSaveEdit: Boolean
-        get() = !isEditMode || editEntryLoaded
+        get() = !isEditMode || (editEntryLoaded && !routeGapsUnavailable)
 }

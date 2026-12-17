@@ -14,36 +14,40 @@ import tech.mmarca.openvitals.features.manualentry.vitals.*
 import java.io.StringReader
 import java.time.Duration
 import java.time.Instant
-import kotlin.math.min
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 import org.xml.sax.InputSource
 
 internal object KmlRouteParser {
-    fun parse(kmlText: String, fileName: String? = null): RouteFileImport {
+    fun parse(kmlText: String, fileName: String? = null, includeMarkers: Boolean = false): RouteFileImport {
+        require(!kmlText.contains("<!DOCTYPE", ignoreCase = true)) { "KML document types are not supported." }
         val document = routeDocumentBuilderFactory()
-            .newDocumentBuilder()
-            .parse(InputSource(StringReader(kmlText)))
-        val tracks = document.elementsByLocalName("Track")
-        val trackPoints = tracks.flatMap { track ->
-            val times = track.directChildTexts("when").mapNotNull { it.trim().toInstantOrNull() }
-            val coords = track.directChildTexts("coord")
-            val pointCount = min(times.size, coords.size)
-            List(pointCount) { index ->
-                coords[index].toKmlTrackPoint(times[index])
+            .newDocumentBuilder().apply {
+                setEntityResolver { _, _ -> throw org.xml.sax.SAXException("External KML resources are not supported.") }
             }
-        }.toRoutePoints()
-
-        if (trackPoints.isNotEmpty()) {
-            require(trackPoints.size >= MinRoutePoints) {
+            .parse(InputSource(StringReader(kmlText)))
+        val markers = if (includeMarkers) document.kmzMarkers() else emptyList()
+        val tracks = document.elementsByLocalName("Track")
+        val trackLegs = tracks.map { track ->
+            // Preserve slots: one bad time or empty coordinate cannot shift its neighbor.
+            track.directChildren("when").zip(track.directChildren("coord")).mapNotNull { (time, coord) ->
+                time.textContent.cleanText()?.toInstantOrNull()?.let { coord.textContent.toKmlTrackPoint(it) }
+            }.toRoutePoints()
+        }
+        val trackPointCount = trackLegs.sumOf { it.size }
+        if (trackPointCount > 0) {
+            require(trackPointCount >= MinRoutePoints) {
                 "This KML/KMZ has no gx:Track: it needs at least $MinRoutePoints timestamped location points."
             }
 
-            return buildRouteImport(
+            val track = tracks[trackLegs.indexOfFirst { it.isNotEmpty() }]
+            return buildSegmentedRouteImport(
                 fileName = fileName,
-                points = trackPoints,
-                metadata = tracks.firstOrNull().kmlRouteMetadata(document),
-            )
+                legs = trackLegs,
+                metadata = track.kmlRouteMetadata(document),
+                pauseIntervals = track.ancestorByLocalName("Placemark")
+                    ?.directChildElement("ExtendedData").openVitalsPauseIntervals(),
+            ).copy(markers = markers)
         }
 
         val lineStrings = document.elementsByLocalName("LineString")
@@ -66,7 +70,7 @@ internal object KmlRouteParser {
             metadata = lineStrings.firstOrNull().kmlRouteMetadata(document),
             hasRecordedTimestamps = false,
             hasImportedTimeRange = timeRange != null,
-        )
+        ).copy(markers = markers)
     }
 }
 

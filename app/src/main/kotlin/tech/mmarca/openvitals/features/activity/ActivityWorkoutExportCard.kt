@@ -48,6 +48,9 @@ internal fun WorkoutExportCard(
     onSaveRouteAsFit: (() -> Unit)? = null,
     onShareRouteAsFit: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onSaveRouteAsKml: (() -> Unit)? = null,
+    onShareRouteAsKml: (() -> Unit)? = null,
+    onShareImage: (() -> Unit)? = null,
 ) {
     val hasRouteFormats = onSaveRouteAsGpx != null && onSaveRouteAsKmz != null &&
         onShareRouteAsGpx != null && onShareRouteAsKmz != null &&
@@ -74,6 +77,15 @@ internal fun WorkoutExportCard(
                 onShare = checkNotNull(onShareRouteAsGpx),
             )
             ExportRowDivider()
+            if (onSaveRouteAsKml != null && onShareRouteAsKml != null) {
+                WorkoutFormatRow(
+                    saveLabel = stringResource(R.string.activity_route_export_kml),
+                    shareLabel = stringResource(R.string.activity_route_share_kml),
+                    onSave = onSaveRouteAsKml,
+                    onShare = onShareRouteAsKml,
+                )
+                ExportRowDivider()
+            }
             WorkoutFormatRow(
                 saveLabel = stringResource(R.string.activity_route_export_kmz),
                 shareLabel = stringResource(R.string.activity_route_share_kmz),
@@ -110,6 +122,12 @@ internal fun WorkoutExportCard(
             onSave = onSaveAsFit,
             onShare = onShareAsFit,
         )
+        if (onShareImage != null) {
+            Spacer(Modifier.height(Spacing.md))
+            OpenVitalsOutlinedButton(onClick = onShareImage, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.workout_share_image_title))
+            }
+        }
     }
 }
 

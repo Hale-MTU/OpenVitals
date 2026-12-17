@@ -3,12 +3,15 @@ package tech.mmarca.openvitals.features.activity
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import java.io.ByteArrayOutputStream
 import java.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import tech.mmarca.healthcalculations.model.ActivityCadenceKind
+import tech.mmarca.healthcalculations.model.ActivityCadenceSample
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseRouteData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
@@ -16,6 +19,9 @@ import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.SpeedSample
 import tech.mmarca.healthcalculations.model.withSampleBackfilledMetrics
+import tech.mmarca.openvitals.core.geo.RouteGap
+import tech.mmarca.openvitals.core.geo.WorkoutRouteGapUnconfirmed
+import tech.mmarca.openvitals.core.geo.WorkoutRouteSnapshot
 import tech.mmarca.openvitals.core.performance.DefaultDispatcherProvider
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
@@ -68,8 +74,18 @@ class ActivityWorkoutFitFileTest {
     }
 
     @Test
+    fun `unknown route breaks refuse the FIT export instead of delivering a routeless file`() = runTest {
+        val unresolved = workout().copy(isOwnEntry = true, clientRecordId = "client-id")
+        coEvery { activityRepository.loadWorkoutSnapshot(unresolved.id) } returns WorkoutRouteSnapshot(unresolved, null)
+
+        val failure = runCatching { file.bytes(unresolved.id, withRoute = true) }.exceptionOrNull()
+
+        assertThat(failure).isInstanceOf(WorkoutRouteGapUnconfirmed::class.java)
+    }
+
+    @Test
     fun `an id no workout has gives no file`() = runTest {
-        coEvery { activityRepository.loadWorkout("gone") } returns null
+        coEvery { activityRepository.loadWorkoutSnapshot("gone") } returns null
 
         assertThat(file.bytes("gone", withRoute = true)).isNull()
     }
@@ -84,23 +100,28 @@ class ActivityWorkoutFitFileTest {
         }
     }
 
-    private fun serve(workout: ExerciseData) {
-        coEvery { activityRepository.loadWorkout("activity-1") } returns workout
+    private fun serve(workout: ExerciseData, gaps: List<RouteGap> = emptyList()) {
+        coEvery { activityRepository.loadWorkoutSnapshot(workout.id) } returns WorkoutRouteSnapshot(workout, gaps)
+        coEvery { activityRepository.routeGapsFor(workout) } returns gaps
         coEvery { heartRepository.loadHeartRateSamples(start, end) } returns heartRate
         coEvery { activityRepository.loadSpeedSamples(start, end) } returns speed
         coEvery { activityRepository.loadActivityCadenceSamples(start, end) } returns emptyList()
         coEvery { activityRepository.loadPowerSamples(start, end) } returns power
     }
 
-    private fun export(workout: ExerciseData, format: ActivityWorkoutExportFormat): ByteArray =
+    private fun export(
+        workout: ExerciseData,
+        format: ActivityWorkoutExportFormat,
+        series: ActivityWorkoutSeries = ActivityWorkoutSeries(heartRate = heartRate, speed = speed, power = power),
+    ): ByteArray =
         ByteArrayOutputStream().also { output ->
             writeActivityWorkoutExport(
                 workout = workout.withSampleBackfilledMetrics(
-                    heartRateSamples = heartRate,
-                    speedSamples = speed,
-                    cadenceSamples = emptyList(),
+                    heartRateSamples = series.heartRate,
+                    speedSamples = series.speed,
+                    cadenceSamples = series.cadence,
                 ),
-                series = ActivityWorkoutSeries(heartRate, speed, emptyList(), power),
+                series = series,
                 format = format,
                 output = output,
             )

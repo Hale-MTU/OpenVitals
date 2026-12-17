@@ -89,7 +89,9 @@ class HealthConnectManager @Inject constructor(
     private val availabilityService = access.availabilityService
     private val permissionService = access.permissionService
     private val readerSupport = access.readerSupport
-    private val activityReader = ActivityHealthReader(readerSupport, context.packageName)
+    internal val workoutRouteGapStore = access.workoutRouteGapStore
+    private val activityReader = ActivityHealthReader(readerSupport, context.packageName, workoutRouteGapStore)
+    internal val workoutRouteGapReader = WorkoutRouteGapHealthReader(readerSupport, context.packageName, workoutRouteGapStore)
     private val hydrationReader = HydrationHealthReader(readerSupport, context.packageName)
     private val sleepReader = SleepHealthReader(readerSupport)
     private val sleepEntries = SleepEntryStore(readerSupport, context.packageName)
@@ -325,7 +327,7 @@ class HealthConnectManager @Inject constructor(
         includeStepsCadence: Boolean,
         includeCyclingCadence: Boolean,
         includeHeartRate: Boolean = false,
-    ): ExerciseData? =
+    ) =
         activityReader.readExerciseSession(
             id = id,
             includeSteps = includeSteps,
@@ -375,9 +377,7 @@ class HealthConnectManager @Inject constructor(
         withSyncEnabled { activityReader.updateActivityEntry(id, request, withRouteSpeed) }
 
     suspend fun readOwnActivityMetrics(id: String) = activityReader.readOwnActivityMetrics(id)
-
-    suspend fun deleteActivityEntry(id: String) =
-        withSyncEnabled { activityReader.deleteActivityEntry(id) }
+    suspend fun deleteActivityEntry(id: String): String? = withSyncEnabled { activityReader.deleteActivityEntry(id) }
 
     suspend fun readSleepSession(date: LocalDate): SleepData? =
         sleepReader.readSleepSession(date)

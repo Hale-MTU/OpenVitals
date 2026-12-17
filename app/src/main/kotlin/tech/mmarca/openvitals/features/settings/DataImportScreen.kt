@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.settings
 
+import android.content.Context
+import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -66,7 +68,7 @@ fun DataImportScreen(
     val copyFailed = stringResource(R.string.report_copy_failed)
 
     // A bulk import that is still running must not be walked away from by accident.
-    ConfirmLeaveWhileImporting(importing = state.isImportingRouteFiles || state.isScanningFitFolder)
+    ConfirmLeaveWhileImporting(importing = state.isImportingRouteFiles || state.isScanningFitFolder || state.isPreparingGpxImport)
 
     fun copyImportText(text: String, message: String) {
         coroutineScope.launch {
@@ -116,6 +118,9 @@ fun DataImportScreen(
         contract = ActivityResultContracts.OpenMultipleDocuments(),
     ) { uris -> if (uris.isNotEmpty()) viewModel.importRouteFiles(uris) }
 
+    val gpxFolderPicker = rememberLauncherForActivityResult(LocalGpxFolder) { uri -> uri?.let(viewModel::importGpxFolder) }
+    val gpxZipPicker = rememberLauncherForActivityResult(LocalGpxZip) { uri -> uri?.let(viewModel::importGpxZip) }
+
     val reportSaver = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/plain"),
     ) { uri ->
@@ -152,6 +157,8 @@ fun DataImportScreen(
         onPickRouteFiles = { routeFilesPicker.launch(RouteImportMimeTypes) },
         onPickFitFile = { fitFilePicker.launch(FitImportMimeTypes) },
         onPickFitFolder = { fitFolderPicker.launch(null) },
+        onPickGpxFolder = { gpxFolderPicker.launch(null) },
+        onPickGpxZip = { gpxZipPicker.launch(arrayOf("application/zip", "application/octet-stream")) },
         onOpenCsvImport = onOpenCsvImport,
         onOpenReportExport = onOpenReportExport,
         onOpenMedicalImport = { onOpenMedicalImport(null) },
@@ -179,6 +186,8 @@ data class DataImportActions(
     val onPickRouteFiles: () -> Unit,
     val onPickFitFile: () -> Unit,
     val onPickFitFolder: () -> Unit,
+    val onPickGpxFolder: () -> Unit,
+    val onPickGpxZip: () -> Unit,
     val onOpenCsvImport: () -> Unit,
     val onOpenReportExport: () -> Unit,
     val onOpenMedicalImport: () -> Unit = {},
@@ -236,7 +245,7 @@ private fun LazyListScope.dataImportCards(
             importPermissions = state.routeImportWritePermissions,
             grantedPermissions = state.grantedPermissions,
             // One bulk importer serves both cards; each shows only its own run.
-            isImporting = state.isImportingRouteFiles,
+            isImporting = state.isImportingRouteFiles || state.isPreparingGpxImport || state.isScanningFitFolder,
             progress = state.routeImportProgress.takeIf { state.routeImportSource == RouteBulkImportSource.ROUTE_FILES },
             result = state.routeImportResult.takeIf { state.routeImportSource == RouteBulkImportSource.ROUTE_FILES },
             error = state.routeImportError.takeIf { state.routeImportSource == RouteBulkImportSource.ROUTE_FILES },
@@ -245,6 +254,10 @@ private fun LazyListScope.dataImportCards(
             },
             onImportSingle = actions.onPickRouteFile,
             onImportBulk = actions.onPickRouteFiles,
+            onImportGpxFolder = actions.onPickGpxFolder,
+            onImportGpxZip = actions.onPickGpxZip,
+            gpxPreparationMessage = state.gpxPreparationMessage,
+            gpxFolderTruncatedAt = state.gpxFolderTruncatedAt,
             modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
         )
     }
@@ -258,7 +271,7 @@ private fun LazyListScope.dataImportCards(
             folderHadNoFitFiles = state.fitFolderHadNoFitFiles,
             truncatedAt = state.fitFolderTruncatedAt,
             scanError = state.fitFolderScanError,
-            isImporting = state.isImportingRouteFiles,
+            isImporting = state.isImportingRouteFiles || state.isPreparingGpxImport || state.isScanningFitFolder,
             progress = state.routeImportProgress.takeIf { state.routeImportSource == RouteBulkImportSource.FIT_FOLDER },
             result = state.routeImportResult.takeIf { state.routeImportSource == RouteBulkImportSource.FIT_FOLDER },
             error = state.routeImportError.takeIf { state.routeImportSource == RouteBulkImportSource.FIT_FOLDER },
@@ -305,4 +318,14 @@ private fun LazyListScope.dataImportCards(
             modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
         )
     }
+}
+
+private object LocalGpxFolder : ActivityResultContracts.OpenDocumentTree() {
+    override fun createIntent(context: Context, input: android.net.Uri?): Intent =
+        super.createIntent(context, input).putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+}
+
+private object LocalGpxZip : ActivityResultContracts.OpenDocument() {
+    override fun createIntent(context: Context, input: Array<String>): Intent =
+        super.createIntent(context, input).putExtra(Intent.EXTRA_LOCAL_ONLY, true)
 }

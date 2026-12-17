@@ -27,6 +27,7 @@ import tech.mmarca.openvitals.domain.model.DailyNutrition
 import tech.mmarca.healthcalculations.model.DailySteps
 import tech.mmarca.healthcalculations.model.CaloriesBurnedSource
 import tech.mmarca.healthcalculations.model.ExerciseData
+import tech.mmarca.healthcalculations.model.ExerciseRouteData
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
 import tech.mmarca.openvitals.domain.model.PlannedExerciseData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseWriteRequest
@@ -35,19 +36,32 @@ import tech.mmarca.openvitals.domain.query.ActivityPeriodData
 import tech.mmarca.healthcalculations.model.SpeedSample
 import tech.mmarca.openvitals.core.period.PeriodLoadQuery
 import tech.mmarca.openvitals.core.period.TimeRange
+import tech.mmarca.openvitals.core.presentation.isPermissionFailure
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.CoMapsNavigationRepository
 import tech.mmarca.openvitals.data.repository.contract.SessionDistancePreferences
-import tech.mmarca.healthcalculations.model.withRouteDistance
+import tech.mmarca.openvitals.core.geo.RouteGap
+import tech.mmarca.openvitals.core.geo.WorkoutRouteGapChoice
+import tech.mmarca.openvitals.core.geo.WorkoutRouteGapRecovery
+import tech.mmarca.openvitals.core.geo.WorkoutRouteSnapshot
+import tech.mmarca.openvitals.core.geo.withPauseAwareRouteMetrics
 import tech.mmarca.openvitals.healthconnect.HealthConnectManager
+import tech.mmarca.openvitals.healthconnect.HistoryReadWindowDays
 import tech.mmarca.openvitals.healthconnect.historyReadStart
+import tech.mmarca.openvitals.healthconnect.withStrictHealthConnectReads
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 @Singleton
 class ActivityRepositoryImpl @Inject constructor(
@@ -89,6 +103,8 @@ class ActivityRepositoryImpl @Inject constructor(
     private val writeSpeedPermission = HealthPermission.getWritePermission(SpeedRecord::class)
     private val writeStepsCadencePermission = HealthPermission.getWritePermission(StepsCadenceRecord::class)
     private val writeCyclingCadencePermission = HealthPermission.getWritePermission(CyclingPedalingCadenceRecord::class)
+    private val activityDeleteMutex = Mutex()
+    private val pendingActivityCleanup = mutableMapOf<String, String?>()
     private val writeExerciseRoutePermission = HealthPermission.PERMISSION_WRITE_EXERCISE_ROUTE
     private val writeFloorsPermission = HealthPermission.getWritePermission(FloorsClimbedRecord::class)
     private val writeWheelchairPushesPermission = HealthPermission.getWritePermission(WheelchairPushesRecord::class)
@@ -289,6 +305,19 @@ class ActivityRepositoryImpl @Inject constructor(
         return loadWorkouts(start, end, granted)
     }
 
+    override suspend fun loadWorkoutExportHistory(): List<ExerciseData> = withStrictHealthConnectReads {
+        val granted = grantedPermissionsIfAvailable()
+        if (readExercisePermission !in granted) throw SecurityException()
+        val end = Instant.ofEpochMilli(Long.MAX_VALUE)
+        try {
+            hc.readExerciseSessions(Instant.ofEpochMilli(Long.MIN_VALUE), end)
+        } catch (error: Exception) {
+            if (!error.isPermissionFailure() || HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in granted) throw error
+            // Standalone providers may refuse a broad query rather than clipping it at the history boundary.
+            hc.readExerciseSessions(Instant.now().minus(HistoryReadWindowDays, ChronoUnit.DAYS), end)
+        }
+    }
+
     override suspend fun loadWorkoutsWithMetrics(start: LocalDate, end: LocalDate): List<ExerciseData> {
         val granted = grantedPermissionsIfAvailable()
         return loadWorkoutsWithMetrics(start, end, granted)
@@ -329,10 +358,23 @@ class ActivityRepositoryImpl @Inject constructor(
         ).map { it.withPreferredDistance() }
     }
 
-    private fun ExerciseData.withPreferredDistance(): ExerciseData =
-        if (sessionDistancePreferences?.preferRouteDistance == true) withRouteDistance() else this
+    private suspend fun ExerciseData.withPreferredDistance(): ExerciseData {
+        if (sessionDistancePreferences?.preferRouteDistance != true) return this
+        val gaps = routeGapsFor(this) ?: return copy(route = ExerciseRouteData())
+        return withPauseAwareRouteMetrics(preferRouteDistance = true, routeGaps = gaps)
+    }
 
-    override suspend fun loadWorkout(id: String): ExerciseData? {
+    override suspend fun routeGapsFor(workout: ExerciseData): List<RouteGap>? =
+        if (workout.isOwnEntry && workout.clientRecordId != null) {
+            withContext(Dispatchers.IO) { hc.workoutRouteGapStore.gapsForOrNull(workout) }
+        } else emptyList()
+
+    override suspend fun routeGapRecovery(id: String) = hc.workoutRouteGapReader.recoveryOptions(id)
+
+    override suspend fun confirmRouteGapRecovery(recovery: WorkoutRouteGapRecovery, choice: WorkoutRouteGapChoice) =
+        hc.workoutRouteGapReader.confirmRecovery(recovery, choice)
+
+    override suspend fun loadWorkoutSnapshot(id: String): WorkoutRouteSnapshot? {
         val granted = grantedPermissionsIfAvailable()
         if (readExercisePermission !in granted) {
             Log.w(TAG, "Skipping loadWorkout missingCount=1")
@@ -353,13 +395,19 @@ class ActivityRepositoryImpl @Inject constructor(
             includeStepsCadence = readStepsCadencePermission in granted,
             includeCyclingCadence = readCyclingCadencePermission in granted,
             includeHeartRate = readHeartRatePermission in granted,
-        )?.withPreferredDistance()
+        )?.let { snapshot ->
+            val gaps = snapshot.routeGaps
+            if (gaps != null && sessionDistancePreferences?.preferRouteDistance == true) {
+                snapshot.copy(workout = snapshot.workout.withPauseAwareRouteMetrics(preferRouteDistance = true, routeGaps = gaps))
+            } else snapshot
+        }
     }
 
-    override suspend fun loadWorkoutForEdit(id: String): ExerciseData? {
-        val workout = loadWorkout(id) ?: return null
+    override suspend fun loadWorkoutForEdit(id: String): WorkoutRouteSnapshot? {
+        val snapshot = loadWorkoutSnapshot(id) ?: return null
+        val workout = snapshot.workout
         val own = hc.readOwnActivityMetrics(id)
-        return workout.copy(
+        val workoutWithOwnMetrics = workout.copy(
             steps = own.steps,
             totalDistanceMeters = own.distanceMeters,
             elevationGainedMeters = own.elevationGainedMeters,
@@ -371,6 +419,7 @@ class ActivityRepositoryImpl @Inject constructor(
                 CaloriesBurnedSource.NO_DATA
             },
         )
+        return snapshot.copy(workout = workoutWithOwnMetrics)
     }
 
     override suspend fun loadSpeedSamples(start: Instant, end: Instant): List<SpeedSample> {
@@ -631,14 +680,25 @@ class ActivityRepositoryImpl @Inject constructor(
         hc.updateActivityEntry(id, request, withRouteSpeed = writeSpeedPermission in granted)
     }
 
-    override suspend fun deleteActivityEntry(id: String) {
-        val granted = grantedPermissionsIfAvailable()
-        if (writeExercisePermission !in granted) {
-            Log.w(TAG, "Skipping deleteActivityEntry missingCount=1")
-            throw SecurityException("Missing Health Connect activity write permission.")
+    override suspend fun deleteActivityEntry(id: String): Unit = activityDeleteMutex.withLock {
+        withContext(NonCancellable) {
+            if (id !in pendingActivityCleanup) {
+                val granted = grantedPermissionsIfAvailable()
+                if (writeExercisePermission !in granted) {
+                    Log.w(TAG, "Skipping deleteActivityEntry missingCount=1")
+                    throw SecurityException("Missing Health Connect activity write permission.")
+                }
+                // The workout can no longer be read from Health Connect if only local cleanup failed.
+                pendingActivityCleanup[id] = hc.deleteActivityEntry(id)
+            }
+            val clientId = pendingActivityCleanup[id]
+            if (clientId != null) withContext(Dispatchers.IO) {
+                hc.workoutRouteGapStore.store(mapOf(clientId to emptyList()))
+            }
+            markerRepository?.deleteMarkersForActivity(id, clientId)
+            coMapsNavigationRepository?.deleteSamples(id)
+            if (clientId != null) coMapsNavigationRepository?.deleteSamples(clientId)
+            pendingActivityCleanup -= id
         }
-        hc.deleteActivityEntry(id)
-        markerRepository?.deleteMarkersForActivity(id)
-        coMapsNavigationRepository?.deleteSamples(id)
     }
 }

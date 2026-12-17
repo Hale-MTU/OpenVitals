@@ -5,6 +5,7 @@ import androidx.health.connect.client.records.Record
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import tech.mmarca.openvitals.core.geo.RouteGap
 import tech.mmarca.openvitals.data.mirror.aggregate.MirrorAggregates
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
 import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
@@ -45,6 +46,7 @@ internal class MirrorOutbox(
     private val database: HealthMirrorDatabase,
     private val support: HealthConnectReaderSupport,
     private val aggregates: MirrorAggregates? = null,
+    private val routeGaps: (String) -> List<RouteGap> = { emptyList() },
 ) {
     private val outbox = database.outboxDao()
     private val records = database.recordDao()
@@ -136,7 +138,17 @@ internal class MirrorOutbox(
                 if (HealthConnectRateLimitBackoff.isRateLimitFailure(failure)) throw Stop()
                 if (failure is SecurityException) return Outcome.Permission
                 val (limit, was) = OversizedRouteShrinker.recordSizeOverrun(failure) ?: return Outcome.Refused
-                current = OversizedRouteShrinker.shrink(current, limit, was) ?: return Outcome.Refused
+                val gaps = try {
+                    current.filterIsInstance<ExerciseSessionRecord>().mapNotNull { it.metadata.clientRecordId }
+                        .associateWith(routeGaps)
+                } catch (_: IllegalStateException) {
+                    return Outcome.Refused
+                } catch (_: IllegalArgumentException) {
+                    return Outcome.Refused
+                } catch (_: ClassCastException) {
+                    return Outcome.Refused
+                }
+                current = OversizedRouteShrinker.shrink(current, limit, was, gaps) ?: return Outcome.Refused
             }
         }
         return Outcome.Refused

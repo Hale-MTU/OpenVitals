@@ -134,7 +134,7 @@ They are asked for in one request, only inside the medical records area, and nev
 - `android.permission.HIGH_SAMPLING_RATE_SENSORS`: supports higher-rate sensor access for activity recording on devices that expose it.
 - `android.permission.POST_NOTIFICATIONS`: used for activity recording, Apple Health import progress, phone-to-phone sync progress, and reminder notifications.
 - `android.permission.RECEIVE_BOOT_COMPLETED`: used to reschedule reminders after reboot or app update.
-- `android.permission.CAMERA`: used only to scan the QR code of a SMART Health Card in the medical records import. Requested when the user taps Scan a QR code. Each frame is read on the device and dropped; none is saved or sent. A photo of the code can be picked instead.
+- `android.permission.CAMERA`: requested when you tap **Scan a QR code** for a SMART Health Card or **Take photo** on a workout marker. Scanner frames are read on the device and dropped. Marker capture opens the system camera and keeps a resized, metadata-free copy if you accept the photo. Choosing an existing photo does not need camera access.
 
 ## Bluetooth Permissions
 

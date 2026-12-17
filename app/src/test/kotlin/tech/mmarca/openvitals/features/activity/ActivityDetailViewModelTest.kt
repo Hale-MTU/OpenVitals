@@ -1,15 +1,16 @@
 package tech.mmarca.openvitals.features.activity
 
 import kotlinx.coroutines.flow.MutableSharedFlow
-import tech.mmarca.healthcalculations.model.ExerciseRouteData
-import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
 import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
 import tech.mmarca.openvitals.navigation.ACTIVITY_DETAIL_ID_ARG
 import tech.mmarca.openvitals.data.repository.contract.FakePreferences
 import androidx.lifecycle.SavedStateHandle
 import androidx.health.connect.client.records.ExerciseSegment
+import tech.mmarca.openvitals.core.geo.RouteGap
+import tech.mmarca.openvitals.core.geo.WorkoutRouteSnapshot
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.data.repository.ActivityMarkerRepository
+import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.VitalsRepository
@@ -18,6 +19,9 @@ import tech.mmarca.healthcalculations.insights.SplitSource
 import tech.mmarca.healthcalculations.model.ActivityCadenceKind
 import tech.mmarca.healthcalculations.model.ActivityCadenceSample
 import tech.mmarca.healthcalculations.model.ExerciseData
+import tech.mmarca.healthcalculations.model.ExerciseRouteData
+import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
+import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
 import tech.mmarca.healthcalculations.model.ExerciseSegmentData
 import tech.mmarca.healthcalculations.insights.HeartRateZones
 import tech.mmarca.healthcalculations.model.HeartRateSample
@@ -35,6 +39,10 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -51,7 +59,7 @@ class ActivityDetailViewModelTest {
     @Test fun `initial load fetches selected activity`() = runTest {
         val workout = workout(id = "activity-1")
         val repo = mockk<ActivityRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         stubMetricSamples(repo)
 
         val vm = activityDetailViewModel(repo, "activity-1")
@@ -59,7 +67,45 @@ class ActivityDetailViewModelTest {
         assertFalse(vm.uiState.value.isLoading)
         assertEquals(workout, vm.uiState.value.workout)
         assertNull(vm.uiState.value.error)
-        coVerify(exactly = 1) { repo.loadWorkout("activity-1") }
+        coVerify(exactly = 1) { repo.loadWorkoutSnapshot("activity-1") }
+    }
+
+    @Test fun `detail keeps a withheld snapshot when pending clears and reloads the confirmed route`() = runTest {
+        val start = Instant.EPOCH
+        val route = ExerciseRouteData(ExerciseRouteStatus.DATA, listOf(
+            ExerciseRoutePoint(start, 40.0, -3.0, null, null, null),
+            ExerciseRoutePoint(start.plusSeconds(60), 41.0, -3.0, null, null, null),
+        ))
+        val workout = workout(id = "pending", isOwnEntry = true).copy(clientRecordId = "client", route = route)
+        val repo = mockk<ActivityRepository>()
+        val gap = RouteGap(start, start.plusSeconds(60))
+        val withheld = workout.copy(route = ExerciseRouteData())
+        coEvery { repo.loadWorkoutSnapshot(workout.id) } returnsMany listOf(
+            withheld.snapshot(null), workout.snapshot(listOf(gap)),
+        )
+        // The writer has already committed by the time a separate lookup could see the sidecar.
+        coEvery { repo.routeGapsFor(any()) } returns emptyList()
+        stubMetricSamples(repo)
+        coEvery { repo.loadSpeedSamples(any(), any()) } returns listOf(
+            SpeedSample(start, 2.0, "test"), SpeedSample(start.plusSeconds(60), 3.0, "test"),
+        )
+        val vm = activityDetailViewModel(repo, workout.id)
+        val state = vm.uiState.first { !it.isLoading }
+
+        assertEquals(workout.title, state.workout?.title)
+        assertEquals(workout.durationMs, state.workout?.durationMs)
+        assertNull(state.error)
+        assertNull(state.routeGaps)
+        assertNull(state.workout?.totalDistanceMeters)
+        assertTrue(state.workout?.route?.points.orEmpty().isEmpty())
+        assertEquals(2, state.speedSamples.size)
+        assertFalse(state.splits.isNotEmpty)
+        coVerify(exactly = 0) { repo.routeGapsFor(any()) }
+
+        vm.refreshRouteGapState()
+        val confirmed = vm.uiState.first { !it.isLoading && it.routeGaps != null }
+        assertEquals(listOf(gap), confirmed.routeGaps)
+        assertEquals(route.points, confirmed.workout?.route?.points)
     }
 
     @Test fun `a route that was held back is shown once the copy has it`() = runTest {
@@ -68,7 +114,7 @@ class ActivityDetailViewModelTest {
         val withRoute = workout.copy(route = ExerciseRouteData(status = ExerciseRouteStatus.DATA))
         val repo = mockk<ActivityRepository>()
         stubMetricSamples(repo)
-        coEvery { repo.loadWorkout("activity-1") } returnsMany listOf(heldBack, withRoute)
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returnsMany listOf(heldBack.snapshot(), withRoute.snapshot())
         val pulls = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
         val viewModel = activityDetailViewModel(repo, "activity-1", mirrorSync = mockk { every { dataChanged } returns pulls })
         assertEquals(ExerciseRouteStatus.CONSENT_REQUIRED, viewModel.uiState.value.workout?.route?.status)
@@ -78,7 +124,7 @@ class ActivityDetailViewModelTest {
         pulls.emit(Unit)
 
         assertEquals(ExerciseRouteStatus.DATA, viewModel.uiState.value.workout?.route?.status)
-        coVerify(exactly = 2) { repo.loadWorkout("activity-1") }
+        coVerify(exactly = 2) { repo.loadWorkoutSnapshot("activity-1") }
     }
 
     @Test fun `initial load backfills missing averages from samples`() = runTest {
@@ -99,7 +145,7 @@ class ActivityDetailViewModelTest {
             ActivityCadenceSample(workout.startTime, 80.0, ActivityCadenceKind.CYCLING, "test"),
             ActivityCadenceSample(workout.startTime.plusSeconds(60), 100.0, ActivityCadenceKind.CYCLING, "test"),
         )
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         coEvery { heartRepo.loadHeartRateSamples(workout.startTime, workout.endTime) } returns heartSamples
         coEvery { repo.loadSpeedSamples(workout.startTime, workout.endTime) } returns speedSamples
         coEvery { repo.loadActivityCadenceSamples(workout.startTime, workout.endTime) } returns cadenceSamples
@@ -125,7 +171,7 @@ class ActivityDetailViewModelTest {
             PowerSample(workout.startTime, 0.0),
             PowerSample(workout.startTime.plusSeconds(1), 245.0),
         )
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         stubMetricSamples(repo)
         coEvery { repo.loadPowerSamples(workout.startTime, workout.endTime) } returns power
 
@@ -138,7 +184,7 @@ class ActivityDetailViewModelTest {
         val workout = workout(id = "activity-1")
         val repo = mockk<ActivityRepository>()
         val heartRepo = mockk<HeartRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         stubMetricSamples(repo)
         coEvery { heartRepo.loadHeartRateSamples(workout.startTime, workout.endTime) } returns listOf(
             HeartRateSample(workout.startTime, 150L, "test"),
@@ -159,7 +205,7 @@ class ActivityDetailViewModelTest {
         val workout = workout(id = "activity-1")
         val repo = mockk<ActivityRepository>()
         val heartRepo = mockk<HeartRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         stubMetricSamples(repo)
         coEvery { heartRepo.loadHeartRateSamples(workout.startTime, workout.endTime) } returns listOf(
             HeartRateSample(workout.startTime, 150L, "test"),
@@ -182,7 +228,7 @@ class ActivityDetailViewModelTest {
         val workout = workout(id = "activity-1")
         val repo = mockk<ActivityRepository>()
         val heartRepo = mockk<HeartRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         stubMetricSamples(repo)
         coEvery { heartRepo.loadHeartRateSamples(workout.startTime, workout.endTime) } returns listOf(
             HeartRateSample(workout.startTime, 150L, "test"),
@@ -208,7 +254,7 @@ class ActivityDetailViewModelTest {
         val workout = workout(id = "activity-1")
         val repo = mockk<ActivityRepository>()
         val heartRepo = mockk<HeartRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         stubMetricSamples(repo)
         coEvery { heartRepo.loadHeartRateSamples(workout.startTime, workout.endTime) } returns listOf(
             HeartRateSample(workout.startTime, 150L, "test"),
@@ -222,7 +268,7 @@ class ActivityDetailViewModelTest {
 
     @Test fun `missing activity sets not found error`() = runTest {
         val repo = mockk<ActivityRepository>()
-        coEvery { repo.loadWorkout("missing") } returns null
+        coEvery { repo.loadWorkoutSnapshot("missing") } returns null
 
         val vm = activityDetailViewModel(repo, "missing")
 
@@ -238,12 +284,12 @@ class ActivityDetailViewModelTest {
 
         assertFalse(vm.uiState.value.isLoading)
         assertEquals(ScreenError.MissingArgument, vm.uiState.value.error)
-        coVerify(exactly = 0) { repo.loadWorkout(any()) }
+        coVerify(exactly = 0) { repo.loadWorkoutSnapshot(any()) }
     }
 
     @Test fun `load failure sets error and clears loading`() = runTest {
         val repo = mockk<ActivityRepository>()
-        coEvery { repo.loadWorkout("activity-1") } throws RuntimeException("timeout")
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } throws RuntimeException("timeout")
         stubMetricSamples(repo)
 
         val vm = activityDetailViewModel(repo, "activity-1")
@@ -256,7 +302,7 @@ class ActivityDetailViewModelTest {
     @Test fun `deleteActivity deletes OpenVitals activity and reports completion`() = runTest {
         val workout = workout(id = "activity-1", isOwnEntry = true)
         val repo = mockk<ActivityRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         coEvery { repo.deleteActivityEntry("activity-1") } returns Unit
         stubMetricSamples(repo)
         val vm = activityDetailViewModel(repo, "activity-1")
@@ -273,7 +319,7 @@ class ActivityDetailViewModelTest {
     @Test fun `keeps the screen and records the error when the delete fails`() = runTest {
         val workout = workout(id = "activity-1", isOwnEntry = true)
         val repo = mockk<ActivityRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         coEvery { repo.deleteActivityEntry("activity-1") } throws
             IllegalStateException("the write was rejected")
         stubMetricSamples(repo)
@@ -292,7 +338,7 @@ class ActivityDetailViewModelTest {
     @Test fun `deleteActivity ignores workout not created by OpenVitals`() = runTest {
         val workout = workout(id = "activity-1", isOwnEntry = false)
         val repo = mockk<ActivityRepository>(relaxed = true)
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         stubMetricSamples(repo)
         val vm = activityDetailViewModel(repo, "activity-1")
 
@@ -305,7 +351,7 @@ class ActivityDetailViewModelTest {
     @Test fun `load cuts splits at the preferred distance`() = runTest {
         val workout = workout(id = "activity-1", totalDistanceMeters = 3_000.0)
         val repo = mockk<ActivityRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         stubMetricSamples(repo)
 
         val vm = activityDetailViewModel(
@@ -327,7 +373,7 @@ class ActivityDetailViewModelTest {
     @Test fun `split distance preference change re-cuts splits without reloading`() = runTest {
         val workout = workout(id = "activity-1", totalDistanceMeters = 3_000.0)
         val repo = mockk<ActivityRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         stubMetricSamples(repo)
         val preferences = FakePreferences(initialSplitDistanceMeters = 1_000.0)
         val vm = activityDetailViewModel(repo, "activity-1", preferences = preferences)
@@ -338,7 +384,7 @@ class ActivityDetailViewModelTest {
         assertEquals(6, vm.uiState.value.splits.splits.size)
         assertEquals(500.0, vm.uiState.value.splitDistanceMeters, 0.001)
         // A preference change is a state update, not a Health Connect reload.
-        coVerify(exactly = 1) { repo.loadWorkout("activity-1") }
+        coVerify(exactly = 1) { repo.loadWorkoutSnapshot("activity-1") }
     }
 
     @Test fun `the comparison reads in full only the earlier workouts of the type`() = runTest {
@@ -351,7 +397,7 @@ class ActivityDetailViewModelTest {
         val ride = workout(id = "ride", totalDistanceMeters = 10_000.0)
             .copy(exerciseType = 8, startTime = Instant.EPOCH.minus(Duration.ofDays(2)))
         val repo = mockk<ActivityRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns open
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns open.snapshot()
         coEvery { repo.loadWorkouts(any(), any()) } returns earlier + ride
         earlier.forEach { coEvery { repo.loadWorkout(it.id) } returns it }
         stubMetricSamples(repo)
@@ -366,7 +412,7 @@ class ActivityDetailViewModelTest {
     @Test fun `the reads that hang on the session run together`() = runTest {
         val repo = mockk<ActivityRepository>()
         val speedRead = CompletableDeferred<List<SpeedSample>>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout(id = "activity-1")
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout(id = "activity-1").snapshot()
         coEvery { repo.loadSpeedSamples(any(), any()) } coAnswers { speedRead.await() }
         coEvery { repo.loadActivityCadenceSamples(any(), any()) } returns emptyList()
 
@@ -384,7 +430,7 @@ class ActivityDetailViewModelTest {
         // It used to leave the load coroutine uncaught, which ends the process.
         val repo = mockk<ActivityRepository>()
         val heartRepo = mockk<HeartRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout(id = "activity-1")
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout(id = "activity-1").snapshot()
         stubMetricSamples(repo)
         coEvery { heartRepo.loadHeartRateSamples(any<Instant>(), any<Instant>()) } throws
             IllegalStateException("rate limited")
@@ -398,7 +444,7 @@ class ActivityDetailViewModelTest {
     @Test fun `a failing cadence read costs the card, not the screen`() = runTest {
         val workout = workout(id = "activity-1", totalDistanceMeters = 3_000.0)
         val repo = mockk<ActivityRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         coEvery { repo.loadSpeedSamples(any(), any()) } returns listOf(
             SpeedSample(workout.startTime, 2.0, "test"),
             SpeedSample(workout.startTime.plusSeconds(60), 4.0, "test"),
@@ -419,7 +465,7 @@ class ActivityDetailViewModelTest {
     @Test fun `a failing speed read degrades to estimated splits instead of blowing up the screen`() = runTest {
         val workout = workout(id = "activity-1", totalDistanceMeters = 3_000.0)
         val repo = mockk<ActivityRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         coEvery { repo.loadActivityCadenceSamples(any(), any()) } returns emptyList()
         coEvery { repo.loadSpeedSamples(any(), any()) } throws
             SecurityException("no speed permission")
@@ -442,7 +488,7 @@ class ActivityDetailViewModelTest {
         val workout = workout(id = "activity-1")
         val repo = mockk<ActivityRepository>()
         val markerRepo = mockk<ActivityMarkerRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         stubMetricSamples(repo)
         every { markerRepo.markersForActivity(any()) } throws
             IllegalStateException("the marker store is corrupt")
@@ -455,6 +501,36 @@ class ActivityDetailViewModelTest {
         assertNull(state.error)
     }
 
+    @Test fun `an older marker refresh never replaces markers loaded by a reload`() = runTest {
+        val workout = workout(id = "activity-1", isOwnEntry = true)
+        val repo = mockk<ActivityRepository>()
+        val markerRepo = mockk<ActivityMarkerRepository>()
+        val old = listOf(ActivityRecordingMarker("marker", Instant.EPOCH, 0.0, 0.0, null, "Old"))
+        val new = old.map { it.copy(name = "New") }
+        coEvery { repo.loadWorkoutSnapshot(workout.id) } returns workout.snapshot()
+        stubMetricSamples(repo)
+        every { markerRepo.markersForActivity(workout.id, null) } returns old
+        coEvery { markerRepo.recoverPhotoFiles() } returns Unit
+        val vm = activityDetailViewModel(repo, workout.id, markerRepository = markerRepo)
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        coEvery { markerRepo.recoverPhotoFiles() } coAnswers {
+            entered.complete(Unit)
+            withContext(NonCancellable) { release.await() }
+        }
+        vm.refreshMarkers()
+        entered.await()
+        every { markerRepo.markersForActivity(workout.id, null) } returns new
+        coEvery { markerRepo.recoverPhotoFiles() } returns Unit
+
+        vm.load()
+        vm.uiState.first { !it.isLoading && it.markers == new }
+        release.complete(Unit)
+        yield()
+
+        assertEquals(new, vm.uiState.value.markers)
+    }
+
     @Test fun `a failed recovery read costs the card, not the screen`() = runTest {
         val workout = workout(
             id = "activity-1",
@@ -464,7 +540,7 @@ class ActivityDetailViewModelTest {
         val sessionSamples = listOf(HeartRateSample(workout.startTime, 120L, "test"))
         val repo = mockk<ActivityRepository>()
         val heartRepo = mockk<HeartRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         stubMetricSamples(repo)
         coEvery {
             heartRepo.loadHeartRateSamples(workout.startTime, workout.endTime)
@@ -487,7 +563,7 @@ class ActivityDetailViewModelTest {
     @Test fun `the VO2 max is the reading closest to the workout's end`() = runTest {
         val workout = workout(id = "activity-1")
         val repo = mockk<ActivityRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         stubMetricSamples(repo)
         val vitals = vitalsWithVo2Max(workout.endTime to 45.0, workout.endTime.plusSeconds(25 * 60) to 41.0)
 
@@ -503,7 +579,7 @@ class ActivityDetailViewModelTest {
             endTime = workout.endTime.plusSeconds(25 * 60),
         )
         val repo = mockk<ActivityRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         stubMetricSamples(repo)
         val vitals = vitalsWithVo2Max(workout.endTime.plusSeconds(25 * 60) to 41.0)
 
@@ -541,6 +617,8 @@ class ActivityDetailViewModelTest {
         savedStateHandle = SavedStateHandle(mapOf(ACTIVITY_DETAIL_ID_ARG to activityId)),
     )
 
+    private fun ExerciseData.snapshot(gaps: List<RouteGap>? = emptyList()) = WorkoutRouteSnapshot(this, gaps)
+
     private fun stubMetricSamples(repo: ActivityRepository) {
         coEvery { repo.loadSpeedSamples(any(), any()) } returns emptyList()
         coEvery { repo.loadActivityCadenceSamples(any(), any()) } returns emptyList()
@@ -575,7 +653,7 @@ class ActivityDetailViewModelTest {
         val readEnd = recoveryStart.plusSeconds(5 * 60 + 30)
         val repo = mockk<ActivityRepository>()
         val heartRepo = mockk<HeartRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         stubMetricSamples(repo)
         coEvery {
             heartRepo.loadHeartRateSamples(workout.startTime, workout.endTime)
@@ -602,7 +680,7 @@ class ActivityDetailViewModelTest {
         val workout = workout(id = "activity-1")
         val repo = mockk<ActivityRepository>()
         val heartRepo = mockk<HeartRepository>()
-        coEvery { repo.loadWorkout("activity-1") } returns workout
+        coEvery { repo.loadWorkoutSnapshot("activity-1") } returns workout.snapshot()
         stubMetricSamples(repo)
         coEvery {
             heartRepo.loadHeartRateSamples(workout.startTime, workout.endTime)

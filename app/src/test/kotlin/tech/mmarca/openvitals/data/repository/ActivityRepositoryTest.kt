@@ -1,15 +1,19 @@
 package tech.mmarca.openvitals.data.repository
 
+import android.content.Context
+import android.content.SharedPreferences
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BasalMetabolicRateRecord
 import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
@@ -19,6 +23,8 @@ import tech.mmarca.healthcalculations.model.ActivityProgressPoint
 import tech.mmarca.healthcalculations.model.DailySteps
 import tech.mmarca.openvitals.core.period.PeriodLoadQuery
 import tech.mmarca.openvitals.core.period.TimeRange
+import tech.mmarca.openvitals.data.local.WorkoutRouteGapStore
+import tech.mmarca.openvitals.data.repository.contract.CoMapsNavigationRepository
 import tech.mmarca.openvitals.domain.model.DailyNutrition
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
 import tech.mmarca.openvitals.healthconnect.HealthConnectManager
@@ -31,6 +37,56 @@ class ActivityRepositoryTest {
     private val activeCaloriesPermission = HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class)
     private val bmrPermission = HealthPermission.getReadPermission(BasalMetabolicRateRecord::class)
     private val historyPermission = HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
+
+    @Test
+    fun `a failed marker removal retries locally without deleting the workout again`() = runTest {
+        val hc = hc(granted = setOf(HealthPermission.getWritePermission(ExerciseSessionRecord::class)))
+        val markerStore = mockk<ActivityMarkerRepository>()
+        coEvery { hc.deleteActivityEntry("workout-id") } returns "client-id"
+        every { hc.workoutRouteGapStore } returns mockk(relaxUnitFun = true)
+        coEvery { markerStore.deleteMarkersForActivity("workout-id", "client-id") } throws IllegalStateException("I/O")
+        val repository = ActivityRepositoryImpl(hc, markerRepository = markerStore)
+
+        assertEquals("I/O", runCatching { repository.deleteActivityEntry("workout-id") }.exceptionOrNull()?.message)
+        coEvery { markerStore.deleteMarkersForActivity("workout-id", "client-id") } returns Unit
+        repository.deleteActivityEntry("workout-id")
+
+        coVerify(exactly = 1) { hc.deleteActivityEntry("workout-id") }
+        coVerify(exactly = 2) { markerStore.deleteMarkersForActivity("workout-id", "client-id") }
+    }
+
+    @Test
+    fun `failed gap cleanup retries the commit and keeps the client ID for marker and photo cleanup`() = runTest {
+        val id = "workout-id"
+        val clientId = "client-id"
+        val hc = hc(granted = setOf(HealthPermission.getWritePermission(ExerciseSessionRecord::class)))
+        val markers = mockk<ActivityMarkerRepository>(relaxUnitFun = true)
+        val navigation = mockk<CoMapsNavigationRepository>(relaxUnitFun = true)
+        val context = mockk<Context>()
+        val prefs = mockk<SharedPreferences>()
+        val editor = mockk<SharedPreferences.Editor>()
+        var cachedGap = true
+        every { context.getSharedPreferences(any(), Context.MODE_PRIVATE) } returns prefs
+        every { prefs.contains(any()) } answers { firstArg<String>() == clientId && cachedGap }
+        every { prefs.edit() } returns editor
+        every { editor.remove(clientId) } answers { cachedGap = false; editor }
+        every { editor.commit() } returnsMany listOf(false, true)
+        every { hc.workoutRouteGapStore } returns WorkoutRouteGapStore(context)
+        coEvery { hc.deleteActivityEntry(id) } returns clientId
+        val repository = ActivityRepositoryImpl(hc, markerRepository = markers, coMapsNavigationRepository = navigation)
+
+        val failure = runCatching { repository.deleteActivityEntry(id) }.exceptionOrNull()
+        assertEquals("Unable to save workout route boundaries.", failure?.message)
+        coVerify(exactly = 0) { markers.deleteMarkersForActivity(any(), any()) }
+        verify(exactly = 0) { navigation.deleteSamples(any()) }
+
+        repository.deleteActivityEntry(id)
+
+        coVerify(exactly = 1) { hc.deleteActivityEntry(id) }
+        verify(exactly = 2) { editor.commit() }
+        coVerify(exactly = 1) { markers.deleteMarkersForActivity(id, clientId) }
+        verify(exactly = 1) { navigation.deleteSamples(id) }
+    }
 
     @Test
     fun `loadDailySteps reads steps when distance permission is missing`() = runTest {

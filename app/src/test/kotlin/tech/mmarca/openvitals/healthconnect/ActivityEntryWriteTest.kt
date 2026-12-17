@@ -515,7 +515,7 @@ class ActivityEntryWriteTest {
             includePower = false,
             includeStepsCadence = false,
             includeCyclingCadence = false,
-        )
+        )?.workout
 
         assertThat(read!!.activeCaloriesKcal).isEqualTo(250.0)
         assertThat(read.totalCaloriesKcal).isEqualTo(290.0)

@@ -15,6 +15,8 @@ import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseRouteData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
+import tech.mmarca.healthcalculations.model.ExerciseSegment
+import tech.mmarca.healthcalculations.model.ExerciseSegmentData
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.SpeedSample
 import tech.mmarca.openvitals.core.fit.FitCrc
@@ -517,6 +519,32 @@ class ActivityWorkoutExportTest {
         assertEquals(activity.timestamp!! + 7200, activity.values[FitActivityLocalTimestamp])
     }
 
+    @Test fun `fit marks pause timing and does not bank distance across the gap`() {
+        val route = listOf(
+            routePoint("2026-05-26T08:40:00Z", 0.0),
+            routePoint("2026-05-26T08:41:00Z", 0.001),
+            routePoint("2026-05-26T09:00:00Z", 0.02),
+            routePoint("2026-05-26T09:01:00Z", 0.021),
+        )
+        val pause = ExerciseSegmentData(
+            Instant.parse("2026-05-26T08:45:00Z"), Instant.parse("2026-05-26T08:55:00Z"),
+            ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE, 0,
+        )
+        val output = ByteArrayOutputStream()
+        writeActivityWorkoutFit(workout().copy(segments = listOf(pause)), ActivityWorkoutSeries(), output, route)
+        val messages = fitMessages(output)
+        val records = messages.filter { it.globalMessageNumber == FitRecord }
+        val events = messages.filter { it.globalMessageNumber == FitEvent }
+
+        assertEquals(listOf(0L, 4L, 0L, 4L), events.map { it.values[FitEventType] })
+        assertTrue(messages.indexOf(events[1]) > messages.indexOf(records[1]))
+        assertTrue(messages.indexOf(events[2]) < messages.indexOf(records[2]))
+        assertEquals(records[1].values.getValue(FitRecordDistance), records[2].values.getValue(FitRecordDistance))
+        val session = messages.single { it.globalMessageNumber == FitSession }
+        assertEquals(3_600_000L, session.values.getValue(FitSessionTotalElapsedTime))
+        assertEquals(3_000_000L, session.values.getValue(FitSessionTotalTimerTime))
+    }
+
     @Test fun `workout export file names use selected format extension`() {
         val tcxName = workout(title = "Morning Run!").workoutExportFileName(ActivityWorkoutExportFormat.TCX)
         val csvName = workout(title = "Morning Run!").workoutExportFileName(ActivityWorkoutExportFormat.CSV)
@@ -606,6 +634,8 @@ class ActivityWorkoutExportTest {
     private companion object {
         // FIT profile numbers the assertions read.
         const val FitSession = 18
+        const val FitSessionTotalElapsedTime = 7
+        const val FitSessionTotalTimerTime = 8
         const val FitLap = 19
         const val FitRecord = 20
         const val FitEvent = 21

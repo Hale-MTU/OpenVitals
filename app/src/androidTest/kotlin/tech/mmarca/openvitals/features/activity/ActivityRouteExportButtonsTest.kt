@@ -14,6 +14,8 @@ import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import tech.mmarca.healthcalculations.model.ExerciseData
+import tech.mmarca.healthcalculations.model.ExerciseSessionRecord
 import tech.mmarca.healthcalculations.model.ExerciseRouteData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
@@ -50,6 +52,15 @@ class ActivityRouteExportButtonsTest {
         composeRule.onNodeWithText(string(R.string.message_no_route_data)).performScrollTo().assertIsDisplayed()
     }
 
+    @Test
+    fun nextRoutePointUpdatesTheAccessibleSelection() {
+        setCard(route = routeWithPoints())
+
+        composeRule.onNodeWithText(string(R.string.chart_next_point)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.saved_route_point_label, "1:00", testUnitFormatter().distance(0.0).text))
+            .performScrollTo().assertIsDisplayed()
+    }
+
     private fun routeWithPoints() = ExerciseRouteData(
         status = ExerciseRouteStatus.DATA,
         points = List(3) { index ->
@@ -65,11 +76,22 @@ class ActivityRouteExportButtonsTest {
     )
 
     private fun setCard(route: ExerciseRouteData, pressed: MutableList<String> = mutableListOf()) {
+        val workout = ExerciseData(
+            id = "synthetic-workout",
+            title = null,
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+            startTime = START,
+            endTime = START.plusSeconds(120),
+            durationMs = 120_000L,
+            source = "test",
+            route = route,
+        )
         composeRule.setContent {
             OpenVitalsTheme {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     RouteCard(
-                        route = route,
+                        workout = workout,
+                        analysis = savedRouteAnalysis(workout, emptyList(), emptyList()),
                         unitFormatter = testUnitFormatter(),
                         dateTimeFormatterProvider = DateTimeFormatterProvider(),
                         onOpenRouteInMap = { pressed += "open" },

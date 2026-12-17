@@ -6,6 +6,7 @@ import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.healthcalculations.model.ActivityPauseInterval
 import tech.mmarca.openvitals.domain.model.BleHeartRateSample
 import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
@@ -71,6 +72,25 @@ class RecordedSessionRangeTest {
         assertEquals(start, request!!.startTime)
         assertEquals(start.plusSeconds(120), request.endTime)
         assertEquals(2, request.bleSamples.heartRateSamples.size)
+    }
+
+    @Test
+    fun `saving a recording finished during a pause keeps the exact interval and session bounds`() {
+        val exactStart = start.plusSeconds(59)
+        val finish = start.plusSeconds(179)
+        val pause = ActivityPauseInterval(start.plusSeconds(91), finish)
+        val state = recorded(BleRecordingSampleBuffer()).copy(
+            recordedPauseIntervals = listOf(pause),
+            recordedActivityTiming = RecordedActivityTiming(exactStart, finish, "2026-07-14", "10:00", "2"),
+        )
+        val units = ActivityEntryUnits.uniform(UnitSystem.METRIC)
+        val request = requireNotNull(buildWriteRequest(state, units))
+        assertEquals(exactStart, request.startTime)
+        assertEquals(finish, request.endTime)
+        assertEquals(listOf(pause), request.pauseIntervals)
+
+        val edited = requireNotNull(buildWriteRequest(state.copy(durationMinutesText = "3"), units))
+        assertEquals(start.plusSeconds(180), edited.endTime)
     }
 
     @Test

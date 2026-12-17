@@ -36,8 +36,10 @@ class ActivityWorkoutExportButtonsTest {
             R.string.activity_workout_export_with_route,
             R.string.activity_workout_export_without_route,
             R.string.activity_route_export_gpx,
+            R.string.activity_route_export_kml,
             R.string.activity_route_export_kmz,
             R.string.activity_route_share_gpx,
+            R.string.activity_route_share_kml,
             R.string.activity_route_share_kmz,
             R.string.activity_workout_export_tcx,
             R.string.activity_workout_export_csv,
@@ -51,11 +53,12 @@ class ActivityWorkoutExportButtonsTest {
         val shareFit = composeRule.onAllNodesWithText(string(R.string.activity_workout_share_fit))
         shareFit.assertCountEquals(2)
 
+        composeRule.onNodeWithText(string(R.string.activity_route_share_kml)).performScrollTo().performClick()
         composeRule.onNodeWithText(string(R.string.activity_route_share_kmz)).performScrollTo().performClick()
         shareFit[0].performScrollTo().performClick()
         shareFit[1].performScrollTo().performClick()
 
-        assertEquals(listOf("share-kmz", "share-route-fit", "share-fit"), pressed)
+        assertEquals(listOf("share-kml", "share-kmz", "share-route-fit", "share-fit"), pressed)
     }
 
     @Test
@@ -67,8 +70,10 @@ class ActivityWorkoutExportButtonsTest {
             R.string.activity_workout_export_with_route,
             R.string.activity_workout_export_without_route,
             R.string.activity_route_export_gpx,
+            R.string.activity_route_export_kml,
             R.string.activity_route_export_kmz,
             R.string.activity_route_share_gpx,
+            R.string.activity_route_share_kml,
             R.string.activity_route_share_kmz,
         ).forEach { actionRes ->
             composeRule.onNodeWithText(string(actionRes)).assertDoesNotExist()
@@ -86,7 +91,8 @@ class ActivityWorkoutExportButtonsTest {
 
         composeRule.onNodeWithText(string(R.string.activity_workout_share_csv)).performScrollTo().performClick()
 
-        assertEquals(listOf("share-csv"), pressed)
+        composeRule.onNodeWithText(string(R.string.workout_share_image_title)).performScrollTo().performClick()
+        assertEquals(listOf("share-csv", "share-image"), pressed)
     }
 
     private fun setCard(withRoute: Boolean, pressed: MutableList<String>) {
@@ -102,6 +108,9 @@ class ActivityWorkoutExportButtonsTest {
                         onShareAsTcx = action("share-tcx"),
                         onShareAsCsv = action("share-csv"),
                         onShareAsFit = action("share-fit"),
+                        onSaveRouteAsKml = routeAction("save-kml"),
+                        onShareRouteAsKml = routeAction("share-kml"),
+                        onShareImage = action("share-image"),
                         onSaveRouteAsGpx = routeAction("save-gpx"),
                         onSaveRouteAsKmz = routeAction("save-kmz"),
                         onShareRouteAsGpx = routeAction("share-gpx"),

@@ -102,7 +102,7 @@ internal fun elevationProfile(route: ExerciseRouteData): List<ActivityElevationS
     if (route.status != ExerciseRouteStatus.DATA) return emptyList()
     val samples = route.points
         .mapNotNull { point ->
-            point.altitudeMeters?.let { ActivityElevationSample(point.time, it) }
+            point.altitudeMeters?.takeIf(Double::isFinite)?.let { ActivityElevationSample(point.time, it) }
         }
         .sortedBy { it.time }
     // One height is a fact, not a profile.

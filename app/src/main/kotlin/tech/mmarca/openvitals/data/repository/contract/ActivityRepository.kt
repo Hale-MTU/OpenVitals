@@ -11,6 +11,10 @@ import tech.mmarca.openvitals.domain.model.ActivityWriteRequest
 import tech.mmarca.openvitals.domain.model.DailyNutrition
 import tech.mmarca.healthcalculations.model.DailySteps
 import tech.mmarca.healthcalculations.model.ExerciseData
+import tech.mmarca.openvitals.core.geo.RouteGap
+import tech.mmarca.openvitals.core.geo.WorkoutRouteGapChoice
+import tech.mmarca.openvitals.core.geo.WorkoutRouteGapRecovery
+import tech.mmarca.openvitals.core.geo.WorkoutRouteSnapshot
 import tech.mmarca.openvitals.domain.model.PlannedExerciseData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseWriteRequest
 import tech.mmarca.openvitals.domain.model.PowerSample
@@ -45,16 +49,29 @@ interface ActivityRepository {
 
     suspend fun loadWorkouts(start: LocalDate, end: LocalDate): List<ExerciseData>
 
+    /** All exercise history available for file export under the current Health Connect grants. */
+    suspend fun loadWorkoutExportHistory(): List<ExerciseData> = loadWorkouts(LocalDate.of(1900, 1, 1), LocalDate.now())
+
     suspend fun loadWorkoutsWithMetrics(start: LocalDate, end: LocalDate): List<ExerciseData>
 
-    suspend fun loadWorkout(id: String): ExerciseData?
+    suspend fun loadWorkout(id: String): ExerciseData? = loadWorkoutSnapshot(id)?.workout
+
+    suspend fun loadWorkoutSnapshot(id: String): WorkoutRouteSnapshot?
+
+    /** Live recheck, not a replacement for a loaded snapshot's gaps. Null means unavailable. */
+    suspend fun routeGapsFor(workout: ExerciseData): List<RouteGap>? = emptyList()
+
+    suspend fun routeGapRecovery(id: String): WorkoutRouteGapRecovery? = null
+
+    suspend fun confirmRouteGapRecovery(recovery: WorkoutRouteGapRecovery, choice: WorkoutRouteGapChoice): Unit =
+        error("Workout route recovery is unavailable.")
 
     /**
      * [loadWorkout] for the edit form: steps, distance, elevation and calories hold only what
      * OpenVitals stored. [loadWorkout] totals every app's data and may estimate calories,
      * which is right for a screen and wrong for a form that saves what it shows.
      */
-    suspend fun loadWorkoutForEdit(id: String): ExerciseData? = loadWorkout(id)
+    suspend fun loadWorkoutForEdit(id: String): WorkoutRouteSnapshot? = loadWorkoutSnapshot(id)
 
     suspend fun loadSpeedSamples(start: Instant, end: Instant): List<SpeedSample>
 

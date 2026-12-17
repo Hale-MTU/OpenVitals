@@ -7,6 +7,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
 import tech.mmarca.openvitals.core.performance.HealthDataChangeTime
 import tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch
+import tech.mmarca.openvitals.data.local.WorkoutRouteGapStore
 import tech.mmarca.openvitals.data.mirror.aggregate.MirrorAggregates
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
 import tech.mmarca.openvitals.data.mirror.aggregate.MirrorHeartRateMinutes
@@ -37,6 +38,7 @@ class HealthConnectAccess @Inject constructor(
     mirrorDatabase: HealthMirrorDatabase,
 ) {
     private val diagnostics = HealthConnectDiagnostics(context)
+    internal val workoutRouteGapStore = WorkoutRouteGapStore(context)
 
     internal val availabilityService = HealthConnectAvailabilityService(
         context = context,
@@ -112,7 +114,9 @@ class HealthConnectAccess @Inject constructor(
     )
 
     /** What the app wrote to the copy and Health Connect has not taken yet. */
-    internal val outbox: MirrorOutbox by lazy { MirrorOutbox(mirrorDatabase, readerSupport, mirrorAggregates) }
+    internal val outbox: MirrorOutbox by lazy {
+        MirrorOutbox(mirrorDatabase, readerSupport, mirrorAggregates, workoutRouteGapStore::gapsForPush)
+    }
 
     /** Built once: below Android 14 `getOrCreate` makes a new service-backed client on every call. */
     @Volatile

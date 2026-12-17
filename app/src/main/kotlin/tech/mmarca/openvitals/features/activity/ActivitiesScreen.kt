@@ -75,6 +75,7 @@ fun ActivitiesScreen(
                 activityPeriodTitle(state.selectedRange, state.activityWeekMode, period)
             },
         ) { period ->
+            item(key = "workout-bulk-export") { BulkWorkoutExportAction(state.workouts, dateTimeFormatterProvider) }
             renderActivitiesOrderedContent(
                 sectionContext = sectionContext,
                 state = state,

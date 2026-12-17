@@ -20,6 +20,8 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import tech.mmarca.openvitals.core.geo.routeGapBreakIndexes
+import tech.mmarca.openvitals.core.geo.routeGapsAt
 import tech.mmarca.openvitals.domain.model.ActivityExerciseSegmentWrite
 import tech.mmarca.openvitals.domain.model.ActivityFormMetric
 import tech.mmarca.openvitals.domain.model.ActivityWriteRequest
@@ -40,17 +42,21 @@ internal fun buildWriteRequest(
     state: ActivityEntryUiState,
     units: ActivityEntryUnits,
 ): ActivityWriteRequest? {
-    if (validateActivityEntry(state, units).isNotEmpty()) return null
+    if (state.routeGapsUnavailable || validateActivityEntry(state, units).isNotEmpty()) return null
 
     val sessionRange = activityEntrySessionRange(state) ?: return null
     val start = sessionRange.first
     var end = sessionRange.second
     val importedRoute = state.importedRoute
     var routePoints = importedRoute?.points.orEmpty()
+    var routeGaps = importedRoute?.routeGaps.orEmpty()
     if (routePoints.isNotEmpty()) {
         if (!state.selectedActivityType.supportsGpsRoute) return null
         if (importedRoute?.hasRecordedTimestamps == false) {
+            val breaks = routePoints.routeGapBreakIndexes(routeGaps)
+            if (breaks.size != routeGaps.size) return null
             routePoints = routePoints.withActivityTimeRange(start, end)
+            routeGaps = routePoints.routeGapsAt(breaks)
         } else {
             val firstPoint = routePoints.first()
             val lastPoint = routePoints.last()
@@ -68,6 +74,7 @@ internal fun buildWriteRequest(
     } else {
         state.recordedBleSamples
     }
+    importedRoute?.pauseIntervals?.lastOrNull()?.let { end = maxOf(end, it.endTime) }
     val lastSampleTime = bleSamples.lastSampleTime()
     if (lastSampleTime != null && !lastSampleTime.isBefore(end)) {
         end = lastSampleTime.plusSeconds(1)
@@ -140,6 +147,7 @@ internal fun buildWriteRequest(
         notes = state.activitySaveNotes(),
         plannedExerciseSessionId = state.linkedPlan?.id,
         routePoints = routePoints,
+        routeGaps = routeGaps,
         pauseIntervals = pauseIntervals,
         laps = laps,
         exerciseSegments = exerciseSegments,
@@ -150,6 +158,7 @@ internal fun buildWriteRequest(
         totalCaloriesKcal = totalCalories,
         bleSamples = bleSamples,
         editedMetrics = state.editedMetrics(),
+        isReviewedFile = importedRoute?.contentKey != null,
     )
 }
 
@@ -228,22 +237,17 @@ internal fun validateActivityEntry(
     if (startDate == null) errors += ActivityEntryValidationError.START_DATE_INVALID
     if (startTime == null) errors += ActivityEntryValidationError.START_TIME_INVALID
     if (durationMinutes == null) errors += ActivityEntryValidationError.DURATION_INVALID
+    val sessionRange = if (errors.isEmpty()) activityEntrySessionRange(state) else null
 
     val importedRoute = state.importedRoute
     val routePoints = importedRoute?.points.orEmpty()
     if (routePoints.isNotEmpty() && !state.selectedActivityType.supportsGpsRoute) {
         errors += ActivityEntryValidationError.ACTIVITY_TYPE_DOES_NOT_SUPPORT_ROUTE
     }
-    if (
-        routePoints.isNotEmpty() &&
-        importedRoute?.hasRecordedTimestamps != false &&
-        startDate != null &&
-        startTime != null
+    if (sessionRange != null && importedRoute?.hasRecordedTimestamps != false &&
+        routePoints.firstOrNull()?.time?.isBefore(sessionRange.first) == true
     ) {
-        val start = LocalDateTime.of(startDate, startTime).atZone(ZoneId.systemDefault()).toInstant()
-        if (routePoints.first().time.isBefore(start)) {
-            errors += ActivityEntryValidationError.START_TIME_AFTER_ROUTE_START
-        }
+        errors += ActivityEntryValidationError.START_TIME_AFTER_ROUTE_START
     }
 
     if (state.distanceText.isNotBlank() && state.selectedActivityType.supportsDistance) {
@@ -287,11 +291,8 @@ internal fun validateActivityEntry(
     if (activeCalories != null && totalCalories != null && totalCalories < activeCalories) {
         errors += ActivityEntryValidationError.TOTAL_CALORIES_BELOW_ACTIVE
     }
-    if (startDate != null && startTime != null && durationMinutes != null) {
-        val start = LocalDateTime.of(startDate, startTime).atZone(ZoneId.systemDefault()).toInstant()
-        if (!state.hasValidRepetitionInput(start, start.plus(Duration.ofMinutes(durationMinutes)))) {
-            errors += ActivityEntryValidationError.REPETITIONS_INVALID
-        }
+    if (sessionRange != null && !state.hasValidRepetitionInput(sessionRange.first, sessionRange.second)) {
+        errors += ActivityEntryValidationError.REPETITIONS_INVALID
     }
 
     return errors
@@ -416,6 +417,12 @@ internal fun String.toWeightKgOrNull(): Double? = toPositiveDoubleOrNull()?.take
 internal fun Double.toWeightKgText(): String = toInputText(3)
 
 internal fun activityEntrySessionRange(state: ActivityEntryUiState): Pair<Instant, Instant>? {
+    // Whole-minute fields must not retime an existing workout or round a draft's pause boundaries.
+    state.recordedActivityTiming?.takeIf {
+        (state.isEditMode || state.isRecordingDraft && state.recordedPauseIntervals.isNotEmpty()) &&
+            state.startDateText.trim() == it.dateText && state.startTimeText.trim() == it.timeText &&
+            state.durationMinutesText.trim() == it.durationText
+    }?.let { return it.start to it.end }
     val startDate = state.startDateText.trim().let { runCatching { LocalDate.parse(it) }.getOrNull() }
         ?: return null
     val startTime = state.startTimeText.trim().let { runCatching { LocalTime.parse(it, TimeFormatter) }.getOrNull() }

@@ -17,7 +17,7 @@ import tech.mmarca.healthcalculations.model.SleepDeviceData
 import tech.mmarca.healthcalculations.model.SleepStage
 import tech.mmarca.healthcalculations.model.resolveSleepStages
 import tech.mmarca.healthcalculations.model.sleepDurationMsFromStages
-import tech.mmarca.healthcalculations.model.withRouteBackfilledMetrics
+import tech.mmarca.openvitals.core.geo.withPauseAwareRouteMetrics
 import tech.mmarca.openvitals.domain.model.MindfulnessSession
 
 internal fun ExerciseSessionRecord.toExerciseData(
@@ -96,7 +96,7 @@ internal fun ExerciseSessionRecord.toExerciseData(
     route = exerciseRouteResult.toExerciseRouteData(),
     isOwnEntry = appPackageName?.let { isOpenVitalsRecord(metadata.dataOrigin.packageName, it) } ?: false,
 ).let { exercise ->
-    if (backfillRouteMetrics) exercise.withRouteBackfilledMetrics() else exercise
+    if (backfillRouteMetrics) exercise.withPauseAwareRouteMetrics() else exercise
 }
 
 private fun ExerciseRouteResult.toExerciseRouteData(): ExerciseRouteData = when (this) {

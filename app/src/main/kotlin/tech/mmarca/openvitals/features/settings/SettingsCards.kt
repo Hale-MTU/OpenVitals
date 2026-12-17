@@ -2197,6 +2197,10 @@ internal fun RouteImportCard(
     onImportSingle: () -> Unit,
     onImportBulk: () -> Unit,
     modifier: Modifier = Modifier,
+    onImportGpxFolder: () -> Unit,
+    onImportGpxZip: () -> Unit,
+    gpxPreparationMessage: Int?,
+    gpxFolderTruncatedAt: Int?,
 ) {
     val grantedCount = importPermissions.count { it in grantedPermissions }
     val missingPermissions = importPermissions - grantedPermissions
@@ -2311,28 +2315,43 @@ internal fun RouteImportCard(
                 Text(stringResource(R.string.settings_route_import_action))
             }
 
-            OpenVitalsOutlinedButton(
-                onClick = onImportBulk,
+            BulkRouteImportActions(
                 enabled = healthConnectAvailable && missingPermissions.isEmpty() && !isImporting,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.FolderOpen,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.widthIn(min = 6.dp))
-                Text(
-                    if (isImporting) {
-                        stringResource(R.string.settings_route_importing)
-                    } else {
-                        stringResource(R.string.settings_route_import_bulk_action)
-                    }
-                )
-            }
+                isImporting = isImporting,
+                onImportBulk = onImportBulk,
+                onImportGpxFolder = onImportGpxFolder,
+                onImportGpxZip = onImportGpxZip,
+                preparationMessage = gpxPreparationMessage,
+                truncatedAt = gpxFolderTruncatedAt,
+            )
         }
+    }
+}
+
+@Composable
+private fun BulkRouteImportActions(
+    enabled: Boolean,
+    isImporting: Boolean,
+    onImportBulk: () -> Unit,
+    onImportGpxFolder: () -> Unit,
+    onImportGpxZip: () -> Unit,
+    preparationMessage: Int?,
+    truncatedAt: Int?,
+) {
+    preparationMessage?.let { Text(stringResource(it), modifier = Modifier.padding(top = Spacing.sm)) }
+    truncatedAt?.let {
+        Text(stringResource(R.string.workout_gpx_folder_truncated, it), modifier = Modifier.padding(top = Spacing.sm))
+    }
+    OpenVitalsOutlinedButton(onClick = onImportBulk, enabled = enabled, modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm)) {
+        Icon(Icons.Outlined.FolderOpen, contentDescription = null, modifier = Modifier.size(settingsButtonIconSize))
+        Spacer(Modifier.widthIn(min = settingsButtonIconGap))
+        Text(stringResource(if (isImporting) R.string.settings_route_importing else R.string.settings_route_import_bulk_action))
+    }
+    OpenVitalsOutlinedButton(onClick = onImportGpxFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.workout_gpx_import_folder))
+    }
+    OpenVitalsOutlinedButton(onClick = onImportGpxZip, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.workout_gpx_import_zip))
     }
 }
 

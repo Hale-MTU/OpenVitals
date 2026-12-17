@@ -53,6 +53,7 @@ import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
 import tech.mmarca.healthcalculations.model.CaloriesBurnedSource
 import tech.mmarca.healthcalculations.model.DailySteps
 import tech.mmarca.healthcalculations.model.ExerciseData
+import tech.mmarca.healthcalculations.model.ExerciseRouteData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.openvitals.domain.model.PlannedExerciseBlockData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseCompletion
@@ -61,6 +62,11 @@ import tech.mmarca.openvitals.domain.model.PlannedExerciseStepData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseWriteRequest
 import tech.mmarca.openvitals.domain.model.PowerSample
 import tech.mmarca.openvitals.domain.model.deduplicateExerciseSessions
+import tech.mmarca.openvitals.core.geo.RouteGap
+import tech.mmarca.openvitals.core.geo.WorkoutRouteSnapshot
+import tech.mmarca.openvitals.core.geo.routeGapBreakIndexes
+import tech.mmarca.openvitals.core.geo.routeStorageTime
+import tech.mmarca.openvitals.data.local.WorkoutRouteGapStore
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -71,6 +77,7 @@ import kotlin.reflect.KClass
 internal class ActivityHealthReader(
     private val support: HealthConnectReaderSupport,
     private val appPackageName: String,
+    private val routeGapStore: WorkoutRouteGapStore? = null,
 ) {
     suspend fun readSteps(date: LocalDate): Long {
         val (start, end) = support.wholeDayRange(date)
@@ -336,7 +343,10 @@ internal class ActivityHealthReader(
                 timeRangeFilter = TimeRangeFilter.between(start, end),
                 ascendingOrder = false,
                 pageSize = 50,
-            ).map { it.toExerciseData(appPackageName = appPackageName) }
+            ).map { record ->
+                val workout = record.toExerciseData(appPackageName = appPackageName)
+                if (routeGapStore.savedGaps(workout) == null) workout.copy(route = ExerciseRouteData()) else workout
+            }
 
             deduplicateExerciseSessions(sessions)
         }
@@ -380,7 +390,7 @@ internal class ActivityHealthReader(
         includeStepsCadence: Boolean,
         includeCyclingCadence: Boolean,
         includeHeartRate: Boolean = false,
-    ): ExerciseData? =
+    ): WorkoutRouteSnapshot? =
         support.withNullableLogging("readExerciseSession[$id]") {
             val record = support.client().readRecord(ExerciseSessionRecord::class, id).record
             val metrics = buildSet {
@@ -509,8 +519,7 @@ internal class ActivityHealthReader(
                     null
                 },
                 appPackageName = appPackageName,
-                backfillRouteMetrics = true,
-            )
+            ).withSavedRouteMetrics()
         }
 
     private suspend fun readExerciseSessionMetrics(
@@ -550,8 +559,7 @@ internal class ActivityHealthReader(
                 null
             },
             appPackageName = appPackageName,
-            backfillRouteMetrics = true,
-        )
+        ).withSavedRouteMetrics().workout
     }
 
     suspend fun readSpeedSamples(start: Instant, end: Instant): List<SpeedSample> =
@@ -716,7 +724,8 @@ internal class ActivityHealthReader(
                 "segments=${exerciseSegments.size} laps=${exerciseLaps.size} " +
                 "extras=${extraRecords.size} ${support.diagnosticsSummary()}",
         )
-        insertShrinkingRoutes(listOf(session) + extraRecords)
+        val gapsByClientId = routeGapStore.stage(mapOf(sessionClientRecordId to request))
+        insertShrinkingRoutes(listOf(session) + extraRecords, gapsByClientId)
             .firstOrNull()
             ?: sessionClientRecordId
     }
@@ -749,7 +758,7 @@ internal class ActivityHealthReader(
             "Writing ${requests.size} activity entries in one call " +
                 "records=${records.size} ${support.diagnosticsSummary()}",
         )
-        insertShrinkingRoutes(records)
+        insertShrinkingRoutes(records, routeGapStore.stage(clientRecordIds.zip(requests).toMap()))
         clientRecordIds
     }
 
@@ -766,14 +775,8 @@ internal class ActivityHealthReader(
         val zone = ZoneId.systemDefault()
         val exerciseSegments = request.toExerciseSegments()
         val exerciseLaps = request.toExerciseLaps()
-        val session = request.toExerciseSessionRecord(
-            metadata = Metadata.manualEntryWithId(
-                id = id,
-                device = existing.metadata.device ?: Device(type = Device.TYPE_PHONE),
-            ),
-            exerciseSegments = exerciseSegments,
-            zone = zone,
-        )
+        // The stored metadata, not a WithId factory: those drop the client id the route's gaps are filed under.
+        val session = request.toExerciseSessionRecord(existing.metadata, exerciseSegments, zone)
         // The edit form never carries the stored sensor series. Sweeping them with the form's
         // own values deleted heart rate, power, cadence and speed on every edit.
         val carriesSeries = !request.bleSamples.isEmpty()
@@ -824,7 +827,7 @@ internal class ActivityHealthReader(
             if (inserts.isNotEmpty()) {
                 support.client().insertRecords(inserts)
             }
-            updateShrinkingRoutes(listOf(session))
+            updateActivityRouteAndGaps(session, request)
             staleRecordIds.forEach { (recordType, ids) -> deleteRecordsById(recordType, ids) }
         }
     }
@@ -867,7 +870,7 @@ internal class ActivityHealthReader(
             ).takeIf { it.isNotEmpty() }?.sumOf { it.energy.inKilocalories },
         )
 
-    suspend fun deleteActivityEntry(id: String) = withContext(Dispatchers.IO) {
+    suspend fun deleteActivityEntry(id: String): String? = withContext(Dispatchers.IO) {
         val existing = support.client().readRecord(ExerciseSessionRecord::class, id).record
         existing.requireOpenVitalsOrigin(appPackageName)
 
@@ -881,18 +884,26 @@ internal class ActivityHealthReader(
             )
             deleteRecordsById(ExerciseSessionRecord::class, listOf(existing.metadata.id))
         }
+        existing.metadata.clientRecordId
     }
+
+    private fun ExerciseData.withSavedRouteMetrics(): WorkoutRouteSnapshot = routeGapStore.withSavedRouteMetrics(this)
 
     /** `insertRecords`, retried with a smaller route when the platform rejects a record's size. */
-    private suspend fun insertShrinkingRoutes(records: List<Record>): List<String> =
-        withShrunkRoutes(records) { support.client().insertRecords(it).recordIdsList }
+    private suspend fun insertShrinkingRoutes(
+        records: List<Record>,
+        gapsByClientId: Map<String, List<RouteGap>>,
+    ): List<String> = withShrunkRoutes(records, gapsByClientId) { support.client().insertRecords(it).recordIdsList }
 
-    private suspend fun updateShrinkingRoutes(records: List<Record>) {
-        withShrunkRoutes(records) { support.client().updateRecords(it) }
-    }
+    /** The session with its route, and the route's gaps once Health Connect has taken it. */
+    private suspend fun updateActivityRouteAndGaps(session: ExerciseSessionRecord, request: ActivityWriteRequest) =
+        routeGapStore.updatingRoute(session.metadata.clientRecordId, request.routeGaps) { gapsByClientId ->
+            withShrunkRoutes(listOf(session), gapsByClientId) { support.client().updateRecords(it) }
+        }
 
     private suspend fun <T> withShrunkRoutes(
         records: List<Record>,
+        gapsByClientId: Map<String, List<RouteGap>>,
         write: suspend (List<Record>) -> T,
     ): T {
         var current = records
@@ -903,7 +914,7 @@ internal class ActivityHealthReader(
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 val (limit, was) = OversizedRouteShrinker.recordSizeOverrun(e) ?: throw e
-                val shrunk = OversizedRouteShrinker.shrink(current, limit, was) ?: throw e
+                val shrunk = OversizedRouteShrinker.shrink(current, limit, was, gapsByClientId) ?: throw e
                 attempts += 1
                 if (attempts > MaxRouteShrinkAttempts) throw e
                 Log.w(
@@ -1304,6 +1315,12 @@ internal class ActivityHealthReader(
         }
         require(request.routePoints.isEmpty() || request.routePoints.size >= MinRoutePointCount) {
             "Route must contain at least $MinRoutePointCount points."
+        }
+        if (request.routeGaps.isNotEmpty()) {
+            val route = request.routePoints.sortedBy { it.time }
+            require((1 until route.size).all { route[it - 1].time.routeStorageTime() < route[it].time.routeStorageTime() } &&
+                route.routeGapBreakIndexes(request.routeGaps).size == request.routeGaps.size
+            ) { "Route gap endpoints must be adjacent route points with distinct timestamps." }
         }
         request.routePoints.forEach { point ->
             require(!point.time.isBefore(request.startTime) && point.time.isBefore(request.endTime)) {

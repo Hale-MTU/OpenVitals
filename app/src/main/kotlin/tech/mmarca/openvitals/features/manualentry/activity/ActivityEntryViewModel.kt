@@ -1,17 +1,10 @@
 package tech.mmarca.openvitals.features.manualentry.activity
 
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.geo.WorkoutRouteGapUnconfirmed
 import tech.mmarca.openvitals.features.manualentry.*
-import tech.mmarca.openvitals.features.manualentry.activity.*
 import tech.mmarca.openvitals.features.manualentry.activity.recording.*
 import tech.mmarca.openvitals.features.manualentry.activity.routeimport.*
-import tech.mmarca.openvitals.features.manualentry.body.*
-import tech.mmarca.openvitals.features.manualentry.hydration.*
-import tech.mmarca.openvitals.features.manualentry.mindfulness.*
-import tech.mmarca.openvitals.features.manualentry.vitals.*
-
-
-
 import android.content.Context
 import android.location.Location
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -31,18 +24,23 @@ import tech.mmarca.openvitals.features.workoutplans.toCopyForDate
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import kotlin.math.ceil
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.onScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.domain.preferences.UnitQuantity
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.data.repository.ActivityMarkerRepository
+import tech.mmarca.openvitals.core.performance.runCatchingCancellable
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.CoMapsNavigationRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
@@ -54,11 +52,9 @@ import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.openvitals.features.manualentry.activity.recording.RecordingGoalChoices
 import tech.mmarca.openvitals.features.manualentry.activity.recording.loadRecordingGoalChoices
 import tech.mmarca.openvitals.features.manualentry.activity.recording.notesWithGoal
-import tech.mmarca.healthcalculations.model.ActivityRecordingLap
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
 import tech.mmarca.openvitals.domain.model.CoMapsNavigationState
 import tech.mmarca.openvitals.domain.model.CoMapsRoutePolyline
-import tech.mmarca.healthcalculations.model.ExerciseLapData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseData
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardLayout
 import tech.mmarca.openvitals.navigation.ACTIVITY_ENTRY_ID_ARG
@@ -67,6 +63,8 @@ import tech.mmarca.openvitals.navigation.ACTIVITY_ENTRY_PLAN_ID_ARG
 import tech.mmarca.openvitals.navigation.ACTIVITY_ENTRY_TYPE_ARG
 import tech.mmarca.openvitals.navigation.Screen
 import tech.mmarca.openvitals.core.presentation.isPermissionFailure
+import tech.mmarca.openvitals.features.activity.autoexport.WorkoutAutoExporter
+import tech.mmarca.openvitals.features.activity.autoexport.shouldAutoExportRecording
 import tech.mmarca.openvitals.features.activity.exerciseTypeLabel
 import tech.mmarca.openvitals.features.workoutplans.WorkoutPlanGoalType
 import tech.mmarca.openvitals.features.workoutplans.WorkoutPlanStepChoice
@@ -96,6 +94,7 @@ class ActivityEntryViewModel(
     private val launchPlanId: String? = null,
     private val launchActivityTypeId: String? = null,
     private val appContext: Context? = null,
+    private val workoutAutoExporter: WorkoutAutoExporter? = null,
 ) : ViewModel() {
 
     @Inject
@@ -114,6 +113,7 @@ class ActivityEntryViewModel(
         calibrationPreferences: BodyEnergyCalibrationPreferences,
         savedStateHandle: SavedStateHandle,
         @ApplicationContext context: Context,
+        workoutAutoExporter: WorkoutAutoExporter,
     ) : this(
         repository = repository,
         heartRepository = heartRepository,
@@ -133,14 +133,20 @@ class ActivityEntryViewModel(
         launchPlanId = savedStateHandle[ACTIVITY_ENTRY_PLAN_ID_ARG],
         launchActivityTypeId = savedStateHandle[ACTIVITY_ENTRY_TYPE_ARG],
         appContext = context.applicationContext,
+        workoutAutoExporter = workoutAutoExporter,
     )
 
     private var editEntryLoaded = false
+    private var markerEditClientRecordId: String? = null
 
     private val _uiState = MutableStateFlow(
         initialState(recordingDraftStore?.restore())
     )
     val uiState: StateFlow<ActivityEntryUiState> = _uiState.asStateFlow()
+    private val editMarkerLoad = editActivityId?.let { CompletableDeferred<Unit>() }
+    internal val markerPhotoChanges = ActivityEntryMarkerPhotoChanges(
+        viewModelScope, markerRepository, activityRecorder, _uiState, editMarkerLoad,
+    )
     private val fallbackRecordingState = MutableStateFlow(ActivityRecordingState())
 
     // The Uri stays out of the UI state: the state is compared and copied on every change.
@@ -175,6 +181,7 @@ class ActivityEntryViewModel(
     }
 
     init {
+        markerRepository?.let { viewModelScope.launch { it.recoverPhotoFiles() } }
         refreshPermission()
         activityRecorder?.state
             ?.onEach { recording ->
@@ -1150,7 +1157,9 @@ class ActivityEntryViewModel(
     }
 
     fun deleteRecordingMarker(markerId: String) {
+        val photoId = recordingState.value.markers.firstOrNull { it.id == markerId }?.photoId
         activityRecorder?.deleteMarker(markerId)
+        if (photoId != null) viewModelScope.launch { markerRepository?.discardUnlinkedPhoto(photoId, flushRecorder = true) }
     }
 
     fun adjustRepetitionRecording(delta: Long) {
@@ -1222,26 +1231,17 @@ class ActivityEntryViewModel(
     private fun applyFinishedRecording(snapshot: ActivityRecordingSnapshot, units: ActivityEntryUnits) {
         rememberLastActivityType(snapshot.exerciseType)
 
-        if (snapshot.recordingKind == ActivityRecordingKind.GPS_ROUTE && snapshot.points.size >= MinRecordedRoutePoints) {
-            val recordedRoute = RouteFileImport(
-                fileName = null,
-                points = snapshot.points,
-                distanceMeters = snapshot.distanceMeters,
-                elevationGainedMeters = snapshot.elevationGainedMeters,
-                startTime = snapshot.startTime,
-                endTime = snapshot.endTime,
-                hasRecordedTimestamps = true,
-                hasImportedTimeRange = true,
-            )
+        val recordedRoute = snapshot.recordedRouteForReview()
+        if (recordedRoute != null) {
             // Same DEM rule as an imported file: the phone's sensors drift too.
             applyRouteImport(elevationCorrector?.correct(recordedRoute) ?: recordedRoute, units)
             _uiState.value = _uiState.value.copy(
-                recordedPauseIntervals = snapshot.pauseIntervals,
+                linkedPlan = snapshot.planId?.let { ActivityLinkedPlan(it, snapshot.planTitle) } ?: _uiState.value.linkedPlan,
                 recordedLaps = snapshot.manualLaps.map { it.toExerciseLapData() },
                 recordedMarkers = snapshot.markers,
                 repetitionMode = ActivityRepetitionEntryMode.TOTAL,
                 repetitionTotalText = snapshot.repetitionCount.takeIf {
-                    activityEntryTypeById(snapshot.activityTypeId)?.supportsStepCounting == true && it > 0L
+                    _uiState.value.selectedActivityType.supportsStepCounting == true && it > 0L
                 }?.toString().orEmpty(),
                 isRecordingDraft = true,
                 recordedBleSamples = snapshot.bleSamples,
@@ -1251,7 +1251,24 @@ class ActivityEntryViewModel(
         } else {
             applyRecordingWithoutRoute(snapshot, units)
         }
+        if (snapshot.pauseIntervals.isNotEmpty()) {
+            _uiState.update { state ->
+                state.copy(recordedActivityTiming = RecordedActivityTiming(
+                    start = snapshot.startTime,
+                    end = snapshot.endTime,
+                    dateText = state.startDateText,
+                    timeText = state.startTimeText,
+                    durationText = state.durationMinutesText,
+                ))
+            }
+        }
         recordingDraftStore?.store(_uiState.value)
+    }
+
+    fun reloadEditRouteAfterRecovery(units: ActivityEntryUnits) {
+        if (!_uiState.value.routeGapsUnavailable) return
+        editEntryLoaded = false
+        loadEditEntry(units)
     }
 
     fun loadEditEntry(units: ActivityEntryUnits) {
@@ -1261,8 +1278,8 @@ class ActivityEntryViewModel(
         viewModelScope.launch {
             runCatching {
                 repository.loadWorkoutForEdit(recordId)
-            }.onSuccess { workout ->
-                if (workout == null || !workout.isOwnEntry) {
+            }.onSuccess { snapshot ->
+                if (snapshot == null || !snapshot.workout.isOwnEntry) {
                     _uiState.value = _uiState.value.copy(
                         entryError = ActivityEntryError.WRITE_FAILED,
                         detailError = ScreenError.Text(R.string.screen_error_entry_not_editable),
@@ -1270,6 +1287,7 @@ class ActivityEntryViewModel(
                     )
                     return@onSuccess
                 }
+                val (workout, routeGaps) = snapshot
                 val heartRateSamples = heartRepository?.loadHeartRateSamples(workout.startTime, workout.endTime)
                     .orEmpty()
                 // The link keeps the plan marked completed; the title is decoration.
@@ -1277,22 +1295,20 @@ class ActivityEntryViewModel(
                     ActivityLinkedPlan(planId, runCatching { repository.loadPlannedWorkout(planId) }.getOrNull()?.title)
                 }
                 val current = _uiState.value
-                _uiState.value = workout.toEditState(
+                markerEditClientRecordId = workout.clientRecordId
+                val loaded = workout.toEditState(
                     units = units,
                     clock = clock,
                     repository = repository,
                     canWrite = current.canWrite,
                     isCheckingPermission = current.isCheckingPermission,
+                    routeGaps = routeGaps,
                 ).copy(
                     linkedPlan = linkedPlan,
                     sessionHeartRateSamples = heartRateSamples,
-                    recordedMarkers = markerRepository?.markersForActivity(recordId).orEmpty()
-                        .ifEmpty {
-                            workout.clientRecordId
-                                ?.let { markerRepository?.markersForActivity(it) }
-                                .orEmpty()
-                        },
+                    recordedMarkers = markerRepository?.markersForActivity(recordId, workout.clientRecordId).orEmpty(),
                 )
+                _uiState.update { form -> form.withLoadedEditRoute(loaded) }
             }.onFailure { error ->
                 _uiState.value = _uiState.value.copy(
                     entryError = ActivityEntryError.WRITE_FAILED,
@@ -1300,7 +1316,7 @@ class ActivityEntryViewModel(
                     validationErrors = emptySet(),
                 )
             }
-        }
+        }.invokeOnCompletion { editMarkerLoad?.complete(Unit) }
     }
 
     fun addEntry(units: ActivityEntryUnits) {
@@ -1314,7 +1330,7 @@ class ActivityEntryViewModel(
         }
 
         // The button is off too. This is the guard that counts.
-        if (!_uiState.value.canSaveEdit) return
+        if (!_uiState.value.canSaveEdit || _uiState.value.isSavingEntry) return
 
         val validationErrors = validateActivityEntry(_uiState.value, units)
         if (validationErrors.isNotEmpty()) {
@@ -1343,14 +1359,14 @@ class ActivityEntryViewModel(
             .orEmpty()
         val requestPermissions = repository.activityWritePermissions(request)
 
+        _uiState.value = _uiState.value.copy(
+            isSavingEntry = true,
+            entryError = null,
+            detailError = null,
+            validationErrors = emptySet(),
+            writePermissions = requestPermissions,
+        )
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
-                isSavingEntry = true,
-                entryError = null,
-                detailError = null,
-                validationErrors = emptySet(),
-                writePermissions = requestPermissions,
-            )
             val hasPermission = repository.hasActivityWritePermission(request)
             if (!hasPermission) {
                 _uiState.value = _uiState.value.copy(
@@ -1363,19 +1379,26 @@ class ActivityEntryViewModel(
                 return@launch
             }
 
-            runCatching {
-                if (editRecordId == null) {
-                    repository.writeActivityEntry(request)
-                } else {
-                    repository.updateActivityEntry(editRecordId, request)
-                    editRecordId
+            var savedRecordForRetry = editRecordId
+            runCatchingCancellable {
+                withContext(NonCancellable) {
+                    val savedId = if (editRecordId == null) repository.writeActivityEntry(request) else {
+                        repository.updateActivityEntry(editRecordId, request)
+                        editRecordId
+                    }
+                    savedRecordForRetry = savedId
+                    markerRepository?.setMarkersForActivity(savedId, markersToSave, markerEditClientRecordId)
+                    if (coMapsSamplesToSave.isNotEmpty()) coMapsNavigationRepository?.saveSamples(savedId, coMapsSamplesToSave)
+                    if (wasRecordingDraft) {
+                        _uiState.update { it.copy(isRecordingDraft = false) }
+                        clearRecordingDraft()
+                    }
+                    savedId
                 }
             }.onSuccess { savedActivityId ->
-                markerRepository?.setMarkersForActivity(savedActivityId, markersToSave)
-                if (coMapsSamplesToSave.isNotEmpty()) {
-                    coMapsNavigationRepository?.saveSamples(savedActivityId, coMapsSamplesToSave)
+                if (shouldAutoExportRecording(wasRecordingDraft, editActivityId, request)) {
+                    workoutAutoExporter?.capture(savedActivityId, request)
                 }
-                clearRecordingDraft()
                 if (wasRecordingDraft) {
                     rememberLastActivityType(request.exerciseType)
                 }
@@ -1393,12 +1416,19 @@ class ActivityEntryViewModel(
                     )
                 }
             }.onFailure { error ->
-                _uiState.value = _uiState.value.copy(
+                val routeUnconfirmed = editActivityId != null && error is WorkoutRouteGapUnconfirmed
+                val failed = _uiState.value.copy(
                     isSavingEntry = false,
+                    editRecordId = savedRecordForRetry,
+                    editEntryLoaded = savedRecordForRetry != null,
+                    routeGapsUnavailable = routeUnconfirmed,
+                    importedRoute = _uiState.value.importedRoute.takeUnless { routeUnconfirmed },
                     entryError = ActivityEntryError.WRITE_FAILED,
                     detailError = error.toScreenError(),
                     validationErrors = emptySet(),
                 )
+                if (wasRecordingDraft) recordingDraftStore?.store(failed)
+                _uiState.value = failed
             }
         }
     }
@@ -1438,92 +1468,8 @@ class ActivityEntryViewModel(
     }
 
     private fun applyRecordingWithoutRoute(snapshot: ActivityRecordingSnapshot, units: ActivityEntryUnits) {
-        val currentState = _uiState.value
-        val start = snapshot.startTime.atZone(clock.zone)
-        val durationMinutes = ceil(
-            Duration.between(snapshot.startTime, snapshot.endTime).seconds
-                .coerceAtLeast(1)
-                .toDouble() / 60.0
-        ).toLong().coerceIn(1, MaxActivityDurationMinutes)
-        val selectedActivityType = activityEntryTypeById(snapshot.activityTypeId)
-            ?: DefaultActivityEntryTypes.firstOrNull { it.exerciseType == snapshot.exerciseType && !it.isRepetitionLike }
-            ?: DefaultActivityEntryTypes.firstOrNull { it.exerciseType == snapshot.exerciseType }
-            ?: currentState.selectedActivityType
-        // A wheel sensor measures distance without a position.
-        val sensorDistanceMeters = snapshot.distanceMeters.takeIf { it > 0.0 && selectedActivityType.supportsDistance }
-        val calorieContext = calorieContext()
-        val wantsCalorieEstimate = currentState.activeCaloriesText.isBlank() && currentState.totalCaloriesText.isBlank()
-        val calorieEstimate = activityCalorieEstimate(
-            activityType = selectedActivityType,
-            distanceMeters = sensorDistanceMeters,
-            durationMinutesText = durationMinutes.toString(),
-            heartRateSamples = snapshot.bleSamples.heartRateSamples,
-            context = calorieContext,
-        ).takeIf { wantsCalorieEstimate }
-        val recordedSets = snapshot.repetitionSets.map { set ->
-            ActivityRepetitionSetInput(
-                repetitionsText = if (set.isDuration) {
-                    (set.activeMillis / 1_000L).coerceAtLeast(1L).toString()
-                } else {
-                    set.repetitions.toString()
-                },
-                restMinutesText = set.restSeconds.takeIf { it > 0L }?.toString().orEmpty(),
-                segmentType = set.segmentType?.takeIf { it != selectedActivityType.segmentType },
-                label = set.label,
-                isDuration = set.isDuration,
-                weightKgText = set.weightKg?.toWeightKgText().orEmpty(),
-            )
-        }
-        val linkedPlan = snapshot.planId?.let { ActivityLinkedPlan(it, snapshot.planTitle) } ?: currentState.linkedPlan
-        _uiState.value = _uiState.value.copy(
-            mode = ActivityEntryMode.MANUAL,
-            selectedActivityType = selectedActivityType,
-            linkedPlan = linkedPlan,
-            guidedPlan = null,
-            titleText = currentState.titleText.ifBlank { snapshot.planTitle.orEmpty() },
-            importedRoute = null,
-            recordedPauseIntervals = snapshot.pauseIntervals,
-            recordedLaps = snapshot.manualLaps.map { it.toExerciseLapData() },
-            recordedMarkers = snapshot.markers,
-            isRecordingDraft = true,
-            startDateText = DateTimeFormatter.ISO_LOCAL_DATE.format(start),
-            startTimeText = TimeFormatter.format(start.toLocalTime()),
-            durationMinutesText = durationMinutes.toString(),
-            distanceText = sensorDistanceMeters?.toDistanceInputText(units.distance).orEmpty(),
-            // Elevation came from the barometer, which never needed a position.
-            elevationText = if (selectedActivityType.supportsElevation && snapshot.elevationGainedMeters > 0.0) {
-                elevationInputText(
-                    snapshot.elevationGainedMeters,
-                    unitPreferences?.let { prefs ->
-                        prefs.unitOverride(UnitQuantity.ELEVATION) ?: prefs.unitSystem
-                    } ?: UnitSystem.METRIC,
-                )
-            } else {
-                ""
-            },
-            calorieEstimateMissingInputs = if (wantsCalorieEstimate) {
-                calorieEstimateMissingInputs(selectedActivityType, calorieContext)
-            } else {
-                emptySet()
-            },
-            activeCaloriesText = calorieEstimate?.activeCaloriesText ?: currentState.activeCaloriesText,
-            totalCaloriesText = calorieEstimate?.totalCaloriesText ?: currentState.totalCaloriesText,
-            repetitionMode = if (recordedSets.isNotEmpty()) {
-                ActivityRepetitionEntryMode.SETS
-            } else {
-                ActivityRepetitionEntryMode.TOTAL
-            },
-            repetitionTotalText = snapshot.repetitionCount.takeIf {
-                selectedActivityType.isRepetitionLike && it > 0L && recordedSets.isEmpty()
-            }?.toString().orEmpty(),
-            repetitionSets = recordedSets.takeIf { it.isNotEmpty() } ?: listOf(ActivityRepetitionSetInput()),
-            recordedBleSamples = snapshot.bleSamples,
-            recordedRecoveryStartTime = snapshot.hrrEffortEndedAt,
-            notesText = notesWithGoal(currentState.notesText, snapshot.goalNote),
-            entryError = null,
-            detailError = null,
-            validationErrors = emptySet(),
-        )
+        val elevationUnits = unitPreferences?.let { it.unitOverride(UnitQuantity.ELEVATION) ?: it.unitSystem } ?: UnitSystem.METRIC
+        _uiState.value = _uiState.value.withRecordingWithoutRoute(snapshot, units.distance, elevationUnits, clock, calorieContext())
         refreshPermission()
     }
 
@@ -1571,13 +1517,6 @@ class ActivityEntryViewModel(
         recordingPreferences?.lastActivityExerciseType = exerciseType
     }
 }
-
-private fun ActivityRecordingLap.toExerciseLapData(): ExerciseLapData =
-    ExerciseLapData(
-        startTime = startTime,
-        endTime = endTime,
-        lengthMeters = distanceMeters,
-    )
 
 private fun PlannedExerciseData.durationMinutesText(): String {
     val minutes = Duration.ofMillis(durationMs).toMinutes().coerceAtLeast(1L)

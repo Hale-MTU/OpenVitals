@@ -1,6 +1,6 @@
 # OpenVitals Privacy Policy
 
-Last updated: December 16, 2026
+Last updated: December 17, 2026
 
 OpenVitals is a local-first Android app for viewing health and fitness data from Health Connect.
 
@@ -20,8 +20,8 @@ OpenVitals is designed to keep health data on your device.
 - No health data is sold. OpenVitals itself sends none to anyone. Another app on your phone can read it only if you switch sharing on and allow that app (see "Sharing With Other Apps").
 - OpenVitals reads Health Connect data only after you grant the relevant Android permissions.
 - OpenVitals writes to Health Connect only through something you start or switch on: saving an entry, recording an activity, running an import, adding a medical record, syncing from another phone, or the distance backfill setting.
-- Data leaves OpenVitals only over Bluetooth, to a second phone you paired yourself, in a file you choose to export or share, or to another app on your phone that you allowed to read it.
-- On the phone, OpenVitals shares your body profile with OpenWatch and receives your watch's state, its heart rate and your runs' dynamics from it, if you have OpenWatch (see "OpenWatch On The Same Phone").
+- Data leaves OpenVitals only over Bluetooth to a second phone you paired yourself, in a file you choose to export or share, or through an on-device app integration you choose.
+- On the phone, OpenVitals shares your body profile with OpenWatch and receives your watch's state, heart rate and running dynamics from it, if you have OpenWatch (see "OpenWatch On The Same Phone").
 
 ## Data OpenVitals Accesses
 
@@ -44,7 +44,7 @@ Outside Health Connect, and only for the features you use, OpenVitals may also a
 - Your location, while you record an activity with GPS. See "Activity Recording".
 - Bluetooth, to reach a heart rate strap or bike sensor, or a second phone.
 - Files you pick: an Apple Health export, a CSV file, a route or workout file, an offline map pack, an elevation tile, a medical records file.
-- The camera, only while you scan the QR code of a health card. See "Medical Records".
+- The camera, only when you choose to scan a health card or take a photo for a workout marker. See "Medical Records" and "Activity Recording".
 
 ## How Data Is Used
 
@@ -86,6 +86,8 @@ OpenVitals can delete only the medical records it wrote. Records from other apps
 
 While you record an activity, OpenVitals uses location to build the route, and motion sensors and Bluetooth sensors you added to measure steps, heart rate, power, speed and cadence. A notification shows that a recording is running. The recording is kept in the app's private storage until you save it to Health Connect or discard it. If you switch on the CoMaps integration, OpenVitals reads turn guidance from the CoMaps app on your phone to show it during the recording and, if you choose, keeps it with the activity on the device.
 
+If you attach a marker photo, OpenVitals saves a resized copy in private storage, without the original file name or location metadata. It does not write the photo to Health Connect. Choosing an existing photo grants access only to that selection. Taking a photo opens the system camera and only attaches a copy if you accept the result. Visible details in a photo can still identify a place. Choose **Include photos** to put the private copies in an unencrypted KMZ export; the route and marker locations are included even when you choose **Without photos**.
+
 ## OpenWatch On The Same Phone
 
 If OpenWatch, the companion app that pairs watches and scales, is installed, OpenVitals
@@ -123,7 +125,9 @@ Sync copies Health Connect records from one phone to another over a paired Bluet
 
 An Apple Health export you pick is copied into the app's private storage and analysed there before you choose what to import. The copy is removed after a successful import, when the analysis fails, or when you pick another export. A copy you never came back to is removed when the app next starts, once it is a day old.
 
-Exports (routes, workouts, reports, CSV files) and import reports are created on the device and leave it only if you save or share them. An import report holds counts, record types, units and reasons, and the importer's log with its error text masked. It holds no record's value or time, no names, no file names and no file locations. The workouts an Apple Health import brought in without their route are listed on the import card and kept in the app's private storage, never in the report.
+OpenVitals creates exports (routes, workouts, reports, CSV files) and import reports on the device. Individual workout and route files are unencrypted. Automatic workout export is off by default. If you turn it on, OpenVitals writes unencrypted copies of newly saved recordings to the device or SD card folder you choose. You choose whether to include the GPS route. Automatic workout exports never include marker photos; you can choose to include them in a manual KMZ export. Android does not transfer this consent, folder access, or pending export data to a new device.
+
+An import report holds counts, record types, units and reasons, and the importer's log with its error text masked. It holds no record's value or time, no names, no file names and no file locations. The workouts an Apple Health import brought in without their route are listed on the import card and kept in the app's private storage, never in the report.
 
 ## Data Sharing
 

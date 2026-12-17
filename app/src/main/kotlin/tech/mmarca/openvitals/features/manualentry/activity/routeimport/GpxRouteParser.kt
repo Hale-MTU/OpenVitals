@@ -89,12 +89,13 @@ internal class GpxSampleCollector(
 }
 
 internal object GpxRouteParser {
-    fun parse(gpxText: String, fileName: String? = null): RouteFileImport {
+    fun parse(gpxText: String, fileName: String? = null, requireGpxRoot: Boolean = false): RouteFileImport {
         val document = routeDocumentBuilderFactory()
             .newDocumentBuilder()
             .parse(InputSource(StringReader(gpxText)))
+        if (requireGpxRoot) require(document.documentElement.localName == "gpx")
         val metadata = document.routeMetadata()
-        val mutablePoints = mutableListOf<MutableRoutePoint>()
+        val legs = linkedMapOf<Element?, MutableList<MutableRoutePoint>>()
         // Every trackpoint with a time, whether or not it has a place.
         val timestamps = mutableListOf<Instant>()
         val samples = GpxSampleCollector(
@@ -105,7 +106,8 @@ internal object GpxRouteParser {
         for (tag in PointTags) {
             for (element in document.elementsByLocalName(tag)) {
                 val time = element.directChildText("time")?.trim()?.toInstantOrNull()
-                mutablePoints += MutableRoutePoint(
+                val segment = if (tag == "trkpt") element.ancestorByLocalName("trkseg") else null
+                legs.getOrPut(segment) { mutableListOf() } += MutableRoutePoint(
                     latitude = element.getAttribute("lat").toDoubleOrNull(),
                     longitude = element.getAttribute("lon").toDoubleOrNull(),
                     elevationMeters = element.directChildText("ele")?.trim()?.toDoubleOrNull(),
@@ -118,12 +120,14 @@ internal object GpxRouteParser {
             }
         }
 
-        val routePoints = mutablePoints.toRoutePoints()
-        if (routePoints.size >= MinRoutePoints) {
-            return buildRouteImport(
+        val routeLegs = legs.values.map { it.toRoutePoints() }
+        if (routeLegs.sumOf { it.size } >= MinRoutePoints) {
+            return buildSegmentedRouteImport(
                 fileName = fileName,
-                points = routePoints,
+                legs = routeLegs,
                 metadata = metadata,
+                pauseIntervals = document.elementsByLocalName("trk").firstOrNull()
+                    ?.directChildElement("extensions").openVitalsPauseIntervals(),
             ).copy(bleSamples = samples.buffer)
         }
 

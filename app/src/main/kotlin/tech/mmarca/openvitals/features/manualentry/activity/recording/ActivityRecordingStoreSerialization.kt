@@ -8,8 +8,8 @@ import java.util.Base64
 import tech.mmarca.healthcalculations.model.ActivityPauseInterval
 import tech.mmarca.healthcalculations.model.ActivityRecordingLap
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
-import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
-import tech.mmarca.openvitals.domain.model.ActivityRecordingMarkerType
+import tech.mmarca.openvitals.data.repository.decodeActivityMarkers
+import tech.mmarca.openvitals.data.repository.encodeActivityMarkers
 import tech.mmarca.openvitals.domain.model.BleCyclingCadenceSample
 import tech.mmarca.openvitals.domain.model.BleHeartRateSample
 import tech.mmarca.openvitals.domain.model.BlePowerSample
@@ -43,7 +43,7 @@ internal fun SharedPreferences.restoreRecordingState(): ActivityRecordingState {
         points = getString(KeyPoints, null).orEmpty().decodeRoutePoints(),
         routeBreakIndexes = getString(KeyRouteBreakIndexes, null).orEmpty().decodeIntList(),
         manualLaps = getString(KeyManualLaps, null).orEmpty().decodeRecordingLaps(),
-        markers = getString(KeyMarkers, null).orEmpty().decodeRecordingMarkers(),
+        markers = getString(KeyMarkers, null).orEmpty().decodeActivityMarkers(),
         distanceMeters = getFloat(KeyDistanceMeters, 0f).toDouble(),
         sensorDistanceMeters = getFloat(KeySensorDistanceMeters, MissingFloat)
             .takeIf { it != MissingFloat }
@@ -112,7 +112,7 @@ internal fun SharedPreferences.storeRecordingMetadata(state: ActivityRecordingSt
         putString(KeyPauseIntervals, state.pauseIntervals.encodePauseIntervals())
         putString(KeyRouteBreakIndexes, state.routeBreakIndexes.encodeIntList())
         putString(KeyManualLaps, state.manualLaps.encodeRecordingLaps())
-        putString(KeyMarkers, state.markers.encodeRecordingMarkers())
+        putString(KeyMarkers, state.markers.encodeActivityMarkers())
         putFloat(KeyDistanceMeters, state.distanceMeters.toFloat())
         putFloat(KeySensorDistanceMeters, state.sensorDistanceMeters?.toFloat() ?: MissingFloat)
         putFloat(KeyElevationMeters, state.elevationGainedMeters.toFloat())
@@ -269,38 +269,6 @@ private fun String.decodeRecordingLaps(): List<ActivityRecordingLap> =
                 endTime = endTime,
                 distanceMeters = parts[2].toDoubleOrNull(),
             ).takeIf { it.startTime.isBefore(it.endTime) }
-        }
-        .toList()
-
-private fun List<ActivityRecordingMarker>.encodeRecordingMarkers(): String =
-    joinToString(separator = "\n") { marker ->
-        listOf(
-            marker.id,
-            marker.time.toEpochMilli().toString(),
-            marker.latitude.toString(),
-            marker.longitude.toString(),
-            marker.altitudeMeters?.toString().orEmpty(),
-            marker.name.encodeCompactText(),
-            marker.note.encodeCompactText(),
-            marker.type.encodeCompactText(),
-        ).joinToString(separator = ",")
-    }
-
-private fun String.decodeRecordingMarkers(): List<ActivityRecordingMarker> =
-    lineSequence()
-        .mapNotNull { line ->
-            val parts = line.split(',')
-            if (parts.size < 8) return@mapNotNull null
-            ActivityRecordingMarker(
-                id = parts[0].takeIf { it.isNotBlank() } ?: return@mapNotNull null,
-                time = parts[1].toLongOrNull()?.let(Instant::ofEpochMilli) ?: return@mapNotNull null,
-                latitude = parts[2].toDoubleOrNull() ?: return@mapNotNull null,
-                longitude = parts[3].toDoubleOrNull() ?: return@mapNotNull null,
-                altitudeMeters = parts[4].toDoubleOrNull(),
-                name = parts[5].decodeCompactText().ifBlank { "Marker" },
-                note = parts[6].decodeCompactText(),
-                type = parts[7].decodeCompactText().ifBlank { ActivityRecordingMarkerType.Generic.value },
-            )
         }
         .toList()
 

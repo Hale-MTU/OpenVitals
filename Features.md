@@ -80,6 +80,8 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 - Export or share any workout's metrics without its GPS route, as TCX or FIT (with heart-rate, speed and cadence samples) or CSV.
 - View activity segments, laps, repetitions, and set information where available.
 - Configure the activity recording dashboard, use Focus mode, keep the screen awake while recording, and monitor heart rate for supported strength and repetition training recordings.
+- Attach [private photos to workout markers](docs/features/activity-recording.md#marker-photos). Exports omit them unless you explicitly include them in a manual KMZ.
+- Opt in to [automatic workout export](docs/features/activity-recording.md#automatic-workout-export) after saving a recording, to a dedicated local folder. GPS routes require a route format; photos are never included.
 
 ### Cardio Load
 

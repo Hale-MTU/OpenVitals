@@ -19,6 +19,12 @@ import org.w3c.dom.Document
 import org.w3c.dom.Element
 import tech.mmarca.healthcalculations.geo.haversineMeters
 import tech.mmarca.healthcalculations.insights.RouteElevation
+import tech.mmarca.healthcalculations.insights.toContinuousRouteSegments
+import tech.mmarca.healthcalculations.model.ActivityPauseInterval
+import tech.mmarca.openvitals.core.geo.pauseRouteBreakIndexes
+import tech.mmarca.openvitals.core.geo.routeElevationGainWithoutBridges
+import tech.mmarca.openvitals.core.geo.routeGapsAt
+import tech.mmarca.openvitals.core.geo.routeStorageTime
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 
 internal data class RouteFileMetadata(
@@ -40,26 +46,53 @@ internal fun buildRouteImport(
     metadata: RouteFileMetadata,
     hasRecordedTimestamps: Boolean = true,
     hasImportedTimeRange: Boolean = true,
+    routeBreakIndexes: List<Int> = emptyList(),
+    pauseIntervals: List<ActivityPauseInterval> = emptyList(),
 ): RouteFileImport {
-    val sortedPoints = points
-        .sortedBy { it.time }
-        .distinctBy { it.time }
+    val sortedPoints = if (routeBreakIndexes.isEmpty()) points.sortedBy { it.time }.distinctBy { it.time } else points
     require(sortedPoints.size >= MinRoutePoints) {
         "Route must contain at least $MinRoutePoints unique location points."
     }
+    val breaks = (routeBreakIndexes + sortedPoints.pauseRouteBreakIndexes(pauseIntervals)).distinct().sorted()
     return RouteFileImport(
         fileName = fileName,
         points = sortedPoints,
-        distanceMeters = routeDistanceMeters(sortedPoints),
-        elevationGainedMeters = routeElevationGainMeters(sortedPoints),
-        startTime = sortedPoints.first().time,
-        endTime = sortedPoints.last().time,
+        distanceMeters = sortedPoints.toContinuousRouteSegments(breaks).sumOf(::routeDistanceMeters),
+        elevationGainedMeters = sortedPoints.routeElevationGainWithoutBridges(breaks),
+        startTime = minOf(sortedPoints.first().time, pauseIntervals.firstOrNull()?.startTime ?: sortedPoints.first().time),
+        endTime = maxOf(sortedPoints.last().time, pauseIntervals.lastOrNull()?.endTime ?: sortedPoints.last().time),
         name = metadata.name,
         description = metadata.description,
         type = metadata.type,
         hasRecordedTimestamps = hasRecordedTimestamps,
         hasImportedTimeRange = hasImportedTimeRange,
+        routeGaps = sortedPoints.routeGapsAt(routeBreakIndexes),
+        pauseIntervals = pauseIntervals,
     )
+}
+
+internal fun buildSegmentedRouteImport(
+    fileName: String?,
+    legs: List<List<ExerciseRoutePoint>>,
+    metadata: RouteFileMetadata,
+    pauseIntervals: List<ActivityPauseInterval>,
+): RouteFileImport {
+    val nonEmpty = legs.filter { it.isNotEmpty() }
+    if (nonEmpty.size <= 1) {
+        return buildRouteImport(fileName, nonEmpty.flatten(), metadata, pauseIntervals = pauseIntervals)
+    }
+
+    // Health Connect sorts one flat trace by time. Do not invent a chronology or lose a leg.
+    val points = nonEmpty.flatten()
+    require((1 until points.size).all { points[it - 1].time.routeStorageTime() < points[it].time.routeStorageTime() }) {
+        "Route legs must have strictly increasing timestamps without overlapping or touching endpoints."
+    }
+    var index = 0
+    val breaks = nonEmpty.dropLast(1).map { leg ->
+        index += leg.size
+        index
+    }
+    return buildRouteImport(fileName, points, metadata, routeBreakIndexes = breaks, pauseIntervals = pauseIntervals)
 }
 
 internal fun Document.elementsByLocalName(localName: String): List<Element> {
@@ -77,14 +110,16 @@ internal fun Element.directChildElement(localName: String): Element? {
         }
 }
 
-internal fun Element.directChildTexts(localName: String): List<String> {
+internal fun Element.directChildren(localName: String): List<Element> {
     return List(childNodes.length) { index -> childNodes.item(index) }
         .filterIsInstance<Element>()
         .filter { child ->
             child.localName == localName || child.nodeName == localName || child.nodeName.endsWith(":$localName")
         }
-        .mapNotNull { child -> child.textContent.cleanText() }
 }
+
+internal fun Element.directChildTexts(localName: String): List<String> =
+    directChildren(localName).mapNotNull { it.textContent.cleanText() }
 
 internal fun Element.directChildText(localName: String): String? =
     directChildTexts(localName).firstOrNull()

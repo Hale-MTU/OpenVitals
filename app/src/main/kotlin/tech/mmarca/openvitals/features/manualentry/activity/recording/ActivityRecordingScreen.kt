@@ -176,6 +176,7 @@ internal fun ActivityRecordingScreen(
     onPlanInCoMaps: (() -> Unit)? = null,
     onCoMapsPrestartWatch: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
+    onEditMarkerPhoto: ((String) -> Unit)? = null,
 ) {
     var now by remember { mutableStateOf(Instant.now()) }
     var isEditingDashboard by rememberSaveable(state.activityTypeId) { mutableStateOf(false) }
@@ -488,6 +489,7 @@ internal fun ActivityRecordingScreen(
                     unitFormatter = unitFormatter,
                     onUpdateMarker = onUpdateMarker,
                     onDeleteMarker = onDeleteMarker,
+                    onEditMarkerPhoto = onEditMarkerPhoto,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 72.dp),

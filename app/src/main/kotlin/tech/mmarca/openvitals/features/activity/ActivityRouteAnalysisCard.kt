@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
@@ -35,9 +34,13 @@ import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
+import tech.mmarca.healthcalculations.model.movingDurationMs
+import tech.mmarca.openvitals.core.geo.RouteGap
+import tech.mmarca.openvitals.core.geo.routeBreakIndexes
+import tech.mmarca.openvitals.core.geo.routeElevationGainWithoutBridges
+import tech.mmarca.openvitals.core.geo.routeTimeSplitsWithoutElevationBridges
 import tech.mmarca.healthcalculations.insights.ActivityRecordingSplit
 import tech.mmarca.healthcalculations.insights.activityRecordingIntervalSplits
-import tech.mmarca.healthcalculations.insights.activityRecordingTimeSplits
 import tech.mmarca.healthcalculations.insights.exerciseLapSplits
 import tech.mmarca.openvitals.features.manualentry.activity.recording.formatRecordingElapsed
 import tech.mmarca.openvitals.ui.theme.WorkoutColor
@@ -49,24 +52,36 @@ internal fun ActivityRouteAnalysisCard(
     unitFormatter: UnitFormatter,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
     modifier: Modifier = Modifier,
+    routeGaps: List<RouteGap> = emptyList(),
+    histogram: List<SavedSpeedBin> = emptyList(),
 ) {
-    val routePoints = workout.route.takeIf { it.status == ExerciseRouteStatus.DATA }?.points.orEmpty()
+    val routePoints = remember(workout.route) {
+        workout.route.takeIf { it.status == ExerciseRouteStatus.DATA }?.points.orEmpty().sortedBy { it.time }
+    }
     if (routePoints.size < 2 && markers.isEmpty()) return
 
-    var selectedTab by rememberSaveable { mutableStateOf(SavedActivityAnalysisTab.STATS) }
-    val timeSplits = remember(routePoints) {
-        activityRecordingTimeSplits(
+    var savedTab by rememberSaveable { mutableStateOf(SavedActivityAnalysisTab.STATS) }
+    val tabs = SavedActivityAnalysisTab.entries.filter { it != SavedActivityAnalysisTab.HISTOGRAM || histogram.isNotEmpty() }
+    val selectedTab = savedTab.takeIf { it in tabs } ?: SavedActivityAnalysisTab.STATS
+    val breaks = remember(routePoints, workout.segments, routeGaps) { workout.routeBreakIndexes(routePoints, routeGaps) }
+    val timeSplits = remember(routePoints, breaks) {
+        routeTimeSplitsWithoutElevationBridges(
             points = routePoints,
-            routeBreakIndexes = emptyList(),
+            breakIndexes = breaks,
             splitMillis = SavedTimeSplitMinutes * 60_000L,
         )
     }
-    val intervalSplits = remember(routePoints, workout.laps) {
+    val intervalSplits = remember(routePoints, breaks, workout.laps) {
         if (workout.laps.isNotEmpty()) {
-            exerciseLapSplits(workout.laps, routePoints)
+            exerciseLapSplits(workout.laps, routePoints, breaks)
         } else {
-            activityRecordingIntervalSplits(routePoints, emptyList())
+            activityRecordingIntervalSplits(routePoints, breaks)
         }
+    }
+
+    val hasAltitude = remember(routePoints) { routePoints.any { it.altitudeMeters?.isFinite() == true } }
+    val routeClimb = remember(routePoints, breaks) {
+        if (breaks.isEmpty()) null else routePoints.routeElevationGainWithoutBridges(breaks)
     }
 
     OpenVitalsCard(
@@ -83,15 +98,15 @@ internal fun ActivityRouteAnalysisCard(
                 fontWeight = FontWeight.Bold,
             )
             PrimaryScrollableTabRow(
-                selectedTabIndex = SavedActivityAnalysisTab.entries.indexOf(selectedTab),
+                selectedTabIndex = tabs.indexOf(selectedTab),
                 edgePadding = 0.dp,
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 contentColor = WorkoutColor,
             ) {
-                SavedActivityAnalysisTab.entries.forEach { tab ->
+                tabs.forEach { tab ->
                     Tab(
                         selected = selectedTab == tab,
-                        onClick = { selectedTab = tab },
+                        onClick = { savedTab = tab },
                         text = { Text(stringResource(tab.labelRes)) },
                     )
                 }
@@ -101,7 +116,9 @@ internal fun ActivityRouteAnalysisCard(
                 SavedActivityAnalysisTab.STATS -> SavedStatsTab(
                     workout = workout,
                     intervalSplits = intervalSplits,
+                    routeClimb = routeClimb,
                     unitFormatter = unitFormatter,
+                    hasAltitude = hasAltitude,
                 )
                 SavedActivityAnalysisTab.BY_TIME -> SavedSplitsTab(
                     splits = timeSplits,
@@ -113,6 +130,7 @@ internal fun ActivityRouteAnalysisCard(
                         stringResource(R.string.activity_entry_recording_split_time_range, startMinute, endMinute)
                     },
                 )
+                SavedActivityAnalysisTab.HISTOGRAM -> SavedSpeedHistogram(histogram, unitFormatter)
                 SavedActivityAnalysisTab.MARKERS -> SavedMarkersTab(
                     markers = markers,
                     unitFormatter = unitFormatter,
@@ -127,17 +145,20 @@ internal fun ActivityRouteAnalysisCard(
 private fun SavedStatsTab(
     workout: ExerciseData,
     intervalSplits: List<ActivityRecordingSplit>,
+    routeClimb: Double?,
     unitFormatter: UnitFormatter,
+    hasAltitude: Boolean,
 ) {
     val totalDistance = workout.totalDistanceMeters ?: intervalSplits.sumOf { it.distanceMeters }
     val maxSpeed = intervalSplits.maxOfOrNull { it.maxSpeedMetersPerSecond } ?: 0.0
-    val climb = workout.elevationGainedMeters ?: intervalSplits.sumOf { it.climbMeters }
+    val climb = workout.elevationGainedMeters ?: if (hasAltitude) routeClimb ?: intervalSplits.sumOf { it.climbMeters } else null
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SavedDetailRow(stringResource(R.string.metric_distance), unitFormatter.distance(totalDistance).text)
         SavedDetailRow(stringResource(R.string.detail_duration), unitFormatter.duration(workout.durationMs))
-        SavedDetailRow(stringResource(R.string.metric_average_speed), unitFormatter.averageSpeed(totalDistance, workout.durationMs).text)
+        SavedDetailRow(stringResource(R.string.metric_average_speed), unitFormatter.averageSpeed(totalDistance, workout.movingDurationMs()).text)
         SavedDetailRow(stringResource(R.string.activity_entry_recording_max_speed), unitFormatter.speed(maxSpeed).text)
-        SavedDetailRow(stringResource(R.string.activity_entry_recording_elevation_gain), unitFormatter.elevation(climb).text)
+        SavedDetailRow(stringResource(R.string.activity_entry_recording_elevation_gain),
+            climb?.let { unitFormatter.elevation(it).text } ?: stringResource(R.string.not_recorded))
     }
 }
 
@@ -251,6 +272,7 @@ private fun SavedMarkersTab(
                 if (marker.note.isNotBlank()) {
                     Text(marker.note, style = MaterialTheme.typography.bodyMedium)
                 }
+                marker.photoId?.let { MarkerPhotoPreview(it) }
                 Text(
                     text = listOf(
                         dateTimeFormatterProvider.shortTime().format(marker.time.atZone(zone)),
@@ -311,6 +333,7 @@ private fun SavedDetailRow(label: String, value: String) {
 private enum class SavedActivityAnalysisTab {
     STATS,
     BY_TIME,
+    HISTOGRAM,
     MARKERS,
 }
 
@@ -318,6 +341,7 @@ private val SavedActivityAnalysisTab.labelRes: Int
     get() = when (this) {
         SavedActivityAnalysisTab.STATS -> R.string.activity_entry_recording_tab_stats
         SavedActivityAnalysisTab.BY_TIME -> R.string.activity_entry_recording_tab_by_time
+        SavedActivityAnalysisTab.HISTOGRAM -> R.string.saved_route_speed_histogram
         SavedActivityAnalysisTab.MARKERS -> R.string.activity_detail_tab_markers
     }
 

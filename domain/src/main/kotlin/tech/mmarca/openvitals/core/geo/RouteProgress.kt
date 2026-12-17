@@ -102,13 +102,17 @@ class RouteProgress private constructor(
         private const val SpeedWindowSeconds = 5L
         private const val MillisPerSecond = 1_000L
 
-        /** Null for a route with fewer than two fixes in time or no distance along it. */
-        fun of(points: List<ExerciseRoutePoint>): RouteProgress? {
+        /**
+         * Null for a route with fewer than two fixes in time or no distance along it. The leg that ends
+         * at an index in [breakIndexes], counted over the fixes in time order, covers nothing: the
+         * route was interrupted there and starts anew.
+         */
+        fun of(points: List<ExerciseRoutePoint>, breakIndexes: Set<Int> = emptySet()): RouteProgress? {
             val millis = ArrayList<Long>(points.size + 8)
             val meters = ArrayList<Double>(points.size + 8)
             var previous: ExerciseRoutePoint? = null
             var covered = 0.0
-            for (point in points.sortedBy { it.time }) {
+            for ((index, point) in points.sortedBy { it.time }.withIndex()) {
                 val time = point.time.toEpochMilli()
                 val last = previous
                 if (last == null) {
@@ -121,7 +125,7 @@ class RouteProgress private constructor(
                 if (elapsedMillis <= 0L) continue
                 val leg = haversineMeters(last.latitude, last.longitude, point.latitude, point.longitude)
                 val legMeters = leg.takeIf {
-                    it.isFinite() && it / (elapsedMillis / 1_000.0) <= MaxPlausibleMetersPerSecond
+                    index !in breakIndexes && it.isFinite() && it / (elapsedMillis / 1_000.0) <= MaxPlausibleMetersPerSecond
                 } ?: 0.0
                 if (legMeters > 0.0 && elapsedMillis > MovingLegSeconds * MillisPerSecond) {
                     millis += time - MovingLegSeconds * MillisPerSecond

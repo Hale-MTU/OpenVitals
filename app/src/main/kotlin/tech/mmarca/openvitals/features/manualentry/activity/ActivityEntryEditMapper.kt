@@ -17,6 +17,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.roundToInt
+import tech.mmarca.openvitals.core.geo.RouteGap
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.healthcalculations.model.ActivityPauseInterval
 import tech.mmarca.healthcalculations.model.ExerciseData
@@ -43,9 +44,10 @@ internal fun ExerciseData.toEditState(
     repository: ActivityRepository,
     canWrite: Boolean,
     isCheckingPermission: Boolean,
+    routeGaps: List<RouteGap>? = emptyList(),
 ): ActivityEntryUiState {
     val selectedType = inferStoredActivityType()
-    val routeImport = route.takeIf { it.status == ExerciseRouteStatus.DATA && it.points.isNotEmpty() }
+    val routeImport = route.takeIf { routeGaps != null && it.status == ExerciseRouteStatus.DATA && it.points.isNotEmpty() }
         ?.let { routeData ->
             RouteFileImport(
                 fileName = null,
@@ -58,12 +60,15 @@ internal fun ExerciseData.toEditState(
                 description = notes,
                 hasRecordedTimestamps = true,
                 hasImportedTimeRange = true,
+                routeGaps = checkNotNull(routeGaps),
             )
         }
     val start = startTime.atZone(clock.zone)
-    val durationMinutes = ceil(
+    val dateText = DateTimeFormatter.ISO_LOCAL_DATE.format(start)
+    val timeText = TimeFormatter.format(start.toLocalTime())
+    val durationText = ceil(
         Duration.between(startTime, endTime).seconds.coerceAtLeast(1).toDouble() / 60.0
-    ).toLong().coerceIn(1, MaxActivityDurationMinutes)
+    ).toLong().coerceIn(1, MaxActivityDurationMinutes).toString()
     val repetitionEditState = toRepetitionEditState(selectedType)
     val distanceText = totalDistanceMeters?.takeIf { it > 0.0 }?.toDistanceInputText(units.distance).orEmpty()
     val elevationText = elevationGainedMeters?.takeIf { it > 0.0 }?.toElevationInputText(units.elevation).orEmpty()
@@ -74,9 +79,10 @@ internal fun ExerciseData.toEditState(
         selectedActivityType = selectedType,
         titleText = title.orEmpty(),
         notesText = notes.orEmpty(),
-        startDateText = DateTimeFormatter.ISO_LOCAL_DATE.format(start),
-        startTimeText = TimeFormatter.format(start.toLocalTime()),
-        durationMinutesText = durationMinutes.toString(),
+        startDateText = dateText,
+        startTimeText = timeText,
+        durationMinutesText = durationText,
+        recordedActivityTiming = RecordedActivityTiming(startTime, endTime, dateText, timeText, durationText),
         distanceText = distanceText,
         elevationText = elevationText,
         activeCaloriesText = activeCaloriesText,
@@ -96,6 +102,7 @@ internal fun ExerciseData.toEditState(
         // Carried so an edit keeps the plan completed.
         linkedPlan = plannedExerciseSessionId?.let { ActivityLinkedPlan(id = it, title = null) },
         importedRoute = routeImport,
+        routeGapsUnavailable = routeGaps == null,
         recordedPauseIntervals = segments
             .filter { it.segmentType == ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE }
             .map { ActivityPauseInterval(startTime = it.startTime, endTime = it.endTime) },
@@ -118,6 +125,16 @@ internal fun ExerciseData.toEditState(
         editEntryLoaded = true,
     )
 }
+
+/** Recover the route without losing changes already typed into the rest of the form. */
+internal fun ActivityEntryUiState.withLoadedEditRoute(loaded: ActivityEntryUiState): ActivityEntryUiState =
+    if (!routeGapsUnavailable) loaded else copy(
+        mode = loaded.mode,
+        importedRoute = loaded.importedRoute,
+        routeGapsUnavailable = loaded.routeGapsUnavailable,
+        entryError = null,
+        detailError = null,
+    )
 
 internal fun ExerciseData.inferStoredActivityType(): ActivityEntryType {
     val titleText = title.orEmpty().lowercase()

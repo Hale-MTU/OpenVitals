@@ -12,7 +12,7 @@ For where to get tiles and how to import them, see [Add elevation tiles](../how-
 
 ## What Gets Corrected
 
-Correction runs when a file is imported: GPX, TCX, KML, KMZ, and FIT files from Settings, Data Importers and Activity Entry, and a folder of FIT files. All of these go through one importer, so they cannot differ.
+Correction runs when a file is imported: GPX, TCX, KML, KMZ, and FIT files from Settings, Data Importers and Activity Entry, a folder of FIT or GPX files, and a GPX ZIP. All of these go through one importer, so they cannot differ.
 
 It also runs when a GPS recording on the phone is finished. The route the review form shows, and the elevation gain saved with the activity, come from the tile. The figure shown while recording is still the phone's own barometer or GPS reading; see [Recording of activity](activity-recording.md).
 

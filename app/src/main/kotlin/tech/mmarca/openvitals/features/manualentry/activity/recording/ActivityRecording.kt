@@ -979,11 +979,22 @@ class ActivityRecordingController @Inject constructor(
         updateAndPersist(
             current.copy(
                 markers = current.markers.map { existing ->
-                    if (existing.id == marker.id) marker else existing
+                    if (existing.id == marker.id) marker.copy(photoId = existing.photoId) else existing
                 },
                 errorMessage = null,
             )
         )
+    }
+
+    internal fun setMarkerPhoto(markerId: String, expectedPhotoId: String?, photoId: String?): Boolean {
+        val current = _state.value
+        if (!current.isActive || current.recordingKind != ActivityRecordingKind.GPS_ROUTE) return false
+        val marker = current.markers.firstOrNull { it.id == markerId } ?: return false
+        if (marker.photoId != expectedPhotoId) return false
+        updateAndPersist(current.copy(markers = current.markers.map {
+            if (it.id == markerId) it.copy(photoId = photoId) else it
+        }))
+        return true
     }
 
     fun deleteMarker(markerId: String) {

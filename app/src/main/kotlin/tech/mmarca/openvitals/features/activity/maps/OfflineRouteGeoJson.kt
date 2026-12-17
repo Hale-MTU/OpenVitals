@@ -3,6 +3,8 @@ package tech.mmarca.openvitals.features.activity.maps
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.LineString
+import org.maplibre.geojson.MultiLineString
+import tech.mmarca.openvitals.features.activity.SavedRoutePalette
 import org.maplibre.geojson.Point
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.openvitals.domain.model.CoMapsCoordinate
@@ -23,6 +25,26 @@ internal fun routeLineFeatureCollection(
                 )
             },
     )
+
+/** One feature per shade, with a separate line for each contiguous run. */
+internal fun coloredRouteFeatureCollection(points: List<ExerciseRoutePoint>, edgeColors: IntArray): FeatureCollection {
+    val lines = List(SavedRoutePalette.size) { mutableListOf<List<Point>>() }
+    var start = 1
+    while (start < edgeColors.size) {
+        val shade = edgeColors[start]
+        var end = start + 1
+        while (end < edgeColors.size && edgeColors[end] == shade) end++
+        if (shade >= 0) lines[shade].add((start - 1 until end).map { index ->
+            Point.fromLngLat(points[index].longitude, points[index].latitude)
+        })
+        start = end
+    }
+    return FeatureCollection.fromFeatures(lines.mapIndexedNotNull { shade, runs ->
+        if (runs.isEmpty()) null else Feature.fromGeometry(MultiLineString.fromLngLats(runs)).apply {
+            addStringProperty(RouteColorProperty, SavedRoutePalette[shade])
+        }
+    })
+}
 
 internal fun pointFeatureCollection(point: ExerciseRoutePoint?): FeatureCollection =
     FeatureCollection.fromFeatures(

@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import tech.mmarca.openlink.OpenLinkDevice
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
+import tech.mmarca.openvitals.features.activity.WorkoutRouteGapRecoveryPrompt
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingSetupScreen
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingState
 import tech.mmarca.openvitals.ui.theme.Spacing
@@ -27,6 +28,7 @@ internal fun ActivityEntryFormContent(
     onRequestWritePermissions: () -> Unit,
     onOpenWorkoutPlans: () -> Unit,
     onOpenWorkoutPlanBuilder: (String) -> Unit,
+    onEditMarkerPhoto: (String) -> Unit,
     viewModel: ActivityEntryViewModel,
     watchDevice: OpenLinkDevice? = null,
     onStartOnWatch: (String) -> Unit = {},
@@ -35,6 +37,14 @@ internal fun ActivityEntryFormContent(
     // The zones read the year's maximum and the day's resting rate: once, when the setup shows.
     if (state.mode == ActivityEntryMode.RECORDING) LaunchedEffect(Unit) { viewModel.refreshRecordingGoalChoices() }
     LazyColumn(contentPadding = PaddingValues(vertical = Spacing.sm)) {
+        val editId = state.editRecordId
+        if (state.routeGapsUnavailable && editId != null) item(key = "route-gap-recovery") {
+            WorkoutRouteGapRecoveryPrompt(
+                workoutId = editId,
+                onRecovered = { viewModel.reloadEditRouteAfterRecovery(ActivityEntryUnits.from(unitFormatter)) },
+                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+            )
+        }
         item {
             val cardModifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm)
             when (state.mode) {
@@ -113,6 +123,7 @@ internal fun ActivityEntryFormContent(
                     onAddEntry = { viewModel.addEntry(ActivityEntryUnits.from(unitFormatter)) },
                     onDiscardRecordingDraft = viewModel::discardRecordingDraft,
                     isEditMode = state.isEditMode,
+                    onEditMarkerPhoto = onEditMarkerPhoto,
                     modifier = cardModifier,
                 )
             }

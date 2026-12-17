@@ -1,17 +1,14 @@
 package tech.mmarca.openvitals.features.activity
 
-import android.content.ClipData
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.util.Xml
-import androidx.core.content.FileProvider
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import org.xmlpull.v1.XmlSerializer
 import tech.mmarca.openvitals.R
-import tech.mmarca.openvitals.core.export.stageExport
 import tech.mmarca.healthcalculations.model.ActivityCadenceKind
 import tech.mmarca.healthcalculations.model.ExerciseData
+import tech.mmarca.healthcalculations.model.movingDurationMs
 import tech.mmarca.openvitals.domain.model.ExerciseTypeNames
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import java.io.File
@@ -42,16 +39,18 @@ internal suspend fun Context.saveActivityWorkoutExport(
     series: ActivityWorkoutSeries,
     format: ActivityWorkoutExportFormat,
     destination: Uri,
+    hideEndpoints: Boolean = false,
 ): Result<Unit> =
     offMainIo {
-        contentResolver.openOutputStream(destination)?.use { output ->
+        contentResolver.writeFreshWorkoutDocument(destination) { output ->
             writeActivityWorkoutExport(
                 workout = workout,
                 series = series,
                 format = format,
                 output = output,
+                hideEndpoints = hideEndpoints,
             )
-        } ?: error("Unable to open export destination.")
+        }
     }
 
 /** Same staging as [shareActivityRoute]: cache file, FileProvider URI, share sheet, no toast. */
@@ -59,35 +58,21 @@ internal suspend fun Context.shareActivityWorkout(
     workout: ExerciseData,
     series: ActivityWorkoutSeries,
     format: ActivityWorkoutExportFormat,
+    hideEndpoints: Boolean = false,
 ): Result<Unit> =
     offMainIo {
         File(cacheDir, WorkoutExportCacheDirectory)
-            .stageExport(workout.workoutExportFileName(format)) { output ->
+            .stageWorkoutShare(workout.workoutExportFileName(format, hideEndpoints)) { output ->
                 writeActivityWorkoutExport(
                     workout = workout,
                     series = series,
                     format = format,
                     output = output,
+                    hideEndpoints = hideEndpoints,
                 )
             }
     }.mapCatching { exportFile ->
-        val uri = FileProvider.getUriForFile(
-            this,
-            "$packageName.fileprovider",
-            exportFile,
-        )
-        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-            type = format.mimeType
-            putExtra(Intent.EXTRA_STREAM, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            clipData = ClipData.newUri(contentResolver, exportFile.name, uri)
-        }
-        startActivity(
-            Intent.createChooser(
-                shareIntent,
-                getString(R.string.activity_workout_share_chooser_title),
-            )
-        )
+        shareWorkoutFile(exportFile, format.mimeType, R.string.activity_workout_share_chooser_title)
     }
 
 internal fun writeActivityWorkoutExport(
@@ -95,7 +80,14 @@ internal fun writeActivityWorkoutExport(
     series: ActivityWorkoutSeries,
     format: ActivityWorkoutExportFormat,
     output: OutputStream,
+    hideEndpoints: Boolean = false,
 ) {
+    if (hideEndpoints && format == ActivityWorkoutExportFormat.FIT_WITH_ROUTE) {
+        // FIT viewers can connect separate legs, so publish only one safe leg.
+        val route = workout.routeForOutput(series.routeGaps, hideEndpoints = true, singleLeg = true)
+        writeActivityWorkoutFit(route.workout, ActivityWorkoutSeries(), output, route.workout.route.points)
+        return
+    }
     when (format) {
         ActivityWorkoutExportFormat.TCX -> writeActivityWorkoutTcx(workout, series, output)
         ActivityWorkoutExportFormat.CSV -> writeActivityWorkoutCsv(workout, series.heartRate, output)
@@ -144,7 +136,7 @@ internal fun writeActivityWorkoutTcx(
 
     serializer.startTag(null, "Lap")
     serializer.attribute(null, "StartTime", workout.startTime.toString())
-    serializer.textElement("TotalTimeSeconds", (workout.durationMs / 1000.0).toWorkoutDecimal())
+    serializer.textElement("TotalTimeSeconds", (workout.movingDurationMs() / 1000.0).toWorkoutDecimal())
     // `DistanceMeters` and `Calories` are required by the schema; zero when unknown.
     serializer.textElement("DistanceMeters", (workout.totalDistanceMeters ?: 0.0).toWorkoutDecimal())
     maximumSpeed?.let { serializer.textElement("MaximumSpeed", it.toSpeedDecimal()) }
@@ -220,8 +212,8 @@ internal fun writeActivityWorkoutCsv(
     output.write(csv.toByteArray(Charsets.UTF_8))
 }
 
-internal fun ExerciseData.workoutExportFileName(format: ActivityWorkoutExportFormat): String =
-    exportFileName(extension = format.extension, fallbackName = "workout")
+internal fun ExerciseData.workoutExportFileName(format: ActivityWorkoutExportFormat, hideEndpoints: Boolean = false): String =
+    if (hideEndpoints) "activity-route.${format.extension}" else exportFileName(format.extension, "workout")
 
 /** TCX's `Sport` is Running, Biking or Other. A treadmill run is a run. */
 private fun Int.toTcxSport(): String = when (this) {

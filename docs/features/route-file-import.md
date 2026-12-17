@@ -16,7 +16,7 @@ OpenVitals can import GPX, KML, KMZ, and TCX activity files from Settings, Data 
 
 FIT activity, course, and workout files are also imported from Settings, Data Importers. See [FIT files import](fit-files-import.md).
 
-The file's own content decides which parser is used, so a file with the wrong extension still imports correctly.
+For individually selected files, the importer recognizes common formats by content as well as by extension. The GPX folder and ZIP actions accept GPX files only.
 
 ## Indoor And Routeless Files
 
@@ -43,7 +43,7 @@ The user opens Settings, Data Importers and chooses route file import, or shares
 
 Another app chooses the file when it shares one, so a shared file is never allowed to cost the user a recording. While a recording runs, the file is refused with a message. When a finished recording is not saved yet, OpenVitals asks first: "Import and discard" or "Keep the recording". Only `content://` links are accepted; a `file://` link could name a file in the app's own storage, and pickers and share sheets never send one.
 
-For mass import, the user chooses the bulk action from Settings, Data Importers, selects multiple files, grants route import write permissions if needed, and OpenVitals writes each valid activity directly. The card shows progress plus imported and failed counts.
+For mass import, the user chooses the bulk action from Settings, Data Importers, selects multiple files, grants route import write permissions if needed, and OpenVitals writes each valid activity directly. The card shows progress plus imported and failed counts. **Import GPX folder** looks for GPX files in a local folder and its subfolders. **Import GPX ZIP** imports GPX entries from a local ZIP; it does not restore an app backup. The ZIP is checked before any workout is written. It can contain up to 512 entries and 128 MiB of expanded data, with up to 15 MiB per GPX. Unsafe paths, corrupted entries, and archives over the limits are rejected.
 
 The review can include:
 
@@ -64,4 +64,16 @@ When elevation correction is on and imported tiles cover the whole route, the fi
 
 ## Export
 
-Saved route data can also be exported as GPX or KMZ when the activity has route points available.
+From a saved workout, use **Export workout** to save or share GPX, standalone KML, KMZ, or FIT with the GPS route. GPX and KML do not include markers or photos. TCX, CSV, and FIT without a GPS route can also export indoor workouts; depending on the format they can contain health metrics, samples, notes, and timestamps.
+
+From **Activities → Export workout files**, choose workouts from the current view or all available history, a format, and a local destination folder. Availability is limited by Health Connect access, including its history and per-route permissions. Workouts without a readable route are skipped when the format calls for one. The app creates a separate file for each workout or, for GPX, optionally puts those files into one ZIP. Bulk output never includes markers or photos. Finished files are unencrypted. Failed or interrupted writes may leave an incomplete new file, but do not replace existing workout files.
+
+**Share workout image** renders a PNG locally. Choose light or dark and opt in to the workout title and totals, an outline of the route, or both. Review the image before choosing a recipient in Android’s share sheet.
+
+Turn on **Hide within 300 m of route endpoints** before saving, sharing, or opening a route in another app. This removes points near either endpoint, including later visits, and breaks lines where they could cross a hidden area. Only remaining geometry is included: the export omits the original title, notes, timing, totals, samples, markers, and photos. Route-file formats that need timestamps use synthetic ones. FIT uses one remaining continuous section because some FIT viewers draw through gaps. A short route may leave nothing to export. The original workout does not change, and the visible portion can still reveal where you were. The image composer and bulk export each have their own route privacy control.
+
+An OpenVitals KMZ contains the route and text markers. If the workout has marker photos, OpenVitals asks whether to **Include photos** or export **Without photos** before saving or sharing. The route and marker locations are included either way. Photo copies are inside the archive, not links to your gallery. Missing photos are omitted on export. The archive is not encrypted: anyone with a copy can read the route and any photos you include.
+
+Reimport the KMZ to recover its marker names, notes, and locations. A photo must be inside the same archive and linked by an OpenVitals marker. OpenVitals does not follow external links or paths from the file. Missing, damaged, or oversized photos do not stop the route or text markers from importing; a recognized missing attachment shows **Photo unavailable**. Bulk import of the same file does not replace saved marker edits.
+
+The importer accepts route files up to 15 MiB. For KMZ, it also limits expanded data to 32 MiB and 512 entries, with up to 12 marker photos and 1,000 markers. Archived photo copies are limited to 512 KiB each and re-encoded before they are retained.

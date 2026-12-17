@@ -21,12 +21,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.R
+import androidx.compose.runtime.remember
+import tech.mmarca.openvitals.core.geo.RouteGap
+import tech.mmarca.openvitals.core.geo.routeBreakIndexes
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.healthcalculations.model.CaloriesBurnedSource
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseLapData
-import tech.mmarca.healthcalculations.model.ExerciseRouteData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
 import tech.mmarca.healthcalculations.model.ExerciseSegmentData
@@ -363,12 +365,15 @@ internal fun LapsCard(
 
 @Composable
 internal fun RouteCard(
-    route: ExerciseRouteData,
+    workout: ExerciseData,
     unitFormatter: UnitFormatter,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
     onOpenRouteInMap: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    routeGaps: List<RouteGap> = emptyList(),
+    analysis: SavedRouteAnalysis? = null,
 ) {
+    val route = workout.route
     DetailSectionCard(title = stringResource(R.string.detail_route), modifier = modifier) {
         when (route.status) {
             ExerciseRouteStatus.DATA -> {
@@ -379,12 +384,19 @@ internal fun RouteCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
-                    OfflineRouteMapOrPreview(
-                        points = route.points,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(260.dp),
-                    )
+                    if (analysis != null) {
+                        SavedRouteExplorer(analysis, unitFormatter)
+                    } else {
+                        val points = remember(route.points) { route.points.sortedBy { it.time } }
+                        val breaks = remember(points, workout.segments, routeGaps) { workout.routeBreakIndexes(points, routeGaps) }
+                        OfflineRouteMapOrPreview(
+                            points = points,
+                            routeBreakIndexes = breaks,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(260.dp),
+                        )
+                    }
                     Spacer(Modifier.height(12.dp))
                     if (onOpenRouteInMap != null) {
                         OpenVitalsOutlinedButton(

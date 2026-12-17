@@ -71,6 +71,8 @@ internal fun RouteFileImport.toImportWriteRequest(
         title = name ?: fileName?.substringBeforeLast('.', missingDelimiterValue = fileName) ?: type.defaultTitle,
         notes = description?.trim()?.takeIf { it.isNotEmpty() },
         routePoints = points,
+        routeGaps = routeGaps,
+        pauseIntervals = pauseIntervals,
         distanceMeters = distanceMeters.takeIf { type.supportsDistance && it > 0.0 },
         elevationGainedMeters = elevationGainedMeters.takeIf { type.supportsElevation && it > 0.0 },
         // Health Connect refuses a total below the active part.
