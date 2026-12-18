@@ -82,6 +82,8 @@ internal fun DashboardWidgetCarousel(
     var draggingWidgetStartBounds by remember { mutableStateOf<Rect?>(null) }
     var draggingWidgetDragOffset by remember { mutableStateOf(Offset.Zero) }
     var draggingWidgetBounds by remember { mutableStateOf<Rect?>(null) }
+    // Where the finger holds the dragged tile, from its top-left corner.
+    var draggingWidgetGrabOffset by remember { mutableStateOf<Offset?>(null) }
     // The tile in another grid the drag would land on if the finger lifted now; null inside its own grid.
     var dropTargetId by remember { mutableStateOf<DashboardWidgetId?>(null) }
     // The slot finders of the top block (under null) and of each composed page.
@@ -95,6 +97,7 @@ internal fun DashboardWidgetCarousel(
         draggingWidgetStartBounds = null
         draggingWidgetDragOffset = Offset.Zero
         draggingWidgetBounds = null
+        draggingWidgetGrabOffset = null
         dropTargetId = null
     }
 
@@ -161,17 +164,16 @@ internal fun DashboardWidgetCarousel(
         while (true) {
             val widgetId = draggingWidgetId ?: return@LaunchedEffect
             val draggedBounds = projectedDraggingBounds(widgetId)
-            val overlapsCarouselY = draggedBounds?.let { bounds ->
-                bounds.bottom >= carouselBounds.top && bounds.top <= carouselBounds.bottom
-            } == true
-            if (draggedBounds != null && overlapsCarouselY && !pagerState.isScrollInProgress) {
-                val draggedCenter = draggedBounds.center
+            if (draggedBounds != null && !pagerState.isScrollInProgress) {
                 val currentPage = pagerState.currentPage
-                val targetPage = when {
-                    draggedCenter.x <= carouselBounds.left + edgeScrollThresholdPx -> currentPage - 1
-                    draggedCenter.x >= carouselBounds.right - edgeScrollThresholdPx -> currentPage + 1
-                    else -> currentPage
-                }.coerceIn(0, carouselPages.lastIndex)
+                val targetPage = dashboardEdgeScrollPage(
+                    draggedBounds = draggedBounds,
+                    grabOffset = draggingWidgetGrabOffset,
+                    carouselBounds = carouselBounds,
+                    edgePx = edgeScrollThresholdPx,
+                    currentPage = currentPage,
+                    lastPage = carouselPages.lastIndex,
+                )
 
                 if (targetPage != currentPage) {
                     pagerState.animateScrollToPage(targetPage)
@@ -227,6 +229,9 @@ internal fun DashboardWidgetCarousel(
             beginDraggingWidget(widgetId)
         }
     }
+    val onGridGrabWidget: (DashboardWidgetId, Offset) -> Unit = { _, grabOffset ->
+        draggingWidgetGrabOffset = grabOffset
+    }
     val onGridDraggingWidgetBoundsChanged: (DashboardWidgetId, Rect) -> Unit = { widgetId, bounds ->
         if (draggingWidgetId == widgetId && draggingWidgetStartBounds == null) {
             draggingWidgetStartBounds = bounds
@@ -258,6 +263,7 @@ internal fun DashboardWidgetCarousel(
                 onMoveWidgetToTarget = onMoveWidgetToTarget,
                 onRemoveWidget = onRemoveWidget,
                 onResizeWidget = onResizeWidget,
+                onGrabWidget = onGridGrabWidget,
                 modifier = Modifier
                     .onGloballyPositioned { coordinates -> fixedSectionBounds = coordinates.boundsInRoot() }
                     .zIndex(if (draggingWidgetId in fixedIds) 2f else 0f),
@@ -314,6 +320,8 @@ internal fun DashboardWidgetCarousel(
                         onMoveWidgetToTarget = onMoveWidgetToTarget,
                         onRemoveWidget = onRemoveWidget,
                         onResizeWidget = onResizeWidget,
+                        onGrabWidget = onGridGrabWidget,
+                        reordersUnderDrag = page == pagerState.currentPage,
                         topPadding = DashboardCarouselTopPadding,
                         bottomPadding = DashboardHeroSectionBottomPadding,
                         landingSlotId = pagePreview?.draggedId,
@@ -399,6 +407,33 @@ private fun DashboardDraggedWidgetOverlay(
             modifier = Modifier.fillMaxSize(),
         )
     }
+}
+
+/**
+ * The page a drag turns to: the one before while the finger is in the left
+ * edge strip of the pages, the one after in the right strip, else this one.
+ * The finger decides, not the tile's middle, so where the tile was taken
+ * hold of does not matter: held by its left end, a tile had its middle in
+ * the right strip while the finger was still over the right column, and
+ * that column's tiles could not be reached. [grabOffset] is the finger's
+ * place in the tile; without it, the tile's middle stands in.
+ */
+internal fun dashboardEdgeScrollPage(
+    draggedBounds: Rect,
+    grabOffset: Offset?,
+    carouselBounds: Rect,
+    edgePx: Float,
+    currentPage: Int,
+    lastPage: Int,
+): Int {
+    val overPages = draggedBounds.bottom >= carouselBounds.top && draggedBounds.top <= carouselBounds.bottom
+    if (!overPages) return currentPage
+    val fingerX = draggedBounds.left + (grabOffset?.x ?: (draggedBounds.width / 2))
+    return when {
+        fingerX <= carouselBounds.left + edgePx -> currentPage - 1
+        fingerX >= carouselBounds.right - edgePx -> currentPage + 1
+        else -> currentPage
+    }.coerceIn(0, lastPage)
 }
 
 private fun closestDashboardWidgetId(
