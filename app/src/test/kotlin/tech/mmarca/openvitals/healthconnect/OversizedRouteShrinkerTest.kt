@@ -3,6 +3,7 @@ package tech.mmarca.openvitals.healthconnect
 import androidx.health.connect.client.records.ExerciseRoute
 import androidx.health.connect.client.records.ExerciseRouteResult
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.metadata.Metadata
 import java.time.Instant
@@ -26,7 +27,11 @@ class OversizedRouteShrinkerTest {
         },
     )
 
-    private fun session(points: Int): ExerciseSessionRecord = ExerciseSessionRecord(
+    private fun session(
+        points: Int,
+        pauses: List<ExerciseSegment> = emptyList(),
+        track: ExerciseRoute = route(points),
+    ): ExerciseSessionRecord = ExerciseSessionRecord(
         startTime = start,
         startZoneOffset = null,
         endTime = start.plusSeconds(points.toLong() + 60),
@@ -34,7 +39,8 @@ class OversizedRouteShrinkerTest {
         metadata = Metadata.manualEntry(clientRecordId = "s$points"),
         exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_BIKING,
         title = "Long ride",
-        exerciseRoute = route(points),
+        segments = pauses,
+        exerciseRoute = track,
     )
 
     private fun ExerciseSessionRecord.routePoints(): List<ExerciseRoute.Location> =
@@ -76,6 +82,53 @@ class OversizedRouteShrinkerTest {
         val mixed = OversizedRouteShrinker.shrink(listOf<androidx.health.connect.client.records.Record>(steps, session(100)), limit = 10L, was = 20L)!!
         assertSame(steps, mixed[0])
         assertEquals(45, (mixed[1] as ExerciseSessionRecord).routePoints().size)
+    }
+
+    @Test fun `a size retry keeps the two sides of each pause even below the target`() {
+        val pauses = listOf(
+            ExerciseSegment(start.plusMillis(2_500), start.plusMillis(5_500), ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE, 0),
+            ExerciseSegment(start.plusSeconds(6), start.plusSeconds(9), ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE, 0),
+        )
+        val original = session(12, pauses)
+        val shrunk = OversizedRouteShrinker.shrink(listOf(original), limit = 1, was = 10)!!
+        val saved = shrunk.single() as ExerciseSessionRecord
+        assertEquals(listOf(0, 2, 6, 9, 11), saved.routePoints().map { original.routePoints().indexOf(it) })
+        assertEquals(pauses, saved.segments)
+        assertNull(OversizedRouteShrinker.shrink(shrunk, limit = 1, was = 10))
+    }
+
+    @Test fun `a pause leaves the remaining budget for evenly spaced fixes`() {
+        val pause = ExerciseSegment(start.plusSeconds(17), start.plusSeconds(23), ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE, 0)
+        val shrunk = OversizedRouteShrinker.shrink(listOf(session(100, listOf(pause))), 10, 20)!!
+        val times = (shrunk.single() as ExerciseSessionRecord).routePoints().map { it.time }
+        assertEquals(45, times.size)
+        assertTrue(times.containsAll(listOf(start, pause.startTime, pause.endTime, start.plusSeconds(99))))
+        assertTrue(times.zipWithNext().all { (a, b) -> a < b })
+    }
+
+    @Test fun `two size retries preserve the fixes on either side of a five hundred meter transfer`() {
+        val pause = ExerciseSegment(
+            start.plusSeconds(10_000), start.plusSeconds(10_060),
+            ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE, 0,
+        )
+        // Two straight 111 m legs separated by a 0.0045 degree jump in latitude.
+        val points = (0..20_000).map { i ->
+            val second = if (i <= 10_000) i else i + 59
+            val offset = if (i <= 10_000) i else i - 10_001
+            val base = if (i <= 10_000) 40.0 else 40.0055
+            ExerciseRoute.Location(start.plusSeconds(second.toLong()), base + offset * 1e-7, -3.0)
+        }
+        val original = session(points.size, listOf(pause), ExerciseRoute(points))
+        val first = requireNotNull(OversizedRouteShrinker.shrink(listOf(original), 5, 100))
+        val second = requireNotNull(OversizedRouteShrinker.shrink(first, 5, 100))
+        val saved = second.single() as ExerciseSessionRecord
+        val times = saved.routePoints().map { it.time }
+        assertTrue(times.containsAll(listOf(points.first().time, pause.startTime, pause.endTime, points.last().time)))
+        assertEquals(listOf(pause), saved.segments)
+        val before = saved.routePoints().single { it.time == pause.startTime }
+        val after = saved.routePoints().single { it.time == pause.endTime }
+        assertEquals(points[10_000], before)
+        assertEquals(points[10_001], after)
     }
 
     @Test fun `decimation never repeats an index even for tiny targets`() {
