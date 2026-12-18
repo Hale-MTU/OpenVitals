@@ -2,7 +2,10 @@
 
 OpenVitals is designed as a local-first app. The local Android app is intentionally separate from any connected app work.
 
-The formal policy users see is [PRIVACY.md](../../PRIVACY.md): Settings and the re-consent dialog link to it. This page explains the engineering behind it. Keep the two in step. A change here that touches what is read, stored or sent needs the same change there, with a new "Last updated" date.
+Settings and the consent prompt show [PRIVACY.md](../../PRIVACY.md) offline.
+The Android build packages the policy with each app version. Update both
+documents when the app changes what it reads, stores or sends, and revise
+the policy date when consent changes.
 
 The app asks every user to accept the policy again when that date changes. `PreferencesRepository.CURRENT_PRIVACY_POLICY_VERSION` holds the date: change it in the commit that changes the date in `PRIVACY.md`, by hand, since no test compares the two. A typo fix that keeps the date asks nobody again. The re-consent dialog waits while the one-time "moved to OpenWatch" notice is on screen, so the two never stack.
 
