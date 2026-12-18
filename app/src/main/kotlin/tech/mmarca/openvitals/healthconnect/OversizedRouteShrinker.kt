@@ -4,9 +4,6 @@ import androidx.health.connect.client.records.ExerciseRoute
 import androidx.health.connect.client.records.ExerciseRouteResult
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.Record
-import tech.mmarca.openvitals.core.geo.RouteGap
-import tech.mmarca.openvitals.core.geo.pauseRouteBreakIndexes
-import tech.mmarca.openvitals.core.geo.routeGapBreakIndexes
 
 /**
  * Health Connect caps a record at roughly 1 MB, and a long GPS route
@@ -33,12 +30,7 @@ internal object OversizedRouteShrinker {
     }
 
     /** [records] with every route decimated by `limit / was`, or null when nothing can shrink. */
-    fun shrink(
-        records: List<Record>,
-        limit: Long,
-        was: Long,
-        gapsByClientId: Map<String, List<RouteGap>> = emptyMap(),
-    ): List<Record>? {
+    fun shrink(records: List<Record>, limit: Long, was: Long): List<Record>? {
         val keepRatio = (limit.toDouble() / was.toDouble()) * Margin
         var shrankAny = false
         val result = records.map { record ->
@@ -46,36 +38,12 @@ internal object OversizedRouteShrinker {
             val route = (session.exerciseRouteResult as? ExerciseRouteResult.Data)?.exerciseRoute
                 ?: return@map record
             val points = route.route
-            if (points.size <= MinPoints) return@map record
-            val gaps = session.metadata.clientRecordId?.let(gapsByClientId::get).orEmpty()
-            val workout = session.toExerciseData()
-            val gapBreaks = workout.route.points.routeGapBreakIndexes(gaps)
-            if (gapBreaks.size != gaps.size) return null
-            val breaks = (gapBreaks + workout.pauseRouteBreakIndexes(workout.route.points)).distinct().sorted()
-            val legs = (listOf(0) + breaks + points.size).zipWithNext { from, to -> points.subList(from, to) }
-            val minimum = legs.sumOf { minOf(it.size, MinPoints) }
-            // The ratio is an estimate. Let Health Connect try the protected floor before refusing.
-            val target = (points.size * keepRatio).toInt().coerceAtLeast(minimum)
-            if (target >= points.size) return@map record
+            val target = (points.size * keepRatio).toInt().coerceAtLeast(MinPoints)
+            if (points.size <= MinPoints || target >= points.size) return@map record
             shrankAny = true
-            session.withRoute(ExerciseRoute(decimateLegs(legs, target - minimum, points.size - minimum)))
+            session.withRoute(ExerciseRoute(decimate(points, target)))
         }
         return if (shrankAny) result else null
-    }
-
-    private fun decimateLegs(
-        legs: List<List<ExerciseRoute.Location>>,
-        interiorBudget: Int,
-        interiorCount: Int,
-    ): List<ExerciseRoute.Location> {
-        var seen = 0
-        var kept = 0
-        return legs.flatMap { leg ->
-            val endpoints = minOf(leg.size, MinPoints)
-            seen += leg.size - endpoints
-            val next = (seen.toLong() * interiorBudget / interiorCount).toInt()
-            decimate(leg, endpoints + next - kept).also { kept = next }
-        }
     }
 
     /** Keeps [target] points spread evenly, first and last included, timestamps strictly increasing. */

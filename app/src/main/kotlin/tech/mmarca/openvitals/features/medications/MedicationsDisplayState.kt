@@ -48,7 +48,11 @@ data class MedicationTimeGroup(val time: LocalTime, val doses: List<MedicationDo
     val canLogAll: Boolean get() = doses.count { it.isOpen } > 1
 }
 
-/** A medication taken when needed, on the day shown: the doses of it logged there, and the amount a new one is offered with. */
+/**
+ * A medication taken when needed, on the day shown: the doses of it logged there, and the amount a new one is offered with.
+ * The same row carries a medication on a schedule to a dose logged beside it ([MedicationsDisplayState.loggable]): its
+ * doses are then the schedule's, and the amount offered is the schedule's first.
+ */
 @Immutable
 data class AsNeededRow(
     val medicationId: String,
@@ -87,7 +91,8 @@ data class LogsBar(val start: LocalDate, val counts: PeriodCounts)
 
 /**
  * What the medications screen shows. A day has [groups], [asNeeded] with the doses logged of
- * each, [beside] (other doses logged that the schedule did not ask for) and [nextDose], the time
+ * each, [beside] (other doses logged that the schedule did not ask for), [loggable] (the
+ * medications on a schedule that a dose beside it can be logged for) and [nextDose], the time
  * of the first dose still ahead. A longer period has [counts], [dayCounts], [bars] and
  * [byMedication]. The lists of medications show in both.
  */
@@ -96,6 +101,7 @@ data class MedicationsDisplayState(
     val groups: List<MedicationTimeGroup> = emptyList(),
     val beside: List<MedicationDoseRow> = emptyList(),
     val asNeeded: List<AsNeededRow> = emptyList(),
+    val loggable: List<AsNeededRow> = emptyList(),
     val nextDose: LocalTime? = null,
     val counts: PeriodCounts = PeriodCounts(),
     val dayCounts: List<DayCounts> = emptyList(),

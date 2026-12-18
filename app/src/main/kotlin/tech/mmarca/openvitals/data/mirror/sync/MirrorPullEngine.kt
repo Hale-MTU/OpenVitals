@@ -158,8 +158,9 @@ internal class MirrorPullEngine(
      * Forgets the copy: records, totals, medical records, tokens. The next pull starts over.
      * What the app wrote that Health Connect has not taken yet stays, to be given to it.
      */
-    suspend fun reset() = mutex.withLock {
+    suspend fun reset(beforeClear: suspend () -> Unit = {}) = mutex.withLock {
         database.inTransaction {
+            beforeClear()
             records.clearSynced()
             state.clearTypeStates()
             state.clearChangeTokens()

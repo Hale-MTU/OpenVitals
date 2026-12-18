@@ -9,6 +9,8 @@ import java.time.Instant
 import java.util.Base64
 import javax.inject.Inject
 import javax.inject.Singleton
+import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
+import tech.mmarca.openvitals.data.mirror.db.MirrorRecordDao
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarkerType
 
@@ -25,8 +27,9 @@ class ActivityMarkerRepository @Inject constructor(
             .decodeMarkers()
             .sortedBy { it.time }
 
-    fun setMarkersForActivity(activityId: String, markers: List<ActivityRecordingMarker>) {
+    fun setMarkersForActivity(activityId: String, markers: List<ActivityRecordingMarker>, oldIds: List<String> = emptyList()) {
         preferences.edit {
+            for (oldId in oldIds) if (oldId != activityId) remove(oldId.key())
             if (activityId.isBlank() || markers.isEmpty()) {
                 remove(activityId.key())
             } else {
@@ -92,4 +95,24 @@ class ActivityMarkerRepository @Inject constructor(
         /** Before the activity's id in a preference key. Phone-to-phone sync reads the file by these. */
         const val KeyPrefix = "activity_markers_"
     }
+}
+
+/** A rebuild discards local aliases. Move any extras that still use them first. */
+internal suspend fun Context.preserveWorkoutExtras(records: MirrorRecordDao) {
+    suspend fun move(name: String, prefix: String) {
+        val prefs = getSharedPreferences(name, Context.MODE_PRIVATE)
+        val editor = prefs.edit()
+        for ((key, value) in prefs.all) {
+            if (!key.startsWith(prefix) || value !is String) continue
+            val id = key.removePrefix(prefix)
+            val row = records.keyByAnyId(id) ?: continue
+            if (row.type != MirrorRecordType.ExerciseSession.code || row.localId != id) continue
+            val target = prefix + (row.hcId ?: continue)
+            if (!prefs.contains(target)) editor.putString(target, value)
+            editor.remove(key)
+        }
+        check(editor.commit()) { "Could not move workout extras." }
+    }
+    move(ActivityMarkerRepository.PreferencesName, ActivityMarkerRepository.KeyPrefix)
+    move(CoMapsNavigationRepositoryImpl.PreferencesName, CoMapsNavigationRepositoryImpl.KeyPrefix)
 }

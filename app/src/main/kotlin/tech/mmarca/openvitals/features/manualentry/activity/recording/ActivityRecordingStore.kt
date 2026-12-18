@@ -8,6 +8,7 @@ import java.io.File
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.sync.Mutex
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
 
@@ -20,40 +21,51 @@ class ActivityRecordingStore @Inject constructor(
     private val routePointsFile = File(context.filesDir, RecordingRoutePointsFileName)
     private val finishedSamplesFile = File(context.filesDir, FinishedRecordingSamplesFileName)
 
+    internal val saveMutex = Mutex()
     @Volatile private var finishedCompletionWriteFailed = false
 
+    internal val pendingFinish: Long?
+        get() = if (!preferences.contains(KeyFinishedAt) || finishedSaveCompleted()) null
+        else preferences.getLong(KeyFinishedAt, 0L)
+
     @Synchronized
-    internal fun reserveFinishedSave(start: Instant): FinishedRecordingSave {
-        check(preferences.contains(KeyFinishedAt) && !finishedSaveCompleted()) { "No unfinished recording save." }
+    internal fun reserveFinishedSave(start: Instant, finishedAt: Long): FinishedRecordingSave? {
+        if (pendingFinish != finishedAt) return null
         val clientId = preferences.getString(KeySaveClientId, null) ?: "openvitals_activity_${start.toEpochMilli()}_${java.util.UUID.randomUUID()}"
         // A failed commit can already be visible in memory; always flush before calling Health Connect.
         check(preferences.edit().putString(KeySaveClientId, clientId).commit()) { "Unable to reserve recording save." }
         return FinishedRecordingSave(clientId, finishedSaveRowId())
     }
 
-    internal fun finishedSaveRowId(): String? = preferences.getString(KeySaveRowId, null)
+    private fun finishedSaveRowId(): String? = preferences.getString(KeySaveRowId, null)
 
-    @Synchronized
-    internal fun confirmFinishedSave(clientId: String, rowId: String) {
-        requirePendingSave(clientId)
-        check(preferences.edit().putString(KeySaveRowId, rowId).commit()) { "Unable to confirm recording save." }
+    internal fun confirmedSave(): FinishedRecordingSave? {
+        val id = finishedSaveRowId() ?: return null
+        val client = preferences.getString(KeySaveClientId, null) ?: return null
+        return FinishedRecordingSave(client, id).takeIf { pendingFinish != null }
     }
 
     @Synchronized
-    internal fun completeFinishedSave(clientId: String) {
-        requirePendingSave(clientId)
+    internal fun confirmFinishedSave(clientId: String, rowId: String): Boolean {
+        if (!isPending(clientId)) return false
+        check(preferences.edit().putString(KeySaveRowId, rowId).commit()) { "Unable to confirm recording save." }
+        return true
+    }
+
+    @Synchronized
+    internal fun completeFinishedSave(clientId: String): Boolean {
+        if (!isPending(clientId)) return false
         finishedCompletionWriteFailed = true
         check(preferences.edit().putBoolean(KeySaveCompleted, true).commit()) { "Unable to finish recording save." }
         finishedCompletionWriteFailed = false
+        clear()
+        return true
     }
 
-    private fun requirePendingSave(clientId: String) {
-        check(preferences.getString(KeySaveClientId, null) == clientId && !finishedSaveCompleted()) {
-            "The recording save is no longer pending."
-        }
-    }
+    private fun isPending(clientId: String): Boolean =
+        preferences.getString(KeySaveClientId, null) == clientId && pendingFinish != null
 
-    internal fun finishedSaveCompleted(): Boolean = !finishedCompletionWriteFailed &&
+    private fun finishedSaveCompleted(): Boolean = !finishedCompletionWriteFailed &&
         preferences.contains(KeyFinishedAt) && preferences.getBoolean(KeySaveCompleted, false)
 
     /** The live recording to resume. A finished one is not live: see [restoreFinished]. */
@@ -66,6 +78,7 @@ class ActivityRecordingStore @Inject constructor(
      * on the way to the Health Connect permission screen for one, took the route, the laps
      * and the heart rate with it.
      */
+    @Synchronized
     fun storeFinished(state: ActivityRecordingState, finishedAt: Instant, bleSamples: BleRecordingSampleBuffer) {
         preferences.storeRecordingMetadata(state)
         replaceRoutePoints(state.points)
@@ -139,6 +152,7 @@ class ActivityRecordingStore @Inject constructor(
         routePointsFile.appendText(point.encodeRoutePoint() + "\n")
     }
 
+    @Synchronized
     fun clear() {
         preferences.edit {
             clear()

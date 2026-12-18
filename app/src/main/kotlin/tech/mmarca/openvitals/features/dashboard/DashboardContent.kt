@@ -46,7 +46,7 @@ internal fun dashboardVisibleWidgetIds(
     val ordered = dashboardWidgets
         .filter { it in specIds }
         // While editing, an unsupported metric the user never placed goes to the tray.
-        .filterNot { isEditingDashboard && it in display.unsupportedIds && it !in placedWidgetIds }
+        .filter { !isEditingDashboard || display.isInEditGrid(it, placedWidgetIds) }
     if (isEditingDashboard || !sortEmptyTilesLast) return ordered
     val fixed = dashboardWidgetSections(ordered, sizes).heroItems.toSet()
     val rest = ordered.filterNot { it in fixed }

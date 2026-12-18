@@ -2254,6 +2254,7 @@
     <string name="privacy_reconsent_title">Privacybeleid bijgewerkt</string>
     <string name="privacy_reconsent_body">Ons privacybeleid is gewijzigd. Bekijk en accepteer het om door te gaan met synchroniseren met Health Connect.</string>
     <string name="privacy_reconsent_action">Beleid bekijken</string>
+    <string name="privacy_reconsent_no_browser">Geen enkele app op deze telefoon kan de link openen. Het beleid staat op %1$s</string>
     <string name="openwatch_move_title">Horloges en weegschalen verhuisd naar OpenWatch</string>
     <string name="openwatch_move_body">Garmin- en Wear OS-horloges en de Xiaomi-weegschaal synchroniseren nu via OpenWatch, een aparte app van hetzelfde project. OpenVitals behoudt het overzicht en leest alles wat OpenWatch naar Health Connect schrijft, zodat de app kleiner is en sneller opent.\n\nWil je een horloge of weegschaal blijven synchroniseren, installeer dan OpenWatch en koppel het daar. Er gaat niets verloren van wat je hebt vastgelegd: het blijft in Health Connect.</string>
     <string name="openwatch_move_action_get">OpenWatch downloaden</string>
@@ -2770,6 +2771,15 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals geeft alle geïmporteerde pakketten samen weer in het geselecteerde formaat.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Offline kaart importeren</string>
+    <string name="settings_offline_maps_openbridge">Downloaden met OpenBridge</string>
+    <string name="offline_map_handoff_title">Kaarten importeren?</string>
+    <string name="offline_map_handoff_body">%1$s biedt OpenVitals deze bestanden aan:</string>
+    <string name="offline_map_handoff_unknown_app">Een app</string>
+    <string name="offline_map_handoff_map">Kaart: %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Hoogtetegels: %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">Er loopt nog een kaartimport. Probeer het opnieuw als die klaar is.</string>
+    <string name="offline_map_handoff_nothing">Geen van deze bestanden is een kaart of hoogtetegel die OpenVitals kan importeren.</string>
+    <string name="offline_map_handoff_import">Importeren</string>
     <string name="settings_offline_maps_importing">Importeren...</string>
     <string name="settings_offline_maps_import_progress_queued">In de wachtrij</string>
     <string name="settings_offline_maps_import_progress_copying">Kaart kopiëren</string>
@@ -4192,6 +4202,7 @@
     <string name="medications_catalog_hint">Namen worden voorgesteld uit een openbaar register van toegelaten geneesmiddelen. Het zijn alleen namen: er wordt niets over het medicijn gecontroleerd.</string>
     <string name="medications_catalog_source">Namen van: %1$s. Gegevens van %2$s.</string>
     <string name="medications_log_other">Ander tijdstip of andere hoeveelheid</string>
+    <string name="medications_log_another">Nog een dosis loggen</string>
     <string name="medications_taken_at">Ingenomen om</string>
     <string name="medications_time_ahead">Dat tijdstip is nog niet aangebroken.</string>
     <string name="medications_field_color">Kleur</string>
@@ -4357,6 +4368,18 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Doel bereikt</string>
     <string name="recording_goal_voice">Doel bereikt.</string>
+    <string name="report_ecg_title">ECG-opnamen</string>
+    <string name="report_ecg_option_body">De ECG\'s die je horloge in de periode heeft opgenomen, gelezen uit OpenWatch, elke strook op 25 mm/s.</string>
+    <string name="report_ecg_scope">ECG\'s met één afleiding van een horloge, van vinger naar pols, afgedrukt op 25 mm/s op een raster van 1 mm (op ware tijdschaal bij afdrukken op 100 %). De hoogte is relatief, geen spanning: elke strook is geschaald zodat de slagen zichtbaar zijn, en er is geen amplitude van af te lezen. De hartslag en de beschrijving van het ritme komen van het horloge, zijn niet getoetst aan klinische opnamen en zijn geen medische bevinding.</string>
+    <string name="report_ecg_none">In deze periode is geen ECG opgenomen.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d bpm</item>
+        <item quantity="other">%d bpm</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">regelmatige slagen met een P-golf ervoor</string>
+    <string name="report_ecg_rhythm_regular">regelmatige slagen, geen P-golf herkend</string>
+    <string name="report_ecg_rhythm_irregular">onregelmatige tijden tussen de slagen</string>
+    <string name="report_ecg_rhythm_unclear">ritme onduidelijk</string>
     <string name="activity_run_dynamics_tap_hint">Tik op een waarde voor de grafiek en wat ze betekent.</string>
     <string name="activity_run_dynamics_legend_mean">Gemiddelde van deze sessie</string>
     <string name="activity_run_dynamics_guide_note">Geen enkele waarde is voor iedereen juist en niets hiervan is medisch advies. Vergelijk sessies in een vergelijkbaar tempo op een vergelijkbare route, over weken; vraag bij pijn die blijft terugkomen een professional.</string>

@@ -111,6 +111,10 @@ any part of this can be switched off.
   are read from OpenWatch for the last 90 days and kept on the phone, so a run's detail shows
   them beside your usual ones. Switching this off in OpenWatch stops new ones coming; what was
   kept stays until you clear the app's data.
+- The ECGs you recorded on a Wear OS watch, with their traces, heart rate and the watch's
+  description of the rhythm, are read from OpenWatch only while you build a report that
+  includes them, and only into that report's PDF. OpenVitals keeps none of them, and needs
+  OpenWatch's separate ECG permission for it.
 - While you record an activity, OpenVitals asks OpenWatch to keep the watch streaming and
   receives its heart rate, which is recorded with the activity like a heart rate strap's.
   The stream stops when the recording ends.
@@ -156,7 +160,7 @@ Health Connect remains the source of truth for the health data it has a record t
 
 If reminders are enabled, Android may restore the local reminder schedule after a device restart. OpenVitals uses the notification permission for reminders, active recording notifications and sync notifications.
 
-OpenVitals opts out of Android's cloud backup. When you move to a new phone, Android can copy the app's data across; the crash report, the import and sync reports, unfinished recordings and the local Health Connect copy stay behind. The shipping app manifest removes inherited Android network permissions, including `INTERNET`.
+OpenVitals opts out of Android's cloud backup. When you move to a new phone, Android can copy the app's data across; the crash report and the import and sync reports stay behind. The shipping app manifest removes inherited Android network permissions, including `INTERNET`.
 
 ## Diagnostics
 

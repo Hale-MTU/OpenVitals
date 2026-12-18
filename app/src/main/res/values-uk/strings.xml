@@ -2310,6 +2310,7 @@
     <string name="privacy_reconsent_title">Політику приватності оновлено</string>
     <string name="privacy_reconsent_body">Нашу політику приватності змінено. Перегляньте її й прийміть, щоб продовжити синхронізацію з Health Connect.</string>
     <string name="privacy_reconsent_action">Переглянути політику</string>
+    <string name="privacy_reconsent_no_browser">На цьому телефоні немає застосунку, який може відкрити посилання. Політика за адресою %1$s</string>
     <string name="openwatch_move_title">Годинники та ваги переїхали до OpenWatch</string>
     <string name="openwatch_move_body">Годинники Garmin і Wear OS та ваги Xiaomi тепер синхронізуються через OpenWatch, окремий застосунок із того самого проєкту. OpenVitals зберігає панель і читає все, що OpenWatch записує до Health Connect, тож застосунок менший і швидше відкривається.\n\nЩоб продовжити синхронізацію годинника чи ваг, встановіть OpenWatch і зʼєднайте пристрій там. Нічого з ваших записів не втрачається: усе залишається в Health Connect.</string>
     <string name="openwatch_move_action_get">Отримати OpenWatch</string>
@@ -2828,6 +2829,15 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals відмальовує кожен імпортований пакет у вибраному форматі разом.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Імпортувати офлайн-карту</string>
+    <string name="settings_offline_maps_openbridge">Завантажити через OpenBridge</string>
+    <string name="offline_map_handoff_title">Імпортувати карти?</string>
+    <string name="offline_map_handoff_body">%1$s пропонує OpenVitals ці файли:</string>
+    <string name="offline_map_handoff_unknown_app">Застосунок</string>
+    <string name="offline_map_handoff_map">Карта: %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Плитки висоти: %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">Імпорт карти ще триває. Спробуйте знову, коли він завершиться.</string>
+    <string name="offline_map_handoff_nothing">Жоден із цих файлів не є картою чи плиткою висоти, яку OpenVitals може імпортувати.</string>
+    <string name="offline_map_handoff_import">Імпортувати</string>
     <string name="settings_offline_maps_importing">Імпорт…</string>
     <string name="settings_offline_maps_import_progress_queued">У черзі</string>
     <string name="settings_offline_maps_import_progress_copying">Копіювання карти</string>
@@ -4284,6 +4294,7 @@
     <string name="medications_catalog_hint">Назви пропонуються з відкритого реєстру зареєстрованих ліків. Це лише назви: про самі ліки нічого не перевіряється.</string>
     <string name="medications_catalog_source">Назви з: %1$s. Дані станом на %2$s.</string>
     <string name="medications_log_other">Інший час або кількість</string>
+    <string name="medications_log_another">Відмітити ще один прийом</string>
     <string name="medications_taken_at">Прийнято о</string>
     <string name="medications_time_ahead">Цей час ще не настав.</string>
     <string name="medications_field_color">Колір</string>
@@ -4451,6 +4462,20 @@
     <string name="recording_goal_kcal">%1$d ккал</string>
     <string name="recording_goal_done">Ціль досягнуто</string>
     <string name="recording_goal_voice">Ціль досягнуто.</string>
+    <string name="report_ecg_title">Записи ЕКГ</string>
+    <string name="report_ecg_option_body">ЕКГ, записані годинником за період, прочитані з OpenWatch, кожна стрічка при 25 мм/с.</string>
+    <string name="report_ecg_scope">Одноканальні ЕКГ з годинника, від пальця до зап’ястя, надруковані при 25 мм/с на сітці 1 мм (у натуральному масштабі часу при друці в масштабі 100 %). Висота відносна, це не напруга: кожну стрічку масштабовано так, щоб було видно скорочення, і амплітуду з неї визначити не можна. Пульс і опис ритму надано годинником, не звірено з клінічними записами, і це не медичний висновок.</string>
+    <string name="report_ecg_none">За цей період ЕКГ не записувалися.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d уд./хв</item>
+        <item quantity="few">%d уд./хв</item>
+        <item quantity="many">%d уд./хв</item>
+        <item quantity="other">%d уд./хв</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">рівні скорочення з попереднім зубцем P</string>
+    <string name="report_ecg_rhythm_regular">рівні скорочення, зубець P не виділено</string>
+    <string name="report_ecg_rhythm_irregular">нерівні інтервали між скороченнями</string>
+    <string name="report_ecg_rhythm_unclear">ритм неясний</string>
     <string name="activity_run_dynamics_tap_hint">Торкнися показника, щоб побачити його графік і що він означає.</string>
     <string name="activity_run_dynamics_legend_mean">Середнє цієї пробіжки</string>
     <string name="activity_run_dynamics_guide_note">Жодне значення не підходить усім, і це не медична порада. Порівнюй пробіжки в схожому темпі на схожому маршруті, упродовж тижнів; якщо біль повертається, звернися до фахівця.</string>

@@ -1018,6 +1018,7 @@ internal fun OfflineMapsCard(
     onSelectActiveFormat: (OfflineMapPackFormat?) -> Unit,
     onDeleteMap: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onDownloadWithOpenBridge: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val offlineMapsHelpUrl = stringResource(R.string.settings_offline_maps_help_url)
@@ -1154,6 +1155,11 @@ internal fun OfflineMapsCard(
                         stringResource(R.string.settings_offline_maps_import_action)
                     },
                 )
+            }
+            onDownloadWithOpenBridge?.let { download ->
+                OpenVitalsTextButton(onClick = download, enabled = !isImporting, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.settings_offline_maps_openbridge))
+                }
             }
         }
     }

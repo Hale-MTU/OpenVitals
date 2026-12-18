@@ -57,8 +57,8 @@ internal class SyncRecordsReader(private val support: HealthConnectReaderSupport
         val matches = mutableSetOf<String>()
         var pageToken: String? = null
         do {
-            val response = support.withLoggingOrThrow("findMatchingImportedClientRecordIds") {
-                support.client().readRecords(
+            val response = support.withHealthConnectOrThrow("findMatchingImportedClientRecordIds") {
+                support.source().readRecords(
                     ReadRecordsRequest(
                         recordType = typedRecordType,
                         timeRangeFilter = TimeRangeFilter.between(start, end),

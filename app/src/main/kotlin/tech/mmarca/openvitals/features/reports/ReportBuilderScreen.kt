@@ -90,6 +90,7 @@ fun ReportBuilderScreen(
                 onToggleMedical = viewModel::toggleMedical,
                 onToggleMedications = viewModel::toggleMedications,
                 onSetBloodPressureTimeFilter = viewModel::setBloodPressureTimeFilter,
+                onToggleEcg = viewModel::toggleEcg,
                 onSelectAll = viewModel::selectAllMetrics,
                 onClear = viewModel::clearMetrics,
                 onSetGranularity = viewModel::setGranularity,
@@ -123,6 +124,7 @@ internal fun ReportConfigureStep(
     onToggleMetrics: (List<ReportMetric>) -> Unit = {},
     onToggleMedications: () -> Unit = {},
     onSetBloodPressureTimeFilter: (BloodPressureTimeFilter) -> Unit = {},
+    onToggleEcg: () -> Unit = {},
 ) {
     val permissionLauncher = rememberHealthConnectPermissionLauncher()
     var showStartPicker by remember { mutableStateOf(false) }
@@ -148,6 +150,9 @@ internal fun ReportConfigureStep(
         }
         if (ReportMetric.BLOOD_PRESSURE in state.selectedMetrics) {
             item { ReportBloodPressureTimeOption(state = state, onSelect = onSetBloodPressureTimeFilter) }
+        }
+        if (state.ecgAvailable) {
+            item { ReportEcgOption(checked = state.includeEcg, onToggle = onToggleEcg) }
         }
 
         item {

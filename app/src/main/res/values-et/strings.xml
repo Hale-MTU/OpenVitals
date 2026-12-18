@@ -1841,6 +1841,15 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals renderdab kõik imporditud paketid koos valitud vormingus.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Impordi võrguühenduseta kaart</string>
+    <string name="settings_offline_maps_openbridge">Laadi alla OpenBridge\'iga</string>
+    <string name="offline_map_handoff_title">Kas importida kaardid?</string>
+    <string name="offline_map_handoff_body">%1$s pakub OpenVitalsile neid faile:</string>
+    <string name="offline_map_handoff_unknown_app">Rakendus</string>
+    <string name="offline_map_handoff_map">Kaart: %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Kõrguspaanid: %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">Kaardi import on veel pooleli. Proovi uuesti, kui see on lõppenud.</string>
+    <string name="offline_map_handoff_nothing">Ükski neist failidest pole kaart ega kõrguspaan, mida OpenVitals saaks importida.</string>
+    <string name="offline_map_handoff_import">Impordi</string>
     <string name="settings_offline_maps_importing">Importimine...</string>
     <string name="settings_offline_maps_import_progress_queued">Järjekorras</string>
     <string name="settings_offline_maps_import_progress_copying">Kaardi kopeerimine</string>
@@ -3347,6 +3356,7 @@
     <string name="food_invalid">Sisesta nimi, kogus ja vähemalt üks positiivne toitainekogus.</string>
     <string name="food_invalid_amount">See portsjon on salvestamiseks liiga suur. Sisesta väiksem kogus.</string>
     <string name="food_write_failed">Toidukirjet ei õnnestunud salvestada: %1$s</string>
+    <string name="privacy_reconsent_no_browser">Ükski rakendus selles telefonis ei saa linki avada. Poliitika asub aadressil %1$s</string>
     <string name="openwatch_move_title">Kellad ja kaalud kolisid OpenWatchi</string>
     <string name="openwatch_move_body">Garmini ja Wear OS-i kellad ning Xiaomi kaal sünkroonivad nüüd OpenWatchi kaudu, mis on sama projekti eraldi rakendus. OpenVitals jääb töölauaks ja loeb kõike, mida OpenWatch Health Connecti kirjutab, nii et rakendus on väiksem ja avaneb kiiremini.\n\nKella või kaalu sünkroonimise jätkamiseks paigalda OpenWatch ja seo seade seal. Midagi salvestatust ei lähe kaduma: see jääb Health Connecti.</string>
     <string name="openwatch_move_action_get">Hangi OpenWatch</string>
@@ -4195,6 +4205,7 @@
     <string name="medications_catalog_hint">Nimed pakutakse välja müügiloaga ravimite avalikust registrist. Need on ainult nimed: ravimi kohta ei kontrollita midagi.</string>
     <string name="medications_catalog_source">Nimed allikast: %1$s. Andmed seisuga %2$s.</string>
     <string name="medications_log_other">Muu aeg või kogus</string>
+    <string name="medications_log_another">Pane veel üks annus kirja</string>
     <string name="medications_taken_at">Võetud kell</string>
     <string name="medications_time_ahead">See kellaaeg ei ole veel käes.</string>
     <string name="medications_field_color">Värv</string>
@@ -4360,6 +4371,18 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Eesmärk täidetud</string>
     <string name="recording_goal_voice">Eesmärk täidetud.</string>
+    <string name="report_ecg_title">EKG salvestused</string>
+    <string name="report_ecg_option_body">EKG-d, mille su kell perioodil salvestas, loetud OpenWatchist, iga riba kiirusel 25 mm/s.</string>
+    <string name="report_ecg_scope">Kella ühekanalilised EKG-d, sõrmest randmeni, prinditud kiirusel 25 mm/s 1 mm ruudustikule (ajas tegelikus mõõtkavas, kui prinditakse 100 %). Kõrgus on suhteline, mitte pinge: iga riba on skaleeritud nii, et löögid oleksid näha, ja sellelt ei saa amplituudi lugeda. Pulss ja rütmi kirjeldus on kella omad, kliiniliste salvestustega võrdlemata, ega ole meditsiiniline leid.</string>
+    <string name="report_ecg_none">Sel perioodil EKG-d ei salvestatud.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d lööki/min</item>
+        <item quantity="other">%d lööki/min</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">ühtlased löögid, millele eelneb P-laine</string>
+    <string name="report_ecg_rhythm_regular">ühtlased löögid, P-lainet ei tuvastatud</string>
+    <string name="report_ecg_rhythm_irregular">löökidevahelised ajad on ebaühtlased</string>
+    <string name="report_ecg_rhythm_unclear">rütm ebaselge</string>
     <string name="activity_run_dynamics_tap_hint">Puuduta näitajat, et näha selle graafikut ja tähendust.</string>
     <string name="activity_run_dynamics_legend_mean">Selle jooksu keskmine</string>
     <string name="activity_run_dynamics_guide_note">Ükski väärtus pole kõigile õige ja see pole meditsiiniline nõuanne. Võrdle sarnase tempoga jookse sarnasel rajal ja nädalate jooksul; kui valu kordub, pöördu spetsialisti poole.</string>

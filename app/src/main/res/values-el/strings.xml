@@ -2298,6 +2298,7 @@
     <string name="privacy_reconsent_title">Η πολιτική απορρήτου ενημερώθηκε</string>
     <string name="privacy_reconsent_body">Η πολιτική απορρήτου μας έχει αλλάξει. Ελέγξτε και αποδεχτείτε την για να συνεχίσετε τον συγχρονισμό με το Health Connect.</string>
     <string name="privacy_reconsent_action">Έλεγχος πολιτικής</string>
+    <string name="privacy_reconsent_no_browser">Καμία εφαρμογή σε αυτό το τηλέφωνο δεν μπορεί να ανοίξει τον σύνδεσμο. Η πολιτική βρίσκεται στη διεύθυνση %1$s</string>
     <string name="openwatch_move_title">Τα ρολόγια και οι ζυγαριές μεταφέρθηκαν στο OpenWatch</string>
     <string name="openwatch_move_body">Τα ρολόγια Garmin και Wear OS, καθώς και η ζυγαριά Xiaomi, συγχρονίζονται πλέον μέσω του OpenWatch, μιας ξεχωριστής εφαρμογής του ίδιου έργου. Το OpenVitals διατηρεί τον πίνακα ελέγχου και διαβάζει όλα τα δεδομένα που καταγράφει το OpenWatch στο Health Connect, ώστε να είναι μικρότερο και να ανοίγει πιο γρήγορα.\n\nΓια να συνεχίσετε να συγχρονίζετε ένα ρολόι ή μια ζυγαριά, εγκαταστήστε το OpenWatch και συνδέστε τη συσκευή εκεί. Δεν χάνεται τίποτα από όσα έχετε καταγράψει: παραμένουν στο Health Connect.</string>
     <string name="openwatch_move_action_get">Λήψη του OpenWatch</string>
@@ -3076,6 +3077,15 @@
     <string name="settings_offline_maps_render_format_body">Το OpenVitals αποδίδει μαζί όλα τα πακέτα που έχουν εισαχθεί, χρησιμοποιώντας την επιλεγμένη μορφή.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Εισαγωγή χάρτη εκτός σύνδεσης</string>
+    <string name="settings_offline_maps_openbridge">Λήψη με το OpenBridge</string>
+    <string name="offline_map_handoff_title">Εισαγωγή χαρτών;</string>
+    <string name="offline_map_handoff_body">Το %1$s προσφέρει αυτά τα αρχεία στο OpenVitals:</string>
+    <string name="offline_map_handoff_unknown_app">Μια εφαρμογή</string>
+    <string name="offline_map_handoff_map">Χάρτης: %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Πλακίδια υψομέτρου: %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">Μια εισαγωγή χάρτη βρίσκεται ακόμη σε εξέλιξη. Δοκιμάστε ξανά όταν ολοκληρωθεί.</string>
+    <string name="offline_map_handoff_nothing">Κανένα από αυτά τα αρχεία δεν είναι χάρτης ή πλακίδιο υψομέτρου που μπορεί να εισαγάγει το OpenVitals.</string>
+    <string name="offline_map_handoff_import">Εισαγωγή</string>
     <string name="settings_offline_maps_importing">Γίνεται εισαγωγή...</string>
     <string name="settings_offline_maps_import_progress_queued">Σε ουρά</string>
     <string name="settings_offline_maps_import_progress_copying">Αντιγραφή χάρτη</string>
@@ -3483,6 +3493,7 @@
     <string name="medications_catalog_hint">Τα ονόματα προτείνονται από ένα δημόσιο μητρώο εγκεκριμένων φαρμάκων. Είναι μόνο ονόματα: δεν ελέγχεται τίποτα για το φάρμακο.</string>
     <string name="medications_catalog_source">Ονόματα από: %1$s. Δεδομένα της %2$s.</string>
     <string name="medications_log_other">Άλλη ώρα ή ποσότητα</string>
+    <string name="medications_log_another">Καταγραφή άλλης δόσης</string>
     <string name="medications_taken_at">Λήψη στις</string>
     <string name="medications_time_ahead">Αυτή η ώρα δεν έχει έρθει ακόμη.</string>
     <string name="medications_field_color">Χρώμα</string>
@@ -3634,6 +3645,18 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Ο στόχος επιτεύχθηκε</string>
     <string name="recording_goal_voice">Ο στόχος επιτεύχθηκε.</string>
+    <string name="report_ecg_title">Καταγραφές ΗΚΓ</string>
+    <string name="report_ecg_option_body">Τα ΗΚΓ που κατέγραψε το ρολόι σας στο διάστημα, από το OpenWatch, κάθε λωρίδα στα 25 mm/s.</string>
+    <string name="report_ecg_scope">ΗΚΓ μίας απαγωγής από ρολόι, από το δάχτυλο στον καρπό, τυπωμένα στα 25 mm/s σε πλέγμα 1 mm (σε πραγματική κλίμακα χρόνου όταν τυπώνονται στο 100 %). Το ύψος είναι σχετικό, όχι τάση: κάθε λωρίδα κλιμακώνεται ώστε να φαίνονται οι παλμοί, και δεν μπορεί να διαβαστεί πλάτος από αυτήν. Ο καρδιακός ρυθμός και η περιγραφή του ρυθμού είναι του ρολογιού, δεν έχουν ελεγχθεί με κλινικές καταγραφές και δεν αποτελούν ιατρικό εύρημα.</string>
+    <string name="report_ecg_none">Δεν καταγράφηκε ΗΚΓ σε αυτό το διάστημα.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d bpm</item>
+        <item quantity="other">%d bpm</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">κανονικοί παλμοί με κύμα P πριν από αυτούς</string>
+    <string name="report_ecg_rhythm_regular">κανονικοί παλμοί, δεν διακρίθηκε κύμα P</string>
+    <string name="report_ecg_rhythm_irregular">ακανόνιστα διαστήματα μεταξύ παλμών</string>
+    <string name="report_ecg_rhythm_unclear">ασαφής ρυθμός</string>
     <string name="activity_run_dynamics_tap_hint">Πάτησε μια τιμή για να δεις το γράφημά της και τι σημαίνει.</string>
     <string name="activity_run_dynamics_legend_mean">Μέσος όρος αυτού του τρεξίματος</string>
     <string name="activity_run_dynamics_guide_note">Καμία τιμή δεν είναι σωστή για όλους και τίποτα από αυτά δεν είναι ιατρική συμβουλή. Σύγκρινε τρεξίματα με παρόμοιο ρυθμό σε παρόμοια διαδρομή, σε βάθος εβδομάδων· για πόνο που επιστρέφει, ρώτησε έναν ειδικό.</string>

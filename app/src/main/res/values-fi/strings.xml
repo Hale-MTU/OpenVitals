@@ -2274,6 +2274,7 @@
     <string name="privacy_reconsent_title">Tietosuojakäytäntö päivitetty</string>
     <string name="privacy_reconsent_body">Tietosuojakäytäntömme on muuttunut. Tarkista ja hyväksy jatkaaksesi synkronointia Health Connectin kanssa.</string>
     <string name="privacy_reconsent_action">Tarkista käytäntö</string>
+    <string name="privacy_reconsent_no_browser">Mikään tämän puhelimen sovellus ei voi avata linkkiä. Käytäntö on osoitteessa %1$s</string>
     <string name="openwatch_move_title">Kellot ja vaa\'at siirtyivät OpenWatchiin</string>
     <string name="openwatch_move_body">Garmin- ja Wear OS -kellot sekä Xiaomi-vaaka synkronoituvat nyt OpenWatchin kautta, joka on saman projektin erillinen sovellus. OpenVitals pitää koontinäytön ja lukee kaiken, mitä OpenWatch kirjoittaa Health Connectiin, joten sovellus on pienempi ja avautuu nopeammin.\n\nJos haluat jatkaa kellon tai vaa\'an synkronointia, asenna OpenWatch ja yhdistä laite siellä. Mitään tallentamaasi ei katoa: se pysyy Health Connectissa.</string>
     <string name="openwatch_move_action_get">Hae OpenWatch</string>
@@ -2770,6 +2771,15 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals piirtää kaikki tuodut paketit valitussa muodossa yhdessä.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Tuo offline-kartta</string>
+    <string name="settings_offline_maps_openbridge">Lataa OpenBridgella</string>
+    <string name="offline_map_handoff_title">Tuodaanko kartat?</string>
+    <string name="offline_map_handoff_body">%1$s tarjoaa OpenVitalsille nämä tiedostot:</string>
+    <string name="offline_map_handoff_unknown_app">Sovellus</string>
+    <string name="offline_map_handoff_map">Kartta: %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Korkeusruudut: %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">Kartan tuonti on vielä käynnissä. Yritä uudelleen, kun se on valmis.</string>
+    <string name="offline_map_handoff_nothing">Mikään näistä tiedostoista ei ole kartta tai korkeusruutu, jonka OpenVitals voi tuoda.</string>
+    <string name="offline_map_handoff_import">Tuo</string>
     <string name="settings_offline_maps_importing">Tuodaan...</string>
     <string name="settings_offline_maps_import_progress_queued">Jonossa</string>
     <string name="settings_offline_maps_import_progress_copying">Kopioidaan karttaa</string>
@@ -4195,6 +4205,7 @@
     <string name="medications_catalog_hint">Nimiä ehdotetaan myyntiluvallisten lääkkeiden julkisesta rekisteristä. Ne ovat vain nimiä: lääkkeestä ei tarkisteta mitään.</string>
     <string name="medications_catalog_source">Nimien lähde: %1$s. Tiedot päivältä %2$s.</string>
     <string name="medications_log_other">Muu aika tai määrä</string>
+    <string name="medications_log_another">Kirjaa lisäannos</string>
     <string name="medications_taken_at">Otettu kello</string>
     <string name="medications_time_ahead">Tämä kellonaika ei ole vielä koittanut.</string>
     <string name="medications_field_color">Väri</string>
@@ -4360,6 +4371,18 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Tavoite saavutettu</string>
     <string name="recording_goal_voice">Tavoite saavutettu.</string>
+    <string name="report_ecg_title">EKG-tallenteet</string>
+    <string name="report_ecg_option_body">Kellosi jaksolla tallentamat EKG:t OpenWatchista luettuina, jokainen nauha nopeudella 25 mm/s.</string>
+    <string name="report_ecg_scope">Kellon yksikanavaisia EKG:itä, sormesta ranteeseen, tulostettu nopeudella 25 mm/s 1 mm:n ruudukolle (ajallisesti oikeassa mittakaavassa, kun tulostetaan 100 %:n koossa). Korkeus on suhteellinen eikä jännite: jokainen nauha on skaalattu niin, että lyönnit näkyvät, eikä siitä voi lukea amplitudia. Syke ja rytmin kuvaus ovat kellon omia, niitä ei ole verrattu kliinisiin tallenteisiin, eivätkä ne ole lääketieteellinen löydös.</string>
+    <string name="report_ecg_none">Tällä jaksolla ei tallennettu EKG:tä.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d lyöntiä/min</item>
+        <item quantity="other">%d lyöntiä/min</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">tasaiset lyönnit, joita edeltää P-aalto</string>
+    <string name="report_ecg_rhythm_regular">tasaiset lyönnit, P-aaltoa ei erotettu</string>
+    <string name="report_ecg_rhythm_irregular">lyöntien väliset ajat vaihtelevat</string>
+    <string name="report_ecg_rhythm_unclear">rytmi epäselvä</string>
     <string name="activity_run_dynamics_tap_hint">Napauta arvoa, niin näet sen kaavion ja merkityksen.</string>
     <string name="activity_run_dynamics_legend_mean">Tämän juoksun keskiarvo</string>
     <string name="activity_run_dynamics_guide_note">Mikään arvo ei ole oikea kaikille, eikä tämä ole lääketieteellinen neuvo. Vertaa juoksuja samankaltaisella vauhdilla ja reitillä viikkojen ajalta; jos kipu palaa yhä uudelleen, kysy ammattilaiselta.</string>

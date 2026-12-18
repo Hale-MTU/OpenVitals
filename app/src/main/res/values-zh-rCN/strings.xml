@@ -2410,6 +2410,15 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals 以所选格式一起渲染每个导入的包。</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">导入离线地图</string>
+    <string name="settings_offline_maps_openbridge">通过 OpenBridge 下载</string>
+    <string name="offline_map_handoff_title">导入地图？</string>
+    <string name="offline_map_handoff_body">%1$s 向 OpenVitals 提供以下文件：</string>
+    <string name="offline_map_handoff_unknown_app">一个应用</string>
+    <string name="offline_map_handoff_map">地图：%1$s，%2$s</string>
+    <string name="offline_map_handoff_tiles">海拔瓦片：%1$d 个，%2$s</string>
+    <string name="offline_map_handoff_busy">仍有地图正在导入。请在完成后重试。</string>
+    <string name="offline_map_handoff_nothing">这些文件中没有 OpenVitals 可以导入的地图或海拔瓦片。</string>
+    <string name="offline_map_handoff_import">导入</string>
     <string name="settings_offline_maps_importing">导入中…</string>
     <string name="settings_offline_maps_import_progress_queued">排队中</string>
     <string name="settings_offline_maps_import_progress_copying">复制地图</string>
@@ -3337,6 +3346,7 @@
     <string name="food_invalid">请输入食物名称、数量和至少一项正数营养素。</string>
     <string name="food_invalid_amount">该份量过大，无法保存。请输入更小的数量。</string>
     <string name="food_write_failed">无法保存食物记录：%1$s</string>
+    <string name="privacy_reconsent_no_browser">此手机上没有可以打开该链接的应用。政策位于 %1$s</string>
     <string name="openwatch_move_title">手表和体重秤已迁移到 OpenWatch</string>
     <string name="openwatch_move_body">Garmin 和 Wear OS 手表以及 Xiaomi 体重秤现在通过 OpenWatch 同步，它是同一项目的独立应用。OpenVitals 保留仪表盘，并读取 OpenWatch 写入 Health Connect 的全部数据，因此应用更小、打开更快。\n\n要继续同步手表或体重秤，请安装 OpenWatch 并在那里配对。你记录的数据不会丢失：它们仍保存在 Health Connect 中。</string>
     <string name="openwatch_move_action_get">获取 OpenWatch</string>
@@ -4184,6 +4194,7 @@
     <string name="medications_catalog_hint">名称来自已获批药品的公开登记库。它们只是名称：不会对药物本身做任何核对。</string>
     <string name="medications_catalog_source">名称来源：%1$s。数据日期：%2$s。</string>
     <string name="medications_log_other">其他时间或剂量</string>
+    <string name="medications_log_another">再记录一次服药</string>
     <string name="medications_taken_at">服用时间</string>
     <string name="medications_time_ahead">这个时间还没到。</string>
     <string name="medications_field_color">颜色</string>
@@ -4348,6 +4359,17 @@
     <string name="recording_goal_kcal">%1$d 千卡</string>
     <string name="recording_goal_done">已达成目标</string>
     <string name="recording_goal_voice">已达成目标。</string>
+    <string name="report_ecg_title">心电图记录</string>
+    <string name="report_ecg_option_body">手表在此期间记录的心电图，从 OpenWatch 读取，每条波形按 25 mm/s 显示。</string>
+    <string name="report_ecg_scope">手表的单导联心电图（手指到手腕），以 25 mm/s 打印在 1 mm 网格上（按 100% 打印时时间轴为实际尺寸）。高度是相对值，并非电压：每条波形都经过缩放以显示心跳，无法从中读取振幅。心率和节律描述来自手表，未与临床记录比对，不是医学结论。</string>
+    <string name="report_ecg_none">此期间未记录心电图。</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="other">%d 次/分</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">规则心搏，前有 P 波</string>
+    <string name="report_ecg_rhythm_regular">规则心搏，未辨认出 P 波</string>
+    <string name="report_ecg_rhythm_irregular">心搏间隔不规则</string>
+    <string name="report_ecg_rhythm_unclear">节律不明确</string>
     <string name="activity_run_dynamics_tap_hint">点按某项数据可查看其图表和含义。</string>
     <string name="activity_run_dynamics_legend_mean">本次跑步平均值</string>
     <string name="activity_run_dynamics_guide_note">没有适合所有人的数值，这些也不是医疗建议。请在数周内比较配速和路线相近的跑步；如果疼痛反复出现，请咨询专业人士。</string>

@@ -2273,6 +2273,7 @@
     <string name="privacy_reconsent_title">Privacy policy updated</string>
     <string name="privacy_reconsent_body">Our privacy policy has changed. Review and accept to continue syncing with Health Connect.</string>
     <string name="privacy_reconsent_action">Review policy</string>
+    <string name="privacy_reconsent_no_browser">No app on this phone can open the link. The policy is at %1$s</string>
     <!-- OpenWatch move notice (ui/components) -->
     <string name="openwatch_move_title">Watches and scales moved to OpenWatch</string>
     <string name="openwatch_move_body">Garmin and Wear OS watches and the Xiaomi scale now sync through OpenWatch, a separate app from the same project. OpenVitals keeps the dashboard and reads everything OpenWatch writes to Health Connect, so the app is smaller and faster to open.\n\nTo keep syncing a watch or scale, install OpenWatch and pair it there. Nothing you recorded is lost: it stays in Health Connect.</string>
@@ -2288,6 +2289,7 @@
     <string name="settings_debug_logs_saved">Debug logs saved</string>
     <string name="settings_debug_logs_save_failed">Could not save diagnostics logs</string>
     <string name="settings_privacy_policy_link">View privacy policy</string>
+    <string name="settings_privacy_policy_url" translatable="false">https://github.com/Hale-MTU/OpenVitals/blob/main/PRIVACY.md</string>
     <string name="settings_app_lock_title">App lock</string>
     <string name="settings_app_lock_body">Require device unlock to open OpenVitals.</string>
     <string name="settings_block_screenshots_title">Block screenshots</string>
@@ -2791,6 +2793,15 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals renders every imported pack in the selected format together.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Import offline map</string>
+    <string name="settings_offline_maps_openbridge">Download with OpenBridge</string>
+    <string name="offline_map_handoff_title">Import maps?</string>
+    <string name="offline_map_handoff_body">%1$s offers these files to OpenVitals:</string>
+    <string name="offline_map_handoff_unknown_app">An app</string>
+    <string name="offline_map_handoff_map">Map: %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Elevation tiles: %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">A map import is still running. Try again when it is done.</string>
+    <string name="offline_map_handoff_nothing">None of these files is a map or an elevation tile that OpenVitals can import.</string>
+    <string name="offline_map_handoff_import">Import</string>
     <string name="settings_offline_maps_importing">Importing...</string>
     <string name="settings_offline_maps_import_progress_queued">Queued</string>
     <string name="settings_offline_maps_import_progress_copying">Copying map</string>
@@ -4256,6 +4267,7 @@
     <string name="medications_catalog_hint">Names are offered from a public register of authorised medicines. They are only names: nothing about the medicine is checked.</string>
     <string name="medications_catalog_source">Names from: %1$s. Data of %2$s.</string>
     <string name="medications_log_other">Other time or amount</string>
+    <string name="medications_log_another">Log another dose</string>
     <string name="medications_taken_at">Taken at</string>
     <string name="medications_time_ahead">That time has not come yet.</string>
     <string name="medications_field_color">Colour</string>
@@ -4421,6 +4433,18 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Goal reached</string>
     <string name="recording_goal_voice">Goal reached.</string>
+    <string name="report_ecg_title">ECG recordings</string>
+    <string name="report_ecg_option_body">The ECGs your watch recorded in the range, read from OpenWatch, each strip at 25 mm/s.</string>
+    <string name="report_ecg_scope">Single-lead ECGs from a watch, finger to wrist, printed at 25 mm/s on a 1 mm grid (true to time when printed at 100 %). The height is relative, not a voltage: each strip is scaled so its beats show, and no amplitude can be read off it. The heart rate and the rhythm description are the watch\'s own, not checked against clinical recordings, and not a medical finding.</string>
+    <string name="report_ecg_none">No ECG was recorded in this range.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d bpm</item>
+        <item quantity="other">%d bpm</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">even beats with a P wave before them</string>
+    <string name="report_ecg_rhythm_regular">even beats, no P wave made out</string>
+    <string name="report_ecg_rhythm_irregular">uneven beat-to-beat times</string>
+    <string name="report_ecg_rhythm_unclear">rhythm unclear</string>
     <string name="activity_run_dynamics_tap_hint">Tap a figure for its chart and what it means.</string>
     <string name="activity_run_dynamics_legend_mean">Average of this run</string>
     <string name="activity_run_dynamics_guide_note">No figure has a value that is right for everyone, and none of this is medical advice. Compare runs at a similar pace on a similar route, over weeks; with pain that keeps coming back, ask a professional.</string>

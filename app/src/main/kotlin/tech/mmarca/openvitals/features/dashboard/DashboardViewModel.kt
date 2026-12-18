@@ -730,14 +730,10 @@ class DashboardViewModel @Inject constructor(
     private fun dashboardLayout(): DashboardLayout =
         DashboardLayout(order = _uiState.value.dashboardWidgets, sizes = _uiState.value.dashboardWidgetSizes)
 
-    /**
-     * The same tiles the grid lays out: an unsupported metric the user never placed is in the
-     * tray, not the rows. Counting it put the section boundary one tile off the screen's.
-     */
+    /** The same tiles the edit grid lays out, or a move lands where the screen does not show it. */
     private fun isLaidOut(widgetId: DashboardWidgetId): Boolean {
         val state = _uiState.value
-        return widgetId != DashboardWidgetId.WORKOUT &&
-            !(widgetId in state.display.unsupportedIds && widgetId !in state.placedDashboardWidgets)
+        return state.display.isInEditGrid(widgetId, state.placedDashboardWidgets)
     }
 
     private fun updateDashboardLayout(layout: DashboardLayout) {

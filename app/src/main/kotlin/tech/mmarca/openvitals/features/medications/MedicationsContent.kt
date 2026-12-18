@@ -51,6 +51,8 @@ internal data class MedicationsScreenActions(
     val onTakeAll: (MedicationTimeGroup) -> Unit,
     val onLogAsNeeded: (AsNeededRow) -> Unit,
     val onLogAsNeededOther: (AsNeededRow) -> Unit,
+    /** A dose beside the schedule, of one of [MedicationsDisplayState.loggable]. */
+    val onLogAnother: () -> Unit,
     val onAddMedication: () -> Unit,
     val onOpenMedication: (String) -> Unit,
     val onOpenReminders: () -> Unit,
@@ -130,7 +132,7 @@ private fun LazyListScope.dayContent(
         ReminderLinkRow(enabled = state.remindersEnabled, onOpen = actions.onOpenReminders, problem = problem, modifier = gutter)
     }
     val nothingAtAll = display.groups.isEmpty() && display.beside.isEmpty() && display.asNeeded.isEmpty()
-    if (display.groups.isNotEmpty() || nothingAtAll) {
+    if (display.groups.isNotEmpty() || nothingAtAll || display.loggable.isNotEmpty()) {
         item(key = "doses") {
             DetailSectionCard(title = stringResource(R.string.medications_doses_title), modifier = SectionCard) {
                 if (display.groups.isEmpty()) {
@@ -144,6 +146,13 @@ private fun LazyListScope.dayContent(
                     if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     TimeHeader(group, formatters, onTakeAll = { actions.onTakeAll(group) })
                     group.doses.forEach { dose -> MedicationDoseLine(dose, formatters, actions.dose) }
+                }
+                // A dose the schedule does not ask for: on a day it has none, or one more on a day it has.
+                if (display.loggable.isNotEmpty()) {
+                    OpenVitalsTextButton(onClick = actions.onLogAnother) {
+                        Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.padding(end = Spacing.sm))
+                        Text(stringResource(R.string.medications_log_another))
+                    }
                 }
             }
         }

@@ -2452,6 +2452,15 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals vykresluje všechny naimportované balíčky společně ve zvoleném formátu.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Importovat offline mapu</string>
+    <string name="settings_offline_maps_openbridge">Stáhnout přes OpenBridge</string>
+    <string name="offline_map_handoff_title">Importovat mapy?</string>
+    <string name="offline_map_handoff_body">%1$s nabízí aplikaci OpenVitals tyto soubory:</string>
+    <string name="offline_map_handoff_unknown_app">Aplikace</string>
+    <string name="offline_map_handoff_map">Mapa: %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Výškové dlaždice: %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">Import mapy ještě probíhá. Zkuste to znovu, až skončí.</string>
+    <string name="offline_map_handoff_nothing">Žádný z těchto souborů není mapa ani výšková dlaždice, kterou OpenVitals umí importovat.</string>
+    <string name="offline_map_handoff_import">Importovat</string>
     <string name="settings_offline_maps_importing">Importování...</string>
     <string name="settings_offline_maps_import_progress_queued">Ve frontě</string>
     <string name="settings_offline_maps_import_progress_copying">Kopírování mapy</string>
@@ -3407,6 +3416,7 @@
     <string name="food_invalid">Zadejte název, množství a alespoň jedno kladné množství živiny.</string>
     <string name="food_invalid_amount">Tato porce je na uložení příliš velká. Zadejte menší množství.</string>
     <string name="food_write_failed">Záznam jídla se nepodařilo uložit: %1$s</string>
+    <string name="privacy_reconsent_no_browser">Žádná aplikace v tomto telefonu nedokáže odkaz otevřít. Zásady najdete na %1$s</string>
     <string name="openwatch_move_title">Hodinky a váhy se přesunuly do OpenWatch</string>
     <string name="openwatch_move_body">Hodinky Garmin a Wear OS a váha Xiaomi se nyní synchronizují přes OpenWatch, samostatnou aplikaci ze stejného projektu. OpenVitals si ponechává přehled a čte vše, co OpenWatch zapisuje do Health Connect, takže je aplikace menší a rychleji se otevírá.\n\nChcete-li dál synchronizovat hodinky nebo váhu, nainstalujte OpenWatch a spárujte je tam. Nic z toho, co jste zaznamenali, se neztratí: zůstává v Health Connect.</string>
     <string name="openwatch_move_action_get">Získat OpenWatch</string>
@@ -4285,6 +4295,7 @@
     <string name="medications_catalog_hint">Názvy se nabízejí z veřejného registru registrovaných léků. Jsou to jen názvy: o léku se nic neověřuje.</string>
     <string name="medications_catalog_source">Názvy z: %1$s. Data ke dni %2$s.</string>
     <string name="medications_log_other">Jiný čas nebo množství</string>
+    <string name="medications_log_another">Zapsat další dávku</string>
     <string name="medications_taken_at">Užito v</string>
     <string name="medications_time_ahead">Tento čas ještě nenastal.</string>
     <string name="medications_field_color">Barva</string>
@@ -4452,6 +4463,20 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Cíl splněn</string>
     <string name="recording_goal_voice">Cíl splněn.</string>
+    <string name="report_ecg_title">Záznamy EKG</string>
+    <string name="report_ecg_option_body">EKG, která vaše hodinky zaznamenaly v daném období, načtená z OpenWatch, každý pruh při 25 mm/s.</string>
+    <string name="report_ecg_scope">Jednosvodová EKG z hodinek, prst k zápěstí, vytištěná při 25 mm/s na 1mm mřížce (časově ve skutečném měřítku při tisku na 100 %). Výška je relativní, nejde o napětí: každý pruh je upraven tak, aby byly vidět údery, a žádnou amplitudu z něj nelze odečíst. Tepová frekvence a popis rytmu pocházejí z hodinek, nejsou ověřeny proti klinickým záznamům a nejde o lékařský nález.</string>
+    <string name="report_ecg_none">V tomto období nebylo zaznamenáno žádné EKG.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d tepů/min</item>
+        <item quantity="few">%d tepů/min</item>
+        <item quantity="many">%d tepů/min</item>
+        <item quantity="other">%d tepů/min</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">pravidelné stahy s předcházející vlnou P</string>
+    <string name="report_ecg_rhythm_regular">pravidelné stahy, vlna P nerozpoznána</string>
+    <string name="report_ecg_rhythm_irregular">nepravidelné intervaly mezi stahy</string>
+    <string name="report_ecg_rhythm_unclear">rytmus nejasný</string>
     <string name="activity_run_dynamics_tap_hint">Klepni na hodnotu a uvidíš její graf a co znamená.</string>
     <string name="activity_run_dynamics_legend_mean">Průměr tohoto běhu</string>
     <string name="activity_run_dynamics_guide_note">Žádná hodnota není správná pro každého a nejde o lékařskou radu. Porovnávej běhy v podobném tempu na podobné trase a v průběhu týdnů; s bolestí, která se vrací, se obrať na odborníka.</string>

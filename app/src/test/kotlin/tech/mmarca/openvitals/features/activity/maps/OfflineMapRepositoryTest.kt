@@ -56,6 +56,21 @@ class OfflineMapRepositoryTest {
         assertEquals(emptyList<OfflineMapPack>(), repository.state.value.mapPacks)
     }
 
+    @Test
+    fun `a downloaded map replaces the pack of the same name, a picked one does not`() = runTest {
+        val filesDir = temporaryFolder.newFolder("files")
+        val repository = repository(filesDir, "city.pmtiles", ByteArray(16) { 1 })
+        val first = repository.importMap(mockk<Uri>())
+        val picked = repository.importMap(mockk<Uri>())
+
+        val downloaded = repository.importMap(mockk<Uri>(), replacing = true)
+
+        assertEquals(listOf(downloaded.id), repository.state.value.mapPacks.map { it.id })
+        assertFalse(File(first.path).exists())
+        assertFalse(File(picked.path).exists())
+        assertTrue(File(downloaded.path).exists())
+    }
+
     private fun repository(
         filesDir: File,
         displayName: String,

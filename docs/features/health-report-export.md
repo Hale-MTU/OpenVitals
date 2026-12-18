@@ -17,6 +17,7 @@ The builder lives in Settings, Import & export, Health report.
 2. **Pick detail and range.** Detail is daily, weekly, or monthly buckets. The range is a preset lookback (30, 90, 180, or 365 days ending today) or a custom start and end date. Custom ranges are capped at two years so reads stay fast.
    Where Health Connect offers medical records, a **Medical records** option sits under the metrics. It is never ticked by Select all. A report can hold medical records alone.
    Once a medication is tracked in OpenVitals, a **Medications** option sits there too. It needs no access, is never ticked by Select all, and alone makes the report a list of medications, titled Medications. "Export the list as a PDF" on the medications screen opens the builder with that option ticked and nothing else.
+   While OpenWatch lets OpenVitals read its ECGs (OpenWatch's Connected apps screen), an **ECG recordings** option sits there as well. It is never ticked by Select all, and it appears or goes as that grant changes.
    While Blood pressure is ticked, a **Blood pressure** option keeps all day (the default), morning and evening, morning, or evening, in the hours set in Settings, Vitals, which it names. It is not remembered; two reports give mornings and evenings apart.
 3. **Build.** Progress shows the metric currently being read, and the build can be cancelled. Metrics are read one group at a time; a metric that fails or times out costs its own section, never the report.
 4. **Share or save.** The finished PDF can be shared to any app or saved through the system file picker. Changing anything in the configuration invalidates the finished file, so the PDF on disk always matches the selection on screen.
@@ -42,6 +43,8 @@ Some metrics carry more structure than a daily number, and their sections show i
 
 **Medications**, when chosen, come after medical records. They are the medications tracked in OpenVitals that were being taken at some time in the range, by name with their strength. Those still in use show how they are taken, in words; those archived, or past their last day, show that day. Each has three counts for the range: doses taken, skipped, and not logged. A dose not logged is one that came due with nothing said of it, which is not proof that it was missed, and the section says so. No share of doses taken is worked out. A medication that began after the range or ended before it is left out.
 
+**ECG recordings**, when chosen, come last. They are the ECGs a Wear OS watch recorded on the range's days, read from OpenWatch while the report builds and kept nowhere but in the PDF. Each has a line with its time, the heart rate the watch counted and the watch's words for its rhythm, then its trace in six-second rows on ECG paper at 25 mm/s, true to time when printed at 100 %. The height is relative, not a voltage: the trace is flattened so a typical beat is 12 mm tall, and a recording whose largest swing would leave its row is drawn smaller, never cut off. A missing sample leaves a gap. A note says the strips are one lead from a watch and that the heart rate and rhythm are the watch's, not a medical finding.
+
 The first page carries the OpenVitals masthead, when the report was generated, and the exact range and detail level. Every page is numbered.
 
 ## Honest About What's Missing
@@ -52,6 +55,7 @@ The report says so, in print, when something could not be included:
 - Without the Health Connect history permission, providers only serve the last 30 days; the report clamps its range and says so.
 - A cancelled build marks unread sections as skipped rather than pretending they were empty.
 - A metric whose read failed or timed out gets a "could not be read" line instead of silently vanishing.
+- When the ECGs cannot be read from OpenWatch (the grant taken back, the link lost while building), the build fails instead of printing that none was recorded.
 - The medical section asks for no permission, since a request must never mix medical and fitness permissions. It uses the medical access already given, and names the categories that hold only OpenVitals' own records, or none, for lack of it. The history limit covers fitness data only, so a report of medical records alone keeps the range chosen.
 
 ## Metrics Not Offered

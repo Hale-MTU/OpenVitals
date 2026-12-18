@@ -2746,6 +2746,15 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals は選択した形式のインポート済みパックをすべてまとめて描画します。</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">オフライン地図をインポート</string>
+    <string name="settings_offline_maps_openbridge">OpenBridge でダウンロード</string>
+    <string name="offline_map_handoff_title">地図をインポートしますか？</string>
+    <string name="offline_map_handoff_body">%1$s が次のファイルを OpenVitals に提供しています:</string>
+    <string name="offline_map_handoff_unknown_app">アプリ</string>
+    <string name="offline_map_handoff_map">地図: %1$s、%2$s</string>
+    <string name="offline_map_handoff_tiles">標高タイル: %1$d 個、%2$s</string>
+    <string name="offline_map_handoff_busy">地図のインポートがまだ実行中です。完了してからもう一度お試しください。</string>
+    <string name="offline_map_handoff_nothing">OpenVitals でインポートできる地図または標高タイルは、これらのファイルに含まれていません。</string>
+    <string name="offline_map_handoff_import">インポート</string>
     <string name="settings_offline_maps_importing">インポート中...</string>
     <string name="settings_offline_maps_import_progress_queued">待機中</string>
     <string name="settings_offline_maps_import_progress_copying">地図をコピー中</string>
@@ -3404,6 +3413,7 @@
     <string name="food_invalid">食品の名前、量、正の栄養素量を少なくとも 1 つ入力してください。</string>
     <string name="food_invalid_amount">この分量は大きすぎて保存できません。少ない量を入力してください。</string>
     <string name="food_write_failed">食事の記録を保存できませんでした: %1$s</string>
+    <string name="privacy_reconsent_no_browser">このスマートフォンにはリンクを開けるアプリがありません。ポリシーは %1$s にあります</string>
     <string name="openwatch_move_title">ウォッチと体重計は OpenWatch に移りました</string>
     <string name="openwatch_move_body">Garmin と Wear OS のウォッチ、および Xiaomi の体重計は、同じプロジェクトの別アプリ OpenWatch で同期するようになりました。OpenVitals はダッシュボードを担当し、OpenWatch がヘルスコネクトに書き込んだデータをすべて読み取ります。これによりアプリは軽くなり、起動も速くなります。\n\nウォッチや体重計の同期を続けるには、OpenWatch をインストールしてそちらでペアリングしてください。記録したデータは失われず、ヘルスコネクトに残ります。</string>
     <string name="openwatch_move_action_get">OpenWatch を入手</string>
@@ -4251,6 +4261,7 @@
     <string name="medications_catalog_hint">名前は、承認済み医薬品の公開登録簿から候補として表示されます。名前だけであり、薬について何かを確認するものではありません。</string>
     <string name="medications_catalog_source">名前の出典: %1$s。データの日付: %2$s。</string>
     <string name="medications_log_other">別の時刻または量</string>
+    <string name="medications_log_another">服用を追加で記録</string>
     <string name="medications_taken_at">服用時刻</string>
     <string name="medications_time_ahead">その時刻はまだ来ていません。</string>
     <string name="medications_field_color">色</string>
@@ -4415,6 +4426,17 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">目標達成</string>
     <string name="recording_goal_voice">目標を達成しました。</string>
+    <string name="report_ecg_title">心電図の記録</string>
+    <string name="report_ecg_option_body">この期間に時計が記録した心電図を OpenWatch から読み込み、各波形を 25 mm/s で示します。</string>
+    <string name="report_ecg_scope">時計による単一誘導の心電図（指から手首）を、1 mm 方眼上に 25 mm/s で印刷しています（100 % で印刷すると時間軸は実寸）。高さは相対的なもので電圧ではありません。各波形は拍動が見えるように拡大縮小されており、振幅を読み取ることはできません。心拍数とリズムの説明は時計によるもので、臨床記録との照合は行っておらず、医学的な所見ではありません。</string>
+    <string name="report_ecg_none">この期間に記録された心電図はありません。</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="other">%d bpm</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">P 波が先行する規則的な拍動</string>
+    <string name="report_ecg_rhythm_regular">規則的な拍動、P 波は認められず</string>
+    <string name="report_ecg_rhythm_irregular">拍動の間隔が不規則</string>
+    <string name="report_ecg_rhythm_unclear">リズム不明</string>
     <string name="activity_run_dynamics_tap_hint">項目をタップすると、グラフとその意味が表示されます。</string>
     <string name="activity_run_dynamics_legend_mean">このランの平均</string>
     <string name="activity_run_dynamics_guide_note">すべての人に正しい値はなく、医学的な助言でもありません。同じようなペースとコースのランを、数週間にわたって比べてください。痛みが繰り返すときは専門家に相談してください。</string>

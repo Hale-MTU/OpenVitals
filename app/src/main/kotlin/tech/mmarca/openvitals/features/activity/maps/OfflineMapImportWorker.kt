@@ -20,6 +20,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import tech.mmarca.openvitals.MainActivity
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.features.activity.elevation.ElevationTileRepository
 
 class OfflineMapImportWorker(
     appContext: Context,
@@ -31,7 +32,9 @@ class OfflineMapImportWorker(
 
     override suspend fun doWork(): Result {
         val uri = inputData.getString(KeyInputUri)?.let(Uri::parse)
-            ?: return Result.failure(errorData("Missing offline map URI."))
+        val tileUris = inputData.getStringArray(KeyTileUris).orEmpty().map(Uri::parse)
+        val deleteSources = inputData.getBoolean(KeyDeleteSources, false)
+        if (uri == null && tileUris.isEmpty()) return Result.failure(errorData("Missing offline map URI."))
         setForeground(foregroundInfo(OfflineMapImportProgress()))
 
         return try {
@@ -39,33 +42,62 @@ class OfflineMapImportWorker(
                 applicationContext,
                 OfflineMapImportWorkerEntryPoint::class.java,
             )
-            val repository = entryPoint.offlineMapRepository()
-            var lastNotificationUpdateMillis = 0L
-            val pack = repository.importMap(uri) { bytesCopied, totalBytes ->
-                val progress = OfflineMapImportProgress(
-                    phase = OfflineMapImportPhase.COPYING,
-                    bytesCopied = bytesCopied,
-                    totalBytes = totalBytes,
-                )
-                setProgress(progress.toData())
-                val now = System.currentTimeMillis()
-                if (now - lastNotificationUpdateMillis >= ForegroundNotificationUpdateMillis) {
-                    setForeground(foregroundInfo(progress))
-                    lastNotificationUpdateMillis = now
-                }
-            }
+            val pack = uri?.let { importMap(entryPoint.offlineMapRepository(), it, replacing = deleteSources) }
+            if (pack != null && deleteSources) deleteSource(uri)
+            importTiles(entryPoint.elevationTileRepository(), tileUris, deleteSources)
+            val completeBytes = pack?.sizeBytes ?: tileUris.size.toLong()
             val completeProgress = OfflineMapImportProgress(
                 phase = OfflineMapImportPhase.COMPLETE,
-                bytesCopied = pack.sizeBytes,
-                totalBytes = pack.sizeBytes,
+                bytesCopied = completeBytes,
+                totalBytes = completeBytes,
             )
             setProgress(completeProgress.toData())
-            Result.success(pack.toOutputData())
+            Result.success(pack?.toOutputData() ?: completeProgress.toData())
         } catch (error: Throwable) {
             Result.failure(errorData(error.localizedMessage ?: "Offline map import failed."))
         } finally {
-            releaseReadPermission(uri)
+            uri?.let(::releaseReadPermission)
         }
+    }
+
+    private suspend fun importMap(repository: OfflineMapRepository, uri: Uri, replacing: Boolean): OfflineMapPack {
+        var lastNotificationUpdateMillis = 0L
+        return repository.importMap(uri, replacing) { bytesCopied, totalBytes ->
+            val progress = OfflineMapImportProgress(
+                phase = OfflineMapImportPhase.COPYING,
+                bytesCopied = bytesCopied,
+                totalBytes = totalBytes,
+            )
+            setProgress(progress.toData())
+            val now = System.currentTimeMillis()
+            if (now - lastNotificationUpdateMillis >= ForegroundNotificationUpdateMillis) {
+                setForeground(foregroundInfo(progress))
+                lastNotificationUpdateMillis = now
+            }
+        }
+    }
+
+    /**
+     * The elevation tiles another app handed over with a map, one by one: a tile that fails is
+     * skipped, and stays with the app that offered it, so the others still arrive.
+     */
+    private suspend fun importTiles(repository: ElevationTileRepository, uris: List<Uri>, deleteSources: Boolean) {
+        uris.forEachIndexed { index, tileUri ->
+            val progress = OfflineMapImportProgress(
+                phase = OfflineMapImportPhase.COPYING,
+                bytesCopied = index.toLong(),
+                totalBytes = uris.size.toLong(),
+            )
+            setProgress(progress.toData())
+            setForeground(foregroundInfo(progress))
+            val imported = runCatching { repository.importTile(tileUri) }.isSuccess
+            if (imported && deleteSources) deleteSource(tileUri)
+        }
+    }
+
+    /** The offering app's copy, once ours is whole: its file provider deletes it with the write grant it gave. */
+    private fun deleteSource(uri: Uri) {
+        runCatching { applicationContext.contentResolver.delete(uri, null, null) }
     }
 
     private fun foregroundInfo(progress: OfflineMapImportProgress): ForegroundInfo {
@@ -139,6 +171,12 @@ class OfflineMapImportWorker(
     companion object {
         const val UniqueWorkName = "offline_map_import"
         const val KeyInputUri = "input_uri"
+
+        /** Elevation tiles that came with the map from another app ([OfflineMapImportWorkController.enqueueHandoff]). */
+        const val KeyTileUris = "tile_uris"
+
+        /** Set only for a hand-off from another app: each file it gave is deleted there once copied here. */
+        const val KeyDeleteSources = "delete_sources"
         const val KeyError = "error"
 
         private const val KeyPhase = "phase"
@@ -212,4 +250,6 @@ class OfflineMapImportWorker(
 @InstallIn(SingletonComponent::class)
 interface OfflineMapImportWorkerEntryPoint {
     fun offlineMapRepository(): OfflineMapRepository
+
+    fun elevationTileRepository(): ElevationTileRepository
 }

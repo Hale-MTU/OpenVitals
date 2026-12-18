@@ -15,6 +15,22 @@ OpenVitals can store multiple packs, but it renders one map format at a time. Ch
 
 Prefer regional map files over full-world downloads. Smaller files import faster and use less storage.
 
+## On The Phone: Download With OpenBridge
+
+OpenVitals has no internet access, so it cannot download a map itself. [OpenBridge](https://github.com/Hale-MTU/OpenBridge), the separate app that can, downloads Mapsforge maps on the phone and hands them to OpenVitals.
+
+1. Install OpenBridge.
+2. In OpenVitals, go to Settings, Activities, Offline maps, and tap **Download with OpenBridge**. The button shows only when OpenBridge is installed.
+3. In OpenBridge, pick a region: a continent, then a country or a part of one. OpenBridge shows the map's size and how many elevation tiles the region covers.
+4. Tap **Download**. Leave **Elevation tiles** on to get the region's tiles for [elevation correction](elevation-tiles.md) with the map.
+5. When the download is done, tap **Send to OpenVitals**, then **Import** in the dialog OpenVitals shows.
+
+OpenVitals imports the map and the tiles in the background, as if you had picked the files, and OpenBridge removes its copy of each once OpenVitals has it. A newer download of the same region replaces the map OpenVitals had; a map you import yourself is never replaced.
+
+The maps come from the Mapsforge mirror of Hochschule Esslingen, which sees which files the phone downloads. OpenVitals itself still reaches nothing.
+
+The options below prepare a map on a computer instead.
+
 ## Option A: Prepare PMTiles
 
 PMTiles is a single-file archive format. OpenVitals expects PMTiles data compatible with its offline route renderer.

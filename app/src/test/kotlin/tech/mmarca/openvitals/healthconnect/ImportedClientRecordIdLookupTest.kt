@@ -23,6 +23,12 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
+import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordCodec
+import tech.mmarca.openvitals.data.mirror.db.MirrorTypeStateEntity
+import tech.mmarca.openvitals.data.mirror.db.PushError
+import tech.mmarca.openvitals.data.mirror.db.SyncState
+import tech.mmarca.openvitals.data.mirror.db.copyRow
+import tech.mmarca.openvitals.data.mirror.db.toRow
 import tech.mmarca.openvitals.features.imports.csv.buildCsvClientRecordId
 
 /**
@@ -114,6 +120,30 @@ class ImportedClientRecordIdLookupTest {
         val matched = manager().findMatchingImportedClientRecordIds(WeightRecord::class, TIME.minusSeconds(1), TIME.plusSeconds(1), setOf(id))
 
         assertThat(matched).isEmpty()
+    }
+
+    @Test
+    fun `only successful and error-free pending imports count before and after coverage`() = runBlocking {
+        val ids = setOf("pushed", "pending", "refused", "permission")
+        val rows = ids.map { id ->
+            MirrorRecordCodec.encode(weightWith(id)).toRow(id, id.takeIf { it == "pushed" }).copyRow(
+                originPackage = APP_PACKAGE,
+                syncState = if (id == "pushed") SyncState.Synced else SyncState.Pending,
+                pushError = when (id) {
+                    "refused" -> PushError.Refused
+                    "permission" -> PushError.Permission
+                    else -> null
+                },
+            )
+        }
+        mirrorDatabase.recordDao().upsert(rows)
+        for (complete in listOf(false, true)) {
+            mirrorDatabase.stateDao().putTypeState(MirrorTypeStateEntity(rows.first().type, null, complete))
+            val matched = manager().findMatchingImportedClientRecordIds(
+                WeightRecord::class, TIME.minusSeconds(1), TIME.plusSeconds(1), ids,
+            )
+            assertThat(matched).containsExactly("pushed", "pending")
+        }
     }
 
     private fun manager(): HealthConnectManager {

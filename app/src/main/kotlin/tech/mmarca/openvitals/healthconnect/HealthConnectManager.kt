@@ -744,6 +744,8 @@ class HealthConnectManager @Inject constructor(
         action: suspend (List<Record>) -> Unit,
     ) = syncRecordsReader.forEachRecordPage(recordType, start, end, action)
 
+    internal suspend fun workoutIds(id: String, clientId: String? = null) = access.workoutIds(id, clientId)
+
     suspend fun findMatchingImportedClientRecordIds(
         recordType: KClass<out Record>,
         start: Instant,
@@ -751,6 +753,7 @@ class HealthConnectManager @Inject constructor(
         wantedIds: Set<String>,
     ): Set<String> {
         val known = access.knownImportedClientRecordIds(recordType, start, end, wantedIds)
+        if (known.size == wantedIds.size || access.coversImports(recordType, start)) return known
         return known + syncRecordsReader.findMatchingImportedClientRecordIds(recordType, start, end, wantedIds - known, context.packageName)
     }
 

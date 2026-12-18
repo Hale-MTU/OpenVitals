@@ -1,5 +1,49 @@
 # Changelog
 
+## 2.22.3 - 2026-12-18
+
+### English
+
+- **ECG recordings in a health report:** with OpenWatch 0.9.3 or later on a Samsung watch, the report can carry the ECGs recorded in its range, each strip at 25 mm/s with its heart rate and rhythm. The height is relative, not a voltage, and the ECGs are kept nowhere but in the PDF.
+- **Download with OpenBridge:** Settings, Activities, Offline maps opens OpenBridge 0.2.0 or later, which downloads a region's map and elevation tiles on the phone and hands them to OpenVitals. OpenVitals asks before it imports them, and still reaches nothing itself.
+- **Log another dose:** a medication on a schedule can be logged on a day its schedule has none, or once more on a day it has, from the day's doses or the medication's page. The dose shows under Also logged and counts against the supply.
+- **The privacy policy** says how a report reads the ECGs; its date stays, so it is not asked for again.
+
+### Espanol
+
+- **Registros de ECG en un informe de salud:** con OpenWatch 0.9.3 o posterior en un reloj Samsung, el informe puede incluir los ECG registrados en su periodo, cada tira a 25 mm/s con su frecuencia cardiaca y su ritmo. La altura es relativa, no un voltaje, y los ECG no se guardan en ningun otro sitio que el PDF.
+- **Descargar con OpenBridge:** Ajustes, Actividades, Mapas sin conexion abre OpenBridge 0.2.0 o posterior, que descarga en el telefono el mapa de una region y sus teselas de elevacion y se los pasa a OpenVitals. OpenVitals pregunta antes de importarlos y sigue sin conectarse a nada.
+- **Registrar otra toma:** un medicamento con horario puede registrarse un dia en que su horario no tiene tomas, o una vez mas un dia que si las tiene, desde las tomas del dia o la pagina del medicamento. La toma aparece en Tambien registradas y cuenta en las existencias.
+- **La politica de privacidad** explica como un informe lee los ECG; su fecha no cambia, asi que no se vuelve a pedir.
+
+### Deutsch
+
+- **EKG-Aufnahmen im Gesundheitsbericht:** mit OpenWatch 0.9.3 oder neuer auf einer Samsung-Uhr kann der Bericht die EKGs seines Zeitraums enthalten, jeden Streifen mit 25 mm/s, mit Puls und Rhythmus. Die Hoehe ist relativ, keine Spannung, und die EKGs werden nirgends ausser im PDF aufbewahrt.
+- **Mit OpenBridge herunterladen:** Einstellungen, Aktivitaeten, Offline-Karten oeffnet OpenBridge 0.2.0 oder neuer, das die Karte einer Region und ihre Hoehenkacheln auf dem Telefon laedt und an OpenVitals uebergibt. OpenVitals fragt vor dem Import und verbindet sich selbst weiterhin mit nichts.
+- **Weitere Dosis eintragen:** ein Medikament mit Plan laesst sich an einem Tag ohne geplante Dosis eintragen, oder einmal mehr an einem Tag mit einer, bei den Dosen des Tages oder auf der Seite des Medikaments. Die Dosis steht unter Ausserdem eingetragen und zaehlt beim Vorrat.
+- **Die Datenschutzerklaerung** sagt, wie ein Bericht die EKGs liest; ihr Datum bleibt, sie wird also nicht erneut abgefragt.
+
+### Italiano
+
+- **Registrazioni ECG nel report sulla salute:** con OpenWatch 0.9.3 o successivo su un orologio Samsung, il report puo includere gli ECG registrati nel suo periodo, ogni striscia a 25 mm/s con frequenza cardiaca e ritmo. L'altezza e relativa, non una tensione, e gli ECG non restano da nessuna parte se non nel PDF.
+- **Scarica con OpenBridge:** Impostazioni, Attivita, Mappe offline apre OpenBridge 0.2.0 o successivo, che scarica sul telefono la mappa di una regione e le sue tessere di elevazione e le passa a OpenVitals. OpenVitals chiede prima di importarle e continua a non collegarsi a nulla.
+- **Registra un'altra dose:** un farmaco con orario si puo registrare in un giorno in cui l'orario non ne prevede, o una volta in piu in un giorno che ne prevede, dalle dosi del giorno o dalla pagina del farmaco. La dose compare in Registrate anche e conta sulla scorta.
+- **L'informativa sulla privacy** spiega come un report legge gli ECG; la sua data resta, quindi non viene chiesta di nuovo.
+
+### Eesti
+
+- **EKG salvestused tervisearuandes:** OpenWatch 0.9.3 voi uuemaga Samsungi kellal saab aruanne sisaldada oma ajavahemiku EKG-sid, iga riba kiirusel 25 mm/s koos pulsi ja rutmiga. Korgus on suhteline, mitte pinge, ja EKG-sid ei hoita kusagil peale PDF-i.
+- **Laadi alla OpenBridge'iga:** Seaded, Treeningud, Vorguuhenduseta kaardid avab OpenBridge 0.2.0 voi uuema, mis laadib piirkonna kaardi ja korgusandmete ruudud telefoni ja annab need OpenVitalsile. OpenVitals kusib enne importimist ja ise ei uhendu endiselt kuhugi.
+- **Pane veel uks annus kirja:** ajakavaga ravimi saab kirja panna paeval, mil ajakava annust ei nae, voi veel korra paeval, mil naeb, paeva annuste juurest voi ravimi lehelt. Annus on all Lisaks kirja pandud ja loeb varust maha.
+- **Privaatsuspoliitika** utleb, kuidas aruanne EKG-sid loeb; selle kuupaev jaab samaks, nii et seda uuesti ei kusita.
+
+### Portugues
+
+- **Registos de ECG no relatorio de saude:** com o OpenWatch 0.9.3 ou posterior num relogio Samsung, o relatorio pode incluir os ECG registados no seu periodo, cada tira a 25 mm/s com a frequencia cardiaca e o ritmo. A altura e relativa, nao uma tensao, e os ECG nao ficam guardados em lado nenhum alem do PDF.
+- **Transferir com o OpenBridge:** Definicoes, Atividades, Mapas offline abre o OpenBridge 0.2.0 ou posterior, que transfere no telemovel o mapa de uma regiao e os seus mosaicos de elevacao e os entrega ao OpenVitals. O OpenVitals pergunta antes de os importar e continua sem se ligar a nada.
+- **Registar outra toma:** um medicamento com horario pode ser registado num dia em que o horario nao tem tomas, ou mais uma vez num dia que as tem, a partir das tomas do dia ou da pagina do medicamento. A toma aparece em Tambem registadas e conta no stock.
+- **A politica de privacidade** explica como um relatorio le os ECG; a data mantem-se, por isso nao volta a ser pedida.
+
 ## 2.22.2 - 2026-12-17
 
 ### English

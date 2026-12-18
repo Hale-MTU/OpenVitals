@@ -2318,6 +2318,15 @@
     <string name="settings_offline_maps_render_format_body">O OpenVitals renderiza todos os pacotes importados em conjunto no formato selecionado.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Importar mapa offline</string>
+    <string name="settings_offline_maps_openbridge">Transferir com o OpenBridge</string>
+    <string name="offline_map_handoff_title">Importar mapas?</string>
+    <string name="offline_map_handoff_body">%1$s oferece estes ficheiros ao OpenVitals:</string>
+    <string name="offline_map_handoff_unknown_app">Uma app</string>
+    <string name="offline_map_handoff_map">Mapa: %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Mosaicos de elevação: %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">Ainda está a decorrer uma importação de mapa. Tente novamente quando terminar.</string>
+    <string name="offline_map_handoff_nothing">Nenhum destes ficheiros é um mapa ou mosaico de elevação que o OpenVitals possa importar.</string>
+    <string name="offline_map_handoff_import">Importar</string>
     <string name="settings_offline_maps_importing">A importar...</string>
     <string name="settings_offline_maps_import_progress_queued">Em fila</string>
     <string name="settings_offline_maps_import_progress_copying">A copiar o mapa</string>
@@ -3372,6 +3381,7 @@
     <string name="food_invalid">Introduza um nome, uma quantidade e pelo menos um valor de nutriente positivo.</string>
     <string name="food_invalid_amount">Essa porção é demasiado grande para guardar. Introduza uma quantidade menor.</string>
     <string name="food_write_failed">Não foi possível guardar a entrada de comida: %1$s</string>
+    <string name="privacy_reconsent_no_browser">Nenhuma app neste telemóvel consegue abrir a ligação. A política está em %1$s</string>
     <string name="openwatch_move_title">Os relógios e as balanças passaram para o OpenWatch</string>
     <string name="openwatch_move_body">Os relógios Garmin e Wear OS e a balança Xiaomi agora sincronizam através do OpenWatch, uma aplicação separada do mesmo projeto. O OpenVitals mantém o painel e lê tudo o que o OpenWatch escreve no Health Connect, por isso a aplicação é mais leve e abre mais depressa.\n\nPara continuar a sincronizar um relógio ou uma balança, instale o OpenWatch e emparelhe o dispositivo lá. Nada do que registou se perde: continua no Health Connect.</string>
     <string name="openwatch_move_action_get">Obter o OpenWatch</string>
@@ -4234,6 +4244,7 @@
     <string name="medications_catalog_hint">Os nomes são sugeridos a partir de um registo público de medicamentos autorizados. São apenas nomes: nada é verificado sobre o medicamento.</string>
     <string name="medications_catalog_source">Nomes de: %1$s. Dados de %2$s.</string>
     <string name="medications_log_other">Outra hora ou quantidade</string>
+    <string name="medications_log_another">Registar outra toma</string>
     <string name="medications_taken_at">Tomada às</string>
     <string name="medications_time_ahead">Essa hora ainda não chegou.</string>
     <string name="medications_field_color">Cor</string>
@@ -4400,6 +4411,18 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Objetivo cumprido</string>
     <string name="recording_goal_voice">Objetivo cumprido.</string>
+    <string name="report_ecg_title">Registos de ECG</string>
+    <string name="report_ecg_option_body">Os ECG que o seu relógio registou no período, lidos do OpenWatch, cada tira a 25 mm/s.</string>
+    <string name="report_ecg_scope">ECG de uma derivação de um relógio, do dedo ao pulso, impressos a 25 mm/s numa grelha de 1 mm (à escala real no tempo ao imprimir a 100 %). A altura é relativa, não uma tensão: cada tira é escalada para que se vejam os batimentos, e nenhuma amplitude pode ser lida nela. A frequência cardíaca e a descrição do ritmo são do relógio, não comparadas com registos clínicos, e não são um achado médico.</string>
+    <string name="report_ecg_none">Não foi registado nenhum ECG neste período.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d bpm</item>
+        <item quantity="other">%d bpm</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">batimentos regulares precedidos de uma onda P</string>
+    <string name="report_ecg_rhythm_regular">batimentos regulares, sem onda P distinguível</string>
+    <string name="report_ecg_rhythm_irregular">intervalos irregulares entre batimentos</string>
+    <string name="report_ecg_rhythm_unclear">ritmo pouco claro</string>
     <string name="activity_run_dynamics_tap_hint">Toca num valor para ver o gráfico e o que significa.</string>
     <string name="activity_run_dynamics_legend_mean">Média desta corrida</string>
     <string name="activity_run_dynamics_guide_note">Nenhum valor é o certo para toda a gente e nada disto é aconselhamento médico. Compara corridas a um ritmo semelhante num percurso semelhante, ao longo de semanas; se uma dor voltar repetidamente, consulta um profissional.</string>

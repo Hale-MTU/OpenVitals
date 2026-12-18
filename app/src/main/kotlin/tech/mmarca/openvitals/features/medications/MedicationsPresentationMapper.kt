@@ -52,6 +52,9 @@ internal object MedicationsPresentationMapper {
         val asNeeded = plans.filter { it.isAsNeeded && !it.medication.isArchived && it.medication.covers(date) }
             .sortedBy { it.medication.displayName.lowercase() }
         val asNeededIds = asNeeded.map { it.medication.id }.toSet()
+        // A medication on a schedule is taken on a day it has none too, or twice: such a dose is logged beside it.
+        val loggable = plans.filter { !it.isAsNeeded && !it.medication.isArchived && it.medication.covers(date) }
+            .sortedBy { it.medication.displayName.lowercase() }
         // A dose of a medication taken as needed shows under it, not a second time among the others.
         val (ofAsNeeded, others) = beside.partition { it.medicationId in asNeededIds }
         val byMedication = ofAsNeeded.groupBy { it.medicationId }
@@ -69,6 +72,7 @@ internal object MedicationsPresentationMapper {
                     color = plan.medication.color,
                 )
             },
+            loggable = loggable.map(::loggableRow),
             nextDose = scheduled.filter { it.standing == DoseStanding.UPCOMING }.mapNotNull { it.time }.minOrNull(),
             counts = doses.fold(PeriodCounts()) { counts, row -> counts + row.standing.asCounts() },
         )
@@ -128,6 +132,16 @@ internal object MedicationsPresentationMapper {
             supply = supply,
         )
     }
+
+    /** A medication on a schedule, for a dose logged beside it: offered with the amount of the schedule's first dose. */
+    fun loggableRow(plan: MedicationPlan): AsNeededRow = AsNeededRow(
+        medicationId = plan.medication.id,
+        name = plan.medication.displayName,
+        form = plan.medication.form,
+        strength = plan.medication.strength,
+        offeredQuantity = plan.current?.times?.firstOrNull()?.quantity ?: 1.0,
+        color = plan.medication.color,
+    )
 
     /** A dose of [plan] on [date], as a screen shows it. */
     fun doseRow(dose: DayDose, plan: MedicationPlan, date: LocalDate): MedicationDoseRow = with(dose) { MedicationDoseRow(

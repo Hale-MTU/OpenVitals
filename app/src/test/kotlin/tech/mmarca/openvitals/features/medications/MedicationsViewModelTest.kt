@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.features.medications
 
 import com.google.common.truth.Truth.assertThat
+import java.time.DayOfWeek
 import java.time.LocalTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -200,6 +201,29 @@ class MedicationsViewModelTest {
         val log = repository.logs.values.single()
         assertThat(log.date).isEqualTo(Today.minusDays(1))
         assertThat(log.takenAt).isEqualTo(Today.atTime(0, 30).atZone(Zone).toInstant())
+    }
+
+    @Test
+    fun `a dose beside the schedule is logged on a day the schedule has none, and shows as also logged`() = runTest {
+        repository.stored["vitd"] = plan("vitd", "Vitamin D", ScheduleRule.Weekdays(setOf(DayOfWeek.MONDAY)), at("09:00", quantity = 2.0))
+        repository.stored["old"] = plan("old", "Aspirin").archived(Now.toLocalDateTime().minusDays(1), Now.toInstant())
+        val viewModel = viewModel()
+        val display = viewModel.uiState.value.display
+
+        // Every medication on a schedule can have one, offered with its schedule's amount; the one taken as needed
+        // has its own row, and an archived one none.
+        assertThat(display.loggable.map { it.name to it.offeredQuantity }).containsExactly(
+            "Atorvastatin" to 2.0,
+            "Metformin" to 1.0,
+            "Vitamin D" to 2.0,
+        ).inOrder()
+        assertThat(display.groups.flatMap { it.doses }.map { it.medicationId }).doesNotContain("vitd")
+        viewModel.logAsNeededAt(display.loggable.last(), LocalTime.of(9, 30), 1.0)
+
+        val log = repository.logs.values.single()
+        assertThat(listOf(log.medicationId, log.slot, log.date, log.quantity)).containsExactly("vitd", "x-id-1", Today, 1.0).inOrder()
+        val beside = viewModel.uiState.value.display.beside.single()
+        assertThat(listOf(beside.name, beside.standing, beside.takenTime)).containsExactly("Vitamin D", DoseStanding.TAKEN, LocalTime.of(9, 30)).inOrder()
     }
 
     @Test

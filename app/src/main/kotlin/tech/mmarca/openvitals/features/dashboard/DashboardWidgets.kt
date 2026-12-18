@@ -216,6 +216,14 @@ internal fun DashboardWidgetGrid(
     onRemoveWidget: (DashboardWidgetId) -> Unit,
     onResizeWidget: (DashboardWidgetId) -> Unit,
     modifier: Modifier = Modifier,
+    /** Where the finger took hold of a tile, from the tile's top-left corner. */
+    onGrabWidget: (DashboardWidgetId, Offset) -> Unit = { _, _ -> },
+    /**
+     * False on a page the pager has turned away from: its tiles are no drop targets. A drag
+     * that started there still runs in its coordinates, and over the page on screen it
+     * reordered the tiles out of sight.
+     */
+    reordersUnderDrag: Boolean = true,
     topPadding: Dp = DashboardWidgetSectionPadding,
     bottomPadding: Dp = DashboardWidgetSectionPadding,
     /** Sizes the section so a full-span widget is square, as the shipped design draws the hero rings. */
@@ -290,14 +298,16 @@ internal fun DashboardWidgetGrid(
             val previousId = ids.getOrNull(visibleIndex - 1)
             val nextId = ids.getOrNull(visibleIndex + 1)
             val dragGestureDetector = remember(spec.id) {
-                DashboardDragGestureDetector { dragAmount ->
-                    onDragWidgetBy(spec.id, dragAmount)
-                }
+                DashboardDragGestureDetector(
+                    onGrab = { grabOffset -> onGrabWidget(spec.id, grabOffset) },
+                    onDragDelta = { dragAmount -> onDragWidgetBy(spec.id, dragAmount) },
+                )
             }
             ReorderableItem(
                 state = reorderableState,
                 key = spec.id,
-                enabled = isEditingDashboard,
+                // Only marks the tile as a target; the drag itself goes on.
+                enabled = isEditingDashboard && reordersUnderDrag,
                 // Animate reshuffles outside edit mode; the reorderable library owns editing.
                 // Outside the drag's own offset, so the outline stays on the slot the tile lands in.
                 modifier = when {
@@ -366,6 +376,7 @@ private fun dashboardSquareSpanRowHeight(rows: Int): Dp {
 }
 
 private class DashboardDragGestureDetector(
+    private val onGrab: (Offset) -> Unit,
     private val onDragDelta: (Offset) -> Unit,
 ) : DragGestureDetector {
     override suspend fun PointerInputScope.detect(
@@ -376,7 +387,10 @@ private class DashboardDragGestureDetector(
     ) {
         with(DragGestureDetector.LongPress) {
             detect(
-                onDragStart = onDragStart,
+                onDragStart = { grabOffset ->
+                    onGrab(grabOffset)
+                    onDragStart(grabOffset)
+                },
                 onDragEnd = onDragEnd,
                 onDragCancel = onDragCancel,
                 onDrag = { change, dragAmount ->

@@ -88,6 +88,8 @@ data class MedicationDetailUiState(
     val recentDays: List<RecentDay> = emptyList(),
     /** Its row as the day's screen has it, for a dose taken as needed logged from here. */
     val asNeeded: AsNeededRow? = null,
+    /** For a medication on a schedule, a dose beside it logged from here: today's, at a time and with an amount given. */
+    val logAnother: AsNeededRow? = null,
 )
 
 /** One day of a medication's doses on its page. */
@@ -331,6 +333,8 @@ class MedicationDetailViewModel(
                     color = medication.color,
                 )
             },
+            logAnother = plan.takeIf { !it.isAsNeeded && !medication.isArchived && medication.covers(clock().toLocalDate()) }
+                ?.let(MedicationsPresentationMapper::loggableRow),
         )
     }
 

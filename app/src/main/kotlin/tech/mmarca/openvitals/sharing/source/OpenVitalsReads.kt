@@ -31,7 +31,7 @@ import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.loadObservedMaxHeartRate
 import tech.mmarca.openvitals.data.repository.contract.PillIntakeRepository
 import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
-import tech.mmarca.openvitals.core.geo.buildActivitySplitsWithoutPauseBridges
+import tech.mmarca.healthcalculations.insights.buildActivitySplits
 import tech.mmarca.healthcalculations.insights.calculateHeartRateRecovery
 import tech.mmarca.healthcalculations.insights.heartRateRecoveryWindowFor
 import tech.mmarca.healthcalculations.model.ExerciseData
@@ -124,7 +124,7 @@ internal class OpenVitalsReads @Inject constructor(
             } else {
                 emptyList()
             }
-            val splits = buildActivitySplitsWithoutPauseBridges(
+            val splits = buildActivitySplits(
                 workout = workout,
                 routePoints = route,
                 speedSamples = speed,

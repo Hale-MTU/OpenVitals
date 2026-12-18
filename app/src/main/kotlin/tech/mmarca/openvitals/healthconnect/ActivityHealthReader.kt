@@ -781,7 +781,8 @@ internal class ActivityHealthReader(
         // A total the user did not change keeps the value we stored. The form used to be
         // prefilled from every app's data, so saving a new title wrote other apps' steps and a
         // calorie estimate as our records, and swept a total the form does not show.
-        val untouched = request.keepingUntouchedMetrics(ownActivityMetrics(existing))
+        // Fresh metric IDs on update: the stale sweep includes every ID from the insert.
+        val untouched = request.copy(recordingSessionClientId = null).keepingUntouchedMetrics(ownActivityMetrics(existing))
         // Series carried replace the stored ones, the route's speed among them.
         val extraRecords = if (carriesSeries) {
             untouched.toNewActivityMetricRecords(zone, withRouteSpeed)

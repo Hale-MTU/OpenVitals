@@ -10,6 +10,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.health.connect.client.records.ExerciseSegment
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.data.repository.ActivityMarkerRepository
+import tech.mmarca.openvitals.data.repository.contract.CoMapsNavigationRepository
+import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
+import tech.mmarca.openvitals.domain.model.CoMapsNavigationSnapshot
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.VitalsRepository
@@ -437,6 +440,26 @@ class ActivityDetailViewModelTest {
         assertNull(state.error)
     }
 
+    @Test fun `after push and edit the local ID still finds markers and guidance`() = runTest {
+        val repo = mockk<ActivityRepository>()
+        coEvery { repo.loadWorkout("provider") } returns workout("provider", isOwnEntry = true)
+        coEvery { repo.workoutIds("provider") } returns listOf("provider", "local")
+        stubMetricSamples(repo)
+        val marker = mockk<ActivityRecordingMarker>()
+        val guidance = mockk<CoMapsNavigationSnapshot>()
+        val markers = mockk<ActivityMarkerRepository>()
+        val navigation = mockk<CoMapsNavigationRepository>()
+        every { markers.markersForActivity("provider") } returns emptyList()
+        every { markers.markersForActivity("local") } returns listOf(marker)
+        every { navigation.loadSamples("provider") } returns emptyList()
+        every { navigation.loadSamples("local") } returns listOf(guidance)
+
+        val state = activityDetailViewModel(repo, "provider", markerRepository = markers, navigation = navigation).uiState.value
+
+        assertEquals(listOf(marker), state.markers)
+        assertEquals(listOf(guidance), state.coMapsSamples)
+    }
+
     @Test fun `a failing marker read costs the marks, not the screen`() = runTest {
         // Kotlin folds the session metrics into loadWorkout, so the marker read is the degrading read.
         val workout = workout(id = "activity-1")
@@ -525,6 +548,7 @@ class ActivityDetailViewModelTest {
         activityId: String,
         heartRepository: HeartRepository? = null,
         markerRepository: ActivityMarkerRepository? = null,
+        navigation: CoMapsNavigationRepository? = null,
         vitalsRepository: VitalsRepository? = null,
         mirrorSync: MirrorSync? = null,
         preferences: FakePreferences = FakePreferences(),
@@ -532,6 +556,7 @@ class ActivityDetailViewModelTest {
         repository = repo,
         heartRepository = heartRepository,
         markerRepository = markerRepository,
+        coMapsNavigationRepository = navigation,
         vitalsRepository = vitalsRepository,
         mirrorSync = mirrorSync,
         bodyProfilePreferences = preferences,
