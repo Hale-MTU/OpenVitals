@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.healthconnect
 
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Instant
@@ -41,6 +42,44 @@ internal class SyncRecordsReader(private val support: HealthConnectReaderSupport
             if (response.records.isNotEmpty()) action(response.records)
             pageToken = response.pageToken
         } while (pageToken != null)
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    suspend fun findMatchingImportedClientRecordIds(
+        recordType: KClass<out Record>,
+        start: Instant,
+        end: Instant,
+        wantedIds: Set<String>,
+        ownPackage: String,
+    ): Set<String> {
+        if (wantedIds.isEmpty()) return emptySet()
+        val typedRecordType = recordType as KClass<Record>
+        val matches = mutableSetOf<String>()
+        var pageToken: String? = null
+        do {
+            val response = support.withHealthConnectOrThrow("findMatchingImportedClientRecordIds") {
+                support.source().readRecords(
+                    ReadRecordsRequest(
+                        recordType = typedRecordType,
+                        timeRangeFilter = TimeRangeFilter.between(start, end),
+                        dataOriginFilter = setOf(DataOrigin(ownPackage)),
+                        pageSize = SYNC_READ_PAGE_SIZE,
+                        pageToken = pageToken,
+                    ),
+                )
+            }
+            for (record in response.records) {
+                val clientRecordId = record.metadata.clientRecordId ?: continue
+                // No namespace filter: [wantedIds] is the authority. A hardcoded
+                // "apple_health_" check here once hid every CSV duplicate.
+                if (record.metadata.dataOrigin.packageName == ownPackage && clientRecordId in wantedIds) {
+                    matches += clientRecordId
+                }
+            }
+            if (matches.size == wantedIds.size) break
+            pageToken = response.pageToken
+        } while (!pageToken.isNullOrBlank())
+        return matches
     }
 
     private companion object {

@@ -49,6 +49,9 @@ interface ActivityRepository {
 
     suspend fun loadWorkout(id: String): ExerciseData?
 
+    /** Current ID and any earlier keys for extras. Empty only for a known deletion. */
+    suspend fun workoutIds(id: String, clientId: String? = null): List<String> = listOf(id)
+
     /**
      * [loadWorkout] for the edit form: steps, distance, elevation and calories hold only what
      * OpenVitals stored. [loadWorkout] totals every app's data and may estimate calories,

@@ -110,6 +110,17 @@ interface MirrorRecordDao {
     @Query("SELECT * FROM mirror_records WHERE type = :type AND client_record_id IN (:clientRecordIds)")
     suspend fun byClientRecordIds(type: Int, clientRecordIds: List<String>): List<MirrorRecordEntity>
 
+    @Query("SELECT $KeyColumns FROM mirror_records WHERE mirror_id = :id OR hc_id = :id OR local_id = :id LIMIT 1")
+    suspend fun keyByAnyId(id: String): MirrorRecordKey?
+
+    @Query(
+        """SELECT client_record_id FROM mirror_records
+           WHERE type = :type AND origin_package = :origin AND client_record_id IN (:ids)
+             AND start_millis >= :start AND start_millis < :end
+             AND (hc_id IS NOT NULL OR (sync_state = 1 AND push_error IS NULL))""",
+    )
+    suspend fun importedIds(type: Int, origin: String, ids: List<String>, start: Long, end: Long): List<String>
+
     /** [byHcIds] without the records. */
     @Query("SELECT $KeyColumns FROM mirror_records WHERE hc_id IN (:hcIds)")
     suspend fun keysByHcIds(hcIds: List<String>): List<MirrorRecordKey>

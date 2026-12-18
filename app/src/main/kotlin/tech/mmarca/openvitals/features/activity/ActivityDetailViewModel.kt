@@ -207,11 +207,23 @@ internal class ActivityDetailViewModel @Inject constructor(
                     repository.loadPowerSamples(workout.startTime, workout.endTime)
                 }.getOrDefault(emptyList())
             }
+            val extras = async {
+                if (markerRepository == null && coMapsNavigationRepository == null) emptyList()
+                else runCatchingCancellable { repository.workoutIds(workout.id) }.getOrNull().orEmpty()
+            }
             val markers = async {
-                runCatchingCancellable { loadMarkers(workout) }.getOrNull().orEmpty()
+                runCatchingCancellable {
+                    extraKeys(workout, extras.await()).firstNotNullOfOrNull { id ->
+                        markerRepository?.markersForActivity(id)?.takeIf { it.isNotEmpty() }
+                    }
+                }.getOrNull().orEmpty()
             }
             val coMapsSamples = async(dispatchers.io) {
-                runCatchingCancellable { loadCoMapsSamples(workout) }.getOrNull().orEmpty()
+                runCatchingCancellable {
+                    extraKeys(workout, extras.await()).firstNotNullOfOrNull { id ->
+                        coMapsNavigationRepository?.loadSamples(id)?.takeIf { it.isNotEmpty() }
+                    }
+                }.getOrNull().orEmpty()
             }
             // One read of the observed maximum serves the zones and the recovery.
             val zoneHeartRates = async {
@@ -345,23 +357,8 @@ internal class ActivityDetailViewModel @Inject constructor(
         }
     }
 
-    /** The recording marks of [workout], looked up by id and then by client id. */
-    private suspend fun loadMarkers(workout: ExerciseData): List<ActivityRecordingMarker> =
-        markerRepository?.markersForActivity(workout.id).orEmpty()
-            .ifEmpty {
-                workout.clientRecordId
-                    ?.let { markerRepository?.markersForActivity(it) }
-                    .orEmpty()
-            }
-
-    /** The saved CoMaps guidance of [workout], looked up like the markers are. */
-    private fun loadCoMapsSamples(workout: ExerciseData): List<CoMapsNavigationSnapshot> =
-        coMapsNavigationRepository?.loadSamples(workout.id).orEmpty()
-            .ifEmpty {
-                workout.clientRecordId
-                    ?.let { coMapsNavigationRepository?.loadSamples(it) }
-                    .orEmpty()
-            }
+    private fun extraKeys(workout: ExerciseData, keys: List<String>) =
+        (listOf(workout.id) + keys + listOfNotNull(workout.clientRecordId)).distinct()
 
     /** The zones' observed maximum and resting rate; nothing without a heart repository. Two aggregate reads. */
     private suspend fun loadZoneHeartRates(workout: ExerciseData): ZoneHeartRates = coroutineScope {
