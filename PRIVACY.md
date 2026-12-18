@@ -1,6 +1,6 @@
 # OpenVitals Privacy Policy
 
-Last updated: December 18, 2026
+Last updated: December 16, 2026
 
 OpenVitals is a local-first Android app for viewing health and fitness data from Health Connect.
 
