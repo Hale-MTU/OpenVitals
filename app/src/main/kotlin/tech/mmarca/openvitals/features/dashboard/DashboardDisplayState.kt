@@ -125,6 +125,18 @@ internal fun DashboardDisplayState.isDemoted(id: DashboardWidgetId): Boolean? {
     return if (model.isLoading) lastDemoted[id] else model.isDemotableEmptyTile()
 }
 
+/**
+ * Whether the edit grid draws [id]: the tiles the mapper made, and of those an
+ * unsupported metric only once the user placed it. The screen draws this set
+ * and the view model works a move out over it. A saved id with no tile (no
+ * watch, no medication tracked) counted only there put every page break one
+ * cell off the screen's, so a drop between two pages reshuffled the first.
+ */
+internal fun DashboardDisplayState.isInEditGrid(
+    id: DashboardWidgetId,
+    placedIds: Set<DashboardWidgetId>,
+): Boolean = id in widgets && !(id in unsupportedIds && id !in placedIds)
+
 /** Fills [DashboardDisplayState.lastDemoted], carrying [previous] answers over for loading tiles. */
 internal fun DashboardDisplayState.withLastDemoted(
     previous: Map<DashboardWidgetId, Boolean>,

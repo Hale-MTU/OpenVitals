@@ -1198,6 +1198,49 @@ class DashboardViewModelTest {
         verify(exactly = 0) { prefs.setDashboardWidgetOrder(any()) }
     }
 
+    @Test fun `a saved tile with nothing to draw leaves a drop between later pages off the first`() = runTest {
+        // No watch, so the OpenWatch tile draws nothing. Counted anyway, it held the first
+        // page's first cell: a drop from the third page onto the second landed on the first
+        // and pushed the wide sleep tile off it.
+        val vm = reorderViewModel(
+            DashboardWidgetId.STEPS,
+            DashboardWidgetId.WEEKLY_CARDIO_LOAD,
+            DashboardWidgetId.OPENWATCH,
+            DashboardWidgetId.DISTANCE,
+            DashboardWidgetId.CALORIES_OUT,
+            DashboardWidgetId.ACTIVE_CALORIES,
+            DashboardWidgetId.FLOORS,
+            DashboardWidgetId.SLEEP,
+            DashboardWidgetId.ELEVATION,
+            DashboardWidgetId.HYDRATION,
+            DashboardWidgetId.CALORIES_IN,
+            DashboardWidgetId.PROTEIN,
+            DashboardWidgetId.CARBS,
+            DashboardWidgetId.FAT,
+            DashboardWidgetId.CAFFEINE,
+        )
+        vm.resizeDashboardWidget(DashboardWidgetId.SLEEP, DashboardWidgetSize.WIDE)
+
+        vm.moveDashboardWidgetToTarget(DashboardWidgetId.CAFFEINE, DashboardWidgetId.ELEVATION)
+
+        val state = vm.uiState.value
+        val pages = dashboardWidgetSections(
+            state.dashboardWidgets - DashboardWidgetId.OPENWATCH,
+            state.dashboardWidgetSizes,
+        ).pageItems
+        assertEquals(
+            listOf(
+                DashboardWidgetId.DISTANCE,
+                DashboardWidgetId.CALORIES_OUT,
+                DashboardWidgetId.ACTIVE_CALORIES,
+                DashboardWidgetId.FLOORS,
+                DashboardWidgetId.SLEEP,
+            ),
+            pages[0],
+        )
+        assertEquals(DashboardWidgetId.CAFFEINE, pages[1].first())
+    }
+
     // Sizes.
 
     private class FakeWidgetSizePreferences(
