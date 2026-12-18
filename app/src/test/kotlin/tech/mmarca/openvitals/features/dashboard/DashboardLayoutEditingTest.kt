@@ -49,6 +49,26 @@ class DashboardLayoutEditingTest {
     }
 
     @Test
+    fun `a tile shrunk on a later page leaves the wide tile on the first`() {
+        // FLOORS comes before SLEEP in the saved list, but large it found no room on the first page.
+        val passedOver = DashboardLayout(
+            order = listOf(STEPS, WEEKLY_CARDIO_LOAD, DISTANCE, CALORIES_OUT, HYDRATION, FLOORS, SLEEP),
+            sizes = mapOf(
+                HYDRATION to DashboardWidgetSize.WIDE,
+                FLOORS to DashboardWidgetSize.LARGE,
+                SLEEP to DashboardWidgetSize.WIDE,
+            ),
+        )
+
+        val resized = passedOver.resized(FLOORS, DashboardWidgetSize.SMALL, everyTile)
+
+        assertEquals(
+            listOf(listOf(DISTANCE, CALORIES_OUT, HYDRATION, SLEEP), listOf(FLOORS)),
+            dashboardWidgetSections(resized.order, resized.sizes).pageItems,
+        )
+    }
+
+    @Test
     fun `a resize back to the default drops the saved size`() {
         val wide = layout.resized(SLEEP, DashboardWidgetSize.WIDE, everyTile)
 

@@ -54,7 +54,12 @@ internal data class DashboardLayout(
         return withLaidOutOrder(next, isLaidOut)
     }
 
-    /** Gives [id] another size. A tile in the top block stays there, and the others make room. */
+    /**
+     * Gives [id] another size. A tile in the top block stays there, and the
+     * others make room. The tiles drawn before it keep their cells: the order
+     * saved is the one on screen, so a tile the packer had passed over for a
+     * later page cannot shrink into an earlier one ahead of the tiles there.
+     */
     fun resized(
         id: DashboardWidgetId,
         size: DashboardWidgetSize,
@@ -63,8 +68,12 @@ internal data class DashboardLayout(
         if (id !in order || size !in id.allowedSizes() || sizes.sizeOf(id) == size) return this
         val sections = dashboardWidgetSections(order.filter(isLaidOut), sizes)
         val resized = copy(sizes = if (size == id.defaultSize()) sizes - id else sizes + (id to size))
-        if (id !in sections.heroItems) return resized
-        return resized.withLaidOutOrder(with(resized) { sections.laidOutItems.keptInHero(id) }, isLaidOut)
+        val laidOut = if (id in sections.heroItems) {
+            with(resized) { sections.laidOutItems.keptInHero(id) }
+        } else {
+            sections.laidOutItems
+        }
+        return resized.withLaidOutOrder(laidOut, isLaidOut)
     }
 
     /**
