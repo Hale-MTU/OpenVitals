@@ -2410,6 +2410,15 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals 以所选格式一起渲染每个导入的包。</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">导入离线地图</string>
+    <string name="settings_offline_maps_openbridge">通过 OpenBridge 下载</string>
+    <string name="offline_map_handoff_title">导入地图？</string>
+    <string name="offline_map_handoff_body">%1$s 向 OpenVitals 提供以下文件：</string>
+    <string name="offline_map_handoff_unknown_app">一个应用</string>
+    <string name="offline_map_handoff_map">地图：%1$s，%2$s</string>
+    <string name="offline_map_handoff_tiles">海拔瓦片：%1$d 个，%2$s</string>
+    <string name="offline_map_handoff_busy">仍有地图正在导入。请在完成后重试。</string>
+    <string name="offline_map_handoff_nothing">这些文件中没有 OpenVitals 可以导入的地图或海拔瓦片。</string>
+    <string name="offline_map_handoff_import">导入</string>
     <string name="settings_offline_maps_importing">导入中…</string>
     <string name="settings_offline_maps_import_progress_queued">排队中</string>
     <string name="settings_offline_maps_import_progress_copying">复制地图</string>

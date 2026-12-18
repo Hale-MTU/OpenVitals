@@ -2817,6 +2817,15 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals renderuje wszystkie zaimportowane paczki razem w wybranym formacie.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Importuj mapę offline</string>
+    <string name="settings_offline_maps_openbridge">Pobierz przez OpenBridge</string>
+    <string name="offline_map_handoff_title">Zaimportować mapy?</string>
+    <string name="offline_map_handoff_body">%1$s oferuje OpenVitals te pliki:</string>
+    <string name="offline_map_handoff_unknown_app">Aplikacja</string>
+    <string name="offline_map_handoff_map">Mapa: %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Kafelki wysokościowe: %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">Import mapy wciąż trwa. Spróbuj ponownie, gdy się zakończy.</string>
+    <string name="offline_map_handoff_nothing">Żaden z tych plików nie jest mapą ani kafelkiem wysokościowym, który OpenVitals może zaimportować.</string>
+    <string name="offline_map_handoff_import">Importuj</string>
     <string name="settings_offline_maps_importing">Importowanie...</string>
     <string name="settings_offline_maps_import_progress_queued">W kolejce</string>
     <string name="settings_offline_maps_import_progress_copying">Kopiowanie mapy</string>

@@ -51,7 +51,7 @@ Altitude at a position is interpolated from the four nearest grid samples.
 
 ## Nothing Is Downloaded
 
-The app declares no internet permission. Tiles are obtained on a computer and imported with the system file picker, the same way offline map packs are.
+The app declares no internet permission. Tiles are obtained on a computer and imported with the system file picker, the same way offline map packs are, or handed over by [OpenBridge](https://github.com/Hale-MTU/OpenBridge) with a map it downloaded, once you confirm.
 
 ## Local Storage
 

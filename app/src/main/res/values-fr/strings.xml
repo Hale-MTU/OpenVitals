@@ -2437,6 +2437,15 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals affiche ensemble tous les paquets importés dans le format sélectionné.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Importer une carte hors ligne</string>
+    <string name="settings_offline_maps_openbridge">Télécharger avec OpenBridge</string>
+    <string name="offline_map_handoff_title">Importer des cartes ?</string>
+    <string name="offline_map_handoff_body">%1$s propose ces fichiers à OpenVitals :</string>
+    <string name="offline_map_handoff_unknown_app">Une application</string>
+    <string name="offline_map_handoff_map">Carte : %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Tuiles d\'altitude : %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">Une importation de carte est encore en cours. Réessayez lorsqu\'elle sera terminée.</string>
+    <string name="offline_map_handoff_nothing">Aucun de ces fichiers n\'est une carte ou une tuile d\'altitude qu\'OpenVitals peut importer.</string>
+    <string name="offline_map_handoff_import">Importer</string>
     <string name="settings_offline_maps_importing">Import en cours...</string>
     <string name="settings_offline_maps_import_progress_queued">En attente</string>
     <string name="settings_offline_maps_import_progress_copying">Copie de la carte</string>

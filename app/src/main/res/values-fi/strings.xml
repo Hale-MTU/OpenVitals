@@ -2771,6 +2771,15 @@
     <string name="settings_offline_maps_render_format_body">OpenVitals piirtää kaikki tuodut paketit valitussa muodossa yhdessä.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Tuo offline-kartta</string>
+    <string name="settings_offline_maps_openbridge">Lataa OpenBridgella</string>
+    <string name="offline_map_handoff_title">Tuodaanko kartat?</string>
+    <string name="offline_map_handoff_body">%1$s tarjoaa OpenVitalsille nämä tiedostot:</string>
+    <string name="offline_map_handoff_unknown_app">Sovellus</string>
+    <string name="offline_map_handoff_map">Kartta: %1$s, %2$s</string>
+    <string name="offline_map_handoff_tiles">Korkeusruudut: %1$d, %2$s</string>
+    <string name="offline_map_handoff_busy">Kartan tuonti on vielä käynnissä. Yritä uudelleen, kun se on valmis.</string>
+    <string name="offline_map_handoff_nothing">Mikään näistä tiedostoista ei ole kartta tai korkeusruutu, jonka OpenVitals voi tuoda.</string>
+    <string name="offline_map_handoff_import">Tuo</string>
     <string name="settings_offline_maps_importing">Tuodaan...</string>
     <string name="settings_offline_maps_import_progress_queued">Jonossa</string>
     <string name="settings_offline_maps_import_progress_copying">Kopioidaan karttaa</string>

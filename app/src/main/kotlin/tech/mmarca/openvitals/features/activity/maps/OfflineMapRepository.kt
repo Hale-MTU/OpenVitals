@@ -36,14 +36,19 @@ class OfflineMapRepository @Inject constructor(
         }
     }
 
+    /**
+     * [replacing]: a pack of the same file name and format is the same region, newer, and goes once
+     * this one is in. Set for a map another app downloaded; the file picker keeps both.
+     */
     suspend fun importMap(
         uri: Uri,
+        replacing: Boolean = false,
         onProgress: suspend (bytesCopied: Long, totalBytes: Long) -> Unit = { _, _ -> },
     ): OfflineMapPack = withContext(dispatchers.io) {
         val originalFileName = queryDisplayName(uri)
             ?.takeIf { it.isNotBlank() }
             ?: "offline-map-${System.currentTimeMillis()}.pmtiles"
-        importInto(originalFileName, querySize(uri).coerceAtLeast(0L)) { destination, totalBytes ->
+        importInto(originalFileName, querySize(uri).coerceAtLeast(0L), replacing) { destination, totalBytes ->
             copyUriToFile(uri = uri, destination = destination, totalBytes = totalBytes, onProgress = onProgress)
         }
     }
@@ -58,6 +63,7 @@ class OfflineMapRepository @Inject constructor(
     private suspend fun importInto(
         originalFileName: String,
         totalBytes: Long,
+        replacing: Boolean = false,
         copy: suspend (destination: File, totalBytes: Long) -> Long,
     ): OfflineMapPack {
         mapsDirectory.mkdirs()
@@ -94,8 +100,12 @@ class OfflineMapRepository @Inject constructor(
             )
             synchronized(lock) {
                 val current = metadataStore.read()
+                val replaced = current.mapPacks.filter { old ->
+                    replacing && old.id != pack.id && old.format == pack.format &&
+                        old.originalFileName.equals(pack.originalFileName, ignoreCase = true)
+                }
                 val updated = current.copy(
-                    mapPacks = (current.mapPacks.filterNot { it.id == pack.id } + pack)
+                    mapPacks = (current.mapPacks.filterNot { it.id == pack.id || it in replaced } + pack)
                         .sortedByDescending { it.importedAtMillis },
                     activeFormat = current.activeFormat
                         ?.takeIf { activeFormat ->
@@ -106,6 +116,7 @@ class OfflineMapRepository @Inject constructor(
                 metadataStore.write(updated)
                 _state.value = updated
                 finalFileRecorded = true
+                replaced.forEach { it.file.delete() }
             }
             return pack
         } catch (error: Throwable) {
