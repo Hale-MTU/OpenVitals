@@ -4294,6 +4294,7 @@
     <string name="medications_catalog_hint">Назви пропонуються з відкритого реєстру зареєстрованих ліків. Це лише назви: про самі ліки нічого не перевіряється.</string>
     <string name="medications_catalog_source">Назви з: %1$s. Дані станом на %2$s.</string>
     <string name="medications_log_other">Інший час або кількість</string>
+    <string name="medications_log_another">Відмітити ще один прийом</string>
     <string name="medications_taken_at">Прийнято о</string>
     <string name="medications_time_ahead">Цей час ще не настав.</string>
     <string name="medications_field_color">Колір</string>

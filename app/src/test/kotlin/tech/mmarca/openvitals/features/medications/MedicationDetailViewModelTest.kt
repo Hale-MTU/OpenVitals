@@ -5,6 +5,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import java.time.LocalTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -159,8 +160,25 @@ class MedicationDetailViewModelTest {
         // Taken as needed, it has no reminder to speak of, and a dose is logged from its page.
         assertThat(asNeeded.uiState.value.remindersOn).isNull()
         assertThat(asNeeded.uiState.value.asNeededQuantity).isEqualTo(2.0)
+        assertThat(asNeeded.uiState.value.logAnother).isNull()
         asNeeded.logAsNeeded(asNeeded.uiState.value.asNeeded!!)
         assertThat(repository.logs.values.filter { it.medicationId == "ibu" }.map { it.quantity }).containsExactly(2.0)
+    }
+
+    @Test
+    fun `a dose beside the schedule is logged from its page for today, and an archived medication has none`() = runTest {
+        repository.stored["met"] = plan("met", "Metformin", ScheduleRule.Daily, at("08:00", quantity = 2.0))
+        val detail = detail()
+        val row = detail.uiState.value.logAnother!!
+
+        detail.logAsNeededAt(row, LocalTime.of(9, 30), 1.0)
+
+        assertThat(row.offeredQuantity).isEqualTo(2.0)
+        val log = repository.logs.values.single { it.medicationId == "met" && it.date == Today }
+        assertThat(log.slot).startsWith("x-")
+        assertThat(log.quantity).isEqualTo(1.0)
+        detail.archive()
+        assertThat(detail.uiState.value.logAnother).isNull()
     }
 
     @Test

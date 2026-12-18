@@ -54,6 +54,17 @@ fun MedicationsScreen(
         },
     )
     var entry by remember { mutableStateOf<DoseEntryTarget?>(null) }
+    var choosing by remember { mutableStateOf(false) }
+    if (choosing) {
+        MedicationChoiceDialog(
+            rows = state.display.loggable,
+            onDismiss = { choosing = false },
+            onChoose = { row ->
+                choosing = false
+                entry = DoseEntryTarget.AsNeeded(row)
+            },
+        )
+    }
     entry?.let { target ->
         DoseEntry(
             target = target,
@@ -78,6 +89,11 @@ fun MedicationsScreen(
                 if (viewModel.isToday(viewModel.uiState.value.selectedDate)) viewModel.logAsNeeded(row) else entry = DoseEntryTarget.AsNeeded(row)
             },
             onLogAsNeededOther = { row -> entry = DoseEntryTarget.AsNeeded(row) },
+            // A dose beside the schedule always asks its time and amount: one tap would too easily log one more than was taken.
+            onLogAnother = {
+                val rows = viewModel.uiState.value.display.loggable
+                if (rows.size == 1) entry = DoseEntryTarget.AsNeeded(rows.single()) else choosing = true
+            },
             onAddMedication = onAddMedication,
             onOpenMedication = onOpenMedication,
             onOpenReminders = onOpenReminders,

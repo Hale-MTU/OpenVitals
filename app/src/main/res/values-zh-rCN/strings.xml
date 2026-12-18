@@ -4194,6 +4194,7 @@
     <string name="medications_catalog_hint">名称来自已获批药品的公开登记库。它们只是名称：不会对药物本身做任何核对。</string>
     <string name="medications_catalog_source">名称来源：%1$s。数据日期：%2$s。</string>
     <string name="medications_log_other">其他时间或剂量</string>
+    <string name="medications_log_another">再记录一次服药</string>
     <string name="medications_taken_at">服用时间</string>
     <string name="medications_time_ahead">这个时间还没到。</string>
     <string name="medications_field_color">颜色</string>

@@ -4205,6 +4205,7 @@
     <string name="medications_catalog_hint">Nimed pakutakse välja müügiloaga ravimite avalikust registrist. Need on ainult nimed: ravimi kohta ei kontrollita midagi.</string>
     <string name="medications_catalog_source">Nimed allikast: %1$s. Andmed seisuga %2$s.</string>
     <string name="medications_log_other">Muu aeg või kogus</string>
+    <string name="medications_log_another">Pane veel üks annus kirja</string>
     <string name="medications_taken_at">Võetud kell</string>
     <string name="medications_time_ahead">See kellaaeg ei ole veel käes.</string>
     <string name="medications_field_color">Värv</string>

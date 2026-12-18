@@ -4205,6 +4205,7 @@
     <string name="medications_catalog_hint">Nimiä ehdotetaan myyntiluvallisten lääkkeiden julkisesta rekisteristä. Ne ovat vain nimiä: lääkkeestä ei tarkisteta mitään.</string>
     <string name="medications_catalog_source">Nimien lähde: %1$s. Tiedot päivältä %2$s.</string>
     <string name="medications_log_other">Muu aika tai määrä</string>
+    <string name="medications_log_another">Kirjaa lisäannos</string>
     <string name="medications_taken_at">Otettu kello</string>
     <string name="medications_time_ahead">Tämä kellonaika ei ole vielä koittanut.</string>
     <string name="medications_field_color">Väri</string>

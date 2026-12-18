@@ -3493,6 +3493,7 @@
     <string name="medications_catalog_hint">Τα ονόματα προτείνονται από ένα δημόσιο μητρώο εγκεκριμένων φαρμάκων. Είναι μόνο ονόματα: δεν ελέγχεται τίποτα για το φάρμακο.</string>
     <string name="medications_catalog_source">Ονόματα από: %1$s. Δεδομένα της %2$s.</string>
     <string name="medications_log_other">Άλλη ώρα ή ποσότητα</string>
+    <string name="medications_log_another">Καταγραφή άλλης δόσης</string>
     <string name="medications_taken_at">Λήψη στις</string>
     <string name="medications_time_ahead">Αυτή η ώρα δεν έχει έρθει ακόμη.</string>
     <string name="medications_field_color">Χρώμα</string>

@@ -3,6 +3,8 @@ package tech.mmarca.openvitals.features.medications
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import java.time.LocalTime
@@ -22,6 +25,7 @@ import java.time.ZonedDateTime
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.features.manualentry.ManualEntryTimePickerDialog
+import tech.mmarca.openvitals.ui.components.OpenVitalsListRow
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
 import tech.mmarca.openvitals.ui.theme.Spacing
@@ -97,6 +101,31 @@ internal fun MedicationDoseDialog(
             },
         )
     }
+}
+
+/** Which medication a dose beside the schedule is logged for: one row each, with its form and strength. */
+@Composable
+internal fun MedicationChoiceDialog(rows: List<AsNeededRow>, onDismiss: () -> Unit, onChoose: (AsNeededRow) -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.medications_log_another)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.verticalScroll(rememberScrollState())) {
+                rows.forEach { row ->
+                    OpenVitalsListRow(
+                        title = row.name,
+                        supporting = row.strength?.let { strengthText(it, locale) },
+                        icon = row.form.icon,
+                        iconTint = medicationTint(row.color),
+                        onClick = { onChoose(row) },
+                    )
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { OpenVitalsTextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
 }
 
 /** What the dialog of a dose asks of the screen it is on: the time now, and what a time and an amount would write. */

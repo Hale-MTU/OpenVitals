@@ -4202,6 +4202,7 @@
     <string name="medications_catalog_hint">Namen worden voorgesteld uit een openbaar register van toegelaten geneesmiddelen. Het zijn alleen namen: er wordt niets over het medicijn gecontroleerd.</string>
     <string name="medications_catalog_source">Namen van: %1$s. Gegevens van %2$s.</string>
     <string name="medications_log_other">Ander tijdstip of andere hoeveelheid</string>
+    <string name="medications_log_another">Nog een dosis loggen</string>
     <string name="medications_taken_at">Ingenomen om</string>
     <string name="medications_time_ahead">Dat tijdstip is nog niet aangebroken.</string>
     <string name="medications_field_color">Kleur</string>

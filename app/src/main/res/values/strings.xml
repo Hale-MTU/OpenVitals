@@ -4267,6 +4267,7 @@
     <string name="medications_catalog_hint">Names are offered from a public register of authorised medicines. They are only names: nothing about the medicine is checked.</string>
     <string name="medications_catalog_source">Names from: %1$s. Data of %2$s.</string>
     <string name="medications_log_other">Other time or amount</string>
+    <string name="medications_log_another">Log another dose</string>
     <string name="medications_taken_at">Taken at</string>
     <string name="medications_time_ahead">That time has not come yet.</string>
     <string name="medications_field_color">Colour</string>

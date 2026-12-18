@@ -4296,6 +4296,7 @@
     <string name="medications_catalog_hint">Названия предлагаются из открытого реестра зарегистрированных лекарств. Это только названия: о самом лекарстве ничего не проверяется.</string>
     <string name="medications_catalog_source">Названия из: %1$s. Данные на %2$s.</string>
     <string name="medications_log_other">Другое время или количество</string>
+    <string name="medications_log_another">Отметить ещё один приём</string>
     <string name="medications_taken_at">Принято в</string>
     <string name="medications_time_ahead">Это время ещё не наступило.</string>
     <string name="medications_field_color">Цвет</string>

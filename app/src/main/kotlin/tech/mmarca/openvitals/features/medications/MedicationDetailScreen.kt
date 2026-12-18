@@ -252,6 +252,10 @@ private fun ScheduleCard(
                 OpenVitalsTextButton(onClick = { onLogAsNeededOther(row) }) { Text(stringResource(R.string.medications_log_other)) }
             }
         }
+        // A dose the schedule does not ask for always asks its time and amount: one tap would too easily log one more.
+        state.logAnother?.let { row ->
+            OpenVitalsOutlinedButton(onClick = { onLogAsNeededOther(row) }) { Text(stringResource(R.string.medications_log_another)) }
+        }
         if (state.archived) {
             Text(
                 text = stringResource(R.string.medications_archived_note),

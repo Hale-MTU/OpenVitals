@@ -297,6 +297,7 @@
     <string name="medications_catalog_hint">השמות מוצעים מתוך מרשם ציבורי של תרופות מאושרות. אלה שמות בלבד: דבר לא נבדק לגבי התרופה.</string>
     <string name="medications_catalog_source">שמות מתוך: %1$s. נתונים מיום %2$s.</string>
     <string name="medications_log_other">שעה או כמות אחרת</string>
+    <string name="medications_log_another">תיעוד מנה נוספת</string>
     <string name="medications_taken_at">נלקחה בשעה</string>
     <string name="medications_time_ahead">השעה הזו עוד לא הגיעה.</string>
     <string name="medications_field_color">צבע</string>
