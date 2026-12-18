@@ -4423,6 +4423,18 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Goal reached</string>
     <string name="recording_goal_voice">Goal reached.</string>
+    <string name="report_ecg_title">ECG recordings</string>
+    <string name="report_ecg_option_body">The ECGs your watch recorded in the range, read from OpenWatch, each strip at 25 mm/s.</string>
+    <string name="report_ecg_scope">Single-lead ECGs from a watch, finger to wrist, printed at 25 mm/s on a 1 mm grid (true to time when printed at 100 %). The height is relative, not a voltage: each strip is scaled so its beats show, and no amplitude can be read off it. The heart rate and the rhythm description are the watch\'s own, not checked against clinical recordings, and not a medical finding.</string>
+    <string name="report_ecg_none">No ECG was recorded in this range.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d bpm</item>
+        <item quantity="other">%d bpm</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">even beats with a P wave before them</string>
+    <string name="report_ecg_rhythm_regular">even beats, no P wave made out</string>
+    <string name="report_ecg_rhythm_irregular">uneven beat-to-beat times</string>
+    <string name="report_ecg_rhythm_unclear">rhythm unclear</string>
     <string name="activity_run_dynamics_tap_hint">Tap a figure for its chart and what it means.</string>
     <string name="activity_run_dynamics_legend_mean">Average of this run</string>
     <string name="activity_run_dynamics_guide_note">No figure has a value that is right for everyone, and none of this is medical advice. Compare runs at a similar pace on a similar route, over weeks; with pain that keeps coming back, ask a professional.</string>

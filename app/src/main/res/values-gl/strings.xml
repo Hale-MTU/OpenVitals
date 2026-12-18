@@ -4432,6 +4432,18 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Obxectivo cumprido</string>
     <string name="recording_goal_voice">Obxectivo cumprido.</string>
+    <string name="report_ecg_title">Rexistros de ECG</string>
+    <string name="report_ecg_option_body">Os ECG que o teu reloxo rexistrou no período, lidos de OpenWatch, cada tira a 25 mm/s.</string>
+    <string name="report_ecg_scope">ECG dunha derivación dun reloxo, do dedo ao pulso, impresos a 25 mm/s sobre unha grade de 1 mm (a escala real no tempo ao imprimir ao 100 %). A altura é relativa, non unha tensión: cada tira escálase para que se vexan os latexos, e non se pode ler ningunha amplitude nela. A frecuencia cardíaca e a descrición do ritmo son do reloxo, non contrastadas con rexistros clínicos, e non son un achado médico.</string>
+    <string name="report_ecg_none">Non se rexistrou ningún ECG neste período.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d lpm</item>
+        <item quantity="other">%d lpm</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">latexos regulares cunha onda P antes</string>
+    <string name="report_ecg_rhythm_regular">latexos regulares, sen onda P apreciable</string>
+    <string name="report_ecg_rhythm_irregular">intervalos irregulares entre latexos</string>
+    <string name="report_ecg_rhythm_unclear">ritmo pouco claro</string>
     <string name="activity_run_dynamics_tap_hint">Toca un valor para ver a súa gráfica e que significa.</string>
     <string name="activity_run_dynamics_legend_mean">Media desta carreira</string>
     <string name="activity_run_dynamics_guide_note">Ningún valor é o correcto para todo o mundo e nada disto é consello médico. Compara carreiras a un ritmo parecido nun percorrido parecido, ao longo de semanas; se unha dor volve unha e outra vez, consulta un profesional.</string>

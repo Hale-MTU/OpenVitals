@@ -4453,6 +4453,20 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Cíl splněn</string>
     <string name="recording_goal_voice">Cíl splněn.</string>
+    <string name="report_ecg_title">Záznamy EKG</string>
+    <string name="report_ecg_option_body">EKG, která vaše hodinky zaznamenaly v daném období, načtená z OpenWatch, každý pruh při 25 mm/s.</string>
+    <string name="report_ecg_scope">Jednosvodová EKG z hodinek, prst k zápěstí, vytištěná při 25 mm/s na 1mm mřížce (časově ve skutečném měřítku při tisku na 100 %). Výška je relativní, nejde o napětí: každý pruh je upraven tak, aby byly vidět údery, a žádnou amplitudu z něj nelze odečíst. Tepová frekvence a popis rytmu pocházejí z hodinek, nejsou ověřeny proti klinickým záznamům a nejde o lékařský nález.</string>
+    <string name="report_ecg_none">V tomto období nebylo zaznamenáno žádné EKG.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d tepů/min</item>
+        <item quantity="few">%d tepů/min</item>
+        <item quantity="many">%d tepů/min</item>
+        <item quantity="other">%d tepů/min</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">pravidelné stahy s předcházející vlnou P</string>
+    <string name="report_ecg_rhythm_regular">pravidelné stahy, vlna P nerozpoznána</string>
+    <string name="report_ecg_rhythm_irregular">nepravidelné intervaly mezi stahy</string>
+    <string name="report_ecg_rhythm_unclear">rytmus nejasný</string>
     <string name="activity_run_dynamics_tap_hint">Klepni na hodnotu a uvidíš její graf a co znamená.</string>
     <string name="activity_run_dynamics_legend_mean">Průměr tohoto běhu</string>
     <string name="activity_run_dynamics_guide_note">Žádná hodnota není správná pro každého a nejde o lékařskou radu. Porovnávej běhy v podobném tempu na podobné trase a v průběhu týdnů; s bolestí, která se vrací, se obrať na odborníka.</string>

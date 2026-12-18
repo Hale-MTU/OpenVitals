@@ -4404,6 +4404,18 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Obiettivo raggiunto</string>
     <string name="recording_goal_voice">Obiettivo raggiunto.</string>
+    <string name="report_ecg_title">Registrazioni ECG</string>
+    <string name="report_ecg_option_body">Gli ECG registrati dal tuo orologio nel periodo, letti da OpenWatch, ogni tracciato a 25 mm/s.</string>
+    <string name="report_ecg_scope">ECG a una derivazione da un orologio, dal dito al polso, stampati a 25 mm/s su una griglia da 1 mm (in scala reale nel tempo se stampati al 100 %). L’altezza è relativa, non una tensione: ogni tracciato è scalato perché si vedano i battiti, e non se ne può leggere alcuna ampiezza. La frequenza cardiaca e la descrizione del ritmo sono dell’orologio, non verificate su registrazioni cliniche, e non sono un reperto medico.</string>
+    <string name="report_ecg_none">Nessun ECG registrato in questo periodo.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d bpm</item>
+        <item quantity="other">%d bpm</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">battiti regolari preceduti da un’onda P</string>
+    <string name="report_ecg_rhythm_regular">battiti regolari, nessuna onda P riconosciuta</string>
+    <string name="report_ecg_rhythm_irregular">intervalli irregolari tra i battiti</string>
+    <string name="report_ecg_rhythm_unclear">ritmo non chiaro</string>
     <string name="activity_run_dynamics_tap_hint">Tocca un valore per vedere il suo grafico e cosa significa.</string>
     <string name="activity_run_dynamics_legend_mean">Media di questa corsa</string>
     <string name="activity_run_dynamics_guide_note">Nessun valore è giusto per tutti e niente di tutto questo è un parere medico. Confronta corse a un ritmo simile su un percorso simile, nell’arco di settimane; se un dolore continua a tornare, chiedi a un professionista.</string>

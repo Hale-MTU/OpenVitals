@@ -12,6 +12,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tech.mmarca.openlink.OpenLink
+import tech.mmarca.openlink.OpenLinkEcgRecording
 import tech.mmarca.openlink.OpenLinkLiveSubscription
 import tech.mmarca.openlink.OpenLinkRecordingRequest
 import tech.mmarca.openlink.OpenLinkSampleType
@@ -51,6 +53,8 @@ import tech.mmarca.openvitals.sensors.ble.BleSensorCoordinator
  * - the paired watches for the dashboard tile, and "sync now";
  * - the runs' dynamics a watch worked out, read on connecting and when OpenWatch tells of a
  *   workout's write, kept in [RunDynamicsRepository];
+ * - the ECGs a Wear OS watch recorded, with their traces, read only when a report includes them
+ *   and never kept here ([ecgRecordings]);
  * - while an activity records, a session that keeps the watch streaming, and its live
  *   heart rate into the recording as a sensor (a strap the user added still wins).
  *
@@ -197,6 +201,28 @@ class OpenWatchLink @Inject constructor(
             runDynamics.store(runs)
             if (runs.isNotEmpty()) Log.i(TAG, "kept ${runs.size} run(s) of dynamics")
         }.onFailure { if (it is CancellationException) throw it else Log.w(TAG, "run dynamics not kept", it) }
+    }
+
+    /** Whether OpenWatch lets this app read the ECGs its watches recorded (OpenLink version 5). */
+    fun ecgGranted(): Boolean = client.status.value.grantsEcg()
+
+    /** [ecgGranted] as it changes: a grant given or taken back on OpenWatch's Connected apps screen. */
+    val ecgGrants: Flow<Boolean> = client.status.map { it.grantsEcg() }.distinctUntilChanged()
+
+    private fun OpenLinkStatus.grantsEcg(): Boolean =
+        (this as? OpenLinkStatus.Connected)?.state?.grantedCapabilities?.contains(OpenLink.CAPABILITY_ECG) == true
+
+    /**
+     * The ECGs OpenWatch holds that were recorded after [sinceMillis], oldest first, with their
+     * traces. Read when a report asks, never kept here. Throws when they could not be read (no
+     * grant, no connection, a failed call), so a report never says no ECG was recorded for that.
+     */
+    suspend fun ecgRecordings(sinceMillis: Long): List<OpenLinkEcgRecording> {
+        check(ecgGranted()) { "OpenWatch does not let this app read its ECGs" }
+        val recordings = client.ecgRecordings(sinceMillis)
+        // The client answers a failed call with an empty list and drops the connection; this tells the two apart.
+        check(ecgGranted()) { "The ECGs could not be read from OpenWatch" }
+        return recordings
     }
 
     fun startRecording(request: OpenLinkRecordingRequest) = client.startRecording(request)

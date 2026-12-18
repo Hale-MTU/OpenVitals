@@ -4407,6 +4407,18 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Objectif atteint</string>
     <string name="recording_goal_voice">Objectif atteint.</string>
+    <string name="report_ecg_title">Enregistrements ECG</string>
+    <string name="report_ecg_option_body">Les ECG enregistrés par votre montre sur la période, lus dans OpenWatch, chaque tracé à 25 mm/s.</string>
+    <string name="report_ecg_scope">ECG à une dérivation d’une montre, du doigt au poignet, imprimés à 25 mm/s sur une grille de 1 mm (à l’échelle réelle dans le temps si imprimés à 100 %). La hauteur est relative, ce n’est pas une tension. Chaque tracé est mis à l’échelle pour que les battements soient visibles, et aucune amplitude ne peut y être lue. La fréquence cardiaque et la description du rythme sont celles de la montre, non vérifiées sur des enregistrements cliniques, et ne constituent pas un constat médical.</string>
+    <string name="report_ecg_none">Aucun ECG enregistré sur cette période.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d bpm</item>
+        <item quantity="other">%d bpm</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">battements réguliers précédés d’une onde P</string>
+    <string name="report_ecg_rhythm_regular">battements réguliers, pas d’onde P distinguée</string>
+    <string name="report_ecg_rhythm_irregular">intervalles irréguliers entre les battements</string>
+    <string name="report_ecg_rhythm_unclear">rythme incertain</string>
     <string name="activity_run_dynamics_tap_hint">Touche une valeur pour voir son graphique et ce qu’elle signifie.</string>
     <string name="activity_run_dynamics_legend_mean">Moyenne de cette course</string>
     <string name="activity_run_dynamics_guide_note">Aucune valeur ne convient à tout le monde et rien de ceci n’est un avis médical. Compare des courses à une allure semblable sur un parcours semblable, sur plusieurs semaines ; si une douleur revient, demande à un professionnel.</string>

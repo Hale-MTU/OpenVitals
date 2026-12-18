@@ -4361,6 +4361,18 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Eesmärk täidetud</string>
     <string name="recording_goal_voice">Eesmärk täidetud.</string>
+    <string name="report_ecg_title">EKG salvestused</string>
+    <string name="report_ecg_option_body">EKG-d, mille su kell perioodil salvestas, loetud OpenWatchist, iga riba kiirusel 25 mm/s.</string>
+    <string name="report_ecg_scope">Kella ühekanalilised EKG-d, sõrmest randmeni, prinditud kiirusel 25 mm/s 1 mm ruudustikule (ajas tegelikus mõõtkavas, kui prinditakse 100 %). Kõrgus on suhteline, mitte pinge: iga riba on skaleeritud nii, et löögid oleksid näha, ja sellelt ei saa amplituudi lugeda. Pulss ja rütmi kirjeldus on kella omad, kliiniliste salvestustega võrdlemata, ega ole meditsiiniline leid.</string>
+    <string name="report_ecg_none">Sel perioodil EKG-d ei salvestatud.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d lööki/min</item>
+        <item quantity="other">%d lööki/min</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">ühtlased löögid, millele eelneb P-laine</string>
+    <string name="report_ecg_rhythm_regular">ühtlased löögid, P-lainet ei tuvastatud</string>
+    <string name="report_ecg_rhythm_irregular">löökidevahelised ajad on ebaühtlased</string>
+    <string name="report_ecg_rhythm_unclear">rütm ebaselge</string>
     <string name="activity_run_dynamics_tap_hint">Puuduta näitajat, et näha selle graafikut ja tähendust.</string>
     <string name="activity_run_dynamics_legend_mean">Selle jooksu keskmine</string>
     <string name="activity_run_dynamics_guide_note">Ükski väärtus pole kõigile õige ja see pole meditsiiniline nõuanne. Võrdle sarnase tempoga jookse sarnasel rajal ja nädalate jooksul; kui valu kordub, pöördu spetsialisti poole.</string>

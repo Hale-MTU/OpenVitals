@@ -4358,6 +4358,18 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Doel bereikt</string>
     <string name="recording_goal_voice">Doel bereikt.</string>
+    <string name="report_ecg_title">ECG-opnamen</string>
+    <string name="report_ecg_option_body">De ECG\'s die je horloge in de periode heeft opgenomen, gelezen uit OpenWatch, elke strook op 25 mm/s.</string>
+    <string name="report_ecg_scope">ECG\'s met één afleiding van een horloge, van vinger naar pols, afgedrukt op 25 mm/s op een raster van 1 mm (op ware tijdschaal bij afdrukken op 100 %). De hoogte is relatief, geen spanning: elke strook is geschaald zodat de slagen zichtbaar zijn, en er is geen amplitude van af te lezen. De hartslag en de beschrijving van het ritme komen van het horloge, zijn niet getoetst aan klinische opnamen en zijn geen medische bevinding.</string>
+    <string name="report_ecg_none">In deze periode is geen ECG opgenomen.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d bpm</item>
+        <item quantity="other">%d bpm</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">regelmatige slagen met een P-golf ervoor</string>
+    <string name="report_ecg_rhythm_regular">regelmatige slagen, geen P-golf herkend</string>
+    <string name="report_ecg_rhythm_irregular">onregelmatige tijden tussen de slagen</string>
+    <string name="report_ecg_rhythm_unclear">ritme onduidelijk</string>
     <string name="activity_run_dynamics_tap_hint">Tik op een waarde voor de grafiek en wat ze betekent.</string>
     <string name="activity_run_dynamics_legend_mean">Gemiddelde van deze sessie</string>
     <string name="activity_run_dynamics_guide_note">Geen enkele waarde is voor iedereen juist en niets hiervan is medisch advies. Vergelijk sessies in een vergelijkbaar tempo op een vergelijkbare route, over weken; vraag bij pijn die blijft terugkomen een professional.</string>

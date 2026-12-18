@@ -13,6 +13,7 @@ import java.io.File
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -54,6 +55,7 @@ class ReportBuilderViewModelTest {
         every { service.medicalRecordsAvailable() } returns false
         coEvery { service.medicationsAvailable() } returns false
         every { service.bloodPressureTimeWindows() } returns BloodPressureTimeWindows.Default
+        every { service.ecgAvailability } returns flowOf(false)
     }
 
     @After

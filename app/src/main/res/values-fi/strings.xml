@@ -4361,6 +4361,18 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Tavoite saavutettu</string>
     <string name="recording_goal_voice">Tavoite saavutettu.</string>
+    <string name="report_ecg_title">EKG-tallenteet</string>
+    <string name="report_ecg_option_body">Kellosi jaksolla tallentamat EKG:t OpenWatchista luettuina, jokainen nauha nopeudella 25 mm/s.</string>
+    <string name="report_ecg_scope">Kellon yksikanavaisia EKG:itä, sormesta ranteeseen, tulostettu nopeudella 25 mm/s 1 mm:n ruudukolle (ajallisesti oikeassa mittakaavassa, kun tulostetaan 100 %:n koossa). Korkeus on suhteellinen eikä jännite: jokainen nauha on skaalattu niin, että lyönnit näkyvät, eikä siitä voi lukea amplitudia. Syke ja rytmin kuvaus ovat kellon omia, niitä ei ole verrattu kliinisiin tallenteisiin, eivätkä ne ole lääketieteellinen löydös.</string>
+    <string name="report_ecg_none">Tällä jaksolla ei tallennettu EKG:tä.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d lyöntiä/min</item>
+        <item quantity="other">%d lyöntiä/min</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">tasaiset lyönnit, joita edeltää P-aalto</string>
+    <string name="report_ecg_rhythm_regular">tasaiset lyönnit, P-aaltoa ei erotettu</string>
+    <string name="report_ecg_rhythm_irregular">lyöntien väliset ajat vaihtelevat</string>
+    <string name="report_ecg_rhythm_unclear">rytmi epäselvä</string>
     <string name="activity_run_dynamics_tap_hint">Napauta arvoa, niin näet sen kaavion ja merkityksen.</string>
     <string name="activity_run_dynamics_legend_mean">Tämän juoksun keskiarvo</string>
     <string name="activity_run_dynamics_guide_note">Mikään arvo ei ole oikea kaikille, eikä tämä ole lääketieteellinen neuvo. Vertaa juoksuja samankaltaisella vauhdilla ja reitillä viikkojen ajalta; jos kipu palaa yhä uudelleen, kysy ammattilaiselta.</string>

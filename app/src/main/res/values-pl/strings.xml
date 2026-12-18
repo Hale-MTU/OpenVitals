@@ -4453,6 +4453,20 @@
     <string name="recording_goal_kcal">%1$d kcal</string>
     <string name="recording_goal_done">Cel osiągnięty</string>
     <string name="recording_goal_voice">Cel osiągnięty.</string>
+    <string name="report_ecg_title">Zapisy EKG</string>
+    <string name="report_ecg_option_body">EKG zarejestrowane przez zegarek w tym okresie, odczytane z OpenWatch, każdy pasek przy 25 mm/s.</string>
+    <string name="report_ecg_scope">Jednoodprowadzeniowe EKG z zegarka, od palca do nadgarstka, wydrukowane przy 25 mm/s na siatce 1 mm (w rzeczywistej skali czasu przy wydruku 100 %). Wysokość jest względna, to nie napięcie: każdy pasek jest przeskalowany tak, by widać było uderzenia, i nie da się z niego odczytać amplitudy. Tętno i opis rytmu pochodzą z zegarka, nie były sprawdzane z zapisami klinicznymi i nie są wynikiem medycznym.</string>
+    <string name="report_ecg_none">W tym okresie nie zarejestrowano żadnego EKG.</string>
+    <plurals name="report_ecg_bpm">
+        <item quantity="one">%d ud./min</item>
+        <item quantity="few">%d ud./min</item>
+        <item quantity="many">%d ud./min</item>
+        <item quantity="other">%d ud./min</item>
+    </plurals>
+    <string name="report_ecg_rhythm_sinus_like">miarowe uderzenia poprzedzone załamkiem P</string>
+    <string name="report_ecg_rhythm_regular">miarowe uderzenia, nie wyróżniono załamka P</string>
+    <string name="report_ecg_rhythm_irregular">nieregularne odstępy między uderzeniami</string>
+    <string name="report_ecg_rhythm_unclear">rytm niejasny</string>
     <string name="activity_run_dynamics_tap_hint">Dotknij wartości, aby zobaczyć jej wykres i znaczenie.</string>
     <string name="activity_run_dynamics_legend_mean">Średnia tego biegu</string>
     <string name="activity_run_dynamics_guide_note">Żadna wartość nie jest właściwa dla każdego i nic z tego nie jest poradą medyczną. Porównuj biegi w podobnym tempie na podobnej trasie, na przestrzeni tygodni; jeśli ból wraca, zapytaj specjalistę.</string>
