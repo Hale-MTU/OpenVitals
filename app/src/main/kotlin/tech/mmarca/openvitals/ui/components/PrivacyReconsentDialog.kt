@@ -1,9 +1,5 @@
 package tech.mmarca.openvitals.ui.components
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
-import android.widget.Toast
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,15 +23,20 @@ import tech.mmarca.openvitals.healthconnect.HealthConnectUiEntryPoint
 @Composable
 fun PrivacyReconsentDialog(
     onDismissRequest: () -> Unit,
-    onReviewPolicy: () -> Unit,
     onAccept: () -> Unit,
 ) {
+    var reviewingPolicy by rememberSaveable { mutableStateOf(false) }
+    if (reviewingPolicy) {
+        PrivacyPolicyDialog(onClose = { reviewingPolicy = false })
+        return
+    }
+
     AlertDialog(
         onDismissRequest = onDismissRequest,
         title = { Text(stringResource(R.string.privacy_reconsent_title)) },
         text = { Text(stringResource(R.string.privacy_reconsent_body)) },
         confirmButton = {
-            TextButton(onClick = onReviewPolicy) {
+            TextButton(onClick = { reviewingPolicy = true }) {
                 Text(stringResource(R.string.privacy_reconsent_action))
             }
         },
@@ -59,8 +60,6 @@ fun PrivacyReconsentPrompt(blocked: Boolean = false) {
     }
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var resumeTick by remember { mutableIntStateOf(0) }
-    val privacyPolicyUrl = stringResource(R.string.settings_privacy_policy_url)
-    val noBrowserMessage = stringResource(R.string.privacy_reconsent_no_browser, privacyPolicyUrl)
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         resumeTick++
@@ -75,14 +74,6 @@ fun PrivacyReconsentPrompt(blocked: Boolean = false) {
     if (showDialog) {
         PrivacyReconsentDialog(
             onDismissRequest = { showDialog = false },
-            onReviewPolicy = {
-                try {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(privacyPolicyUrl)))
-                } catch (_: ActivityNotFoundException) {
-                    // This app needs no browser, so some phones that run it have none.
-                    Toast.makeText(context, noBrowserMessage, Toast.LENGTH_LONG).show()
-                }
-            },
             onAccept = {
                 prefs.acceptCurrentPrivacyPolicy()
                 showDialog = false

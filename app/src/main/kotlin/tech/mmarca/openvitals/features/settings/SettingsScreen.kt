@@ -14,7 +14,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -31,6 +34,7 @@ import tech.mmarca.openvitals.core.diagnostics.PrivacySafeDebugLogExporter
 import tech.mmarca.openvitals.core.diagnostics.shareDebugDiagnosticsLog
 import tech.mmarca.openvitals.healthconnect.openHealthConnectPermissionSettings
 import tech.mmarca.openvitals.ui.components.FullScreenLoading
+import tech.mmarca.openvitals.ui.components.PrivacyPolicyDialog
 
 /**
  * The Settings root and the sections that share [SettingsViewModel]: Health Connect, Vitals
@@ -50,7 +54,7 @@ fun SettingsScreen(
     val debugLogsSaved = stringResource(R.string.settings_debug_logs_saved)
     val debugLogsSaveFailed = stringResource(R.string.settings_debug_logs_save_failed)
     val debugLogsShareFailed = stringResource(R.string.settings_debug_logs_share_failed)
-    val privacyPolicyUrl = stringResource(R.string.settings_privacy_policy_url)
+    var showPrivacyPolicy by rememberSaveable { mutableStateOf(false) }
     val discussionUrl = stringResource(R.string.settings_support_discussion_url)
     val supportUrl = stringResource(R.string.settings_support_url)
     val openManualPermissionSettings = {
@@ -110,9 +114,7 @@ fun SettingsScreen(
 
     val actions = SettingsScreenActions(
         onOpenSection = onOpenSection,
-        onOpenPrivacyPolicy = {
-            openExternalUrl(privacyPolicyUrl)
-        },
+        onOpenPrivacyPolicy = { showPrivacyPolicy = true },
         onOpenIssues = {
             context.startActivity(CrashReportEmailActivity.createIssueReportIntent(context))
         },
@@ -146,6 +148,9 @@ fun SettingsScreen(
             actions = actions,
             openWatchSummary = openWatchSummary,
         )
+    }
+    if (showPrivacyPolicy) {
+        PrivacyPolicyDialog(onClose = { showPrivacyPolicy = false })
     }
 }
 

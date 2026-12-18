@@ -2298,7 +2298,6 @@
     <string name="privacy_reconsent_title">Η πολιτική απορρήτου ενημερώθηκε</string>
     <string name="privacy_reconsent_body">Η πολιτική απορρήτου μας έχει αλλάξει. Ελέγξτε και αποδεχτείτε την για να συνεχίσετε τον συγχρονισμό με το Health Connect.</string>
     <string name="privacy_reconsent_action">Έλεγχος πολιτικής</string>
-    <string name="privacy_reconsent_no_browser">Καμία εφαρμογή σε αυτό το τηλέφωνο δεν μπορεί να ανοίξει τον σύνδεσμο. Η πολιτική βρίσκεται στη διεύθυνση %1$s</string>
     <string name="openwatch_move_title">Τα ρολόγια και οι ζυγαριές μεταφέρθηκαν στο OpenWatch</string>
     <string name="openwatch_move_body">Τα ρολόγια Garmin και Wear OS, καθώς και η ζυγαριά Xiaomi, συγχρονίζονται πλέον μέσω του OpenWatch, μιας ξεχωριστής εφαρμογής του ίδιου έργου. Το OpenVitals διατηρεί τον πίνακα ελέγχου και διαβάζει όλα τα δεδομένα που καταγράφει το OpenWatch στο Health Connect, ώστε να είναι μικρότερο και να ανοίγει πιο γρήγορα.\n\nΓια να συνεχίσετε να συγχρονίζετε ένα ρολόι ή μια ζυγαριά, εγκαταστήστε το OpenWatch και συνδέστε τη συσκευή εκεί. Δεν χάνεται τίποτα από όσα έχετε καταγράψει: παραμένουν στο Health Connect.</string>
     <string name="openwatch_move_action_get">Λήψη του OpenWatch</string>

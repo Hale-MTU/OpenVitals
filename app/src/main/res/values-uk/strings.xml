@@ -2310,7 +2310,6 @@
     <string name="privacy_reconsent_title">Політику приватності оновлено</string>
     <string name="privacy_reconsent_body">Нашу політику приватності змінено. Перегляньте її й прийміть, щоб продовжити синхронізацію з Health Connect.</string>
     <string name="privacy_reconsent_action">Переглянути політику</string>
-    <string name="privacy_reconsent_no_browser">На цьому телефоні немає застосунку, який може відкрити посилання. Політика за адресою %1$s</string>
     <string name="openwatch_move_title">Годинники та ваги переїхали до OpenWatch</string>
     <string name="openwatch_move_body">Годинники Garmin і Wear OS та ваги Xiaomi тепер синхронізуються через OpenWatch, окремий застосунок із того самого проєкту. OpenVitals зберігає панель і читає все, що OpenWatch записує до Health Connect, тож застосунок менший і швидше відкривається.\n\nЩоб продовжити синхронізацію годинника чи ваг, встановіть OpenWatch і зʼєднайте пристрій там. Нічого з ваших записів не втрачається: усе залишається в Health Connect.</string>
     <string name="openwatch_move_action_get">Отримати OpenWatch</string>
