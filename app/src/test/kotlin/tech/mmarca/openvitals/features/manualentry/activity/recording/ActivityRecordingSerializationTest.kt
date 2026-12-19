@@ -56,6 +56,16 @@ class ActivityRecordingSerializationTest {
         assertEquals(samples, samples.encodeSamples().decodeSamples())
     }
 
+    @Test fun `a heart rate in Health Connect already stays so through the store`() {
+        val at = Instant.parse("2026-01-26T08:31:00Z")
+        val samples = BleRecordingSampleBuffer(
+            heartRateSamples = listOf(BleHeartRateSample(at, 142L), BleHeartRateSample(at.plusSeconds(1), 143L, stored = true)),
+        )
+
+        assertEquals(samples, samples.encodeSamples().decodeSamples())
+        assertEquals(listOf(false), "H,1769413860000,142\n".decodeSamples().heartRateSamples.map { it.stored })
+    }
+
     @Test fun `a sample line that does not parse is skipped, the rest are kept`() {
         val decoded = "H,1769413860000,142\nH,not-a-time,150\nX,1,2\n\nP,1769413860000,200.0\n".decodeSamples()
 

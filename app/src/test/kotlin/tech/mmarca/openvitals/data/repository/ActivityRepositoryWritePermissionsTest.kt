@@ -68,6 +68,19 @@ class ActivityRepositoryWritePermissionsTest {
     }
 
     @Test
+    fun `heart rate in Health Connect already asks for no write`() {
+        val permissions = repository.activityWritePermissions(
+            request(
+                bleSamples = BleRecordingSampleBuffer(
+                    heartRateSamples = listOf(BleHeartRateSample(time = start, beatsPerMinute = 150, stored = true)),
+                ),
+            ),
+        )
+
+        assertEquals(setOf(writeExercise), permissions)
+    }
+
+    @Test
     fun `each series is asked for only when it has samples`() {
         val permissions = repository.activityWritePermissions(
             request(
