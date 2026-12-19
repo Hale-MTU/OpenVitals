@@ -63,18 +63,11 @@ class BleSensorCoordinator @Inject constructor(
     private var recordingActive = false
 
     /**
-     * Heart rate from outside Bluetooth GATT: a watch streaming through OpenWatch
-     * (openwatch/OpenWatchLink). Used only while no strap gives heart rate, so a strap
-     * the user added always wins.
+     * Heart rate from outside Bluetooth GATT: a watch streaming through OpenWatch, or earbuds
+     * OpenWatch reads back from Health Connect (openwatch/OpenWatchLink). Used only while no
+     * strap gives heart rate, so a strap the user added always wins.
      */
-    private var externalHeartRate: ExternalHeartRate? = null
-
-    private data class ExternalHeartRate(
-        val sourceId: String,
-        val displayName: String,
-        val bpm: Long,
-        val at: Instant,
-    )
+    private val externalHeartRates = ExternalHeartRates()
 
     /**
      * Running cadence from outside Bluetooth GATT, steps a minute: a band showing the phone's
@@ -133,17 +126,25 @@ class BleSensorCoordinator @Inject constructor(
     }
 
     /**
-     * A heart-rate reading from an external source at [at]. Recorded into the session's
-     * samples when no strap gives heart rate, and shown with the source as a sensor.
+     * A heart-rate reading from an external source at [at], [stored] when it is in Health Connect
+     * already. Recorded into the session's samples when no strap gives heart rate, and a stored
+     * one only while no source that streams as it measures is fresh; a stored sample is kept as
+     * such, counted in the workout's figures and not written again. Shown with the source as a
+     * sensor.
      */
-    fun acceptExternalHeartRate(sourceId: String, displayName: String, bpm: Long, at: Instant) = synchronized(stateLock) {
-        externalHeartRate = ExternalHeartRate(sourceId, displayName, bpm, at)
+    fun acceptExternalHeartRate(
+        sourceId: String,
+        displayName: String,
+        bpm: Long,
+        at: Instant,
+        stored: Boolean = false,
+    ) = synchronized(stateLock) {
         val now = Instant.now()
-        val metrics = collectMetrics(now)
-        _metrics.value = metrics
-        if (recordingActive && connectionForCapability(BleSensorCapability.HEART_RATE)?.heartRateAggregator?.current(now) == null) {
-            sampleBuffer = sampleBuffer.withHeartRateSample(at, bpm)
-        }
+        val recordable = externalHeartRates.accept(ExternalHeartRate(sourceId, displayName, bpm, at, stored), now)
+        _metrics.value = collectMetrics(now)
+        if (!recordingActive || !recordable) return@synchronized
+        if (connectionForCapability(BleSensorCapability.HEART_RATE)?.heartRateAggregator?.current(now) != null) return@synchronized
+        sampleBuffer = sampleBuffer.withHeartRateSample(at, bpm, stored)
     }
 
     /**
@@ -159,17 +160,17 @@ class BleSensorCoordinator @Inject constructor(
         }
     }
 
-    /** The external source went away (its session ended): drop its heart rate and cadence from the metrics. */
+    /** The external sources went away (their session ended): drop their heart rate and cadence from the metrics. */
     fun clearExternalHeartRate() = synchronized(stateLock) {
-        if (externalHeartRate == null && externalCadence == null) return@synchronized
-        externalHeartRate = null
+        if (externalHeartRates.isEmpty() && externalCadence == null) return@synchronized
+        externalHeartRates.clear()
         externalCadence = null
         _metrics.value = collectMetrics()
     }
 
     fun stopRecording(): BleRecordingSampleBuffer = synchronized(stateLock) {
         recordingActive = false
-        externalHeartRate = null
+        externalHeartRates.clear()
         externalCadence = null
         disconnectAll()
         val buffer = sampleBuffer.trimmed()
@@ -511,15 +512,16 @@ class BleSensorCoordinator @Inject constructor(
             )
         }
         val hrConnection = connectionForCapability(BleSensorCapability.HEART_RATE)
-        val external = externalHeartRate
-        val externalBpm = external?.takeIf { Duration.between(it.at, now) <= ExternalHeartRateMaxAge }?.bpm
-        val allStatuses = if (external == null) statuses else statuses + BleDeviceConnectionStatus(
-            deviceId = external.sourceId,
-            displayName = external.displayName,
-            address = external.sourceId,
-            status = if (externalBpm != null) BleConnectionStatus.CONNECTED else BleConnectionStatus.RECONNECTING,
-            capabilities = setOf(BleSensorCapability.HEART_RATE),
-        )
+        val externalBpm = externalHeartRates.shown(now)?.bpm
+        val allStatuses = statuses + externalHeartRates.all.map { external ->
+            BleDeviceConnectionStatus(
+                deviceId = external.sourceId,
+                displayName = external.displayName,
+                address = external.sourceId,
+                status = if (external.isFresh(now)) BleConnectionStatus.CONNECTED else BleConnectionStatus.RECONNECTING,
+                capabilities = setOf(BleSensorCapability.HEART_RATE),
+            )
+        }
         val cadenceConnection = connectionForCapability(BleSensorCapability.CYCLING_CADENCE)
             ?: connectionForCapability(BleSensorCapability.CYCLING_POWER)
         val powerConnection = connectionForCapability(BleSensorCapability.CYCLING_POWER)
@@ -535,14 +537,17 @@ class BleSensorCoordinator @Inject constructor(
             cyclingDistanceMeters = speedConnection?.cyclingSpeedAggregator?.distanceMeters,
             runningSpeedMetersPerSecond = running?.first,
             runningCadenceRpm = running?.second
-                ?: externalCadence?.takeIf { Duration.between(it.second, now) <= ExternalHeartRateMaxAge }?.first,
+                ?: externalCadence?.takeIf { Duration.between(it.second, now) <= ExternalCadenceMaxAge }?.first,
             deviceStatuses = allStatuses,
         )
     }
 
     private fun appendSamples(now: Instant, metrics: BleRecordingMetrics) {
         var next = sampleBuffer
-        metrics.heartRateBpm?.let { next = next.withHeartRateSample(now, it) }
+        // A strap's only: the metrics' heart rate may be an external source's, which
+        // acceptExternalHeartRate records at its own time, and a stored one marked as such.
+        connectionForCapability(BleSensorCapability.HEART_RATE)?.heartRateAggregator?.current(now)
+            ?.let { next = next.withHeartRateSample(now, it) }
         metrics.powerWatts?.let { next = next.withPowerSample(now, it) }
         metrics.cyclingCadenceRpm?.let { next = next.withCyclingCadenceSample(now, it) }
         metrics.cyclingSpeedMetersPerSecond?.let {
@@ -595,7 +600,7 @@ class BleSensorCoordinator @Inject constructor(
         private const val CONNECT_SCAN_RESTART_MS = 20 * 60_000L
         private const val CONNECT_SCAN_RETRY_MS = 30_000L
 
-        /** A watch streams about once a second; past this its value is no longer the wearer's. */
-        private val ExternalHeartRateMaxAge: Duration = Duration.ofSeconds(10)
+        /** A band streams about once a second; past this its cadence is no longer the wearer's. */
+        private val ExternalCadenceMaxAge: Duration = Duration.ofSeconds(10)
     }
 }

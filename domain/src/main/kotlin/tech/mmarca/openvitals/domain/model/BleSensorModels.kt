@@ -134,6 +134,11 @@ data class BleRecordingMetrics(
 data class BleHeartRateSample(
     val time: Instant,
     val beatsPerMinute: Long,
+    /**
+     * In Health Connect already, written by the device's own app as it came (earbuds through
+     * LibrePods, streamed by OpenWatch): it counts in the workout's figures, and no copy is written.
+     */
+    val stored: Boolean = false,
 )
 
 data class BlePowerSample(
@@ -201,8 +206,18 @@ data class BleRecordingSampleBuffer(
     fun averagePowerWatts(): Double? =
         powerSamples.takeIf { it.isNotEmpty() }?.map { it.watts }?.average()
 
-    fun withHeartRateSample(time: Instant, bpm: Long): BleRecordingSampleBuffer =
-        copy(heartRateSamples = heartRateSamples + BleHeartRateSample(time, bpm))
+    /**
+     * A stored sample comes late (OpenWatch reads it back from Health Connect), so it goes in at
+     * its time, not at the end: every series stays in time order.
+     */
+    fun withHeartRateSample(time: Instant, bpm: Long, stored: Boolean = false): BleRecordingSampleBuffer {
+        val sample = BleHeartRateSample(time, bpm, stored)
+        val at = heartRateSamples.indexOfLast { !it.time.isAfter(time) } + 1
+        return copy(heartRateSamples = heartRateSamples.subList(0, at) + sample + heartRateSamples.subList(at, heartRateSamples.size))
+    }
+
+    /** The heart rate a saved workout writes to Health Connect: what is not there already. */
+    fun heartRateSamplesToWrite(): List<BleHeartRateSample> = heartRateSamples.filterNot { it.stored }
 
     fun withPowerSample(time: Instant, watts: Double): BleRecordingSampleBuffer =
         copy(powerSamples = powerSamples + BlePowerSample(time, watts))

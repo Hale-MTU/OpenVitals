@@ -421,7 +421,7 @@ class ActivityRepositoryImpl @Inject constructor(
     }
 
     private fun BleRecordingSampleBuffer.writePermissions(): Set<String> = buildSet {
-        if (heartRateSamples.isNotEmpty()) add(writeHeartRatePermission)
+        if (heartRateSamplesToWrite().isNotEmpty()) add(writeHeartRatePermission)
         if (powerSamples.isNotEmpty()) add(writePowerPermission)
         if (speedSamples.isNotEmpty()) add(writeSpeedPermission)
         if (cyclingCadenceSamples.isNotEmpty()) add(writeCyclingCadencePermission)
