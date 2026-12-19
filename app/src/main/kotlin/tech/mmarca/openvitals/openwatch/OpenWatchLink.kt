@@ -56,7 +56,9 @@ import tech.mmarca.openvitals.sensors.ble.BleSensorCoordinator
  * - the ECGs a Wear OS watch recorded, with their traces, read only when a report includes them
  *   and never kept here ([ecgRecordings]);
  * - while an activity records, a session that keeps the watch streaming, and its live
- *   heart rate into the recording as a sensor (a strap the user added still wins).
+ *   heart rate into the recording as a sensor (a strap the user added still wins); the heart
+ *   rate of earbuds that OpenWatch reads back from Health Connect is counted and not written
+ *   again ([tech.mmarca.openlink.OpenLinkDevice.storedLiveSampleTypes]).
  *
  * Bound while the app is in the foreground or a recording runs, never otherwise, so
  * OpenWatch is not kept alive for nothing.
@@ -175,13 +177,16 @@ class OpenWatchLink @Inject constructor(
         }
         scope.launch {
             client.liveBatches.collect { batch ->
-                val name = client.devices.value.firstOrNull { it.id == batch.deviceId }?.displayName ?: "OpenWatch"
+                val device = client.devices.value.firstOrNull { it.id == batch.deviceId }
+                // Earbuds whose own app writes each heart rate: shown and counted, never written again.
+                val stored = device?.storedLiveSampleTypes.orEmpty().contains(OpenLinkSampleType.HEART_RATE)
                 batch.samples.filter { it.type == OpenLinkSampleType.HEART_RATE }.forEach { sample ->
                     sensors.acceptExternalHeartRate(
                         sourceId = SOURCE_PREFIX + batch.deviceId,
-                        displayName = name,
+                        displayName = device?.displayName ?: "OpenWatch",
                         bpm = sample.value.toLong(),
                         at = Instant.ofEpochMilli(sample.atMillis),
+                        stored = stored,
                     )
                 }
             }
