@@ -118,6 +118,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.delay
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.features.manualentry.activity.RecordingNotificationPrompt
 import tech.mmarca.openvitals.core.presentation.DisplayValue
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
@@ -175,6 +176,7 @@ internal fun ActivityRecordingScreen(
     onRequestCoMapsPermission: () -> Unit = {},
     onPlanInCoMaps: (() -> Unit)? = null,
     onCoMapsPrestartWatch: (Boolean) -> Unit = {},
+    notificationNeeded: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     var now by remember { mutableStateOf(Instant.now()) }
@@ -465,6 +467,7 @@ internal fun ActivityRecordingScreen(
                         .weight(1f)
                         .fillMaxWidth(),
                 )
+                if (notificationNeeded && !state.isActive) RecordingNotificationPrompt()
                 GpsRecordingControls(
                     state = state,
                     canStartRecording = idleGpsFixState.latestPreciseFix != null,

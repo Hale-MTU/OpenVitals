@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.manualentry.activity.recording
 
+import tech.mmarca.openvitals.ui.components.NotificationPermissionRequest
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 
 import tech.mmarca.openvitals.features.manualentry.*
@@ -87,7 +88,8 @@ internal fun ActivityRecordingSetupScreen(
     onRequestLocationPermission: () -> Unit,
     onStartPlan: () -> Unit = {},
     onStartTodayPlan: (String) -> Unit = {},
-    onRequestActivityRecognitionPermission: () -> Unit,
+    onRequestActivityRecognitionPermission: (withoutGps: Boolean) -> Unit,
+    notifications: NotificationPermissionRequest,
     onChooseSource: () -> Unit,
     onRequestWritePermission: () -> Unit,
     watchDevice: OpenLinkDevice? = null,
@@ -281,7 +283,7 @@ internal fun ActivityRecordingSetupScreen(
             OpenVitalsButton(
                 onClick = {
                     if (guidedPlan != null) {
-                        onStartPlan()
+                        notifications.request(onStartPlan)
                         return@OpenVitalsButton
                     }
                     if (watchMode) {
@@ -304,13 +306,14 @@ internal fun ActivityRecordingSetupScreen(
                         )
                     ) {
                         ActivityRecordingStartAction.RequestActivityRecognitionPermission ->
-                            onRequestActivityRecognitionPermission()
+                            notifications.request { onRequestActivityRecognitionPermission(recordingWithoutGps) }
                         ActivityRecordingStartAction.RequestLocationPermission ->
                             onRequestLocationPermission()
                         is ActivityRecordingStartAction.StartHeartRateRecoveryTest ->
-                            onStartHeartRateRecoveryTest(action.config)
-                        is ActivityRecordingStartAction.StartRecording ->
+                            notifications.request { onStartHeartRateRecoveryTest(action.config) }
+                        is ActivityRecordingStartAction.StartRecording -> notifications.request {
                             onStartRecording(action.initialFix, action.restSeconds, action.withoutGps)
+                        }
                     }
                 },
                 enabled = if (guidedPlan != null || watchMode) baseEnabled else enabled,
@@ -335,13 +338,7 @@ internal fun ActivityRecordingSetupScreen(
                 Text(stringResource(R.string.activity_entry_choose_another_source))
             }
 
-            state.entryError?.let { error ->
-                Text(
-                    text = activityEntryErrorText(error, state.detailError),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
+            ActivityEntryStartError(state)
         }
     }
 }

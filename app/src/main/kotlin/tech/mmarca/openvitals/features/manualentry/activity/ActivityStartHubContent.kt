@@ -113,13 +113,7 @@ internal fun ActivityStartHub(
                 }
             }
 
-            state.entryError?.let { error ->
-                Text(
-                    text = activityEntryErrorText(error, state.detailError),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
+            ActivityEntryStartError(state)
         }
     }
 }

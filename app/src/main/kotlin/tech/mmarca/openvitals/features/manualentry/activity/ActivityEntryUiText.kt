@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -26,6 +27,8 @@ import java.time.format.FormatStyle
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.resolve
+import tech.mmarca.openvitals.core.reminders.openAppNotificationSettings
+import tech.mmarca.openvitals.ui.components.InlineGrantPrompt
 
 @Composable
 internal fun FieldErrorText(errorText: String?) {
@@ -81,6 +84,30 @@ internal fun String.toStartDateOrNull(): LocalDate? =
 
 internal fun String.toStartTimeOrNull(): LocalTime? =
     runCatching { LocalTime.parse(trim(), ActivityEntryTimeFormatter) }.getOrNull()
+
+@Composable
+internal fun ActivityEntryStartError(state: ActivityEntryUiState) {
+    val error = state.entryError ?: return
+    if (error == ActivityEntryError.NOTIFICATION_PERMISSION_NEEDED) {
+        RecordingNotificationPrompt()
+    } else {
+        Text(
+            text = activityEntryErrorText(error, state.detailError),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+    }
+}
+
+@Composable
+internal fun RecordingNotificationPrompt() {
+    val context = LocalContext.current
+    InlineGrantPrompt(
+        message = stringResource(R.string.activity_entry_notification_permission_needed),
+        actionLabel = stringResource(R.string.reminders_notification_settings),
+        onGrant = { openAppNotificationSettings(context) },
+    )
+}
 
 @Composable
 internal fun activityEntryErrorText(

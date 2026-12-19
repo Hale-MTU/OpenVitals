@@ -499,6 +499,11 @@ class ActivityEntryViewModel(
     }
 
     fun refreshPermission() {
+        if (_uiState.value.entryError == ActivityEntryError.NOTIFICATION_PERMISSION_NEEDED &&
+            appContext?.let(::hasActivityRecordingNotificationPermission) == true
+        ) {
+            _uiState.value = _uiState.value.copy(entryError = null)
+        }
         val permissions = currentRequiredPermissions()
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
