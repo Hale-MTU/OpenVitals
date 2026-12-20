@@ -107,11 +107,12 @@ fun ActivityEntryScreen(
             viewModel.reportLocationPermissionNeeded()
         }
     }
+    var startWithoutGps by rememberSaveable { mutableStateOf(false) }
     val requestActivityRecognitionPermission = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { granted ->
         if (granted || ActivityRecordingController.hasActivityRecognitionPermission(context)) {
-            viewModel.openRecordingDashboard()
+            if (startWithoutGps) viewModel.startGpsRecording(withoutGps = true) else viewModel.openRecordingDashboard()
         } else {
             viewModel.reportActivityRecognitionPermissionNeeded()
         }
@@ -301,7 +302,8 @@ fun ActivityEntryScreen(
             onRequestGpsLocationPermissions = {
                 requestGpsLocationPermissions.launch(activityRecordingLocationPermissions())
             },
-            onRequestActivityRecognitionPermission = {
+            onRequestActivityRecognitionPermission = { withoutGps ->
+                startWithoutGps = withoutGps
                 requestActivityRecognitionPermission.launch(Manifest.permission.ACTIVITY_RECOGNITION)
             },
             onRequestWritePermissions = {

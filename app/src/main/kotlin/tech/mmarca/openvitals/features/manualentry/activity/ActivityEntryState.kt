@@ -230,3 +230,10 @@ data class ActivityEntryUiState(
     val canSaveEdit: Boolean
         get() = !needsSavedWorkout && (!isEditMode || editEntryLoaded)
 }
+
+/**
+ * This state without the notification message once the permission is [granted]: the user came
+ * back from the notification settings. Any other message stays.
+ */
+internal fun ActivityEntryUiState.withNotificationGrant(granted: Boolean): ActivityEntryUiState =
+    if (granted && entryError == ActivityEntryError.NOTIFICATION_PERMISSION_NEEDED) copy(entryError = null) else this

@@ -13,6 +13,7 @@ import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingSetupScreen
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingState
+import tech.mmarca.openvitals.ui.components.rememberNotificationPermissionRequest
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 @Composable
@@ -23,7 +24,7 @@ internal fun ActivityEntryFormContent(
     dateTimeFormatterProvider: DateTimeFormatterProvider,
     onPerformSourceActionAfterPermission: (ActivityEntrySourceAction) -> Unit,
     onRequestGpsLocationPermissions: () -> Unit,
-    onRequestActivityRecognitionPermission: () -> Unit,
+    onRequestActivityRecognitionPermission: (withoutGps: Boolean) -> Unit,
     onRequestWritePermissions: () -> Unit,
     onOpenWorkoutPlans: () -> Unit,
     onOpenWorkoutPlanBuilder: (String) -> Unit,
@@ -43,6 +44,9 @@ internal fun ActivityEntryFormContent(
                     recordingState = recordingState,
                     unitFormatter = unitFormatter,
                     onSelectActivityType = viewModel::selectActivityType,
+                    notifications = rememberNotificationPermissionRequest { granted ->
+                        if (!granted) viewModel.reportNotificationPermissionNeeded()
+                    },
                     onStartRecording = { initialFix, restSeconds, withoutGps ->
                         viewModel.startGpsRecording(initialFix, restSeconds, withoutGps)
                     },

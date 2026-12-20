@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
+import tech.mmarca.openvitals.ui.components.rememberNotificationPermissionRequest
 
 @Composable
 internal fun ActivityEntryRecordingContent(
@@ -34,10 +35,15 @@ internal fun ActivityEntryRecordingContent(
         ActivityResultContracts.RequestPermission(),
     ) { viewModel.refreshCoMapsGuidance() }
 
+    val entry by viewModel.uiState.collectAsStateWithLifecycle()
+    val notifications = rememberNotificationPermissionRequest { granted ->
+        if (!granted) viewModel.reportNotificationPermissionNeeded()
+    }
     ActivityRecordingScreen(
         state = recordingState,
         unitFormatter = unitFormatter,
-        onStartRecording = viewModel::startGpsRecording,
+        notificationNeeded = entry.entryError == ActivityEntryError.NOTIFICATION_PERMISSION_NEEDED,
+        onStartRecording = { fix -> notifications.request { viewModel.startGpsRecording(fix) } },
         onPauseRecording = viewModel::pauseGpsRecording,
         onResumeRecording = viewModel::resumeGpsRecording,
         onAddLap = viewModel::addRecordingLap,

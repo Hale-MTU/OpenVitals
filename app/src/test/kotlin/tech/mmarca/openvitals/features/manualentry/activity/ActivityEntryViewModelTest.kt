@@ -28,6 +28,7 @@ import io.mockk.every
 import io.mockk.Runs
 import io.mockk.just
 import io.mockk.mockk
+import io.mockk.mockkObject
 import io.mockk.verify
 import java.io.File
 import java.nio.ByteBuffer
@@ -1533,6 +1534,29 @@ class ActivityEntryViewModelTest {
         assertFalse(vm.uiState.value.saveCompleted)
         assertFalse(vm.uiState.value.canWrite)
         coVerify(exactly = 0) { repo.writeActivityEntry(any()) }
+    }
+
+    @Test fun `returning from settings clears only a resolved notification error`() = runTest {
+        val context = mockk<Context>()
+        val vm = ActivityEntryViewModel(repository = activityRepo(canWrite = true), appContext = context)
+        advanceUntilIdle()
+        mockkObject(ActivityRecordingController.Companion) {
+            every { ActivityRecordingController.hasNotificationPermission(context) } returns false
+            vm.reportNotificationPermissionNeeded()
+            vm.refreshPermission()
+            advanceUntilIdle()
+            assertEquals(ActivityEntryError.NOTIFICATION_PERMISSION_NEEDED, vm.uiState.value.entryError)
+
+            every { ActivityRecordingController.hasNotificationPermission(context) } returns true
+            vm.refreshPermission()
+            advanceUntilIdle()
+            assertNull(vm.uiState.value.entryError)
+
+            vm.reportLocationPermissionNeeded()
+            vm.refreshPermission()
+            advanceUntilIdle()
+            assertEquals(ActivityEntryError.LOCATION_PERMISSION_NEEDED, vm.uiState.value.entryError)
+        }
     }
 
     @Test fun `refreshPermission probes the repository and publishes the verdict`() = runTest {

@@ -40,11 +40,11 @@ Depending on the activity and available sensors, OpenVitals can show repetition 
 
 ## Sensor Support
 
-OpenVitals has experimental Bluetooth LE support for paired heart-rate, cycling cadence, cycling power, and footpod devices during recording. Bluetooth and notification permissions are requested only where Android requires them.
+OpenVitals has experimental Bluetooth LE support for paired heart-rate, cycling cadence, cycling power, and footpod devices during recording. Bluetooth and notification permissions are requested only where Android requires them. Start asks for the notification permission before a recording on the phone begins, from the setup screen (the dashboard's Start opens it directly) and from the recording screen: the recording runs as a foreground service, which shows its notification. Allow continues the start. When Android no longer shows its prompt, the app's notification settings open instead. After a refusal the recorder stays idle and offers a Notification settings button; coming back from there keeps the setup as it was and leaves starting to the user.
 
 ## Recording Without GPS
 
-A GPS-capable activity such as a run or a ride can be recorded with GPS switched off from the setup screen. No location permission is requested and no fix is waited for. The session becomes a timed recording with duration and heart rate.
+A GPS-capable activity such as a run or a ride can be recorded with GPS switched off from the setup screen. No location permission is requested and no fix is waited for. The session becomes a timed recording with duration and heart rate. When the activity counts steps and the physical activity permission is still missing, Start asks for it and the recording starts at the grant, still without GPS, unless a heart rate recovery test is set to come first.
 
 The barometer and the step detector keep running, because neither needs a position, so elevation gain and steps are still recorded. Distance can be typed into the form when saving. What is lost is only what genuinely comes from location: the map, automatic distance, pace, and splits.
 

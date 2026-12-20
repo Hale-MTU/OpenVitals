@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.manualentry.activity.recording
 
+import tech.mmarca.openvitals.ui.components.NotificationPermissionRequest
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 
 import tech.mmarca.openvitals.features.manualentry.*
@@ -87,7 +88,8 @@ internal fun ActivityRecordingSetupScreen(
     onRequestLocationPermission: () -> Unit,
     onStartPlan: () -> Unit = {},
     onStartTodayPlan: (String) -> Unit = {},
-    onRequestActivityRecognitionPermission: () -> Unit,
+    onRequestActivityRecognitionPermission: (withoutGps: Boolean) -> Unit,
+    notifications: NotificationPermissionRequest,
     onChooseSource: () -> Unit,
     onRequestWritePermission: () -> Unit,
     watchDevice: OpenLinkDevice? = null,
@@ -281,36 +283,38 @@ internal fun ActivityRecordingSetupScreen(
             OpenVitalsButton(
                 onClick = {
                     if (guidedPlan != null) {
-                        onStartPlan()
+                        notifications.request(onStartPlan)
                         return@OpenVitalsButton
                     }
                     if (watchMode) {
                         onStartOnWatch(watchDevice!!.id)
                         return@OpenVitalsButton
                     }
-                    when (
-                        val action = activityRecordingStartAction(
-                            supportsStepCounting = selectedType.supportsStepCounting,
-                            hasActivityRecognitionPermission = sensorReadiness.hasActivityRecognitionPermission,
-                            supportsGpsRoute = selectedType.supportsGpsRoute,
-                            recordingWithoutGps = recordingWithoutGps,
-                            hasPrecisePermission = gpsFixState.hasPrecisePermission,
-                            hrrTest = hrrTest,
-                            recordingSensor = selectedType.recordingSensor,
-                            latestPreciseFix = latestPreciseFix,
-                            restSecondsText = restSecondsText,
-                            hrrWarmupMinutesText = hrrWarmupMinutesText,
-                            hrrTargetBpmText = hrrTargetBpmText,
-                        )
-                    ) {
-                        ActivityRecordingStartAction.RequestActivityRecognitionPermission ->
-                            onRequestActivityRecognitionPermission()
+                    fun startAction(hasActivityRecognitionPermission: Boolean) = activityRecordingStartAction(
+                        supportsStepCounting = selectedType.supportsStepCounting,
+                        hasActivityRecognitionPermission = hasActivityRecognitionPermission,
+                        supportsGpsRoute = selectedType.supportsGpsRoute,
+                        recordingWithoutGps = recordingWithoutGps,
+                        hasPrecisePermission = gpsFixState.hasPrecisePermission,
+                        hrrTest = hrrTest,
+                        recordingSensor = selectedType.recordingSensor,
+                        latestPreciseFix = latestPreciseFix,
+                        restSecondsText = restSecondsText,
+                        hrrWarmupMinutesText = hrrWarmupMinutesText,
+                        hrrTargetBpmText = hrrTargetBpmText,
+                    )
+                    when (val action = startAction(sensorReadiness.hasActivityRecognitionPermission)) {
+                        ActivityRecordingStartAction.RequestActivityRecognitionPermission -> {
+                            val startsAtGrant = startsAtActivityRecognitionGrant(startAction(hasActivityRecognitionPermission = true))
+                            notifications.request { onRequestActivityRecognitionPermission(startsAtGrant) }
+                        }
                         ActivityRecordingStartAction.RequestLocationPermission ->
                             onRequestLocationPermission()
                         is ActivityRecordingStartAction.StartHeartRateRecoveryTest ->
-                            onStartHeartRateRecoveryTest(action.config)
-                        is ActivityRecordingStartAction.StartRecording ->
+                            notifications.request { onStartHeartRateRecoveryTest(action.config) }
+                        is ActivityRecordingStartAction.StartRecording -> notifications.request {
                             onStartRecording(action.initialFix, action.restSeconds, action.withoutGps)
+                        }
                     }
                 },
                 enabled = if (guidedPlan != null || watchMode) baseEnabled else enabled,
@@ -335,13 +339,7 @@ internal fun ActivityRecordingSetupScreen(
                 Text(stringResource(R.string.activity_entry_choose_another_source))
             }
 
-            state.entryError?.let { error ->
-                Text(
-                    text = activityEntryErrorText(error, state.detailError),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
+            ActivityEntryStartError(state)
         }
     }
 }
@@ -412,6 +410,14 @@ internal fun activityRecordingStartAction(
         withoutGps = recordingWithoutGps,
     )
 }
+
+/**
+ * Whether a recording starts as soon as the activity recognition grant comes in: only when
+ * [afterGrant], the start action with that grant held, is starting without GPS. A recovery test
+ * is set up first, and with GPS the location grant and a fix come first.
+ */
+internal fun startsAtActivityRecognitionGrant(afterGrant: ActivityRecordingStartAction): Boolean =
+    afterGrant is ActivityRecordingStartAction.StartRecording && afterGrant.withoutGps
 
 internal data class RecordingSensorReadiness(
     val hasRequiredSensor: Boolean,

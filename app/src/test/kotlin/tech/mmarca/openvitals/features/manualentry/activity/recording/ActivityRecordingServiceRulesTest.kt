@@ -8,6 +8,7 @@ import org.junit.Test
 import tech.mmarca.openvitals.domain.model.BleSensorCapability
 import tech.mmarca.openvitals.domain.model.sensorCapabilitiesForExercise
 import tech.mmarca.openvitals.features.manualentry.activity.ActivityEntryType
+import tech.mmarca.openvitals.features.manualentry.activity.ActivityRecordingSensor
 import tech.mmarca.openvitals.features.manualentry.activity.ActivityRepetitionUnit
 import tech.mmarca.openvitals.features.manualentry.activity.DefaultActivityEntryTypes
 import tech.mmarca.openvitals.features.manualentry.activity.supportsStepCounting
@@ -135,6 +136,25 @@ class ActivityRecordingServiceRulesTest {
             ),
         )
         assertTrue(BleSensorCapability.CYCLING_SPEED_DISTANCE in sensorCapabilitiesForExercise(bike.exerciseType))
+    }
+
+    @Test
+    fun `a run without GPS starts at the step-count grant, unless a recovery test or GPS comes first`() {
+        fun afterGrant(withoutGps: Boolean, hrrTest: Boolean) = activityRecordingStartAction(
+            supportsStepCounting = true,
+            hasActivityRecognitionPermission = true,
+            supportsGpsRoute = run.supportsGpsRoute,
+            recordingWithoutGps = withoutGps,
+            hasPrecisePermission = false,
+            hrrTest = hrrTest,
+            recordingSensor = ActivityRecordingSensor.BLE,
+            latestPreciseFix = null,
+            restSecondsText = "",
+        )
+
+        assertTrue(startsAtActivityRecognitionGrant(afterGrant(withoutGps = true, hrrTest = false)))
+        assertFalse(startsAtActivityRecognitionGrant(afterGrant(withoutGps = true, hrrTest = true)))
+        assertFalse(startsAtActivityRecognitionGrant(afterGrant(withoutGps = false, hrrTest = false)))
     }
 
     private data class Case(

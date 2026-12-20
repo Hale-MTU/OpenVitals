@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -71,6 +72,17 @@ class ActivityStartHubTest {
         // The header's callout and the plans error both offer a grant; the header's comes first.
         composeRule.onAllNodesWithText(string(R.string.action_grant_permission)).onFirst().performClick()
         assertEquals(1, grants)
+    }
+
+    @Test
+    fun aNotificationRefusalOffersTheAppSettings() {
+        setHub(ActivityEntryUiState(
+            canWrite = true,
+            isCheckingPermission = false,
+            entryError = ActivityEntryError.NOTIFICATION_PERMISSION_NEEDED,
+        ))
+
+        composeRule.onNodeWithText(string(R.string.reminders_notification_settings)).assertHasClickAction()
     }
 
     @Test
