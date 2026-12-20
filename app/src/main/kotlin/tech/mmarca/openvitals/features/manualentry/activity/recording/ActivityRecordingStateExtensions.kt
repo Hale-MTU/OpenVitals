@@ -60,19 +60,23 @@ internal fun wheelDistanceGain(previous: Double?, current: Double): Double = whe
 
 fun ActivityRecordingState.elapsedDuration(now: Instant = Instant.now()): Duration {
     val start = startTime ?: return Duration.ZERO
-    val effectiveEnd = endTime
-        ?: if (status == ActivityRecordingStatus.PAUSED) pausedStartedAt ?: now else now
-    return Duration.ofMillis((effectiveEnd.toEpochMilli() - start.toEpochMilli()).coerceAtLeast(0L))
+    return Duration.ofMillis((elapsedEnd(now).toEpochMilli() - start.toEpochMilli()).coerceAtLeast(0L))
 }
+
+/** Where [elapsedDuration] ends: the recording's end, else the start of a pause it is in, else [now]. */
+private fun ActivityRecordingState.elapsedEnd(now: Instant): Instant = endTime
+    ?: if (status == ActivityRecordingStatus.PAUSED) pausedStartedAt ?: now else now
 
 fun ActivityRecordingState.restDuration(now: Instant = Instant.now()): Duration =
     Duration.ofMillis((accumulatedRestMillis + openRestMillis(now)).coerceAtLeast(0L))
 
 fun ActivityRecordingState.movingDuration(now: Instant = Instant.now()): Duration {
     val elapsedMillis = elapsedDuration(now).toMillis()
+    // The pause the recording is in counts only up to where the elapsed time ends: that is its own
+    // start while it runs, so nothing, and the recording's end for one finished while paused.
     val openPauseMillis = pausedStartedAt
         ?.takeIf { status == ActivityRecordingStatus.PAUSED }
-        ?.let { Duration.between(it, now).toMillis().coerceAtLeast(0L) }
+        ?.let { Duration.between(it, elapsedEnd(now)).toMillis().coerceAtLeast(0L) }
         ?: 0L
     val pausedMillis = totalPausedMillis + openPauseMillis
     val idleMillis = totalIdleMillis + openIdleMillis(now)

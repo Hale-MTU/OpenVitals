@@ -38,10 +38,25 @@ class ActivityRecordingStateTest {
             totalIdleMillis = 20_000L,
         )
 
+        // 50 s to the pause, less the earlier 5 s pause and 20 s idle: the pause the recording is in
+        // is not counted again, as the elapsed time already stops at it.
         assertEquals(
-            Duration.ofSeconds(15),
+            Duration.ofSeconds(25),
             state.movingDuration(start.plusSeconds(60)),
         )
+    }
+
+    @Test fun `the moving time stands still through a pause, and a recording finished while paused leaves the pause out`() {
+        val start = Instant.parse("2026-01-01T10:00:00Z")
+        val paused = ActivityRecordingState(
+            status = ActivityRecordingStatus.PAUSED,
+            startTime = start,
+            pausedStartedAt = start.plusSeconds(60),
+        )
+
+        assertEquals(Duration.ofSeconds(60), paused.movingDuration(start.plusSeconds(61)))
+        assertEquals(Duration.ofSeconds(60), paused.movingDuration(start.plusSeconds(600)))
+        assertEquals(Duration.ofSeconds(60), paused.copy(endTime = start.plusSeconds(90)).movingDuration(start.plusSeconds(600)))
     }
 
     @Test fun `repetition movingDuration excludes recorded and open rest time`() {

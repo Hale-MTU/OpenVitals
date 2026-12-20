@@ -7,7 +7,6 @@ import org.junit.Test
 import tech.mmarca.openlink.OpenLinkRecordingPhase
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingState
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingStatus
-import tech.mmarca.openvitals.features.manualentry.activity.recording.movingDuration
 
 /** What OpenWatch is told of a recording, for a band that shows the phone's workout. */
 class OpenWatchRecordingProgressTest {
@@ -54,8 +53,7 @@ class OpenWatchRecordingProgressTest {
         val progress = recordingProgress("openvitals-1", state, start.plusSeconds(90))
 
         assertEquals(OpenLinkRecordingPhase.PAUSED, progress.phase)
-        // The band shows the moving time the recording screen shows.
-        assertEquals(state.movingDuration(start.plusSeconds(90)).seconds, progress.elapsedSeconds)
+        assertEquals(60L, progress.elapsedSeconds)
         assertEquals(2.0, progress.ascentMetres)
         assertNull(progress.distanceMetres)
         assertNull(progress.activeKcal)
