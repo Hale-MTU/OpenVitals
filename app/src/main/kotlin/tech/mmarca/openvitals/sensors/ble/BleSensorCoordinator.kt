@@ -98,8 +98,9 @@ class BleSensorCoordinator @Inject constructor(
     private val metricsTimeoutTicker = object : Runnable {
         override fun run() = synchronized(stateLock) {
             metricsTimeoutTickerScheduled = false
-            if (connections.isEmpty()) return
+            if (!hasMetricsToAge()) return
             // Refresh displayed metrics only; samples are recorded on BLE notifications.
+            // An external source's reading ages out here too: none may come after its last.
             publishMetrics(recordSamples = false)
             scheduleMetricsTimeoutTicker()
         }
@@ -142,6 +143,7 @@ class BleSensorCoordinator @Inject constructor(
         val now = Instant.now()
         val recordable = externalHeartRates.accept(ExternalHeartRate(sourceId, displayName, bpm, at, stored), now)
         _metrics.value = collectMetrics(now)
+        scheduleMetricsTimeoutTicker()
         if (!recordingActive || !recordable) return@synchronized
         if (connectionForCapability(BleSensorCapability.HEART_RATE)?.heartRateAggregator?.current(now) != null) return@synchronized
         sampleBuffer = sampleBuffer.withHeartRateSample(at, bpm, stored)
@@ -155,6 +157,7 @@ class BleSensorCoordinator @Inject constructor(
         externalCadence = stepsPerMinute to at
         val now = Instant.now()
         _metrics.value = collectMetrics(now)
+        scheduleMetricsTimeoutTicker()
         if (recordingActive && connectionForCapability(BleSensorCapability.RUNNING_SPEED_CADENCE)?.runningAggregator?.current(now) == null) {
             sampleBuffer = sampleBuffer.withStepsCadenceSample(at, stepsPerMinute)
         }
@@ -578,8 +581,12 @@ class BleSensorCoordinator @Inject constructor(
         }
     }
 
+    /** A sensor connected, or an external source's reading held, whose value goes stale with no new reading. */
+    private fun hasMetricsToAge(): Boolean =
+        connections.isNotEmpty() || !externalHeartRates.isEmpty() || externalCadence != null
+
     private fun scheduleMetricsTimeoutTicker() {
-        if (connections.isEmpty() || metricsTimeoutTickerScheduled) return
+        if (!hasMetricsToAge() || metricsTimeoutTickerScheduled) return
         metricsTimeoutTickerScheduled = true
         bleHandler.postDelayed(metricsTimeoutTicker, METRICS_TIMEOUT_PUBLISH_INTERVAL_MS)
     }
