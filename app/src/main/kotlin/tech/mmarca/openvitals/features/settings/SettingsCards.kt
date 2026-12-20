@@ -2352,7 +2352,7 @@ internal fun FitImportCard(
     importPermissions: Set<String>,
     grantedPermissions: Set<String>,
     isScanning: Boolean,
-    folderHadNoFitFiles: Boolean,
+    folderHadNoWorkouts: Boolean,
     truncatedAt: Int?,
     scanError: String?,
     isImporting: Boolean,
@@ -2422,8 +2422,8 @@ internal fun FitImportCard(
                 )
             }
 
-            // Not an error: the folder had no FIT files.
-            if (folderHadNoFitFiles) {
+            // Not an error: the folder had no supported workout files.
+            if (folderHadNoWorkouts) {
                 Text(
                     text = stringResource(R.string.settings_fit_import_folder_empty),
                     style = MaterialTheme.typography.bodySmall,
@@ -2435,7 +2435,7 @@ internal fun FitImportCard(
             for (message in listOfNotNull(scanError, error)) {
                 if (message.isBlank()) continue
                 Text(
-                    text = stringResource(R.string.settings_fit_import_error, message),
+                    text = stringResource(R.string.settings_route_import_error, message),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = Spacing.sm),

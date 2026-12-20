@@ -8,6 +8,14 @@
 
 OpenVitals can import GPX, KML, KMZ, and TCX activity files from Settings, Data Importers, preview one file in Activity Entry, and save supported activities to Health Connect. It can also bulk import multiple route files directly into Health Connect.
 
+The bulk picker also accepts FIT and ZIP. A ZIP imports each supported
+file in turn, including files in subfolders. The importer does not unpack
+files to storage or follow nested ZIPs. A file can be up to 15 MiB. A ZIP
+can contain at most 1,024 entries and expand to at most 48 MiB, including
+files the importer ignores. A malformed entry can fail while other
+workouts import. Choose a ZIP explicitly: picking a folder never opens
+unrelated ZIP backups.
+
 ## Supported Formats
 
 - GPX for route tracks and timestamps where present.

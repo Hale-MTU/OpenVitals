@@ -423,4 +423,11 @@
     <string name="medical_repeat_note">כשיום הביקור הזה עובר, הביקור הבא מתוכנן עם אותה תזכורת.</string>
     <string name="settings_block_screenshots_title">חסימת צילומי מסך</string>
     <string name="settings_block_screenshots_body">OpenVitals לא יופיע בצילומי מסך ובהקלטות מסך. גם ברשימת האפליקציות האחרונות לא תוצג תצוגה מקדימה.</string>
+    <string name="settings_route_import_bulk_action">ייבוא אימונים או ZIP בקבוצה</string>
+    <string name="settings_fit_import_title">קובצי FIT ותיקיות אימונים</string>
+    <string name="settings_fit_import_body">אפשר לבדוק קובץ FIT יחיד או לייבא את כל קובצי FIT, GPX, TCX, KML ו-KMZ שבתיקייה ישירות אל Health Connect.</string>
+    <string name="settings_fit_import_folder_action">ייבוא תיקיית אימונים</string>
+    <string name="settings_fit_import_folder_scanning">חיפוש קובצי אימונים…</string>
+    <string name="settings_fit_import_folder_empty">בתיקייה אין קובצי אימונים נתמכים.</string>
+    <string name="settings_fit_import_folder_truncated">התיקייה גדולה. רק %1$d קובצי האימונים הראשונים יובאו.</string>
 </resources>

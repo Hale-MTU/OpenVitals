@@ -66,7 +66,7 @@ import tech.mmarca.openvitals.features.manualentry.activity.routeimport.RouteFol
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
 /**
- * "Import a folder of FIT files". The folder walk ([RouteFolderScanner]) is mocked;
+ * "Import a folder of workouts". The folder walk ([RouteFolderScanner]) is mocked;
  * this pins the scan outcomes and that the files reach the bulk importer tagged as the FIT card's run.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -89,13 +89,14 @@ class FitFolderImportTest {
         unmockkStatic(Log::class)
     }
 
-    @Test fun `imports every FIT file the folder held`() = runTest {
+    @Test fun `imports every workout file the folder held`() = runTest {
         val activityRepository = activityRepo()
         val routeFileImporter = routeFileImporter()
         val scanner = mockk<RouteFolderScanner>()
         val tree = mockk<Uri>()
-        val files = folderFiles(3)
-        coEvery { scanner.scan(tree, RouteFolderScanner.FitExtensions) } returns
+        val extensions = listOf(".fit", ".gpx", ".tcx", ".kml", ".kmz")
+        val files = extensions.map { RouteFolderFile(mockk<Uri>(), "workout$it") }
+        coEvery { scanner.scan(tree, extensions) } returns
             RouteFolderScan(files = files, truncated = false)
         stubImports(routeFileImporter, files)
         coEvery { activityRepository.hasActivityWritePermission(any<ActivityWriteRequest>()) } returns true
@@ -108,24 +109,24 @@ class FitFolderImportTest {
         )
         advanceUntilIdle()
 
-        vm.importFitFolder(tree)
+        vm.importWorkoutFolder(tree)
         advanceUntilIdle()
 
         val state = vm.uiState.value
         // Every file the scan listed went through the importer, in scan order.
         for (file in files) coVerify(exactly = 1) { routeFileImporter.import(file.uri) }
-        assertEquals(3, state.routeImportResult?.totalFiles)
-        assertEquals(3, state.routeImportResult?.importedFiles)
+        assertEquals(5, state.routeImportResult?.totalFiles)
+        assertEquals(5, state.routeImportResult?.importedFiles)
         assertEquals(0, state.routeImportResult?.failedFiles)
         assertNull(state.routeImportError)
         // The run belongs to the FIT card, not the route card.
-        assertEquals(RouteBulkImportSource.FIT_FOLDER, state.routeImportSource)
-        assertFalse(state.isScanningFitFolder)
+        assertEquals(RouteBulkImportSource.WORKOUT_FOLDER, state.routeImportSource)
+        assertFalse(state.isScanningWorkoutFolder)
         assertFalse(state.isImportingRouteFiles)
         // A folder that fit the scan reports no truncation and no emptiness.
-        assertNull(state.fitFolderTruncatedAt)
-        assertFalse(state.fitFolderHadNoFitFiles)
-        assertNull(state.fitFolderScanError)
+        assertNull(state.workoutFolderTruncatedAt)
+        assertFalse(state.workoutFolderEmpty)
+        assertNull(state.workoutFolderScanError)
     }
 
     @Test fun `opens the files one at a time, not the whole folder at once`() = runTest {
@@ -153,14 +154,14 @@ class FitFolderImportTest {
         )
         advanceUntilIdle()
 
-        vm.importFitFolder(tree)
+        vm.importWorkoutFolder(tree)
         advanceUntilIdle()
 
         assertEquals(files.map { it.uri }, opened)
         assertEquals(2, vm.uiState.value.routeImportResult?.importedFiles)
     }
 
-    @Test fun `a folder with no FIT files says so, and is not an error`() = runTest {
+    @Test fun `a folder with no supported workout files says so, and is not an error`() = runTest {
         val routeFileImporter = routeFileImporter()
         val scanner = mockk<RouteFolderScanner>()
         val tree = mockk<Uri>()
@@ -169,13 +170,13 @@ class FitFolderImportTest {
         val vm = viewModel(routeFileImporter = routeFileImporter, routeFolderScanner = scanner)
         advanceUntilIdle()
 
-        vm.importFitFolder(tree)
+        vm.importWorkoutFolder(tree)
         advanceUntilIdle()
 
         val state = vm.uiState.value
-        assertTrue(state.fitFolderHadNoFitFiles)
-        assertNull(state.fitFolderScanError)
-        assertFalse(state.isScanningFitFolder)
+        assertTrue(state.workoutFolderEmpty)
+        assertNull(state.workoutFolderScanError)
+        assertFalse(state.isScanningWorkoutFolder)
         // Nothing to import means the bulk importer never ran.
         assertFalse(state.isImportingRouteFiles)
         assertNull(state.routeImportResult)
@@ -200,14 +201,14 @@ class FitFolderImportTest {
         )
         advanceUntilIdle()
 
-        vm.importFitFolder(tree)
+        vm.importWorkoutFolder(tree)
         advanceUntilIdle()
 
         val state = vm.uiState.value
         // Said out loud, with the number taken; a silent skip would look like a finished import.
-        assertEquals(4, state.fitFolderTruncatedAt)
+        assertEquals(4, state.workoutFolderTruncatedAt)
         assertEquals(4, state.routeImportResult?.importedFiles)
-        assertFalse(state.fitFolderHadNoFitFiles)
+        assertFalse(state.workoutFolderEmpty)
     }
 
     @Test fun `one unreadable file fails that file, not the folder`() = runTest {
@@ -231,7 +232,7 @@ class FitFolderImportTest {
         )
         advanceUntilIdle()
 
-        vm.importFitFolder(tree)
+        vm.importWorkoutFolder(tree)
         advanceUntilIdle()
 
         val state = vm.uiState.value
@@ -240,7 +241,7 @@ class FitFolderImportTest {
         assertEquals(1, state.routeImportResult?.failedFiles)
         assertEquals("gone", state.routeImportError)
         // The scan itself was fine; only the import surface carries the failure.
-        assertNull(state.fitFolderScanError)
+        assertNull(state.workoutFolderScanError)
     }
 
     @Test fun `a failed scan surfaces, and imports nothing`() = runTest {
@@ -252,12 +253,12 @@ class FitFolderImportTest {
         val vm = viewModel(routeFileImporter = routeFileImporter, routeFolderScanner = scanner)
         advanceUntilIdle()
 
-        vm.importFitFolder(tree)
+        vm.importWorkoutFolder(tree)
         advanceUntilIdle()
 
         val state = vm.uiState.value
-        assertEquals("tree unreadable", state.fitFolderScanError)
-        assertFalse(state.isScanningFitFolder)
+        assertEquals("tree unreadable", state.workoutFolderScanError)
+        assertFalse(state.isScanningWorkoutFolder)
         assertFalse(state.isImportingRouteFiles)
         assertNull(state.routeImportResult)
         coVerify(exactly = 0) { routeFileImporter.import(any()) }
@@ -276,11 +277,11 @@ class FitFolderImportTest {
         val vm = viewModel(routeFileImporter = routeFileImporter, routeFolderScanner = scanner)
         advanceUntilIdle()
 
-        vm.importFitFolder(tree)
+        vm.importWorkoutFolder(tree)
         advanceUntilIdle()
-        assertTrue(vm.uiState.value.isScanningFitFolder)
+        assertTrue(vm.uiState.value.isScanningWorkoutFolder)
 
-        vm.importFitFolder(other)
+        vm.importWorkoutFolder(other)
         vm.importRouteFiles(listOf(other))
         advanceUntilIdle()
 
@@ -300,17 +301,17 @@ class FitFolderImportTest {
         val vm = viewModel(routeFileImporter = routeFileImporter, routeFolderScanner = scanner)
         advanceUntilIdle()
 
-        vm.importFitFolder(empty)
+        vm.importWorkoutFolder(empty)
         advanceUntilIdle()
-        assertTrue(vm.uiState.value.fitFolderHadNoFitFiles)
+        assertTrue(vm.uiState.value.workoutFolderEmpty)
 
-        vm.importFitFolder(broken)
+        vm.importWorkoutFolder(broken)
         advanceUntilIdle()
 
-        // The first pick's "no FIT files" line must not linger next to the second pick's error.
+        // The first pick's "no supported workout files" line must not linger next to the second pick's error.
         val state = vm.uiState.value
-        assertFalse(state.fitFolderHadNoFitFiles)
-        assertEquals("tree unreadable", state.fitFolderScanError)
+        assertFalse(state.workoutFolderEmpty)
+        assertEquals("tree unreadable", state.workoutFolderScanError)
     }
 
     // Fixtures.
