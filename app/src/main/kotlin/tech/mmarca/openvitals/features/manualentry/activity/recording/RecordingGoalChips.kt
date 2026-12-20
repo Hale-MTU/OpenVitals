@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,7 +83,9 @@ internal fun RecordingGoalChips(gps: Boolean, choices: RecordingGoalChoices, onS
     // A kind that is not offered (no distance once GPS is off, no zone until the profile is read) gives no goal;
     // it is picked again, with its numbers, once it is back.
     val kind = kinds.firstOrNull { it.key == selectedKey }
-    val chosenId = kind?.goalSetTo(set[kind.key])?.id
+    val tabataState = rememberSaveableStateHolder()
+    val tabata = RecordingGoal.fromId(set[TabataKey]) as? RecordingGoal.Interval ?: ClassicTabata
+    val chosenId = if (selectedKey == TabataKey) tabata.id else kind?.goalSetTo(set[kind.key])?.id
     // The next start takes the chosen goal; chips that leave the screen take theirs with them.
     DisposableEffect(chosenId) {
         onSelect(chosenId)
@@ -100,10 +103,22 @@ internal fun RecordingGoalChips(gps: Boolean, choices: RecordingGoalChoices, onS
                     onClick = { selectedKey = if (k === kind) null else k.key },
                     label = { Text(kindName(k)) },
                 )
+                if (k.key == "time") {
+                    FilterChip(
+                        selected = selectedKey == TabataKey,
+                        onClick = { selectedKey = if (selectedKey == TabataKey) null else TabataKey },
+                        label = { Text(stringResource(R.string.interval_tabata)) },
+                    )
+                }
             }
         }
         // Keyed by the kind, so the numbers of a kind put away stay while they fade.
-        AnimatedContent(targetState = kind?.key, label = "recordingGoalFields") { key ->
+        AnimatedContent(targetState = selectedKey, label = "recordingGoalFields") { key ->
+            if (key == TabataKey) {
+                tabataState.SaveableStateProvider(typeKey) {
+                    TabataSetup(tabata, onSelect = { next -> set = HashMap(set).apply { put(TabataKey, next.id) } })
+                }
+            }
             kinds.firstOrNull { it.key == key }?.let { shown ->
                 GoalFields(
                     kind = shown,
@@ -180,6 +195,7 @@ private fun StepButton(icon: ImageVector, description: String, enabled: Boolean,
     }
 }
 
+private const val TabataKey = "tabata"
 private const val HoldDelayMillis = 400L
 private const val HoldFirstPauseMillis = 160L
 private const val HoldLastPauseMillis = 30L

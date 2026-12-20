@@ -420,6 +420,22 @@
         <item quantity="two">כל %d שנים</item>
         <item quantity="other">כל %d שנים</item>
     </plurals>
+    <string name="interval_tabata">טבטה</string>
+    <string name="interval_preset">הגדרה מראש</string>
+    <string name="interval_classic">טבטה קלאסית</string>
+    <string name="interval_starter">טבטה למתחילים</string>
+    <string name="interval_double">טבטה כפולה</string>
+    <string name="interval_custom">התאמה אישית</string>
+    <string name="interval_between_sets">מנוחה בין סטים</string>
+    <string name="interval_cooldown">שחרור</string>
+    <string name="interval_final_rest">מנוחה אחרי הסבב האחרון</string>
+    <string name="interval_vibrate">רטט</string>
+    <string name="interval_voice">הקראת שלבים כשההודעות הקוליות מופעלות</string>
+    <string name="interval_name">שם ההגדרה (לא חובה)</string>
+    <string name="interval_name_used">יש לבחור שם אחר</string>
+    <string name="interval_copy">שמירת עותק</string>
+    <string name="interval_delete">למחוק את %1$s?</string>
+    <string name="interval_use_once">שימוש חד־פעמי</string>
     <string name="medical_repeat_note">כשיום הביקור הזה עובר, הביקור הבא מתוכנן עם אותה תזכורת.</string>
     <string name="settings_block_screenshots_title">חסימת צילומי מסך</string>
     <string name="settings_block_screenshots_body">OpenVitals לא יופיע בצילומי מסך ובהקלטות מסך. גם ברשימת האפליקציות האחרונות לא תוצג תצוגה מקדימה.</string>

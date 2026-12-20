@@ -45,27 +45,21 @@ internal sealed interface RecordingGoal {
                 ?.let { (it * seconds / metres - state.movingDuration(now).seconds).toInt() }
     }
 
-    /**
-     * [rounds] of [workSeconds] hard then [restSeconds] easy, on [intervalClock]: an easy part runs on while
-     * the runner stands, which auto-idle would not count. The last rest is not run.
-     */
-    data class Interval(val workSeconds: Int, val restSeconds: Int, val rounds: Int) : RecordingGoal {
-        override val id get() = "interval:$workSeconds:$restSeconds:$rounds"
-        val totalSeconds get() = (workSeconds + restSeconds) * rounds - restSeconds
+    data class Interval(
+        val workSeconds: Int,
+        val restSeconds: Int,
+        val rounds: Int,
+        val sets: Int = 1,
+        val warmup: Int = 0,
+        val recovery: Int = 0,
+        val cooldown: Int = 0,
+        val finalRest: Boolean = false,
+        val vibrate: Boolean = true,
+        val speak: Boolean = false,
+    ) : RecordingGoal {
+        override val id get() = intervalId()
         override fun progress(state: ActivityRecordingState, now: Instant): Double =
             state.intervalClock(now).seconds.toDouble() / totalSeconds
-
-        /** Where [clockSeconds] falls: whether it is a hard part, which round, and the seconds left in it. */
-        fun phaseAt(clockSeconds: Long): Phase {
-            if (clockSeconds >= totalSeconds) return Phase(false, rounds, 0, true)
-            val cycle = workSeconds + restSeconds
-            val round = (clockSeconds / cycle).toInt()
-            val into = (clockSeconds % cycle).toInt()
-            return if (into < workSeconds) Phase(true, round + 1, workSeconds - into, false)
-            else Phase(false, round + 1, cycle - into, false)
-        }
-
-        data class Phase(val work: Boolean, val round: Int, val remainingSeconds: Int, val done: Boolean)
     }
 
     /**
@@ -88,10 +82,7 @@ internal sealed interface RecordingGoal {
         /** The goal [id] names; null for none or anything this side does not know. */
         fun fromId(id: String?): RecordingGoal? {
             val parts = id?.split(':') ?: return null
-            if (parts[0] == "interval") {
-                val n = parts.drop(1).map { it.toIntOrNull()?.takeIf { v -> v > 0 } ?: return null }
-                return n.takeIf { it.size == 3 }?.let { Interval(it[0], it[1], it[2]) }
-            }
+            if (parts[0] == "interval") return intervalFromParts(parts)
             if (parts[0] == "calories") return parts.getOrNull(1)?.toIntOrNull()?.takeIf { it > 0 }?.let(::Calories)
             if (parts[0] == "zone") {
                 val n = parts.drop(1).map { it.toIntOrNull()?.takeIf { v -> v > 0 } ?: return null }
@@ -113,9 +104,10 @@ internal sealed interface RecordingGoal {
 
 /** Elapsed time less the user's own pauses: an interval's clock, which auto-idle and rests do not stop. */
 internal fun ActivityRecordingState.intervalClock(now: Instant): Duration {
+    // elapsedDuration already stops at a live pause. Only a finished draft can include its tail.
     val openPauseMillis = pausedStartedAt
         ?.takeIf { status == ActivityRecordingStatus.PAUSED }
-        ?.let { Duration.between(it, now).toMillis().coerceAtLeast(0L) }
+        ?.let { Duration.between(it, endTime ?: it).toMillis().coerceAtLeast(0L) }
         ?: 0L
     return Duration.ofMillis((elapsedDuration(now).toMillis() - totalPausedMillis - openPauseMillis).coerceAtLeast(0L))
 }
@@ -135,7 +127,7 @@ internal fun ActivityRecordingState.goalNote(end: Instant): String? {
         is RecordingGoal.Calories -> "${goal.kcal} kcal"
         is RecordingGoal.Zone -> return "Goal stay in zone ${goal.zone}"
         is RecordingGoal.Pace -> "${goal.metres / 1000} km in ${goal.seconds / 60} min"
-        is RecordingGoal.Interval -> "${goal.rounds} x ${goal.workSeconds} s hard, ${goal.restSeconds} s easy"
+        is RecordingGoal.Interval -> "${goal.sets * goal.rounds} x ${goal.workSeconds} s hard, ${goal.restSeconds} s easy"
         null -> return null
     }
     return "Goal $what, ${if (goalReached(end)) "reached" else "not reached"}"

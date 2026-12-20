@@ -39,14 +39,15 @@ internal class RecordingGoalCoach(
     private val publishKcal: (Double) -> Unit,
     private val markReached: (Instant) -> Unit,
     private val cue: (RecordingGoalCue) -> Unit,
+    private val speakPhase: (IntervalPart) -> Unit = {},
 ) {
-    private var lastIntervalWork: Boolean? = null
+    private var lastPhaseEnd: Long? = null
     private var zoneOutsideSince: Instant? = null
     private var zoneNudged = false
 
     /** A new recording starts from nothing. */
     fun reset() {
-        lastIntervalWork = null
+        lastPhaseEnd = null
         zoneOutsideSince = null
         zoneNudged = false
     }
@@ -63,7 +64,8 @@ internal class RecordingGoalCoach(
         // The goal is met once: the time is kept with the state, so a restarted service does not cue again.
         if (state.goalReachedAt == null && goal.isMet(state, now)) {
             markReached(now)
-            cue(RecordingGoalCue.REACHED)
+            if (goal !is RecordingGoal.Interval || goal.vibrate) cue(RecordingGoalCue.REACHED)
+            if (goal is RecordingGoal.Interval && goal.speak) speakPhase(IntervalPart.DONE)
         }
         when (goal) {
             is RecordingGoal.Interval -> cueIntervalPhase(goal, state, now)
@@ -73,10 +75,15 @@ internal class RecordingGoalCoach(
     }
 
     private fun cueIntervalPhase(goal: RecordingGoal.Interval, state: ActivityRecordingState, now: Instant) {
-        val phase = goal.phaseAt(state.intervalClock(now).seconds)
-        if (phase.done || lastIntervalWork == phase.work) return
-        lastIntervalWork = phase.work
-        cue(if (phase.work) RecordingGoalCue.INTERVAL_WORK else RecordingGoalCue.INTERVAL_EASY)
+        val seconds = state.intervalClock(now).seconds
+        val phase = goal.phaseAt(seconds)
+        val end = seconds + phase.remainingSeconds
+        if (phase.done || lastPhaseEnd == end || state.goalReachedAt != null) return
+        lastPhaseEnd = end
+        if (goal.vibrate) {
+            cue(if (phase.part == IntervalPart.WORK) RecordingGoalCue.INTERVAL_WORK else RecordingGoalCue.INTERVAL_EASY)
+        }
+        if (goal.speak) speakPhase(phase.part)
     }
 
     /** After [ZoneSettle] outside the zone, once, and again only after the rate was back inside. */

@@ -201,6 +201,9 @@ internal fun ActivityRecordingFocusMode(
             }
         }
 
+        if (RecordingGoal.fromId(state.goal) is RecordingGoal.Interval) {
+            RecordingGoalStatus(state, now)
+        }
         RecordingDashboardGrid(
             layout = layout,
             stats = stats,

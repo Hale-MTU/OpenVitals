@@ -456,6 +456,22 @@
         <item quantity="many">كل %d سنة</item>
         <item quantity="other">كل %d سنة</item>
     </plurals>
+    <string name="interval_tabata">تاباتا</string>
+    <string name="interval_preset">إعداد مسبق</string>
+    <string name="interval_classic">تاباتا الكلاسيكي</string>
+    <string name="interval_starter">تاباتا للمبتدئين</string>
+    <string name="interval_double">تاباتا مزدوج</string>
+    <string name="interval_custom">مخصص</string>
+    <string name="interval_between_sets">الراحة بين المجموعات</string>
+    <string name="interval_cooldown">تهدئة</string>
+    <string name="interval_final_rest">راحة بعد الجولة الأخيرة</string>
+    <string name="interval_vibrate">اهتزاز</string>
+    <string name="interval_voice">نطق المراحل عند تفعيل الإعلانات الصوتية</string>
+    <string name="interval_name">اسم الإعداد المسبق (اختياري)</string>
+    <string name="interval_name_used">اختر اسمًا آخر</string>
+    <string name="interval_copy">حفظ نسخة</string>
+    <string name="interval_delete">هل تريد حذف «%1$s»؟</string>
+    <string name="interval_use_once">استخدام مرة واحدة</string>
     <string name="medical_repeat_note">عند انقضاء يوم هذه الزيارة، تُخطَّط الزيارة التالية بالتذكير نفسه.</string>
     <string name="settings_block_screenshots_title">حظر لقطات الشاشة</string>
     <string name="settings_block_screenshots_body">لا يظهر OpenVitals في لقطات الشاشة ولا في تسجيلات الشاشة. ولا تعرض قائمة التطبيقات الأخيرة معاينة له أيضًا.</string>

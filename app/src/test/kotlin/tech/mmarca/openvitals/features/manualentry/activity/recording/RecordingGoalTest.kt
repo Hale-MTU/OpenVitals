@@ -54,9 +54,9 @@ class RecordingGoalMoreTest {
     fun `an interval walks work and rest and ends on the last work`() {
         val goal = RecordingGoal.Interval(60, 30, 2)
         assertEquals(150, goal.totalSeconds)
-        assertEquals(RecordingGoal.Interval.Phase(true, 1, 60, false), goal.phaseAt(0))
-        assertEquals(RecordingGoal.Interval.Phase(false, 1, 30, false), goal.phaseAt(60))
-        assertEquals(RecordingGoal.Interval.Phase(true, 2, 60, false), goal.phaseAt(90))
+        assertEquals(IntervalPhase(IntervalPart.WORK, 1, 60), goal.phaseAt(0))
+        assertEquals(IntervalPhase(IntervalPart.REST, 1, 30), goal.phaseAt(60))
+        assertEquals(IntervalPhase(IntervalPart.WORK, 2, 60), goal.phaseAt(90))
         assertTrue(goal.phaseAt(150).done)
         assertEquals(goal, RecordingGoal.fromId(goal.id))
     }
@@ -138,7 +138,7 @@ class RecordingGoalVerdictTest {
         val now = start.plusSeconds(400)
 
         assertEquals(400L, standing.intervalClock(now).seconds)
-        assertEquals(RecordingGoal.Interval.Phase(false, 1, 20, false), goal.phaseAt(standing.intervalClock(now).seconds))
+        assertEquals(IntervalPhase(IntervalPart.REST, 1, 20), goal.phaseAt(standing.intervalClock(now).seconds))
     }
 
     @Test
@@ -185,7 +185,7 @@ class RecordingGoalKindTest {
     @Test
     fun `a step moves one number and stops at its bounds`() {
         val interval = recordingGoalKinds(false).single { it.key == "interval" }
-        assertEquals(RecordingGoal.Interval(60, 75, 8), interval.stepped(RecordingGoal.Interval(60, 60, 8), index = 1, steps = 1))
+        assertEquals(RecordingGoal.Interval(60, 65, 8), interval.stepped(RecordingGoal.Interval(60, 60, 8), index = 1, steps = 1))
         assertEquals(RecordingGoal.Interval(60, 60, 1), interval.stepped(RecordingGoal.Interval(60, 60, 1), index = 2, steps = -1))
     }
 }

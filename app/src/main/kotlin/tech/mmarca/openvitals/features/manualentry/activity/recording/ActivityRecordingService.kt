@@ -190,6 +190,11 @@ class ActivityRecordingService : Service() {
             publishKcal = controller::setGoalKcal,
             markReached = controller::markGoalReached,
             cue = ::playGoalCue,
+            speakPhase = { phase ->
+                if (preferencesRepository.activityRecordingPreferences().voiceAnnouncementsEnabled) {
+                    recordingVoice.say(getString(phase.label), flush = true)
+                }
+            },
         )
     }
     private var goalTickerJob: Job? = null
@@ -214,7 +219,10 @@ class ActivityRecordingService : Service() {
     /** A pattern of its own for each cue, and the voice for a goal met where announcements are on. */
     private fun playGoalCue(cue: RecordingGoalCue) {
         vibrate(cue)
-        if (cue == RecordingGoalCue.REACHED && preferencesRepository.activityRecordingPreferences().voiceAnnouncementsEnabled) {
+        val interval = RecordingGoal.fromId(controller.state.value.goal) as? RecordingGoal.Interval
+        if (cue == RecordingGoalCue.REACHED && (interval == null || interval.usesSimpleId) &&
+            preferencesRepository.activityRecordingPreferences().voiceAnnouncementsEnabled
+        ) {
             recordingVoice.say(getString(R.string.recording_goal_voice))
         }
     }
