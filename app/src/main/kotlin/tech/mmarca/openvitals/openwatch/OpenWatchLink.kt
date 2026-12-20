@@ -12,6 +12,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +30,8 @@ import kotlinx.coroutines.launch
 import tech.mmarca.openlink.OpenLink
 import tech.mmarca.openlink.OpenLinkEcgRecording
 import tech.mmarca.openlink.OpenLinkLiveSubscription
+import tech.mmarca.openlink.OpenLinkRecordingPhase
+import tech.mmarca.openlink.OpenLinkRecordingProgress
 import tech.mmarca.openlink.OpenLinkRecordingRequest
 import tech.mmarca.openlink.OpenLinkSampleType
 import tech.mmarca.openlink.client.OpenLinkClient
@@ -118,6 +121,10 @@ class OpenWatchLink @Inject constructor(
     private var started = false
     private var session: String? = null
 
+    /** The last progress sent for [session]: its figures go once more, as stopped, when the recording ends. */
+    @Volatile
+    private var lastProgress: OpenLinkRecordingProgress? = null
+
     @Synchronized
     fun start() {
         if (started) return
@@ -165,6 +172,20 @@ class OpenWatchLink @Inject constructor(
                 .map { if (it.isActive) RecordingKey(it.startTime, it.exerciseType) else null }
                 .distinctUntilChanged()
                 .collect(::onRecordingChanged)
+        }
+        scope.launch {
+            // Where the recording stands, once a second and at once when it pauses or resumes, for a band
+            // that shows the phone's workout; the library sends it only to a host on OpenLink version 6.
+            recording.state
+                .map { if (it.isActive) it.status else null }
+                .distinctUntilChanged()
+                .collectLatest { status ->
+                    if (status == null) return@collectLatest
+                    while (true) {
+                        sendProgress()
+                        delay(PROGRESS_MILLIS)
+                    }
+                }
         }
         scope.launch {
             // On each connection, and on each workout OpenWatch tells of: a run's new dynamics come as one.
@@ -268,8 +289,21 @@ class OpenWatchLink @Inject constructor(
 
     private data class RecordingKey(val startTime: Instant?, val exerciseType: Int?)
 
+    private fun sendProgress() {
+        val id = session ?: return
+        val state = recording.state.value.takeIf { it.isActive } ?: return
+        val progress = recordingProgress(id, state, Instant.now())
+        lastProgress = progress
+        client.setRecordingProgress(progress)
+    }
+
     private fun onRecordingChanged(key: RecordingKey?) {
         session?.let { previous ->
+            // The band ends the workout it showed with the recording's last figures, before the session ends.
+            lastProgress?.takeIf { it.sessionId == previous }?.let { last ->
+                client.setRecordingProgress(last.copy(atMillis = System.currentTimeMillis(), phase = OpenLinkRecordingPhase.STOPPED))
+            }
+            lastProgress = null
             client.unsubscribeLive(previous)
             client.stopRecording(previous)
             sensors.clearExternalHeartRate()
@@ -303,6 +337,7 @@ class OpenWatchLink @Inject constructor(
         const val KEY_PROFILE_SIGNATURE = "profile_signature"
         const val KEY_PROFILE_SYNCED_AT = "profile_synced_at"
         const val SOURCE_PREFIX = "openwatch:"
+        const val PROGRESS_MILLIS = 1_000L
 
         /** The record type OpenWatch announces a workout's write with, and a run's new dynamics too. */
         const val EXERCISE_SESSION = "ExerciseSession"
