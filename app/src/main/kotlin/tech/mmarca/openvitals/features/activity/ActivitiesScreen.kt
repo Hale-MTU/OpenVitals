@@ -13,6 +13,8 @@ import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.core.presentation.rememberMetricDetailSectionOrdering
+import tech.mmarca.openvitals.data.repository.dashboard.MetricReadPermissions
+import tech.mmarca.openvitals.domain.model.DashboardMetric
 import tech.mmarca.openvitals.domain.preferences.toWeekPeriodMode
 import tech.mmarca.openvitals.healthconnect.HealthConnectFeature
 import tech.mmarca.openvitals.ui.components.MetricDetailScaffold
@@ -45,6 +47,7 @@ fun ActivitiesScreen(
         viewModel.resumeCurrentPeriod(refreshCurrent = true)
     }
 
+    val workoutReads = remember { MetricReadPermissions.forMetric(DashboardMetric.WORKOUT, false) }
     WithHealthConnectFeatureScreen(
         feature = HealthConnectFeature.ACTIVITIES,
         isLoading = state.isLoading,
@@ -75,6 +78,11 @@ fun ActivitiesScreen(
                 activityPeriodTitle(state.selectedRange, state.activityWeekMode, period)
             },
         ) { period ->
+            if (hcUx.grantedPermissions.containsAll(workoutReads) && !hcUx.syncPaused) {
+                item(key = "workout-bulk-export") {
+                    BulkWorkoutExportAction(state.workouts, dateTimeFormatterProvider)
+                }
+            }
             renderActivitiesOrderedContent(
                 sectionContext = sectionContext,
                 state = state,

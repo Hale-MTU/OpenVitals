@@ -4400,4 +4400,13 @@
     <string name="workout_figure_second_half">Tweede helft</string>
     <string name="workout_figure_decoupling">Ontkoppeling</string>
     <string name="workout_figure_sweat">Zweetverlies</string>
+    <string name="workout_export_with_route">%1$s · Met GPS-route</string>
+    <string name="workout_export_without_route">%1$s · Zonder GPS-route</string>
+    <string name="workout_export_choose_folder">Map kiezen</string>
+    <string name="workout_export_local_folder">Kies een map in de interne opslag of op een SD-kaart.</string>
+    <string name="workout_bulk_export_title">Trainingsbestanden exporteren</string>
+    <string name="workout_bulk_export_body">Kies trainingen uit dit overzicht of je hele beschikbare geschiedenis. Afhankelijk van het formaat bevatten de bestanden gezondheidsgegevens, GPS-routes of beide. Kies een map om ze op te slaan.</string>
+    <string name="workout_bulk_export_all">Alle beschikbare trainingen</string>
+    <string name="workout_bulk_export_zip">GPX-bestanden opslaan als ZIP</string>
+    <string name="workout_bulk_export_result">Opgeslagen: %1$d · Overgeslagen: %2$d · Mislukt: %3$d</string>
 </resources>

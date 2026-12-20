@@ -4498,4 +4498,13 @@
     <string name="workout_figure_second_half">Вторая половина</string>
     <string name="workout_figure_decoupling">Расхождение</string>
     <string name="workout_figure_sweat">Потеря пота</string>
+    <string name="workout_export_with_route">%1$s · С маршрутом GPS</string>
+    <string name="workout_export_without_route">%1$s · Без маршрута GPS</string>
+    <string name="workout_export_choose_folder">Выбрать папку</string>
+    <string name="workout_export_local_folder">Выберите папку во внутренней памяти или на SD-карте.</string>
+    <string name="workout_bulk_export_title">Экспорт файлов тренировок</string>
+    <string name="workout_bulk_export_body">Выберите тренировки из этого списка или всю доступную историю. Формат определяет, будут ли в файлах сведения о здоровье, маршруты GPS или и то и другое. Выберите папку для сохранения.</string>
+    <string name="workout_bulk_export_all">Вся доступная история тренировок</string>
+    <string name="workout_bulk_export_zip">Сохранить файлы GPX в ZIP</string>
+    <string name="workout_bulk_export_result">Сохранено: %1$d · Пропущено: %2$d · Ошибок: %3$d</string>
 </resources>

@@ -68,6 +68,14 @@ class ActivityWorkoutFitFileTest {
     }
 
     @Test
+    fun `bulk export skips a private route only for a format that includes GPS`() {
+        val hidden = workout(ExerciseRouteData(status = ExerciseRouteStatus.CONSENT_REQUIRED))
+        assertThat(WorkoutFileFormat.entries.filter { it.supports(hidden) })
+            .containsExactly(WorkoutFileFormat.FIT, WorkoutFileFormat.CSV, WorkoutFileFormat.TCX)
+        assertThat(WorkoutFileFormat.entries.all { it.supports(workout(route)) }).isTrue()
+    }
+
+    @Test
     fun `an id no workout has gives no file`() = runTest {
         coEvery { activityRepository.loadWorkout("gone") } returns null
 

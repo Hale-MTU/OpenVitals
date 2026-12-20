@@ -4390,4 +4390,13 @@
     <string name="workout_figure_second_half">后半程</string>
     <string name="workout_figure_decoupling">解耦</string>
     <string name="workout_figure_sweat">出汗量</string>
+    <string name="workout_export_with_route">%1$s · 包含 GPS 路线</string>
+    <string name="workout_export_without_route">%1$s · 不含 GPS 路线</string>
+    <string name="workout_export_choose_folder">选择文件夹</string>
+    <string name="workout_export_local_folder">请选择内部存储空间或 SD 卡上的文件夹。</string>
+    <string name="workout_bulk_export_title">导出锻炼文件</string>
+    <string name="workout_bulk_export_body">可选择此视图中的锻炼或全部可用历史记录。格式决定文件是否包含健康数据、GPS 路线或两者。请选择保存文件夹。</string>
+    <string name="workout_bulk_export_all">全部可用锻炼历史记录</string>
+    <string name="workout_bulk_export_zip">将 GPX 文件保存到 ZIP</string>
+    <string name="workout_bulk_export_result">已保存：%1$d · 已跳过：%2$d · 失败：%3$d</string>
 </resources>

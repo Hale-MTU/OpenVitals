@@ -4403,4 +4403,13 @@
     <string name="workout_figure_second_half">Zweite Hälfte</string>
     <string name="workout_figure_decoupling">Entkopplung</string>
     <string name="workout_figure_sweat">Schweißverlust</string>
+    <string name="workout_export_with_route">%1$s · Mit GPS-Route</string>
+    <string name="workout_export_without_route">%1$s · Ohne GPS-Route</string>
+    <string name="workout_export_choose_folder">Ordner auswählen</string>
+    <string name="workout_export_local_folder">Wähle einen Ordner im internen Speicher oder auf einer SD-Karte aus.</string>
+    <string name="workout_bulk_export_title">Trainingsdateien exportieren</string>
+    <string name="workout_bulk_export_body">Wähle Trainings aus dieser Ansicht oder den gesamten verfügbaren Verlauf. Das Format bestimmt, ob Gesundheitsdaten, GPS-Routen oder beides gespeichert werden. Wähle den Zielordner.</string>
+    <string name="workout_bulk_export_all">Gesamter verfügbarer Trainingsverlauf</string>
+    <string name="workout_bulk_export_zip">GPX-Dateien als ZIP speichern</string>
+    <string name="workout_bulk_export_result">Gespeichert: %1$d · Übersprungen: %2$d · Fehlgeschlagen: %3$d</string>
 </resources>

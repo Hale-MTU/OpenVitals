@@ -4497,4 +4497,13 @@
     <string name="workout_figure_second_half">Druga połowa</string>
     <string name="workout_figure_decoupling">Rozprzężenie</string>
     <string name="workout_figure_sweat">Utrata potu</string>
+    <string name="workout_export_with_route">%1$s · Z trasą GPS</string>
+    <string name="workout_export_without_route">%1$s · Bez trasy GPS</string>
+    <string name="workout_export_choose_folder">Wybierz folder</string>
+    <string name="workout_export_local_folder">Wybierz folder w pamięci wewnętrznej lub na karcie SD.</string>
+    <string name="workout_bulk_export_title">Eksportuj pliki treningów</string>
+    <string name="workout_bulk_export_body">Wybierz treningi z tego widoku lub całą dostępną historię. Format określa, czy pliki zawierają dane zdrowotne, trasy GPS czy oba rodzaje danych. Wybierz folder docelowy.</string>
+    <string name="workout_bulk_export_all">Cała dostępna historia treningów</string>
+    <string name="workout_bulk_export_zip">Zapisz pliki GPX w ZIP</string>
+    <string name="workout_bulk_export_result">Zapisano: %1$d · Pominięto: %2$d · Niepowodzenia: %3$d</string>
 </resources>

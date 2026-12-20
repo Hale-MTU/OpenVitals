@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.withContext
+import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
 import tech.mmarca.healthcalculations.model.withSampleBackfilledMetrics
 import tech.mmarca.openvitals.core.performance.DispatcherProvider
@@ -23,27 +24,31 @@ internal class ActivityWorkoutFitFile @Inject constructor(
     private val heartRepository: HeartRepository,
     private val dispatchers: DispatcherProvider,
 ) {
+    suspend fun series(workout: ExerciseData) = ActivityWorkoutSeries(
+        heartRate = heartRepository.loadHeartRateSamples(workout.startTime, workout.endTime),
+        speed = activityRepository.loadSpeedSamples(workout.startTime, workout.endTime),
+        cadence = activityRepository.loadActivityCadenceSamples(workout.startTime, workout.endTime),
+        power = activityRepository.loadPowerSamples(workout.startTime, workout.endTime),
+    )
+
     /**
      * The file's bytes, or null when no recorded workout has this id. [withRoute] adds the GPS
      * track when the workout has one that may be read; otherwise the file is the routeless one.
      */
     suspend fun bytes(sessionId: String, withRoute: Boolean): ByteArray? {
         val workout = activityRepository.loadWorkout(sessionId) ?: return null
-        val heartRate = heartRepository.loadHeartRateSamples(workout.startTime, workout.endTime)
-        val speed = activityRepository.loadSpeedSamples(workout.startTime, workout.endTime)
-        val cadence = activityRepository.loadActivityCadenceSamples(workout.startTime, workout.endTime)
-        val power = activityRepository.loadPowerSamples(workout.startTime, workout.endTime)
+        val series = series(workout)
         return withContext(dispatchers.default) {
             val backfilled = workout.withSampleBackfilledMetrics(
-                heartRateSamples = heartRate,
-                speedSamples = speed,
-                cadenceSamples = cadence,
+                heartRateSamples = series.heartRate,
+                speedSamples = series.speed,
+                cadenceSamples = series.cadence,
             )
             val hasRoute = backfilled.route.status == ExerciseRouteStatus.DATA && backfilled.route.points.isNotEmpty()
             ByteArrayOutputStream().also { output ->
                 writeActivityWorkoutExport(
                     workout = backfilled,
-                    series = ActivityWorkoutSeries(heartRate, speed, cadence, power),
+                    series = series,
                     format = if (withRoute && hasRoute) ActivityWorkoutExportFormat.FIT_WITH_ROUTE else ActivityWorkoutExportFormat.FIT,
                     output = output,
                 )

@@ -4474,4 +4474,13 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="workout_figure_second_half">Segunda metade</string>
     <string name="workout_figure_decoupling">Desacoplamento</string>
     <string name="workout_figure_sweat">Perda de suor</string>
+    <string name="workout_export_with_route">%1$s · Con ruta GPS</string>
+    <string name="workout_export_without_route">%1$s · Sen ruta GPS</string>
+    <string name="workout_export_choose_folder">Escoller cartafol</string>
+    <string name="workout_export_local_folder">Escolle un cartafol no almacenamento interno ou nunha tarxeta SD.</string>
+    <string name="workout_bulk_export_title">Exportar ficheiros de adestramentos</string>
+    <string name="workout_bulk_export_body">Selecciona adestramentos desta vista ou todo o historial dispoñible. O formato determina se os ficheiros inclúen datos de saúde, rutas GPS ou ambos. Escolle o cartafol de destino.</string>
+    <string name="workout_bulk_export_all">Todo o historial de adestramentos dispoñible</string>
+    <string name="workout_bulk_export_zip">Gardar os GPX nun ZIP</string>
+    <string name="workout_bulk_export_result">Gardados: %1$d · Omitidos: %2$d · Fallidos: %3$d</string>
 </resources>

@@ -3677,4 +3677,13 @@
     <string name="workout_figure_second_half">Δεύτερο μισό</string>
     <string name="workout_figure_decoupling">Αποσύζευξη</string>
     <string name="workout_figure_sweat">Απώλεια ιδρώτα</string>
+    <string name="workout_export_with_route">%1$s · Με διαδρομή GPS</string>
+    <string name="workout_export_without_route">%1$s · Χωρίς διαδρομή GPS</string>
+    <string name="workout_export_choose_folder">Επιλογή φακέλου</string>
+    <string name="workout_export_local_folder">Επιλέξτε φάκελο στον εσωτερικό χώρο αποθήκευσης ή σε κάρτα SD.</string>
+    <string name="workout_bulk_export_title">Εξαγωγή αρχείων προπόνησης</string>
+    <string name="workout_bulk_export_body">Επιλέξτε προπονήσεις από αυτήν την προβολή ή όλο το διαθέσιμο ιστορικό. Η μορφή καθορίζει αν τα αρχεία περιέχουν δεδομένα υγείας, διαδρομές GPS ή και τα δύο. Επιλέξτε φάκελο αποθήκευσης.</string>
+    <string name="workout_bulk_export_all">Όλο το διαθέσιμο ιστορικό προπονήσεων</string>
+    <string name="workout_bulk_export_zip">Αποθήκευση αρχείων GPX σε ZIP</string>
+    <string name="workout_bulk_export_result">Αποθηκεύτηκαν: %1$d · Παραλείφθηκαν: %2$d · Απέτυχαν: %3$d</string>
 </resources>
