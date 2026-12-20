@@ -2165,6 +2165,7 @@ class ActivityEntryViewModelTest {
             coEvery { repo.loadWorkout(any()) } answers {
                 if (loadWorkoutFailure != null) throw loadWorkoutFailure else workout
             }
+            coEvery { repo.workoutIds(any(), workout?.clientRecordId) } answers { listOf(firstArg<String>()) }
             coEvery { repo.loadWorkoutForEdit(any()) } answers {
                 if (loadWorkoutFailure != null) throw loadWorkoutFailure else workout
             }

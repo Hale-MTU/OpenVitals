@@ -112,6 +112,7 @@ data class ActivityWriteRequest(
      * total in this request is a decision, as for a new entry.
      */
     val editedMetrics: Set<ActivityFormMetric>? = null,
+    val recordingSessionClientId: String? = null,
 ) {
     /** This request with every total the user did not change taken from [own]. */
     fun keepingUntouchedMetrics(own: OwnActivityMetrics): ActivityWriteRequest {

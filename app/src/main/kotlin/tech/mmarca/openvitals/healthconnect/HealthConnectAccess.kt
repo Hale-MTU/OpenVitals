@@ -2,6 +2,9 @@ package tech.mmarca.openvitals.healthconnect
 
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.records.Record
+import java.time.Instant
+import kotlin.reflect.KClass
 import dagger.hilt.android.qualifiers.ApplicationContext
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
@@ -11,6 +14,7 @@ import tech.mmarca.openvitals.data.mirror.aggregate.MirrorAggregates
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
 import tech.mmarca.openvitals.data.mirror.aggregate.MirrorHeartRateMinutes
 import tech.mmarca.openvitals.data.mirror.db.HealthMirrorDatabase
+import tech.mmarca.openvitals.data.mirror.db.MirrorRecordDao
 import tech.mmarca.openvitals.data.mirror.read.MirrorHealthConnectClient
 import tech.mmarca.openvitals.data.mirror.read.MirrorMedicalRecordsClient
 import tech.mmarca.openvitals.data.mirror.sync.MirrorMedicalPull
@@ -54,6 +58,40 @@ class HealthConnectAccess @Inject constructor(
     )
 
     private val mirrorStates = mirrorDatabase.stateDao()
+    private val mirrorRecords = mirrorDatabase.recordDao()
+
+    /** A pending workout can change IDs after the recorder saved its markers. */
+    internal suspend fun workoutIds(id: String, clientId: String?): List<String> {
+        val type = MirrorRecordType.ExerciseSession.code
+        val row = mirrorRecords.keyByAnyId(id) ?: clientId?.let { client ->
+            // A rebuild can drop the old local alias before a failed save is retried.
+            mirrorRecords.keysByClientRecordIds(type, listOf(client)).firstOrNull { it.originPackage == context.packageName }
+        }
+        if (row == null) {
+            // A partial copy cannot establish that a workout was deleted.
+            return if (mirrorStates.typeState(type)?.complete == true) emptyList() else listOf(id)
+        }
+        if (row.type != type || row.originPackage != context.packageName) return listOf(id)
+        return listOfNotNull(row.mirrorId, row.localId, row.clientRecordId).distinct()
+    }
+
+    internal suspend fun coversImports(recordType: KClass<out Record>, start: Instant): Boolean {
+        val type = MirrorRecordType.of(recordType) ?: return false
+        val state = mirrorStates.typeState(type.code) ?: return false
+        return state.complete || state.coveredFromMillis?.let { start.toEpochMilli() >= it } == true
+    }
+
+    /** Include unsent imports, but a refused insert must be eligible for another attempt. */
+    internal suspend fun knownImportedClientRecordIds(
+        recordType: KClass<out Record>, start: Instant, end: Instant, wantedIds: Set<String>,
+    ): Set<String> {
+        val type = MirrorRecordType.of(recordType) ?: return emptySet()
+        return buildSet {
+            for (ids in wantedIds.chunked(MirrorRecordDao.MaxBoundIds)) {
+                addAll(mirrorRecords.importedIds(type.code, context.packageName, ids, start.toEpochMilli(), end.toEpochMilli()))
+            }
+        }
+    }
 
     /** Health Connect's totals, kept bucket by bucket in the local copy. */
     internal val mirrorAggregates = MirrorAggregates(

@@ -17,7 +17,6 @@ import android.annotation.SuppressLint
 import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
@@ -32,11 +31,9 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.core.content.ContextCompat
-import androidx.core.content.edit
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.compose.runtime.Immutable
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.io.File
 import java.nio.charset.StandardCharsets
 import java.time.Duration
 import java.time.Instant
@@ -1633,108 +1630,6 @@ class ActivityRecordingController @Inject constructor(
                 ) == PackageManager.PERMISSION_GRANTED
     }
 }
-
-@Singleton
-class ActivityRecordingStore @Inject constructor(
-    @ApplicationContext context: Context,
-) {
-    private val preferences: SharedPreferences =
-        context.getSharedPreferences(RecordingPreferencesName, Context.MODE_PRIVATE)
-    private val routePointsFile = File(context.filesDir, RecordingRoutePointsFileName)
-    private val finishedSamplesFile = File(context.filesDir, FinishedRecordingSamplesFileName)
-
-    /** The live recording to resume. A finished one is not live: see [restoreFinished]. */
-    fun restore(): ActivityRecordingState =
-        if (preferences.contains(KeyFinishedAt)) ActivityRecordingState() else restoreState()
-
-    /**
-     * Keeps a finished recording until its entry is saved or discarded. Finish used to wipe
-     * the store, and the workout then lived in memory alone. A process killed before Save,
-     * on the way to the Health Connect permission screen for one, took the route, the laps
-     * and the heart rate with it.
-     */
-    fun storeFinished(state: ActivityRecordingState, finishedAt: Instant, bleSamples: BleRecordingSampleBuffer) {
-        preferences.storeRecordingMetadata(state)
-        replaceRoutePoints(state.points)
-        if (bleSamples.isEmpty()) finishedSamplesFile.delete() else finishedSamplesFile.writeText(bleSamples.encodeSamples())
-        // Last, so the flag never marks a half-written set.
-        preferences.edit { putLong(KeyFinishedAt, finishedAt.toEpochMilli()) }
-    }
-
-    /** The recording [storeFinished] kept, or null. */
-    fun restoreFinished(): FinishedRecording? {
-        if (!preferences.contains(KeyFinishedAt)) return null
-        val samples = finishedSamplesFile.takeIf { it.exists() }?.readText().orEmpty().decodeSamples()
-        return FinishedRecording(
-            state = restoreState(),
-            finishedAt = Instant.ofEpochMilli(preferences.getLong(KeyFinishedAt, 0L)),
-            bleSamples = samples,
-        )
-    }
-
-    /** Drops a finished recording. A live one is left alone. */
-    fun clearFinished() {
-        if (preferences.contains(KeyFinishedAt)) clear()
-    }
-
-    private fun restoreState(): ActivityRecordingState {
-        val restored = preferences.restoreRecordingState()
-        val filePoints = routePointsFile
-            .takeIf { it.exists() }
-            ?.readText()
-            .orEmpty()
-            .decodeRoutePoints()
-        return if (filePoints.isNotEmpty()) {
-            restored.copy(points = filePoints)
-        } else {
-            restored
-        }
-    }
-
-    fun storeMetadata(state: ActivityRecordingState) {
-        if (state.status == ActivityRecordingStatus.IDLE) {
-            clear()
-        } else {
-            // A new recording replaces a finished one that was never saved.
-            if (preferences.contains(KeyFinishedAt)) {
-                preferences.edit { remove(KeyFinishedAt) }
-                finishedSamplesFile.delete()
-            }
-            preferences.storeRecordingMetadata(state)
-        }
-    }
-
-    fun replaceRoutePoints(points: List<ExerciseRoutePoint>) {
-        if (points.isEmpty()) {
-            routePointsFile.delete()
-        } else {
-            routePointsFile.writeText(points.encodeRoutePoints())
-        }
-        preferences.edit {
-            putString(KeyPoints, points.encodeRoutePoints())
-        }
-    }
-
-    fun appendRoutePoint(point: ExerciseRoutePoint) {
-        routePointsFile.parentFile?.mkdirs()
-        routePointsFile.appendText(point.encodeRoutePoint() + "\n")
-    }
-
-    fun clear() {
-        preferences.edit {
-            clear()
-        }
-        routePointsFile.delete()
-        finishedSamplesFile.delete()
-    }
-}
-
-/** What [ActivityRecordingStore.storeFinished] kept: the last live state, when it ended, and its samples. */
-class FinishedRecording(
-    val state: ActivityRecordingState,
-    val finishedAt: Instant,
-    val bleSamples: BleRecordingSampleBuffer,
-)
 
 internal fun ActivityEntryType.recordingKind(): ActivityRecordingKind =
     when {

@@ -10,6 +10,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import tech.mmarca.openvitals.data.repository.preserveWorkoutExtras
 import androidx.health.connect.client.records.Record
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
 import kotlin.reflect.KClass
@@ -161,7 +163,9 @@ class MirrorSync @Inject internal constructor(
 
     /** Forgets the copy and fills it again from Health Connect. */
     suspend fun rebuild() {
-        engine.reset()
+        withContext(Dispatchers.IO) {
+            engine.reset { context.preserveWorkoutExtras(recordDao) }
+        }
         changed()
         pullSoon()
     }

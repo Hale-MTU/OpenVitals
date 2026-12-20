@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.features.manualentry.activity
 
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
+import tech.mmarca.openvitals.data.repository.contract.UnitPreferences
 import tech.mmarca.openvitals.domain.preferences.UnitQuantity
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 
@@ -20,4 +21,12 @@ data class ActivityEntryUnits(
         fun uniform(unitSystem: UnitSystem): ActivityEntryUnits =
             ActivityEntryUnits(distance = unitSystem, elevation = unitSystem)
     }
+}
+
+internal fun UnitPreferences?.recordingUnits(): ActivityEntryUnits {
+    val system = this?.unitSystem ?: UnitSystem.METRIC
+    return ActivityEntryUnits(
+        distance = this?.unitOverride(UnitQuantity.DISTANCE) ?: system,
+        elevation = this?.unitOverride(UnitQuantity.ELEVATION) ?: system,
+    )
 }

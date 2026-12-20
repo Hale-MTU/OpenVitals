@@ -93,6 +93,18 @@ internal fun ActivityEntryCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (state.needsSavedWorkout) {
+                Text(stringResource(R.string.activity_workout_export_saved))
+                Text(stringResource(R.string.activity_entry_recording_markers_title))
+                state.entryError?.let { FieldErrorText(activityEntryErrorText(it, state.detailError)) }
+                OpenVitalsButton(onClick = onAddEntry, enabled = !state.isSavingEntry, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.action_save))
+                }
+                OpenVitalsOutlinedButton(onClick = onDiscardRecordingDraft, enabled = !state.isSavingEntry, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.action_discard))
+                }
+                return@Column
+            }
             ActivityEntryHeader(state = state, onRequestWritePermission = onRequestWritePermission)
 
             if (!isEditMode) {

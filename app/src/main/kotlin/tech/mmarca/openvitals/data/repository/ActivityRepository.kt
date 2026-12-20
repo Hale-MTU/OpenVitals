@@ -332,6 +332,8 @@ class ActivityRepositoryImpl @Inject constructor(
     private fun ExerciseData.withPreferredDistance(): ExerciseData =
         if (sessionDistancePreferences?.preferRouteDistance == true) withRouteDistance() else this
 
+    override suspend fun workoutIds(id: String, clientId: String?): List<String> = hc.workoutIds(id, clientId)
+
     override suspend fun loadWorkout(id: String): ExerciseData? {
         val granted = grantedPermissionsIfAvailable()
         if (readExercisePermission !in granted) {
@@ -637,8 +639,11 @@ class ActivityRepositoryImpl @Inject constructor(
             Log.w(TAG, "Skipping deleteActivityEntry missingCount=1")
             throw SecurityException("Missing Health Connect activity write permission.")
         }
+        val ids = workoutIds(id)
         hc.deleteActivityEntry(id)
-        markerRepository?.deleteMarkersForActivity(id)
-        coMapsNavigationRepository?.deleteSamples(id)
+        for (key in ids.ifEmpty { listOf(id) }) {
+            markerRepository?.deleteMarkersForActivity(key)
+            coMapsNavigationRepository?.deleteSamples(key)
+        }
     }
 }

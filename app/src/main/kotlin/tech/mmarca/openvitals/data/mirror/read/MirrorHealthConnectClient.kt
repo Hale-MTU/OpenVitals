@@ -187,7 +187,7 @@ internal class MirrorHealthConnectClient(
         if (existing != null) {
             if (record.metadata.clientRecordVersion < existing.clientRecordVersion) return existing.mirrorId
             leave(existing.type, existing.startMillis, existing.endMillis, existing.syncState, existing.lastModifiedMillis)
-            store(encoded.toRow(existing.mirrorId, existing.hcId))
+            store(encoded.toRow(existing.mirrorId, existing.hcId).copyRow(localId = existing.localId))
             return existing.mirrorId
         }
         val mirrorId = UUID.randomUUID().toString()
@@ -207,7 +207,7 @@ internal class MirrorHealthConnectClient(
         // A record not yet in Health Connect keeps the client id it will be inserted under.
         val clientId = record.metadata.clientRecordId ?: existing.clientRecordId.takeIf { existing.hcId == null }
         leave(existing.type, existing.startMillis, existing.endMillis, existing.syncState, existing.lastModifiedMillis)
-        store(encoded.toRow(existing.mirrorId, existing.hcId).copyRow(clientRecordId = clientId))
+        store(encoded.toRow(existing.mirrorId, existing.hcId).copyRow(clientRecordId = clientId, localId = existing.localId))
     }
 
     /** The rows leave the copy now; Health Connect is told by the outbox. */

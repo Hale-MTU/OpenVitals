@@ -80,6 +80,23 @@ class ActivityEntryWriteTest {
     }
 
     @Test
+    fun `a recording retry replaces its metrics without sweeping their new IDs`() = onTheTestClock {
+        val client = client()
+        val reader = reader(client)
+        val request = request(
+            T10_00, T11_00, distanceMeters = 5_000.0, steps = 6_000, heartRate = listOf(T10_40 to 150L),
+        ).copy(recordingSessionClientId = "openvitals_activity_0_retry")
+        reader.writeActivityEntry(request)
+        val id = client.sessionIdAt(T10_00)
+        reader.updateActivityEntry(id, request.copy(title = "Morning run"))
+
+        assertThat(client.all(ExerciseSessionRecord::class).single().title).isEqualTo("Morning run")
+        assertThat(client.all(DistanceRecord::class).single().distance.inMeters).isEqualTo(5_000.0)
+        assertThat(client.all(StepsRecord::class).single().count).isEqualTo(6_000L)
+        assertThat(client.all(HeartRateRecord::class).single().samples.single().beatsPerMinute).isEqualTo(150L)
+    }
+
+    @Test
     fun `editing a workout keeps the metrics of one that starts inside its window`() = onTheTestClock {
         val client = client()
         val reader = reader(client)

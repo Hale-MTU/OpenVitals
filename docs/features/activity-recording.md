@@ -10,7 +10,7 @@ OpenVitals can record activities locally, review the result, and then save the a
 
 ## GPS Activity
 
-GPS recording is for route-backed activities such as walking, running, or cycling. The recording flow can track location points, distance, elevation, moving time, pauses, and route preview data. When the activity is finished, the user reviews the draft before saving it to Health Connect.
+GPS recording is for route-backed activities such as walking, running, or cycling. The recording flow can track location points, distance, elevation, moving time, pauses, and route preview data. When the activity is finished, the user reviews the draft before saving it to Health Connect. The finished recording is kept until it is saved or discarded, and its save sets the workout's id aside before it writes. A save cut short (the app closed, the markers not stored) and tried again writes the same workout and records, not a second set. Once the workout is in, a retry updates it, and Discard drops only what was not stored yet. A workout deleted in the meantime is not written again. Leaving the form during a save does not stop it: opening the form again waits for that save.
 
 The recording flow supports:
 
