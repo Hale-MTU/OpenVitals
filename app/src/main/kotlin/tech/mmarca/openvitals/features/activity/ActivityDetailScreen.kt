@@ -568,6 +568,8 @@ internal fun ActivityDetailContent(
         item {
             RouteCard(
                 route = workout.route,
+                sessionStart = workout.startTime,
+                speedSamples = speedSamples,
                 unitFormatter = unitFormatter,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
                 onOpenRouteInMap = onOpenRouteInMap,

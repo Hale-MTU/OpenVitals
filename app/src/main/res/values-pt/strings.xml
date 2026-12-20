@@ -240,6 +240,7 @@
     <string name="activity_entry_recording_failed">Não foi possível gravar a atividade: %1$s</string>
     <string name="activity_entry_write_failed">Não foi possível escrever o registo de atividade: %1$s</string>
     <string name="activity_route_open_in_map">Abrir rota na aplicação de mapas</string>
+    <string name="activity_route_explore">Explorar percurso</string>
     <string name="activity_route_export_gpx">Guardar GPX</string>
     <string name="activity_route_export_kmz">Guardar KMZ</string>
     <string name="activity_route_export_saved">Rota guardada.</string>

@@ -69,6 +69,7 @@ internal fun MapsforgeRouteMap(
     currentPoint: ExerciseRoutePoint?,
     showRecenterControl: Boolean,
     plannedRoute: CoMapsRoutePolyline? = null,
+    selectedPoint: ExerciseRoutePoint? = null,
     modifier: Modifier = Modifier,
 ) {
     // Walk the point buffer once per route revision on a worker dispatcher.
@@ -99,6 +100,7 @@ internal fun MapsforgeRouteMap(
         RoutePreview(
             points = points,
             routeBreakIndexes = routeBreakIndexes,
+            selectedPoint = selectedPoint,
             modifier = modifier,
         )
         return
@@ -140,6 +142,7 @@ internal fun MapsforgeRouteMap(
                     points = points,
                     routeBreakIndexes = routeBreakIndexes,
                     currentPoint = currentPoint,
+                    selectedPoint = selectedPoint,
                     plannedRoute = plannedRouteDisplay,
                     headingDegrees = headingDegrees,
                 )
@@ -209,10 +212,11 @@ private class MapsforgeRouteMapRenderState {
         points: List<ExerciseRoutePoint>,
         routeBreakIndexes: List<Int>,
         currentPoint: ExerciseRoutePoint?,
+        selectedPoint: ExerciseRoutePoint?,
         plannedRoute: MapsforgePlannedRoute? = null,
         headingDegrees: Float? = null,
     ) {
-        updateRouteLayers(mapView, points, routeBreakIndexes, currentPoint, plannedRoute, headingDegrees)
+        updateRouteLayers(mapView, points, routeBreakIndexes, selectedPoint ?: currentPoint, plannedRoute, headingDegrees)
         updateCamera(map, points, currentPoint)
     }
 

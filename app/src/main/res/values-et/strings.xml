@@ -240,6 +240,7 @@
     <string name="activity_entry_recording_failed">Treeningut ei õnnestunud salvestada: %1$s</string>
     <string name="activity_entry_write_failed">Treeningu kirjet ei õnnestunud kirjutada: %1$s</string>
     <string name="activity_route_open_in_map">Ava marsruut kaardirakenduses</string>
+    <string name="activity_route_explore">Uuri marsruuti</string>
     <string name="activity_route_export_gpx">Salvesta GPX</string>
     <string name="activity_route_export_kmz">Salvesta KMZ</string>
     <string name="activity_route_export_saved">Marsruut salvestatud.</string>

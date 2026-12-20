@@ -1,11 +1,15 @@
 package tech.mmarca.openvitals.features.activity
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
@@ -17,35 +21,45 @@ internal fun RoutePreview(
     points: List<ExerciseRoutePoint>,
     routeBreakIndexes: List<Int> = emptyList(),
     modifier: Modifier = Modifier,
+    selectedPoint: ExerciseRoutePoint? = null,
 ) {
     val routeGeometry = remember(points, routeBreakIndexes) {
         points.toRoutePreviewGeometry(routeBreakIndexes)
     }
+    Box(modifier) {
+        RouteTrack(routeGeometry)
+        if (selectedPoint != null) {
+            val ring = MaterialTheme.colorScheme.surface
+            val dot = MaterialTheme.colorScheme.onSurface
+            Canvas(Modifier.matchParentSize()) {
+                val center = routeGeometry.project(selectedPoint, size, PreviewPadding.toPx())
+                drawCircle(ring, SelectionRadius.toPx(), center)
+                drawCircle(dot, MarkerRadius.toPx(), center)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RouteTrack(routeGeometry: RoutePreviewGeometry) {
     val routeColor = WorkoutColor
     val startColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
     val endColor = androidx.compose.material3.MaterialTheme.colorScheme.tertiary
     val backgroundColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
     val borderColor = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
 
-    Canvas(modifier = modifier) {
+    Canvas(Modifier.fillMaxSize()) {
         val corner = 10.dp.toPx()
         drawRoundRect(
             color = backgroundColor,
             cornerRadius = CornerRadius(corner, corner),
         )
 
-        val padding = 18.dp.toPx()
-        val drawWidth = size.width - padding * 2
-        val drawHeight = size.height - padding * 2
-        if (drawWidth <= 0f || drawHeight <= 0f || routeGeometry.points.isEmpty()) return@Canvas
-
-        fun project(point: ExerciseRoutePoint): Offset {
-            val x = padding + (((point.longitude - routeGeometry.minLongitude) / routeGeometry.longitudeSpan).toFloat() * drawWidth)
-            val y = padding + (((routeGeometry.maxLatitude - point.latitude) / routeGeometry.latitudeSpan).toFloat() * drawHeight)
-            return Offset(x, y)
+        val padding = PreviewPadding.toPx()
+        if (size.minDimension <= padding * 2 || routeGeometry.points.isEmpty()) return@Canvas
+        val projectedSegments = routeGeometry.segments.map { segment ->
+            segment.map { routeGeometry.project(it, size, padding) }
         }
-
-        val projectedSegments = routeGeometry.segments.map { segment -> segment.map(::project) }
         projectedSegments.forEach { projected ->
             projected.zipWithNext().forEach { (start, end) ->
                 drawLine(
@@ -58,7 +72,7 @@ internal fun RoutePreview(
             }
         }
 
-        val markerRadius = 6.dp.toPx()
+        val markerRadius = MarkerRadius.toPx()
         projectedSegments.firstOrNull()?.firstOrNull()?.let { start ->
             drawCircle(color = startColor, radius = markerRadius, center = start)
         }
@@ -72,6 +86,16 @@ internal fun RoutePreview(
         )
     }
 }
+
+private val PreviewPadding = 18.dp
+private val MarkerRadius = 6.dp
+private val SelectionRadius = 9.dp
+
+private fun RoutePreviewGeometry.project(point: ExerciseRoutePoint, size: Size, padding: Float): Offset =
+    Offset(
+        padding + ((point.longitude - minLongitude) / longitudeSpan).toFloat() * (size.width - padding * 2),
+        padding + ((maxLatitude - point.latitude) / latitudeSpan).toFloat() * (size.height - padding * 2),
+    )
 
 private data class RoutePreviewGeometry(
     val points: List<ExerciseRoutePoint>,

@@ -95,6 +95,7 @@ internal fun OfflineRouteMapOrPreview(
     currentPoint: ExerciseRoutePoint? = null,
     showRecenterControl: Boolean = false,
     plannedRoute: CoMapsRoutePolyline? = null,
+    selectedPoint: ExerciseRoutePoint? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -106,11 +107,12 @@ internal fun OfflineRouteMapOrPreview(
     }
     val mapState by repository.state.collectAsStateWithLifecycle()
     val activeFormat = mapState.activeFormat
-    val activeMapPacks = mapState.activeMapPacks.filter { it.file.exists() }
+    val activeMapPacks = remember(mapState) { mapState.activeMapPacks.filter { it.file.exists() } }
 
     if (activeFormat != null && activeMapPacks.isNotEmpty()) {
         when (activeFormat) {
             OfflineMapPackFormat.PMTILES -> MapLibreRouteMap(
+                selectedPoint = selectedPoint,
                 mapPacks = activeMapPacks,
                 points = points,
                 routeBreakIndexes = routeBreakIndexes,
@@ -120,6 +122,7 @@ internal fun OfflineRouteMapOrPreview(
                 modifier = modifier,
             )
             OfflineMapPackFormat.MAPSFORGE -> MapsforgeRouteMap(
+                selectedPoint = selectedPoint,
                 mapPacks = activeMapPacks,
                 points = points,
                 routeBreakIndexes = routeBreakIndexes,
@@ -133,6 +136,7 @@ internal fun OfflineRouteMapOrPreview(
         RoutePreview(
             points = points,
             routeBreakIndexes = routeBreakIndexes,
+            selectedPoint = selectedPoint,
             modifier = modifier,
         )
     }
@@ -146,6 +150,7 @@ private fun MapLibreRouteMap(
     currentPoint: ExerciseRoutePoint?,
     showRecenterControl: Boolean,
     plannedRoute: CoMapsRoutePolyline?,
+    selectedPoint: ExerciseRoutePoint?,
     modifier: Modifier = Modifier,
 ) {
     // The conversion walks six figures of points. Once per revision, off the UI thread.
@@ -199,6 +204,7 @@ private fun MapLibreRouteMap(
                     routeBreakIndexes = routeBreakIndexes,
                     currentPoint = currentPoint,
                     plannedRouteDisplay = plannedRouteDisplay,
+                    selectedPoint = selectedPoint,
                     headingDegrees = headingDegrees,
                 )
             }
@@ -240,6 +246,7 @@ private fun MapLibreRouteMap(
                         routeBreakIndexes = routeBreakIndexes,
                         currentPoint = currentPoint,
                         plannedRouteDisplay = plannedRouteDisplay,
+                        selectedPoint = selectedPoint,
                         headingDegrees = headingDegrees,
                     )
                 }
@@ -322,7 +329,9 @@ private class OfflineRouteMapRenderState {
         currentPoint: ExerciseRoutePoint?,
         plannedRouteDisplay: PlannedRouteDisplay,
         headingDegrees: Float?,
+        selectedPoint: ExerciseRoutePoint?,
     ) {
+        val marker = selectedPoint ?: currentPoint
         val styleKey = mapPacks.joinToString(separator = "|") { pack -> "${pack.id}:${pack.path}" }
         if (loadedStyleKey != styleKey) {
             loadedStyleKey = styleKey
@@ -330,12 +339,12 @@ private class OfflineRouteMapRenderState {
             val styleJson = context.offlineMapStyleJson(mapPacks)
             writtenPlannedRouteDisplay = null
             map.setStyle(Style.Builder().fromJson(styleJson)) { style ->
-                updateStyle(style, points, routeBreakIndexes, currentPoint, plannedRouteDisplay, headingDegrees)
+                updateStyle(style, points, routeBreakIndexes, marker, plannedRouteDisplay, headingDegrees)
                 updateCamera(map, points, currentPoint)
             }
         } else {
             map.getStyle { style ->
-                updateStyle(style, points, routeBreakIndexes, currentPoint, plannedRouteDisplay, headingDegrees)
+                updateStyle(style, points, routeBreakIndexes, marker, plannedRouteDisplay, headingDegrees)
                 updateCamera(map, points, currentPoint)
             }
         }

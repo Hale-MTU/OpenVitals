@@ -241,6 +241,7 @@
     <string name="activity_entry_recording_failed">Impossible d\'enregistrer l\'activité : %1$s</string>
     <string name="activity_entry_write_failed">Impossible d\'écrire l\'entrée d\'activité : %1$s</string>
     <string name="activity_route_open_in_map">Ouvrir l\'itinéraire dans une app de cartes</string>
+    <string name="activity_route_explore">Explorer le parcours</string>
     <string name="activity_route_export_gpx">Enregistrer en GPX</string>
     <string name="activity_route_export_kmz">Enregistrer en KMZ</string>
     <string name="activity_route_export_saved">Itinéraire enregistré.</string>

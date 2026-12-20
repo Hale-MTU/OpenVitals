@@ -239,6 +239,7 @@
     <string name="activity_entry_recording_failed">No se pudo grabar la actividad: %1$s</string>
     <string name="activity_entry_write_failed">No se pudo escribir la entrada de actividad: %1$s</string>
     <string name="activity_route_open_in_map">Abrir ruta en una app de mapas</string>
+    <string name="activity_route_explore">Explorar ruta</string>
     <string name="activity_route_export_gpx">Guardar GPX</string>
     <string name="activity_route_export_kmz">Guardar KMZ</string>
     <string name="activity_route_export_saved">Ruta guardada.</string>

@@ -241,6 +241,7 @@
     <string name="activity_entry_recording_failed">无法记录活动：%1$s</string>
     <string name="activity_entry_write_failed">无法写入活动记录：%1$s</string>
     <string name="activity_route_open_in_map">在地图应用中打开路线</string>
+    <string name="activity_route_explore">探索路线</string>
     <string name="activity_route_export_gpx">保存 GPX</string>
     <string name="activity_route_export_kmz">保存 KMZ</string>
     <string name="activity_route_export_saved">路线已保存。</string>

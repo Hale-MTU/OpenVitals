@@ -336,6 +336,7 @@
     <string name="activity_entry_recording_failed">Kan activiteit niet opnemen: %1$s</string>
     <string name="activity_entry_write_failed">Kan activiteitsinvoer niet wegschrijven: %1$s</string>
     <string name="activity_route_open_in_map">Route openen in kaart-app</string>
+    <string name="activity_route_explore">Route verkennen</string>
     <string name="activity_route_export_gpx">GPX opslaan</string>
     <string name="activity_route_export_kmz">KMZ opslaan</string>
     <string name="activity_route_export_saved">Route opgeslagen.</string>

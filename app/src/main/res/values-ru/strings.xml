@@ -312,6 +312,7 @@
     <string name="activity_entry_recording_failed">Не удалось записать активность: %1$s</string>
     <string name="activity_entry_write_failed">Не удалось сохранить запись активности: %1$s</string>
     <string name="activity_route_open_in_map">Открыть маршрут в картографическом приложении</string>
+    <string name="activity_route_explore">Изучить маршрут</string>
     <string name="activity_route_export_gpx">Сохранить GPX</string>
     <string name="activity_route_export_kmz">Сохранить KMZ</string>
     <string name="activity_route_export_saved">Маршрут сохранён.</string>

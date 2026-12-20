@@ -300,6 +300,7 @@
     <string name="activity_entry_recording_failed">アクティビティを記録できませんでした: %1$s</string>
     <string name="activity_entry_write_failed">アクティビティの記録を書き込めませんでした: %1$s</string>
     <string name="activity_route_open_in_map">地図アプリでルートを開く</string>
+    <string name="activity_route_explore">ルートを詳しく見る</string>
     <string name="activity_route_export_gpx">GPX を保存</string>
     <string name="activity_route_export_kmz">KMZ を保存</string>
     <string name="activity_route_export_saved">ルートを保存しました。</string>
