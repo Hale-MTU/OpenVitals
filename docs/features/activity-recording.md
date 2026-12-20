@@ -15,7 +15,9 @@ GPS recording is for route-backed activities such as walking, running, or cyclin
 The recording flow supports:
 
 - Start, pause, resume, finish, and discard.
-- A persistent recording notification.
+- A persistent recording notification. When Android hides sensitive lock-screen
+  content, it shows only the app name and Recording or Paused. With all content
+  visible, the notification keeps its workout details and controls.
 - A configurable recording dashboard.
 - Focus mode for a cleaner in-recording view.
 - A high-contrast outdoor mode for better readability in bright conditions.
