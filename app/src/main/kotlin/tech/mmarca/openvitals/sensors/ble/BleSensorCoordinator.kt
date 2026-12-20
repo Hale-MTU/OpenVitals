@@ -76,6 +76,12 @@ class BleSensorCoordinator @Inject constructor(
         val at: Instant,
     )
 
+    /**
+     * Running cadence from outside Bluetooth GATT, steps a minute: a band showing the phone's
+     * workout through OpenWatch. Used only while no foot pod gives cadence.
+     */
+    private var externalCadence: Pair<Long, Instant>? = null
+
     /** Addresses of the sensors the phone forgot. Each connects once [connectScanCallback] sees it. */
     private val awaitingScan = mutableSetOf<String>()
     private var connectScanCallback: ScanCallback? = null
@@ -140,16 +146,31 @@ class BleSensorCoordinator @Inject constructor(
         }
     }
 
-    /** The external source went away (its session ended): drop it from the metrics. */
+    /**
+     * A running cadence, steps a minute, from an external source at [at]: recorded as the
+     * recording's cadence when no foot pod gives one, as the heart rate is.
+     */
+    fun acceptExternalCadence(stepsPerMinute: Long, at: Instant) = synchronized(stateLock) {
+        externalCadence = stepsPerMinute to at
+        val now = Instant.now()
+        _metrics.value = collectMetrics(now)
+        if (recordingActive && connectionForCapability(BleSensorCapability.RUNNING_SPEED_CADENCE)?.runningAggregator?.current(now) == null) {
+            sampleBuffer = sampleBuffer.withStepsCadenceSample(at, stepsPerMinute)
+        }
+    }
+
+    /** The external source went away (its session ended): drop its heart rate and cadence from the metrics. */
     fun clearExternalHeartRate() = synchronized(stateLock) {
-        if (externalHeartRate == null) return@synchronized
+        if (externalHeartRate == null && externalCadence == null) return@synchronized
         externalHeartRate = null
+        externalCadence = null
         _metrics.value = collectMetrics()
     }
 
     fun stopRecording(): BleRecordingSampleBuffer = synchronized(stateLock) {
         recordingActive = false
         externalHeartRate = null
+        externalCadence = null
         disconnectAll()
         val buffer = sampleBuffer.trimmed()
         sampleBuffer = BleRecordingSampleBuffer()
@@ -513,7 +534,8 @@ class BleSensorCoordinator @Inject constructor(
             cyclingSpeedMetersPerSecond = speedConnection?.cyclingSpeedAggregator?.current(now),
             cyclingDistanceMeters = speedConnection?.cyclingSpeedAggregator?.distanceMeters,
             runningSpeedMetersPerSecond = running?.first,
-            runningCadenceRpm = running?.second,
+            runningCadenceRpm = running?.second
+                ?: externalCadence?.takeIf { Duration.between(it.second, now) <= ExternalHeartRateMaxAge }?.first,
             deviceStatuses = allStatuses,
         )
     }

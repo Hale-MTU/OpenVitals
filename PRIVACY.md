@@ -116,7 +116,8 @@ any part of this can be switched off.
   includes them, and only into that report's PDF. OpenVitals keeps none of them, and needs
   OpenWatch's separate ECG permission for it.
 - While you record an activity, OpenVitals asks OpenWatch to keep the watch streaming and
-  receives its heart rate, which is recorded with the activity like a heart rate strap's.
+  receives its heart rate, which is recorded with the activity like a heart rate strap's, and
+  from a Huawei band that shows the workout its cadence, recorded like a foot pod's.
   The stream stops when the recording ends.
   It also tells OpenWatch, about once a second, where the recording stands: the time, the
   distance, the speed, the climb and, with a calorie goal, the calories, so a Huawei band that

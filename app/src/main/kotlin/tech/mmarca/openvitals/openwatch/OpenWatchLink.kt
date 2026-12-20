@@ -197,13 +197,18 @@ class OpenWatchLink @Inject constructor(
         scope.launch {
             client.liveBatches.collect { batch ->
                 val name = client.devices.value.firstOrNull { it.id == batch.deviceId }?.displayName ?: "OpenWatch"
-                batch.samples.filter { it.type == OpenLinkSampleType.HEART_RATE }.forEach { sample ->
-                    sensors.acceptExternalHeartRate(
-                        sourceId = SOURCE_PREFIX + batch.deviceId,
-                        displayName = name,
-                        bpm = sample.value.toLong(),
-                        at = Instant.ofEpochMilli(sample.atMillis),
-                    )
+                batch.samples.forEach { sample ->
+                    when (sample.type) {
+                        OpenLinkSampleType.HEART_RATE -> sensors.acceptExternalHeartRate(
+                            sourceId = SOURCE_PREFIX + batch.deviceId,
+                            displayName = name,
+                            bpm = sample.value.toLong(),
+                            at = Instant.ofEpochMilli(sample.atMillis),
+                        )
+                        // A band showing the phone's workout: its steps a minute, as a foot pod's.
+                        OpenLinkSampleType.CADENCE -> sensors.acceptExternalCadence(sample.value.toLong(), Instant.ofEpochMilli(sample.atMillis))
+                        else -> Unit
+                    }
                 }
             }
         }
@@ -315,7 +320,7 @@ class OpenWatchLink @Inject constructor(
         client.startRecording(
             OpenLinkRecordingRequest(sessionId = id, exerciseType = key.exerciseType ?: 0, startedAtMillis = startTime.toEpochMilli()),
         )
-        client.subscribeLive(OpenLinkLiveSubscription(sessionId = id, types = setOf(OpenLinkSampleType.HEART_RATE)))
+        client.subscribeLive(OpenLinkLiveSubscription(sessionId = id, types = setOf(OpenLinkSampleType.HEART_RATE, OpenLinkSampleType.CADENCE)))
         Log.i(TAG, "asked OpenWatch to stream for a recording")
     }
 
