@@ -69,6 +69,7 @@ internal fun ActivityDetailScreen(
     val error = state.error
     val workout = state.workout
     val latestWorkout by rememberUpdatedState(workout)
+    val latestRouteGapMeters by rememberUpdatedState(state.routeGapMeters)
     fun showRouteExportFailure() {
         Toast.makeText(
             context,
@@ -85,6 +86,7 @@ internal fun ActivityDetailScreen(
                 workout = currentWorkout,
                 format = format,
                 destination = destination,
+                routeGapMeters = latestRouteGapMeters,
             )
                 .onSuccess {
                     Toast.makeText(
@@ -193,7 +195,11 @@ internal fun ActivityDetailScreen(
     fun shareRoute(format: ActivityRouteExportFormat) {
         val currentWorkout = latestWorkout ?: return
         exportScope.launch {
-            context.shareActivityRoute(workout = currentWorkout, format = format)
+            context.shareActivityRoute(
+                workout = currentWorkout,
+                format = format,
+                routeGapMeters = latestRouteGapMeters,
+            )
                 .onFailure {
                     Toast.makeText(
                         context,
@@ -227,6 +233,7 @@ internal fun ActivityDetailScreen(
             fastestSplitPaceSeconds = state.fastestSplitPaceSeconds,
             splitSpeedTrace = state.splitSpeedTrace,
             elevationSamples = state.elevationSamples,
+            routeGapMeters = state.routeGapMeters,
             isDeleting = state.isDeleting,
             unitFormatter = unitFormatter,
             dateTimeFormatterProvider = dateTimeFormatterProvider,
@@ -236,7 +243,7 @@ internal fun ActivityDetailScreen(
             onOpenPlan = onOpenPlan,
             onOpenRouteInMap = {
                 exportScope.launch {
-                    context.openActivityRouteInMap(workout)
+                    context.openActivityRouteInMap(workout, latestRouteGapMeters)
                         .onFailure {
                             Toast.makeText(
                                 context,
@@ -283,6 +290,7 @@ internal fun ActivityDetailContent(
     fastestSplitPaceSeconds: Double?,
     splitSpeedTrace: ActivitySplitSpeedTrace?,
     elevationSamples: List<ActivityElevationSample>,
+    routeGapMeters: Int? = null,
     isDeleting: Boolean,
     unitFormatter: UnitFormatter,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
@@ -563,6 +571,7 @@ internal fun ActivityDetailContent(
                 unitFormatter = unitFormatter,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
                 onOpenRouteInMap = onOpenRouteInMap,
+                routeGapMeters = routeGapMeters,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
@@ -605,6 +614,7 @@ internal fun ActivityDetailContent(
                 markers = markers,
                 unitFormatter = unitFormatter,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
+                routeGapMeters = routeGapMeters,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),

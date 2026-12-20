@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -367,8 +368,13 @@ internal fun RouteCard(
     unitFormatter: UnitFormatter,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
     onOpenRouteInMap: (() -> Unit)? = null,
+    routeGapMeters: Int? = null,
     modifier: Modifier = Modifier,
 ) {
+    // The breaks the recorder drew, found again: a pause or a lost fix is not a straight line.
+    val routeBreakIndexes = remember(route.points, routeGapMeters) {
+        route.points.routeGapBreakIndexes(routeGapMeters)
+    }
     DetailSectionCard(title = stringResource(R.string.detail_route), modifier = modifier) {
         when (route.status) {
             ExerciseRouteStatus.DATA -> {
@@ -381,6 +387,7 @@ internal fun RouteCard(
                 } else {
                     OfflineRouteMapOrPreview(
                         points = route.points,
+                        routeBreakIndexes = routeBreakIndexes,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(260.dp),

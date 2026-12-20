@@ -19,6 +19,7 @@ import tech.mmarca.openvitals.data.repository.contract.VitalsRepository
 import tech.mmarca.openvitals.data.repository.contract.ActivitySplitPreferences
 import tech.mmarca.openvitals.data.repository.contract.BodyEnergyCalibrationPreferences
 import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
+import tech.mmarca.openvitals.data.repository.contract.RecordingPreferences
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.domain.model.PlannedExerciseData
 import tech.mmarca.openvitals.data.repository.contract.CoMapsNavigationRepository
@@ -42,6 +43,7 @@ import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.SpeedSample
 import tech.mmarca.healthcalculations.model.withSampleBackfilledMetrics
+import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
 import tech.mmarca.openvitals.domain.preferences.ActivitySplitDistance
 import tech.mmarca.openvitals.navigation.ACTIVITY_DETAIL_ID_ARG
 import javax.inject.Inject
@@ -110,6 +112,9 @@ internal data class ActivityDetailUiState(
     /** What the workout's own data says, a few plain observations. */
     val insights: List<WorkoutInsight> = emptyList(),
 
+    /** The recording setting a saved route's breaks are found by again; null, off, draws one line. */
+    val routeGapMeters: Int? = ActivityRecordingPreferences.DefaultRouteGapMeters,
+
     val error: ScreenError? = null,
 )
 
@@ -125,6 +130,7 @@ internal class ActivityDetailViewModel @Inject constructor(
     private val runDynamicsRepository: RunDynamicsRepository? = null,
     private val vitalsRepository: VitalsRepository? = null,
     private val mirrorSync: MirrorSync? = null,
+    private val recordingPreferences: RecordingPreferences? = null,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -280,6 +286,7 @@ internal class ActivityDetailViewModel @Inject constructor(
                     linkedPlan = plan,
                     runDynamics = runDynamics.await(),
                     vo2Max = vo2Max.await(),
+                    routeGapMeters = currentRouteGapMeters(),
                 ).withSplitsCutAt(splitDistanceMeters)
             }
         }
@@ -392,6 +399,14 @@ internal class ActivityDetailViewModel @Inject constructor(
         ActivitySplitDistance.normalize(
             splitPreferences.activitySplitDistanceMeters,
         )
+
+    /** The setting as stored, so "off" stays off; the default only where nothing stores it. */
+    private fun currentRouteGapMeters(): Int? =
+        if (recordingPreferences != null) {
+            recordingPreferences.activityRecordingPreferences().routeGapMeters
+        } else {
+            ActivityRecordingPreferences.DefaultRouteGapMeters
+        }
 
     /** Re-cuts the splits when the preference changes. A state update only. */
     private fun observeSplitDistance() {

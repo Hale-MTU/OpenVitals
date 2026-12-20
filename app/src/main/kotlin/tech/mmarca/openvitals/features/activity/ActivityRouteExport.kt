@@ -9,6 +9,7 @@ import androidx.core.content.FileProvider
 import org.xmlpull.v1.XmlSerializer
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.export.stageExport
+import tech.mmarca.healthcalculations.insights.toContinuousRouteSegments
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import java.io.ByteArrayOutputStream
@@ -29,8 +30,9 @@ internal enum class ActivityRouteExportFormat(
     KMZ(KmzMimeType, "kmz"),
 }
 
-internal suspend fun Context.openActivityRouteInMap(workout: ExerciseData): Result<Unit> =
-    offMainIo { createActivityRouteViewIntent(workout) }.mapCatching { routeIntent ->
+/** [routeGapMeters] is the recording setting the route's breaks are found by; see [routeGapBreakIndexes]. */
+internal suspend fun Context.openActivityRouteInMap(workout: ExerciseData, routeGapMeters: Int?): Result<Unit> =
+    offMainIo { createActivityRouteViewIntent(workout, routeGapMeters) }.mapCatching { routeIntent ->
         startActivity(
             Intent.createChooser(
                 routeIntent,
@@ -43,6 +45,7 @@ internal suspend fun Context.saveActivityRouteExport(
     workout: ExerciseData,
     format: ActivityRouteExportFormat,
     destination: Uri,
+    routeGapMeters: Int?,
 ): Result<Unit> =
     offMainIo {
         contentResolver.openOutputStream(destination)?.use { output ->
@@ -50,6 +53,7 @@ internal suspend fun Context.saveActivityRouteExport(
                 workout = workout,
                 format = format,
                 output = output,
+                routeGapMeters = routeGapMeters,
             )
         } ?: error("Unable to open export destination.")
     }
@@ -58,8 +62,9 @@ internal suspend fun Context.saveActivityRouteExport(
 internal suspend fun Context.shareActivityRoute(
     workout: ExerciseData,
     format: ActivityRouteExportFormat,
+    routeGapMeters: Int?,
 ): Result<Unit> =
-    offMainIo { createActivityRouteExportFile(workout, format) }.mapCatching { exportFile ->
+    offMainIo { createActivityRouteExportFile(workout, format, routeGapMeters) }.mapCatching { exportFile ->
         val uri = FileProvider.getUriForFile(
             this,
             "$packageName.fileprovider",
@@ -79,8 +84,8 @@ internal suspend fun Context.shareActivityRoute(
         )
     }
 
-private fun Context.createActivityRouteViewIntent(workout: ExerciseData): Intent {
-    val exportFile = createActivityRouteExportFile(workout, ActivityRouteExportFormat.GPX)
+private fun Context.createActivityRouteViewIntent(workout: ExerciseData, routeGapMeters: Int?): Intent {
+    val exportFile = createActivityRouteExportFile(workout, ActivityRouteExportFormat.GPX, routeGapMeters)
     val uri = FileProvider.getUriForFile(
         this,
         "$packageName.fileprovider",
@@ -96,6 +101,7 @@ private fun Context.createActivityRouteViewIntent(workout: ExerciseData): Intent
 private fun Context.createActivityRouteExportFile(
     workout: ExerciseData,
     format: ActivityRouteExportFormat,
+    routeGapMeters: Int?,
 ): File =
     File(cacheDir, RouteExportCacheDirectory)
         .stageExport(workout.routeExportFileName(format)) { output ->
@@ -103,6 +109,7 @@ private fun Context.createActivityRouteExportFile(
                 workout = workout,
                 format = format,
                 output = output,
+                routeGapMeters = routeGapMeters,
             )
         }
 
@@ -110,19 +117,25 @@ private fun writeActivityRouteExport(
     workout: ExerciseData,
     format: ActivityRouteExportFormat,
     output: OutputStream,
+    routeGapMeters: Int?,
 ) {
     val routePoints = workout.sortedRoutePointsForExport()
+    val routeBreakIndexes = routePoints.routeGapBreakIndexes(routeGapMeters)
     when (format) {
-        ActivityRouteExportFormat.GPX -> writeActivityRouteGpx(workout, routePoints, output)
-        ActivityRouteExportFormat.KMZ -> writeActivityRouteKmz(workout, routePoints, output)
+        ActivityRouteExportFormat.GPX -> writeActivityRouteGpx(workout, routePoints, output, routeBreakIndexes)
+        ActivityRouteExportFormat.KMZ -> writeActivityRouteKmz(workout, routePoints, output, routeBreakIndexes)
     }
 }
 
-/** [serializer] is a parameter only so a JVM test can supply one. */
+/**
+ * One `trkseg` per stretch of [routePoints] between [routeBreakIndexes], so a map app leaves the
+ * gaps open. [serializer] is a parameter only so a JVM test can supply one.
+ */
 internal fun writeActivityRouteGpx(
     workout: ExerciseData,
     routePoints: List<ExerciseRoutePoint>,
     output: OutputStream,
+    routeBreakIndexes: List<Int> = emptyList(),
     serializer: XmlSerializer = Xml.newSerializer(),
 ) {
     serializer.setOutput(output, Charsets.UTF_8.name())
@@ -139,18 +152,20 @@ internal fun writeActivityRouteGpx(
     workout.notes?.takeIf { it.isNotBlank() }?.let { notes ->
         serializer.textElement("desc", notes)
     }
-    serializer.startTag(null, "trkseg")
-    routePoints.forEach { point ->
-        serializer.startTag(null, "trkpt")
-        serializer.attribute(null, "lat", point.latitude.toRouteCoordinate())
-        serializer.attribute(null, "lon", point.longitude.toRouteCoordinate())
-        point.altitudeMeters?.let { altitude ->
-            serializer.textElement("ele", altitude.toRouteDecimal())
+    routePoints.toContinuousRouteSegments(routeBreakIndexes).forEach { segment ->
+        serializer.startTag(null, "trkseg")
+        segment.forEach { point ->
+            serializer.startTag(null, "trkpt")
+            serializer.attribute(null, "lat", point.latitude.toRouteCoordinate())
+            serializer.attribute(null, "lon", point.longitude.toRouteCoordinate())
+            point.altitudeMeters?.let { altitude ->
+                serializer.textElement("ele", altitude.toRouteDecimal())
+            }
+            serializer.textElement("time", point.time.toString())
+            serializer.endTag(null, "trkpt")
         }
-        serializer.textElement("time", point.time.toString())
-        serializer.endTag(null, "trkpt")
+        serializer.endTag(null, "trkseg")
     }
-    serializer.endTag(null, "trkseg")
     serializer.endTag(null, "trk")
     serializer.endTag(null, "gpx")
     serializer.endDocument()
@@ -161,11 +176,12 @@ internal fun writeActivityRouteKmz(
     workout: ExerciseData,
     routePoints: List<ExerciseRoutePoint>,
     output: OutputStream,
+    routeBreakIndexes: List<Int> = emptyList(),
 ) {
     val kmlOutput = ByteArrayOutputStream()
     writeActivityRouteKml(
         workout = workout,
-        routePoints = routePoints,
+        routeSegments = routePoints.toContinuousRouteSegments(routeBreakIndexes),
         output = kmlOutput,
     )
 
@@ -176,9 +192,10 @@ internal fun writeActivityRouteKmz(
     zip.finish()
 }
 
+/** One `gx:Track`; a route with breaks is a `gx:MultiTrack` of them, not joined across the gaps. */
 private fun writeActivityRouteKml(
     workout: ExerciseData,
-    routePoints: List<ExerciseRoutePoint>,
+    routeSegments: List<List<ExerciseRoutePoint>>,
     output: OutputStream,
 ) {
     val title = workout.title?.takeIf { it.isNotBlank() }
@@ -193,16 +210,25 @@ private fun writeActivityRouteKml(
         append("    <Placemark>\n")
         title?.let { append("      <name>${it.routeXmlEscaped()}</name>\n") }
         notes?.let { append("      <description>${it.routeXmlEscaped()}</description>\n") }
-        append("      <gx:Track>\n")
-        routePoints.forEach { point ->
-            append("        <when>${point.time}</when>\n")
-            append(
-                "        <gx:coord>${point.longitude.toRouteCoordinate()} " +
-                    "${point.latitude.toRouteCoordinate()} " +
-                    "${(point.altitudeMeters ?: 0.0).toRouteDecimal()}</gx:coord>\n",
-            )
+        val isMultiTrack = routeSegments.size > 1
+        val indent = if (isMultiTrack) "  " else ""
+        if (isMultiTrack) {
+            append("      <gx:MultiTrack>\n")
+            append("        <gx:interpolate>0</gx:interpolate>\n")
         }
-        append("      </gx:Track>\n")
+        routeSegments.forEach { segment ->
+            append("$indent      <gx:Track>\n")
+            segment.forEach { point ->
+                append("$indent        <when>${point.time}</when>\n")
+                append(
+                    "$indent        <gx:coord>${point.longitude.toRouteCoordinate()} " +
+                        "${point.latitude.toRouteCoordinate()} " +
+                        "${(point.altitudeMeters ?: 0.0).toRouteDecimal()}</gx:coord>\n",
+                )
+            }
+            append("$indent      </gx:Track>\n")
+        }
+        if (isMultiTrack) append("      </gx:MultiTrack>\n")
         append("    </Placemark>\n")
         append("  </Document>\n")
         append("</kml>\n")

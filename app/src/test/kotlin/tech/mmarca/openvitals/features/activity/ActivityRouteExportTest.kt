@@ -65,6 +65,41 @@ class ActivityRouteExportTest {
         assertEquals(points.last().time, parsed.endTime)
     }
 
+    @Test fun `gpx export opens a new track segment at a break`() {
+        val points = brokenRoute()
+        val output = ByteArrayOutputStream()
+
+        writeActivityRouteGpx(
+            workout(title = "Ride", notes = null, points = points),
+            points,
+            output,
+            routeBreakIndexes = listOf(2),
+            serializer = recordingXmlSerializer(),
+        )
+
+        val gpx = output.toString(Charsets.UTF_8.name())
+        assertEquals(2, Regex("<trkseg>").findAll(gpx).count())
+        // Our own import still reads every point back.
+        assertEquals(points.size, RouteFileParser.parse(gpx, fileName = "ride.gpx").points.size)
+    }
+
+    @Test fun `kmz export keeps a break as separate tracks`() {
+        val points = brokenRoute()
+        val output = ByteArrayOutputStream()
+
+        writeActivityRouteKmz(workout(title = "Ride", notes = null, points = points), points, output, listOf(2))
+
+        val kml = java.util.zip.ZipInputStream(output.toByteArray().inputStream()).use { zip ->
+            zip.nextEntry
+            zip.readBytes().toString(Charsets.UTF_8)
+        }
+        assertTrue(kml.contains("<gx:MultiTrack>"))
+        assertEquals(2, Regex("<gx:Track>").findAll(kml).count())
+        val parsed = RouteFileParser.parseFile(output.toByteArray(), fileName = "ride.kmz")
+        assertEquals("Ride", parsed.name)
+        assertEquals(points.size, parsed.points.size)
+    }
+
     @Test fun `kmz escapes markup in title and notes`() {
         val points = listOf(
             routePoint("2026-05-26T08:30:00Z", latitude = 59.0, longitude = 24.0, altitude = 1.0),
@@ -143,6 +178,14 @@ class ActivityRouteExportTest {
             status = ExerciseRouteStatus.DATA,
             points = points,
         ),
+    )
+
+    /** Two short stretches with a jump of about 390 m between the second and third points. */
+    private fun brokenRoute() = listOf(
+        routePoint("2026-05-26T08:30:00Z", latitude = 59.0000, longitude = 24.0, altitude = 10.0),
+        routePoint("2026-05-26T08:31:00Z", latitude = 59.0005, longitude = 24.0, altitude = 11.0),
+        routePoint("2026-05-26T08:40:00Z", latitude = 59.0040, longitude = 24.0, altitude = 12.0),
+        routePoint("2026-05-26T08:41:00Z", latitude = 59.0045, longitude = 24.0, altitude = 13.0),
     )
 
     private fun routePoint(

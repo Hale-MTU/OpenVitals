@@ -3,6 +3,7 @@ package tech.mmarca.openvitals.features.activity
 import kotlinx.coroutines.flow.MutableSharedFlow
 import tech.mmarca.healthcalculations.model.ExerciseRouteData
 import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
+import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
 import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
 import tech.mmarca.openvitals.navigation.ACTIVITY_DETAIL_ID_ARG
 import tech.mmarca.openvitals.data.repository.contract.FakePreferences
@@ -63,6 +64,19 @@ class ActivityDetailViewModelTest {
         assertEquals(workout, vm.uiState.value.workout)
         assertNull(vm.uiState.value.error)
         coVerify(exactly = 1) { repo.loadWorkout("activity-1") }
+    }
+
+    @Test fun `a saved route breaks by the recording's gap setting, and off stays off`() = runTest {
+        val repo = mockk<ActivityRepository>()
+        coEvery { repo.loadWorkout("activity-1") } returns workout(id = "activity-1")
+        stubMetricSamples(repo)
+        val preferences = FakePreferences()
+
+        preferences.setActivityRecordingPreferences(ActivityRecordingPreferences(routeGapMeters = 500))
+        assertEquals(500, activityDetailViewModel(repo, "activity-1", preferences = preferences).uiState.value.routeGapMeters)
+
+        preferences.setActivityRecordingPreferences(ActivityRecordingPreferences(routeGapMeters = null))
+        assertNull(activityDetailViewModel(repo, "activity-1", preferences = preferences).uiState.value.routeGapMeters)
     }
 
     @Test fun `a route that was held back is shown once the copy has it`() = runTest {
@@ -562,6 +576,7 @@ class ActivityDetailViewModelTest {
         bodyProfilePreferences = preferences,
         calibrationPreferences = preferences,
         splitPreferences = preferences,
+        recordingPreferences = preferences,
         dispatchers = mainDispatcherRule.dispatcherProvider,
         savedStateHandle = SavedStateHandle(mapOf(ACTIVITY_DETAIL_ID_ARG to activityId)),
     )

@@ -48,24 +48,29 @@ internal fun ActivityRouteAnalysisCard(
     markers: List<ActivityRecordingMarker>,
     unitFormatter: UnitFormatter,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
+    routeGapMeters: Int? = null,
     modifier: Modifier = Modifier,
 ) {
     val routePoints = workout.route.takeIf { it.status == ExerciseRouteStatus.DATA }?.points.orEmpty()
     if (routePoints.size < 2 && markers.isEmpty()) return
 
     var selectedTab by rememberSaveable { mutableStateOf(SavedActivityAnalysisTab.STATS) }
-    val timeSplits = remember(routePoints) {
+    // A split leaves out the leg across a break, as it did while recording.
+    val routeBreakIndexes = remember(routePoints, routeGapMeters) {
+        routePoints.routeGapBreakIndexes(routeGapMeters)
+    }
+    val timeSplits = remember(routePoints, routeBreakIndexes) {
         activityRecordingTimeSplits(
             points = routePoints,
-            routeBreakIndexes = emptyList(),
+            routeBreakIndexes = routeBreakIndexes,
             splitMillis = SavedTimeSplitMinutes * 60_000L,
         )
     }
-    val intervalSplits = remember(routePoints, workout.laps) {
+    val intervalSplits = remember(routePoints, routeBreakIndexes, workout.laps) {
         if (workout.laps.isNotEmpty()) {
-            exerciseLapSplits(workout.laps, routePoints)
+            exerciseLapSplits(workout.laps, routePoints, routeBreakIndexes)
         } else {
-            activityRecordingIntervalSplits(routePoints, emptyList())
+            activityRecordingIntervalSplits(routePoints, routeBreakIndexes)
         }
     }
 
