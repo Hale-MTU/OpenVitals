@@ -70,6 +70,8 @@ internal object MedicationsPresentationMapper {
                     offeredQuantity = plan.current?.asNeededQuantity ?: 1.0,
                     doses = byMedication[plan.medication.id].orEmpty(),
                     color = plan.medication.color,
+                    firstDay = plan.medication.startDate,
+                    lastDay = plan.medication.endDate,
                 )
             },
             loggable = loggable.map(::loggableRow),
@@ -141,6 +143,8 @@ internal object MedicationsPresentationMapper {
         strength = plan.medication.strength,
         offeredQuantity = plan.current?.times?.firstOrNull()?.quantity ?: 1.0,
         color = plan.medication.color,
+        firstDay = plan.medication.startDate,
+        lastDay = plan.medication.endDate,
     )
 
     /** A dose of [plan] on [date], as a screen shows it. */

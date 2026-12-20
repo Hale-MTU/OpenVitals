@@ -25,6 +25,7 @@ import tech.mmarca.openvitals.domain.medication.PeriodCounts
 import tech.mmarca.openvitals.domain.medication.ScheduleRule
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Now
 import tech.mmarca.openvitals.features.medications.MedicationTestData.Today
+import tech.mmarca.openvitals.features.medications.MedicationTestData.Zone
 import tech.mmarca.openvitals.features.medications.MedicationTestData.at
 import tech.mmarca.openvitals.features.medications.MedicationTestData.plan
 import tech.mmarca.openvitals.features.medications.reminders.FakeMedicationReminderSettings
@@ -166,17 +167,22 @@ class MedicationDetailViewModelTest {
     }
 
     @Test
-    fun `a dose beside the schedule is logged from its page for today, and an archived medication has none`() = runTest {
+    fun `a dose beside the schedule is logged from its page, today or a day before, and an archived medication has none`() = runTest {
         repository.stored["met"] = plan("met", "Metformin", ScheduleRule.Daily, at("08:00", quantity = 2.0))
         val detail = detail()
         val row = detail.uiState.value.logAnother!!
 
-        detail.logAsNeededAt(row, LocalTime.of(9, 30), 1.0)
+        detail.logAsNeededAt(row, detail.today(), LocalTime.of(9, 30), 1.0)
+        // A dose forgotten yesterday (#490).
+        detail.logAsNeededAt(row, Today.minusDays(1), LocalTime.of(21, 0), 1.0)
 
         assertThat(row.offeredQuantity).isEqualTo(2.0)
         val log = repository.logs.values.single { it.medicationId == "met" && it.date == Today }
         assertThat(log.slot).startsWith("x-")
         assertThat(log.quantity).isEqualTo(1.0)
+        // Beside yesterday's scheduled 08:00, which the fixture holds.
+        val yesterday = repository.logs.values.single { it.medicationId == "met" && it.date == Today.minusDays(1) && it.slot.startsWith("x-") }
+        assertThat(yesterday.takenAt).isEqualTo(Today.minusDays(1).atTime(21, 0).atZone(Zone).toInstant())
         detail.archive()
         assertThat(detail.uiState.value.logAnother).isNull()
     }

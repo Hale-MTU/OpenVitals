@@ -218,7 +218,7 @@ class MedicationsViewModelTest {
             "Vitamin D" to 2.0,
         ).inOrder()
         assertThat(display.groups.flatMap { it.doses }.map { it.medicationId }).doesNotContain("vitd")
-        viewModel.logAsNeededAt(display.loggable.last(), LocalTime.of(9, 30), 1.0)
+        viewModel.logAsNeededAt(display.loggable.last(), Today, LocalTime.of(9, 30), 1.0)
 
         val log = repository.logs.values.single()
         assertThat(listOf(log.medicationId, log.slot, log.date, log.quantity)).containsExactly("vitd", "x-id-1", Today, 1.0).inOrder()
@@ -227,17 +227,34 @@ class MedicationsViewModelTest {
     }
 
     @Test
+    fun `a dose beside the schedule is logged on a day before from today's screen, which then shows that day`() = runTest {
+        repository.stored["vitd"] = plan("vitd", "Vitamin D", ScheduleRule.Weekdays(setOf(DayOfWeek.MONDAY)), at("09:00", quantity = 2.0))
+        val viewModel = viewModel()
+        val row = viewModel.uiState.value.display.loggable.single { it.medicationId == "vitd" }
+        val yesterday = Today.minusDays(1)
+
+        // Taken yesterday evening and forgotten (#490).
+        viewModel.logAsNeededAt(row, yesterday, LocalTime.of(21, 0), 2.0)
+
+        val log = repository.logs.values.single()
+        assertThat(listOf(log.medicationId, log.date, log.quantity)).containsExactly("vitd", yesterday, 2.0).inOrder()
+        assertThat(log.takenAt).isEqualTo(yesterday.atTime(21, 0).atZone(Zone).toInstant())
+        assertThat(viewModel.uiState.value.selectedDate).isEqualTo(yesterday)
+        assertThat(viewModel.uiState.value.display.beside.single().takenTime).isEqualTo(LocalTime.of(21, 0))
+    }
+
+    @Test
     fun `a dose taken as needed is logged at a time and with an amount given, but not ahead of now`() = runTest {
         val viewModel = viewModel()
         val row = viewModel.uiState.value.display.asNeeded.single()
 
-        viewModel.logAsNeededAt(row, LocalTime.of(9, 0), 1.5)
-        viewModel.logAsNeededAt(row, LocalTime.of(11, 0), 1.0)
+        viewModel.logAsNeededAt(row, Today, LocalTime.of(9, 0), 1.5)
+        viewModel.logAsNeededAt(row, Today, LocalTime.of(11, 0), 1.0)
 
         val log = repository.logs.values.single()
         assertThat(listOf(log.slot, log.quantity, log.date)).containsExactly("x-id-1", 1.5, Today).inOrder()
         assertThat(log.takenAt).isEqualTo(Today.atTime(9, 0).atZone(Zone).toInstant())
-        assertThat(viewModel.asNeededAt(LocalTime.of(11, 0))).isNull()
+        assertThat(viewModel.asNeededAt(Today, LocalTime.of(11, 0))).isNull()
         assertThat(viewModel.uiState.value.display.asNeeded.single().doses.single().takenTime).isEqualTo(LocalTime.of(9, 0))
     }
 

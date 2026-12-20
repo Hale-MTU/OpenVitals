@@ -66,7 +66,15 @@ fun MedicationDetailScreen(
     entry?.let { target ->
         DoseEntry(
             target = target,
-            logging = DoseLogging(viewModel::timeNow, viewModel::takenAt, viewModel::takeAt, viewModel::asNeededAt, viewModel::logAsNeededAt),
+            logging = DoseLogging(
+                timeNow = viewModel::timeNow,
+                day = viewModel::today,
+                today = viewModel::today,
+                takenAt = viewModel::takenAt,
+                takeAt = viewModel::takeAt,
+                asNeededAt = viewModel::asNeededAt,
+                logAsNeededAt = viewModel::logAsNeededAt,
+            ),
             formatters = dateTimeFormatterProvider,
             onDone = { entry = null },
         )
