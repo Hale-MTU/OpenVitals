@@ -1033,14 +1033,16 @@ internal class ActivityHealthReader(
         val startOffset = zone.rules.getOffset(startTime)
         val endOffset = zone.rules.getOffset(endTime)
         return buildList {
-            if (heartRateSamples.isNotEmpty()) {
+            // A stored sample is in Health Connect already, written by the device's own app.
+            val heartRateToWrite = heartRateSamplesToWrite()
+            if (heartRateToWrite.isNotEmpty()) {
                 add(
                     HeartRateRecord(
                         startTime = startTime,
                         startZoneOffset = startOffset,
                         endTime = endTime,
                         endZoneOffset = endOffset,
-                        samples = heartRateSamples.map {
+                        samples = heartRateToWrite.map {
                             HeartRateRecord.Sample(
                                 time = it.time.coerceInSession(startTime, endTime),
                                 beatsPerMinute = it.beatsPerMinute,

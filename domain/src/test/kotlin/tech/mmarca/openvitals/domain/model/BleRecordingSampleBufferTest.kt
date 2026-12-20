@@ -19,6 +19,18 @@ class BleRecordingSampleBufferTest {
     }
 
     @Test
+    fun `a stored heart rate comes late and goes in at its time, and is not written`() {
+        val start = Instant.parse("2024-01-01T12:00:00Z")
+        val buffer = BleRecordingSampleBuffer()
+            .withHeartRateSample(start, 120)
+            .withHeartRateSample(start.plusSeconds(10), 130)
+            .withHeartRateSample(start.plusSeconds(5), 125, stored = true)
+
+        assertEquals(listOf(120L, 125L, 130L), buffer.heartRateSamples.map { it.beatsPerMinute })
+        assertEquals(listOf(120L, 130L), buffer.heartRateSamplesToWrite().map { it.beatsPerMinute })
+    }
+
+    @Test
     fun isEmpty_whenNoSamples() {
         assertTrue(BleRecordingSampleBuffer().isEmpty())
     }
