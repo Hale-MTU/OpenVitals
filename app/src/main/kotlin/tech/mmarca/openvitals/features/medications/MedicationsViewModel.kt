@@ -150,14 +150,24 @@ class MedicationsViewModel(
 
     fun isToday(date: LocalDate): Boolean = actions.isToday(date)
 
-    /** When a dose taken as needed at [time] on the day shown would be, or null while that is still ahead. */
-    fun asNeededAt(time: LocalTime): ZonedDateTime? = actions.asNeededAt(_uiState.value.selectedDate, time)
+    fun today(): LocalDate = clock().toLocalDate()
+
+    /** When a dose taken at [time] on [date] would be, or null while that is still ahead. */
+    fun asNeededAt(date: LocalDate, time: LocalTime): ZonedDateTime? = actions.asNeededAt(date, time)
 
     /** A dose of a medication taken when needed, taken now. Only today's: on a day before, the screen asks for the time. */
     fun logAsNeeded(row: AsNeededRow) = actions.logAsNeeded(row, _uiState.value.selectedDate)
 
-    /** A dose taken as needed at [time] on the day shown, with [quantity]. */
-    fun logAsNeededAt(row: AsNeededRow, time: LocalTime, quantity: Double) = actions.logAsNeededAt(row, _uiState.value.selectedDate, time, quantity)
+    /**
+     * A dose taken at [time] on [date], with [quantity]: as needed, or beside a schedule. The dialog
+     * opens on the day shown; when another day was picked, the screen goes to that day, where the
+     * dose shows.
+     */
+    fun logAsNeededAt(row: AsNeededRow, date: LocalDate, time: LocalTime, quantity: Double) {
+        if (actions.asNeededAt(date, time) == null) return
+        actions.logAsNeededAt(row, date, time, quantity)
+        if (date != _uiState.value.selectedDate) selectDay(date)
+    }
 
     fun load(quiet: Boolean = false) {
         loadCoordinator.launch(viewModelScope) load@{

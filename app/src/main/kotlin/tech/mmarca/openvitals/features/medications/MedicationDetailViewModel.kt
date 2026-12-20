@@ -88,7 +88,7 @@ data class MedicationDetailUiState(
     val recentDays: List<RecentDay> = emptyList(),
     /** Its row as the day's screen has it, for a dose taken as needed logged from here. */
     val asNeeded: AsNeededRow? = null,
-    /** For a medication on a schedule, a dose beside it logged from here: today's, at a time and with an amount given. */
+    /** For a medication on a schedule, a dose beside it logged from here: on today unless another day is picked, at a time and with an amount given. */
     val logAnother: AsNeededRow? = null,
 )
 
@@ -200,12 +200,15 @@ class MedicationDetailViewModel(
 
     fun takeAt(dose: MedicationDoseRow, time: LocalTime, quantity: Double) = actions.takeAt(dose, time, quantity)
 
-    /** A dose taken as needed, from the page, is today's: an earlier day's is logged from that day on the screen of doses. */
-    fun asNeededAt(time: LocalTime): ZonedDateTime? = actions.asNeededAt(clock().toLocalDate(), time)
+    /** The day a dose logged from the page opens on: today. Another can be picked in its dialog. */
+    fun today(): LocalDate = clock().toLocalDate()
+
+    /** When a dose taken at [time] on [date] would be, or null while that is still ahead. */
+    fun asNeededAt(date: LocalDate, time: LocalTime): ZonedDateTime? = actions.asNeededAt(date, time)
 
     fun logAsNeeded(row: AsNeededRow) = actions.logAsNeeded(row, clock().toLocalDate())
 
-    fun logAsNeededAt(row: AsNeededRow, time: LocalTime, quantity: Double) = actions.logAsNeededAt(row, clock().toLocalDate(), time, quantity)
+    fun logAsNeededAt(row: AsNeededRow, date: LocalDate, time: LocalTime, quantity: Double) = actions.logAsNeededAt(row, date, time, quantity)
 
     /** Nothing more comes due. What was logged stays, and the medication can be taken up again. */
     fun archive() = change { plan, now -> plan.archived(now.toLocalDateTime(), now.toInstant()) }
@@ -331,6 +334,8 @@ class MedicationDetailViewModel(
                     strength = medication.strength,
                     offeredQuantity = version?.asNeededQuantity ?: 1.0,
                     color = medication.color,
+                    firstDay = medication.startDate,
+                    lastDay = medication.endDate,
                 )
             },
             logAnother = plan.takeIf { !it.isAsNeeded && !medication.isArchived && medication.covers(clock().toLocalDate()) }

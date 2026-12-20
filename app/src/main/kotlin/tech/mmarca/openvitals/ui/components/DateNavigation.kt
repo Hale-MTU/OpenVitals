@@ -105,6 +105,8 @@ fun HealthDatePickerDialog(
     onConfirm: (LocalDate) -> Unit,
     /** The latest day a pick may land on. Null for none, such as a visit still to come. */
     latestDate: LocalDate? = LocalDate.now(),
+    /** The earliest day a pick may land on, such as a medication's first day. Null for none. */
+    earliestDate: LocalDate? = null,
 ) {
     val datePickerState = rememberDatePickerState(
         initialSelectedDateMillis = selectedDate.toUtcDateMillis(),
@@ -118,6 +120,7 @@ fun HealthDatePickerDialog(
                     val chosenDate = datePickerState.selectedDateMillis
                         ?.let(::utcDateMillisToLocalDate)
                         ?.let { date -> latestDate?.let(date::coerceAtMost) ?: date }
+                        ?.let { date -> earliestDate?.let(date::coerceAtLeast) ?: date }
                     if (chosenDate != null) {
                         onConfirm(chosenDate)
                     } else {

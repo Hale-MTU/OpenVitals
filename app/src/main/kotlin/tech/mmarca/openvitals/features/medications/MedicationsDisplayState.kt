@@ -62,6 +62,9 @@ data class AsNeededRow(
     val offeredQuantity: Double,
     val doses: List<MedicationDoseRow> = emptyList(),
     val color: String? = null,
+    /** The medication's first and last day: a dose logged beside the schedule is on one of them. */
+    val firstDay: LocalDate? = null,
+    val lastDay: LocalDate? = null,
 ) {
     val takenCount: Int get() = doses.count { it.standing == DoseStanding.TAKEN }
 }
