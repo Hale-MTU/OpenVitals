@@ -1,5 +1,67 @@
 # Changelog
 
+## 2.23.0 - 2026-12-20
+
+### English
+
+- **Your workout on a Huawei band:** with OpenWatch 0.11.0, a run, walk or ride recorded on the phone shows on a Huawei band that can display a phone's workout, with its time, distance, speed, climb and calories, and the band's heart rate and cadence come back into the recording. Not yet tried on a band.
+- **Heart rate from AirPods through LibrePods:** with OpenWatch 0.11.0, AirPods Pro 3 can give a recording its heart rate. LibrePods already stores those readings in Health Connect, so OpenVitals shows and counts them without writing them again.
+- **The privacy policy in the app:** Settings and the prompt to accept a changed policy open it in the app, offline, with no browser.
+- **A saved route keeps its gaps:** the map, the splits under Route analysis and GPX and KMZ files break a saved route where the recording broke it ("New route segment after gap"), instead of drawing a straight line across.
+- **A dose on another day:** Log another dose and an as-needed dose show the day and let you change it, back to the medication's first day.
+- **The recording notification no longer offers Discard,** which threw a workout away in one tap, even from the lock screen. Discard stays in the app, after Finish.
+- **Fixes:** Start asks for the notification permission before a phone recording, and Record without GPS survives the activity permission prompt; the moving time no longer drops during a pause; a save cut short is tried again on the same workout, not added twice; an import offers again a row Health Connect refused; OpenWatch's heart rate leaves the recording screen when it stops; dashboard editing turns the page at your finger, and a move or resize no longer reshuffles other tiles.
+
+### Espanol
+
+- **Tu entrenamiento en una pulsera Huawei:** con OpenWatch 0.11.0, una carrera, caminata o salida en bici grabada en el telefono aparece en una pulsera Huawei que puede mostrar el entrenamiento de un telefono, con su tiempo, distancia, velocidad, desnivel y calorias, y la frecuencia cardiaca y la cadencia de la pulsera vuelven a la grabacion. Aun no se ha probado con una pulsera.
+- **Frecuencia cardiaca de AirPods a traves de LibrePods:** con OpenWatch 0.11.0, unos AirPods Pro 3 pueden dar su frecuencia cardiaca a una grabacion. LibrePods ya guarda esas lecturas en Health Connect, asi que OpenVitals las muestra y las cuenta sin volver a escribirlas.
+- **La politica de privacidad en la app:** Ajustes y el aviso para aceptar una politica cambiada la abren en la app, sin conexion y sin navegador.
+- **Una ruta guardada conserva sus huecos:** el mapa, los parciales del analisis de la ruta y los archivos GPX y KMZ cortan una ruta guardada donde la grabacion la corto ("Nuevo segmento tras separacion"), en vez de trazar una linea recta.
+- **Una toma en otro dia:** Registrar otra toma y una toma a demanda muestran el dia y permiten cambiarlo, hasta el primer dia del medicamento.
+- **La notificacion de grabacion ya no ofrece Descartar,** que tiraba un entrenamiento con un toque, incluso desde la pantalla de bloqueo. Descartar sigue en la app, despues de Terminar.
+- **Correcciones:** Iniciar pide el permiso de notificaciones antes de una grabacion en el telefono, y Grabar sin GPS sobrevive al permiso de actividad fisica; el tiempo en movimiento ya no baja durante una pausa; un guardado interrumpido se reintenta sobre el mismo entrenamiento, sin duplicarlo; una importacion vuelve a ofrecer una fila que Health Connect rechazo; la frecuencia cardiaca de OpenWatch deja la pantalla de grabacion cuando se detiene; al editar el panel la pagina pasa bajo el dedo, y mover o cambiar el tamano ya no desordena otros mosaicos.
+
+### Deutsch
+
+- **Dein Training auf einem Huawei-Armband:** mit OpenWatch 0.11.0 erscheint ein auf dem Telefon aufgezeichneter Lauf, Spaziergang oder eine Radfahrt auf einem Huawei-Armband, das das Training eines Telefons anzeigen kann, mit Zeit, Strecke, Tempo, Anstieg und Kalorien, und Herzfrequenz und Kadenz des Armbands fliessen in die Aufzeichnung zurueck. Noch nicht mit einem Armband ausprobiert.
+- **Herzfrequenz von AirPods ueber LibrePods:** mit OpenWatch 0.11.0 koennen AirPods Pro 3 einer Aufzeichnung ihre Herzfrequenz geben. LibrePods speichert diese Werte bereits in Health Connect, daher zeigt und zaehlt OpenVitals sie, ohne sie erneut zu schreiben.
+- **Die Datenschutzerklaerung in der App:** die Einstellungen und die Abfrage zu einer geaenderten Erklaerung oeffnen sie in der App, offline, ohne Browser.
+- **Eine gespeicherte Route behaelt ihre Luecken:** die Karte, die Abschnitte der Routenanalyse und GPX- und KMZ-Dateien unterbrechen eine gespeicherte Route dort, wo die Aufzeichnung sie unterbrochen hat ("Neues Segment nach Luecke"), statt eine gerade Linie zu ziehen.
+- **Eine Dosis an einem anderen Tag:** Weitere Dosis eintragen und eine Dosis bei Bedarf zeigen den Tag und lassen ihn aendern, bis zum ersten Tag des Medikaments.
+- **Die Aufzeichnungsbenachrichtigung bietet kein Verwerfen mehr an,** das ein Training mit einem Tippen verwarf, sogar vom Sperrbildschirm. Verwerfen bleibt in der App, nach Beenden.
+- **Korrekturen:** Start fragt vor einer Aufzeichnung auf dem Telefon nach der Berechtigung fuer Benachrichtigungen, und Ohne GPS aufzeichnen uebersteht die Abfrage zur koerperlichen Aktivitaet; die Bewegungszeit sinkt waehrend einer Pause nicht mehr; ein abgebrochenes Speichern wird am selben Training wiederholt, nicht doppelt angelegt; ein Import bietet eine von Health Connect abgelehnte Zeile erneut an; die Herzfrequenz von OpenWatch verschwindet vom Aufzeichnungsbildschirm, wenn sie endet; beim Bearbeiten des Dashboards blaettert die Seite am Finger um, und Verschieben oder Groessenaendern bringt andere Kacheln nicht mehr durcheinander.
+
+### Italiano
+
+- **Il tuo allenamento su un braccialetto Huawei:** con OpenWatch 0.11.0, una corsa, camminata o uscita in bici registrata sul telefono compare su un braccialetto Huawei che puo mostrare l'allenamento di un telefono, con tempo, distanza, velocita, dislivello e calorie, e la frequenza cardiaca e la cadenza del braccialetto tornano nella registrazione. Non ancora provato su un braccialetto.
+- **Frequenza cardiaca dagli AirPods tramite LibrePods:** con OpenWatch 0.11.0, gli AirPods Pro 3 possono dare a una registrazione la loro frequenza cardiaca. LibrePods salva gia quelle letture in Health Connect, quindi OpenVitals le mostra e le conta senza scriverle di nuovo.
+- **L'informativa sulla privacy nell'app:** le Impostazioni e la richiesta di accettare un'informativa cambiata la aprono nell'app, offline, senza browser.
+- **Un percorso salvato mantiene le sue interruzioni:** la mappa, le frazioni dell'analisi del percorso e i file GPX e KMZ interrompono un percorso salvato dove la registrazione lo aveva interrotto ("Nuovo segmento percorso dopo interruzione"), invece di tracciare una linea retta.
+- **Una dose in un altro giorno:** Registra un'altra dose e una dose al bisogno mostrano il giorno e permettono di cambiarlo, fino al primo giorno del farmaco.
+- **La notifica di registrazione non offre piu Scarta,** che buttava via un allenamento con un tocco, anche dalla schermata di blocco. Scarta resta nell'app, dopo Termina.
+- **Correzioni:** Avvia chiede il permesso per le notifiche prima di una registrazione sul telefono, e Registra senza GPS supera la richiesta di attivita fisica; il tempo in movimento non cala piu durante una pausa; un salvataggio interrotto viene ritentato sullo stesso allenamento, senza doppioni; un'importazione offre di nuovo una riga rifiutata da Health Connect; la frequenza cardiaca di OpenWatch lascia la schermata di registrazione quando si ferma; modificando la dashboard la pagina gira sotto il dito, e spostare o ridimensionare non rimescola piu le altre schede.
+
+### Eesti
+
+- **Sinu treening Huawei kaevorul:** OpenWatch 0.11.0-ga naitab telefonis salvestatud jooksu, kondi voi rattasoitu Huawei kaevoru, mis oskab telefoni treeningut naidata, koos aja, vahemaa, kiiruse, tousu ja kaloritega, ning kaevoru pulss ja kadents tulevad salvestusse tagasi. Kaevoruga veel proovimata.
+- **Pulss AirPodsilt LibrePodsi kaudu:** OpenWatch 0.11.0-ga saavad AirPods Pro 3 anda salvestusele oma pulsi. LibrePods salvestab need naidud juba Health Connecti, nii et OpenVitals naitab ja arvestab neid, kirjutamata neid uuesti.
+- **Privaatsuspoliitika rakenduses:** Seaded ja muudetud poliitika noustumise kusimus avavad selle rakenduses, vorguuhenduseta ja ilma brauserita.
+- **Salvestatud marsruut hoiab oma katkestused:** kaart, marsruudi analuusi loigud ning GPX- ja KMZ-failid katkestavad salvestatud marsruudi seal, kus salvestus selle katkestas ("Uus marsruudiloik parast katkestust"), mitte ei tomba sirget joont.
+- **Annus teisel paeval:** Pane veel uks annus kirja ja vajaduspohine annus naitavad paeva ja lasevad seda muuta, kuni ravimi esimese paevani.
+- **Salvestuse teavitus ei paku enam Loobu nuppu,** mis viskas treeningu uhe puudutusega minema, isegi lukustuskuvalt. Loobu jaab rakendusse, parast Lopeta.
+- **Parandused:** Alusta kusib enne telefonis salvestamist teavituste luba ja Salvesta ilma GPS-ita peab vastu kehalise tegevuse loa kusimusele; liikumisaeg ei vahene enam pausi ajal; poolikuks jaanud salvestamist proovitakse uuesti sama treeningu peal, mitte teist korda; import pakub uuesti rida, mille Health Connect tagasi lukkas; OpenWatchi pulss kaob salvestuse ekraanilt, kui see lakkab; juhtpaneeli muutmisel keerab leht lehte sorme all ning liigutamine voi suuruse muutmine ei sega enam teisi paane.
+
+### Portugues
+
+- **O seu treino numa pulseira Huawei:** com o OpenWatch 0.11.0, uma corrida, caminhada ou volta de bicicleta gravada no telemovel aparece numa pulseira Huawei que consegue mostrar o treino de um telemovel, com o tempo, a distancia, a velocidade, a subida e as calorias, e a frequencia cardiaca e a cadencia da pulseira voltam para a gravacao. Ainda nao experimentado numa pulseira.
+- **Frequencia cardiaca dos AirPods atraves do LibrePods:** com o OpenWatch 0.11.0, uns AirPods Pro 3 podem dar a frequencia cardiaca a uma gravacao. O LibrePods ja guarda essas leituras no Health Connect, por isso o OpenVitals mostra-as e conta-as sem as escrever de novo.
+- **A politica de privacidade na app:** as Definicoes e o pedido para aceitar uma politica alterada abrem-na na app, offline, sem navegador.
+- **Uma rota guardada mantem os seus intervalos:** o mapa, os parciais da analise da rota e os ficheiros GPX e KMZ interrompem uma rota guardada onde a gravacao a interrompeu ("Novo segmento de rota apos intervalo"), em vez de tracarem uma linha reta.
+- **Uma toma noutro dia:** Registar outra toma e uma toma quando necessario mostram o dia e deixam muda-lo, ate ao primeiro dia do medicamento.
+- **A notificacao de gravacao ja nao oferece Descartar,** que deitava fora um treino com um toque, mesmo a partir do ecra de bloqueio. Descartar continua na app, depois de Terminar.
+- **Correcoes:** Iniciar pede a permissao de notificacoes antes de uma gravacao no telemovel, e Gravar sem GPS resiste ao pedido de atividade fisica; o tempo em movimento ja nao desce durante uma pausa; uma gravacao interrompida ao guardar e repetida no mesmo treino, sem duplicar; uma importacao volta a oferecer uma linha que o Health Connect recusou; a frequencia cardiaca do OpenWatch sai do ecra de gravacao quando para; ao editar o painel a pagina vira debaixo do dedo, e mover ou redimensionar ja nao baralha outros mosaicos.
+
 ## 2.22.3 - 2026-12-18
 
 ### English

@@ -63,7 +63,7 @@ For the detailed feature inventory, see the [feature guide](https://hale.ngo/doc
 
 ## Devices and integrations
 
-Watch and scale support (Garmin and Wear OS watches, the Xiaomi S400 scale) lives in the separate [OpenWatch](https://github.com/Hale-MTU/OpenWatch) app, which writes what those devices record to Health Connect for OpenVitals to read. With both installed, the two apps talk on the phone over [OpenLink](https://github.com/Hale-MTU/OpenLink): they keep one body profile and the daily water goal, OpenWatch shows its screens in the units OpenVitals uses, the dashboard shows your watch with its battery, last sync and a sync button, an activity recording can use the watch's heart rate, and a run recorded on a Wear OS watch shows the running dynamics the watch worked out. OpenVitals also hands OpenWatch your imported elevation tiles, to correct a Garmin watch's altitudes, and the quick drink sizes of a Garmin watch's hydration widget. Settings, OpenWatch says where the connection stands.
+Watch and device support (Garmin and Wear OS watches, Huawei bands, the Xiaomi S400 scale, Omron blood pressure monitors, AirPods through LibrePods) lives in the separate [OpenWatch](https://github.com/Hale-MTU/OpenWatch) app, which writes what those devices record to Health Connect for OpenVitals to read. With both installed, the two apps talk on the phone over [OpenLink](https://github.com/Hale-MTU/OpenLink): they keep one body profile and the daily water goal, OpenWatch shows its screens in the units OpenVitals uses, the dashboard shows your watch with its battery, last sync and a sync button, an activity recording can use the heart rate of a watch, a Huawei band or AirPods through LibrePods, a Huawei band shows a run, walk or ride recorded on the phone as it goes, and a run recorded on a Wear OS watch shows the running dynamics the watch worked out. OpenVitals also hands OpenWatch your imported elevation tiles, to correct a Garmin watch's or a Huawei band's altitudes, and the quick drink sizes of a Garmin watch's hydration widget. Settings, OpenWatch says where the connection stands.
 
 ### Other apps
 
@@ -173,7 +173,7 @@ These are stored in app-private storage on the device. Some local data can leave
 
 </details>
 
-See the [privacy policy](https://hale.ngo/docs/openvitals/app/privacy/) for the full text.
+See the [privacy policy](https://hale.ngo/docs/openvitals/app/privacy/) for the full text; the app shows the policy it shipped with under Settings, offline.
 
 ## Platform requirements
 
