@@ -152,7 +152,6 @@ class ActivityRecordingService : Service() {
         when (intent?.action) {
             ActionPause -> controller.pauseRecording()
             ActionResume -> controller.resumeRecording()
-            ActionDiscard -> controller.discardRecording()
             ActionCompletePlanStep -> controller.completeCurrentPlanStep()
             ActionSkipPlanRest -> controller.startNextRepetitionSet()
             ActionStop -> {
@@ -532,11 +531,8 @@ class ActivityRecordingService : Service() {
                 )
             }
         }
-        builder.addAction(
-            R.drawable.ic_stat_activity_recording,
-            getString(R.string.action_discard),
-            servicePendingIntent(ActionDiscard, RequestDiscard),
-        )
+        // No Discard here: an action runs from the lock screen without an unlock and past the
+        // app lock, and one tap lost the whole workout. Finish, then Discard on the draft, does it.
         return builder.build().apply {
             flags = flags or Notification.FLAG_ONGOING_EVENT or Notification.FLAG_NO_CLEAR
         }
@@ -674,7 +670,6 @@ class ActivityRecordingService : Service() {
         const val ActionStart = "tech.mmarca.openvitals.action.START_ACTIVITY_RECORDING"
         const val ActionPause = "tech.mmarca.openvitals.action.PAUSE_ACTIVITY_RECORDING"
         const val ActionResume = "tech.mmarca.openvitals.action.RESUME_ACTIVITY_RECORDING"
-        const val ActionDiscard = "tech.mmarca.openvitals.action.DISCARD_ACTIVITY_RECORDING"
         const val ActionStop = "tech.mmarca.openvitals.action.STOP_ACTIVITY_RECORDING"
         const val ActionCompletePlanStep = "tech.mmarca.openvitals.action.COMPLETE_PLAN_STEP"
         const val ActionSkipPlanRest = "tech.mmarca.openvitals.action.SKIP_PLAN_REST"
@@ -736,7 +731,6 @@ private const val GpsLostTimeoutMillis = 30_000L
 private const val RequestOpenApp = 10
 private const val RequestPause = 11
 private const val RequestResume = 12
-private const val RequestDiscard = 13
 private const val RequestCompletePlanStep = 14
 private const val RequestSkipPlanRest = 15
 private const val NotificationTickMillis = 1_000L

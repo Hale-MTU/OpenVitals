@@ -499,7 +499,7 @@ Kotlin counterpart: none (logic in /home/manu/Documentos/repos/openvitals-androi
 Kotlin counterpart: none (ActivityRecordingService.kt + ActivityRecordingController in ActivityRecording.kt)
 | Flutter case | Status | Kotlin test | Note |
 |---|---|---|---|
-| notification buttons drive the recording: pause, resume, discard | PORTED | ActivityRecordingControllerTest.kt: `notification buttons drive the recording - pause, resume, discard` | — |
+| notification buttons drive the recording: pause, resume, discard | PORTED | ActivityRecordingControllerTest.kt: `pause, resume and discard drive the recording` (the notification offers pause and resume only) | — |
 | an unknown notification command is ignored | N/A-WIDGET | — | the action relay is a bare `when` in ActivityRecordingService.onStartCommand, with no JVM-callable dispatcher to feed an unknown string to |
 | a recording restored after process death re-enters instead of going numb | N/A-BEHAVIOR | — | blocked on behavior decision - the Kotlin controller re-subscribes to the BLE metrics flow on init but never re-calls startRecording, so the re-attach assertion has no counterpart (the restore-status half is covered by `a recording restored after process death comes up already recording`) |
 | discard clears the persisted draft, so a restart stays idle | PORTED | ActivityRecordingControllerTest.kt: `discard clears the persisted draft, so a restart stays idle` | — |

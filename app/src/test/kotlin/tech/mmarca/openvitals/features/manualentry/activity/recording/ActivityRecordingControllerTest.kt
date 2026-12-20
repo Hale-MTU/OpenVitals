@@ -104,7 +104,7 @@ class ActivityRecordingControllerTest {
         recordingStore = ActivityRecordingStore(context),
     )
 
-    @Test fun `notification buttons drive the recording - pause, resume, discard`() {
+    @Test fun `pause, resume and discard drive the recording`() {
         val recorder = controller()
         assertTrue(recorder.startRecording(stationaryBike, null))
         assertEquals(ActivityRecordingStatus.RECORDING, recorder.state.value.status)
