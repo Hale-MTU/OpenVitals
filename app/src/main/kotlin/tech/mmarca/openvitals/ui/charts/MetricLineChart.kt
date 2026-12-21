@@ -107,6 +107,7 @@ fun MetricLinePlot(
     scrubLabel: ((MetricLinePlotPoint) -> Pair<String, String?>)? = null,
     /** Spoken before the shape of the series: the metric's name. Null speaks the shape alone. */
     title: String? = null,
+    onScrub: ((Int?) -> Unit)? = null,
 ) {
     // A flat series would divide by zero when normalizing.
     val span = maxValue - minValue
@@ -155,6 +156,7 @@ fun MetricLinePlot(
             targets = targets,
             accentColor = accentColor,
             multiTouch = multiTouch,
+            onScrub = onScrub,
         ) {
             ChartReveal { progress ->
                 Canvas(

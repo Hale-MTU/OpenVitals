@@ -336,6 +336,7 @@
     <string name="activity_entry_recording_failed">Δεν ήταν δυνατή η καταγραφή της δραστηριότητας: %1$s</string>
     <string name="activity_entry_write_failed">Δεν ήταν δυνατή η καταχώριση της δραστηριότητας: %1$s</string>
     <string name="activity_route_open_in_map">Άνοιγμα διαδρομής σε εφαρμογή χαρτών</string>
+    <string name="activity_route_explore">Εξερεύνηση διαδρομής</string>
     <string name="activity_route_export_gpx">Αποθήκευση GPX</string>
     <string name="activity_route_export_kmz">Αποθήκευση KMZ</string>
     <string name="activity_route_export_saved">Η διαδρομή αποθηκεύτηκε.</string>

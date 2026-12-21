@@ -317,6 +317,7 @@
     <string name="settings_backup_group_body">שמירת הכול בקובץ אחד מוגן בסיסמה, או שחזור מקובץ כזה</string>
     <string name="backup_home_body">גיבוי הוא קובץ מוצפן אחד עם הרשומות שלך מ-Health Connect ועם מה ש-OpenVitals שומר בעצמו: יומן המחזור, התרופות, המשקאות והמזונות שלך וסימוני האימונים. הוא נוצר בטלפון הזה ומגיע רק למקום שבו שומרים אותו.</string>
     <string name="backup_export_action">ייצוא גיבוי מוצפן</string>
+    <string name="activity_route_explore">סיור במסלול</string>
     <string name="backup_restore_action">שחזור מגיבוי</string>
     <string name="backup_access_missing">חלק מהקטגוריות נשארות בחוץ, כי ל-OpenVitals אין הרשאה לקרוא ולכתוב אותן ב-Health Connect.</string>
     <string name="backup_access_grant">מתן גישה</string>

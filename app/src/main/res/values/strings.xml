@@ -341,6 +341,7 @@
     <string name="activity_entry_recording_failed">Could not record activity: %1$s</string>
     <string name="activity_entry_write_failed">Could not write activity entry: %1$s</string>
     <string name="activity_route_open_in_map">Open route in map app</string>
+    <string name="activity_route_explore">Explore route</string>
     <string name="activity_route_export_gpx">Save GPX</string>
     <string name="activity_route_export_kmz">Save KMZ</string>
     <string name="activity_route_export_saved">Route saved.</string>

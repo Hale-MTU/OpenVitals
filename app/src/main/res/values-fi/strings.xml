@@ -377,6 +377,7 @@
     <string name="activity_entry_recording_failed">Aktiviteettia ei voitu tallentaa: %1$s</string>
     <string name="activity_entry_write_failed">Aktiviteettimerkintää ei voitu kirjoittaa: %1$s</string>
     <string name="activity_route_open_in_map">Avaa reitti karttasovelluksessa</string>
+    <string name="activity_route_explore">Tutki reittiä</string>
     <string name="activity_route_export_gpx">Tallenna GPX</string>
     <string name="activity_route_export_kmz">Tallenna KMZ</string>
     <string name="activity_route_export_saved">Reitti tallennettu.</string>

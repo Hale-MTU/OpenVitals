@@ -335,6 +335,7 @@
     <string name="settings_backup_group_body">احفظ كل شيء في ملف واحد محمي بكلمة مرور، أو استعد البيانات من ملف</string>
     <string name="backup_home_body">النسخة الاحتياطية ملف مشفّر واحد يضم سجلاتك في Health Connect وما يحتفظ به OpenVitals بنفسه: يوميات الدورة، والأدوية، ومشروباتك وأطعمتك، وعلامات التمارين. تُنشأ على هذا الهاتف ولا تذهب إلا إلى المكان الذي تحفظها فيه.</string>
     <string name="backup_export_action">تصدير نسخة احتياطية مشفّرة</string>
+    <string name="activity_route_explore">استكشاف المسار</string>
     <string name="backup_restore_action">الاستعادة من نسخة احتياطية</string>
     <string name="backup_access_missing">بعض الفئات مستبعدة لأن OpenVitals غير مسموح له بقراءتها وكتابتها في Health Connect.</string>
     <string name="backup_access_grant">السماح بالوصول</string>

@@ -240,6 +240,7 @@
     <string name="activity_entry_recording_failed">Impossibile registrare l\'attività: %1$s</string>
     <string name="activity_entry_write_failed">Impossibile salvare la voce attività: %1$s</string>
     <string name="activity_route_open_in_map">Apri percorso nell\'app mappe</string>
+    <string name="activity_route_explore">Esplora percorso</string>
     <string name="activity_route_export_gpx">Salva GPX</string>
     <string name="activity_route_export_kmz">Salva KMZ</string>
     <string name="activity_route_export_saved">Percorso salvato.</string>

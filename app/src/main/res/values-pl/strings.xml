@@ -344,6 +344,7 @@
     <string name="activity_entry_recording_failed">Nie udało się zarejestrować aktywności: %1$s</string>
     <string name="activity_entry_write_failed">Nie udało się zapisać wpisu aktywności: %1$s</string>
     <string name="activity_route_open_in_map">Otwórz trasę w aplikacji map</string>
+    <string name="activity_route_explore">Przeglądaj trasę</string>
     <string name="activity_route_export_gpx">Zapisz GPX</string>
     <string name="activity_route_export_kmz">Zapisz KMZ</string>
     <string name="activity_route_export_saved">Trasa zapisana.</string>

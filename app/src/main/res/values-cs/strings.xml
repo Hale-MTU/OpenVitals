@@ -240,6 +240,7 @@
     <string name="activity_entry_recording_failed">Aktivitu se nepodařilo zaznamenat: %1$s</string>
     <string name="activity_entry_write_failed">Záznam aktivity se nepodařilo zapsat: %1$s</string>
     <string name="activity_route_open_in_map">Otevřít trasu v mapové aplikaci</string>
+    <string name="activity_route_explore">Prozkoumat trasu</string>
     <string name="activity_route_export_gpx">Uložit GPX</string>
     <string name="activity_route_export_kmz">Uložit KMZ</string>
     <string name="activity_route_export_saved">Trasa uložena.</string>

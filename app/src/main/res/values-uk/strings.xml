@@ -344,6 +344,7 @@
     <string name="activity_entry_recording_failed">Не вдалося записати активність: %1$s</string>
     <string name="activity_entry_write_failed">Не вдалося зберегти запис активності: %1$s</string>
     <string name="activity_route_open_in_map">Відкрити маршрут у картографічному застосунку</string>
+    <string name="activity_route_explore">Дослідити маршрут</string>
     <string name="activity_route_export_gpx">Зберегти GPX</string>
     <string name="activity_route_export_kmz">Зберегти KMZ</string>
     <string name="activity_route_export_saved">Маршрут збережено.</string>

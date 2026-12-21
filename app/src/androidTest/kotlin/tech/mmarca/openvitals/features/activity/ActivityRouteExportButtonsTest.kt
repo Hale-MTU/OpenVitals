@@ -5,6 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -43,9 +44,23 @@ class ActivityRouteExportButtonsTest {
     }
 
     @Test
+    fun exploreOpensOutsideTheScrollingCardAndReturnsToIt() {
+        setCard(route = routeWithPoints())
+        val explore = string(R.string.activity_route_explore)
+        composeRule.onNodeWithText(explore).performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText(string(R.string.activity_entry_recording_split_elapsed))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(string(R.string.action_close)).performClick()
+        composeRule.onNodeWithText(explore).assertIsDisplayed()
+    }
+
+    @Test
     fun aWorkoutWithoutARouteOffersNoMapOpening() {
         setCard(route = ExerciseRouteData(status = ExerciseRouteStatus.NO_DATA))
 
+        composeRule.onNodeWithText(string(R.string.activity_route_explore)).assertDoesNotExist()
         composeRule.onNodeWithText(string(R.string.activity_route_open_in_map)).assertDoesNotExist()
         composeRule.onNodeWithText(string(R.string.message_no_route_data)).performScrollTo().assertIsDisplayed()
     }

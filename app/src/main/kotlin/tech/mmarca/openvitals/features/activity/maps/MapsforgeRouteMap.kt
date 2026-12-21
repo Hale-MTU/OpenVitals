@@ -69,6 +69,8 @@ internal fun MapsforgeRouteMap(
     currentPoint: ExerciseRoutePoint?,
     showRecenterControl: Boolean,
     plannedRoute: CoMapsRoutePolyline? = null,
+    selectedPoint: ExerciseRoutePoint? = null,
+    ownTileCache: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     // Walk the point buffer once per route revision on a worker dispatcher.
@@ -90,7 +92,7 @@ internal fun MapsforgeRouteMap(
     val mapPacksKey = remember(mapPacks) { mapsforgeMapPacksKey(mapPacks) }
     val renderState = remember(mapPacksKey) { MapsforgeRouteMapRenderState() }
     val mapResult = remember(context, mapPacksKey) {
-        runCatching { createMapsforgeMap(context, mapPacks, onUserPan = renderState::onUserPan) }
+        runCatching { createMapsforgeMap(context, mapPacks, ownTileCache, onUserPan = renderState::onUserPan) }
     }
     val map = mapResult.getOrNull()
     val mapView = map?.view
@@ -99,6 +101,7 @@ internal fun MapsforgeRouteMap(
         RoutePreview(
             points = points,
             routeBreakIndexes = routeBreakIndexes,
+            selectedPoint = selectedPoint,
             modifier = modifier,
         )
         return
@@ -140,6 +143,7 @@ internal fun MapsforgeRouteMap(
                     points = points,
                     routeBreakIndexes = routeBreakIndexes,
                     currentPoint = currentPoint,
+                    selectedPoint = selectedPoint,
                     plannedRoute = plannedRouteDisplay,
                     headingDegrees = headingDegrees,
                 )
@@ -209,10 +213,11 @@ private class MapsforgeRouteMapRenderState {
         points: List<ExerciseRoutePoint>,
         routeBreakIndexes: List<Int>,
         currentPoint: ExerciseRoutePoint?,
+        selectedPoint: ExerciseRoutePoint?,
         plannedRoute: MapsforgePlannedRoute? = null,
         headingDegrees: Float? = null,
     ) {
-        updateRouteLayers(mapView, points, routeBreakIndexes, currentPoint, plannedRoute, headingDegrees)
+        updateRouteLayers(mapView, points, routeBreakIndexes, selectedPoint ?: currentPoint, plannedRoute, headingDegrees)
         updateCamera(map, points, currentPoint)
     }
 
@@ -341,6 +346,7 @@ private class MapsforgeMap(
 private fun createMapsforgeMap(
     context: Context,
     mapPacks: List<OfflineMapPack>,
+    ownTileCache: Boolean,
     onUserPan: () -> Unit,
 ): MapsforgeMap {
     require(mapPacks.isNotEmpty()) { "At least one Mapsforge map pack is required." }
@@ -357,7 +363,8 @@ private fun createMapsforgeMap(
     val model = mapView.getModel()
     val tileCache = AndroidUtil.createTileCache(
         context,
-        mapsforgeTileCacheName(mapPacks),
+        // The cache is not persistent: a view deletes it when it goes, under a map still open over it too.
+        mapsforgeTileCacheName(mapPacks) + if (ownTileCache) "-own" else "",
         model.displayModel.getTileSize(),
         1f,
         model.frameBufferModel.getOverdrawFactor(),
