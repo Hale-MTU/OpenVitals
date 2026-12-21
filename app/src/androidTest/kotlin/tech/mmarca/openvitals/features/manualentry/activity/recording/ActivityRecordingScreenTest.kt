@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -244,15 +245,14 @@ class ActivityRecordingScreenTest {
         composeRule.onNodeWithText(string(R.string.activity_entry_recording_end_set)).assertExists()
     }
 
-    /** A GPS session under way, so the pre-start fix poller stays off and no test touches the real GPS. */
     @Test
     fun dismissingTheCoMapsCardBeforeStartingKeepsItDismissedOnceRiding() {
         // The dismissal used to be keyed on the start time, so pressing Start brought the card back.
-        val status = mutableStateOf(ActivityRecordingStatus.IDLE)
+        val recording = mutableStateOf(gpsState(ActivityRecordingStatus.IDLE).copy(startTime = null))
         composeRule.setContent {
             OpenVitalsTheme {
                 ActivityRecordingScreen(
-                    state = gpsState(status.value),
+                    state = recording.value,
                     unitFormatter = testUnitFormatter(),
                     onStartRecording = {},
                     onPauseRecording = {},
@@ -272,6 +272,8 @@ class ActivityRecordingScreenTest {
             }
         }
 
+        val mapTab = composeRule.onNodeWithText(string(R.string.activity_entry_recording_tab_map))
+        mapTab.performClick()
         val guidanceTitle = string(R.string.recording_comaps_title)
         composeRule.onNodeWithText(guidanceTitle).assertIsDisplayed()
 
@@ -279,9 +281,10 @@ class ActivityRecordingScreenTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithText(guidanceTitle).assertDoesNotExist()
 
-        composeRule.runOnIdle { status.value = ActivityRecordingStatus.RECORDING }
+        composeRule.runOnIdle { recording.value = gpsState(ActivityRecordingStatus.RECORDING) }
         composeRule.waitForIdle()
 
+        mapTab.assertIsSelected()
         composeRule.onNodeWithText(guidanceTitle).assertDoesNotExist()
     }
 
