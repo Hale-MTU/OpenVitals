@@ -64,7 +64,6 @@ import tech.mmarca.openvitals.data.repository.contract.CoMapsNavigationRepositor
 import tech.mmarca.openvitals.domain.model.CoMapsNavigationSnapshot
 import tech.mmarca.openvitals.domain.model.CoMapsNavigationState
 import tech.mmarca.openvitals.domain.model.CoMapsRoutePolyline
-import tech.mmarca.openvitals.domain.model.sensorCapabilitiesForExercise
 import tech.mmarca.healthcalculations.model.ActivityPauseInterval
 import tech.mmarca.healthcalculations.model.ActivityRecordingLap
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
@@ -77,7 +76,7 @@ import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardLayou
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
 import tech.mmarca.openvitals.domain.model.PlannedExerciseData
 import tech.mmarca.openvitals.features.workoutplans.toPlanRunSteps
-import tech.mmarca.openvitals.sensors.ble.BleSensorCoordinator
+import tech.mmarca.openvitals.openwatch.OpenWatchSensors
 import tech.mmarca.healthcalculations.insights.activityRecordingRouteDistanceMeters
 
 enum class ActivityRecordingStatus {
@@ -194,7 +193,6 @@ data class ActivityRecordingState(
     val currentPowerWatts: Double? = null,
     val currentSensorSpeedMetersPerSecond: Double? = null,
     val currentRunningCadenceRpm: Long? = null,
-    val bleHeartRateNoSignal: Boolean = false,
     val bleDeviceStatuses: List<BleDeviceConnectionStatus> = emptyList(),
     val dashboardLayout: ActivityRecordingDashboardLayout = ActivityRecordingDashboardLayout(),
     val hrrPhase: ActivityRecordingHrrPhase = ActivityRecordingHrrPhase.NONE,
@@ -289,7 +287,7 @@ data class ActivityRecordingSnapshot(
 class ActivityRecordingController @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val preferencesRepository: PreferencesRepository,
-    private val bleSensorCoordinator: BleSensorCoordinator,
+    private val sensors: OpenWatchSensors,
     private val coMapsNavigationRepository: CoMapsNavigationRepository,
     private val coMapsGuidanceFeed: CoMapsGuidanceFeed,
     private val recordingStore: ActivityRecordingStore = ActivityRecordingStore(context),
@@ -344,7 +342,7 @@ class ActivityRecordingController @Inject constructor(
     init {
         scheduleRestCompletion(_state.value)
         schedulePlanStepCompletion(_state.value)
-        bleSensorCoordinator.metrics
+        sensors.metrics
             .onEach { metrics -> acceptBleMetrics(metrics) }
             .launchIn(stateScope)
         state
@@ -373,9 +371,6 @@ class ActivityRecordingController @Inject constructor(
     fun setCoMapsPrestartWatch(active: Boolean) {
         coMapsPrestartWatchRequested.value = active
     }
-
-    /** Whether a recording start should ask for the Bluetooth grant. */
-    fun hasSavedBleSensors(): Boolean = bleSensorCoordinator.hasSavedSensors()
 
     fun startRecording(activityType: ActivityEntryType, initialFix: Location?): Boolean =
         startRecording(activityType, initialFix, repetitionRestSeconds = 0L)
@@ -444,7 +439,7 @@ class ActivityRecordingController @Inject constructor(
             ),
             replaceRoutePoints = true,
         )
-        previewBleConnections(activityType.exerciseType)
+        previewSensors(activityType.exerciseType)
     }
 
     fun updateDashboardLayout(layout: ActivityRecordingDashboardLayout) {
@@ -518,8 +513,8 @@ class ActivityRecordingController @Inject constructor(
             replaceRoutePoints = true,
         )
         acceptLocation(Location(lockedFix).apply { time = now.toEpochMilli() })
-        bleSensorCoordinator.startRecording(sensorCapabilitiesForExercise(activityType.exerciseType))
-        acceptBleMetrics(bleSensorCoordinator.metrics.value)
+        sensors.startRecording()
+        acceptBleMetrics(sensors.metrics.value)
         ContextCompat.startForegroundService(
             context,
             ActivityRecordingService.intent(context, ActivityRecordingService.ActionStart),
@@ -587,8 +582,8 @@ class ActivityRecordingController @Inject constructor(
             ),
             replaceRoutePoints = true,
         )
-        bleSensorCoordinator.startRecording(sensorCapabilitiesForExercise(activityType.exerciseType))
-        acceptBleMetrics(bleSensorCoordinator.metrics.value)
+        sensors.startRecording()
+        acceptBleMetrics(sensors.metrics.value)
         ContextCompat.startForegroundService(
             context,
             ActivityRecordingService.intent(context, ActivityRecordingService.ActionStart),
@@ -625,8 +620,8 @@ class ActivityRecordingController @Inject constructor(
             ),
             replaceRoutePoints = true,
         )
-        bleSensorCoordinator.startRecording(sensorCapabilitiesForExercise(activityType.exerciseType))
-        acceptBleMetrics(bleSensorCoordinator.metrics.value)
+        sensors.startRecording()
+        acceptBleMetrics(sensors.metrics.value)
         ContextCompat.startForegroundService(
             context,
             ActivityRecordingService.intent(context, ActivityRecordingService.ActionStart),
@@ -857,16 +852,16 @@ class ActivityRecordingController @Inject constructor(
         }
     }
 
-    /** Connects the sensors the workout of [exerciseType] reads, so the setup card can show them. */
-    fun previewBleConnections(exerciseType: Int) {
+    /** Asks OpenWatch for the sensors the workout of [exerciseType] reads, so the setup card can show them. */
+    fun previewSensors(exerciseType: Int) {
         if (_state.value.isActive) return
-        bleSensorCoordinator.refreshConnections(sensorCapabilitiesForExercise(exerciseType))
-        acceptBleMetrics(bleSensorCoordinator.metrics.value)
+        sensors.startPreview(exerciseType)
+        acceptBleMetrics(sensors.metrics.value)
     }
 
-    fun stopBlePreview() {
+    fun stopSensorPreview() {
         if (_state.value.isActive) return
-        bleSensorCoordinator.disconnectAll()
+        sensors.stopPreview()
     }
 
     fun acceptBleMetrics(metrics: BleRecordingMetrics) {
@@ -997,7 +992,7 @@ class ActivityRecordingController @Inject constructor(
     }
 
     fun discardRecording() {
-        bleSensorCoordinator.stopRecording()
+        sensors.stopRecording()
         clearRecording()
         stopRecordingService()
     }
@@ -1007,7 +1002,7 @@ class ActivityRecordingController @Inject constructor(
         if (!current.isActive) return null
         val start = current.startTime ?: return null
         val end = Instant.now().takeIf { it.isAfter(start) } ?: start.plusSeconds(1)
-        val bleSamples = bleSensorCoordinator.stopRecording()
+        val bleSamples = sensors.stopRecording()
         // Taken before clearing: going inactive resets the recorder.
         val coMapsSamples = coMapsWatch.samples()
         val snapshot = current.toSnapshot(end, bleSamples, coMapsSamples) ?: return null
@@ -1444,7 +1439,7 @@ class ActivityRecordingController @Inject constructor(
     }
 
     /** The heart rate the sensors recorded so far, for a live estimate made the way the saved workout's is. */
-    fun recordedHeartRateSamples(): List<BleHeartRateSample> = bleSensorCoordinator.currentSampleBuffer().heartRateSamples
+    fun recordedHeartRateSamples(): List<BleHeartRateSample> = sensors.currentSampleBuffer().heartRateSamples
 
     private var lastMetadataPersistMillis = 0L
 

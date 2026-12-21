@@ -15,7 +15,6 @@ Settings is a list of section cards. Tapping one opens it:
 - Display.
 - Reminders, every reminder on one screen.
 - Activities.
-- Sensors and devices, for Bluetooth LE sensors.
 - Nutrition.
 - Body profile.
 - Vitals, for the blood pressure guideline and the hours that count as morning and evening.

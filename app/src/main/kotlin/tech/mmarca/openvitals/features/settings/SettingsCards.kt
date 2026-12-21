@@ -31,7 +31,6 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Bluetooth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
@@ -215,7 +214,6 @@ internal val SettingsSection.icon: ImageVector
         SettingsSection.DISPLAY -> Icons.Outlined.Settings
         SettingsSection.REMINDERS -> Icons.Outlined.Notifications
         SettingsSection.ACTIVITIES -> Icons.AutoMirrored.Outlined.DirectionsRun
-        SettingsSection.SENSORS -> Icons.Outlined.Bluetooth
         SettingsSection.NUTRITION -> Icons.Outlined.Restaurant
         SettingsSection.BODY_PROFILE -> Icons.Outlined.Person
         SettingsSection.VITALS -> Icons.Outlined.MonitorHeart

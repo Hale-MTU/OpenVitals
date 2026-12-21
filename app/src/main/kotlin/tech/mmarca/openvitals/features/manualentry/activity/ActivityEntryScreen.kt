@@ -39,9 +39,6 @@ import tech.mmarca.openvitals.domain.preferences.AppThemeMode
 import tech.mmarca.openvitals.domain.preferences.isDarkTheme
 import tech.mmarca.openvitals.features.manualentry.activity.recording.*
 import tech.mmarca.openvitals.features.manualentry.rememberManualEntryWritePermissionRequester
-import tech.mmarca.openvitals.sensors.ble.hasBluetoothConnectPermission
-import tech.mmarca.openvitals.sensors.ble.hasBluetoothScanPermission
-import tech.mmarca.openvitals.sensors.ble.recordingRuntimePermissionsToRequest
 import tech.mmarca.openvitals.ui.components.AppBarAction
 import tech.mmarca.openvitals.ui.components.DeclareAppBar
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
@@ -118,14 +115,13 @@ fun ActivityEntryScreen(
         }
     }
     fun continueSourceActionAfterWritePermission(action: ActivityEntrySourceAction) {
-        val missing = if (action.needsRecordingPermissions) {
-            recordingRuntimePermissionsToRequest(
-                sdkInt = Build.VERSION.SDK_INT,
-                hasNotificationPermission = hasActivityRecordingNotificationPermission(context),
-                hasBluetoothConnectPermission = hasBluetoothConnectPermission(context),
-                hasBluetoothScanPermission = hasBluetoothScanPermission(context),
-                hasSavedBleSensors = viewModel.hasSavedBleSensors,
-            )
+        // A recording needs its notification; its sensors come through OpenWatch, with no grant here.
+        val missing = if (
+            action.needsRecordingPermissions &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !hasActivityRecordingNotificationPermission(context)
+        ) {
+            listOf(Manifest.permission.POST_NOTIFICATIONS)
         } else {
             emptyList()
         }

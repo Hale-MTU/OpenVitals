@@ -8,20 +8,17 @@ import kotlinx.coroutines.withContext
 import tech.mmarca.openvitals.core.performance.DispatcherProvider
 
 /**
- * Removes what the device layer left on disk when it moved to OpenWatch: the
- * watch entries in the sensor registry and the preference files of the Garmin,
- * Wear OS and scale stores. Health Connect is not touched; the records the
- * devices wrote stay. Idempotent: a missing file is a no-op.
+ * Removes what the device code left on disk when it moved to OpenWatch: the preference files of
+ * the Garmin, Wear OS and scale stores. Health Connect is not touched; the records the devices
+ * wrote stay. Idempotent: a missing file is a no-op.
  */
 @Singleton
 class LegacyDeviceDataCleaner @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val bleDeviceRepository: BleDeviceRepository,
     private val dispatchers: DispatcherProvider,
 ) {
 
     suspend fun clean() = withContext(dispatchers.io) {
-        bleDeviceRepository.removeWatchEntries()
         LegacyPrefsFiles.forEach { file -> context.deleteSharedPreferences(file) }
     }
 

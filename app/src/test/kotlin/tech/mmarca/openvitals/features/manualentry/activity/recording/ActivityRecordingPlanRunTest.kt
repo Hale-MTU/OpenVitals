@@ -41,7 +41,7 @@ import tech.mmarca.openvitals.domain.model.restPlanStep
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardLayout
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
 import tech.mmarca.openvitals.features.manualentry.activity.DefaultActivityEntryTypes
-import tech.mmarca.openvitals.sensors.ble.BleSensorCoordinator
+import tech.mmarca.openvitals.openwatch.OpenWatchSensors
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
 /** The plan cursor inside a repetition recording: rep steps end at their target, timed steps on a deadline. */
@@ -94,7 +94,7 @@ class ActivityRecordingPlanRunTest {
     private fun controller() = ActivityRecordingController(
         context = context,
         preferencesRepository = preferencesRepository,
-        bleSensorCoordinator = mockk<BleSensorCoordinator>(relaxed = true).also { coordinator ->
+        sensors = mockk<OpenWatchSensors>(relaxed = true).also { coordinator ->
             every { coordinator.metrics } returns MutableStateFlow(BleRecordingMetrics())
             every { coordinator.stopRecording() } returns BleRecordingSampleBuffer()
         },

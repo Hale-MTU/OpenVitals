@@ -71,39 +71,35 @@ class ActivityRecordingServiceRulesTest {
     }
 
     @Test
-    fun `the foreground service type follows the kind, the sensors and the Android version`() {
+    fun `the foreground service type follows the kind, the steps and the Android version`() {
         val location = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
         val health = ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH
-        val device = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
         val gps = ActivityRecordingKind.GPS_ROUTE
         val reps = ActivityRecordingKind.REPETITION
         val timed = ActivityRecordingKind.TIMED
 
-        // kind, counts steps, BLE sensors, SDK, expected.
+        // kind, counts steps, SDK, expected. The sensors come through OpenWatch: no connected-device type.
         val table = listOf(
             // Before Android 10 a service has no type.
-            Case(gps, countsSteps = true, ble = true, sdk = 28, expected = 0),
-            // Android 10 to 13: location only. The other two types do not exist yet.
-            Case(gps, countsSteps = true, ble = true, sdk = 29, expected = location),
-            Case(gps, countsSteps = true, ble = true, sdk = 33, expected = location),
-            Case(reps, countsSteps = false, ble = true, sdk = 33, expected = 0),
-            Case(timed, countsSteps = true, ble = false, sdk = 33, expected = 0),
+            Case(gps, countsSteps = true, sdk = 28, expected = 0),
+            // Android 10 to 13: location only. The health type does not exist yet.
+            Case(gps, countsSteps = true, sdk = 29, expected = location),
+            Case(gps, countsSteps = true, sdk = 33, expected = location),
+            Case(reps, countsSteps = false, sdk = 33, expected = 0),
+            Case(timed, countsSteps = true, sdk = 33, expected = 0),
             // Android 14: one bit per thing in use.
-            Case(gps, countsSteps = false, ble = false, sdk = 34, expected = location),
-            Case(gps, countsSteps = true, ble = false, sdk = 34, expected = location or health),
-            Case(gps, countsSteps = false, ble = true, sdk = 34, expected = location or device),
-            Case(gps, countsSteps = true, ble = true, sdk = 34, expected = location or health or device),
-            Case(reps, countsSteps = false, ble = false, sdk = 34, expected = health),
-            Case(reps, countsSteps = false, ble = true, sdk = 34, expected = health or device),
-            Case(timed, countsSteps = true, ble = false, sdk = 34, expected = health),
-            Case(timed, countsSteps = false, ble = true, sdk = 35, expected = health or device),
+            Case(gps, countsSteps = false, sdk = 34, expected = location),
+            Case(gps, countsSteps = true, sdk = 34, expected = location or health),
+            Case(reps, countsSteps = false, sdk = 34, expected = health),
+            Case(timed, countsSteps = true, sdk = 34, expected = health),
+            Case(timed, countsSteps = false, sdk = 35, expected = health),
         )
 
         table.forEach { case ->
             assertEquals(
                 case.toString(),
                 case.expected,
-                recordingForegroundServiceType(case.kind, case.countsSteps, case.ble, case.sdk),
+                recordingForegroundServiceType(case.kind, case.countsSteps, case.sdk),
             )
         }
     }
@@ -118,7 +114,7 @@ class ActivityRecordingServiceRulesTest {
         ActivityRecordingStatus.entries.forEach { status ->
             assertFalse("$status", recordingSensorPlan(status, bike.recordingKind(), bike).location)
         }
-        val serviceType = recordingForegroundServiceType(bike.recordingKind(), countsSteps = false, hasBleDevices = true, sdkInt = 35)
+        val serviceType = recordingForegroundServiceType(bike.recordingKind(), countsSteps = false, sdkInt = 35)
         assertEquals(0, serviceType and ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
         // Start never asks for location and passes no fix on.
         assertEquals(
@@ -160,7 +156,6 @@ class ActivityRecordingServiceRulesTest {
     private data class Case(
         val kind: ActivityRecordingKind,
         val countsSteps: Boolean,
-        val ble: Boolean,
         val sdk: Int,
         val expected: Int,
     )

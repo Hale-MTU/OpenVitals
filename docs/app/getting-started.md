@@ -46,9 +46,9 @@ Activity entry supports several workflows:
 - Bulk import multiple GPX, KML, or KMZ route files from Settings, Data Importers when you want to save them directly.
 - Record a GPS activity from OpenVitals, then review and save it to Health Connect.
 - Import PMTiles or Mapsforge map packs from Settings for offline route maps.
-- Configure the recording dashboard, use Focus mode, keep the screen awake, and connect supported Bluetooth LE sensors while recording.
+- Configure the recording dashboard, use Focus mode, keep the screen awake, and record with the sensors and watches paired in OpenWatch.
 
-GPS recording needs precise location permission. Bluetooth LE sensor recording needs nearby-device Bluetooth permission on Android versions that require it. Finished GPS drafts can be discarded before saving.
+GPS recording needs precise location permission. Finished GPS drafts can be discarded before saving.
 
 Recording notifications, Apple Health import progress, and reminders use notification permission on Android versions that require it.
 

@@ -1,35 +1,9 @@
 package tech.mmarca.openvitals.features.dashboard
 
-import java.time.Instant
 import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
-import tech.mmarca.openvitals.domain.model.BleConnectionStatus
-import tech.mmarca.openvitals.domain.model.BleDeviceConnectionStatus
-import tech.mmarca.openvitals.domain.model.BleSensorDevice
 
-/**
- * The paired BLE devices the Sensors & devices screen lists. Watches are
- * excluded: they live under Settings and skewed the lowest-battery figure.
- */
-internal fun List<BleSensorDevice>.toDashboardSensorStatus(
-    connectionStatuses: List<BleDeviceConnectionStatus>,
-): DashboardSensorStatus {
-    val statusesById = connectionStatuses.associateBy { it.deviceId }
-    val statusesByAddress = connectionStatuses.associateBy { it.address }
-    return DashboardSensorStatus(
-        devices = filter { it.isLiveSensorCapable }.map { device ->
-            val liveStatus = statusesById[device.id] ?: statusesByAddress[device.address]
-            DashboardSensorDeviceStatus(
-                id = device.id,
-                displayName = device.displayName,
-                enabled = device.enabled,
-                connectionStatus = liveStatus?.status ?: BleConnectionStatus.DISCONNECTED,
-                batteryPercent = liveStatus?.batteryPercent ?: device.batteryPercent,
-            )
-        },
-    )
-}
-
+/** The daily goals the dashboard's tiles fill against, as the user set them. */
 internal fun PreferencesRepository.dashboardDailyGoals(): DashboardDailyGoals =
     DashboardDailyGoals(
         steps = dailyGoalFor(MetricDailyGoalKey.STEPS),

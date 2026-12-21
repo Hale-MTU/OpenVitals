@@ -116,7 +116,6 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DisplayValue
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
-import tech.mmarca.openvitals.domain.model.BleSensorCapability
 import tech.mmarca.openvitals.domain.model.CoMapsNavigationState
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.healthcalculations.model.cyclingExercises
@@ -174,13 +173,6 @@ internal fun RecordingStatsTab(
 
         if (state.bleDeviceStatuses.isNotEmpty()) {
             ActivityRecordingSensorStatusCard(deviceStatuses = state.bleDeviceStatuses)
-            if (state.bleHeartRateNoSignal && state.currentHeartRateBpm == null) {
-                Text(
-                    text = stringResource(R.string.activity_recording_sensors_garmin_broadcast_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
 
         state.lastAccuracyMeters?.let { accuracyMeters ->
@@ -212,18 +204,8 @@ internal fun recordingDashboardStats(
     coMapsNavigation: CoMapsNavigationState? = null,
 ): Map<ActivityRecordingDashboardField, RecordingDashboardStat> {
     val waiting = stringResource(R.string.activity_recording_sensors_waiting_short)
-    val hasHeartRateSensor = state.bleDeviceStatuses.any {
-        BleSensorCapability.HEART_RATE in it.capabilities
-    }
     val heartRate = state.currentHeartRateBpm?.let { unitFormatter.heartRate(it) }
-        ?: DisplayValue(
-            value = if (hasHeartRateSensor && state.bleHeartRateNoSignal) {
-                stringResource(R.string.activity_recording_sensors_no_signal_short)
-            } else {
-                waiting
-            },
-            unit = stringResource(R.string.unit_bpm),
-        )
+        ?: DisplayValue(value = waiting, unit = stringResource(R.string.unit_bpm))
     val cadence = state.currentCyclingCadenceRpm ?: state.currentRunningCadenceRpm
     val speed = state.currentSensorSpeedMetersPerSecond
         ?: state.effectiveCurrentSpeedMetersPerSecond(now)

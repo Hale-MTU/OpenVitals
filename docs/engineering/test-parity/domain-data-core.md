@@ -523,7 +523,7 @@ Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/data/local/OpenVi
 | v6 -> v7 > the hand-written v7 SQL produces the same schema as onCreate | N/A-FRAMEWORK | — | migration-SQL-vs-generated-schema comparison needs Room schema export + instrumented verifier; MIGRATION_5_6 test pins column shapes by string only |
 
 ## test/data/migration/kotlin_data_migration_test.dart
-Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/data/migration/ (FlutterPrefsKeyTableTest.kt, FlutterPrefsCodecTest.kt, BleDeviceRepositoryFlutterPayloadTest.kt — the INVERSE migrator's tests)
+Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/data/migration/ (FlutterPrefsKeyTableTest.kt, FlutterPrefsCodecTest.kt — the INVERSE migrator's tests)
 | Flutter case | Status | Kotlin test | Note |
 |---|---|---|---|
 | acceptance > goals, unit system, theme and the caffeine profile all round-trip | PORTED | FlutterPrefsKeyTableTest.kt: enum-transcode + typed-copy regions | mirrored by the inverse migrator: same key tables, enums, and typed copies exercised Dart->Kotlin |
@@ -537,7 +537,7 @@ Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/data/migration/ (
 | enum value transcoding > dashboard_widget_order is dropped: Dart keys that list by tile title | PORTED | FlutterPrefsKeyTableTest.kt: `unportable and bookkeeping keys are dropped` | inverse migrator drops the same vocabulary-mismatched key; neighbour copy covered by `strings with kotlin compatible wire formats copy verbatim` |
 | enum value transcoding > the verbatim-compatible composite payloads pass through untouched | PORTED | FlutterPrefsKeyTableTest.kt: `strings with kotlin compatible wire formats copy verbatim` / `string lists become string sets` | inverse mirror of the same composite payload keys |
 | enum value transcoding > the mindfulness sounds are already wire-compatible and pass through | DIVERGED | FlutterPrefsKeyTableTest.kt: `strings with kotlin compatible wire formats copy verbatim` | inverse table copies verbatim generally, but the two mindfulness sound keys are never named in a Kotlin test |
-| BLE devices > the `devices` key is renamed to `ble_sensor_devices` | PORTED | FlutterPrefsKeyTableTest.kt: `ble registry routes to its own file under the devices key verbatim` | exact inverse rename asserted (plus BleDeviceRepositoryFlutterPayloadTest for payload tolerance) |
+| BLE devices > the `devices` key is renamed to `ble_sensor_devices` | DIVERGED | FlutterPrefsKeyTableTest.kt: `the sensor list is dropped, since sensors connect through OpenWatch` | since 2.24 the sensor list has no reader here: the sensors pair in OpenWatch |
 | activity markers > marker notes keep their key names | PORTED | FlutterPrefsKeyTableTest.kt: `activity markers route to the marker file keeping their key` | inverse mirror |
 | database > is copied, with its -wal sidecar, when the destination is absent | N/A-FRAMEWORK | — | the Kotlin inverse imports rows out of the drift db via android.database.sqlite (no JVM seam) and never copies the file or its sidecars |
 | database > never clobbers an existing drift database | N/A-FRAMEWORK | — | the inverse has no no-clobber guard by design (BeverageDao.replaceAll replaces the Room catalog wholesale) and the path is android.database.sqlite-only |

@@ -389,23 +389,23 @@ Kotlin counterpart: none
 | leaving the screen with a flow open resets it without notifying the dying element | N/A-FRAMEWORK | — | Riverpod dispose/notify regression; no Compose analogue |
 
 ## test/features/settings/ble_devices_view_model_test.dart
-Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/features/settings/BleDevicesViewModelTest.kt (sensor add/edit flow), plus domain/model/BleDeviceKindTest.kt. The Garmin watch-onboarding half left with the device layer (now OpenWatch); its rows are gone from this table.
+Kotlin counterpart: none. Settings → Sensors left in 2.24, when the sensors moved to OpenWatch, which pairs them now
 
 | Flutter case | Status | Kotlin test | Note |
 |---|---|---|---|
-| selecting a device auto-discovers capabilities via the GATT probe | PORTED | BleDevicesViewModelTest.kt: `selecting a device auto-discovers capabilities via the GATT probe` | Kotlin VM has identical selectDiscoveredDevice, untested |
-| falls back to advertised capabilities when the probe finds none | PORTED | BleDevicesViewModelTest.kt: `falls back to advertised capabilities when the probe finds none` | fallback branch exists in Kotlin VM, untested |
-| flags a capability conflict against an already-paired device | PORTED | BleDevicesViewModelTest.kt: `flags a capability conflict against an already-paired device` | capabilityConflicts untested |
-| saving a speed sensor persists the wheel circumference | PORTED | BleDevicesViewModelTest.kt: `saving a speed sensor persists the wheel circumference` |  |
-| non-speed sensors are saved without a wheel circumference | PORTED | BleDevicesViewModelTest.kt: `non-speed sensors are saved without a wheel circumference` |  |
-| saving with no capabilities surfaces an error and does not persist | PORTED | BleDevicesViewModelTest.kt: `saving with no capabilities surfaces an error and does not persist` |  |
-| toggling a capability recomputes conflicts | PORTED | BleDevicesViewModelTest.kt: `toggling a capability recomputes conflicts` |  |
-| edit flow loads the device and saves changes | PORTED | BleDevicesViewModelTest.kt: `edit flow loads the device and saves changes` |  |
-| removing the edited device closes the edit flow | PORTED | BleDevicesViewModelTest.kt: `removing the edited device closes the edit flow` |  |
-| the freezed state keeps its defaults and its derived getter | N/A-FRAMEWORK | — | freezed-conversion pin; Kotlin data-class defaults are language-level (enabledDeviceCount getter exists, untested) |
-| enabledDeviceCount survives the conversion | PORTED | BleDevicesViewModelTest.kt: `enabledDeviceCount counts only the enabled devices` | the derived getter is now asserted through the VM state |
-| copyWith still clears a nullable field when passed null | N/A-FRAMEWORK | — | Dart copyWith `_unset` sentinel semantics |
-| the freezed state compares by value | N/A-FRAMEWORK | — | Kotlin data class equality is language-guaranteed |
+| selecting a device auto-discovers capabilities via the GATT probe | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| falls back to advertised capabilities when the probe finds none | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| flags a capability conflict against an already-paired device | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| saving a speed sensor persists the wheel circumference | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| non-speed sensors are saved without a wheel circumference | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| saving with no capabilities surfaces an error and does not persist | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| toggling a capability recomputes conflicts | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| edit flow loads the device and saves changes | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| removing the edited device closes the edit flow | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| the freezed state keeps its defaults and its derived getter | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| enabledDeviceCount survives the conversion | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| copyWith still clears a nullable field when passed null | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| the freezed state compares by value | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
 
 ## test/features/settings/body_energy_diagnostics_card_test.dart
 Kotlin counterpart: none (Body Energy diagnostics feature not ported; features/settings/DiagnosticsCards.kt has no such card)

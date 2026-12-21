@@ -1,4 +1,4 @@
-package tech.mmarca.openvitals.sensors.ble
+package tech.mmarca.openvitals.openwatch
 
 import java.time.Instant
 import org.junit.Assert.assertEquals
@@ -7,22 +7,25 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Heart rate from OpenWatch, by source: a watch that streams as it measures goes before earbuds read back from Health Connect. */
-class ExternalHeartRatesTest {
+/** Heart rate from OpenWatch, by source: a strap first, then a watch that streams, then earbuds read back from Health Connect. */
+class LiveHeartRatesTest {
 
     private val now: Instant = Instant.parse("2026-12-19T10:00:00Z")
-    private val sources = ExternalHeartRates()
+    private val sources = LiveHeartRates()
 
-    private fun watch(secondsAgo: Long, bpm: Long = 150) = ExternalHeartRate("openwatch:watch", "Venu 3", bpm, now.minusSeconds(secondsAgo))
+    private fun watch(secondsAgo: Long, bpm: Long = 150) = LiveHeartRate("openwatch:watch", "Venu 3", bpm, now.minusSeconds(secondsAgo))
 
     private fun earbuds(secondsAgo: Long, bpm: Long = 140) =
-        ExternalHeartRate("openwatch:earbuds", "AirPods Pro", bpm, now.minusSeconds(secondsAgo), stored = true)
+        LiveHeartRate("openwatch:earbuds", "AirPods Pro", bpm, now.minusSeconds(secondsAgo), stored = true)
+
+    private fun strap(secondsAgo: Long, bpm: Long = 152) =
+        LiveHeartRate("openwatch:strap", "HRM-Pro", bpm, now.minusSeconds(secondsAgo), stored = true, strap = true)
 
     @Test
     fun `earbuds read back from Health Connect are recorded and shown while no watch streams`() {
         assertTrue(sources.accept(earbuds(secondsAgo = 12), now))
 
-        // Ten seconds late is still the wearer's for a stored source; a watch's is not.
+        // Ten seconds late is still the wearer's for a read-back source; a watch's is not.
         assertEquals(140L, sources.shown(now)?.bpm)
     }
 
@@ -32,6 +35,17 @@ class ExternalHeartRatesTest {
 
         assertFalse(sources.accept(earbuds(secondsAgo = 3), now))
         assertEquals(150L, sources.shown(now)?.bpm)
+    }
+
+    @Test
+    fun `a strap goes before a watch, though its heart rate is in Health Connect already`() {
+        assertTrue(sources.accept(watch(secondsAgo = 0), now))
+        assertTrue(sources.accept(strap(secondsAgo = 1), now))
+
+        assertFalse(sources.accept(watch(secondsAgo = 0, bpm = 149), now))
+        assertEquals(152L, sources.shown(now)?.bpm)
+        // Off the chest: the watch takes over once the strap's last reading is old.
+        assertTrue(sources.accept(watch(secondsAgo = 0, bpm = 148), now.plusSeconds(11)))
     }
 
     @Test

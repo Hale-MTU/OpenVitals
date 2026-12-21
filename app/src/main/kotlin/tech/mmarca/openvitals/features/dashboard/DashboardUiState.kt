@@ -5,7 +5,6 @@ import java.time.LocalDate
 import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
 import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.core.presentation.ScreenError
-import tech.mmarca.openvitals.domain.model.BleConnectionStatus
 import tech.mmarca.openvitals.domain.model.DashboardData
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
@@ -42,37 +41,10 @@ data class DashboardUiState(
     val degradedWidgets: Set<DashboardWidgetId> = emptySet(),
     /** When Health Connect's refusal ends, epoch millis, or null while it is answering. */
     val rateLimitDeadlineEpochMillis: Long? = null,
-    val sensorStatus: DashboardSensorStatus = DashboardSensorStatus(),
     /** The OpenWatch tile, from OpenLink; null hides it. */
     val openWatch: tech.mmarca.openvitals.openwatch.OpenWatchTileDisplay? = null,
     /** The medications tile, from the app's own tables; null hides it. */
     val medications: tech.mmarca.openvitals.features.medications.MedicationsTileDisplay? = null,
-)
-
-@Immutable
-data class DashboardSensorStatus(
-    val devices: List<DashboardSensorDeviceStatus> = emptyList(),
-) {
-    val hasDevices: Boolean
-        get() = devices.isNotEmpty()
-
-    val enabledCount: Int
-        get() = devices.count { it.enabled }
-
-    val connectedCount: Int
-        get() = devices.count { it.connectionStatus == BleConnectionStatus.CONNECTED }
-
-    val lowestBatteryPercent: Int?
-        get() = devices.mapNotNull { it.batteryPercent }.minOrNull()
-}
-
-@Immutable
-data class DashboardSensorDeviceStatus(
-    val id: String,
-    val displayName: String,
-    val enabled: Boolean,
-    val connectionStatus: BleConnectionStatus,
-    val batteryPercent: Int?,
 )
 
 @Immutable

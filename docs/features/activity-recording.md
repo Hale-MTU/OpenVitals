@@ -4,7 +4,7 @@
 > **Audience:** Users and contributors.
 > **Implementation:** `features/manualentry/activity`, `features/manualentry/activity/recording`, `features/activity`.
 > **Navigation:** `Screen.ActivityEntry`, `Screen.ActivityEntryEdit`, `ManualEntryWidgetId.ACTIVITY`.
-> **Related:** [Feature map](feature-map.md), [Activity and training plans](activity-training-plans.md), [Bluetooth LE sensors](ble-sensors.md), [GPX/KML/KMZ/TCX route import](route-file-import.md).
+> **Related:** [Feature map](feature-map.md), [Activity and training plans](activity-training-plans.md), [Sensors through OpenWatch](ble-sensors.md), [GPX/KML/KMZ/TCX route import](route-file-import.md).
 
 OpenVitals can record activities locally, review the result, and then save the activity to Health Connect.
 
@@ -42,7 +42,7 @@ Depending on the activity and available sensors, OpenVitals can show repetition 
 
 ## Sensor Support
 
-OpenVitals has experimental Bluetooth LE support for paired heart-rate, cycling cadence, cycling power, and footpod devices during recording. Bluetooth and notification permissions are requested only where Android requires them. Start asks for the notification permission before a recording on the phone begins, from the setup screen (the dashboard's Start opens it directly) and from the recording screen: the recording runs as a foreground service, which shows its notification. Allow continues the start. When Android no longer shows its prompt, the app's notification settings open instead. After a refusal the recorder stays idle and offers a Notification settings button; coming back from there keeps the setup as it was and leaves starting to the user.
+A recording takes the heart rate, cycling cadence, power, speed and foot pod readings of the devices paired in OpenWatch ([Sensors through OpenWatch](ble-sensors.md)); OpenVitals connects to no sensor itself and asks for no Bluetooth grant for them. The notification permission is requested only where Android requires it. Start asks for the notification permission before a recording on the phone begins, from the setup screen (the dashboard's Start opens it directly) and from the recording screen: the recording runs as a foreground service, which shows its notification. Allow continues the start. When Android no longer shows its prompt, the app's notification settings open instead. After a refusal the recorder stays idle and offers a Notification settings button; coming back from there keeps the setup as it was and leaves starting to the user.
 
 ## Recording Without GPS
 
@@ -62,7 +62,7 @@ The saved workout's notes end with the goal in the watch's words, "Goal 30 min, 
 
 ## Guided Heart-Rate Recovery Test
 
-With a connected Bluetooth LE heart-rate sensor, a timed recording can run as a guided heart-rate recovery test:
+With a heart rate streaming from OpenWatch, a timed recording can run as a guided heart-rate recovery test:
 
 1. Warm up, for a configurable time that defaults to three minutes.
 2. Go hard, until an optional target heart rate is reached or the effort is ended by hand.
@@ -94,7 +94,7 @@ A repetition recording can carry a workout plan (`ActivityRecordingState.planSte
 
 ## Recording on the watch (OpenLink `RECORD`)
 
-While an activity records on the phone, OpenVitals asks OpenWatch for the watch's live heart rate (a `STREAM` session) and, where OpenWatch speaks OpenLink version 6, tells it once a second and on a pause where the recording stands (`openwatch/OpenWatchRecordingProgress`): the moving time, the distance, the speed now, on average and at most, the ascent and descent (the barometer's where the phone has one), and the calories where a calorie goal works them out. OpenWatch shows them on a Huawei band that displays a phone's workout, with the band's heart rate, steps and cadence; the band's own copy of the workout stays out of Health Connect. The band's cadence comes back over the same live subscription (`CADENCE`) and is the recording's running cadence while no foot pod gives one (`BleSensorCoordinator.acceptExternalCadence`), recorded as steps cadence; the band's steps reach Health Connect through OpenWatch's sync, so the recording takes none. The last figures go once more as stopped before the session ends.
+While an activity records on the phone, OpenVitals asks OpenWatch for the live readings of its devices that the workout reads (a `STREAM` session; see [Sensors through OpenWatch](ble-sensors.md)) and, where OpenWatch speaks OpenLink version 6, tells it once a second and on a pause where the recording stands (`openwatch/OpenWatchRecordingProgress`): the moving time, the distance, the speed now, on average and at most, the ascent and descent (the barometer's where the phone has one), and the calories where a calorie goal works them out. OpenWatch shows them on a Huawei band that displays a phone's workout, with the band's heart rate, steps and cadence; the band's own copy of the workout stays out of Health Connect. The band's cadence comes back over the same live subscription (`CADENCE`) and is the recording's running cadence while no foot pod gave one first (`OpenWatchSensors`), recorded as steps cadence; the band's steps reach Health Connect through OpenWatch's sync, so the recording takes none. The last figures go once more as stopped before the session ends.
 
 When OpenWatch reports a connected watch that can record the chosen exercise type (`OpenLinkDevice.supportsRecording` and `exerciseTypes`), the start screen offers *Record on <watch>*. With it on, Start does not use `ActivityRecordingController`: `OpenWatchRecordedWorkout` sends an `OpenLinkRecordingRequest` in `RECORD` mode, the watch records, and OpenWatch writes the workout to Health Connect. OpenVitals writes nothing for it: one recorder, one session.
 

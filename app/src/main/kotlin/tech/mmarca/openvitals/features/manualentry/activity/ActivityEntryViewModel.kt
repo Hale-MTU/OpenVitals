@@ -147,8 +147,6 @@ class ActivityEntryViewModel(
 
     // The Uri stays out of the UI state: the state is compared and copied on every change.
     private var routeImportAwaitingAnswer: Pair<Uri, ActivityEntryUnits>? = null
-    /** Read when a recording starts, so a sensor added meanwhile counts. */
-    val hasSavedBleSensors: Boolean get() = activityRecorder?.hasSavedBleSensors() == true
 
     val recordingState: StateFlow<ActivityRecordingState> =
         activityRecorder?.state ?: fallbackRecordingState.asStateFlow()
@@ -259,7 +257,7 @@ class ActivityEntryViewModel(
     fun showStartHub() {
         if (_uiState.value.isEditMode) return
         clearRecordingDraft()
-        activityRecorder?.stopBlePreview()
+        activityRecorder?.stopSensorPreview()
         activityRecorder?.clearPreparedRecording()
         _uiState.value = emptyForm().copy(mode = ActivityEntryMode.START_HUB)
         refreshPermission()
@@ -371,7 +369,7 @@ class ActivityEntryViewModel(
         )
         refreshPermission()
         activityRecorder?.clearPreparedRecording()
-        activityRecorder?.previewBleConnections(activityType.exerciseType)
+        activityRecorder?.previewSensors(activityType.exerciseType)
     }
 
     /** Setup's Start for a guided plan. */
@@ -567,7 +565,7 @@ class ActivityEntryViewModel(
         refreshPermission()
         // The setup card shows the sensors this workout reads, so a new type reconnects.
         if (_uiState.value.mode == ActivityEntryMode.RECORDING) {
-            activityRecorder?.previewBleConnections(type.exerciseType)
+            activityRecorder?.previewSensors(type.exerciseType)
         }
     }
 
@@ -959,7 +957,7 @@ class ActivityEntryViewModel(
         )
         refreshPermission()
         activityRecorder?.clearPreparedRecording()
-        activityRecorder?.previewBleConnections(_uiState.value.selectedActivityType.exerciseType)
+        activityRecorder?.previewSensors(_uiState.value.selectedActivityType.exerciseType)
     }
 
     fun openRecordingDashboard(repetitionRestSeconds: Long = 0L) {
@@ -1185,7 +1183,7 @@ class ActivityEntryViewModel(
 
     fun discardGpsRecording() {
         activityRecorder?.discardRecording()
-        activityRecorder?.stopBlePreview()
+        activityRecorder?.stopSensorPreview()
         clearRecordingDraft()
         showStartHub()
     }

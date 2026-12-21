@@ -225,7 +225,6 @@ sealed class Screen(
         fun createRoute(kind: ReminderKind? = null): String = if (kind == null) route else "$route?$REMINDER_KIND_ARG=${kind.name}"
     }
     data object SettingsActivities : Screen("settings/activities", R.string.settings_activities_group_title)
-    data object SettingsSensors : Screen("settings/sensors", R.string.settings_sensors_group_title)
     data object SettingsNutrition : Screen("settings/nutrition", R.string.settings_nutrition_group_title)
     data object SettingsCalories : Screen("settings/calories", R.string.settings_nutrition_group_title)
     data object SettingsCaffeine : Screen("settings/caffeine", R.string.settings_nutrition_group_title)
@@ -364,7 +363,6 @@ sealed class Screen(
                 Settings,
                 SettingsDisplay,
                 SettingsActivities,
-                SettingsSensors,
                 SettingsNutrition,
                 SettingsCalories,
                 SettingsCaffeine,

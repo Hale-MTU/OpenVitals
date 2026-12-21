@@ -43,7 +43,7 @@ internal fun ActivityRecordingSensorStatusCard(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
         ) {
             Text(
-                text = stringResource(R.string.activity_recording_sensors_add_in_settings),
+                text = stringResource(R.string.activity_recording_sensors_add_in_openwatch),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -112,11 +112,7 @@ internal fun ActivityRecordingLiveSensorStats(
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
             ) {
                 Text(
-                    text = if (state.bleHeartRateNoSignal) {
-                        stringResource(R.string.activity_recording_sensors_garmin_broadcast_hint)
-                    } else {
-                        stringResource(R.string.activity_recording_sensors_waiting_for_data)
-                    },
+                    text = stringResource(R.string.activity_recording_sensors_waiting_for_data),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

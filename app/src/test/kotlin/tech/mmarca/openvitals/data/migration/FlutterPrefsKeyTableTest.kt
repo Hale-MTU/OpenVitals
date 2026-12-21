@@ -142,11 +142,9 @@ class FlutterPrefsKeyTableTest {
     }
 
     @Test
-    fun `ble registry routes to its own file under the devices key verbatim`() {
-        val payload = """[{"id":"x","kind":"watch","integration":"garmin"}]"""
-        assertThat(FlutterPrefsKeyTable.map("ble_sensor_devices", payload)).isEqualTo(
-            KeyMapping.Write(TargetWrite(TargetPrefsFile.BLE_DEVICES, "devices", TargetValue.StringValue(payload))),
-        )
+    fun `the sensor list is dropped, since sensors connect through OpenWatch`() {
+        val payload = """[{"id":"x","capabilities":["HEART_RATE"]}]"""
+        assertThat(FlutterPrefsKeyTable.map("ble_sensor_devices", payload)).isInstanceOf(KeyMapping.Drop::class.java)
     }
 
     @Test

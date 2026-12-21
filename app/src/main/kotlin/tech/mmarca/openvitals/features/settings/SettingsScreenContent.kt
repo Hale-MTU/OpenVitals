@@ -75,7 +75,6 @@ internal fun LazyListScope.settingsScreenContent(
         SettingsSection.DISPLAY,
         SettingsSection.REMINDERS,
         SettingsSection.ACTIVITIES,
-        SettingsSection.SENSORS,
         SettingsSection.NUTRITION,
         SettingsSection.BODY_PROFILE,
         SettingsSection.RECOVERY,
