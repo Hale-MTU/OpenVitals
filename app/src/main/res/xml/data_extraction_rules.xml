@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     allowBackup="false" keeps the app out of cloud backup, but from Android 12 on it
-    does not stop a transfer to a new phone. The health data moves with the phone, as
-    the user expects. The diagnostic files do not: the last crash report, the import
-    reports and the last sync report stay behind. Neither does the local copy of Health
-    Connect (health_mirror.db): the record ids and change tokens in it belong to this
-    phone's Health Connect, and the new phone builds its own copy.
+    does not stop a transfer to a new phone. Keep diagnostics and unfinished
+    recordings on this phone. The local Health Connect copy also stays here:
+    its record IDs and change tokens belong to this phone's Health Connect.
 -->
 <data-extraction-rules>
     <cloud-backup>
@@ -19,6 +17,9 @@
         <exclude domain="file" path="crash_reports/" />
         <exclude domain="file" path="import_reports/" />
         <exclude domain="file" path="device_sync/" />
+        <exclude domain="sharedpref" path="activity_recording.xml" />
+        <exclude domain="file" path="activity_recording_points.csv" />
+        <exclude domain="file" path="activity_recording_finished_samples.csv" />
         <exclude domain="database" path="health_mirror.db" />
         <exclude domain="database" path="health_mirror.db-wal" />
         <exclude domain="database" path="health_mirror.db-shm" />
