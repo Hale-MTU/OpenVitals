@@ -4,6 +4,7 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -12,7 +13,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Bluetooth
@@ -29,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -259,7 +263,6 @@ private fun BleDeviceRow(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BleAddDeviceDialog(
     state: BleDevicesUiState,
@@ -272,14 +275,22 @@ private fun BleAddDeviceDialog(
     onSave: () -> Unit,
     onOpenBluetoothSettings: () -> Unit,
 ) {
+    val scrollState = rememberScrollState()
+    // The chosen device's details and its error sit above the list: back to the top when they change.
+    LaunchedEffect(state.selectedDevice?.address, state.errorMessage) {
+        if (state.selectedDevice != null) scrollState.animateScrollTo(0)
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.settings_sensors_add_device)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(scrollState),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
@@ -289,11 +300,20 @@ private fun BleAddDeviceDialog(
                             stringResource(R.string.settings_sensors_scan_stopped)
                         },
                         style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f),
                     )
                     FilterChip(
                         selected = state.showAllDevices,
                         onClick = { onToggleShowAllDevices(!state.showAllDevices) },
                         label = { Text(text = stringResource(R.string.settings_sensors_show_all_devices)) },
+                    )
+                }
+                if (state.selectedDevice != null) {
+                    BleAddDeviceDetails(
+                        state = state,
+                        onDisplayNameChange = onDisplayNameChange,
+                        onToggleCapability = onToggleCapability,
+                        onWheelCircumferenceChange = onWheelCircumferenceChange,
                     )
                 }
                 if (state.discoveredDevices.isEmpty()) {
@@ -313,9 +333,11 @@ private fun BleAddDeviceDialog(
                     }
                 } else {
                     state.discoveredDevices.forEach { device ->
+                        val selected = device.address == state.selectedDevice?.address
                         OpenVitalsOutlinedButton(
                             onClick = { onSelectDevice(device) },
                             modifier = Modifier.fillMaxWidth(),
+                            border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
                         ) {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(text = device.name ?: device.address)
@@ -325,57 +347,6 @@ private fun BleAddDeviceDialog(
                                 )
                             }
                         }
-                    }
-                }
-                state.selectedDevice?.let {
-                    OutlinedTextField(
-                        value = state.addDisplayName,
-                        onValueChange = onDisplayNameChange,
-                        label = { Text(text = stringResource(R.string.settings_sensors_device_name)) },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                    )
-                    if (state.isDiscoveringCapabilities) {
-                        Text(text = stringResource(R.string.settings_sensors_discovering))
-                    } else {
-                        Text(
-                            text = stringResource(R.string.settings_sensors_capabilities_title),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            BleSensorCapability.entries.forEach { capability ->
-                                FilterChip(
-                                    selected = capability in state.addCapabilities,
-                                    onClick = { onToggleCapability(capability) },
-                                    label = { Text(text = capabilityLabel(capability)) },
-                                )
-                            }
-                        }
-                        state.capabilityConflicts.forEach { (capability, existing) ->
-                            Text(
-                                text = stringResource(
-                                    R.string.settings_sensors_capability_conflict,
-                                    capabilityLabel(capability),
-                                    existing.displayName,
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        }
-                        if (BleSensorCapability.CYCLING_SPEED_DISTANCE in state.addCapabilities) {
-                            WheelCircumferenceField(
-                                value = state.addWheelCircumferenceMm,
-                                isError = state.wheelCircumferenceInvalid,
-                                onValueChange = onWheelCircumferenceChange,
-                            )
-                        }
-                    }
-                    state.errorMessage?.let { message ->
-                        Text(
-                            text = stringResource(message),
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
                     }
                 }
             }
@@ -397,6 +368,68 @@ private fun BleAddDeviceDialog(
     )
 }
 
+/** The chosen device: its name, what it measures, and why Save refused it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BleAddDeviceDetails(
+    state: BleDevicesUiState,
+    onDisplayNameChange: (String) -> Unit,
+    onToggleCapability: (BleSensorCapability) -> Unit,
+    onWheelCircumferenceChange: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedTextField(
+            value = state.addDisplayName,
+            onValueChange = onDisplayNameChange,
+            label = { Text(text = stringResource(R.string.settings_sensors_device_name)) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+        )
+        if (state.isDiscoveringCapabilities) {
+            Text(text = stringResource(R.string.settings_sensors_discovering))
+        } else {
+            Text(
+                text = stringResource(R.string.settings_sensors_capabilities_title),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                BleSensorCapability.entries.forEach { capability ->
+                    FilterChip(
+                        selected = capability in state.addCapabilities,
+                        onClick = { onToggleCapability(capability) },
+                        label = { Text(text = capabilityLabel(capability)) },
+                    )
+                }
+            }
+            state.capabilityConflicts.forEach { (capability, existing) ->
+                Text(
+                    text = stringResource(
+                        R.string.settings_sensors_capability_conflict,
+                        capabilityLabel(capability),
+                        existing.displayName,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            if (BleSensorCapability.CYCLING_SPEED_DISTANCE in state.addCapabilities) {
+                WheelCircumferenceField(
+                    value = state.addWheelCircumferenceMm,
+                    isError = state.wheelCircumferenceInvalid,
+                    onValueChange = onWheelCircumferenceChange,
+                )
+            }
+        }
+        state.errorMessage?.let { message ->
+            Text(
+                text = stringResource(message),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BleEditDeviceDialog(
@@ -413,7 +446,10 @@ private fun BleEditDeviceDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.settings_sensors_edit_device)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 OutlinedTextField(
                     value = state.editDisplayName,
                     onValueChange = onDisplayNameChange,

@@ -347,20 +347,33 @@ class BleSensorCoordinator @Inject constructor(
             scanCallback = null
             return
         }
-        val bonded = bondedDevices()
-        bonded.forEach { device ->
+        // A car, a CPAP or a mesh radio is paired too: only a paired sensor joins the list, unless
+        // every device is shown.
+        bondedDevices().forEach { device ->
+            val capabilities = BleUuids.capabilitiesForServices(device.cachedServiceUuids())
+            if (!showAllDevices && capabilities.isEmpty()) return@forEach
             scanResults.putIfAbsent(
                 device.address.uppercase(),
                 BleDiscoveredDevice(
                     address = device.address.uppercase(),
                     name = device.name,
                     rssi = null,
-                    suggestedCapabilities = emptySet(),
+                    suggestedCapabilities = capabilities,
                 ),
             )
         }
         publishScanResults()
     }
+
+    /** The services the phone cached for a paired device, none when it cached nothing. */
+    @SuppressLint("MissingPermission")
+    private fun BluetoothDevice.cachedServiceUuids(): List<java.util.UUID> =
+        try {
+            uuids?.map { it.uuid }.orEmpty()
+        } catch (error: SecurityException) {
+            Log.w(TAG, "Paired device services refused: ${error.message}")
+            emptyList()
+        }
 
     @SuppressLint("MissingPermission")
     fun stopScan() {
@@ -459,9 +472,7 @@ class BleSensorCoordinator @Inject constructor(
         val device = result.device ?: return
         val address = device.address.uppercase()
         val advertisedUuids = result.scanRecord?.serviceUuids?.map { it.uuid }.orEmpty()
-        val serviceCapabilities = advertisedUuids
-            .flatMap { BleUuids.capabilitiesForService(it) }
-            .toSet()
+        val serviceCapabilities = BleUuids.capabilitiesForServices(advertisedUuids)
         scanResults.compute(address) { _, existing -> BleDiscoveredDevice(
             address = address,
             name = device.name ?: existing?.name,

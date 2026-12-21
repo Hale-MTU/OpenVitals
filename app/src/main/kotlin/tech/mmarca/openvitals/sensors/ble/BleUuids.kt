@@ -69,6 +69,10 @@ internal object BleUuids {
             else -> emptySet()
         }
 
+    /** What a device offers, from the services it advertises or the phone cached for it. */
+    fun capabilitiesForServices(serviceUuids: Collection<UUID>): Set<tech.mmarca.openvitals.domain.model.BleSensorCapability> =
+        serviceUuids.flatMap(::capabilitiesForService).toSet()
+
     fun capabilitiesForCharacteristic(characteristicUuid: UUID): Set<tech.mmarca.openvitals.domain.model.BleSensorCapability> =
         when (characteristicUuid) {
             HEART_RATE.measurementUuid ->
