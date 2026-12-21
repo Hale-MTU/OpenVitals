@@ -490,8 +490,7 @@ class ActivityRecordingService : Service() {
         )
 
         val contentText = notificationText(state)
-        val builder = NotificationCompat.Builder(this, ChannelId)
-            .setSmallIcon(R.drawable.ic_stat_activity_recording)
+        val builder = recordingNotificationBuilder(state.status)
             .setContentTitle(getString(R.string.activity_recording_notification_title))
             .setContentText(contentText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(contentText))
@@ -656,7 +655,7 @@ class ActivityRecordingService : Service() {
 
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
-            ChannelId,
+            RecordingChannelId,
             getString(R.string.activity_recording_notification_channel),
             NotificationManager.IMPORTANCE_LOW,
         )
@@ -723,7 +722,6 @@ private fun Context.recordingSensorUnavailableMessage(sensor: ActivityRecordingS
         ActivityRecordingSensor.NONE -> getString(R.string.activity_recording_error_unsupported_type)
     }
 
-private const val ChannelId = "activity_recording"
 private const val NotificationId = 4027
 private const val LocationSamplingIntervalMillis = 1_000L
 private const val LocationSamplingDistanceMeters = 0f
