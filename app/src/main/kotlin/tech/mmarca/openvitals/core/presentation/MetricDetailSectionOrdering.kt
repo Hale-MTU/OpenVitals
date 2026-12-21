@@ -35,7 +35,10 @@ data class MetricDetailSectionContext(
  * of the five that sent it: Calories and Nutrition could not be arranged.
  */
 @Composable
-fun rememberMetricDetailSectionOrdering(): MetricDetailSectionContext {
+fun rememberMetricDetailSectionOrdering(
+    /** The screen's own actions, before the toggle. Remember the list: its lambdas compare by identity. */
+    extraActions: List<AppBarAction> = emptyList(),
+): MetricDetailSectionContext {
     val sectionOrderViewModel = hiltViewModel<MetricDetailSectionOrderViewModel>()
     val sectionOrder by sectionOrderViewModel.sectionOrder.collectAsStateWithLifecycle()
     val isEditingSections by sectionOrderViewModel.isEditingSections.collectAsStateWithLifecycle()
@@ -43,9 +46,9 @@ fun rememberMetricDetailSectionOrdering(): MetricDetailSectionContext {
     val editingTint = MaterialTheme.colorScheme.primary
 
     DeclareAppBar(
-        remember(isEditingSections, editingTint) {
+        remember(isEditingSections, editingTint, extraActions) {
             ScreenAppBar(
-                actions = listOf(
+                actions = extraActions + listOf(
                     AppBarAction(
                         icon = if (isEditingSections) Icons.Outlined.Check else Icons.Outlined.Tune,
                         contentDescription = if (isEditingSections) {

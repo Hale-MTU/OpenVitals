@@ -4447,4 +4447,12 @@
     <string name="workout_figure_second_half">Seconda metà</string>
     <string name="workout_figure_decoupling">Disaccoppiamento</string>
     <string name="workout_figure_sweat">Perdita di sudore</string>
+    <string name="workout_export_with_route">%1$s · Con percorso GPS</string>
+    <string name="workout_export_without_route">%1$s · Senza percorso GPS</string>
+    <string name="workout_export_choose_folder">Scegli cartella</string>
+    <string name="workout_bulk_export_title">Esporta file di allenamento</string>
+    <string name="workout_bulk_export_body">Seleziona gli allenamenti di questa vista o tutto lo storico disponibile. Il formato determina se i file contengono dati sanitari, percorsi GPS o entrambi. Scegli la cartella di destinazione.</string>
+    <string name="workout_bulk_export_all">Tutto lo storico disponibile</string>
+    <string name="workout_bulk_export_zip">Salva i GPX in uno ZIP</string>
+    <string name="workout_bulk_export_result">Salvati: %1$d · Ignorati: %2$d · Non riusciti: %3$d</string>
 </resources>

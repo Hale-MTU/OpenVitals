@@ -4450,4 +4450,12 @@
     <string name="workout_figure_second_half">Seconde moitié</string>
     <string name="workout_figure_decoupling">Découplage</string>
     <string name="workout_figure_sweat">Perte de sueur</string>
+    <string name="workout_export_with_route">%1$s · Avec tracé GPS</string>
+    <string name="workout_export_without_route">%1$s · Sans tracé GPS</string>
+    <string name="workout_export_choose_folder">Choisir un dossier</string>
+    <string name="workout_bulk_export_title">Exporter les fichiers de séances</string>
+    <string name="workout_bulk_export_body">Sélectionnez des séances dans cette vue ou tout l’historique disponible. Le format détermine si les fichiers contiennent des données de santé, des parcours GPS ou les deux. Choisissez un dossier de destination.</string>
+    <string name="workout_bulk_export_all">Tout l’historique de séances disponible</string>
+    <string name="workout_bulk_export_zip">Enregistrer les GPX dans un ZIP</string>
+    <string name="workout_bulk_export_result">Enregistrés : %1$d · Ignorés : %2$d · Échecs : %3$d</string>
 </resources>

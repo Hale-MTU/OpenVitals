@@ -21,6 +21,7 @@ import androidx.health.connect.client.records.ExerciseSessionRecord
 import tech.mmarca.openvitals.data.repository.contract.CoMapsNavigationRepository
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -59,6 +60,25 @@ class ActivityRepositoryTest {
                 includeFloors = false,
                 includeActiveCalories = false,
                 includeElevation = false,
+            )
+        }
+    }
+
+    @Test
+    fun `export all respects the same history grant as the activity list`() = runTest {
+        val today = LocalDate.now()
+        val zone = ZoneId.systemDefault()
+        val manager = hc(
+            granted = setOf(HealthPermission.getReadPermission(ExerciseSessionRecord::class)),
+            additionalDataAccessPermissions = setOf(historyPermission),
+        )
+        coEvery { manager.readExerciseSessions(any(), any()) } returns emptyList()
+
+        assertEquals(emptyList<String>(), ActivityRepositoryImpl(manager).loadWorkoutExportIds())
+        coVerify(exactly = 1) {
+            manager.readExerciseSessions(
+                today.minusDays(29).atStartOfDay(zone).toInstant(),
+                today.plusDays(1).atStartOfDay(zone).toInstant(),
             )
         }
     }

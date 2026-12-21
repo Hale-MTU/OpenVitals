@@ -113,7 +113,7 @@ private fun Context.createActivityRouteExportFile(
             )
         }
 
-private fun writeActivityRouteExport(
+internal fun writeActivityRouteExport(
     workout: ExerciseData,
     format: ActivityRouteExportFormat,
     output: OutputStream,

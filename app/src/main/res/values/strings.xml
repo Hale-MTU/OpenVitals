@@ -4465,4 +4465,12 @@
     <string name="workout_figure_second_half">Second half</string>
     <string name="workout_figure_decoupling">Decoupling</string>
     <string name="workout_figure_sweat">Sweat loss</string>
+    <string name="workout_export_with_route">%1$s · Includes GPS route</string>
+    <string name="workout_export_without_route">%1$s · No GPS route</string>
+    <string name="workout_export_choose_folder">Choose folder</string>
+    <string name="workout_bulk_export_title">Export workout files</string>
+    <string name="workout_bulk_export_body">Select workouts from this view or all available history. The selected format determines whether the files contain health data, GPS routes, or both. Files save to a folder you choose.</string>
+    <string name="workout_bulk_export_all">All available workout history</string>
+    <string name="workout_bulk_export_zip">Save GPX files in a ZIP</string>
+    <string name="workout_bulk_export_result">Saved: %1$d · Skipped: %2$d · Failed: %3$d</string>
 </resources>

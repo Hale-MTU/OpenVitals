@@ -67,3 +67,7 @@ When elevation correction is on and imported tiles cover the whole route, the fi
 ## Export
 
 Saved route data can also be exported as GPX or KMZ when the activity has route points available.
+
+In Activities, the export button in the app bar (**Export workout files**) selects workouts in the current view or all available history; Health Connect limits how far back the history reads. Pick any folder the system picker offers, as for a single export. Each file is named as a single export names it, after the workout's title and start, and a second workout of the same name and minute gets "(2)"; anyone with access to the folder can read the files.
+
+FIT, TCX and CSV omit GPS by default. Choose FIT with a route, GPX or KMZ to include locations; GPX and KMZ break the line where the recording broke it, as a single export does. OpenVitals skips workouts with no readable route in those formats. GPX can also put the tracks in a single ZIP file, named after the time of the export.

@@ -47,6 +47,8 @@ interface ActivityRepository {
 
     suspend fun loadWorkoutsWithMetrics(start: LocalDate, end: LocalDate): List<ExerciseData>
 
+    suspend fun loadWorkoutExportIds(): List<String>
+
     suspend fun loadWorkout(id: String): ExerciseData?
 
     /** Current ID and any earlier keys for extras. Empty only for a known deletion. */

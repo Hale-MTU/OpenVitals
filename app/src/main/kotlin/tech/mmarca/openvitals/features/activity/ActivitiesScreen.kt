@@ -1,20 +1,25 @@
 package tech.mmarca.openvitals.features.activity
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tech.mmarca.healthcalculations.model.ExerciseData
+import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.core.presentation.rememberMetricDetailSectionOrdering
 import tech.mmarca.openvitals.domain.preferences.toWeekPeriodMode
 import tech.mmarca.openvitals.healthconnect.HealthConnectFeature
+import tech.mmarca.openvitals.ui.components.AppBarAction
 import tech.mmarca.openvitals.ui.components.MetricDetailScaffold
 import tech.mmarca.openvitals.ui.components.WithHealthConnectFeatureScreen
 import tech.mmarca.openvitals.ui.components.rememberChartDaySelection
@@ -36,7 +41,12 @@ fun ActivitiesScreen(
     onOpenHrv: (() -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val sectionContext = rememberMetricDetailSectionOrdering()
+    // A rare action: in the app bar beside the section toggle, not a button above every period.
+    var showBulkExport by rememberSaveable { mutableStateOf(false) }
+    val exportAction = remember {
+        AppBarAction(Icons.Outlined.FileDownload, R.string.workout_bulk_export_title) { showBulkExport = true }
+    }
+    val sectionContext = rememberMetricDetailSectionOrdering(extraActions = remember(exportAction) { listOf(exportAction) })
     val chartDaySelection = rememberChartDaySelection(state.selectedRange, state.selectedDate)
     // A swipe only asks. The dashboard already did; this list deleted at once, with no undo.
     var workoutToDelete by remember { mutableStateOf<ExerciseData?>(null) }
@@ -45,6 +55,7 @@ fun ActivitiesScreen(
         viewModel.resumeCurrentPeriod(refreshCurrent = true)
     }
 
+    BulkWorkoutExport(state.workouts, dateTimeFormatterProvider, showBulkExport, onClose = { showBulkExport = false })
     WithHealthConnectFeatureScreen(
         feature = HealthConnectFeature.ACTIVITIES,
         isLoading = state.isLoading,

@@ -4498,4 +4498,12 @@
     <string name="workout_figure_second_half">Druhá polovina</string>
     <string name="workout_figure_decoupling">Rozpojení</string>
     <string name="workout_figure_sweat">Ztráta potu</string>
+    <string name="workout_export_with_route">%1$s · S trasou GPS</string>
+    <string name="workout_export_without_route">%1$s · Bez trasy GPS</string>
+    <string name="workout_export_choose_folder">Vybrat složku</string>
+    <string name="workout_bulk_export_title">Exportovat soubory tréninků</string>
+    <string name="workout_bulk_export_body">Vyberte tréninky z tohoto zobrazení nebo celou dostupnou historii. Formát určuje, zda soubory obsahují zdravotní údaje, trasy GPS nebo obojí. Zvolte složku pro uložení.</string>
+    <string name="workout_bulk_export_all">Celá dostupná historie tréninků</string>
+    <string name="workout_bulk_export_zip">Uložit soubory GPX do ZIP</string>
+    <string name="workout_bulk_export_result">Uloženo: %1$d · Přeskočeno: %2$d · Selhalo: %3$d</string>
 </resources>

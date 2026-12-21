@@ -4404,4 +4404,12 @@
     <string name="workout_figure_second_half">Teine pool</string>
     <string name="workout_figure_decoupling">Lahknemine</string>
     <string name="workout_figure_sweat">Higikadu</string>
+    <string name="workout_export_with_route">%1$s · GPS-marsruudiga</string>
+    <string name="workout_export_without_route">%1$s · GPS-marsruudita</string>
+    <string name="workout_export_choose_folder">Vali kaust</string>
+    <string name="workout_bulk_export_title">Ekspordi treeningufailid</string>
+    <string name="workout_bulk_export_body">Vali treeningud sellest vaatest või kogu saadaval olev ajalugu. Vorming määrab, kas failid sisaldavad terviseandmeid, GPS-radu või mõlemat. Vali salvestuskaust.</string>
+    <string name="workout_bulk_export_all">Kogu saadaval olev treeninguajalugu</string>
+    <string name="workout_bulk_export_zip">Salvesta GPX-failid ZIP-i</string>
+    <string name="workout_bulk_export_result">Salvestatud: %1$d · Vahele jäetud: %2$d · Nurjus: %3$d</string>
 </resources>

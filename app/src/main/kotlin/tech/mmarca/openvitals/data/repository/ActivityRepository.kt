@@ -41,6 +41,7 @@ import tech.mmarca.openvitals.data.repository.contract.SessionDistancePreference
 import tech.mmarca.healthcalculations.model.withRouteDistance
 import tech.mmarca.openvitals.healthconnect.HealthConnectManager
 import tech.mmarca.openvitals.healthconnect.historyReadStart
+import tech.mmarca.openvitals.healthconnect.withStrictHealthConnectReads
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -287,6 +288,14 @@ class ActivityRepositoryImpl @Inject constructor(
     override suspend fun loadWorkouts(start: LocalDate, end: LocalDate): List<ExerciseData> {
         val granted = grantedPermissionsIfAvailable()
         return loadWorkouts(start, end, granted)
+    }
+
+    override suspend fun loadWorkoutExportIds(): List<String> = withStrictHealthConnectReads {
+        val granted = grantedPermissionsIfAvailable()
+        if (readExercisePermission !in granted) throw SecurityException()
+        val end = LocalDate.now()
+        val start = hc.historyReadStart(LocalDate.of(1900, 1, 1), end, granted)
+        loadWorkouts(start, end, granted).map { it.id }
     }
 
     override suspend fun loadWorkoutsWithMetrics(start: LocalDate, end: LocalDate): List<ExerciseData> {
