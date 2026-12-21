@@ -353,7 +353,6 @@ class ActivityRecordingService : Service() {
         recordingForegroundServiceType(
             kind = recordingKind,
             countsSteps = activityEntryTypeById(activityTypeId)?.supportsStepCounting == true,
-            hasBleDevices = bleDeviceStatuses.isNotEmpty(),
             sdkInt = Build.VERSION.SDK_INT,
         )
 

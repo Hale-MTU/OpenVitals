@@ -19,9 +19,6 @@ enum class TargetPrefsFile(val fileName: String) {
     /** `PreferencesRepository.PREFS_FILE` — the main preferences file. */
     MAIN("openvitals_prefs"),
 
-    /** `BleDeviceRepository.PREFS_FILE` — the paired BLE sensor registry. */
-    BLE_DEVICES("ble_sensor_devices"),
-
     /** `ActivityMarkerRepository.PreferencesName` — activity marker notes. */
     ACTIVITY_MARKERS("activity_marker_metadata"),
 }
@@ -88,12 +85,8 @@ object FlutterPrefsKeyTable {
             return KeyMapping.Drop("derived Flutter-side body-energy cache")
         }
 
-        if (key == BLE_DEVICES_KEY) {
-            // The one key whose name differs from its file. Copied verbatim:
-            // the extra Flutter fields are wanted intact later.
-            if (value !is String || value.isEmpty()) return KeyMapping.Skip("BLE registry is not a string")
-            return KeyMapping.Write(TargetWrite(TargetPrefsFile.BLE_DEVICES, "devices", TargetValue.StringValue(value)))
-        }
+        // Sensors connect through OpenWatch now: the list of the ones added here has no reader.
+        if (key == BLE_DEVICES_KEY) return KeyMapping.Drop("sensors moved to OpenWatch")
         if (key.startsWith(ACTIVITY_MARKERS_PREFIX)) {
             if (value !is String || value.isEmpty()) return KeyMapping.Skip("activity marker is not a string")
             return KeyMapping.Write(TargetWrite(TargetPrefsFile.ACTIVITY_MARKERS, key, TargetValue.StringValue(value)))

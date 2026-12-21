@@ -12,17 +12,23 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.features.settings.OpenWatchMove
 import tech.mmarca.openvitals.features.settings.OpenWatchMoveNoticeViewModel
 
 @Composable
 fun OpenWatchMoveNoticeDialog(
+    move: OpenWatchMove,
     onGetOpenWatch: () -> Unit,
     onClose: () -> Unit,
 ) {
+    val (title, body) = when (move) {
+        OpenWatchMove.DEVICES -> R.string.openwatch_move_title to R.string.openwatch_move_body
+        OpenWatchMove.SENSORS -> R.string.openwatch_sensors_move_title to R.string.openwatch_sensors_move_body
+    }
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text(stringResource(R.string.openwatch_move_title)) },
-        text = { Text(stringResource(R.string.openwatch_move_body)) },
+        title = { Text(stringResource(title)) },
+        text = { Text(stringResource(body)) },
         confirmButton = {
             OpenVitalsTextButton(onClick = onGetOpenWatch) {
                 Text(stringResource(R.string.openwatch_move_action_get))
@@ -40,12 +46,13 @@ fun OpenWatchMoveNoticeDialog(
 @Composable
 fun OpenWatchMoveNoticePrompt(viewModel: OpenWatchMoveNoticeViewModel) {
     val context = LocalContext.current
-    val visible by viewModel.visible.collectAsStateWithLifecycle()
+    val notice by viewModel.notice.collectAsStateWithLifecycle()
     val openWatchUrl = stringResource(R.string.openwatch_url)
     val noBrowserMessage = stringResource(R.string.openwatch_move_no_browser, openWatchUrl)
 
-    if (visible) {
+    notice?.let { move ->
         OpenWatchMoveNoticeDialog(
+            move = move,
             onGetOpenWatch = {
                 try {
                     context.startActivity(Intent(Intent.ACTION_VIEW, openWatchUrl.toUri()))

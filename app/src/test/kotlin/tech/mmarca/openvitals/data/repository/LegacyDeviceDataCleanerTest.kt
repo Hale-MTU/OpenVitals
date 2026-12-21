@@ -1,16 +1,15 @@
 package tech.mmarca.openvitals.data.repository
 
 import android.content.Context
+import androidx.core.content.edit
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import tech.mmarca.openvitals.domain.model.BleDeviceKind
-import tech.mmarca.openvitals.domain.model.BleSensorCapability
-import tech.mmarca.openvitals.domain.model.DeviceIntegration
 import tech.mmarca.openvitals.util.FakeSharedPreferences
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
@@ -19,60 +18,35 @@ class LegacyDeviceDataCleanerTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private val sensorList = FakeSharedPreferences()
     private val context: Context = mockk {
-        every { getSharedPreferences(any(), any()) } returns FakeSharedPreferences()
+        every { getSharedPreferences(LegacyDeviceDataCleaner.SENSOR_LIST, any()) } returns sensorList
         every { deleteSharedPreferences(any()) } returns true
     }
-    private val registry = BleDeviceRepository(context)
-    private val cleaner = LegacyDeviceDataCleaner(context, registry, mainDispatcherRule.dispatcherProvider)
+    private val cleaner = LegacyDeviceDataCleaner(context, mainDispatcherRule.dispatcherProvider)
 
     @Test
-    fun `deletes every preference file the removed stores used`() = runTest {
+    fun `deletes every preference file the removed device code used, the sensor list with them`() = runTest {
         cleaner.clean()
 
         LegacyDeviceDataCleaner.LegacyPrefsFiles.forEach { file ->
             verify(exactly = 1) { context.deleteSharedPreferences(file) }
         }
-        // The sensor registry and the app's own preferences are not among them.
-        verify(exactly = 0) { context.deleteSharedPreferences("ble_sensor_devices") }
+        verify(exactly = 1) { context.deleteSharedPreferences("ble_sensor_devices") }
         verify(exactly = 0) { context.deleteSharedPreferences("openvitals_prefs") }
     }
 
     @Test
-    fun `forgets the watch and the bike computer but keeps the strap`() = runTest {
-        val strap = registry.addDevice(
-            displayName = "Strap",
-            address = "AA:BB:CC:DD:EE:FF",
-            bluetoothName = "Strap",
-            capabilities = setOf(BleSensorCapability.HEART_RATE),
-        )
-        registry.addDevice(
-            displayName = "vívoactive 5",
-            address = "E0:48:24:D5:F7:10",
-            bluetoothName = "vívoactive 5",
-            capabilities = emptySet(),
-            kind = BleDeviceKind.WATCH,
-            integration = DeviceIntegration.WEAROS,
-        )
-        registry.addDevice(
-            displayName = "Edge 840",
-            address = "E0:48:24:D5:F7:20",
-            bluetoothName = "Edge 840",
-            capabilities = setOf(BleSensorCapability.CYCLING_POWER),
-            kind = BleDeviceKind.BIKE_COMPUTER,
-            integration = DeviceIntegration.GARMIN,
-        )
+    fun `a sensor list holds a sensor when an entry streamed a reading, not for a watch that only synced`() = runTest {
+        assertFalse(cleaner.hadSensors())
 
-        cleaner.clean()
+        sensorList.edit { putString("devices", """[{"id":"w","kind":"WATCH","capabilities":[]}]""") }
+        assertFalse(cleaner.hadSensors())
 
-        assertEquals(listOf(strap.id), registry.devices.map { it.id })
-    }
+        sensorList.edit { putString("devices", """[{"id":"w","kind":"WATCH","capabilities":[]},{"id":"s","capabilities":["HEART_RATE"]}]""") }
+        assertTrue(cleaner.hadSensors())
 
-    @Test
-    fun `running twice is harmless`() = runTest {
-        cleaner.clean()
-        cleaner.clean()
-
-        assertEquals(emptyList<String>(), registry.devices.map { it.id })
+        sensorList.edit { putString("devices", "not json") }
+        assertFalse(cleaner.hadSensors())
     }
 }

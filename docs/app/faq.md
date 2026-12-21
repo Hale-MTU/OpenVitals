@@ -42,10 +42,7 @@ OpenVitals needs precise location to record route-backed activities. Without it,
 
 ## Why Does OpenVitals Need Bluetooth Permission?
 
-Bluetooth is used for two separate things, both of them local:
-
-- Connecting to Bluetooth LE sensors during activity recording.
-- Copying Health Connect records to another nearby phone.
+Bluetooth is used for one thing, and it stays local: copying Health Connect records to another nearby phone. A recording's sensors, such as a heart rate strap or a bike's power meter, pair in [OpenWatch](https://github.com/Hale-MTU/OpenWatch), which hands their readings to OpenVitals on the phone.
 
 Nearby-device Bluetooth permissions do not add internet access.
 

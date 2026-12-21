@@ -118,9 +118,10 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <!--
-        Android 11 and older. Without these a scan, a GATT connect and the
-        bonded-device list throw SecurityException. Android 12 replaced them
-        with BLUETOOTH_SCAN and BLUETOOTH_CONNECT below.
+        Bluetooth is phone-to-phone sync's alone: a recording's sensors come
+        through OpenWatch. Android 11 and older: without these the discovery and
+        the sync's socket throw SecurityException. Android 12 replaced them with
+        BLUETOOTH_SCAN and BLUETOOTH_CONNECT below.
     -->
     <uses-permission
         android:name="android.permission.BLUETOOTH"
@@ -274,9 +275,6 @@
         android:required="false" />
     <uses-feature
         android:name="android.hardware.sensor.stepdetector"
-        android:required="false" />
-    <uses-feature
-        android:name="android.hardware.bluetooth_le"
         android:required="false" />
 
     <!-- Query for Health Connect package (needed on Android 11+) -->
@@ -476,7 +474,7 @@
         <service
             android:name=".features.manualentry.activity.recording.ActivityRecordingService"
             android:exported="false"
-            android:foregroundServiceType="location|health|connectedDevice" />
+            android:foregroundServiceType="location|health" />
 
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"

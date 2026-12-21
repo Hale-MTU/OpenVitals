@@ -77,20 +77,20 @@ Kotlin counterpart: none
 | tiles and actions announce themselves to the screen reader | PORTED | DashboardSemanticsTest: `tilesAndActionsAnnounceThemselvesToTheScreenReader` | Compose instrumentation; runs on a device, not in CI |
 
 ## test/features/dashboard/dashboard_sensor_status_test.dart
-Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/features/dashboard/DashboardSensorStatusTest.kt (direct tests over the now-`internal` `toDashboardSensorStatus`), plus DashboardViewModelTest.kt
+Kotlin counterpart: none. The dashboard's sensor icon left with Settings → Sensors in 2.24, when the sensors moved to OpenWatch
 
 | Flutter case | Status | Kotlin test | Note |
 |---|---|---|---|
-| toDashboardSensorStatus > the live battery wins over the persisted one | PORTED | DashboardSensorStatusTest.kt: `the live battery wins over the persisted one` | direct unit test as well as the ViewModel one |
-| toDashboardSensorStatus > the persisted battery is the fallback when no live one is reported | PORTED | DashboardSensorStatusTest.kt: `the persisted battery is the fallback when no live one is reported` | live-status-with-null-battery case now covered |
-| toDashboardSensorStatus > the lookup falls back from device id to address | PORTED | DashboardSensorStatusTest.kt: `the lookup falls back from device id to address` | address fallback exists in Kotlin (line 607) but untested |
-| toDashboardSensorStatus > a device with no live status at all reads as disconnected | PORTED | DashboardSensorStatusTest.kt: `a device with no live status at all reads as disconnected` | scenario exercised but DISCONNECTED default never asserted |
+| toDashboardSensorStatus > the live battery wins over the persisted one | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| toDashboardSensorStatus > the persisted battery is the fallback when no live one is reported | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| toDashboardSensorStatus > the lookup falls back from device id to address | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| toDashboardSensorStatus > a device with no live status at all reads as disconnected | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
 | derived getters > a paired watch alone puts up no icon | REMOVED | — | Watch-kind filtering left the BLE registry; leftover WATCH rows are dropped on read instead |
-| derived getters > a watch beside a sensor adds neither counts nor battery | PORTED | DashboardSensorStatusTest.kt: `a watch beside a sensor adds neither counts nor battery` | the watch's lower battery no longer headlines the top-bar action |
-| derived getters > a bike computer still counts: the screen lists it | PORTED | DashboardSensorStatusTest.kt: `a bike computer still counts and the screen lists it` | an Edge broadcasts standard GATT, so it belongs to the screen the icon opens |
-| derived getters > an empty status has no devices and no battery | PORTED | DashboardSensorStatusTest.kt: `an empty status has no devices and no battery` | empty-status defaults untested |
-| derived getters > counts enabled/connected devices and the lowest battery | PORTED | DashboardSensorStatusTest.kt: `counts enabled and connected devices and the lowest battery` | three devices - enabledCount, connecting-is-not-connected, multi-device min |
-| derived getters > the lowest battery ignores devices that never reported one | PORTED | DashboardSensorStatusTest.kt: `the lowest battery ignores devices that never reported one` | mapNotNull/minOrNull behavior untested |
+| derived getters > a watch beside a sensor adds neither counts nor battery | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| derived getters > a bike computer still counts: the screen lists it | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| derived getters > an empty status has no devices and no battery | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| derived getters > counts enabled/connected devices and the lowest battery | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
+| derived getters > the lowest battery ignores devices that never reported one | REMOVED | — | the sensors connect through OpenWatch since 2.24: the code under test left with them |
 
 ## test/features/dashboard/dashboard_summary_visibility_test.dart
 Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/features/dashboard/DashboardPresentationMapperTest.kt (device-support gating now lives in `DashboardData.supportedMetrics` -> `DashboardPresentationMapper.build(includeUnsupported =)`)

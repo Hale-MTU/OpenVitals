@@ -20,11 +20,6 @@ enum class SettingsSection(
         titleRes = R.string.settings_activities_group_title,
         summaryRes = R.string.settings_activities_group_summary,
     ),
-    SENSORS(
-        titleRes = R.string.settings_sensors_group_title,
-        summaryRes = R.string.settings_sensors_group_body,
-    ),
-
     NUTRITION(
         titleRes = R.string.settings_nutrition_group_title,
         summaryRes = R.string.settings_nutrition_group_body,

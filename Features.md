@@ -594,5 +594,5 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 - View that health data is read from and written to Health Connect on device, apart from the cycle journal, which Health Connect has no record type for and which stays in the app's local database.
 - View the read-only dashboard/privacy positioning and health disclaimer.
 - View app version information.
-- The app declares no internet permission. Live BLE sensors and phone-to-phone sync run over Bluetooth.
+- The app declares no internet permission. Phone-to-phone sync runs over Bluetooth; a recording's sensors come through OpenWatch.
 - In diagnostics builds, save or share the app's logs, with addresses, identifiers, file locations, dates and error details masked, post a test hydration reminder, and list the apps that contributed heart-rate and sleep records over the last seven days.

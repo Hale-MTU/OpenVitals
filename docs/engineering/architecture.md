@@ -37,8 +37,7 @@ Most importantly, body and entry/session browsing now live in metric-owned detai
 | `features/` | one package per user-facing feature area |
 | `healthconnect/` | the Health Connect integration boundary: manager, per-area readers, permission/UX services |
 | `navigation/` | routes and graph registration |
-| `openwatch/` | the OpenLink client to OpenWatch (the `openlink/` submodule, a composite build): the body profile and the daily water goal both ways, and the unit system and the watch's three quick drink sizes one way (`OpenWatchSharedSettings`), the imported elevation tiles one way while altitude correction is on (`OpenWatchElevationTiles`: every tile named by cell, size and import time, the files OpenWatch lacks handed over as read-only descriptors, an empty set while the switch is off), the dashboard watch tile and its sync, the ECGs a Wear OS watch recorded, read only while a report that includes them builds and kept nowhere (`features/reports/ReportEcgLoader`), a recording session that keeps the watch streaming, and its live heart rate (and a Huawei band's cadence while it shows the workout) into `sensors/ble`, and the recording's progress once a second and on a pause (`OpenWatchRecordingProgress`, OpenLink version 6) for a band that shows the phone's workout, its last figures again as stopped before the session ends |
-| `sensors/ble/` | live BLE sensor streaming during activity recording |
+| `openwatch/` | the OpenLink client to OpenWatch (the `openlink/` submodule, a composite build): the body profile and the daily water goal both ways, and the unit system and the watch's three quick drink sizes one way (`OpenWatchSharedSettings`), the imported elevation tiles one way while altitude correction is on (`OpenWatchElevationTiles`: every tile named by cell, size and import time, the files OpenWatch lacks handed over as read-only descriptors, an empty set while the switch is off), the dashboard watch tile and its sync, the ECGs a Wear OS watch recorded, read only while a report that includes them builds and kept nowhere (`features/reports/ReportEcgLoader`), a recording session that keeps the watch streaming, and the live readings of its devices that the workout reads (a watch's or a strap's heart rate, a bike's power, cadence, speed and wheel distance, a foot pod's or a Huawei band's speed and cadence) into `OpenWatchSensors`, the same with no session while the recording's setup screen is open, and the recording's progress once a second and on a pause (`OpenWatchRecordingProgress`, OpenLink version 6) for a band that shows the phone's workout, its last figures again as stopped before the session ends |
 | `sharing/` | the read-only data sharing API other apps query: `DataSharingProvider`, the switch and access log, `contract` (groups, URIs, columns, the metric catalog) and `source` (the reads behind each table). The way in is elsewhere: `features/activity/maps/handoff` takes a map and its elevation tiles that another app, OpenBridge, downloaded, once the user says yes; only `content://` files that app's own provider serves, imported by the offline map worker, which then deletes them there |
 | `ui/` | shared components, charts, theme |
 
@@ -575,14 +574,14 @@ These five rules hold app-wide. Breaking one is not a local decision.
 
 The app treats the Android foreground slot as effectively single. Activity recording, the Apple Health import, a phone-to-phone sync and a backup contend for it, and the app does not run them concurrently:
 
-- [`ActivityRecordingService`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/manualentry/activity/recording/ActivityRecordingService.kt) — `location|health|connectedDevice`.
+- [`ActivityRecordingService`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/manualentry/activity/recording/ActivityRecordingService.kt) — `location|health`.
 - [`DeviceSyncForegroundService`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/devicesync/DeviceSyncForegroundService.kt) — `connectedDevice`.
 - [`BackupForegroundService`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/backup/BackupForegroundService.kt) — `dataSync`.
 - WorkManager's `SystemForegroundService` — `dataSync`, used by the Apple Health and offline map import workers.
 
 The contention is resolved by refusing, not by queueing: the sync wizard and the backup screen report `RECORDING_ACTIVE` while a recording is live. A new long-running workflow must either reuse one of these or state which one it excludes. No service starts without a tap: the scheduled workers (the home widget refresh) are plain `CoroutineWorker`s, never expedited or foreground ones, because work the user did not start must not be able to take the single slot, and it has no business posting a notification about itself.
 
-Live BLE sensor streaming during activity recording lives in `sensors/ble`; it runs while the recording holds the slot and takes none of its own.
+A recording's sensors come from OpenWatch over OpenLink (`openwatch/OpenWatchSensors`): no link to a sensor, no Bluetooth, and no foreground service of their own.
 
 ### 2. Health Connect reads and record mapping stay behind `healthconnect/*HealthReader`
 
@@ -725,7 +724,7 @@ Each repository should:
 - call `HealthConnectManager`
 - return app models ready for the ViewModel
 
-Not every repository is a Health Connect facade. `CycleJournalRepository` holds the subjective cycle journal because Health Connect has no type for it, and `BleDeviceRepository`, `PreferencesRepository` and `CyclePreferencesRepository` own app-local device and preference state. Those are the exception. If a new repository is not backed by Health Connect, say in its KDoc why Health Connect cannot own the data.
+Not every repository is a Health Connect facade. `CycleJournalRepository` holds the subjective cycle journal because Health Connect has no type for it, and `PreferencesRepository` and `CyclePreferencesRepository` own app-local preference state. Those are the exception. If a new repository is not backed by Health Connect, say in its KDoc why Health Connect cannot own the data.
 
 ### Ask for the preferences you use, not the repository
 

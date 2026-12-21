@@ -23,7 +23,6 @@ import tech.mmarca.openvitals.features.settings.DisplaySettingsScreen
 import tech.mmarca.openvitals.features.settings.NutritionSettingsScreen
 import tech.mmarca.openvitals.features.settings.CycleSettingsScreen
 import tech.mmarca.openvitals.features.settings.RecoverySettingsScreen
-import tech.mmarca.openvitals.features.settings.SensorsSettingsScreen
 import tech.mmarca.openvitals.features.settings.SettingsScreen
 import tech.mmarca.openvitals.features.settings.SettingsSection
 import tech.mmarca.openvitals.features.settings.reminders.RemindersSettingsScreen
@@ -56,10 +55,6 @@ internal fun NavGraphBuilder.settingsRoutes(
 
     composable(Screen.SettingsActivities.route) {
         ActivitiesSettingsScreen(viewModel = hiltViewModel())
-    }
-
-    composable(Screen.SettingsSensors.route) {
-        SensorsSettingsScreen()
     }
 
     // Three routes, one screen: the metric screens link to the section by what they show.
@@ -192,7 +187,6 @@ private fun settingsSectionRoute(section: SettingsSection): String =
         SettingsSection.DISPLAY -> Screen.SettingsDisplay.route
         SettingsSection.REMINDERS -> Screen.SettingsReminders.route
         SettingsSection.ACTIVITIES -> Screen.SettingsActivities.route
-        SettingsSection.SENSORS -> Screen.SettingsSensors.route
         SettingsSection.NUTRITION -> Screen.SettingsNutrition.route
         SettingsSection.BODY_PROFILE -> Screen.SettingsBodyProfile.route
         SettingsSection.VITALS -> Screen.SettingsVitals.route

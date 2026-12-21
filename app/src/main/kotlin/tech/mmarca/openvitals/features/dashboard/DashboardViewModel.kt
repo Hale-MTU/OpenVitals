@@ -14,13 +14,11 @@ import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.core.performance.LoadCoordinator
-import tech.mmarca.openvitals.data.repository.BleDeviceRepository
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
 import tech.mmarca.openvitals.domain.model.RefreshMode
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.openvitals.domain.preferences.DashboardWidgetSize
 import tech.mmarca.healthcalculations.preferences.SleepWindow
-import tech.mmarca.openvitals.domain.model.BleRecordingMetrics
 import tech.mmarca.openvitals.domain.model.DashboardData
 import tech.mmarca.openvitals.domain.model.DashboardMetric
 import tech.mmarca.openvitals.domain.model.DashboardQuery
@@ -42,15 +40,12 @@ import tech.mmarca.openvitals.features.medications.dashboardTile
 import java.time.LocalDate
 import tech.mmarca.openvitals.healthconnect.HealthConnectFeature
 import tech.mmarca.openvitals.healthconnect.withHealthConnectReadOutcome
-import tech.mmarca.openvitals.sensors.ble.BleSensorCoordinator
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.async
@@ -73,8 +68,6 @@ class DashboardViewModel @Inject constructor(
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
     private val activityRepository: ActivityRepository? = null,
     private val bodyEnergyRepository: BodyEnergyRepository? = null,
-    private val bleDeviceRepository: BleDeviceRepository? = null,
-    private val bleSensorCoordinator: BleSensorCoordinator? = null,
     private val historySyncScheduler: HistorySyncScheduler? = null,
     private val homeWidgetRefreshScheduler: HomeWidgetRefreshScheduler? = null,
     private val chainSyncService: BodyEnergyChainSyncService? = null,
@@ -141,7 +134,6 @@ class DashboardViewModel @Inject constructor(
     init {
         observeOpenWatch()
         observeMedications()
-        observeSensorStatus()
         observeBodyEnergyRebuild()
         observeRateLimit()
         observeMirror()
@@ -246,21 +238,6 @@ class DashboardViewModel @Inject constructor(
     /** The tile itself: OpenWatch, or its consent screen while it waits. */
     fun openOpenWatch(context: android.content.Context) {
         openWatchLink?.open(context)
-    }
-
-    private fun observeSensorStatus() {
-        val deviceRepository = bleDeviceRepository ?: return
-        val metricsFlow = bleSensorCoordinator?.metrics ?: flowOf(BleRecordingMetrics())
-        viewModelScope.launch {
-            combine(
-                deviceRepository.devicesFlow,
-                metricsFlow,
-            ) { devices, metrics ->
-                devices.toDashboardSensorStatus(metrics.deviceStatuses)
-            }.collect { sensorStatus ->
-                _uiState.update { it.copy(sensorStatus = sensorStatus) }
-            }
-        }
     }
 
     fun deleteActivityEntry(entryId: String) {

@@ -32,7 +32,7 @@ No OpenVitals account is required, and the app has no `INTERNET` permission. Ope
 - Open screens without waiting on Health Connect: OpenVitals keeps a local copy of what it may read and reads that, so a rate limit does not empty a screen, and what you save or import reaches Health Connect as fast as it takes it.
 - Track medications: schedules, a reminder switch for each, a day of doses logged with one tap each, a dose log with counts and charts, the nutrients a unit holds, which each dose taken adds to nutrition, how many units are left at home and when to buy more, names from public medicine registers as you type, a dashboard tile and a home-screen widget, and a record in medical records on Android 14 and newer.
 - Log by hand: drinks and hydration, food and nutrition, activities of every Health Connect exercise type, mindfulness, a night of sleep or a nap, cycle records, a body analysis scale's whole weigh-in (weight, body fat, lean mass, body water, bone mass and BMR) in one form, height, blood pressure with the pulse the monitor shows, compared morning against evening, SpO2, respiratory rate, body temperature, HRV, blood glucose, VO2 max, and every kind of medical record Health Connect holds. Records with a matching Health Connect type are written there; some cycle-journal data stays local because Health Connect has no record type for it.
-- Record activities with GPS, offline maps (downloaded on the phone with OpenBridge, or imported) and Bluetooth sensors, toward a goal if you set one. Routes and workouts can also be imported, and guided workout plans can be run from the phone. A workout's detail compares it with your usual ones and says what it shows, with a tip each.
+- Record activities with GPS, offline maps (downloaded on the phone with OpenBridge, or imported) and the sensors paired in OpenWatch, toward a goal if you set one. Routes and workouts can also be imported, and guided workout plans can be run from the phone. A workout's detail compares it with your usual ones and says what it shows, with a tip each.
 - Read recovery views derived on the phone: Daily Readiness, Body Energy and Training Readiness, together with HRV status, physiological stress, adaptive goals and explanation screens based on the data available.
 - Bring in Apple Health exports, CSV files of measurements, blood pressure readings, a sleep app's nights, meals, a list of foods to log from or the app's own workout exports, a cycle history exported by drip, route and workout files, and medical records as FHIR files, alone or in a zip, the older DSTU2 format included.
 - Generate PDF health reports fully on-device, with charts, statistics and sections for supported health data, and the ECGs a Wear OS watch recorded with OpenWatch.
@@ -69,11 +69,11 @@ Watch and device support (Garmin and Wear OS watches, Huawei bands, the Xiaomi S
 
 With [Share with other apps](https://hale.ngo/docs/openvitals/features/data-sharing/) turned on, an app you choose can read OpenVitals data, never write it. Each of eleven data groups, such as sleep, heart or cycle, is its own Android permission, allowed per app in Android's dialog. An app gets the Health Connect records and the figures OpenVitals works out itself, such as Body Energy, the sleep score and a workout's FIT file. It is off until you turn it on.
 
-### Bluetooth sensors
+### Sensors
 
-Activity recording can use [Bluetooth LE sensors](https://hale.ngo/docs/openvitals/features/ble-sensors/) for heart rate, cycling power, speed and cadence. Wheel-sensor distance can be used on rides without GPS.
+Activity recording takes [the sensors paired in OpenWatch](https://hale.ngo/docs/openvitals/features/ble-sensors/): heart rate from a strap or a watch, a bike's power, speed and cadence, a foot pod's speed and cadence. Wheel-sensor distance can be used on rides without GPS. OpenVitals connects to no sensor itself.
 
-A connected heart-rate sensor can also be used during strength training and for the [heart-rate recovery test](https://hale.ngo/docs/openvitals/features/heart-rate-recovery/).
+A heart rate from OpenWatch can also be used during strength training and for the [heart-rate recovery test](https://hale.ngo/docs/openvitals/features/heart-rate-recovery/).
 
 ### CoMaps
 
@@ -286,7 +286,7 @@ The phone app uses:
 
 Watch and scale support is not in this repository: it lives in [OpenWatch](https://github.com/Hale-MTU/OpenWatch), a separate app that writes to Health Connect.
 
-Live Bluetooth LE sensor streaming during activity recording is separate under `sensors/ble/`.
+A recording's sensors come from OpenWatch over OpenLink (`openwatch/OpenWatchSensors`).
 
 Phone-to-phone Health Connect sync lives under `features/devicesync/` and uses Bluetooth Classic RFCOMM. The encrypted backup file lives under `features/backup/` and reads and writes through the same stores. The CoMaps provider lives under `comaps/` and reads guidance through Android's `ContentResolver`.
 

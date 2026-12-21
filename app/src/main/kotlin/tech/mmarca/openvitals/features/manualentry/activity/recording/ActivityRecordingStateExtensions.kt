@@ -36,7 +36,6 @@ internal fun ActivityRecordingState.withBleMetrics(
         currentPowerWatts = metrics.powerWatts,
         currentSensorSpeedMetersPerSecond = sensorSpeed,
         currentRunningCadenceRpm = metrics.runningCadenceRpm,
-        bleHeartRateNoSignal = metrics.heartRateNoSignal && metrics.heartRateBpm == null,
         bleDeviceStatuses = metrics.deviceStatuses.ifEmpty { bleDeviceStatuses },
         sensorDistanceMeters = if (recording && wheelMeters != null) {
             (sensorDistanceMeters ?: 0.0) + wheelDistanceGain(previousWheelMeters, wheelMeters)

@@ -33,7 +33,7 @@ import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardLayout
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
 import tech.mmarca.openvitals.features.manualentry.activity.DefaultActivityEntryTypes
-import tech.mmarca.openvitals.sensors.ble.BleSensorCoordinator
+import tech.mmarca.openvitals.openwatch.OpenWatchSensors
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
 /**
@@ -53,7 +53,7 @@ class ActivityRecordingControllerTest {
     private lateinit var preferences: FakeSharedPreferences
     private lateinit var context: Context
     private lateinit var preferencesRepository: PreferencesRepository
-    private lateinit var ble: BleSensorCoordinator
+    private lateinit var ble: OpenWatchSensors
 
     @Before fun setUp() {
         mockkStatic(Log::class)
@@ -88,17 +88,17 @@ class ActivityRecordingControllerTest {
         unmockkAll()
     }
 
-    private fun bleCoordinator() = mockk<BleSensorCoordinator>(relaxed = true).also { coordinator ->
+    private fun bleCoordinator() = mockk<OpenWatchSensors>(relaxed = true).also { coordinator ->
         every { coordinator.metrics } returns MutableStateFlow(BleRecordingMetrics())
         every { coordinator.stopRecording() } returns BleRecordingSampleBuffer()
     }
 
     private fun controller(
-        bleSensorCoordinator: BleSensorCoordinator = ble,
+        sensors: OpenWatchSensors = ble,
     ) = ActivityRecordingController(
         context = context,
         preferencesRepository = preferencesRepository,
-        bleSensorCoordinator = bleSensorCoordinator,
+        sensors = sensors,
         coMapsNavigationRepository = mockk(relaxed = true),
         coMapsGuidanceFeed = tech.mmarca.openvitals.comaps.CoMapsGuidanceFeed(mockk(relaxed = true)),
         recordingStore = ActivityRecordingStore(context),
@@ -255,7 +255,7 @@ class ActivityRecordingControllerTest {
         recorder.pauseRecording()
         recorder.acceptBleMetrics(BleRecordingMetrics(cyclingDistanceMeters = 180.0))
         // A pause writes the state at once, so a killed process keeps the distance.
-        val restored = controller(bleSensorCoordinator = bleCoordinator())
+        val restored = controller(sensors = bleCoordinator())
         assertEquals(100.0, restored.state.value.sensorDistanceMeters!!, 1e-3)
 
         recorder.resumeRecording()
@@ -271,7 +271,7 @@ class ActivityRecordingControllerTest {
         first.startRecording(stationaryBike, null)
 
         // A second controller booting on the survived preferences.
-        val second = controller(bleSensorCoordinator = bleCoordinator())
+        val second = controller(sensors = bleCoordinator())
 
         assertEquals(ActivityRecordingStatus.RECORDING, second.state.value.status)
         assertEquals(stationaryBike.id, second.state.value.activityTypeId)

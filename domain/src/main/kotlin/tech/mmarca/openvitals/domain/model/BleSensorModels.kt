@@ -3,42 +3,10 @@ package tech.mmarca.openvitals.domain.model
 import java.time.Instant
 
 /**
- * What a registered Bluetooth device is. A [SENSOR] streams live GATT values
- * and owns capabilities. [WATCH] and [BIKE_COMPUTER] are the kinds the watch
- * integration registered before it moved to OpenWatch; a stored entry of
- * either kind still parses, and only its live role (a non-empty
- * [BleSensorDevice.capabilities]) counts here.
+ * What a recording reads from a sensor, all of it streamed through OpenWatch: a heart rate, a
+ * bike's cadence, power, speed and wheel distance, a run's speed and cadence. The names are the
+ * ones the sensors had when OpenVitals connected to them itself.
  */
-enum class BleDeviceKind(
-    /** Persisted form, so a rename cannot orphan stored devices. */
-    val storageName: String,
-) {
-    SENSOR("SENSOR"),
-    WATCH("WATCH"),
-    BIKE_COMPUTER("BIKE_COMPUTER"),
-    ;
-
-    companion object {
-        fun fromStorage(value: String): BleDeviceKind? =
-            entries.firstOrNull { it.storageName == value }
-    }
-}
-
-/**
- * Which integration owned a [BleDeviceKind.WATCH], kept so a stored entry
- * written before the watches moved to OpenWatch still parses. Null for a sensor.
- */
-enum class DeviceIntegration(val storageName: String) {
-    GARMIN("GARMIN"),
-    WEAROS("WEAROS"),
-    ;
-
-    companion object {
-        fun fromStorage(value: String): DeviceIntegration? =
-            entries.firstOrNull { it.storageName == value }
-    }
-}
-
 enum class BleSensorCapability {
     HEART_RATE,
     CYCLING_CADENCE,
@@ -54,61 +22,7 @@ enum class BleConnectionStatus {
     RECONNECTING,
 }
 
-data class BleSensorDevice(
-    val id: String,
-    val displayName: String,
-    val address: String,
-    val bluetoothName: String?,
-    val capabilities: Set<BleSensorCapability>,
-    val enabled: Boolean,
-    val wheelCircumferenceMm: Int?,
-    val batteryPercent: Int? = null,
-    val batteryUpdatedAt: Instant? = null,
-    val addedAt: Instant,
-    /** Defaulted so devices stored before this field existed keep their meaning. */
-    val kind: BleDeviceKind = BleDeviceKind.SENSOR,
-    /** The owning integration for a watch. Null means legacy Garmin. */
-    val integration: DeviceIntegration? = null,
-    /** When recorded files were last pulled. Null for a sensor or a never-synced watch. */
-    val lastSyncedAt: Instant? = null,
-) {
-    /** Literally a watch, not a bike computer, so an Edge never gets watch-only UI. */
-    val isWatch: Boolean
-        get() = kind == BleDeviceKind.WATCH
-
-    /** A Garmin Edge: a GFDI sync device that is also a candidate live sensor. */
-    val isBikeComputer: Boolean
-        get() = kind == BleDeviceKind.BIKE_COMPUTER
-
-    /**
-     * Can hold live capabilities and join a recording: a sensor, a bike
-     * computer, or a watch the user also added through the Sensors path.
-     * A sync-only watch registers with no capabilities.
-     */
-    val isLiveSensorCapable: Boolean
-        get() = kind == BleDeviceKind.SENSOR ||
-            kind == BleDeviceKind.BIKE_COMPUTER ||
-            (kind == BleDeviceKind.WATCH && capabilities.isNotEmpty())
-
-    fun normalized(): BleSensorDevice =
-        copy(
-            displayName = displayName.trim().ifBlank { bluetoothName.orEmpty().ifBlank { address } },
-            wheelCircumferenceMm = wheelCircumferenceMm?.coerceIn(
-                MinWheelCircumferenceMm,
-                MaxWheelCircumferenceMm,
-            ),
-            batteryPercent = batteryPercent?.coerceIn(0, 100),
-        )
-
-    companion object {
-        const val DefaultWheelCircumferenceMm = 2_100
-
-        /** Below a 12-inch kids' wheel (about 940 mm), so users can calibrate small wheels. */
-        const val MinWheelCircumferenceMm = 500
-        const val MaxWheelCircumferenceMm = 3_000
-    }
-}
-
+/** A source of a recording's readings, as its sensor card lists it. */
 data class BleDeviceConnectionStatus(
     val deviceId: String,
     val displayName: String,
@@ -123,11 +37,10 @@ data class BleRecordingMetrics(
     val cyclingCadenceRpm: Long? = null,
     val powerWatts: Double? = null,
     val cyclingSpeedMetersPerSecond: Double? = null,
-    /** Wheel distance since the speed sensor connected. Starts again at 0 after a reconnect. */
+    /** Wheel distance since the source's first reading. Starts again at 0 once the sources went away. */
     val cyclingDistanceMeters: Double? = null,
     val runningSpeedMetersPerSecond: Double? = null,
     val runningCadenceRpm: Long? = null,
-    val heartRateNoSignal: Boolean = false,
     val deviceStatuses: List<BleDeviceConnectionStatus> = emptyList(),
 )
 
@@ -135,8 +48,9 @@ data class BleHeartRateSample(
     val time: Instant,
     val beatsPerMinute: Long,
     /**
-     * In Health Connect already, written by the device's own app as it came (earbuds through
-     * LibrePods, streamed by OpenWatch): it counts in the workout's figures, and no copy is written.
+     * In Health Connect already as it came, streamed by OpenWatch: a strap's, which OpenWatch
+     * writes, or earbuds', which their own app writes (LibrePods). It counts in the workout's
+     * figures, and no copy is written.
      */
     val stored: Boolean = false,
 )
@@ -245,10 +159,3 @@ data class BleRecordingSampleBuffer(
         const val MaxSamplesPerSeries = 21_600
     }
 }
-
-data class BleDiscoveredDevice(
-    val address: String,
-    val name: String?,
-    val rssi: Int?,
-    val suggestedCapabilities: Set<BleSensorCapability>,
-)

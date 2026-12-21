@@ -62,7 +62,6 @@ internal fun recordingSensorPlan(
 internal fun recordingForegroundServiceType(
     kind: ActivityRecordingKind,
     countsSteps: Boolean,
-    hasBleDevices: Boolean,
     sdkInt: Int,
 ): Int {
     val typedByUse = sdkInt >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
@@ -70,11 +69,8 @@ internal fun recordingForegroundServiceType(
         if (sdkInt < Build.VERSION_CODES.Q) return 0
         var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
         if (countsSteps && typedByUse) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH
-        if (hasBleDevices && typedByUse) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
         return type
     }
     if (!typedByUse) return 0
-    var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH
-    if (hasBleDevices) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
-    return type
+    return ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH
 }

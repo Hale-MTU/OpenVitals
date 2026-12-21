@@ -138,12 +138,12 @@ They are asked for in one request, only inside the medical records area, and nev
 
 ## Bluetooth Permissions
 
-OpenVitals uses Bluetooth for two separate things: Bluetooth LE sensors during activity recording and phone-to-phone sync. They share the same nearby-device permissions:
+OpenVitals uses Bluetooth for phone-to-phone sync only. A recording's sensors (straps, bike sensors, foot pods, watches) pair in OpenWatch, and their readings come over OpenLink, which needs no Bluetooth permission here:
 
-- `android.permission.BLUETOOTH_SCAN`: used to find Bluetooth LE sensors and to discover a nearby phone for sync. It is declared with `neverForLocation`, so OpenVitals does not derive location from Bluetooth scan results.
-- `android.permission.BLUETOOTH_CONNECT`: used to connect to a Bluetooth LE sensor and to open the sync connection to another phone.
+- `android.permission.BLUETOOTH_SCAN`: used to discover a nearby phone for sync. It is declared with `neverForLocation`, so OpenVitals does not derive location from Bluetooth scan results.
+- `android.permission.BLUETOOTH_CONNECT`: used to open the sync connection to another phone.
 - `android.permission.BLUETOOTH_ADVERTISE`: used only by phone-to-phone sync on Android 12 and newer, so this phone can be made discoverable while the other phone looks for it.
-- `android.permission.BLUETOOTH` and `android.permission.BLUETOOTH_ADMIN`: declared for Android 11 and older only (`maxSdkVersion="30"`). Those versions need them to scan, to connect and to list bonded devices. There, a Bluetooth LE scan also needs the location permission, so the add-sensor flow asks for it.
+- `android.permission.BLUETOOTH` and `android.permission.BLUETOOTH_ADMIN`: declared for Android 11 and older only (`maxSdkVersion="30"`). Those versions need them to discover a phone and to connect to it.
 
 Nearby-device Bluetooth permissions never add internet access. Phone-to-phone sync uses Bluetooth Classic (RFCOMM) rather than Wi-Fi precisely because any Wi-Fi or TCP socket on Android would require the `INTERNET` permission, which OpenVitals does not declare.
 
@@ -153,7 +153,7 @@ Nearby-device Bluetooth permissions never add internet access. Phone-to-phone sy
 - `android.permission.WAKE_LOCK`: keeps the CPU running during an activity recording while the screen is off, so timers and sensors keep time. Held while recording and during a timed rest, released on pause and at the end. Android grants it without a prompt.
 - `android.permission.FOREGROUND_SERVICE_LOCATION`: marks the recording service as location-based.
 - `android.permission.FOREGROUND_SERVICE_HEALTH`: marks the recording service as health-related where Android supports it.
-- `android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE`: used by activity recording with connected Bluetooth LE sensors and by the keep-alive service that runs during a phone-to-phone sync transfer.
+- `android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE`: used by the keep-alive service that runs during a phone-to-phone sync transfer.
 - `android.permission.FOREGROUND_SERVICE_DATA_SYNC`: marks long-running Apple Health imports as user-started data sync work.
 
 OpenVitals treats the foreground slot as effectively single. Activity recording, an Apple Health import, and a phone-to-phone sync contend for it, so the app does not run them at the same time. No service starts without a tap.
@@ -185,7 +185,7 @@ The manifest explicitly removes inherited network permissions from dependencies:
 
 The `android.hardware.wifi` feature is removed the same way.
 
-These removals preserve the local app's internet-free boundary, and every device feature added since is built to keep it: phone-to-phone sync runs over Bluetooth Classic. Watches and scales are handled by the separate [OpenWatch](https://github.com/Hale-MTU/OpenWatch) app, so OpenVitals declares no companion-device, notification-access or calendar permission. It deliberately does not request `QUERY_ALL_PACKAGES`.
+These removals preserve the local app's internet-free boundary, and every device feature added since is built to keep it: phone-to-phone sync runs over Bluetooth Classic. Watches, scales and sensors are handled by the separate [OpenWatch](https://github.com/Hale-MTU/OpenWatch) app, so OpenVitals declares no companion-device, notification-access or calendar permission. It deliberately does not request `QUERY_ALL_PACKAGES`.
 
 ## File And Route Intents
 
