@@ -21,6 +21,7 @@ import tech.mmarca.openvitals.features.manualentry.activity.ActivityEntryUnits
 import tech.mmarca.openvitals.features.manualentry.activity.DefaultActivityEntryTypes
 import tech.mmarca.openvitals.features.manualentry.activity.buildWriteRequest
 import tech.mmarca.openvitals.features.manualentry.activity.initialActivityEntryState
+import tech.mmarca.openvitals.features.manualentry.activity.routeimport.RouteArchiveEntry
 import tech.mmarca.openvitals.features.manualentry.activity.routeimport.RouteFileImport
 import tech.mmarca.openvitals.features.manualentry.activity.routeimport.RouteFileImporter
 import tech.mmarca.openvitals.features.manualentry.activity.routeimport.RouteFolderScanner
@@ -62,7 +63,7 @@ enum class RouteBulkImportSource {
     ROUTE_FILES,
 
     /** The FIT card's folder import. */
-    FIT_FOLDER,
+    WORKOUT_FOLDER,
 }
 
 @Immutable
@@ -104,14 +105,14 @@ data class DataImportUiState(
     val routeImportError: String? = null,
     /** Which card owns the bulk import surface. Two cards share one importer. */
     val routeImportSource: RouteBulkImportSource = RouteBulkImportSource.ROUTE_FILES,
-    /** The FIT folder picker is up, or the tree is being walked. */
-    val isScanningFitFolder: Boolean = false,
-    /** The folder was readable and had no FIT files. Not an error. */
-    val fitFolderHadNoFitFiles: Boolean = false,
+    /** The workout folder picker is up, or the tree is being walked. */
+    val isScanningWorkoutFolder: Boolean = false,
+    /** The folder was readable and had no supported workout files. Not an error. */
+    val workoutFolderEmpty: Boolean = false,
     /** How many files were listed when more were found than the scan takes. */
-    val fitFolderTruncatedAt: Int? = null,
+    val workoutFolderTruncatedAt: Int? = null,
     /** The scan itself failed. Import failures land in [routeImportError]. */
-    val fitFolderScanError: String? = null,
+    val workoutFolderScanError: String? = null,
 ) {
     val missingDataImportWritePermissions: Set<String>
         get() = dataImportWritePermissions - grantedPermissions
@@ -150,7 +151,7 @@ class DataImportViewModel @Inject constructor(
     private val clock: Clock = Clock.systemDefaultZone()
 
     private val isBulkImportBusy: Boolean
-        get() = _uiState.value.isImportingRouteFiles || _uiState.value.isScanningFitFolder
+        get() = _uiState.value.isImportingRouteFiles || _uiState.value.isScanningWorkoutFolder
 
     init {
         refresh()
@@ -418,29 +419,29 @@ class DataImportViewModel @Inject constructor(
     }
 
     /**
-     * Walks the picked tree and hands every FIT file to the bulk importer.
-     * Scan outcomes land in the `fitFolder*` state; the import reports through
-     * the shared surface tagged [RouteBulkImportSource.FIT_FOLDER].
+     * Walks the picked tree and hands every workout file to the bulk importer.
+     * Scan outcomes land in the `workoutFolder*` state; the import reports through
+     * the shared surface tagged [RouteBulkImportSource.WORKOUT_FOLDER].
      */
-    fun importFitFolder(treeUri: Uri) {
+    fun importWorkoutFolder(treeUri: Uri) {
         if (isBulkImportBusy) return
 
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
-                isScanningFitFolder = true,
-                fitFolderHadNoFitFiles = false,
-                fitFolderTruncatedAt = null,
-                fitFolderScanError = null,
+                isScanningWorkoutFolder = true,
+                workoutFolderEmpty = false,
+                workoutFolderTruncatedAt = null,
+                workoutFolderScanError = null,
             )
 
             val scan = try {
-                routeFolderScanner.scan(treeUri, RouteFolderScanner.FitExtensions)
+                routeFolderScanner.scan(treeUri, RouteFolderScanner.WorkoutExtensions)
             } catch (error: Throwable) {
                 if (error is kotlinx.coroutines.CancellationException) throw error
-                Log.e(TAG, "FIT folder scan failed", error)
+                Log.e(TAG, "workout folder scan failed", error)
                 _uiState.value = _uiState.value.copy(
-                    isScanningFitFolder = false,
-                    fitFolderScanError = error.localizedMessage?.takeIf { it.isNotBlank() }
+                    isScanningWorkoutFolder = false,
+                    workoutFolderScanError = error.localizedMessage?.takeIf { it.isNotBlank() }
                         ?: error.message?.takeIf { it.isNotBlank() }
                         ?: "The folder could not be read.",
                 )
@@ -449,23 +450,24 @@ class DataImportViewModel @Inject constructor(
 
             if (scan.files.isEmpty()) {
                 _uiState.value = _uiState.value.copy(
-                    isScanningFitFolder = false,
-                    fitFolderHadNoFitFiles = true,
+                    isScanningWorkoutFolder = false,
+                    workoutFolderEmpty = true,
                 )
                 return@launch
             }
 
             _uiState.value = _uiState.value.copy(
-                isScanningFitFolder = false,
-                fitFolderTruncatedAt = scan.files.size.takeIf { scan.truncated },
+                isScanningWorkoutFolder = false,
+                workoutFolderTruncatedAt = scan.files.size.takeIf { scan.truncated },
             )
             // URIs, not bytes: each file is opened when the importer reaches it.
-            runBulkImport(scan.files.map { it.uri }, RouteBulkImportSource.FIT_FOLDER)
+            runBulkImport(scan.files.map { it.uri }, RouteBulkImportSource.WORKOUT_FOLDER)
         }
     }
 
     private suspend fun runBulkImport(uris: List<Uri>, source: RouteBulkImportSource) {
-        val totalFiles = uris.size
+        var totalFiles = uris.size
+        var currentFile = 0
         var importedFiles = 0
         var failedFiles = 0
         var lastError: String? = null
@@ -530,33 +532,20 @@ class DataImportViewModel @Inject constructor(
             }
         }
 
-        for ((index, uri) in uris.withIndex()) {
+        suspend fun consume(uri: Uri, entry: RouteArchiveEntry? = null) {
+            currentFile++
             _uiState.value = _uiState.value.copy(
                 routeImportProgress = RouteBulkImportProgress(
                     totalFiles = totalFiles,
                     importedFiles = importedFiles,
                     failedFiles = failedFiles,
-                    currentFileIndex = index + 1,
+                    currentFileIndex = currentFile,
                 ),
             )
 
             runCatching {
-                val routeImport = routeFileImporter.import(uri)
-                val preferredType = preferredActivityType(requireGpsRoute = routeImport.points.isNotEmpty())
-                // Straight from the file: exact times, and a client id that is a function of
-                // the file, so picking the same folder twice does not store each workout twice.
-                val request = routeImport.toImportWriteRequest(
-                    preferredType,
-                    ActivityRecordSource.FILE,
-                    calorieContext(),
-                )
-                    ?: formWriteRequest(routeImport, preferredType)
-                    ?: throw IllegalArgumentException("Imported route could not be converted into an activity.")
-                val hasPermission = activityRepository.hasActivityWritePermission(request)
-                if (!hasPermission) {
-                    throw SecurityException("Activity import write permissions are missing.")
-                }
-                request
+                val route = if (entry == null) routeFileImporter.import(uri) else routeFileImporter.importEntry(entry)
+                bulkWriteRequest(route, unattended = entry != null || source == RouteBulkImportSource.WORKOUT_FOLDER)
             }.onSuccess { request ->
                 pending += request
                 pendingRoutePoints += request.routePoints.size
@@ -565,7 +554,8 @@ class DataImportViewModel @Inject constructor(
                 }
             }.onFailure { error ->
                 // A non-activity FIT may be a wellness file with nightly HRV.
-                val hrvReadings = routeFileImporter.importFitWellnessHrv(uri)
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                val hrvReadings = if (entry == null) routeFileImporter.importFitWellnessHrv(uri) else routeFileImporter.entryHrv(entry)
                 if (hrvReadings.isNotEmpty()) {
                     pendingHrvFiles += hrvReadings
                     if (pendingHrvFiles.size >= MaxPendingImportFiles) {
@@ -574,8 +564,27 @@ class DataImportViewModel @Inject constructor(
                 } else {
                     failedFiles += 1
                     lastError = error.localizedMessage ?: error.message ?: "Route import failed."
-                    Log.e(TAG, "Route bulk import failed index=${index + 1}", error)
+                    Log.e(TAG, "Route bulk import failed index=$currentFile", error)
                 }
+            }
+        }
+        for (uri in uris) {
+            var entries = 0
+            try {
+                if (source == RouteBulkImportSource.ROUTE_FILES && routeFileImporter.isActivityArchive(uri)) {
+                    routeFileImporter.archiveEntries(uri).collect { entry ->
+                        if (entries++ > 0) totalFiles++
+                        consume(uri, entry)
+                    }
+                } else {
+                    consume(uri)
+                }
+            } catch (error: Exception) {
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                if (entries > 0) totalFiles++
+                currentFile++
+                failedFiles++
+                lastError = error.localizedMessage ?: error.message
             }
         }
         flush()
@@ -591,6 +600,32 @@ class DataImportViewModel @Inject constructor(
             ),
             routeImportError = lastError.takeIf { failedFiles > 0 },
         )
+    }
+
+    /**
+     * [unattended]: a folder scan or an archive entry, which nobody picked by hand. A route with no
+     * times of its own (a planned course, a map drawing) would become a workout of "now" with a new
+     * id on every scan, so it fails there instead of taking the entry form's defaults.
+     */
+    private suspend fun bulkWriteRequest(routeImport: RouteFileImport, unattended: Boolean): ActivityWriteRequest {
+        require(!unattended || routeImport.hasImportedTimeRange) {
+            "A route without times is not imported from a folder or an archive: open it on its own to give it a time."
+        }
+        val preferredType = preferredActivityType(requireGpsRoute = routeImport.points.isNotEmpty())
+        // Straight from the file: exact times, and a client id that is a function of
+        // the file, so picking the same folder twice does not store each workout twice.
+        val request = routeImport.toImportWriteRequest(
+            preferredType,
+            ActivityRecordSource.FILE,
+            calorieContext(),
+        )
+            ?: formWriteRequest(routeImport, preferredType)
+            ?: throw IllegalArgumentException("Imported route could not be converted into an activity.")
+        val hasPermission = activityRepository.hasActivityWritePermission(request)
+        if (!hasPermission) {
+            throw SecurityException("Activity import write permissions are missing.")
+        }
+        return request
     }
 
     /** A route with no timestamps has no time of its own. The entry form's defaults supply one, as before. */

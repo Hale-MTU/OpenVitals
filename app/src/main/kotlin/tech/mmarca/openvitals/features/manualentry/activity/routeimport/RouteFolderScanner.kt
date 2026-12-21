@@ -90,7 +90,7 @@ class RouteFolderScanner @Inject constructor(
         const val MaxFolderDepth = 8
         const val MaxFolderFiles = 50_000
 
-        /** The extensions a FIT folder import scans for. */
-        val FitExtensions: List<String> = listOf(".fit")
+        /** ZIP archives need an explicit file pick, never a scan of unrelated backups. */
+        val WorkoutExtensions: List<String> = listOf(".fit", ".gpx", ".tcx", ".kml", ".kmz")
     }
 }

@@ -460,4 +460,12 @@
     <string name="medical_repeat_note">عند انقضاء يوم هذه الزيارة، تُخطَّط الزيارة التالية بالتذكير نفسه.</string>
     <string name="settings_block_screenshots_title">حظر لقطات الشاشة</string>
     <string name="settings_block_screenshots_body">لا يظهر OpenVitals في لقطات الشاشة ولا في تسجيلات الشاشة. ولا تعرض قائمة التطبيقات الأخيرة معاينة له أيضًا.</string>
+    <string name="settings_route_import_bulk_action">استيراد ملفات التمارين أو ZIP</string>
+    <string name="route_import_zip_needs_bulk">لا يحتوي ملف ZIP هذا على تمرين واحد بالضبط. استورده باستخدام %1$s، ضمن الإعدادات، %2$s.</string>
+    <string name="settings_fit_import_title">ملفات FIT ومجلدات التمارين</string>
+    <string name="settings_fit_import_body">راجع ملف FIT واحدًا أو استورد جميع ملفات FIT وGPX وTCX وKML وKMZ في مجلد مباشرة إلى Health Connect.</string>
+    <string name="settings_fit_import_folder_action">استيراد مجلد تمارين</string>
+    <string name="settings_fit_import_folder_scanning">جارٍ البحث عن ملفات التمارين…</string>
+    <string name="settings_fit_import_folder_empty">لا توجد ملفات تمارين مدعومة في هذا المجلد.</string>
+    <string name="settings_fit_import_folder_truncated">تم استيراد أول %1$d ملف تمرين فقط لكبر حجم المجلد.</string>
 </resources>

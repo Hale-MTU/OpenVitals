@@ -17,6 +17,7 @@ import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -549,6 +550,36 @@ class DataImportViewModelTest {
         assertEquals(1, vm.uiState.value.routeImportResult?.importedFiles)
         assertEquals(0, vm.uiState.value.routeImportResult?.failedFiles)
         assertNull(vm.uiState.value.routeImportError)
+    }
+
+    @Test fun `a ZIP entry without times fails instead of becoming a workout of now`() = runTest {
+        val activityRepository = activityRepo()
+        val routeFileImporter = routeFileImporter()
+        val zip = mockk<Uri>()
+        val entry = tech.mmarca.openvitals.features.manualentry.activity.routeimport.RouteArchiveEntry("course.kml", ByteArray(0))
+        coEvery { routeFileImporter.isActivityArchive(zip) } returns true
+        every { routeFileImporter.archiveEntries(zip) } returns flowOf(entry)
+        coEvery { routeFileImporter.importEntry(entry) } returns
+            routeImport("course.kml", Instant.parse("2024-01-01T10:00:00Z")).copy(hasImportedTimeRange = false)
+        coEvery { routeFileImporter.entryHrv(entry) } returns emptyList()
+        coEvery { activityRepository.hasActivityWritePermission(any<ActivityWriteRequest>()) } returns true
+
+        val vm = viewModel(
+            repository = repo(grantedPermissions = setOf("write", "route")),
+            activityRepository = activityRepository,
+            preferencesRepository = prefs(),
+            stepDistanceBackfillService = mockk<StepDistanceBackfillService>(relaxed = true),
+            routeFileImporter = routeFileImporter,
+        )
+
+        vm.importRouteFiles(listOf(zip))
+        advanceUntilIdle()
+
+        // Nobody picked it by hand: the entry form's "now" would add it again on every import.
+        assertEquals(0, vm.uiState.value.routeImportResult?.importedFiles)
+        assertEquals(1, vm.uiState.value.routeImportResult?.failedFiles)
+        coVerify(exactly = 0) { activityRepository.writeActivityEntries(any()) }
+        coVerify(exactly = 0) { activityRepository.writeActivityEntry(any()) }
     }
 
     private fun routeFileImporter(): RouteFileImporter =

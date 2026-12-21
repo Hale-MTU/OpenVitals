@@ -18,6 +18,7 @@ import java.util.UUID
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -62,6 +63,7 @@ import tech.mmarca.openvitals.features.imports.applehealth.AppleHealthImportWork
 import tech.mmarca.openvitals.features.imports.garmin.FitHrvImportService
 import tech.mmarca.openvitals.features.manualentry.activity.routeimport.RouteFileImport
 import tech.mmarca.openvitals.features.manualentry.activity.routeimport.RouteFileImporter
+import tech.mmarca.openvitals.features.manualentry.activity.routeimport.RouteArchiveEntry
 import tech.mmarca.openvitals.features.settings.RouteBulkImportProgress
 import tech.mmarca.openvitals.features.settings.DataImportViewModel
 import tech.mmarca.openvitals.util.MainDispatcherRule
@@ -352,6 +354,34 @@ class RouteBulkImportTest {
         // The workout was never diverted down the wellness path.
         coVerify(exactly = 0) { routeFileImporter.importFitWellnessHrv(any()) }
         coVerify(exactly = 0) { fitHrvImportService.writeFiles(any()) }
+    }
+
+    @Test fun `a ZIP shares the file batch and a bad member does not hide a later route`() = runTest {
+        val repo = activityRepo()
+        val files = routeFileImporter()
+        val archive = mockk<Uri>()
+        val plain = mockk<Uri>()
+        val bad = RouteArchiveEntry("bad.gpx", byteArrayOf())
+        val good = RouteArchiveEntry("ride.tcx", byteArrayOf())
+        coEvery { files.isActivityArchive(archive) } returns true
+        every { files.archiveEntries(archive) } returns flowOf(bad, good)
+        coEvery { files.importEntry(bad) } throws IllegalArgumentException("bad entry")
+        coEvery { files.entryHrv(bad) } returns emptyList()
+        coEvery { files.importEntry(good) } returns routeImport(good.name, BaseStart)
+        coEvery { files.import(plain) } returns routeImport("run.gpx", BaseStart.plusSeconds(600))
+        coEvery { repo.hasActivityWritePermission(any<ActivityWriteRequest>()) } returns true
+        val batch = slot<List<ActivityWriteRequest>>()
+        coEvery { repo.writeActivityEntries(capture(batch)) } returns listOf("ride", "run")
+        val vm = viewModel(activityRepository = repo, routeFileImporter = files)
+        vm.importRouteFiles(listOf(archive, plain))
+        advanceUntilIdle()
+        assertEquals(2, batch.captured.size)
+        val result = requireNotNull(vm.uiState.value.routeImportResult)
+        assertEquals(3, result.totalFiles)
+        assertEquals(2, result.importedFiles)
+        assertEquals(1, result.failedFiles)
+        assertEquals("bad entry", vm.uiState.value.routeImportError)
+        coVerify(exactly = 0) { files.import(archive) }
     }
 
     @Test fun `an empty pick does nothing`() = runTest {

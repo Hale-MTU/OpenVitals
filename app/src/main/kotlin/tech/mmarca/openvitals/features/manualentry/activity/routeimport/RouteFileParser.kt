@@ -10,6 +10,14 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.buffer
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import tech.mmarca.openvitals.R
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
 
@@ -45,7 +53,38 @@ class RouteFileImporter @Inject constructor(
             ?.use { it.readBytesBounded(MaxRouteFileBytes, "Activity file is too large.") }
             ?: throw IllegalArgumentException("Unable to read activity file.")
 
+        if (fileName.hasExtension("zip")) {
+            val entries = routeBytes.workoutEntries().take(2).toList()
+            require(entries.size == 1) {
+                context.getString(
+                    R.string.route_import_zip_needs_bulk,
+                    context.getString(R.string.settings_route_import_bulk_action),
+                    context.getString(R.string.settings_data_transfer_group_title),
+                )
+            }
+            return@withContext importEntry(entries.single())
+        }
         elevationCorrector.correct(RouteFileParser.parseFile(routeBytes, fileName = fileName))
+    }
+
+    internal suspend fun isActivityArchive(uri: Uri): Boolean = withContext(Dispatchers.IO) {
+        uri.displayName(context).hasExtension("zip")
+    }
+
+    internal fun archiveEntries(uri: Uri): Flow<RouteArchiveEntry> = flow {
+        val bytes = requireNotNull(context.contentResolver.openInputStream(uri)).use {
+            it.readBytesBounded(MaxRouteFileBytes, "Activity file is too large.")
+        }
+        emitAll(bytes.workoutEntries())
+    }.flowOn(Dispatchers.IO).buffer(0)
+
+    internal suspend fun importEntry(entry: RouteArchiveEntry): RouteFileImport = withContext(Dispatchers.IO) {
+        require(!entry.bytes.isZipArchive() || entry.name.hasExtension("kmz"))
+        elevationCorrector.correct(RouteFileParser.parseFile(entry.bytes, entry.name))
+    }
+
+    internal suspend fun entryHrv(entry: RouteArchiveEntry): List<FitHrvReading> = withContext(Dispatchers.IO) {
+        wellnessReadings(entry.bytes)
     }
 
     /**
@@ -64,8 +103,12 @@ class RouteFileImporter @Inject constructor(
         } catch (_: IllegalArgumentException) {
             null
         } ?: return@withContext emptyList()
-        if (!bytes.isFitFile()) return@withContext emptyList()
-        runCatching { FitRouteParser.parseWellnessHrv(bytes) }.getOrDefault(emptyList())
+        wellnessReadings(bytes)
+    }
+
+    private fun wellnessReadings(bytes: ByteArray): List<FitHrvReading> {
+        if (!bytes.isFitFile()) return emptyList()
+        return runCatching { FitRouteParser.parseWellnessHrv(bytes) }.getOrDefault(emptyList())
     }
 }
 

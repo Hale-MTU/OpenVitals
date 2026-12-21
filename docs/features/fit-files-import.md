@@ -24,14 +24,15 @@ When an activity file has positions and elevation correction is on, its altitude
 
 Imported FIT files are not written immediately. The user reviews detected details, adjusts supported fields where needed, and then chooses whether to save the activity to Health Connect.
 
-## Import A Folder Of FIT Files
+## Import A Workout Folder
 
-Reviewing one file is the right thing for one file and the wrong thing for two hundred. The FIT importer card therefore has a second action, "Import a folder of FIT files", which writes every FIT file under the picked folder straight to Health Connect without the review screen.
+Reviewing one file is the right thing for one file and the wrong thing for two hundred. The card's folder action, "Import a workout folder", therefore writes every FIT, GPX, TCX, KML and KMZ file under the picked folder straight to Health Connect without the review screen. Choose a single file instead to review it before saving.
 
 - The folder is picked with the system document tree picker and walked as a SAF tree (`RouteFolderScanner`), sub-folders included, up to a depth of 8. No storage permission is declared or needed; the pick itself grants access.
-- Files are matched by the `.fit` extension, sorted by name (a watch names files by timestamp, so this is ride order), and handed to the same bulk importer the route card uses, which opens each file only when it reaches it.
+- Files are matched by extension, without regard to case, sorted by name (a watch names files by timestamp, so this is ride order), and handed to the same bulk importer the route card uses, which opens each file only when it reaches it.
+- A file with no times of its own (a FIT course or planned workout, a KML drawn on a map) fails there rather than taking the entry form's "now": nobody picked it, and a new time and id on every scan would add it again each time. Open it on its own to give it a time.
 - Activity FIT files become activities; Garmin wellness FIT files that carry nightly HRV are imported as HRV instead of failing. A file that will not read fails on its own and the rest of the folder carries on.
-- A very large folder is capped at 50,000 files and the card says how many were taken. A folder with no FIT files in it is reported as such, not as an error.
+- A very large folder is capped at 50,000 files and the card says how many were taken. A folder with no supported workout files is reported as such, not as an error.
 - Because the folder import writes directly, it needs the same Health Connect write permissions as the route bulk import; the card offers to grant them.
 
 Progress, imported and failed counts, and any warning show on the FIT card for a folder run, and on the route card for a multi-select route run.

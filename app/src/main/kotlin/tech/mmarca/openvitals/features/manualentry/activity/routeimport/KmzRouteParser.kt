@@ -1,74 +1,37 @@
 package tech.mmarca.openvitals.features.manualentry.activity.routeimport
 
-import tech.mmarca.openvitals.features.manualentry.*
-import tech.mmarca.openvitals.features.manualentry.activity.*
-import tech.mmarca.openvitals.features.manualentry.activity.recording.*
-import tech.mmarca.openvitals.features.manualentry.activity.routeimport.*
-import tech.mmarca.openvitals.features.manualentry.body.*
-import tech.mmarca.openvitals.features.manualentry.hydration.*
-import tech.mmarca.openvitals.features.manualentry.mindfulness.*
-import tech.mmarca.openvitals.features.manualentry.vitals.*
-
-
-
-import java.io.ByteArrayInputStream
-import java.util.zip.ZipInputStream
-
+/** A KMZ describes one route. Prefer its primary document, then GPX, then the other KML files. */
 internal object KmzRouteParser {
     fun parse(kmzBytes: ByteArray, fileName: String? = null): RouteFileImport {
-        val candidates = kmzBytes.zipRouteCandidates()
-        require(candidates.isNotEmpty()) {
-            "KMZ file must contain a .gpx or .kml route file."
-        }
-
-        val failures = mutableListOf<Throwable>()
-        candidates.sortedWith(routeCandidateComparator()).forEach { candidate ->
-            val result = runCatching {
-                if (candidate.name.endsWith(".gpx", ignoreCase = true)) {
-                    GpxRouteParser.parse(candidate.bytes.toString(Charsets.UTF_8), fileName = fileName ?: candidate.name)
-                } else {
-                    KmlRouteParser.parse(candidate.bytes.toString(Charsets.UTF_8), fileName = fileName ?: candidate.name)
-                }
+        val candidates = mutableListOf<RouteArchiveEntry>()
+        kmzBytes.forEachRouteEntry(
+            entryLimit = MaxKmzRouteEntryBytes,
+            sizeError = "KMZ route entry is too large.",
+            accept = { it.hasExtension("gpx") || it.hasExtension("kml") },
+        ) { candidates += it }
+        require(candidates.isNotEmpty()) { "KMZ file must contain a .gpx or .kml route file." }
+        candidates.sortWith(
+            compareBy<RouteArchiveEntry>(
+                { !it.name.equals("doc.kml", ignoreCase = true) },
+                { !it.name.hasExtension("gpx") },
+                { it.name },
+            ),
+        )
+        var firstFailure: Exception? = null
+        for (candidate in candidates) {
+            val text = candidate.bytes.toString(Charsets.UTF_8)
+            val name = fileName ?: candidate.name
+            try {
+                return if (candidate.name.hasExtension("gpx")) GpxRouteParser.parse(text, fileName = name)
+                else KmlRouteParser.parse(text, fileName = name)
+            } catch (error: Exception) {
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                if (firstFailure == null) firstFailure = error
             }
-            result.onSuccess { return it }
-            result.onFailure(failures::add)
         }
-
         throw IllegalArgumentException(
-            failures.firstOrNull()?.message
-                ?: "KMZ file must contain at least $MinRoutePoints route coordinates.",
+            firstFailure?.message ?: "KMZ file must contain at least $MinRoutePoints route coordinates.",
+            firstFailure,
         )
     }
 }
-
-private data class ZipRouteCandidate(
-    val name: String,
-    val bytes: ByteArray,
-)
-
-private fun ByteArray.zipRouteCandidates(): List<ZipRouteCandidate> {
-    val candidates = mutableListOf<ZipRouteCandidate>()
-    ZipInputStream(ByteArrayInputStream(this)).use { zipInput ->
-        while (true) {
-            val entry = zipInput.nextEntry ?: break
-            if (!entry.isDirectory && (entry.name.hasExtension("gpx") || entry.name.hasExtension("kml"))) {
-                require(entry.size <= MaxKmzRouteEntryBytes || entry.size == -1L) {
-                    "KMZ route entry is too large."
-                }
-                candidates += ZipRouteCandidate(
-                    name = entry.name,
-                    bytes = zipInput.readBytesBounded(MaxKmzRouteEntryBytes, "KMZ route entry is too large."),
-                )
-            }
-            zipInput.closeEntry()
-        }
-    }
-    return candidates
-}
-
-private fun routeCandidateComparator(): Comparator<ZipRouteCandidate> =
-    compareBy<ZipRouteCandidate>(
-        { if (it.name.equals("doc.kml", ignoreCase = true)) 0 else 1 },
-        { if (it.name.endsWith(".gpx", ignoreCase = true)) 0 else 1 },
-        { it.name },
-    )
