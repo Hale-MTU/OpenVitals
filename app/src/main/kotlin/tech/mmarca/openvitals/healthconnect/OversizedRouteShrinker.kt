@@ -3,6 +3,7 @@ package tech.mmarca.openvitals.healthconnect
 import androidx.health.connect.client.records.ExerciseRoute
 import androidx.health.connect.client.records.ExerciseRouteResult
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.Record
 
 /**
@@ -40,10 +41,41 @@ internal object OversizedRouteShrinker {
             val points = route.route
             val target = (points.size * keepRatio).toInt().coerceAtLeast(MinPoints)
             if (points.size <= MinPoints || target >= points.size) return@map record
+            val kept = session.shrinkRoute(points.sortedBy { it.time }, target)
+            if (kept.size == points.size) return@map record
             shrankAny = true
-            session.withRoute(ExerciseRoute(decimate(points, target)))
+            session.withRoute(ExerciseRoute(kept))
         }
         return if (shrankAny) result else null
+    }
+
+    /** The last fix before a stop and the first after it bound two different legs. */
+    private fun ExerciseSessionRecord.shrinkRoute(
+        points: List<ExerciseRoute.Location>,
+        target: Int,
+    ): List<ExerciseRoute.Location> {
+        val required = mutableSetOf(0, points.lastIndex)
+        for (segment in segments) {
+            if (segment.segmentType != ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE) continue
+            val start = points.binarySearchBy(segment.startTime) { it.time }
+            val end = points.binarySearchBy(segment.endTime) { it.time }
+            val before = if (start >= 0) start else -start - 2
+            val after = if (end >= 0) end else -end - 1
+            if (before >= 0) required += before
+            if (after < points.size) required += after
+        }
+        if (required.size == MinPoints) return decimate(points, target)
+        // Spread the remaining slots over optional fixes. Never thin past the required floor.
+        val slots = (target - required.size).coerceAtLeast(0)
+        val candidates = points.size - required.size
+        var budget = candidates / 2
+        return points.filterIndexed { index, _ ->
+            if (index in required) return@filterIndexed true
+            budget += slots
+            if (budget < candidates) return@filterIndexed false
+            budget -= candidates
+            true
+        }
     }
 
     /** Keeps [target] points spread evenly, first and last included, timestamps strictly increasing. */
