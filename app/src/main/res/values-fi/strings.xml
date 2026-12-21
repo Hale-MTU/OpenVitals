@@ -2246,6 +2246,8 @@
     <string name="privacy_reconsent_action">Tarkista käytäntö</string>
     <string name="openwatch_move_title">Kellot ja vaa\'at siirtyivät OpenWatchiin</string>
     <string name="openwatch_move_body">Garmin- ja Wear OS -kellot sekä Xiaomi-vaaka synkronoituvat nyt OpenWatchin kautta, joka on saman projektin erillinen sovellus. OpenVitals pitää koontinäytön ja lukee kaiken, mitä OpenWatch kirjoittaa Health Connectiin, joten sovellus on pienempi ja avautuu nopeammin.\n\nJos haluat jatkaa kellon tai vaa\'an synkronointia, asenna OpenWatch ja yhdistä laite siellä. Mitään tallentamaasi ei katoa: se pysyy Health Connectissa.</string>
+    <string name="openwatch_sensors_move_title">Anturit siirtyivät OpenWatchiin</string>
+    <string name="openwatch_sensors_move_body">Sykevyöt, pyörän nopeus-, kadenssi- ja tehoanturit sekä juoksun jalka-anturit yhdistyvät nyt OpenWatchin kautta, joka jo yhdistää kellosi. Tänne lisäämäsi anturit poistettiin: lisää ne uudelleen OpenWatchissa, niin OpenVitalsin tallennus saa niiden lukemat kuten ennenkin.\n\nMitään tallentamaasi ei katoa: se pysyy Health Connectissa.</string>
     <string name="openwatch_move_action_get">Hae OpenWatch</string>
     <string name="openwatch_move_no_browser">Mikään tämän puhelimen sovellus ei voi avata linkkiä. OpenWatch on osoitteessa %1$s</string>
     <string name="settings_debug_logs_title">Diagnostiikkalokit</string>

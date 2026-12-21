@@ -6,7 +6,7 @@
 > **Navigation:** `Screen.ActivityEntry`.
 > **Related:** [Feature map](feature-map.md), [Recording of activity](activity-recording.md), [Permissions](../app/permissions.md).
 
-OpenVitals connects to no sensor itself. Heart rate straps, a bike's speed, cadence and power sensors, running foot pods and watches pair in [OpenWatch](https://github.com/Hale-MTU/OpenWatch), and a recording here takes their readings over OpenLink. Until 2.24 OpenVitals had its own Bluetooth sensor list (Settings → Sensors).
+OpenVitals connects to no sensor itself. Heart rate straps, a bike's speed, cadence and power sensors, running foot pods and watches pair in [OpenWatch](https://github.com/Hale-MTU/OpenWatch), and a recording here takes their readings over OpenLink. Until 2.24 OpenVitals had its own Bluetooth sensor list (Settings → Sensors); an install that had sensors there is told once that they moved, and the list is deleted.
 
 ## What A Recording Reads
 

@@ -3389,6 +3389,8 @@
     <string name="food_write_failed">Не удалось сохранить запись о еде: %1$s</string>
     <string name="openwatch_move_title">Часы и весы переехали в OpenWatch</string>
     <string name="openwatch_move_body">Часы Garmin и Wear OS, а также весы Xiaomi теперь синхронизируются через OpenWatch — отдельное приложение того же проекта. OpenVitals остаётся панелью и читает всё, что OpenWatch записывает в Health Connect, поэтому приложение стало легче и быстрее открывается.\n\nЧтобы продолжить синхронизацию часов или весов, установите OpenWatch и выполните сопряжение там. Записанные данные не теряются: они остаются в Health Connect.</string>
+    <string name="openwatch_sensors_move_title">Датчики переехали в OpenWatch</string>
+    <string name="openwatch_sensors_move_body">Нагрудные пульсометры, велосипедные датчики скорости, каденса и мощности и беговые датчики шага теперь подключаются через OpenWatch — приложение, которое уже сопрягает ваши часы. Датчики, добавленные здесь, удалены: добавьте их снова в OpenWatch, и запись в OpenVitals будет получать их показания, как раньше.\n\nЗаписанные данные не теряются: они остаются в Health Connect.</string>
     <string name="openwatch_move_action_get">Получить OpenWatch</string>
     <string name="openwatch_move_no_browser">Ни одно приложение на этом телефоне не может открыть ссылку. OpenWatch находится по адресу %1$s</string>
     <string name="app_lock_locked_title">OpenVitals заблокирован</string>

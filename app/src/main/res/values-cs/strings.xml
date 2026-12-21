@@ -3388,6 +3388,8 @@
     <string name="food_write_failed">Záznam jídla se nepodařilo uložit: %1$s</string>
     <string name="openwatch_move_title">Hodinky a váhy se přesunuly do OpenWatch</string>
     <string name="openwatch_move_body">Hodinky Garmin a Wear OS a váha Xiaomi se nyní synchronizují přes OpenWatch, samostatnou aplikaci ze stejného projektu. OpenVitals si ponechává přehled a čte vše, co OpenWatch zapisuje do Health Connect, takže je aplikace menší a rychleji se otevírá.\n\nChcete-li dál synchronizovat hodinky nebo váhu, nainstalujte OpenWatch a spárujte je tam. Nic z toho, co jste zaznamenali, se neztratí: zůstává v Health Connect.</string>
+    <string name="openwatch_sensors_move_title">Senzory se přesunuly do OpenWatch</string>
+    <string name="openwatch_sensors_move_body">Hrudní pásy, senzory rychlosti, kadence a výkonu na kolo a běžecké nožní senzory se nyní připojují přes OpenWatch, aplikaci, která už páruje vaše hodinky. Senzory, které jste přidali zde, byly odebrány: přidejte je znovu v OpenWatch a záznam v OpenVitals z nich bude číst hodnoty jako dosud.\n\nNic z toho, co jste zaznamenali, se neztratí: zůstává v Health Connect.</string>
     <string name="openwatch_move_action_get">Získat OpenWatch</string>
     <string name="openwatch_move_no_browser">Žádná aplikace v tomto telefonu nedokáže odkaz otevřít. OpenWatch najdete na %1$s</string>
     <string name="app_lock_locked_title">OpenVitals je uzamčen</string>

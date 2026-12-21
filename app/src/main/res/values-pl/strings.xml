@@ -2261,6 +2261,8 @@
     <string name="privacy_reconsent_action">Przejrzyj politykę</string>
     <string name="openwatch_move_title">Zegarki i wagi przeniesiono do OpenWatch</string>
     <string name="openwatch_move_body">Zegarki Garmin i Wear OS oraz waga Xiaomi synchronizują się teraz przez OpenWatch, osobną aplikację z tego samego projektu. OpenVitals zachowuje pulpit i odczytuje wszystko, co OpenWatch zapisuje w Health Connect, dzięki czemu aplikacja jest mniejsza i szybciej się otwiera.\n\nAby dalej synchronizować zegarek lub wagę, zainstaluj OpenWatch i sparuj tam urządzenie. Nic z zapisanych danych nie ginie: pozostają w Health Connect.</string>
+    <string name="openwatch_sensors_move_title">Czujniki przeniesiono do OpenWatch</string>
+    <string name="openwatch_sensors_move_body">Pasy do pomiaru tętna, rowerowe czujniki prędkości, kadencji i mocy oraz biegowe czujniki na but łączą się teraz przez OpenWatch, aplikację, która już paruje Twoje zegarki. Czujniki dodane tutaj zostały usunięte: dodaj je ponownie w OpenWatch, a nagrywanie w OpenVitals będzie odbierać ich odczyty jak dotąd.\n\nNic z zapisanych danych nie ginie: pozostają w Health Connect.</string>
     <string name="openwatch_move_action_get">Pobierz OpenWatch</string>
     <string name="openwatch_move_no_browser">Żadna aplikacja na tym telefonie nie może otworzyć linku. OpenWatch znajdziesz pod adresem %1$s</string>
     <string name="settings_debug_logs_title">Logi diagnostyczne</string>

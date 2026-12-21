@@ -3312,6 +3312,8 @@
     <string name="hydration_reminder_notification_body_unknown">Toca hidratarse. No hemos podido consultar tu total de hoy hace un momento.</string>
     <string name="openwatch_move_title">Los relojes y las básculas se han movido a OpenWatch</string>
     <string name="openwatch_move_body">Los relojes Garmin y Wear OS y la báscula Xiaomi ahora se sincronizan a través de OpenWatch, una aplicación aparte del mismo proyecto. OpenVitals conserva el panel y lee todo lo que OpenWatch escribe en Health Connect, así que la aplicación es más ligera y se abre más rápido.\n\nPara seguir sincronizando un reloj o una báscula, instala OpenWatch y empareja el dispositivo allí. No se pierde nada de lo que registraste: sigue en Health Connect.</string>
+    <string name="openwatch_sensors_move_title">Los sensores se han movido a OpenWatch</string>
+    <string name="openwatch_sensors_move_body">Las bandas de frecuencia cardiaca, los sensores de velocidad, cadencia y potencia de bicicleta y los sensores de pie para correr ahora se conectan a través de OpenWatch, la aplicación que ya empareja tus relojes. Los sensores que añadiste aquí se han quitado: añádelos de nuevo en OpenWatch y una grabación en OpenVitals tomará sus lecturas como antes.\n\nNo se pierde nada de lo que registraste: sigue en Health Connect.</string>
     <string name="openwatch_move_action_get">Obtener OpenWatch</string>
     <string name="openwatch_move_no_browser">Ninguna aplicación de este teléfono puede abrir el enlace. OpenWatch está en %1$s</string>
     <string name="app_lock_locked_title">OpenVitals está bloqueado</string>

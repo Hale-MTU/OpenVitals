@@ -3358,6 +3358,8 @@
     <string name="food_write_failed">Impossible d\'enregistrer l\'entrée d\'aliment : %1$s</string>
     <string name="openwatch_move_title">Les montres et les balances ont déménagé vers OpenWatch</string>
     <string name="openwatch_move_body">Les montres Garmin et Wear OS et la balance Xiaomi se synchronisent désormais via OpenWatch, une application distincte du même projet. OpenVitals garde le tableau de bord et lit tout ce qu\'OpenWatch écrit dans Santé Connect ; l\'application est ainsi plus légère et s\'ouvre plus vite.\n\nPour continuer à synchroniser une montre ou une balance, installez OpenWatch et associez l\'appareil là-bas. Rien de ce que vous avez enregistré n\'est perdu : tout reste dans Santé Connect.</string>
+    <string name="openwatch_sensors_move_title">Les capteurs ont déménagé vers OpenWatch</string>
+    <string name="openwatch_sensors_move_body">Les ceintures cardio, les capteurs de vitesse, de cadence et de puissance pour le vélo et les capteurs de foulée se connectent désormais via OpenWatch, l\'application qui associe déjà vos montres. Les capteurs ajoutés ici ont été retirés : ajoutez-les de nouveau dans OpenWatch, et un enregistrement dans OpenVitals reçoit leurs mesures comme avant.\n\nRien de ce que vous avez enregistré n\'est perdu : tout reste dans Santé Connect.</string>
     <string name="openwatch_move_action_get">Obtenir OpenWatch</string>
     <string name="openwatch_move_no_browser">Aucune application de ce téléphone ne peut ouvrir le lien. OpenWatch est à l\'adresse %1$s</string>
     <string name="app_lock_locked_title">OpenVitals est verrouillé</string>

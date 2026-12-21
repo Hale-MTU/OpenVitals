@@ -2270,6 +2270,8 @@
     <string name="privacy_reconsent_action">Έλεγχος πολιτικής</string>
     <string name="openwatch_move_title">Τα ρολόγια και οι ζυγαριές μεταφέρθηκαν στο OpenWatch</string>
     <string name="openwatch_move_body">Τα ρολόγια Garmin και Wear OS, καθώς και η ζυγαριά Xiaomi, συγχρονίζονται πλέον μέσω του OpenWatch, μιας ξεχωριστής εφαρμογής του ίδιου έργου. Το OpenVitals διατηρεί τον πίνακα ελέγχου και διαβάζει όλα τα δεδομένα που καταγράφει το OpenWatch στο Health Connect, ώστε να είναι μικρότερο και να ανοίγει πιο γρήγορα.\n\nΓια να συνεχίσετε να συγχρονίζετε ένα ρολόι ή μια ζυγαριά, εγκαταστήστε το OpenWatch και συνδέστε τη συσκευή εκεί. Δεν χάνεται τίποτα από όσα έχετε καταγράψει: παραμένουν στο Health Connect.</string>
+    <string name="openwatch_sensors_move_title">Οι αισθητήρες μεταφέρθηκαν στο OpenWatch</string>
+    <string name="openwatch_sensors_move_body">Οι ζώνες καρδιακών παλμών, οι αισθητήρες ταχύτητας, ρυθμού πεταλιάς και ισχύος ποδηλάτου και οι αισθητήρες ποδιού για τρέξιμο συνδέονται πλέον μέσω του OpenWatch, της εφαρμογής που ήδη συνδέει τα ρολόγια σας. Οι αισθητήρες που είχατε προσθέσει εδώ αφαιρέθηκαν: προσθέστε τους ξανά στο OpenWatch και μια καταγραφή στο OpenVitals θα λαμβάνει τις μετρήσεις τους όπως πριν.\n\nΔεν χάνεται τίποτα από όσα έχετε καταγράψει: παραμένουν στο Health Connect.</string>
     <string name="openwatch_move_action_get">Λήψη του OpenWatch</string>
     <string name="openwatch_move_no_browser">Καμία εφαρμογή σε αυτό το τηλέφωνο δεν μπορεί να ανοίξει τον σύνδεσμο. Το OpenWatch βρίσκεται στη διεύθυνση %1$s</string>
     <string name="settings_debug_logs_title">Αρχεία καταγραφής διαγνωστικών</string>

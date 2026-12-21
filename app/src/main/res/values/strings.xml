@@ -2246,6 +2246,8 @@
     <!-- OpenWatch move notice (ui/components) -->
     <string name="openwatch_move_title">Watches and scales moved to OpenWatch</string>
     <string name="openwatch_move_body">Garmin and Wear OS watches and the Xiaomi scale now sync through OpenWatch, a separate app from the same project. OpenVitals keeps the dashboard and reads everything OpenWatch writes to Health Connect, so the app is smaller and faster to open.\n\nTo keep syncing a watch or scale, install OpenWatch and pair it there. Nothing you recorded is lost: it stays in Health Connect.</string>
+    <string name="openwatch_sensors_move_title">Sensors moved to OpenWatch</string>
+    <string name="openwatch_sensors_move_body">Heart rate straps, bike speed, cadence and power sensors and running foot pods now connect through OpenWatch, the app that already pairs your watches. The sensors you added here were removed: add them again in OpenWatch, and a recording in OpenVitals takes their readings as before.\n\nNothing you recorded is lost: it stays in Health Connect.</string>
     <string name="openwatch_move_action_get">Get OpenWatch</string>
     <string name="openwatch_move_no_browser">No app on this phone can open the link. OpenWatch is at %1$s</string>
     <string name="openwatch_url" translatable="false">https://github.com/Hale-MTU/OpenWatch</string>

@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.features.settings
 
 import com.google.common.truth.Truth.assertThat
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
@@ -26,6 +27,7 @@ class OpenWatchMoveNoticeViewModelTest {
         val vm = viewModel(preferences)
 
         assertThat(vm.visible.value).isTrue()
+        assertThat(vm.notice.value).isEqualTo(OpenWatchMove.DEVICES)
     }
 
     @Test
@@ -47,6 +49,19 @@ class OpenWatchMoveNoticeViewModelTest {
         coVerify(exactly = 1) { cleaner.clean() }
         // The next launch starts hidden.
         assertThat(viewModel(preferences).visible.value).isFalse()
+    }
+
+    @Test
+    fun `an install that had sensors sees their notice, after the watches' too, and its dismissal clears the list`() = runTest {
+        coEvery { cleaner.hadSensors() } returns true
+        val preferences = FakePreferences(onboardingDone = true, openWatchMoveNoticeSeen = true)
+        val vm = viewModel(preferences)
+
+        assertThat(vm.notice.value).isEqualTo(OpenWatchMove.SENSORS)
+        vm.onDismissed()
+
+        assertThat(vm.notice.value).isNull()
+        coVerify(exactly = 1) { cleaner.clean() }
     }
 
     @Test

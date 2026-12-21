@@ -2226,6 +2226,8 @@
     <string name="privacy_reconsent_action">Beleid bekijken</string>
     <string name="openwatch_move_title">Horloges en weegschalen verhuisd naar OpenWatch</string>
     <string name="openwatch_move_body">Garmin- en Wear OS-horloges en de Xiaomi-weegschaal synchroniseren nu via OpenWatch, een aparte app van hetzelfde project. OpenVitals behoudt het overzicht en leest alles wat OpenWatch naar Health Connect schrijft, zodat de app kleiner is en sneller opent.\n\nWil je een horloge of weegschaal blijven synchroniseren, installeer dan OpenWatch en koppel het daar. Er gaat niets verloren van wat je hebt vastgelegd: het blijft in Health Connect.</string>
+    <string name="openwatch_sensors_move_title">Sensoren verhuisd naar OpenWatch</string>
+    <string name="openwatch_sensors_move_body">Hartslagbanden, snelheids-, cadans- en vermogenssensoren voor de fiets en voetsensoren voor hardlopen verbinden nu via OpenWatch, de app die je horloges al koppelt. De sensoren die je hier had toegevoegd zijn verwijderd: voeg ze opnieuw toe in OpenWatch, dan neemt een opname in OpenVitals hun metingen over zoals voorheen.\n\nEr gaat niets verloren van wat je hebt vastgelegd: het blijft in Health Connect.</string>
     <string name="openwatch_move_action_get">OpenWatch downloaden</string>
     <string name="openwatch_move_no_browser">Geen enkele app op deze telefoon kan de link openen. OpenWatch staat op %1$s</string>
     <string name="settings_debug_logs_title">Diagnostische logs</string>
