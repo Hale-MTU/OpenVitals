@@ -125,6 +125,21 @@ class ActivityRecordingControllerTest {
         assertFalse(recorder.state.value.isActive)
     }
 
+    @Test fun `a resume moves the last movement past the pause, so auto-idle does not take the pause again`() {
+        val recorder = controller()
+        recorder.startRecording(stationaryBike, null)
+        val start = requireNotNull(recorder.state.value.startTime)
+
+        recorder.pauseRecording()
+        Thread.sleep(20)
+        recorder.resumeRecording()
+
+        val resumed = recorder.state.value
+        assertTrue(resumed.totalPausedMillis >= 20)
+        // Moving time already leaves the pause out; idle now counts from after it.
+        assertEquals(start.plusMillis(resumed.totalPausedMillis), resumed.lastMovementAt)
+    }
+
     @Test fun `a finished recording is still there after the process is killed`() {
         val heartRate = BleRecordingSampleBuffer(
             heartRateSamples = listOf(BleHeartRateSample(Instant.parse("2026-05-26T08:31:00Z"), 142L)),

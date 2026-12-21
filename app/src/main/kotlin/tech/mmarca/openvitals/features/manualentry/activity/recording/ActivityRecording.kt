@@ -912,6 +912,8 @@ class ActivityRecordingController @Inject constructor(
                 pausedStartedAt = null,
                 totalPausedMillis = current.totalPausedMillis + pausedMillis,
                 pauseIntervals = current.pauseIntervals + listOfNotNull(closedPause),
+                // The pause is already off the moving time: moved past it, auto-idle does not take it again.
+                lastMovementAt = (current.lastMovementAt ?: current.startTime)?.plusMillis(pausedMillis),
                 // A paused plank stops counting down.
                 currentSetStartedAt = if (current.isPlanRun) {
                     current.currentSetStartedAt?.plusMillis(pausedMillis)
