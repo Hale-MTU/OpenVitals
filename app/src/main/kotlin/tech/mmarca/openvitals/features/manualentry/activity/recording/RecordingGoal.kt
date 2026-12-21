@@ -113,9 +113,11 @@ internal sealed interface RecordingGoal {
 
 /** Elapsed time less the user's own pauses: an interval's clock, which auto-idle and rests do not stop. */
 internal fun ActivityRecordingState.intervalClock(now: Instant): Duration {
+    // The elapsed time already ends where an open pause began; only a recording finished while
+    // paused still holds that pause, up to its end, as in movingDuration.
     val openPauseMillis = pausedStartedAt
         ?.takeIf { status == ActivityRecordingStatus.PAUSED }
-        ?.let { Duration.between(it, now).toMillis().coerceAtLeast(0L) }
+        ?.let { Duration.between(it, endTime ?: it).toMillis().coerceAtLeast(0L) }
         ?: 0L
     return Duration.ofMillis((elapsedDuration(now).toMillis() - totalPausedMillis - openPauseMillis).coerceAtLeast(0L))
 }

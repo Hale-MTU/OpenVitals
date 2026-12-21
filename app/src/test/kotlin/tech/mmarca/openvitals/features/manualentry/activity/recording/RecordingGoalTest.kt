@@ -142,6 +142,20 @@ class RecordingGoalVerdictTest {
     }
 
     @Test
+    fun `a manual pause holds an interval's clock where it stopped, and never runs it backwards`() {
+        val goal = RecordingGoal.Interval(60, 30, 2)
+        val paused = state(goal.id).copy(
+            status = ActivityRecordingStatus.PAUSED,
+            pausedStartedAt = start.plusSeconds(30),
+        )
+
+        assertEquals(30L, paused.intervalClock(start.plusSeconds(31)).seconds)
+        assertEquals(30L, paused.intervalClock(start.plusSeconds(600)).seconds)
+        // Finished while paused: the pause still runs to the end, and still counts once.
+        assertEquals(30L, paused.copy(endTime = start.plusSeconds(90)).intervalClock(start.plusSeconds(600)).seconds)
+    }
+
+    @Test
     fun `notes typed before the recording keep their place above the goal`() {
         assertEquals("Easy one\n\nGoal 30 min, reached", notesWithGoal(" Easy one ", "Goal 30 min, reached"))
         assertEquals("Goal 30 min, reached", notesWithGoal("", "Goal 30 min, reached"))
