@@ -4375,6 +4375,12 @@
     <string name="recording_goal_easy">Facile</string>
     <string name="recording_goal_time">Temps</string>
     <string name="recording_goal_kind_zone">Zone</string>
+    <string name="pace_range">Plage d’allure</string>
+    <string name="pace_fast_limit">Allure la plus rapide</string>
+    <string name="pace_slow_limit">Allure la plus lente</string>
+    <string name="pace_slow_down">Ralentissez</string>
+    <string name="pace_speed_up">Accélérez</string>
+    <string name="pace_in_range">Dans la plage</string>
     <string name="recording_goal_kind_pace">Allure</string>
     <string name="recording_goal_kind_interval">Intervalles</string>
     <string name="recording_goal_minutes">%1$d min</string>

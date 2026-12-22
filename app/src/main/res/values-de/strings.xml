@@ -4329,6 +4329,12 @@
     <string name="recording_goal_easy">Locker</string>
     <string name="recording_goal_time">Zeit</string>
     <string name="recording_goal_kind_zone">Zone</string>
+    <string name="pace_range">Tempobereich</string>
+    <string name="pace_fast_limit">Schnellstes Tempo</string>
+    <string name="pace_slow_limit">Langsamstes Tempo</string>
+    <string name="pace_slow_down">Langsamer</string>
+    <string name="pace_speed_up">Schneller</string>
+    <string name="pace_in_range">Im Zielbereich</string>
     <string name="recording_goal_kind_pace">Tempo</string>
     <string name="recording_goal_kind_interval">Intervalle</string>
     <string name="recording_goal_minutes">%1$d Min.</string>

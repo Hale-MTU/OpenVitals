@@ -37,6 +37,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.delay
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.presentation.UnitFormatter
+import tech.mmarca.openvitals.domain.preferences.UnitQuantity
+import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 /**
@@ -54,6 +57,7 @@ private fun fieldText(goal: RecordingGoal, index: Int, value: Int): String = whe
     goal is RecordingGoal.Zone -> stringResource(R.string.recording_goal_zone, goal.zone, goal.lowerBpm, goal.upperBpm)
     goal is RecordingGoal.Interval && index < 2 -> stringResource(R.string.workout_plan_preview_seconds, value)
     goal is RecordingGoal.Interval -> value.toString()
+    goal is PaceRange -> goal.label(value)
     goal is RecordingGoal.Calories -> stringResource(R.string.recording_goal_kcal, value)
     goal is RecordingGoal.Time || (goal is RecordingGoal.Pace && index == 1) -> stringResource(R.string.recording_goal_minutes, value)
     else -> stringResource(R.string.recording_goal_km, value)
@@ -62,6 +66,8 @@ private fun fieldText(goal: RecordingGoal, index: Int, value: Int): String = whe
 @Composable
 private fun fieldLabel(label: RecordingGoalField.Label?): String? = when (label) {
     null -> null
+    RecordingGoalField.Label.FAST -> stringResource(R.string.pace_fast_limit)
+    RecordingGoalField.Label.SLOW -> stringResource(R.string.pace_slow_limit)
     RecordingGoalField.Label.HARD -> stringResource(R.string.recording_goal_hard)
     RecordingGoalField.Label.EASY -> stringResource(R.string.recording_goal_easy)
     RecordingGoalField.Label.ROUNDS -> stringResource(R.string.workout_plan_block_rounds_label)
@@ -74,8 +80,15 @@ private fun fieldLabel(label: RecordingGoalField.Label?): String? = when (label)
  * as steppers. A kind remembers what it was last set to while the setup is open.
  */
 @Composable
-internal fun RecordingGoalChips(gps: Boolean, choices: RecordingGoalChoices, onSelect: (String?) -> Unit, typeKey: String) {
-    val kinds = remember(gps, choices) { recordingGoalKinds(gps, choices) }
+internal fun RecordingGoalChips(
+    gps: Boolean,
+    choices: RecordingGoalChoices,
+    onSelect: (String?) -> Unit,
+    typeKey: String,
+    unitFormatter: UnitFormatter? = null,
+) {
+    val miles = unitFormatter?.unitSystem(UnitQuantity.DISTANCE) == UnitSystem.IMPERIAL
+    val kinds = remember(gps, choices, miles) { recordingGoalKinds(gps, choices, miles) }
     var selectedKey by rememberSaveable(typeKey) { mutableStateOf<String?>(null) }
     // The goal each kind was last set to, by its id; a kind never set offers its default.
     var set by rememberSaveable(typeKey) { mutableStateOf(HashMap<String, String>()) }
@@ -124,13 +137,14 @@ private fun GoalFields(kind: RecordingGoalKind, goal: RecordingGoal, onStep: (in
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs), modifier = Modifier.padding(top = Spacing.sm)) {
         kind.fields.forEachIndexed { index, field ->
             val label = fieldLabel(field.label)
+            val bounds = kind.bounds(goal, index)
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 // A kind's only number goes by the kind's name to a screen reader.
                 val name = label ?: kindName(kind)
                 StepButton(
                     icon = Icons.Default.Remove,
                     description = stringResource(R.string.cd_decrease_setting, name),
-                    enabled = values[index] > field.min,
+                    enabled = values[index] > bounds.first,
                     onStep = { onStep(index, -1) },
                 )
                 Column(modifier = Modifier.weight(1f).padding(horizontal = Spacing.sm)) {
@@ -147,7 +161,7 @@ private fun GoalFields(kind: RecordingGoalKind, goal: RecordingGoal, onStep: (in
                 StepButton(
                     icon = Icons.Default.Add,
                     description = stringResource(R.string.cd_increase_setting, name),
-                    enabled = values[index] < field.max,
+                    enabled = values[index] < bounds.last,
                     onStep = { onStep(index, 1) },
                 )
             }
@@ -192,6 +206,7 @@ private fun kindName(kind: RecordingGoalKind): String = stringResource(
         "time" -> R.string.recording_goal_time
         "distance" -> R.string.metric_distance
         "pace" -> R.string.recording_goal_kind_pace
+        "range" -> R.string.pace_range
         "calories" -> R.string.screen_calories
         else -> R.string.recording_goal_kind_interval
     },

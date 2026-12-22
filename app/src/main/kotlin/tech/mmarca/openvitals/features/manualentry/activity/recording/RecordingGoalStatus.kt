@@ -41,6 +41,10 @@ internal fun RecordingGoalStatus(state: ActivityRecordingState, now: Instant, mo
                 color = if (ahead >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        if (goal is PaceRange) {
+            val label = goal.band(state, now)?.let { stringResource(it.label) }
+            Text(listOfNotNull(goal.rangeLabel(), label).joinToString(" · "), style = MaterialTheme.typography.titleMedium)
+        }
         val reached = state.goalReached(now)
         if (reached || percent != null) {
             Text(

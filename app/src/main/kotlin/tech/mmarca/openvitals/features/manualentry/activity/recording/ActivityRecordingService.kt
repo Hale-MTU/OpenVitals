@@ -214,9 +214,13 @@ class ActivityRecordingService : Service() {
     /** A pattern of its own for each cue, and the voice for a goal met where announcements are on. */
     private fun playGoalCue(cue: RecordingGoalCue) {
         vibrate(cue)
-        if (cue == RecordingGoalCue.REACHED && preferencesRepository.activityRecordingPreferences().voiceAnnouncementsEnabled) {
-            recordingVoice.say(getString(R.string.recording_goal_voice))
+        val phrase = when (cue) {
+            RecordingGoalCue.PACE_FAST -> R.string.pace_slow_down
+            RecordingGoalCue.PACE_SLOW -> R.string.pace_speed_up
+            RecordingGoalCue.REACHED -> R.string.recording_goal_voice
+            else -> return
         }
+        if (preferencesRepository.activityRecordingPreferences().voiceAnnouncementsEnabled) recordingVoice.say(getString(phrase))
     }
 
     /** A goal's cues are about time; state emits are not per second, so a ticker runs while a goal does. */
