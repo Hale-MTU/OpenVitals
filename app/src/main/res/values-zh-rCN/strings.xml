@@ -4370,4 +4370,11 @@
     <string name="workout_bulk_export_all">全部可用锻炼历史记录</string>
     <string name="workout_bulk_export_zip">将 GPX 文件保存到 ZIP</string>
     <string name="workout_bulk_export_result">已保存：%1$d · 已跳过：%2$d · 失败：%3$d</string>
+    <string name="workout_auto_export_title">导出新记录</string>
+    <string name="workout_auto_export_body">每次保存在此手机上记录的锻炼时，都会在您选择的文件夹中保存一个文件。文件未加密。</string>
+    <string name="workout_auto_export_format">文件格式</string>
+    <string name="workout_auto_export_folder">文件夹：%1$s</string>
+    <string name="workout_auto_export_saved">上一条记录已导出。</string>
+    <string name="workout_auto_export_no_route">上一条记录未导出：无法读取 GPS 路线。</string>
+    <string name="workout_auto_export_failed">无法导出上一条记录。请检查文件夹，然后从锻炼详情中导出。</string>
 </resources>

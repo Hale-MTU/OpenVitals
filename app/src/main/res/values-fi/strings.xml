@@ -4383,4 +4383,11 @@
     <string name="workout_bulk_export_all">Koko käytettävissä oleva harjoitushistoria</string>
     <string name="workout_bulk_export_zip">Tallenna GPX-tiedostot ZIP-pakettiin</string>
     <string name="workout_bulk_export_result">Tallennettu: %1$d · Ohitettu: %2$d · Epäonnistui: %3$d</string>
+    <string name="workout_auto_export_title">Vie uudet tallenteet</string>
+    <string name="workout_auto_export_body">Tallentaa tiedoston valitsemaasi kansioon aina, kun tallennat tällä puhelimella nauhoitetun harjoituksen. Tiedostoja ei salata.</string>
+    <string name="workout_auto_export_format">Tiedostomuoto</string>
+    <string name="workout_auto_export_folder">Kansio: %1$s</string>
+    <string name="workout_auto_export_saved">Viimeisin tallenne vietiin.</string>
+    <string name="workout_auto_export_no_route">Viimeisintä tallennetta ei viety: GPS-reittiä ei voitu lukea.</string>
+    <string name="workout_auto_export_failed">Viimeisintä tallennetta ei voitu viedä. Tarkista kansio ja vie harjoitus sen tiedoista.</string>
 </resources>

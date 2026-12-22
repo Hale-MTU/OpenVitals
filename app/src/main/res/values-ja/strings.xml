@@ -4437,4 +4437,11 @@
     <string name="workout_bulk_export_all">利用可能なワークアウト履歴すべて</string>
     <string name="workout_bulk_export_zip">GPX ファイルを ZIP に保存</string>
     <string name="workout_bulk_export_result">保存: %1$d · スキップ: %2$d · 失敗: %3$d</string>
+    <string name="workout_auto_export_title">新しい記録をエクスポート</string>
+    <string name="workout_auto_export_body">このスマートフォンで記録したワークアウトを保存するたびに、選んだフォルダにファイルを保存します。ファイルは暗号化されません。</string>
+    <string name="workout_auto_export_format">ファイル形式</string>
+    <string name="workout_auto_export_folder">フォルダ: %1$s</string>
+    <string name="workout_auto_export_saved">前回の記録をエクスポートしました。</string>
+    <string name="workout_auto_export_no_route">前回の記録の GPS ルートを読み取れなかったため、エクスポートしませんでした。</string>
+    <string name="workout_auto_export_failed">前回の記録をエクスポートできませんでした。フォルダを確認し、ワークアウトの詳細からエクスポートしてください。</string>
 </resources>

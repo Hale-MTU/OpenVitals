@@ -4429,4 +4429,11 @@
     <string name="workout_bulk_export_all">Todo el historial disponible</string>
     <string name="workout_bulk_export_zip">Guardar los GPX en un ZIP</string>
     <string name="workout_bulk_export_result">Guardados: %1$d · Omitidos: %2$d · Fallidos: %3$d</string>
+    <string name="workout_auto_export_title">Exportar las grabaciones nuevas</string>
+    <string name="workout_auto_export_body">Guarda un archivo en la carpeta que elijas cada vez que guardas un entrenamiento grabado en este teléfono. Los archivos no están cifrados.</string>
+    <string name="workout_auto_export_format">Formato de archivo</string>
+    <string name="workout_auto_export_folder">Carpeta: %1$s</string>
+    <string name="workout_auto_export_saved">Se exportó la última grabación.</string>
+    <string name="workout_auto_export_no_route">No se exportó la última grabación: no se pudo leer ninguna ruta GPS.</string>
+    <string name="workout_auto_export_failed">No se pudo exportar la última grabación. Comprueba la carpeta y exporta el entrenamiento desde sus detalles.</string>
 </resources>

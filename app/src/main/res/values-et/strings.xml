@@ -4383,4 +4383,11 @@
     <string name="workout_bulk_export_all">Kogu saadaval olev treeninguajalugu</string>
     <string name="workout_bulk_export_zip">Salvesta GPX-failid ZIP-i</string>
     <string name="workout_bulk_export_result">Salvestatud: %1$d · Vahele jäetud: %2$d · Nurjus: %3$d</string>
+    <string name="workout_auto_export_title">Ekspordi uued salvestused</string>
+    <string name="workout_auto_export_body">Salvestab valitud kausta faili iga kord, kui salvestad selles telefonis lindistatud treeningu. Failid ei ole krüptitud.</string>
+    <string name="workout_auto_export_format">Failivorming</string>
+    <string name="workout_auto_export_folder">Kaust: %1$s</string>
+    <string name="workout_auto_export_saved">Viimane salvestus eksporditi.</string>
+    <string name="workout_auto_export_no_route">Viimast salvestust ei eksporditud: GPS-marsruuti ei saanud lugeda.</string>
+    <string name="workout_auto_export_failed">Viimast salvestust ei saanud eksportida. Kontrolli kausta ja ekspordi treening selle üksikasjadest.</string>
 </resources>

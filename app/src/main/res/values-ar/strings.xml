@@ -475,4 +475,11 @@
     <string name="settings_fit_import_folder_scanning">جارٍ البحث عن ملفات التمارين…</string>
     <string name="settings_fit_import_folder_empty">لا توجد ملفات تمارين مدعومة في هذا المجلد.</string>
     <string name="settings_fit_import_folder_truncated">تم استيراد أول %1$d ملف تمرين فقط لكبر حجم المجلد.</string>
+    <string name="workout_auto_export_title">تصدير التسجيلات الجديدة</string>
+    <string name="workout_auto_export_body">يحفظ ملفًا في مجلد تختاره في كل مرة تحفظ فيها تمرينًا مسجلًا على هذا الهاتف. الملفات غير مشفرة.</string>
+    <string name="workout_auto_export_format">صيغة الملف</string>
+    <string name="workout_auto_export_folder">المجلد: %1$s</string>
+    <string name="workout_auto_export_saved">تم تصدير آخر تسجيل.</string>
+    <string name="workout_auto_export_no_route">لم يتم تصدير آخر تسجيل: تعذرت قراءة مسار GPS.</string>
+    <string name="workout_auto_export_failed">تعذر تصدير آخر تسجيل. تحقق من المجلد، ثم صدّر التمرين من تفاصيله.</string>
 </resources>

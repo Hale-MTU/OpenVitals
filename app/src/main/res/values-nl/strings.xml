@@ -4380,4 +4380,11 @@
     <string name="workout_bulk_export_all">Alle beschikbare trainingen</string>
     <string name="workout_bulk_export_zip">GPX-bestanden opslaan als ZIP</string>
     <string name="workout_bulk_export_result">Opgeslagen: %1$d · Overgeslagen: %2$d · Mislukt: %3$d</string>
+    <string name="workout_auto_export_title">Nieuwe opnamen exporteren</string>
+    <string name="workout_auto_export_body">Slaat een bestand op in een map naar keuze telkens als je een op deze telefoon opgenomen training opslaat. De bestanden zijn niet versleuteld.</string>
+    <string name="workout_auto_export_format">Bestandsindeling</string>
+    <string name="workout_auto_export_folder">Map: %1$s</string>
+    <string name="workout_auto_export_saved">De laatste opname is geëxporteerd.</string>
+    <string name="workout_auto_export_no_route">De laatste opname is niet geëxporteerd: er kon geen GPS-route worden gelezen.</string>
+    <string name="workout_auto_export_failed">De laatste opname kon niet worden geëxporteerd. Controleer de map en exporteer de training vanuit de details.</string>
 </resources>

@@ -3657,4 +3657,11 @@
     <string name="workout_bulk_export_all">Όλο το διαθέσιμο ιστορικό προπονήσεων</string>
     <string name="workout_bulk_export_zip">Αποθήκευση αρχείων GPX σε ZIP</string>
     <string name="workout_bulk_export_result">Αποθηκεύτηκαν: %1$d · Παραλείφθηκαν: %2$d · Απέτυχαν: %3$d</string>
+    <string name="workout_auto_export_title">Εξαγωγή νέων καταγραφών</string>
+    <string name="workout_auto_export_body">Αποθηκεύει ένα αρχείο σε φάκελο που επιλέγετε κάθε φορά που αποθηκεύετε προπόνηση που καταγράφηκε σε αυτό το τηλέφωνο. Τα αρχεία δεν είναι κρυπτογραφημένα.</string>
+    <string name="workout_auto_export_format">Μορφή αρχείου</string>
+    <string name="workout_auto_export_folder">Φάκελος: %1$s</string>
+    <string name="workout_auto_export_saved">Η τελευταία καταγραφή εξήχθη.</string>
+    <string name="workout_auto_export_no_route">Η τελευταία καταγραφή δεν εξήχθη: δεν ήταν δυνατή η ανάγνωση διαδρομής GPS.</string>
+    <string name="workout_auto_export_failed">Δεν ήταν δυνατή η εξαγωγή της τελευταίας καταγραφής. Ελέγξτε τον φάκελο και εξαγάγετε την προπόνηση από τις λεπτομέρειές της.</string>
 </resources>

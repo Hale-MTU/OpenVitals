@@ -34,6 +34,12 @@ Besides the session and its route, a GPS activity stores what other apps chart a
 
 Health Sync builds the activity it sends to Intervals.icu from these. With one distance record for the whole session and no speed, it put the whole distance in the first minute, so Intervals.icu showed a speed spike, then zero, and about one minute of moving time ([#444](https://github.com/Hale-MTU/OpenVitals/issues/444)). Activities saved before the fix keep the old records.
 
+### Exporting Each Recording
+
+**Settings > Activities > Export new recordings** writes a file each time a workout recorded on this phone is saved. It is off until a folder is picked; turning it off gives the folder access back and leaves the files where they are. The formats are those of the export in Activities, and the file is the same: `WorkoutAutoExportWorker` reads the saved workout back from the local copy, through `ActivityWorkoutFitFile.write`. Workouts typed in, imported, edited or recorded on a watch are not exported.
+
+A format with the route skips a recording that has none. A failed export is not tried again: the card shows what came of the last one, and the workout can be exported from its details. The setting stays on this phone, out of the backup and of a transfer, since the folder access does.
+
 ## Repetition Activity
 
 Repetition-oriented flows support activities such as strength training, push-ups, pull-ups, rope skipping, treadmill steps, and similar workouts where counts, sets, or repetition stats matter more than a GPS route.

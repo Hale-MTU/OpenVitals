@@ -4444,4 +4444,11 @@
     <string name="workout_bulk_export_all">All available workout history</string>
     <string name="workout_bulk_export_zip">Save GPX files in a ZIP</string>
     <string name="workout_bulk_export_result">Saved: %1$d · Skipped: %2$d · Failed: %3$d</string>
+    <string name="workout_auto_export_title">Export new recordings</string>
+    <string name="workout_auto_export_body">Saves a file to a folder you choose each time you save a workout recorded on this phone. The files are not encrypted.</string>
+    <string name="workout_auto_export_format">File format</string>
+    <string name="workout_auto_export_folder">Folder: %1$s</string>
+    <string name="workout_auto_export_saved">The last recording was exported.</string>
+    <string name="workout_auto_export_no_route">The last recording was not exported: no GPS route could be read.</string>
+    <string name="workout_auto_export_failed">The last recording could not be exported. Check the folder, then export the workout from its details.</string>
 </resources>

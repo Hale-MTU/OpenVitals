@@ -4477,4 +4477,11 @@
     <string name="workout_bulk_export_all">Cała dostępna historia treningów</string>
     <string name="workout_bulk_export_zip">Zapisz pliki GPX w ZIP</string>
     <string name="workout_bulk_export_result">Zapisano: %1$d · Pominięto: %2$d · Niepowodzenia: %3$d</string>
+    <string name="workout_auto_export_title">Eksportuj nowe nagrania</string>
+    <string name="workout_auto_export_body">Zapisuje plik w wybranym folderze za każdym razem, gdy zapisujesz trening nagrany na tym telefonie. Pliki nie są szyfrowane.</string>
+    <string name="workout_auto_export_format">Format pliku</string>
+    <string name="workout_auto_export_folder">Folder: %1$s</string>
+    <string name="workout_auto_export_saved">Ostatnie nagranie wyeksportowano.</string>
+    <string name="workout_auto_export_no_route">Ostatniego nagrania nie wyeksportowano: nie udało się odczytać trasy GPS.</string>
+    <string name="workout_auto_export_failed">Nie udało się wyeksportować ostatniego nagrania. Sprawdź folder, a potem wyeksportuj trening z jego szczegółów.</string>
 </resources>

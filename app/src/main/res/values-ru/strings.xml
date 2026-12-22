@@ -4478,4 +4478,11 @@
     <string name="workout_bulk_export_all">Вся доступная история тренировок</string>
     <string name="workout_bulk_export_zip">Сохранить файлы GPX в ZIP</string>
     <string name="workout_bulk_export_result">Сохранено: %1$d · Пропущено: %2$d · Ошибок: %3$d</string>
+    <string name="workout_auto_export_title">Экспортировать новые записи</string>
+    <string name="workout_auto_export_body">Сохраняет файл в выбранную папку каждый раз, когда вы сохраняете тренировку, записанную на этом телефоне. Файлы не шифруются.</string>
+    <string name="workout_auto_export_format">Формат файла</string>
+    <string name="workout_auto_export_folder">Папка: %1$s</string>
+    <string name="workout_auto_export_saved">Последняя запись экспортирована.</string>
+    <string name="workout_auto_export_no_route">Последняя запись не экспортирована: не удалось прочитать маршрут GPS.</string>
+    <string name="workout_auto_export_failed">Не удалось экспортировать последнюю запись. Проверьте папку и экспортируйте тренировку из её сведений.</string>
 </resources>

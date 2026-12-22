@@ -440,4 +440,11 @@
     <string name="settings_fit_import_folder_scanning">חיפוש קובצי אימונים…</string>
     <string name="settings_fit_import_folder_empty">בתיקייה אין קובצי אימונים נתמכים.</string>
     <string name="settings_fit_import_folder_truncated">התיקייה גדולה. רק %1$d קובצי האימונים הראשונים יובאו.</string>
+    <string name="workout_auto_export_title">ייצוא הקלטות חדשות</string>
+    <string name="workout_auto_export_body">שומר קובץ בתיקייה שבחרת בכל שמירה של אימון שהוקלט בטלפון הזה. הקבצים אינם מוצפנים.</string>
+    <string name="workout_auto_export_format">פורמט הקובץ</string>
+    <string name="workout_auto_export_folder">תיקייה: %1$s</string>
+    <string name="workout_auto_export_saved">ההקלטה האחרונה יוצאה.</string>
+    <string name="workout_auto_export_no_route">ההקלטה האחרונה לא יוצאה: לא ניתן היה לקרוא מסלול GPS.</string>
+    <string name="workout_auto_export_failed">לא ניתן לייצא את ההקלטה האחרונה. כדאי לבדוק את התיקייה ואז לייצא את האימון מהפרטים שלו.</string>
 </resources>
