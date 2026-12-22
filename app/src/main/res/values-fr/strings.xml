@@ -4429,4 +4429,22 @@
     <string name="workout_bulk_export_all">Tout l’historique de séances disponible</string>
     <string name="workout_bulk_export_zip">Enregistrer les GPX dans un ZIP</string>
     <string name="workout_bulk_export_result">Enregistrés : %1$d · Ignorés : %2$d · Échecs : %3$d</string>
+    <string name="phone_sensor_measure_title">Mesurer avec le capteur du téléphone</string>
+    <string name="phone_sensor_measure_card_body">Fréquence cardiaque, oxygène sanguin et VFC depuis le capteur au dos du téléphone</string>
+    <string name="phone_sensor_instructions">Couvrez entièrement et délicatement le capteur au dos du téléphone avec le bout du doigt, et restez immobile jusqu\'à la fin de la mesure.</string>
+    <string name="phone_sensor_unavailable">Ce téléphone n\'a pas de capteur de fréquence cardiaque et d\'oxygène sanguin.</string>
+    <string name="phone_sensor_permission_needed">Pour enregistrer une mesure, OpenVitals a besoin de l\'autorisation d\'écriture dans Santé Connect pour la fréquence cardiaque, l\'oxygène sanguin et la variabilité de la fréquence cardiaque.</string>
+    <string name="phone_sensor_start">Commencer la mesure</string>
+    <string name="phone_sensor_stop">Arrêter</string>
+    <string name="phone_sensor_measure_again">Mesurer à nouveau</string>
+    <string name="phone_sensor_status_waiting">En attente de votre doigt sur le capteur…</string>
+    <string name="phone_sensor_status_measuring">Mesure en cours. Restez immobile.</string>
+    <string name="phone_sensor_status_complete">Mesure terminée</string>
+    <string name="phone_sensor_status_no_reading">Aucune mesure. Couvrez entièrement le capteur avec le bout du doigt, restez immobile et réessayez.</string>
+    <string name="phone_sensor_save">Enregistrer dans Santé Connect</string>
+    <string name="phone_sensor_saved">Enregistré dans Santé Connect</string>
+    <string name="phone_sensor_save_failed">Impossible d\'enregistrer la mesure : %1$s</string>
+    <string name="phone_sensor_value_bpm">%1$d bpm</string>
+    <string name="phone_sensor_value_percent">%1$d %%</string>
+    <string name="phone_sensor_value_ms">%1$d ms</string>
 </resources>

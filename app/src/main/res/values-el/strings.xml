@@ -3657,4 +3657,22 @@
     <string name="workout_bulk_export_all">Όλο το διαθέσιμο ιστορικό προπονήσεων</string>
     <string name="workout_bulk_export_zip">Αποθήκευση αρχείων GPX σε ZIP</string>
     <string name="workout_bulk_export_result">Αποθηκεύτηκαν: %1$d · Παραλείφθηκαν: %2$d · Απέτυχαν: %3$d</string>
+    <string name="phone_sensor_measure_title">Μέτρηση με τον αισθητήρα του τηλεφώνου</string>
+    <string name="phone_sensor_measure_card_body">Καρδιακοί παλμοί, οξυγόνο αίματος και HRV από τον αισθητήρα στο πίσω μέρος του τηλεφώνου</string>
+    <string name="phone_sensor_instructions">Καλύψτε πλήρως και απαλά τον αισθητήρα στο πίσω μέρος του τηλεφώνου με την άκρη του δαχτύλου σας και μείνετε ακίνητοι μέχρι να ολοκληρωθεί η μέτρηση.</string>
+    <string name="phone_sensor_unavailable">Αυτό το τηλέφωνο δεν έχει αισθητήρα καρδιακών παλμών και οξυγόνου αίματος.</string>
+    <string name="phone_sensor_permission_needed">Για να αποθηκεύσει μια μέτρηση, το OpenVitals χρειάζεται άδεια εγγραφής στο Health Connect για καρδιακούς παλμούς, οξυγόνο αίματος και μεταβλητότητα καρδιακού ρυθμού.</string>
+    <string name="phone_sensor_start">Έναρξη μέτρησης</string>
+    <string name="phone_sensor_stop">Διακοπή</string>
+    <string name="phone_sensor_measure_again">Νέα μέτρηση</string>
+    <string name="phone_sensor_status_waiting">Αναμονή για το δάχτυλό σας στον αισθητήρα…</string>
+    <string name="phone_sensor_status_measuring">Μέτρηση σε εξέλιξη. Μείνετε ακίνητοι.</string>
+    <string name="phone_sensor_status_complete">Η μέτρηση ολοκληρώθηκε</string>
+    <string name="phone_sensor_status_no_reading">Καμία μέτρηση. Καλύψτε πλήρως τον αισθητήρα με την άκρη του δαχτύλου σας, μείνετε ακίνητοι και δοκιμάστε ξανά.</string>
+    <string name="phone_sensor_save">Αποθήκευση στο Health Connect</string>
+    <string name="phone_sensor_saved">Αποθηκεύτηκε στο Health Connect</string>
+    <string name="phone_sensor_save_failed">Δεν ήταν δυνατή η αποθήκευση της μέτρησης: %1$s</string>
+    <string name="phone_sensor_value_bpm">%1$d παλμοί/λεπτό</string>
+    <string name="phone_sensor_value_percent">%1$d%%</string>
+    <string name="phone_sensor_value_ms">%1$d ms</string>
 </resources>

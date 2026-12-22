@@ -2,7 +2,7 @@
 
 > **Status:** Current implemented behavior.
 > **Audience:** Users and contributors.
-> **Implementation:** `features/manualentry` and child packages for activity, hydration, food, nutrition, body, vitals, mindfulness, and sleep.
+> **Implementation:** `features/manualentry` and child packages for activity, hydration, food, nutrition, body, vitals, mindfulness, sleep, and the phone sensor measurement (`phonesensor`).
 > **Navigation:** `Screen.ManualEntry` and manual entry routes; widgets in `ManualEntryWidgetId`.
 > **Related:** [Feature map](feature-map.md), [Permissions](../app/permissions.md), [Beverage logging and caffeine](beverage-logging-and-caffeine.md), [Food logging](food-logging.md).
 
@@ -24,6 +24,19 @@ OpenVitals supports explicit logging for:
 - Sleep, for a night or a nap no device tracked: the day of waking up, when sleep began and when it ended. It has no stages. See [Sleep tracking](sleep-tracking.md#sleep-entered-by-hand).
 - Body measurements such as weight, height, and body fat.
 - Vitals such as blood pressure, SpO2, respiratory rate, and body temperature.
+- A heart rate, SpO2 and HRV spot check with the phone's own sensor, on supported phones. See [Measuring with the phone's sensor](#measuring-with-the-phones-sensor).
+
+## Measuring With The Phone's Sensor
+
+Some phones have an optical heart rate and SpO2 sensor. On supported phones the manual entry screen shows a **Measure with phone sensor** card above the tiles; other phones never see it, even if they have such a sensor. The only supported phone today is the Infinix Note 60 Pro (`Infinix X6878`). It is a card, not a tile, so saved tile orders are untouched.
+
+`SupportedPhones` lists the supported phones by `Build.MODEL` (case and separators do not matter). Each entry holds what is specific to the phone: the sensor's string type, where each value sits in its events and what its states mean (`OximetryEventLayout`), and how long a measurement takes (`OximetryTiming`). The sensors are the makers' own, with no public contract, so a phone is added only after its events were recorded on the device, with `adb shell dumpsys sensorservice` while the maker's app measures, and with a test on those events.
+
+On the Infinix Note 60 Pro the screen finds the sensor the way the phone maker's own health app does: the first sensor whose string type is `android.sensor.oximetry`, at the normal rate, with no runtime permission. Recorded on an Infinix Note 60 Pro, the sensor sends about six events a second while registered. SpO2 is at index 0, heart rate at 1, a finger-on flag at 2 (1 while a finger covers it), heart rate locked at 3, and the algorithm state at 4 (1 measuring, 4 done). In the done events of phones that measure them, stress is at 7 and HRV at 8. Heart rate is live a few seconds in; SpO2, stress and HRV stay 0 until the algorithm is done, about 30 seconds after the finger goes on, matching the phone's `ro.odm.tr_sensor.hr_spo2.timeoutmillis` of 30.
+
+So measuring starts when a finger is on the sensor, shows the live heart rate, and ends with the sensor's first done event that has a heart rate (30–220 bpm) and an SpO2 (70–100%). Its SpO2, heart rate and HRV are the result. The progress bar paces itself to 30 seconds and waits short of full until the result. A finger lifted for 5 seconds starts over, and so does the sensor entering liveness state 2 once measuring has started. No finger within 60 seconds, or no result within 60 seconds of the finger, ends in a prompt to try again. An event with fewer values still counts, with what it lacks read as absent. In debug builds the screen also shows how many events arrived and the last one's raw values, so a layout can be checked on the phone. A measurement's end logs only the event count and how many values each carried. The sensor is off whenever no measurement is running and when the screen leaves the foreground.
+
+The user saves the result. One write stores a one-sample heart rate record, an SpO2 record and, when the phone gave one (1–200 ms), an HRV (RMSSD) record. All are at the measurement's instant, recorded actively by the phone (with its maker and model), with client ids keyed on that instant. Saving needs heart rate and SpO2 write access, plus HRV write access when there is an HRV. The screen asks for all three.
 
 ## Permission Handling
 

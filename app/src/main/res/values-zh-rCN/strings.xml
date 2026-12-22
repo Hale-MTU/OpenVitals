@@ -4370,4 +4370,22 @@
     <string name="workout_bulk_export_all">全部可用锻炼历史记录</string>
     <string name="workout_bulk_export_zip">将 GPX 文件保存到 ZIP</string>
     <string name="workout_bulk_export_result">已保存：%1$d · 已跳过：%2$d · 失败：%3$d</string>
+    <string name="phone_sensor_measure_title">用手机传感器测量</string>
+    <string name="phone_sensor_measure_card_body">通过手机背面的传感器测量心率、血氧和 HRV</string>
+    <string name="phone_sensor_instructions">用指尖完全、轻柔地覆盖手机背面的传感器，并保持静止，直到测量完成。</string>
+    <string name="phone_sensor_unavailable">此手机没有心率和血氧传感器。</string>
+    <string name="phone_sensor_permission_needed">要保存测量结果，OpenVitals 需要心率、血氧和心率变异性的 Health Connect 写入权限。</string>
+    <string name="phone_sensor_start">开始测量</string>
+    <string name="phone_sensor_stop">停止</string>
+    <string name="phone_sensor_measure_again">重新测量</string>
+    <string name="phone_sensor_status_waiting">等待手指放到传感器上…</string>
+    <string name="phone_sensor_status_measuring">正在测量，请保持静止。</string>
+    <string name="phone_sensor_status_complete">测量完成</string>
+    <string name="phone_sensor_status_no_reading">未获得读数。请用指尖完全覆盖传感器，保持静止后重试。</string>
+    <string name="phone_sensor_save">保存到 Health Connect</string>
+    <string name="phone_sensor_saved">已保存到 Health Connect</string>
+    <string name="phone_sensor_save_failed">无法保存测量结果：%1$s</string>
+    <string name="phone_sensor_value_bpm">%1$d bpm</string>
+    <string name="phone_sensor_value_percent">%1$d%%</string>
+    <string name="phone_sensor_value_ms">%1$d 毫秒</string>
 </resources>

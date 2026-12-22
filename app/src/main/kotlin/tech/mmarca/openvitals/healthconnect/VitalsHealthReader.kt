@@ -1,10 +1,12 @@
 package tech.mmarca.openvitals.healthconnect
 
+import android.os.Build
 import android.util.Log
 import androidx.health.connect.client.records.BloodGlucoseRecord
 import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.BodyTemperatureRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.RespiratoryRateRecord
@@ -13,6 +15,7 @@ import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.time.TimeRangeFilter
+import androidx.health.connect.client.units.percent
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -33,6 +36,7 @@ import tech.mmarca.healthcalculations.model.VitalsMeasurementType
 import tech.mmarca.healthcalculations.model.VitalsMeasurementWriteRequest
 import tech.mmarca.healthcalculations.model.Vo2MaxEntry
 import tech.mmarca.healthcalculations.stats.timeBucketedAverageOrNull
+import tech.mmarca.openvitals.domain.model.PhoneSensorMeasurement
 import tech.mmarca.openvitals.domain.model.bpMealContextFromClientRecordId
 import tech.mmarca.openvitals.domain.model.bpPulseClientRecordId
 import tech.mmarca.openvitals.domain.model.bpPulseFromClientRecordId
@@ -383,6 +387,49 @@ internal class VitalsHealthReader(
         val pulse = request.bpPulseBpm?.let { bpm -> pulseRecord(clientRecordId, time, bpm, metadata.device) }
         support.client().insertRecords(listOfNotNull(record, pulse))
         clientRecordId
+    }
+
+    /**
+     * A phone sensor spot check as a one-sample heart rate record, an SpO2 reading and, when the
+     * phone gave one, an HRV reading, all at the measurement's instant and recorded actively by
+     * this phone. The client ids are keyed on that instant, so a retried save replaces the
+     * records instead of duplicating them.
+     */
+    suspend fun writePhoneSensorMeasurement(measurement: PhoneSensorMeasurement) = withContext(Dispatchers.IO) {
+        val time = measurement.time
+        val offset = ZoneId.systemDefault().rules.getOffset(time)
+        val device = Device(manufacturer = Build.MANUFACTURER, model = Build.MODEL, type = Device.TYPE_PHONE)
+        fun metadata(kind: String) = Metadata.activelyRecorded(
+            device = device,
+            clientRecordId = "openvitals_phonesensor_${kind}_${time.toEpochMilli()}",
+        )
+        val records = listOfNotNull(
+            HeartRateRecord(
+                startTime = time,
+                startZoneOffset = offset,
+                // One sample, so a window of one instant, as for a blood pressure reading's pulse.
+                endTime = time,
+                endZoneOffset = offset,
+                samples = listOf(HeartRateRecord.Sample(time = time, beatsPerMinute = measurement.heartRateBpm.toLong())),
+                metadata = metadata("heart_rate"),
+            ),
+            OxygenSaturationRecord(
+                time = time,
+                zoneOffset = offset,
+                percentage = measurement.spo2Percent.toDouble().percent,
+                metadata = metadata("spo2"),
+            ),
+            measurement.hrvMillis?.let { hrv ->
+                HeartRateVariabilityRmssdRecord(
+                    time = time,
+                    zoneOffset = offset,
+                    heartRateVariabilityMillis = hrv.toDouble(),
+                    metadata = metadata("hrv"),
+                )
+            },
+        )
+        support.client().insertRecords(records)
+        Unit
     }
 
     /**

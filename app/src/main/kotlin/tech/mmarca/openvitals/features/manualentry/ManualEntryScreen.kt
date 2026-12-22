@@ -3,6 +3,7 @@ package tech.mmarca.openvitals.features.manualentry
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
@@ -12,11 +13,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tech.mmarca.healthcalculations.model.VitalsMeasurementType
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.model.BodyMeasurementType
+import tech.mmarca.openvitals.features.manualentry.phonesensor.AndroidPhoneOximetrySensor
+import tech.mmarca.openvitals.features.manualentry.phonesensor.PhoneSensorMeasureEntryCard
 import tech.mmarca.openvitals.ui.components.AppBarAction
 import tech.mmarca.openvitals.ui.components.DeclareAppBar
 import tech.mmarca.openvitals.ui.components.ScreenAppBar
@@ -36,6 +40,7 @@ fun ManualEntryScreen(
     onOpenWorkoutPlans: () -> Unit = {},
     onOpenFoodEntry: () -> Unit = {},
     onOpenMedications: (() -> Unit)? = null,
+    onOpenPhoneSensorMeasure: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // A tile only opens its entry screen, so the one dialog Health Connect allows is not spent here.
@@ -142,7 +147,19 @@ fun ManualEntryScreen(
         }
     }
 
+    val context = LocalContext.current
+    // Only the phones in SupportedPhones get the card.
+    val hasPhoneSensor = remember(context) { AndroidPhoneOximetrySensor.isPresent(context) }
+
     LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
+        if (hasPhoneSensor && !state.isEditingWidgets) {
+            item {
+                PhoneSensorMeasureEntryCard(
+                    onClick = onOpenPhoneSensorMeasure,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+        }
         item {
             ManualEntryWidgetGrid(
                 visibleIds = visibleIds,

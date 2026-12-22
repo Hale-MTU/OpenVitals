@@ -15,6 +15,7 @@ import tech.mmarca.healthcalculations.model.VitalsMeasurementEntry
 import tech.mmarca.healthcalculations.model.VitalsMeasurementType
 import tech.mmarca.healthcalculations.model.VitalsMeasurementWriteRequest
 import tech.mmarca.healthcalculations.model.Vo2MaxEntry
+import tech.mmarca.openvitals.domain.model.PhoneSensorMeasurement
 import tech.mmarca.openvitals.domain.query.VitalsPeriodData
 
 interface VitalsRepository {
@@ -27,6 +28,9 @@ interface VitalsRepository {
      * pulse: the pulse is a heart rate record of its own.
      */
     val bpPulseWritePermissions: Set<String>
+
+    /** What saving a phone sensor spot check needs: heart rate, SpO2 and HRV write access. */
+    val phoneSensorWritePermissions: Set<String>
 
     suspend fun missingPermissions(): Set<String>
 
@@ -67,6 +71,11 @@ interface VitalsRepository {
     suspend fun hasBpPulseWritePermission(): Boolean
 
     suspend fun writeVitalsMeasurementEntry(request: VitalsMeasurementWriteRequest): String
+
+    suspend fun hasPhoneSensorWritePermission(): Boolean
+
+    /** Saves the spot check's heart rate, SpO2 and, when it has one, HRV in one write. */
+    suspend fun writePhoneSensorMeasurement(measurement: PhoneSensorMeasurement)
 
     suspend fun loadVitalsMeasurementEntry(type: VitalsMeasurementType, id: String): VitalsMeasurementEntry?
 

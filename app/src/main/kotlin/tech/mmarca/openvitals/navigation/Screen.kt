@@ -186,6 +186,8 @@ sealed class Screen(
         fun createRoute(type: String, entryId: String): String =
             "manual_entry/vitals/${Uri.encode(type)}/edit/${Uri.encode(entryId)}"
     }
+    /** A spot check with the phone's own heart rate and SpO2 sensor, on supported phones. */
+    data object PhoneSensorMeasure : Screen("manual_entry/phone_sensor", R.string.phone_sensor_measure_title)
     /** What to log, one card each. A card opens [CycleEntry] on that section alone. */
     data object CycleEntryChooser : Screen("manual_entry/cycle/choose", R.string.screen_cycle_entry)
     data object CycleEntry : Screen("manual_entry/cycle", R.string.screen_cycle_entry) {
@@ -350,6 +352,7 @@ sealed class Screen(
                 BodyMeasurementEntryEdit,
                 VitalsMeasurementEntry,
                 VitalsMeasurementEntryEdit,
+                PhoneSensorMeasure,
                 CycleEntryChooser,
                 CycleEntry,
                 Calories,

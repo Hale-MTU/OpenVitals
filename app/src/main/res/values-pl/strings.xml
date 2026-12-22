@@ -4477,4 +4477,22 @@
     <string name="workout_bulk_export_all">Cała dostępna historia treningów</string>
     <string name="workout_bulk_export_zip">Zapisz pliki GPX w ZIP</string>
     <string name="workout_bulk_export_result">Zapisano: %1$d · Pominięto: %2$d · Niepowodzenia: %3$d</string>
+    <string name="phone_sensor_measure_title">Pomiar czujnikiem telefonu</string>
+    <string name="phone_sensor_measure_card_body">Tętno, natlenienie krwi i HRV z czujnika z tyłu telefonu</string>
+    <string name="phone_sensor_instructions">Całkowicie i delikatnie zakryj czujnik z tyłu telefonu opuszkiem palca i nie ruszaj się do końca pomiaru.</string>
+    <string name="phone_sensor_unavailable">Ten telefon nie ma czujnika tętna i natlenienia krwi.</string>
+    <string name="phone_sensor_permission_needed">Aby zapisać pomiar, OpenVitals potrzebuje uprawnienia zapisu Health Connect dla tętna, natlenienia krwi i zmienności rytmu serca.</string>
+    <string name="phone_sensor_start">Rozpocznij pomiar</string>
+    <string name="phone_sensor_stop">Zatrzymaj</string>
+    <string name="phone_sensor_measure_again">Zmierz ponownie</string>
+    <string name="phone_sensor_status_waiting">Czekam na palec na czujniku…</string>
+    <string name="phone_sensor_status_measuring">Trwa pomiar. Nie ruszaj się.</string>
+    <string name="phone_sensor_status_complete">Pomiar zakończony</string>
+    <string name="phone_sensor_status_no_reading">Brak odczytu. Całkowicie zakryj czujnik opuszkiem palca, nie ruszaj się i spróbuj ponownie.</string>
+    <string name="phone_sensor_save">Zapisz w Health Connect</string>
+    <string name="phone_sensor_saved">Zapisano w Health Connect</string>
+    <string name="phone_sensor_save_failed">Nie udało się zapisać pomiaru: %1$s</string>
+    <string name="phone_sensor_value_bpm">%1$d bpm</string>
+    <string name="phone_sensor_value_percent">%1$d%%</string>
+    <string name="phone_sensor_value_ms">%1$d ms</string>
 </resources>

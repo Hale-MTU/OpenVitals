@@ -4383,4 +4383,22 @@
     <string name="workout_bulk_export_all">Gesamter verfügbarer Trainingsverlauf</string>
     <string name="workout_bulk_export_zip">GPX-Dateien als ZIP speichern</string>
     <string name="workout_bulk_export_result">Gespeichert: %1$d · Übersprungen: %2$d · Fehlgeschlagen: %3$d</string>
+    <string name="phone_sensor_measure_title">Mit Telefonsensor messen</string>
+    <string name="phone_sensor_measure_card_body">Herzfrequenz, Sauerstoffsättigung und HRV vom Sensor auf der Rückseite des Telefons</string>
+    <string name="phone_sensor_instructions">Bedecke den Sensor auf der Rückseite des Telefons vollständig und sanft mit einer Fingerspitze und halte still, bis die Messung beendet ist.</string>
+    <string name="phone_sensor_unavailable">Dieses Telefon hat keinen Sensor für Herzfrequenz und Sauerstoffsättigung.</string>
+    <string name="phone_sensor_permission_needed">Zum Speichern einer Messung benötigt OpenVitals die Health-Connect-Schreibberechtigung für Herzfrequenz, Sauerstoffsättigung und Herzfrequenzvariabilität.</string>
+    <string name="phone_sensor_start">Messung starten</string>
+    <string name="phone_sensor_stop">Stoppen</string>
+    <string name="phone_sensor_measure_again">Erneut messen</string>
+    <string name="phone_sensor_status_waiting">Warte auf deinen Finger auf dem Sensor…</string>
+    <string name="phone_sensor_status_measuring">Messung läuft. Halte still.</string>
+    <string name="phone_sensor_status_complete">Messung abgeschlossen</string>
+    <string name="phone_sensor_status_no_reading">Kein Messwert. Bedecke den Sensor vollständig mit der Fingerspitze, halte still und versuche es erneut.</string>
+    <string name="phone_sensor_save">In Health Connect speichern</string>
+    <string name="phone_sensor_saved">In Health Connect gespeichert</string>
+    <string name="phone_sensor_save_failed">Messung konnte nicht gespeichert werden: %1$s</string>
+    <string name="phone_sensor_value_bpm">%1$d bpm</string>
+    <string name="phone_sensor_value_percent">%1$d %%</string>
+    <string name="phone_sensor_value_ms">%1$d ms</string>
 </resources>

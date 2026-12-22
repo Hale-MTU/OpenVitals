@@ -28,6 +28,8 @@ import tech.mmarca.openvitals.data.local.rundynamics.RunDynamicsDao
 import tech.mmarca.openvitals.data.local.syncorigin.SyncedRecordOriginDao
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.domain.preferences.SystemUnitSystemProvider
+import tech.mmarca.openvitals.features.manualentry.phonesensor.AndroidPhoneOximetrySensor
+import tech.mmarca.openvitals.features.manualentry.phonesensor.PhoneVitalsSensor
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -36,6 +38,11 @@ object AppModule {
     @Provides
     @Singleton
     fun provideDispatcherProvider(): DispatcherProvider = DefaultDispatcherProvider
+
+    @Provides
+    @Singleton
+    fun providePhoneVitalsSensor(@ApplicationContext context: Context): PhoneVitalsSensor =
+        AndroidPhoneOximetrySensor(context)
 
     @Provides
     @Singleton

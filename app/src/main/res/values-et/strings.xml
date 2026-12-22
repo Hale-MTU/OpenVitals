@@ -4383,4 +4383,22 @@
     <string name="workout_bulk_export_all">Kogu saadaval olev treeninguajalugu</string>
     <string name="workout_bulk_export_zip">Salvesta GPX-failid ZIP-i</string>
     <string name="workout_bulk_export_result">Salvestatud: %1$d · Vahele jäetud: %2$d · Nurjus: %3$d</string>
+    <string name="phone_sensor_measure_title">Mõõda telefoni anduriga</string>
+    <string name="phone_sensor_measure_card_body">Pulss, vere hapnik ja HRV telefoni tagaküljel olevalt andurilt</string>
+    <string name="phone_sensor_instructions">Kata telefoni tagaküljel olev andur sõrmeotsaga täielikult ja õrnalt ning püsi liikumatult, kuni mõõtmine lõpeb.</string>
+    <string name="phone_sensor_unavailable">Sellel telefonil pole pulsi ja vere hapniku andurit.</string>
+    <string name="phone_sensor_permission_needed">Mõõtmise salvestamiseks vajab OpenVitals Health Connecti kirjutamisõigust pulsi, vere hapniku ja südame löögisageduse varieeruvuse jaoks.</string>
+    <string name="phone_sensor_start">Alusta mõõtmist</string>
+    <string name="phone_sensor_stop">Peata</string>
+    <string name="phone_sensor_measure_again">Mõõda uuesti</string>
+    <string name="phone_sensor_status_waiting">Ootan sõrme andurile…</string>
+    <string name="phone_sensor_status_measuring">Mõõdan. Püsi liikumatult.</string>
+    <string name="phone_sensor_status_complete">Mõõtmine on lõpetatud</string>
+    <string name="phone_sensor_status_no_reading">Näitu pole. Kata andur sõrmeotsaga täielikult, püsi liikumatult ja proovi uuesti.</string>
+    <string name="phone_sensor_save">Salvesta Health Connecti</string>
+    <string name="phone_sensor_saved">Salvestatud Health Connecti</string>
+    <string name="phone_sensor_save_failed">Mõõtmist ei õnnestunud salvestada: %1$s</string>
+    <string name="phone_sensor_value_bpm">%1$d bpm</string>
+    <string name="phone_sensor_value_percent">%1$d%%</string>
+    <string name="phone_sensor_value_ms">%1$d ms</string>
 </resources>
