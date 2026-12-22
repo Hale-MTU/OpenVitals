@@ -42,7 +42,7 @@ internal suspend fun Context.saveActivityWorkoutExport(
     series: ActivityWorkoutSeries,
     format: ActivityWorkoutExportFormat,
     destination: Uri,
-    endsHidden: Boolean = false,
+    endsHidden: Boolean,
 ): Result<Unit> =
     offMainIo {
         contentResolver.openOutputStream(destination)?.use { output ->
@@ -61,7 +61,7 @@ internal suspend fun Context.shareActivityWorkout(
     workout: ExerciseData,
     series: ActivityWorkoutSeries,
     format: ActivityWorkoutExportFormat,
-    endsHidden: Boolean = false,
+    endsHidden: Boolean,
 ): Result<Unit> =
     offMainIo {
         File(cacheDir, WorkoutExportCacheDirectory)

@@ -39,10 +39,11 @@ class RouteEndPrivacyTest {
     }
 
     @Test fun `at any latitude nothing within 300 m of an end is left, and little more than that is missing`() {
-        for (latitude in listOf(0.0, 41.4, 59.4, -75.0)) {
+        // As far from a grid line as it gets, on one, near the pole, and across the date line.
+        for ((latitude, longitude) in listOf(0.00099 to 0.00099, 41.40099 to 2.0, 59.4 to 24.7, -75.00099 to 0.0007, 89.9 to 5.0, 10.0 to 179.9995)) {
             val metersPerDegree = 111_195 * cos(Math.toRadians(latitude))
             // 3 km east, a fix every 10 m.
-            val run = workout(*DoubleArray(301) { 0.0007 + it * 10 / metersPerDegree }, latitude = latitude)
+            val run = workout(*DoubleArray(301) { (longitude + it * 10 / metersPerDegree + 540) % 360 - 180 }, latitude = latitude)
             val left = checkNotNull(run.withoutRouteEnds()).workout.route.points
             for (end in listOf(run.route.points.first(), run.route.points.last())) {
                 val nearest = left.minOf { haversineMeters(it.latitude, it.longitude, end.latitude, end.longitude) }
@@ -52,7 +53,8 @@ class RouteEndPrivacyTest {
     }
 
     @Test fun `ends anywhere in one grid cell leave the same points, so the cut does not point at the address`() {
-        val visible = doubleArrayOf(0.006, 0.007, 0.012)
+        // The first and the last of these are 400 m from the ends themselves, and 500 m from the grid points.
+        val visible = doubleArrayOf(0.0045, 0.006, 0.007, 0.012, 0.0155)
         val oneSide = checkNotNull(workout(-0.0009, *visible, 0.0191).withoutRouteEnds())
         val otherSide = checkNotNull(workout(0.0009, *visible, 0.0209).withoutRouteEnds())
 
@@ -99,8 +101,9 @@ class RouteEndPrivacyTest {
         assertEquals(first, parsed.startTime)
         assertEquals(listOf(0.006, 0.007, 0.008), parsed.points.map { Math.round(it.longitude * 1_000) / 1_000.0 })
         assertEquals(listOf(140L), parsed.bleSamples.heartRateSamples.map { it.beatsPerMinute })
-        val distance = checkNotNull(checkNotNull(original.withoutRouteEnds()).workout.totalDistanceMeters)
-        assertTrue("$distance m", abs(distance - 222.4) < 1)
+        assertEquals(start.plusSeconds(180), parsed.endTime)
+        assertTrue("${parsed.distanceMeters} m", abs(parsed.distanceMeters - 222.4) < 1)
+        assertNull(parsed.totalCaloriesKcal)
     }
 
     @Test fun `a file with hidden ends has its own name, from the time it starts at`() {

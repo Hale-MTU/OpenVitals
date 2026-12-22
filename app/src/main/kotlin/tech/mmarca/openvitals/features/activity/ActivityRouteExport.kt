@@ -46,7 +46,7 @@ internal suspend fun Context.saveActivityRouteExport(
     format: ActivityRouteExportFormat,
     destination: Uri,
     routeGapMeters: Int?,
-    endsHidden: Boolean = false,
+    endsHidden: Boolean,
 ): Result<Unit> =
     offMainIo {
         contentResolver.openOutputStream(destination)?.use { output ->
@@ -65,7 +65,7 @@ internal suspend fun Context.shareActivityRoute(
     workout: ExerciseData,
     format: ActivityRouteExportFormat,
     routeGapMeters: Int?,
-    endsHidden: Boolean = false,
+    endsHidden: Boolean,
 ): Result<Unit> =
     offMainIo { createActivityRouteExportFile(workout, format, routeGapMeters, endsHidden) }.mapCatching { exportFile ->
         val uri = FileProvider.getUriForFile(
@@ -88,7 +88,8 @@ internal suspend fun Context.shareActivityRoute(
     }
 
 private fun Context.createActivityRouteViewIntent(workout: ExerciseData, routeGapMeters: Int?): Intent {
-    val exportFile = createActivityRouteExportFile(workout, ActivityRouteExportFormat.GPX, routeGapMeters)
+    // The option belongs to the export card: a map app on this phone gets the whole route.
+    val exportFile = createActivityRouteExportFile(workout, ActivityRouteExportFormat.GPX, routeGapMeters, endsHidden = false)
     val uri = FileProvider.getUriForFile(
         this,
         "$packageName.fileprovider",
@@ -105,7 +106,7 @@ private fun Context.createActivityRouteExportFile(
     workout: ExerciseData,
     format: ActivityRouteExportFormat,
     routeGapMeters: Int?,
-    endsHidden: Boolean = false,
+    endsHidden: Boolean,
 ): File =
     File(cacheDir, RouteExportCacheDirectory)
         .stageExport(workout.routeExportFileName(format, endsHidden)) { output ->

@@ -57,6 +57,8 @@ internal fun ExerciseData.withoutRouteEnds(): WorkoutWithoutRouteEnds? {
 /**
  * The middle of the hidden circle. Points left out around the end itself would give it away as
  * their center, so the circle is around a point of a fixed grid, and is wider by [GridReachMeters].
+ * Its limit: with an end right between two grid points, two files can be cut around different ones,
+ * and together say that it is on the line between them.
  */
 private fun ExerciseRoutePoint.nearestGridPoint(): Pair<Double, Double> {
     val row = Math.round(latitude / GridStepDegrees) * GridStepDegrees
