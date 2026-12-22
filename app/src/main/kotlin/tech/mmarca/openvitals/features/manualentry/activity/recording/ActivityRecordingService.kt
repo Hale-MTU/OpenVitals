@@ -238,7 +238,8 @@ class ActivityRecordingService : Service() {
     private fun observeRecordingState() {
         controller.state
             .onEach { state ->
-                if (state.status.needsCpuAwake()) holdWakeLock() else releaseWakeLock()
+                // An automatic pause keeps reading GPS to see the movement that resumes it.
+                if (state.status.needsCpuAwake() || state.isMotionPaused) holdWakeLock() else releaseWakeLock()
                 if (!state.isActive) {
                     goalTickerJob?.cancel()
                     goalTickerJob = null
@@ -258,6 +259,7 @@ class ActivityRecordingService : Service() {
                     status = state.status,
                     kind = state.recordingKind,
                     activityType = activityEntryTypeById(state.activityTypeId),
+                    motionPaused = state.isMotionPaused,
                 )
                 if (plan.location) startLocationUpdates() else stopLocationUpdates()
                 if (plan.pressure) startPressureUpdates() else stopPressureUpdates()
@@ -637,7 +639,7 @@ class ActivityRecordingService : Service() {
                 totalTime,
                 movingTime,
                 distance,
-                getString(R.string.activity_entry_recording_paused),
+                gpsStatus,
             )
             ActivityRecordingStatus.RESTING -> getString(R.string.activity_recording_notification_title)
             ActivityRecordingStatus.IDLE -> getString(R.string.activity_recording_notification_title)
@@ -691,6 +693,7 @@ private fun formatNotificationElapsed(duration: Duration): String {
 
 private fun ActivityRecordingState.gpsStatusLabelRes(now: Instant): Int =
     when {
+        isMotionPaused -> R.string.activity_entry_recording_motion_paused
         status == ActivityRecordingStatus.PAUSED -> R.string.activity_entry_recording_paused
         isAutoIdle(now) -> R.string.activity_entry_recording_idle
         gpsStatus == ActivityGpsStatus.FIX -> R.string.activity_entry_recording_gps_fix

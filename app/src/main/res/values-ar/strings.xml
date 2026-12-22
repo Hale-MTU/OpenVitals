@@ -475,4 +475,8 @@
     <string name="settings_fit_import_folder_scanning">جارٍ البحث عن ملفات التمارين…</string>
     <string name="settings_fit_import_folder_empty">لا توجد ملفات تمارين مدعومة في هذا المجلد.</string>
     <string name="settings_fit_import_folder_truncated">تم استيراد أول %1$d ملف تمرين فقط لكبر حجم المجلد.</string>
+    <string name="settings_activity_recording_motion_pause_title">الإيقاف المؤقت والاستئناف تلقائيًا</string>
+    <string name="settings_activity_recording_motion_pause_body">لجلسات المشي والجري وركوب الدراجات الجديدة باستخدام GPS. يتوقف التسجيل مؤقتًا بعد مهلة الخمول ويُستأنف عند الحركة. أما تمارين GPS الأخرى، مثل المشي لمسافات طويلة، والتمارين ذات هدف الفترات، فتحسب وقت الحركة بدلًا من ذلك.</string>
+    <string name="activity_entry_recording_motion_paused">تم الإيقاف مؤقتًا تلقائيًا</string>
+    <string name="activity_entry_recording_stay_paused">إبقاء التسجيل متوقفًا مؤقتًا</string>
 </resources>

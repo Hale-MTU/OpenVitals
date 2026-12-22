@@ -16,6 +16,7 @@ import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardItemS
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardLayout
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardTemplate
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
+import tech.mmarca.openvitals.domain.preferences.AutoIdleMode
 
 /**
  * Characterization tests for the two string codecs inside [PreferencesRepository],
@@ -248,12 +249,43 @@ class PreferencesRepositoryCodecTest {
         assertNotNull(result.recordingDistanceIntervalMeters)
     }
 
+    @Test fun `the old auto-idle switch migrates once to Moving time or Off, never to pauses`() {
+        for ((enabled, expected) in listOf(true to AutoIdleMode.MOVING_TIME, false to AutoIdleMode.OFF)) {
+            val (repo, prefs) = newRepo()
+            prefs.edit().putBoolean(LegacyAutoIdleKey, enabled).apply()
+
+            assertEquals(expected, repo.activityRecordingPreferences().autoIdleMode)
+            assertFalse(prefs.contains(LegacyAutoIdleKey))
+            assertEquals(expected.name, prefs.getString(AutoIdleModeKey, null))
+        }
+    }
+
+    @Test fun `a restored old switch does not override the mode`() {
+        val (repo, prefs) = newRepo()
+        repo.setActivityRecordingPreferences(ActivityRecordingPreferences(autoIdleMode = AutoIdleMode.PAUSE_RECORDING))
+        // A restore writes the backup's keys and removes none: an older backup brings the switch back.
+        prefs.edit().putBoolean(LegacyAutoIdleKey, false).apply()
+
+        assertEquals(AutoIdleMode.PAUSE_RECORDING, repo.activityRecordingPreferences().autoIdleMode)
+        assertFalse(prefs.contains(LegacyAutoIdleKey))
+    }
+
+    @Test fun `every auto-idle mode round-trips`() {
+        for (mode in AutoIdleMode.entries) {
+            val saved = roundTrip(
+                write = { it.setActivityRecordingPreferences(ActivityRecordingPreferences(autoIdleMode = mode)) },
+                read = { it.activityRecordingPreferences() },
+            )
+            assertEquals(mode, saved.autoIdleMode)
+        }
+    }
+
     @Test fun `the booleans and the timeout round-trip`() {
         val result = roundTrip(
             write = { repo ->
                 repo.setActivityRecordingPreferences(
                     ActivityRecordingPreferences(
-                        autoIdleEnabled = false,
+                        autoIdleMode = AutoIdleMode.OFF,
                         keepScreenOnDuringRecording = false,
                         voiceAnnouncementsEnabled = false,
                         restTimerBellEnabled = false,
@@ -273,3 +305,6 @@ class PreferencesRepositoryCodecTest {
 
     // endregion
 }
+
+private const val LegacyAutoIdleKey = "activity_recording_auto_idle_enabled"
+private const val AutoIdleModeKey = "activity_recording_auto_idle_mode"

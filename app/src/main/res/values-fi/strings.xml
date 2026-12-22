@@ -2309,6 +2309,10 @@
     <string name="settings_activity_recording_keep_screen_on_body">Pidä näyttö hereillä, kun aktiviteetin tallennus on käynnissä.</string>
     <string name="settings_activity_recording_auto_idle_title">Automaattinen paikallaanolo</string>
     <string name="settings_activity_recording_auto_idle_body">Keskeytä liikkumisaika, kun pysähdyt valittua aikakatkaisua pidemmäksi ajaksi.</string>
+    <string name="settings_activity_recording_motion_pause_title">Automaattinen tauko ja jatkaminen</string>
+    <string name="settings_activity_recording_motion_pause_body">Uusille GPS-kävelyille, -juoksuille ja -pyörälenkeille. Tallennus keskeytyy asetetun odotusajan jälkeen ja jatkuu, kun liikut. Muut GPS-harjoitukset, kuten vaellus, ja intervallitavoitteen harjoitukset laskevat sen sijaan liikkumisajan.</string>
+    <string name="activity_entry_recording_motion_paused">Automaattisesti tauolla</string>
+    <string name="activity_entry_recording_stay_paused">Pysy tauolla</string>
     <string name="settings_activity_recording_idle_timeout_title">Paikallaanolon aikakatkaisu</string>
     <string name="settings_activity_recording_accuracy_title">Vaadittu GPS-tarkkuus</string>
     <string name="settings_activity_recording_route_gap_title">Uusi reittisegmentti katkon jälkeen</string>

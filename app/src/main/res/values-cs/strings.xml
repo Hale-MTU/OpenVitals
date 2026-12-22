@@ -1983,6 +1983,10 @@
     <string name="settings_activity_recording_keep_screen_on_body">Nechá displej svítit, dokud běží záznam aktivity.</string>
     <string name="settings_activity_recording_auto_idle_title">Automatická pauza</string>
     <string name="settings_activity_recording_auto_idle_body">Pozastaví čas v pohybu, když se zastavíte na déle než zvolený limit.</string>
+    <string name="settings_activity_recording_motion_pause_title">Automatické pozastavení a obnovení</string>
+    <string name="settings_activity_recording_motion_pause_body">Pro nové chůze, běhy a jízdy na kole s GPS. Po uplynutí doby nečinnosti záznam pozastaví a při pohybu jej obnoví. Ostatní aktivity s GPS, například turistika, a aktivity s intervalovým cílem místo toho počítají čas v pohybu.</string>
+    <string name="activity_entry_recording_motion_paused">Automaticky pozastaveno</string>
+    <string name="activity_entry_recording_stay_paused">Ponechat pozastavené</string>
     <string name="settings_activity_recording_idle_timeout_title">Limit nečinnosti</string>
     <string name="settings_activity_recording_accuracy_title">Požadovaná přesnost GPS</string>
     <string name="settings_activity_recording_route_gap_title">Nový úsek trasy po výpadku</string>

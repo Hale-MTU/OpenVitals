@@ -2279,6 +2279,10 @@
     <string name="settings_activity_recording_keep_screen_on_body">アクティビティ記録中は画面をスリープさせません。</string>
     <string name="settings_activity_recording_auto_idle_title">自動アイドル</string>
     <string name="settings_activity_recording_auto_idle_body">選択したタイムアウトより長く停止すると移動時間を一時停止します。</string>
+    <string name="settings_activity_recording_motion_pause_title">自動一時停止と再開</string>
+    <string name="settings_activity_recording_motion_pause_body">GPS を使う新しいウォーキング、ランニング、サイクリングが対象です。停止した状態が設定時間続くと記録を一時停止し、動き出すと再開します。ハイキングなどその他の GPS ワークアウトや、インターバル目標のあるワークアウトでは、代わりに移動時間を計測します。</string>
+    <string name="activity_entry_recording_motion_paused">自動で一時停止中</string>
+    <string name="activity_entry_recording_stay_paused">一時停止を維持</string>
     <string name="settings_activity_recording_idle_timeout_title">アイドルのタイムアウト</string>
     <string name="settings_activity_recording_accuracy_title">必要な GPS 精度</string>
     <string name="settings_activity_recording_route_gap_title">途切れ後に新しいルート区間</string>

@@ -1707,6 +1707,10 @@
     <string name="settings_activity_recording_keep_screen_on_body">Mantiene lo schermo attivo mentre una registrazione attività è in corso.</string>
     <string name="settings_activity_recording_auto_idle_title">Pausa automatica</string>
     <string name="settings_activity_recording_auto_idle_body">Metti in pausa il tempo di movimento quando ti fermi per più del timeout selezionato.</string>
+    <string name="settings_activity_recording_motion_pause_title">Pausa e ripresa automatiche</string>
+    <string name="settings_activity_recording_motion_pause_body">Per nuove camminate, corse e uscite in bici con GPS. Mette in pausa la registrazione dopo il tempo di inattività e la riprende quando ti muovi. Le altre attività GPS, come l’escursionismo, e quelle con un obiettivo a intervalli contano invece il tempo di movimento.</string>
+    <string name="activity_entry_recording_motion_paused">In pausa automatica</string>
+    <string name="activity_entry_recording_stay_paused">Mantieni in pausa</string>
     <string name="settings_activity_recording_idle_timeout_title">Timeout inattività</string>
     <string name="settings_activity_recording_accuracy_title">Precisione GPS richiesta</string>
     <string name="settings_activity_recording_route_gap_title">Nuovo segmento percorso dopo interruzione</string>

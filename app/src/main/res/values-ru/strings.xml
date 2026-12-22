@@ -2277,6 +2277,10 @@
     <string name="settings_activity_recording_keep_screen_on_body">Не выключать экран во время активной записи активности.</string>
     <string name="settings_activity_recording_auto_idle_title">Автоматическая пауза</string>
     <string name="settings_activity_recording_auto_idle_body">Приостанавливать отсчёт времени движения, если вы остановились дольше выбранного периода.</string>
+    <string name="settings_activity_recording_motion_pause_title">Автопауза и автовозобновление</string>
+    <string name="settings_activity_recording_motion_pause_body">Для новых прогулок, пробежек и велопоездок с GPS. Запись приостанавливается по истечении времени без движения и возобновляется, когда вы снова движетесь. Другие тренировки с GPS, например походы, и тренировки с интервальной целью вместо этого учитывают время в движении.</string>
+    <string name="activity_entry_recording_motion_paused">Приостановлено автоматически</string>
+    <string name="activity_entry_recording_stay_paused">Оставить на паузе</string>
     <string name="settings_activity_recording_idle_timeout_title">Тайм-аут бездействия</string>
     <string name="settings_activity_recording_accuracy_title">Требуемая точность GPS</string>
     <string name="settings_activity_recording_route_gap_title">Новый сегмент маршрута после разрыва</string>

@@ -1,7 +1,9 @@
 package tech.mmarca.openvitals.domain.preferences
 
+enum class AutoIdleMode { OFF, MOVING_TIME, PAUSE_RECORDING }
+
 data class ActivityRecordingPreferences(
-    val autoIdleEnabled: Boolean = DefaultAutoIdleEnabled,
+    val autoIdleMode: AutoIdleMode = AutoIdleMode.MOVING_TIME,
     val autoIdleTimeoutSeconds: Int = DefaultAutoIdleTimeoutSeconds,
     val keepScreenOnDuringRecording: Boolean = DefaultKeepScreenOnDuringRecording,
     val requiredGpsAccuracyMeters: Int = DefaultRequiredGpsAccuracyMeters,
@@ -18,6 +20,8 @@ data class ActivityRecordingPreferences(
     val coMapsNavigationContextEnabled: Boolean = DefaultCoMapsNavigationContextEnabled,
     val saveCoMapsNavigationContext: Boolean = DefaultSaveCoMapsNavigationContext,
 ) {
+    val autoIdleEnabled: Boolean get() = autoIdleMode != AutoIdleMode.OFF
+
     fun normalized(): ActivityRecordingPreferences =
         copy(
             autoIdleTimeoutSeconds = autoIdleTimeoutSeconds.coerceIn(
