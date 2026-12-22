@@ -32,6 +32,7 @@ import tech.mmarca.openvitals.ui.theme.Spacing
  * Every way a workout leaves the app. Route formats only with a route,
  * under their own heading; metric formats on every workout. FIT is in both
  * groups: with the route it is the whole recording, without it the metrics.
+ * [onHideRouteEndsChange] is null when hiding the route's ends would leave nothing of it.
  */
 @Composable
 internal fun WorkoutExportCard(
@@ -47,6 +48,8 @@ internal fun WorkoutExportCard(
     onShareRouteAsKmz: (() -> Unit)? = null,
     onSaveRouteAsFit: (() -> Unit)? = null,
     onShareRouteAsFit: (() -> Unit)? = null,
+    hideRouteEnds: Boolean = false,
+    onHideRouteEndsChange: ((Boolean) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val hasRouteFormats = onSaveRouteAsGpx != null && onSaveRouteAsKmz != null &&
@@ -67,6 +70,15 @@ internal fun WorkoutExportCard(
         Spacer(Modifier.height(Spacing.md))
         if (hasRouteFormats) {
             ExportGroupHeading(stringResource(R.string.activity_workout_export_with_route))
+            onHideRouteEndsChange?.let { onChange ->
+                WorkoutOutputCheck(stringResource(R.string.workout_export_hide_ends), hideRouteEnds, onChange)
+                Text(
+                    text = stringResource(R.string.workout_export_hide_ends_body, HiddenRouteEndMeters),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = Spacing.sm),
+                )
+            }
             WorkoutFormatRow(
                 saveLabel = stringResource(R.string.activity_route_export_gpx),
                 shareLabel = stringResource(R.string.activity_route_share_gpx),

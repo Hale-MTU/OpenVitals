@@ -4444,4 +4444,6 @@
     <string name="workout_bulk_export_all">All available workout history</string>
     <string name="workout_bulk_export_zip">Save GPX files in a ZIP</string>
     <string name="workout_bulk_export_result">Saved: %1$d · Skipped: %2$d · Failed: %3$d</string>
+    <string name="workout_export_hide_ends">Hide the start and end of the route</string>
+    <string name="workout_export_hide_ends_body">Leaves out every point within %1$d m of where the route starts and ends. The file covers only the rest of the workout.</string>
 </resources>

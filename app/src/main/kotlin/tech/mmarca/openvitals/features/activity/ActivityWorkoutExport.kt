@@ -42,6 +42,7 @@ internal suspend fun Context.saveActivityWorkoutExport(
     series: ActivityWorkoutSeries,
     format: ActivityWorkoutExportFormat,
     destination: Uri,
+    endsHidden: Boolean = false,
 ): Result<Unit> =
     offMainIo {
         contentResolver.openOutputStream(destination)?.use { output ->
@@ -50,6 +51,7 @@ internal suspend fun Context.saveActivityWorkoutExport(
                 series = series,
                 format = format,
                 output = output,
+                endsHidden = endsHidden,
             )
         } ?: error("Unable to open export destination.")
     }
@@ -59,15 +61,17 @@ internal suspend fun Context.shareActivityWorkout(
     workout: ExerciseData,
     series: ActivityWorkoutSeries,
     format: ActivityWorkoutExportFormat,
+    endsHidden: Boolean = false,
 ): Result<Unit> =
     offMainIo {
         File(cacheDir, WorkoutExportCacheDirectory)
-            .stageExport(workout.workoutExportFileName(format)) { output ->
+            .stageExport(workout.workoutExportFileName(format, endsHidden)) { output ->
                 writeActivityWorkoutExport(
                     workout = workout,
                     series = series,
                     format = format,
                     output = output,
+                    endsHidden = endsHidden,
                 )
             }
     }.mapCatching { exportFile ->
@@ -90,22 +94,22 @@ internal suspend fun Context.shareActivityWorkout(
         )
     }
 
+/** [endsHidden] is about the route, so it changes nothing in the formats without one. */
 internal fun writeActivityWorkoutExport(
     workout: ExerciseData,
     series: ActivityWorkoutSeries,
     format: ActivityWorkoutExportFormat,
     output: OutputStream,
+    endsHidden: Boolean = false,
 ) {
     when (format) {
         ActivityWorkoutExportFormat.TCX -> writeActivityWorkoutTcx(workout, series, output)
         ActivityWorkoutExportFormat.CSV -> writeActivityWorkoutCsv(workout, series.heartRate, output)
         ActivityWorkoutExportFormat.FIT -> writeActivityWorkoutFit(workout, series, output)
-        ActivityWorkoutExportFormat.FIT_WITH_ROUTE -> writeActivityWorkoutFit(
-            workout = workout,
-            series = series,
-            output = output,
-            routePoints = workout.sortedRoutePointsForExport(),
-        )
+        ActivityWorkoutExportFormat.FIT_WITH_ROUTE -> {
+            val exported = if (endsHidden) checkNotNull(workout.withoutRouteEnds()).workout else workout
+            writeActivityWorkoutFit(exported, series, output, exported.sortedRoutePointsForExport())
+        }
     }
 }
 
@@ -220,8 +224,12 @@ internal fun writeActivityWorkoutCsv(
     output.write(csv.toByteArray(Charsets.UTF_8))
 }
 
-internal fun ExerciseData.workoutExportFileName(format: ActivityWorkoutExportFormat): String =
-    exportFileName(extension = format.extension, fallbackName = "workout")
+internal fun ExerciseData.workoutExportFileName(format: ActivityWorkoutExportFormat, endsHidden: Boolean = false): String =
+    exportFileName(
+        extension = format.extension,
+        fallbackName = "workout",
+        endsHidden = endsHidden && format == ActivityWorkoutExportFormat.FIT_WITH_ROUTE,
+    )
 
 /** TCX's `Sport` is Running, Biking or Other. A treadmill run is a run. */
 private fun Int.toTcxSport(): String = when (this) {

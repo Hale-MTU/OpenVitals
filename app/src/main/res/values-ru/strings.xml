@@ -4478,4 +4478,6 @@
     <string name="workout_bulk_export_all">Вся доступная история тренировок</string>
     <string name="workout_bulk_export_zip">Сохранить файлы GPX в ZIP</string>
     <string name="workout_bulk_export_result">Сохранено: %1$d · Пропущено: %2$d · Ошибок: %3$d</string>
+    <string name="workout_export_hide_ends">Скрыть начало и конец маршрута</string>
+    <string name="workout_export_hide_ends_body">Исключает все точки в радиусе %1$d м от начала и конца маршрута. Файл содержит только остальную часть тренировки.</string>
 </resources>

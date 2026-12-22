@@ -440,4 +440,6 @@
     <string name="settings_fit_import_folder_scanning">חיפוש קובצי אימונים…</string>
     <string name="settings_fit_import_folder_empty">בתיקייה אין קובצי אימונים נתמכים.</string>
     <string name="settings_fit_import_folder_truncated">התיקייה גדולה. רק %1$d קובצי האימונים הראשונים יובאו.</string>
+    <string name="workout_export_hide_ends">הסתרת תחילת המסלול וסופו</string>
+    <string name="workout_export_hide_ends_body">משמיט כל נקודה בטווח %1$d מ׳ מתחילת המסלול ומסופו. הקובץ מכיל רק את שאר האימון.</string>
 </resources>

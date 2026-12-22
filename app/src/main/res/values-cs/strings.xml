@@ -4477,4 +4477,6 @@
     <string name="workout_bulk_export_all">Celá dostupná historie tréninků</string>
     <string name="workout_bulk_export_zip">Uložit soubory GPX do ZIP</string>
     <string name="workout_bulk_export_result">Uloženo: %1$d · Přeskočeno: %2$d · Selhalo: %3$d</string>
+    <string name="workout_export_hide_ends">Skrýt začátek a konec trasy</string>
+    <string name="workout_export_hide_ends_body">Vynechá všechny body do %1$d m od začátku a konce trasy. Soubor obsahuje jen zbytek tréninku.</string>
 </resources>

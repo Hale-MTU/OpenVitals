@@ -46,6 +46,7 @@ internal suspend fun Context.saveActivityRouteExport(
     format: ActivityRouteExportFormat,
     destination: Uri,
     routeGapMeters: Int?,
+    endsHidden: Boolean = false,
 ): Result<Unit> =
     offMainIo {
         contentResolver.openOutputStream(destination)?.use { output ->
@@ -54,6 +55,7 @@ internal suspend fun Context.saveActivityRouteExport(
                 format = format,
                 output = output,
                 routeGapMeters = routeGapMeters,
+                endsHidden = endsHidden,
             )
         } ?: error("Unable to open export destination.")
     }
@@ -63,8 +65,9 @@ internal suspend fun Context.shareActivityRoute(
     workout: ExerciseData,
     format: ActivityRouteExportFormat,
     routeGapMeters: Int?,
+    endsHidden: Boolean = false,
 ): Result<Unit> =
-    offMainIo { createActivityRouteExportFile(workout, format, routeGapMeters) }.mapCatching { exportFile ->
+    offMainIo { createActivityRouteExportFile(workout, format, routeGapMeters, endsHidden) }.mapCatching { exportFile ->
         val uri = FileProvider.getUriForFile(
             this,
             "$packageName.fileprovider",
@@ -102,14 +105,16 @@ private fun Context.createActivityRouteExportFile(
     workout: ExerciseData,
     format: ActivityRouteExportFormat,
     routeGapMeters: Int?,
+    endsHidden: Boolean = false,
 ): File =
     File(cacheDir, RouteExportCacheDirectory)
-        .stageExport(workout.routeExportFileName(format)) { output ->
+        .stageExport(workout.routeExportFileName(format, endsHidden)) { output ->
             writeActivityRouteExport(
                 workout = workout,
                 format = format,
                 output = output,
                 routeGapMeters = routeGapMeters,
+                endsHidden = endsHidden,
             )
         }
 
@@ -118,12 +123,15 @@ internal fun writeActivityRouteExport(
     format: ActivityRouteExportFormat,
     output: OutputStream,
     routeGapMeters: Int?,
+    endsHidden: Boolean = false,
 ) {
-    val routePoints = workout.sortedRoutePointsForExport()
-    val routeBreakIndexes = routePoints.routeGapBreakIndexes(routeGapMeters)
+    val hidden = if (endsHidden) checkNotNull(workout.withoutRouteEnds()) else null
+    val exported = hidden?.workout ?: workout
+    val routePoints = exported.sortedRoutePointsForExport()
+    val routeBreakIndexes = (routePoints.routeGapBreakIndexes(routeGapMeters) + hidden?.breakIndexes.orEmpty()).distinct().sorted()
     when (format) {
-        ActivityRouteExportFormat.GPX -> writeActivityRouteGpx(workout, routePoints, output, routeBreakIndexes)
-        ActivityRouteExportFormat.KMZ -> writeActivityRouteKmz(workout, routePoints, output, routeBreakIndexes)
+        ActivityRouteExportFormat.GPX -> writeActivityRouteGpx(exported, routePoints, output, routeBreakIndexes)
+        ActivityRouteExportFormat.KMZ -> writeActivityRouteKmz(exported, routePoints, output, routeBreakIndexes)
     }
 }
 
@@ -242,19 +250,23 @@ private fun XmlSerializer.textElement(name: String, value: String) {
     endTag(null, name)
 }
 
-internal fun ExerciseData.routeExportFileName(format: ActivityRouteExportFormat): String =
-    exportFileName(extension = format.extension, fallbackName = "activity-route")
+internal fun ExerciseData.routeExportFileName(format: ActivityRouteExportFormat, endsHidden: Boolean = false): String =
+    exportFileName(extension = format.extension, fallbackName = "activity-route", endsHidden = endsHidden)
 
-/** Shared by the route and workout exports: sanitized title, start time, extension. */
-internal fun ExerciseData.exportFileName(extension: String, fallbackName: String): String {
+/**
+ * Shared by the route and workout exports: sanitized title, start time, extension. With
+ * [endsHidden] the start is the one in the file. That file also has a name of its own: an app that
+ * was given it may still read its path later, and must not find the whole route there.
+ */
+internal fun ExerciseData.exportFileName(extension: String, fallbackName: String, endsHidden: Boolean = false): String {
     val titlePart = title
         ?.takeIf { it.isNotBlank() }
         ?.sanitizeRouteFileName(fallbackName)
         ?: fallbackName
-    val timePart = startTime
+    val timePart = (if (endsHidden) checkNotNull(withoutRouteEnds()).workout.startTime else startTime)
         .atZone(ZoneId.systemDefault())
         .format(RouteExportTimeFormatter)
-    return "$titlePart-$timePart.$extension"
+    return "$titlePart-$timePart${if (endsHidden) "-ends-hidden" else ""}.$extension"
 }
 
 internal fun ExerciseData.sortedRoutePointsForExport(): List<ExerciseRoutePoint> {

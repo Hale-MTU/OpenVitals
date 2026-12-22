@@ -4454,4 +4454,6 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="workout_bulk_export_all">Todo o historial de adestramentos dispoñible</string>
     <string name="workout_bulk_export_zip">Gardar os GPX nun ZIP</string>
     <string name="workout_bulk_export_result">Gardados: %1$d · Omitidos: %2$d · Fallidos: %3$d</string>
+    <string name="workout_export_hide_ends">Agochar o inicio e o final da ruta</string>
+    <string name="workout_export_hide_ends_body">Omite todos os puntos a menos de %1$d m do inicio e do final da ruta. O ficheiro só contén o resto do adestramento.</string>
 </resources>

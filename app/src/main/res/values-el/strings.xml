@@ -3657,4 +3657,6 @@
     <string name="workout_bulk_export_all">Όλο το διαθέσιμο ιστορικό προπονήσεων</string>
     <string name="workout_bulk_export_zip">Αποθήκευση αρχείων GPX σε ZIP</string>
     <string name="workout_bulk_export_result">Αποθηκεύτηκαν: %1$d · Παραλείφθηκαν: %2$d · Απέτυχαν: %3$d</string>
+    <string name="workout_export_hide_ends">Απόκρυψη της αρχής και του τέλους της διαδρομής</string>
+    <string name="workout_export_hide_ends_body">Παραλείπει κάθε σημείο σε απόσταση έως %1$d μ. από την αρχή και το τέλος της διαδρομής. Το αρχείο περιλαμβάνει μόνο την υπόλοιπη προπόνηση.</string>
 </resources>

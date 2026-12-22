@@ -4370,4 +4370,6 @@
     <string name="workout_bulk_export_all">全部可用锻炼历史记录</string>
     <string name="workout_bulk_export_zip">将 GPX 文件保存到 ZIP</string>
     <string name="workout_bulk_export_result">已保存：%1$d · 已跳过：%2$d · 失败：%3$d</string>
+    <string name="workout_export_hide_ends">隐藏路线的起点和终点</string>
+    <string name="workout_export_hide_ends_body">去除距路线起点和终点 %1$d 米以内的所有点。文件只包含锻炼的其余部分。</string>
 </resources>

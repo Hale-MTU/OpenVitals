@@ -4426,4 +4426,6 @@
     <string name="workout_bulk_export_all">Tutto lo storico disponibile</string>
     <string name="workout_bulk_export_zip">Salva i GPX in uno ZIP</string>
     <string name="workout_bulk_export_result">Salvati: %1$d · Ignorati: %2$d · Non riusciti: %3$d</string>
+    <string name="workout_export_hide_ends">Nascondi l’inizio e la fine del percorso</string>
+    <string name="workout_export_hide_ends_body">Esclude tutti i punti entro %1$d m dall’inizio e dalla fine del percorso. Il file contiene solo il resto dell’allenamento.</string>
 </resources>

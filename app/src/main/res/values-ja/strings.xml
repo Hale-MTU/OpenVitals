@@ -4437,4 +4437,6 @@
     <string name="workout_bulk_export_all">利用可能なワークアウト履歴すべて</string>
     <string name="workout_bulk_export_zip">GPX ファイルを ZIP に保存</string>
     <string name="workout_bulk_export_result">保存: %1$d · スキップ: %2$d · 失敗: %3$d</string>
+    <string name="workout_export_hide_ends">ルートの始点と終点を隠す</string>
+    <string name="workout_export_hide_ends_body">ルートの始点と終点から %1$d m 以内の地点をすべて除きます。ファイルにはワークアウトの残りの部分だけが含まれます。</string>
 </resources>
