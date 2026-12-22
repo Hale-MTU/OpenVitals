@@ -4,11 +4,15 @@ import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import androidx.work.WorkManager
+import androidx.work.WorkRequest
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
+import io.mockk.verify
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.test.runTest
@@ -82,6 +86,21 @@ class WorkoutAutoExportTest {
         assertEquals(emptyList<String>(), cache.root.list().orEmpty().toList())
         // A restarted app shows the same.
         assertEquals(WorkoutAutoExportState("content://a", WorkoutFileFormat.GPX, WorkoutAutoExportResult.SAVED), export().state.value)
+    }
+
+    @Test fun `a saved recording is scheduled only with a folder chosen, and never fails the save`() {
+        val manager = mockk<WorkManager>(relaxed = true)
+        mockkObject(WorkManager.Companion)
+        every { WorkManager.getInstance(any()) } returns manager
+        context.exportSavedRecording("run")
+        verify(exactly = 0) { manager.enqueue(any<WorkRequest>()) }
+
+        export().chooseFolder(tree("content://a"))
+        context.exportSavedRecording("run")
+        verify(exactly = 1) { manager.enqueue(any<WorkRequest>()) }
+
+        every { WorkManager.getInstance(any()) } throws IllegalStateException()
+        context.exportSavedRecording("run")
     }
 
     @Test fun `a recording without a route and a refused folder each say so`() = runTest {

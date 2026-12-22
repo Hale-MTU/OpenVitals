@@ -85,7 +85,10 @@ internal suspend fun ActivityRepository.resumeRecordingSave(
         // Saving local extras needs neither a new write nor read access to the workout.
         if (finishExtras != null) {
             finishExtras(id, ids.drop(1))
-            if (withContext(NonCancellable + Dispatchers.IO) { store.completeFinishedSave(checkpoint.clientId) }) store.exportSaved(id)
+            // Together: leaving the screen in between would complete the save and lose its export.
+            withContext(NonCancellable + Dispatchers.IO) {
+                if (store.completeFinishedSave(checkpoint.clientId)) store.exportSaved(id)
+            }
             drafts?.clear()
             return@runCatchingCancellable ActivityEntryUiState(saveCompleted = true)
         }

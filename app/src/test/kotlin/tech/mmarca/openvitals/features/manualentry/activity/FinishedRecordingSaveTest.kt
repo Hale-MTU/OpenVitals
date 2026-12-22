@@ -127,8 +127,12 @@ class FinishedRecordingSaveTest {
         coEvery { repo.loadWorkoutForEdit("provider") } returns null
         val reopened = viewModel(ActivityRecordingDraftStore(), ActivityRecordingStore(context))
         assertTrue(reopened.uiState.first { !it.isSavingEntry }.needsSavedWorkout)
-        reopened.addEntry(units)
-        reopened.uiState.first { it.saveCompleted }
+        mockkStatic("tech.mmarca.openvitals.features.activity.WorkoutAutoExportKt") {
+            every { any<Context>().exportSavedRecording(any()) } just runs
+            reopened.addEntry(units)
+            reopened.uiState.first { it.saveCompleted }
+            verify(exactly = 1) { any<Context>().exportSavedRecording("provider") }
+        }
         coVerify(exactly = 1) { markers.setMarkersForActivity("provider", any(), listOf("saved-row")) }
         coVerify(exactly = 0) { repo.updateActivityEntry(any(), any()) }
         coVerify(exactly = 1) { repo.writeActivityEntry(any()) }

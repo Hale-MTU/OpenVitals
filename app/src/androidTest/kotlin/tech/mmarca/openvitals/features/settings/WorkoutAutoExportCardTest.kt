@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -31,6 +32,8 @@ class WorkoutAutoExportCardTest {
         }
         composeRule.onNodeWithText(string(R.string.workout_auto_export_format)).assertDoesNotExist()
         composeRule.onNodeWithText(string(R.string.workout_export_choose_folder)).assertDoesNotExist()
+        composeRule.onNode(isToggleable()).performClick()
+        assertEquals(listOf("folder"), pressed)
 
         state = WorkoutAutoExportState(
             folder = "content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FRuns",
@@ -39,6 +42,7 @@ class WorkoutAutoExportCardTest {
         composeRule.onNodeWithText(string(R.string.workout_auto_export_folder, "Runs")).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.workout_auto_export_no_route)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.workout_export_choose_folder)).performClick()
-        assertEquals(listOf("folder"), pressed)
+        composeRule.onNode(isToggleable()).performClick()
+        assertEquals(listOf("folder", "folder", "off"), pressed)
     }
 }
