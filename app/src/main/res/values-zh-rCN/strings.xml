@@ -4370,4 +4370,7 @@
     <string name="workout_bulk_export_all">全部可用锻炼历史记录</string>
     <string name="workout_bulk_export_zip">将 GPX 文件保存到 ZIP</string>
     <string name="workout_bulk_export_result">已保存：%1$d · 已跳过：%2$d · 失败：%3$d</string>
+    <string name="settings_offline_maps_original_body">您选择的文件仍在此手机上。OpenVitals 有自己的副本，不再需要它。</string>
+    <string name="settings_offline_maps_original_delete">删除原文件</string>
+    <string name="settings_offline_maps_original_failed">无法删除原文件。</string>
 </resources>

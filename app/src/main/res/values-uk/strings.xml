@@ -4476,4 +4476,7 @@
     <string name="workout_bulk_export_all">Уся доступна історія тренувань</string>
     <string name="workout_bulk_export_zip">Зберегти файли GPX у ZIP</string>
     <string name="workout_bulk_export_result">Збережено: %1$d · Пропущено: %2$d · Помилок: %3$d</string>
+    <string name="settings_offline_maps_original_body">Вибраний файл досі на цьому телефоні. OpenVitals має власну копію, і він йому не потрібен.</string>
+    <string name="settings_offline_maps_original_delete">Видалити початковий файл</string>
+    <string name="settings_offline_maps_original_failed">Не вдалося видалити початковий файл.</string>
 </resources>

@@ -4477,4 +4477,7 @@
     <string name="workout_bulk_export_all">Celá dostupná historie tréninků</string>
     <string name="workout_bulk_export_zip">Uložit soubory GPX do ZIP</string>
     <string name="workout_bulk_export_result">Uloženo: %1$d · Přeskočeno: %2$d · Selhalo: %3$d</string>
+    <string name="settings_offline_maps_original_body">Vybraný soubor je stále v tomto telefonu. OpenVitals má vlastní kopii a nepotřebuje ho.</string>
+    <string name="settings_offline_maps_original_delete">Smazat původní soubor</string>
+    <string name="settings_offline_maps_original_failed">Původní soubor nelze smazat.</string>
 </resources>

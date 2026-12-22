@@ -4383,4 +4383,7 @@
     <string name="workout_bulk_export_all">Kogu saadaval olev treeninguajalugu</string>
     <string name="workout_bulk_export_zip">Salvesta GPX-failid ZIP-i</string>
     <string name="workout_bulk_export_result">Salvestatud: %1$d · Vahele jäetud: %2$d · Nurjus: %3$d</string>
+    <string name="settings_offline_maps_original_body">Valitud fail on endiselt selles telefonis. OpenVitalsil on oma koopia ja ta ei vaja seda.</string>
+    <string name="settings_offline_maps_original_delete">Kustuta algne fail</string>
+    <string name="settings_offline_maps_original_failed">Algset faili ei saanud kustutada.</string>
 </resources>

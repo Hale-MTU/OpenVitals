@@ -4437,4 +4437,7 @@
     <string name="workout_bulk_export_all">利用可能なワークアウト履歴すべて</string>
     <string name="workout_bulk_export_zip">GPX ファイルを ZIP に保存</string>
     <string name="workout_bulk_export_result">保存: %1$d · スキップ: %2$d · 失敗: %3$d</string>
+    <string name="settings_offline_maps_original_body">選んだファイルはまだこのスマートフォンにあります。OpenVitals には専用のコピーがあるため、元のファイルは不要です。</string>
+    <string name="settings_offline_maps_original_delete">元のファイルを削除</string>
+    <string name="settings_offline_maps_original_failed">元のファイルを削除できませんでした。</string>
 </resources>

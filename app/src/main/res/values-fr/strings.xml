@@ -4429,4 +4429,7 @@
     <string name="workout_bulk_export_all">Tout l’historique de séances disponible</string>
     <string name="workout_bulk_export_zip">Enregistrer les GPX dans un ZIP</string>
     <string name="workout_bulk_export_result">Enregistrés : %1$d · Ignorés : %2$d · Échecs : %3$d</string>
+    <string name="settings_offline_maps_original_body">Le fichier choisi est toujours sur ce téléphone. OpenVitals a sa propre copie et n’en a plus besoin.</string>
+    <string name="settings_offline_maps_original_delete">Supprimer le fichier d’origine</string>
+    <string name="settings_offline_maps_original_failed">Impossible de supprimer le fichier d’origine.</string>
 </resources>

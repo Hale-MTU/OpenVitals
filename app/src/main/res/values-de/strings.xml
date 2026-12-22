@@ -4383,4 +4383,7 @@
     <string name="workout_bulk_export_all">Gesamter verfügbarer Trainingsverlauf</string>
     <string name="workout_bulk_export_zip">GPX-Dateien als ZIP speichern</string>
     <string name="workout_bulk_export_result">Gespeichert: %1$d · Übersprungen: %2$d · Fehlgeschlagen: %3$d</string>
+    <string name="settings_offline_maps_original_body">Die ausgewählte Datei ist noch auf diesem Telefon. OpenVitals hat eine eigene Kopie und braucht sie nicht.</string>
+    <string name="settings_offline_maps_original_delete">Originaldatei löschen</string>
+    <string name="settings_offline_maps_original_failed">Die Originaldatei konnte nicht gelöscht werden.</string>
 </resources>

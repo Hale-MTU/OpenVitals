@@ -1017,6 +1017,8 @@ internal fun OfflineMapsCard(
     onDeleteMap: (String) -> Unit,
     modifier: Modifier = Modifier,
     onDownloadWithOpenBridge: (() -> Unit)? = null,
+    onDeleteOriginal: (() -> Unit)? = null,
+    originalDeleteFailed: Boolean = false,
 ) {
     val context = LocalContext.current
     val offlineMapsHelpUrl = stringResource(R.string.settings_offline_maps_help_url)
@@ -1102,6 +1104,7 @@ internal fun OfflineMapsCard(
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
+            onDeleteOriginal?.let { OfflineMapOriginalOffer(originalDeleteFailed, it) }
 
             if (!error.isNullOrBlank()) {
                 Text(

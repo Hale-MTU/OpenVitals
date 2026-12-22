@@ -475,4 +475,7 @@
     <string name="settings_fit_import_folder_scanning">جارٍ البحث عن ملفات التمارين…</string>
     <string name="settings_fit_import_folder_empty">لا توجد ملفات تمارين مدعومة في هذا المجلد.</string>
     <string name="settings_fit_import_folder_truncated">تم استيراد أول %1$d ملف تمرين فقط لكبر حجم المجلد.</string>
+    <string name="settings_offline_maps_original_body">الملف الذي اخترته لا يزال على هذا الهاتف. لدى OpenVitals نسخته الخاصة ولا يحتاج إليه.</string>
+    <string name="settings_offline_maps_original_delete">حذف الملف الأصلي</string>
+    <string name="settings_offline_maps_original_failed">تعذر حذف الملف الأصلي.</string>
 </resources>

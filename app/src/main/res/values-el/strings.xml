@@ -3657,4 +3657,7 @@
     <string name="workout_bulk_export_all">Όλο το διαθέσιμο ιστορικό προπονήσεων</string>
     <string name="workout_bulk_export_zip">Αποθήκευση αρχείων GPX σε ZIP</string>
     <string name="workout_bulk_export_result">Αποθηκεύτηκαν: %1$d · Παραλείφθηκαν: %2$d · Απέτυχαν: %3$d</string>
+    <string name="settings_offline_maps_original_body">Το αρχείο που επιλέξατε είναι ακόμη σε αυτό το τηλέφωνο. Το OpenVitals έχει δικό του αντίγραφο και δεν το χρειάζεται.</string>
+    <string name="settings_offline_maps_original_delete">Διαγραφή του αρχικού αρχείου</string>
+    <string name="settings_offline_maps_original_failed">Δεν ήταν δυνατή η διαγραφή του αρχικού αρχείου.</string>
 </resources>

@@ -4454,4 +4454,7 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="workout_bulk_export_all">Todo o historial de adestramentos dispoñible</string>
     <string name="workout_bulk_export_zip">Gardar os GPX nun ZIP</string>
     <string name="workout_bulk_export_result">Gardados: %1$d · Omitidos: %2$d · Fallidos: %3$d</string>
+    <string name="settings_offline_maps_original_body">O ficheiro que escolliches segue neste teléfono. OpenVitals ten a súa propia copia e non o necesita.</string>
+    <string name="settings_offline_maps_original_delete">Eliminar o ficheiro orixinal</string>
+    <string name="settings_offline_maps_original_failed">Non se puido eliminar o ficheiro orixinal.</string>
 </resources>

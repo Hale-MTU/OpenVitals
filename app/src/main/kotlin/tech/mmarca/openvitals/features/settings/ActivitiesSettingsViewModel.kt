@@ -50,13 +50,20 @@ data class ActivitiesSettingsUiState(
     val offlineMapImportProgress: OfflineMapImportProgress? = null,
     val offlineMapImportResult: OfflineMapImportResult? = null,
     val offlineMapImportError: String? = null,
+    /** The file the last import copied is still there. See [offersOfflineMapOriginal]. */
+    val offlineMapOriginalLeft: Boolean = false,
+    val offlineMapOriginalDeleteFailed: Boolean = false,
     val elevationCorrectionEnabled: Boolean = true,
     val elevationTiles: List<ElevationTile> = emptyList(),
     val isImportingElevationTile: Boolean = false,
     val elevationTileImportResult: ElevationTile? = null,
     val elevationTileImportError: String? = null,
     val voiceCheck: VoiceCheckState = VoiceCheckState.Idle,
-)
+) {
+    /** Only while the imported map is here too: with that one deleted, the original is the last copy. */
+    val offersOfflineMapOriginal: Boolean
+        get() = offlineMapOriginalLeft && offlineMapPacks.any { it.id == offlineMapImportResult?.mapId }
+}
 
 /** Settings' Test voice button: not pressed yet, saying the sample line, or what came of it. */
 @Immutable
@@ -186,6 +193,22 @@ class ActivitiesSettingsViewModel @Inject constructor(
         }
     }
 
+    /** The map was copied into the app; the file it came from only takes up space. */
+    fun deleteOfflineMapOriginal() {
+        val result = _uiState.value.offlineMapImportResult?.takeIf { _uiState.value.offersOfflineMapOriginal } ?: return
+        // Withdrawn at once, so a second tap does not find the file gone and call that a failure.
+        _uiState.value = _uiState.value.copy(offlineMapOriginalLeft = false, offlineMapOriginalDeleteFailed = false)
+        viewModelScope.launch {
+            val deleted = offlineMapImportWorkController.deleteOriginal(result)
+            if (deleted) return@launch
+            // Still there: a file the user removed meanwhile is no failure. Another import may have started too.
+            val left = offlineMapImportWorkController.hasOriginal(result)
+            if (left && _uiState.value.offlineMapImportResult == result) {
+                _uiState.value = _uiState.value.copy(offlineMapOriginalLeft = true, offlineMapOriginalDeleteFailed = true)
+            }
+        }
+    }
+
     fun selectOfflineMapFormat(format: OfflineMapPackFormat?) {
         offlineMapRepository.setActiveFormat(format)
         val libraryState = offlineMapRepository.state.value
@@ -196,6 +219,10 @@ class ActivitiesSettingsViewModel @Inject constructor(
     }
 
     fun deleteOfflineMap(id: String) {
+        // At once, not when the map is gone from the library: until then its original could still be deleted too.
+        if (id == _uiState.value.offlineMapImportResult?.mapId) {
+            _uiState.value = _uiState.value.copy(offlineMapOriginalLeft = false)
+        }
         viewModelScope.launch {
             runCatching { offlineMapRepository.deleteMap(id) }
                 .onFailure { error ->
@@ -294,6 +321,7 @@ class ActivitiesSettingsViewModel @Inject constructor(
                     }
                     WorkInfo.State.SUCCEEDED -> {
                         val result = offlineMapImportWorkController.resultFor(workInfo)
+                        val originalLeft = result != null && offlineMapImportWorkController.hasOriginal(result)
                         offlineMapRepository.refresh()
                         Log.d(TAG, "Offline map import completed mapId=${result?.mapId.orEmpty()}")
                         _uiState.value = _uiState.value.copy(
@@ -301,6 +329,8 @@ class ActivitiesSettingsViewModel @Inject constructor(
                             offlineMapImportProgress = null,
                             offlineMapImportResult = result,
                             offlineMapImportError = null,
+                            offlineMapOriginalLeft = originalLeft,
+                            offlineMapOriginalDeleteFailed = false,
                         )
                     }
                     WorkInfo.State.FAILED -> {

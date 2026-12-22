@@ -69,6 +69,8 @@ data class OfflineMapImportResult(
     val displayName: String,
     val sizeBytes: Long,
     val format: OfflineMapPackFormat = OfflineMapPackFormat.PMTILES,
+    /** The file the user picked. Null for a map another app handed over: that one is deleted already. */
+    val source: String? = null,
 )
 
 internal val OfflineMapImportPhase.labelRes: Int

@@ -440,4 +440,7 @@
     <string name="settings_fit_import_folder_scanning">חיפוש קובצי אימונים…</string>
     <string name="settings_fit_import_folder_empty">בתיקייה אין קובצי אימונים נתמכים.</string>
     <string name="settings_fit_import_folder_truncated">התיקייה גדולה. רק %1$d קובצי האימונים הראשונים יובאו.</string>
+    <string name="settings_offline_maps_original_body">הקובץ שבחרת עדיין נמצא בטלפון הזה. ל־OpenVitals יש עותק משלו והוא לא זקוק לו.</string>
+    <string name="settings_offline_maps_original_delete">מחיקת הקובץ המקורי</string>
+    <string name="settings_offline_maps_original_failed">לא ניתן למחוק את הקובץ המקורי.</string>
 </resources>

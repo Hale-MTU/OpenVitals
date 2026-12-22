@@ -4380,4 +4380,7 @@
     <string name="workout_bulk_export_all">Alle beschikbare trainingen</string>
     <string name="workout_bulk_export_zip">GPX-bestanden opslaan als ZIP</string>
     <string name="workout_bulk_export_result">Opgeslagen: %1$d · Overgeslagen: %2$d · Mislukt: %3$d</string>
+    <string name="settings_offline_maps_original_body">Het gekozen bestand staat nog op deze telefoon. OpenVitals heeft een eigen kopie en heeft het niet nodig.</string>
+    <string name="settings_offline_maps_original_delete">Oorspronkelijk bestand verwijderen</string>
+    <string name="settings_offline_maps_original_failed">Het oorspronkelijke bestand kon niet worden verwijderd.</string>
 </resources>
