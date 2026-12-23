@@ -2375,6 +2375,12 @@
     <string name="activity_workout_export_failed">Impossibile salvare il file dell\'allenamento.</string>
     <string name="activity_workout_share_chooser_title">Condividi allenamento con</string>
     <string name="activity_workout_share_failed">Impossibile condividere il file dell\'allenamento.</string>
+    <string name="activity_trim_action">Taglia l\'inizio o la fine</string>
+    <string name="activity_trim_body">Salva o condivide solo la parte tra l\'inizio e la fine che scegli. L\'allenamento non cambia. Passi, calorie, piani e note sono esclusi, perché descrivono l\'intero allenamento.</string>
+    <string name="activity_trim_start">Inizio</string>
+    <string name="activity_trim_end">Fine</string>
+    <string name="activity_trim_earlier">%1$s: %2$d s prima</string>
+    <string name="activity_trim_later">%1$s: %2$d s dopo</string>
     <string name="activity_splits_laps_title">Giri</string>
     <string name="activity_splits_laps_body">Registrati dal dispositivo o dall\'app che ha salvato questa attività.</string>
     <string name="activity_splits_derived_title">Suddivisioni · ogni %1$s</string>

@@ -265,6 +265,12 @@
     <string name="activity_workout_export_failed">无法保存锻炼文件。</string>
     <string name="activity_workout_share_chooser_title">分享锻炼</string>
     <string name="activity_workout_share_failed">无法分享锻炼文件。</string>
+    <string name="activity_trim_action">裁剪开头或结尾</string>
+    <string name="activity_trim_body">仅保存或分享所选开始与结束之间的部分。锻炼本身不会改变。步数、卡路里、楼层和备注描述的是整个锻炼，因此不包含在内。</string>
+    <string name="activity_trim_start">开始</string>
+    <string name="activity_trim_end">结束</string>
+    <string name="activity_trim_earlier">%1$s：提前 %2$d 秒</string>
+    <string name="activity_trim_later">%1$s：推后 %2$d 秒</string>
     <string name="activity_splits_laps_title">圈数</string>
     <string name="activity_splits_laps_body">由保存此活动的设备或应用记录。</string>
     <string name="activity_splits_derived_title">分段 · 每 %1$s</string>

@@ -264,6 +264,12 @@
     <string name="activity_workout_export_failed">Não foi possível guardar o ficheiro do treino.</string>
     <string name="activity_workout_share_chooser_title">Partilhar treino com</string>
     <string name="activity_workout_share_failed">Não foi possível partilhar o ficheiro do treino.</string>
+    <string name="activity_trim_action">Cortar o início ou o fim</string>
+    <string name="activity_trim_body">Guarda ou partilha apenas a parte entre o início e o fim que escolher. O treino em si não muda. Os passos, as calorias, os andares e as notas ficam de fora, porque descrevem o treino completo.</string>
+    <string name="activity_trim_start">Início</string>
+    <string name="activity_trim_end">Fim</string>
+    <string name="activity_trim_earlier">%1$s: %2$d s antes</string>
+    <string name="activity_trim_later">%1$s: %2$d s depois</string>
     <string name="activity_splits_laps_title">Voltas</string>
     <string name="activity_splits_laps_body">Registadas pelo dispositivo ou aplicação que guardou esta atividade.</string>
     <string name="activity_splits_derived_title">Parciais · a cada %1$s</string>
