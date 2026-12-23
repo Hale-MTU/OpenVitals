@@ -63,6 +63,7 @@ import tech.mmarca.openvitals.ui.theme.CaloriesColor
 import tech.mmarca.openvitals.ui.theme.DistanceColor
 import tech.mmarca.openvitals.ui.theme.ElevationColor
 import tech.mmarca.openvitals.ui.theme.FloorsColor
+import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.StepsColor
 import tech.mmarca.openvitals.ui.theme.WheelchairPushesColor
 import tech.mmarca.openvitals.ui.theme.accentTextColor
@@ -369,7 +370,8 @@ internal fun <T> ActivityDailyEntriesContent(
     PaginatedEntryList(
         title = entryListTitle(titleDate, dateTimeFormatterProvider),
         entries = sortedEntries,
-        modifier = modifier.then(activityMetricModifier()),
+        // The list brings its own gutter.
+        modifier = modifier.padding(vertical = Spacing.sm),
     ) { entry, rowModifier ->
         ActivityDailyEntryRow(
             date = date(entry),

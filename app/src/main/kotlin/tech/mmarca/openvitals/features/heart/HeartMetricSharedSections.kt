@@ -198,7 +198,7 @@ internal fun BloodPressureContextCardContent(
         ?.let { bloodPressureInterpretation(it.systolicMmHg, it.diastolicMmHg, guideline) }
         ?: return
     Column(modifier = metricModifier()) {
-        SectionHeader(stringResource(R.string.section_metric_context))
+        SectionHeader(stringResource(R.string.section_metric_context), insideGutter = true)
         val status = bloodPressureCategoryText(interpretation.category)
         MetricInterpretationCard(
             title = stringResource(R.string.interpretation_bp_title),
@@ -274,7 +274,7 @@ internal fun VitalContextCardContent(
     accentColor: Color,
 ) {
     Column(modifier = metricModifier()) {
-        SectionHeader(stringResource(R.string.section_metric_context))
+        SectionHeader(stringResource(R.string.section_metric_context), insideGutter = true)
         MetricInterpretationCard(
             title = stringResource(R.string.interpretation_vital_title),
             status = vitalContextStatusText(interpretation.status),
@@ -586,7 +586,7 @@ internal fun BloodPressureStatisticsContent(
     val averageDiastolic = stats.averageDiastolic
     val highestEntry = stats.highest
     Column(modifier = metricModifier()) {
-        SectionHeader(stringResource(R.string.section_statistics))
+        SectionHeader(stringResource(R.string.section_statistics), insideGutter = true)
         val latest: BloodPressureEntry? = stats.latest
         val average = unitFormatter.bloodPressure(
             averageSystolic.roundToInt(),
@@ -1068,7 +1068,7 @@ internal fun HeartNumericStatisticsContent(
     baselineValues: List<BaselineValue> = emptyList(),
 ) {
     Column(modifier = metricModifier()) {
-        SectionHeader(stringResource(R.string.section_statistics))
+        SectionHeader(stringResource(R.string.section_statistics), insideGutter = true)
         InsightStatGrid(
             stats = listOf(
                 InsightStat(

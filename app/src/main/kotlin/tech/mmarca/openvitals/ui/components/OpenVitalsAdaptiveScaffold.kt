@@ -20,6 +20,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -48,6 +50,9 @@ data class ChartSemanticsSummary(
     val contentDescription: String =
         listOfNotNull(label, value, trend).joinToString(separator = ". ")
 }
+
+/** Whether a floating button lies over the content, so a list can end clear of it. */
+val LocalHasFloatingAction = compositionLocalOf { false }
 
 @OptIn(ExperimentalMaterial3Api::class)
 /** 56dp, matching the shipped app; Compose's 64dp default sat content 8dp low. */
@@ -168,8 +173,11 @@ fun OpenVitalsAdaptiveScaffold(
                     )
                 }
             },
-            content = content,
-        )
+        ) { padding ->
+            CompositionLocalProvider(LocalHasFloatingAction provides (action != null)) {
+                content(padding)
+            }
+        }
     }
     scaffoldContent()
 }

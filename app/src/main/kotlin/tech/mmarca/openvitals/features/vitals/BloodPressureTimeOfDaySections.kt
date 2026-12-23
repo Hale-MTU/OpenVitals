@@ -75,7 +75,7 @@ internal fun BloodPressureTimeOfDayCard(
     if (averages.isEmpty()) return
     val bpm = stringResource(R.string.unit_bpm)
     Column(modifier = metricModifier()) {
-        SectionHeader(stringResource(R.string.settings_bp_windows_title))
+        SectionHeader(stringResource(R.string.settings_bp_windows_title), insideGutter = true)
         InsightStatGrid(
             stats = averages.map { average ->
                 val reading = unitFormatter.bloodPressure(

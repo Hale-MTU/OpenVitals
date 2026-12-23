@@ -296,6 +296,7 @@ internal fun HeartRateThresholdChecksContent(
         SectionHeader(
             text = stringResource(R.string.heart_rate_health_checks_title),
             modifier = Modifier.padding(top = 8.dp),
+            insideGutter = true,
         )
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),

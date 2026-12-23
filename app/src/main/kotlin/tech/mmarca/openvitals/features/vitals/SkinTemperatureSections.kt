@@ -138,7 +138,7 @@ internal fun SkinTemperatureStatisticsContent(
     val previousAverage = previousEntries.mapNotNull { it.averageDeltaCelsius }.averageOrNull()
 
     Column(modifier = metricModifier()) {
-        SectionHeader(stringResource(R.string.skin_temperature_variation_title))
+        SectionHeader(stringResource(R.string.skin_temperature_variation_title), insideGutter = true)
         Text(
             text = stringResource(R.string.skin_temperature_variation_caption),
             style = MaterialTheme.typography.bodySmall,

@@ -16,7 +16,6 @@ import tech.mmarca.healthcalculations.model.HeartRateThresholds
 import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.features.bodyenergy.BodyEnergyCalibrationCard
-import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 
 /**
@@ -63,7 +62,6 @@ private fun LazyListScope.recoverySettingsCards(
     onResetBodyEnergyPersonalTuning: () -> Unit,
     onResetDerivedMetrics: () -> Unit,
 ) {
-    item { SectionHeader(stringResource(SettingsSection.RECOVERY.titleRes)) }
     item {
         SleepHourStepperCard(
             title = stringResource(R.string.settings_sleep_night_start_title),

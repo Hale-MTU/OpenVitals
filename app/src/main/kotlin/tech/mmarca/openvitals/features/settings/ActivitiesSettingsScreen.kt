@@ -11,7 +11,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 
 /** Activities: recording, the step-distance backfill, offline maps and elevation tiles. */
@@ -49,7 +48,6 @@ private fun LazyListScope.activitiesSettingsCards(
     onImportElevationTile: () -> Unit,
     onDownloadWithOpenBridge: (() -> Unit)?,
 ) {
-    item { SectionHeader(stringResource(SettingsSection.ACTIVITIES.titleRes)) }
     item {
         FavoriteActivityCard(
             selectedExerciseType = state.favoriteActivityExerciseType,

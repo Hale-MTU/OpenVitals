@@ -19,7 +19,6 @@ import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.features.cycle.CycleJournalExport
 import tech.mmarca.openvitals.features.manualentry.activity.routeimport.readBytesBounded
 import tech.mmarca.openvitals.ui.components.ReminderLinkRow
-import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 
 /** Cycle: the declared contexts, the age band, the pill scheme, and what the estimates are. The reminders are set in Settings → Reminders. */
@@ -61,7 +60,6 @@ fun CycleSettingsScreen(
 
     val gutter = Modifier.padding(horizontal = LayoutMetrics.screenGutter)
     SettingsSectionList {
-        item { SectionHeader(stringResource(SettingsSection.CYCLE.titleRes)) }
         item {
             CycleContextsCard(
                 profile = state.profile,

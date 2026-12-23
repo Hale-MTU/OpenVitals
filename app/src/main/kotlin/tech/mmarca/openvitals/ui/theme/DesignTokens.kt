@@ -83,5 +83,8 @@ object LayoutMetrics {
     val metricTileGap: Dp = 8.dp
     val actionRowHeight: Dp = 48.dp
     val iconSurfaceSize: Dp = 52.dp
+
+    /** What a list leaves under its last item for a floating button and the margins around it. */
+    val floatingActionRoom: Dp = 88.dp
     val minTouchTarget: Dp = 48.dp
 }
