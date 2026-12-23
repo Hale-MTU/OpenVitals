@@ -1,5 +1,9 @@
 package tech.mmarca.openvitals.features.activity
 
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -11,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import java.time.Instant
+import kotlin.math.roundToInt
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -56,6 +61,30 @@ class WorkoutTrimExportTest {
         composeRule.runOnIdle { assertTrue(closed) }
     }
 
+    /** The ends start by the screen's edges, where a drag is Android's Back gesture and would close Trim. */
+    @Test
+    fun draggingAnEndIsNotTheBackGesture() {
+        open()
+        val handles = composeRule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
+        handles.assertCountEquals(2)
+        handles[0].performScrollTo()
+        composeRule.waitForIdle()
+
+        handles.fetchSemanticsNodes().forEach { handle ->
+            val view = (handle.root as ViewRootForTest).view
+            val center = handle.boundsInRoot.center
+            val reach = FINGER_REACH_DP * view.resources.displayMetrics.density
+            val excluded = view.systemGestureExclusionRects
+            assertTrue(
+                "No room beside the handle at $center in $excluded",
+                excluded.any { rect ->
+                    center.y.roundToInt() in rect.top..rect.bottom &&
+                        rect.left <= center.x - reach && rect.right >= center.x + reach
+                },
+            )
+        }
+    }
+
     private fun open(onClose: () -> Unit = {}) {
         composeRule.setContent {
             OpenVitalsTheme {
@@ -92,6 +121,8 @@ class WorkoutTrimExportTest {
     )
 
     private companion object {
+        /** How far to the side of a handle a finger aimed at it may land. */
+        const val FINGER_REACH_DP = 12
         val START: Instant = Instant.parse("2026-07-10T08:00:00Z")
     }
 }
