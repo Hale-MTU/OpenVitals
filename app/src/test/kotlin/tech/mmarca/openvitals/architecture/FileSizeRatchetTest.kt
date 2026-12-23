@@ -80,7 +80,6 @@ class FileSizeRatchetTest {
             "ui/charts/MetricLineChart.kt" to 950,
             "features/reports/pdf/ReportPdfWriter.kt" to 950,
             "features/manualentry/activity/recording/ActivityRecordingDashboard.kt" to 1000,
-            "features/body/BodyMetricSharedSections.kt" to 900,
             "features/homewidgets/HomeReadinessWidgets.kt" to 950,
             "features/activity/maps/OfflineRouteMap.kt" to 900,
             "features/vitals/HeartVitalsOverviewScreen.kt" to 850,

@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import tech.mmarca.healthcalculations.insights.DataValueKind
-import tech.mmarca.healthcalculations.insights.periodComparison
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
@@ -121,7 +120,7 @@ private fun LazyListScope.ffmiReadingsContent(
             },
             statistics = {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    FfmiStatisticsContent(state, latest, period, unitFormatter)
+                    FfmiStatisticsContent(state, period, unitFormatter)
                     FfmiContextCardContent(state, unitFormatter)
                 }
             },
@@ -141,27 +140,19 @@ private fun LazyListScope.ffmiReadingsContent(
 @Composable
 private fun FfmiStatisticsContent(
     state: BodyUiState,
-    latest: FfmiReading,
     period: DatePeriod,
     unitFormatter: UnitFormatter,
 ) {
-    val values = state.display.ffmiReadings.map { it.adjustedFfmi }
+    val statistics = bodyPeriodStatistics(state.display.ffmiReadings, { it.time }, { it.adjustedFfmi }) ?: return
     BodyNumericStatisticsContent(
-        latest = ffmiDisplay(latest.adjustedFfmi, unitFormatter),
-        average = ffmiDisplay(values.average(), unitFormatter),
-        low = ffmiDisplay(values.min(), unitFormatter),
-        high = ffmiDisplay(values.max(), unitFormatter),
-        readings = values.size,
-        comparison = state.display.previousFfmiReadings.lastOrNull()?.let { previous ->
-            periodComparison(currentValue = latest.adjustedFfmi, previousValue = previous.adjustedFfmi)
-        },
+        statistics = statistics,
+        previousLatest = state.display.previousFfmiReadings.lastOrNull()?.adjustedFfmi,
         selectedRange = state.selectedRange,
-        comparisonValueFormatter = { ffmiDisplay(it, unitFormatter) },
+        format = { ffmiDisplay(it, unitFormatter) },
         icon = Icons.Outlined.FitnessCenter,
         accentColor = BodyFatColor,
         unitFormatter = unitFormatter,
         period = period,
-        baselineCurrentValue = latest.adjustedFfmi,
         baselineValues = state.display.baselineFfmiReadings.map { it.ffmiBaselineValue() },
     )
 }
