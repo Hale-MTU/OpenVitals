@@ -2,6 +2,7 @@ package tech.mmarca.openvitals.features.activity
 
 import android.content.Context
 import android.net.Uri
+import androidx.health.connect.client.records.ExerciseSegment
 import io.mockk.every
 import io.mockk.mockk
 import java.io.ByteArrayOutputStream
@@ -25,8 +26,10 @@ import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseRouteData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
+import tech.mmarca.healthcalculations.model.ExerciseSegmentData
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.SpeedSample
+import tech.mmarca.openvitals.core.fit.FitDecoder
 import tech.mmarca.openvitals.domain.model.PowerSample
 import tech.mmarca.openvitals.features.manualentry.activity.routeimport.FitRouteParser
 
@@ -152,6 +155,37 @@ class RouteEndPrivacyTest {
         assertTrue("${parsed.distanceMeters} m", abs(parsed.distanceMeters - 222.4) < 1)
     }
 
+    @Test fun `the FIT timer stands still in a pause and in a hidden stretch, and a pause there is not told`() {
+        // Home again between the points at 2 and at 5 minutes. Paused before the first point left, at home, and on the way.
+        val original = workout(0.0, 0.008, 0.009, 0.001, 0.0, 0.011, 0.012, 0.013, 0.014, 0.030)
+            .copy(segments = listOf(pause(10, 30), pause(170, 250), pause(360, 420)))
+        val output = ByteArrayOutputStream()
+        writeActivityWorkoutExport(original, ActivityWorkoutSeries(), ActivityWorkoutExportFormat.FIT_WITH_ROUTE, output, endsHidden = true)
+
+        val messages = FitDecoder.readFile(output.toByteArray(), 0).messages
+
+        val timer = messages.filter { it.globalMessageNumber == FitEvent }
+            .map { Instant.parse("1989-12-31T00:00:00Z").plusSeconds(it.timestamp!!).epochSecond - start.epochSecond }
+        assertEquals(listOf(60L, 120L, 300L, 360L, 420L, 480L), timer)
+        val session = messages.single { it.globalMessageNumber == FitSession }
+        assertEquals(420_000L, session.values[FitTotalElapsedTime])
+        assertEquals(180_000L, session.values[FitTotalTimerTime])
+        // 111 m in each minute the timer ran, as the records add up to.
+        val meters = session.values.getValue(FitTotalDistance) / 100.0
+        assertTrue("$meters m", abs(meters - 333.6) < 1)
+        assertEquals(meters, messages.last { it.globalMessageNumber == FitRecord }.values.getValue(FitRecordDistance) / 100.0, 0.01)
+    }
+
+    @Test fun `a pause that begins or ends in a hidden stretch gives no time inside it`() {
+        fun pausesLeft(vararg pauses: ExerciseSegmentData) =
+            checkNotNull(workout(0.0, 0.008, 0.009, 0.001, 0.0, 0.011, 0.012, 0.030).copy(segments = pauses.toList()).withoutRouteEnds())
+                .workout.segments
+
+        assertEquals(listOf(pause(120, 300)), pausesLeft())
+        assertEquals(listOf(pause(90, 300)), pausesLeft(pause(90, 200)))
+        assertEquals(listOf(pause(120, 330)), pausesLeft(pause(200, 330)))
+    }
+
     @Test fun `saving over a longer file leaves nothing of it`() = runTest {
         val destination = mockk<Uri>()
         val context = mockk<Context>()
@@ -181,6 +215,9 @@ class RouteEndPrivacyTest {
         )
     }
 
+    private fun pause(from: Long, until: Long) =
+        ExerciseSegmentData(start.plusSeconds(from), start.plusSeconds(until), ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE, repetitions = 0)
+
     private fun workout(vararg longitudes: Double, latitude: Double = 0.0) = ExerciseData(
         id = "run",
         title = "Morning run",
@@ -201,4 +238,14 @@ class RouteEndPrivacyTest {
             )
         },
     )
+
+    private companion object {
+        const val FitSession = 18
+        const val FitRecord = 20
+        const val FitEvent = 21
+        const val FitRecordDistance = 5
+        const val FitTotalElapsedTime = 7
+        const val FitTotalTimerTime = 8
+        const val FitTotalDistance = 9
+    }
 }
