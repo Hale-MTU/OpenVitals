@@ -706,10 +706,7 @@ internal fun WorkoutCard(
                     modifier = Modifier.weight(1f),
                 )
                 if (onEdit != null) {
-                OpenVitalsIconButton(
-                    onClick = onEdit,
-                    modifier = Modifier.size(36.dp),
-                ) {
+                    OpenVitalsIconButton(onClick = onEdit) {
                         Icon(
                             imageVector = Icons.Outlined.Edit,
                             contentDescription = stringResource(R.string.cd_edit_entry),

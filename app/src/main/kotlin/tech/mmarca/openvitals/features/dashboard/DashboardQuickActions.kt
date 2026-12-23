@@ -27,6 +27,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsIconButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsIconSurfaceButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsTonalButton
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 
 @Composable
 internal fun DashboardQuickActions(
@@ -88,7 +89,7 @@ internal fun DashboardQuickActions(
                 onClick = onToggleDashboardEdit,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(44.dp),
+                modifier = Modifier.size(LayoutMetrics.minTouchTarget),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Check,
@@ -97,10 +98,7 @@ internal fun DashboardQuickActions(
                 )
             }
         } else {
-            OpenVitalsIconButton(
-                onClick = onToggleDashboardEdit,
-                modifier = Modifier.size(44.dp),
-            ) {
+            OpenVitalsIconButton(onClick = onToggleDashboardEdit) {
                 Icon(
                     imageVector = Icons.Outlined.Edit,
                     contentDescription = stringResource(R.string.cd_edit_dashboard),

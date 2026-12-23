@@ -136,6 +136,7 @@ import tech.mmarca.openvitals.ui.theme.ElevationColor
 import tech.mmarca.openvitals.ui.theme.FloorsColor
 import tech.mmarca.openvitals.ui.theme.HeartColor
 import tech.mmarca.openvitals.ui.theme.HydrationColor
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.MindfulnessColor
 import tech.mmarca.openvitals.ui.theme.NutritionColor
 import tech.mmarca.openvitals.ui.theme.SleepColor
@@ -695,7 +696,6 @@ internal fun MutableList<DashboardWidgetSpec>.addWeeklyCardioLoadMetric(
 }
 
 /** The sync action: a spinner while the sync runs, since the tile is where the user sees it. */
-private val WatchSyncButtonSize = 32.dp
 private val WatchSyncGlyphSize = 18.dp
 private val WatchSyncSpinnerSize = 20.dp
 private val WatchSyncSpinnerStroke = 2.dp
@@ -712,7 +712,7 @@ private fun WatchSyncButton(isSyncing: Boolean, onClick: (() -> Unit)?) {
     IconButton(
         onClick = { onClick?.invoke() },
         enabled = onClick != null,
-        modifier = Modifier.size(WatchSyncButtonSize),
+        modifier = Modifier.size(LayoutMetrics.minTouchTarget),
     ) {
         Icon(
             imageVector = Icons.Outlined.Sync,

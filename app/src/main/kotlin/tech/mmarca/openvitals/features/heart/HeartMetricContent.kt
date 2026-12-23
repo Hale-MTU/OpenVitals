@@ -373,20 +373,14 @@ internal fun HeartRateThresholdCheckCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
             ) {
-                OpenVitalsIconButton(
-                    onClick = onDecreaseThreshold,
-                    modifier = Modifier.size(36.dp),
-                ) {
+                OpenVitalsIconButton(onClick = onDecreaseThreshold) {
                     Icon(
                         imageVector = Icons.Outlined.Remove,
                         contentDescription = stringResource(R.string.cd_decrease_hr_threshold),
                         modifier = Modifier.size(18.dp),
                     )
                 }
-                OpenVitalsIconButton(
-                    onClick = onIncreaseThreshold,
-                    modifier = Modifier.size(36.dp),
-                ) {
+                OpenVitalsIconButton(onClick = onIncreaseThreshold) {
                     Icon(
                         imageVector = Icons.Outlined.Add,
                         contentDescription = stringResource(R.string.cd_increase_hr_threshold),
