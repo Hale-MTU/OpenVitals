@@ -30,6 +30,7 @@ import tech.mmarca.healthcalculations.insights.caffeineDrinkProfile
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
+import tech.mmarca.openvitals.ui.components.AxisLabelRow
 import tech.mmarca.openvitals.ui.components.ChartTokens
 import tech.mmarca.openvitals.ui.components.ChartXAxisWithYAxis
 import tech.mmarca.openvitals.ui.components.ChartZoom
@@ -233,7 +234,7 @@ private fun CaffeineDrinkCurveCard(
                         accentColor = accentColor,
                         chartHeight = ChartTokens.heightDay,
                         valueFormatter = { drinkMg(it, unitFormatter) },
-                        lineStrokeWidth = 3.dp,
+                        lineStrokeWidth = ChartTokens.lineStroke,
                         drawPoints = false,
                         viewport = zoom.viewport,
                         multiTouch = zoom.multiTouch,
@@ -250,18 +251,10 @@ private fun CaffeineDrinkCurveCard(
                     // The x axis: a fade with no hours under it says nothing.
                     ChartXAxisWithYAxis {
                         val edges = timeAxisInstantsFor(start, end, zoom.viewport)
-                        Row(
-                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            edges.forEach { at ->
-                                Text(
-                                    text = timeFormatter.format(at.atZone(zone)),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
+                        AxisLabelRow(
+                            labels = edges.map { at -> timeFormatter.format(at.atZone(zone)) },
+                            style = MaterialTheme.typography.bodySmall,
+                        )
                     }
                 }
             }

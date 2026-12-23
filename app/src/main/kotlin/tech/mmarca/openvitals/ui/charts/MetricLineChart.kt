@@ -1,19 +1,14 @@
 package tech.mmarca.openvitals.ui.components
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +29,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tech.mmarca.healthcalculations.model.DatePeriod
@@ -96,8 +90,8 @@ fun MetricLinePlot(
     valueFormatter: (Double) -> String,
     modifier: Modifier = Modifier,
     canvasModifier: Modifier = Modifier,
-    lineStrokeWidth: Dp = 2.dp,
-    pointRadius: Dp = 3.5.dp,
+    lineStrokeWidth: Dp = ChartTokens.traceStroke,
+    pointRadius: Dp = ChartTokens.pointRadius,
     drawPoints: Boolean = true,
     guides: List<ChartGuideLine> = emptyList(),
     markers: List<ChartMarker> = emptyList(),
@@ -107,6 +101,8 @@ fun MetricLinePlot(
     scrubLabel: ((MetricLinePlotPoint) -> Pair<String, String?>)? = null,
     /** Spoken before the shape of the series: the metric's name. Null speaks the shape alone. */
     title: String? = null,
+    /** The gutter of the y labels. An hour row under the plot takes the same one. */
+    axisWidth: Dp = chartYAxisWidth(),
     onScrub: ((Int?) -> Unit)? = null,
 ) {
     // A flat series would divide by zero when normalizing.
@@ -150,6 +146,7 @@ fun MetricLinePlot(
             valueFormatter = valueFormatter,
         ),
         chartHeight = chartHeight,
+        axisWidth = axisWidth,
         modifier = if (spoken != null) modifier.chartSemantics(spoken) else modifier,
     ) {
         ChartScrubber(
@@ -204,8 +201,8 @@ fun <T> DayTimelineLinePlot(
     value: (T) -> Double,
     modifier: Modifier = Modifier,
     chartHeight: Dp = ChartTokens.heightDay,
-    lineStrokeWidth: Dp = 2.dp,
-    pointRadius: Dp = 3.5.dp,
+    lineStrokeWidth: Dp = ChartTokens.traceStroke,
+    pointRadius: Dp = ChartTokens.pointRadius,
     drawPoints: Boolean = true,
     zoomKey: Any? = null,
     guides: List<ChartGuideLine> = emptyList(),
@@ -243,6 +240,8 @@ fun <T> DayTimelineLinePlot(
     }
     val dayMillis = Duration.between(dayStart, dayEnd).toMillis().coerceAtLeast(1L)
 
+    val axisWidth = chartYAxisWidth(chartYAxisLabels(minValue, maxValue, valueFormatter))
+
     // Plot and hour row share the one viewport.
     ChartZoom(zoomKey, samples, aggregationMode, modifier = modifier) { zoom ->
         Column {
@@ -262,6 +261,7 @@ fun <T> DayTimelineLinePlot(
                 viewport = zoom.viewport,
                 multiTouch = zoom.multiTouch,
                 title = title,
+                axisWidth = axisWidth,
                 scrubLabel = { point ->
                     val at = dayStart.plusMillis(
                         (point.xFraction.coerceIn(0f, 1f) * dayMillis).toLong(),
@@ -270,7 +270,7 @@ fun <T> DayTimelineLinePlot(
                 },
             )
             Spacer(Modifier.height(8.dp))
-            ChartXAxisWithYAxis {
+            ChartXAxisWithYAxis(axisWidth = axisWidth) {
                 DayAxisLabels(viewport = zoom.viewport)
             }
         }
@@ -457,13 +457,16 @@ fun MetricLineChart(
                 }
 
                 Column {
+                    val axisLabels = chartYAxisLabels(
+                        minValue = axisMin,
+                        maxValue = axisMax,
+                        valueFormatter = valueFormatter,
+                    )
+                    val axisWidth = chartYAxisWidth(axisLabels)
                     YAxisChartSlot(
-                        labels = chartYAxisLabels(
-                            minValue = axisMin,
-                            maxValue = axisMax,
-                            valueFormatter = valueFormatter,
-                        ),
+                        labels = axisLabels,
                         chartHeight = chartHeight,
+                        axisWidth = axisWidth,
                     ) {
                         Box {
                             Canvas(modifier = Modifier.fillMaxSize().then(chartTapModifier)) {
@@ -511,12 +514,12 @@ fun MetricLineChart(
                     Spacer(Modifier.height(8.dp))
                     if (selectedRange == TimeRange.DAY) {
                         // Inside the zoom, sharing its viewport.
-                        ChartXAxisWithYAxis {
+                        ChartXAxisWithYAxis(axisWidth = axisWidth) {
                             DayAxisLabels(viewport = viewport)
                         }
                     } else {
                         // Same viewport as the plot, so dates stay over their slots.
-                        ChartXAxisWithYAxis {
+                        ChartXAxisWithYAxis(axisWidth = axisWidth) {
                             PeriodChartXAxis(
                                 dates = labelDates,
                                 selectedRange = selectedRange,
@@ -805,37 +808,6 @@ internal fun DrawScope.drawPlotBand(
         close()
     }
     drawPath(ribbon, accentColor.copy(alpha = 0.16f))
-}
-
-@Composable
-private fun MetricLineLegend(series: List<MetricLineSeries>) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        series.forEach { item ->
-            item.label?.let { label ->
-                Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .padding(top = 5.dp)
-                            .size(8.dp)
-                            .background(item.color, shape = CircleShape),
-                    )
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-    }
 }
 
 /** What [MetricLineChart] draws, worked out once per data change. Null when there is nothing to draw. */

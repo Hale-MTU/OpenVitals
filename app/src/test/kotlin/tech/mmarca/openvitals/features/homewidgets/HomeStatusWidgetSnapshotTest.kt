@@ -145,7 +145,7 @@ class HomeStatusWidgetSnapshotTest {
             listOf(
                 context.getString(R.string.body_energy_timeline_start) to "70",
                 context.getString(R.string.body_energy_timeline_charged) to "+30",
-                context.getString(R.string.body_energy_timeline_drained) to "-12",
+                context.getString(R.string.body_energy_timeline_drained) to "−12",
             ),
             snapshot.rows.map { row -> row.label to row.value },
         )

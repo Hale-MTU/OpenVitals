@@ -97,7 +97,7 @@ internal fun IntradayActivityChartCard(
                             accentColor = accentColor,
                             chartHeight = ChartTokens.heightDay,
                             valueFormatter = yAxisValueFormatter,
-                            lineStrokeWidth = 3.dp,
+                            lineStrokeWidth = ChartTokens.lineStroke,
                             drawPoints = false,
                             viewport = zoom.viewport,
                             multiTouch = zoom.multiTouch,

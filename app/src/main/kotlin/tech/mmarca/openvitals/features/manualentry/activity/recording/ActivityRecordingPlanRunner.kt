@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -193,7 +194,7 @@ internal fun planStepGoalText(step: ActivityPlanRunStep, unitFormatter: UnitForm
     listOfNotNull(
         step.displayLabel(),
         when (step.goalKind) {
-            ActivityPlanGoalKind.REPS -> stringResource(R.string.activity_entry_plan_preview_reps, step.goalValue.toInt())
+            ActivityPlanGoalKind.REPS -> pluralStringResource(R.plurals.activity_entry_plan_preview_reps, step.goalValue.toInt(), step.goalValue.toInt())
             ActivityPlanGoalKind.SECONDS -> durationText(step.goalValue)
         },
         step.weightKg?.let { unitFormatter.load(it).text },

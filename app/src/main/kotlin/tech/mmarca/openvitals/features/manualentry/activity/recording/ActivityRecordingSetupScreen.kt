@@ -36,12 +36,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -54,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -70,6 +68,7 @@ import tech.mmarca.openvitals.ui.theme.WorkoutColor
 import tech.mmarca.openvitals.ui.components.OpenVitalsButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsSurface
+import tech.mmarca.openvitals.ui.components.SwitchRow
 import androidx.compose.foundation.layout.PaddingValues
 import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.features.workoutplans.durationText
@@ -230,24 +229,13 @@ internal fun ActivityRecordingSetupScreen(
                         BleSensorCapability.HEART_RATE in status.capabilities
                 }
                 if (hasHeartRateSensor) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.activity_recording_hrr_title),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                            Text(
-                                text = stringResource(R.string.activity_recording_hrr_body),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Switch(
-                            checked = hrrTest,
-                            onCheckedChange = { hrrTest = it },
-                            enabled = baseEnabled,
-                        )
-                    }
+                    SwitchRow(
+                        title = stringResource(R.string.activity_recording_hrr_title),
+                        body = stringResource(R.string.activity_recording_hrr_body),
+                        checked = hrrTest,
+                        onCheckedChange = { hrrTest = it },
+                        enabled = baseEnabled,
+                    )
                     if (hrrTest) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             OutlinedTextField(
@@ -720,7 +708,11 @@ internal fun ActivityPlanRunSetupCard(
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
-            text = stringResource(R.string.activity_recording_plan_setup_summary, guidedPlan.steps.size, plannedMinutes),
+            text = stringResource(
+                R.string.activity_recording_plan_setup_summary,
+                pluralStringResource(R.plurals.workout_plan_step_count, guidedPlan.steps.size, guidedPlan.steps.size),
+                plannedMinutes,
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -746,7 +738,7 @@ internal fun ActivityPlanRunSetupCard(
                         }
                     }
                     val goal = when (step.goalKind) {
-                        ActivityPlanGoalKind.REPS -> stringResource(R.string.activity_entry_plan_preview_reps, step.goalValue.toInt())
+                        ActivityPlanGoalKind.REPS -> pluralStringResource(R.plurals.activity_entry_plan_preview_reps, step.goalValue.toInt(), step.goalValue.toInt())
                         ActivityPlanGoalKind.SECONDS -> durationText(step.goalValue)
                     }
                     val weight = step.weightKg?.let { unitFormatter.load(it).text }

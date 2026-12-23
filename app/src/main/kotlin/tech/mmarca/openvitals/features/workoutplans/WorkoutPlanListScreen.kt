@@ -36,6 +36,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -69,7 +70,7 @@ fun WorkoutPlanListScreen(
     val copiedText = stringResource(R.string.workout_plan_copied_to_today)
     val failedText = stringResource(R.string.workout_plan_action_failed)
     val exportedText = stringResource(R.string.workout_plans_exported)
-    val importedText = stringResource(R.string.workout_plans_imported, state.importedCount)
+    val importedText = pluralStringResource(R.plurals.workout_plans_imported, state.importedCount, state.importedCount)
     val context = LocalContext.current
     val fileScope = rememberCoroutineScope()
     val exportLauncher = rememberLauncherForActivityResult(

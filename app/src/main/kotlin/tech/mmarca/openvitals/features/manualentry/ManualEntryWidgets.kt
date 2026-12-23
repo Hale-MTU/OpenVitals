@@ -73,6 +73,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsCardStyle
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.SectionHeader
+import tech.mmarca.openvitals.ui.components.isLargeText
 import tech.mmarca.openvitals.ui.theme.HydrationColor
 import tech.mmarca.openvitals.ui.theme.MedicalRecordsColor
 import tech.mmarca.openvitals.ui.theme.CycleColor
@@ -82,7 +83,10 @@ import tech.mmarca.openvitals.ui.theme.SleepColor
 import tech.mmarca.openvitals.ui.theme.WeightColor
 import tech.mmarca.openvitals.ui.theme.WorkoutColor
 
-internal const val ManualEntryGridColumns = 3
+private const val ManualEntryGridColumns = 3
+
+/** With large text three columns break most names inside a word. */
+private const val ManualEntryLargeTextGridColumns = 2
 internal const val ManualEntryEditWiggleDegrees = 0.45f
 internal val ManualEntryTileIconSize = 34.dp
 
@@ -107,21 +111,22 @@ internal fun ManualEntryWidgetGrid(
             onMoveWidgetToTarget(fromId, toId)
         }
     }
-    val rowCount = (visibleSpecs.size + ManualEntryGridColumns - 1) / ManualEntryGridColumns
+    val columns = if (isLargeText()) ManualEntryLargeTextGridColumns else ManualEntryGridColumns
+    val rowCount = (visibleSpecs.size + columns - 1) / columns
     val horizontalPadding = 12.dp
     val verticalPadding = 4.dp
     val spacing = 8.dp
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val tileSize = (
-            maxWidth - horizontalPadding * 2 - spacing * (ManualEntryGridColumns - 1)
-            ).coerceAtLeast(0.dp) / ManualEntryGridColumns
+            maxWidth - horizontalPadding * 2 - spacing * (columns - 1)
+            ).coerceAtLeast(0.dp) / columns
         val gridHeight = tileSize * rowCount +
             spacing * (rowCount - 1).coerceAtLeast(0) +
             verticalPadding * 2
 
         LazyVerticalGrid(
-            columns = GridCells.Fixed(ManualEntryGridColumns),
+            columns = GridCells.Fixed(columns),
             state = lazyGridState,
             userScrollEnabled = false,
             modifier = Modifier

@@ -10,10 +10,9 @@ import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -306,7 +305,7 @@ private fun ActivityKeyMetricsSectionContent(
             title = stringResource(R.string.metric_cardio_load),
             value = cardioLoadDisplayValue(totals.cardioLoad, totals.hasCardioLoadData, unitFormatter),
             subtitle = "$periodTitle / ${activityOverviewCardioLoadConfidenceLabel(totals.cardioLoadConfidence)}",
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.FavoriteBorder,
             accentColor = HeartColor,
             chartValues = cardioSeries.values,
             chartDays = cardioSeries.dates,
@@ -456,7 +455,7 @@ private fun WorkoutStatisticsSectionContent(
                     title = stringResource(R.string.stat_average_duration),
                     value = unitFormatter.duration(averageMs),
                     unit = "",
-                    icon = Icons.Outlined.Star,
+                    icon = Icons.Outlined.StarOutline,
                     accentColor = WorkoutColor,
                 ),
                 InsightStat(

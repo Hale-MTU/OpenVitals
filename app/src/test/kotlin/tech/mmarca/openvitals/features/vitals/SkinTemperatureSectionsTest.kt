@@ -39,12 +39,12 @@ class SkinTemperatureSectionsTest {
     )
 
     @Test fun `a row says the variation and the record's own baseline`() {
-        assertEquals("-0.3 deg C from baseline · baseline 33.0 deg C", label(entry(8, -0.3)))
-        assertEquals("+0.2 deg C from baseline", label(entry(8, 0.2, baseline = null)))
+        assertEquals("-0.3 °C from baseline · baseline 33.0 °C", label(entry(8, -0.3)))
+        assertEquals("+0.2 °C from baseline", label(entry(8, 0.2, baseline = null)))
     }
 
     @Test fun `a delta-less record never prints its baseline as a reading`() {
-        // It used to print "33.0 deg C", an absolute temperature nobody measured.
+        // It used to print "33.0 °C", an absolute temperature nobody measured.
         assertEquals("No variation recorded", label(entry(8, null)))
     }
 

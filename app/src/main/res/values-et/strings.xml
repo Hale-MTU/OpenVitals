@@ -148,7 +148,10 @@
     <string name="activity_entry_set_rest_label">Puhkeaeg</string>
     <string name="activity_entry_add_set">Lisa seeria</string>
     <string name="activity_entry_set_weight_label">Raskus (%1$s)</string>
-    <string name="activity_entry_plan_preview_reps">%1$d kordust</string>
+    <plurals name="activity_entry_plan_preview_reps">
+        <item quantity="one">%1$d kordus</item>
+        <item quantity="other">%1$d kordust</item>
+    </plurals>
     <string name="activity_entry_distance_label">Vahemaa %1$s</string>
     <string name="activity_entry_elevation_label">Tõus %1$s</string>
     <string name="body_profile_prompt_message">Kalorihinnangute jaoks lisa kehaprofiili: %1$s.</string>
@@ -664,11 +667,26 @@
     <string name="section_minerals">Mineraalid</string>
     <string name="section_other_nutrients">Muud toitained</string>
     <string name="summary_daily_average">%1$s keskmine päevas</string>
-    <string name="summary_days_in_range">%1$s päeva vahemikus</string>
-    <string name="summary_entries">%1$s kirjet</string>
-    <string name="summary_readings">%1$s näitu</string>
-    <string name="summary_nights">%1$s ööd</string>
-    <string name="summary_recorded_stages">%1$s salvestatud faasi</string>
+    <plurals name="summary_days_in_range">
+        <item quantity="one">%1$s päev vahemikus</item>
+        <item quantity="other">%1$s päeva vahemikus</item>
+    </plurals>
+    <plurals name="summary_entries">
+        <item quantity="one">%1$s kirje</item>
+        <item quantity="other">%1$s kirjet</item>
+    </plurals>
+    <plurals name="summary_readings">
+        <item quantity="one">%1$s näit</item>
+        <item quantity="other">%1$s näitu</item>
+    </plurals>
+    <plurals name="summary_nights">
+        <item quantity="one">%1$s öö</item>
+        <item quantity="other">%1$s ööd</item>
+    </plurals>
+    <plurals name="summary_recorded_stages">
+        <item quantity="one">%1$s salvestatud faas</item>
+        <item quantity="other">%1$s salvestatud faasi</item>
+    </plurals>
     <string name="summary_average">Keskm</string>
     <string name="summary_avg_value">Keskm %1$s</string>
     <string name="summary_avg_value_range">Keskm %1$s · vahemik %2$s-%3$s</string>
@@ -820,7 +838,10 @@
     <string name="cross_metric_negative_link">Negatiivne seos</string>
     <string name="cross_metric_weak_link">Nõrk seos</string>
     <string name="cross_metric_correlation">%1$s</string>
-    <string name="cross_metric_paired_days">%1$d paaritud päeva</string>
+    <plurals name="cross_metric_paired_days">
+        <item quantity="one">%1$d paaritud päev</item>
+        <item quantity="other">%1$d paaritud päeva</item>
+    </plurals>
     <string name="cross_sleep_hrv_title">Uni vs HRV</string>
     <string name="cross_sleep_hrv_positive">Rohkem und kaldub selles perioodis kaasnema kõrgema HRV-ga.</string>
     <string name="cross_sleep_hrv_negative">Rohkem und kaldub selles perioodis kaasnema madalama HRV-ga.</string>
@@ -876,7 +897,10 @@
     <string name="hydration_catalog_section_carbonated_soft_drinks">Karboniseeritud karastusjoogid</string>
     <string name="hydration_catalog_section_beers">Õlled</string>
     <string name="hydration_catalog_section_other_drinks">Muud joogid</string>
-    <string name="hydration_catalog_section_count">%1$d jooki</string>
+    <plurals name="hydration_catalog_section_count">
+        <item quantity="one">%1$d jook</item>
+        <item quantity="other">%1$d jooki</item>
+    </plurals>
     <string name="hydration_new_drink_action">Uus jook</string>
     <string name="hydration_new_drink_title">Uus jook</string>
     <string name="hydration_edit_drink_title">Muuda jooki</string>
@@ -1005,7 +1029,10 @@
     <string name="dashboard_cardio_load_today_delta">+%1$d%% täna</string>
     <string name="message_no_activities_period">Valitud perioodil treeninguid ei ole.</string>
     <string name="planned_workout_completed">Lõpetatud</string>
-    <string name="planned_workout_blocks">%1$d plokki</string>
+    <plurals name="planned_workout_blocks">
+        <item quantity="one">%1$d plokk</item>
+        <item quantity="other">%1$d plokki</item>
+    </plurals>
     <string name="message_no_step_updates">Sammude uuendusi ei salvestatud</string>
     <string name="message_no_distance_updates">Vahemaa uuendusi ei salvestatud</string>
     <string name="message_no_calories_burned">Kogukalorite andmeid ei salvestatud</string>
@@ -1754,8 +1781,10 @@
     <string name="settings_apple_health_import_result">Imporditud %1$d. Duplikaate %2$d. Valimata %3$d. Toetamata %4$d. Vahele jäetud %5$d. Ebaõnnestus %6$d.</string>
     <string name="settings_apple_health_import_analysis_result">Skaneeritud %1$d elementi. Leiti %2$d ühilduvat kirjet. Toetamata %3$d. Ebaõnnestus %4$d.</string>
     <string name="settings_apple_health_import_choose_categories">Vali, mis kirjutatakse Health Connectisse.</string>
-    <string name="settings_apple_health_import_category_count">%1$d kirjet</string>
-    <string name="settings_apple_health_import_category_count_routes">%1$d kirjet, %2$d koos marsruudiga</string>
+    <plurals name="settings_apple_health_import_category_count_routes">
+        <item quantity="one">%1$d kirje, %2$d koos marsruudiga</item>
+        <item quantity="other">%1$d kirjet, %2$d koos marsruudiga</item>
+    </plurals>
     <string name="settings_apple_health_import_category_workouts">Treeningud ja marsruudid</string>
     <string name="settings_apple_health_import_category_workouts_desc">Treeningsessioonid ja lisatud treeningu marsruudi geomeetria.</string>
     <string name="settings_apple_health_import_category_activity">Treeninguandmed</string>
@@ -2139,7 +2168,10 @@
     <string name="achievements_progress_value">%1$s %2$s-st</string>
     <string name="achievements_achieved_on">Avatud %1$s</string>
     <string name="achievements_earned_once">Teenitud</string>
-    <string name="achievements_earned_times">%1$d korda</string>
+    <plurals name="achievements_earned_times">
+        <item quantity="one">%1$d kord</item>
+        <item quantity="other">%1$d korda</item>
+    </plurals>
     <string name="achievements_locked">Lukustatud</string>
     <string name="achievements_no_data_title">Treeningu ajalugu puudub</string>
     <string name="achievements_no_data_body">Health Connectist ei tulnud tagasi ühtegi sammu- ega vahemaakirjet. Kontrolli, et treeninguandmed on olemas ja vanemate kirjete jaoks on ajaloo juurdepääs antud.</string>
@@ -2151,7 +2183,10 @@
     <string name="data_confidence_medium">Keskmine usaldusväärsus</string>
     <string name="data_confidence_low">Madal usaldusväärsus</string>
     <string name="data_confidence_coverage">%1$d päeva %2$d-st jälgitud (%3$d%%)</string>
-    <string name="data_confidence_samples">%1$d kirjet</string>
+    <plurals name="records_count">
+        <item quantity="one">%1$d kirje</item>
+        <item quantity="other">%1$d kirjet</item>
+    </plurals>
     <string name="data_confidence_source_unavailable">Selle koondandme jaoks allika üksikasjad ei ole saadaval</string>
     <string name="data_confidence_source_single">Allikas: %1$s</string>
     <string name="data_confidence_source_mixed">Segatud allikad: %1$s</string>
@@ -2230,9 +2265,14 @@
     <string name="body_energy_input_available">Saadaval</string>
     <string name="body_energy_input_missing">Puudub</string>
     <string name="body_energy_input_optional">Ei ole olemas</string>
-    <string name="body_energy_input_records">%1$d kirjet</string>
-    <string name="body_energy_input_sessions">%1$d sessiooni</string>
-    <string name="body_energy_input_workouts_value">%1$d treeningut</string>
+    <plurals name="body_energy_input_sessions">
+        <item quantity="one">%1$d sessioon</item>
+        <item quantity="other">%1$d sessiooni</item>
+    </plurals>
+    <plurals name="body_energy_input_workouts_value">
+        <item quantity="one">%1$d treening</item>
+        <item quantity="other">%1$d treeningut</item>
+    </plurals>
     <string name="body_energy_input_previous_score_value">%1$s algus</string>
     <string name="body_energy_calibration_mode_auto">Automaatsed hinnangud</string>
     <string name="body_energy_calibration_mode_manual_values">Käsitsi väärtused</string>
@@ -2867,7 +2907,10 @@
     <string name="device_sync_sent">Saadetud</string>
     <string name="device_sync_received">Vastu võetud</string>
     <string name="device_sync_written">Kirjutatud</string>
-    <string name="device_sync_report_heading">Liidetud %1$d kirjet</string>
+    <plurals name="device_sync_report_heading">
+        <item quantity="one">Liidetud %1$d kirje</item>
+        <item quantity="other">Liidetud %1$d kirjet</item>
+    </plurals>
     <string name="device_sync_imported">Imporditud</string>
     <string name="device_sync_duplicates">Juba olemas (vahele jäetud)</string>
     <string name="device_sync_report_rewrote">Olemasolevad kirjed kirjutati uuesti.</string>
@@ -2999,7 +3042,11 @@
     <string name="activity_detail_linked_plan_body">Logitud treeningplaanist.</string>
     <string name="activity_detail_open_plan">Ava plaan</string>
     <string name="activity_recording_plan_setup_title">Alusta plaani: %1$s</string>
-    <string name="activity_recording_plan_setup_summary">%1$d sammu · umbes %2$d min</string>
+    <plurals name="workout_plan_step_count">
+        <item quantity="one">%1$d samm</item>
+        <item quantity="other">%1$d sammu</item>
+    </plurals>
+    <string name="activity_recording_plan_setup_summary">%1$s · umbes %2$d min</string>
     <string name="activity_recording_plan_setup_rest">puhkus %1$d s</string>
     <string name="activity_recording_plan_setup_body">Telefon loeb kordusi seal, kus saab; ajastatud sammud ja puhkused loevad aega maha ja liiguvad ise edasi. Valmis, Jäta vahele ja korduste nupud on alati olemas.</string>
     <string name="activity_recording_plan_step_progress">Samm %1$d / %2$d</string>
@@ -3086,10 +3133,13 @@
     <string name="workout_plan_move_up">Liiguta üles</string>
     <string name="workout_plan_move_down">Liiguta alla</string>
     <string name="workout_plan_remove">Eemalda</string>
-    <string name="workout_plan_summary">%1$d plokki · %2$d sammu · %3$d min</string>
+    <string name="workout_plan_summary">%1$s · %2$s · %3$d min</string>
     <string name="workout_plan_preview_seconds">%1$d s</string>
     <string name="workout_plan_goal_distance">%1$.2f km</string>
-    <string name="workout_plan_goal_steps">%1$d sammu</string>
+    <plurals name="workout_plan_goal_steps">
+        <item quantity="one">%1$d samm</item>
+        <item quantity="other">%1$d sammu</item>
+    </plurals>
     <string name="workout_plan_goal_kcal">%1$.0f kcal</string>
     <string name="workout_plan_targets_kept">Sihid: %1$s</string>
     <string name="workout_plan_target_heart_rate">SLS %1$d–%2$d bpm</string>
@@ -3102,7 +3152,10 @@
     <string name="workout_plans_export">Ekspordi plaanid</string>
     <string name="workout_plans_import">Impordi plaanid</string>
     <string name="workout_plans_exported">Plaanid eksporditud</string>
-    <string name="workout_plans_imported">%1$d plaani imporditud</string>
+    <plurals name="workout_plans_imported">
+        <item quantity="one">%1$d plaan imporditud</item>
+        <item quantity="other">%1$d plaani imporditud</item>
+    </plurals>
     <string name="workout_plan_goal_seconds_short">s</string>
     <string name="workout_plan_goal_minutes_short">min</string>
     <string name="workout_plan_preview_minutes">%1$d min</string>
@@ -3492,7 +3545,10 @@
     <string name="cycle_estimate_basis_mucus">Arvestatud sinu limatipust %1$s.</string>
     <string name="cycle_estimate_basis_confirmed">Teine salvestatud tunnus on sellega kooskõlas.</string>
     <string name="cycle_estimate_basis_markers_disagree">Sinu salvestatud tunnused on vastuolus, seega kasutab see vahemik sinu tsüklite ajalugu.</string>
-    <string name="cycle_estimate_window_a11y">Hinnanguline vahemik %1$d päeva</string>
+    <plurals name="cycle_estimate_window_a11y">
+        <item quantity="one">Hinnanguline vahemik %1$d päev</item>
+        <item quantity="other">Hinnanguline vahemik %1$d päeva</item>
+    </plurals>
     <plurals name="cycle_estimate_days_remaining">
         <item quantity="one">Umbes %1$d päeva pärast</item>
         <item quantity="other">Umbes %1$d päeva pärast</item>
@@ -3524,7 +3580,10 @@
     <string name="cycle_log_today">Pane tänane kirja</string>
     <string name="cycle_edit_today">Muuda tähelepanekuid</string>
     <string name="cycle_stats_title">Sinu tsüklid lühidalt</string>
-    <string name="cycle_stats_avg_length">Keskmine pikkus: %1$d päeva</string>
+    <plurals name="cycle_stats_avg_length">
+        <item quantity="one">Keskmine pikkus: %1$d päev</item>
+        <item quantity="other">Keskmine pikkus: %1$d päeva</item>
+    </plurals>
     <string name="cycle_stats_total">Salvestatud tsükleid: %1$d</string>
     <string name="cycle_stats_range">Sinu salvestatud tsüklid kestavad %1$d kuni %2$d päeva</string>
     <string name="cycle_setup_title">Täpsusta hinnangut</string>
@@ -3538,7 +3597,10 @@
     <string name="section_cycle_thermal">Temperatuurigraafik</string>
     <string name="section_cycle_patterns">Sümptomite mustrid</string>
     <string name="cycle_variability_subtitle">Kui kaua iga tsükkel kestis, võrreldes 21–35 päeva võrdlusvahemikuga.</string>
-    <string name="cycle_variability_total">Kokku: %1$d tsüklit</string>
+    <plurals name="cycle_variability_total">
+        <item quantity="one">Kokku: %1$d tsükkel</item>
+        <item quantity="other">Kokku: %1$d tsüklit</item>
+    </plurals>
     <string name="cycle_variability_median">Mediaan: %1$.1f p</string>
     <string name="cycle_variability_mean">Keskmine: %1$.1f p</string>
     <string name="cycle_variability_excluded">%1$d välja jäetud</string>

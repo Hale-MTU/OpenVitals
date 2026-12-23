@@ -29,7 +29,6 @@ fun DataSharingSettingsScreen(viewModel: DataSharingSettingsViewModel) {
     val backgroundAccessLauncher = rememberHealthConnectPermissionLauncher(onResult = viewModel::refresh)
 
     SettingsSectionList {
-        item { SectionHeader(stringResource(SettingsSection.DATA_SHARING.titleRes)) }
         item {
             DataSharingSwitchCard(
                 enabled = state.sharingEnabled,

@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import kotlin.math.roundToInt
 import tech.mmarca.openvitals.R
@@ -75,14 +76,14 @@ internal fun BloodPressureTimeOfDayCard(
     if (averages.isEmpty()) return
     val bpm = stringResource(R.string.unit_bpm)
     Column(modifier = metricModifier()) {
-        SectionHeader(stringResource(R.string.settings_bp_windows_title))
+        SectionHeader(stringResource(R.string.settings_bp_windows_title), insideGutter = true)
         InsightStatGrid(
             stats = averages.map { average ->
                 val reading = unitFormatter.bloodPressure(
                     average.systolic.roundToInt(),
                     average.diastolic.roundToInt(),
                 )
-                val readings = stringResource(R.string.summary_readings, unitFormatter.count(average.readings))
+                val readings = pluralStringResource(R.plurals.summary_readings, average.readings, unitFormatter.count(average.readings))
                 val pulse = average.pulseBpm?.let {
                     stringResource(R.string.bp_pulse_average, "${it.roundToInt()} $bpm")
                 }

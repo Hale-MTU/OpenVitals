@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -81,6 +82,10 @@ fun DataSourceAttribution(
     AssistChip(
         onClick = {},
         enabled = false,
+        // Disabled only because there is nothing to tap; the name is still there to be read.
+        colors = AssistChipDefaults.assistChipColors(
+            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
         label = {
             Row(
                 modifier = Modifier.widthIn(max = DataSourceLabelMaxWidth),

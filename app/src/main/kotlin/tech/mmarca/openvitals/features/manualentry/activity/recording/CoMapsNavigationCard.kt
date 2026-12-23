@@ -218,10 +218,7 @@ private fun CoMapsNavigationContextCard(
                         .padding(start = 8.dp),
                 )
                 if (onDismiss != null) {
-                    OpenVitalsIconButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.size(28.dp),
-                    ) {
+                    OpenVitalsIconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Outlined.Close,
                             contentDescription = stringResource(R.string.action_close),
@@ -324,10 +321,7 @@ internal fun CoMapsMapGuidanceOverlay(
                         modifier = Modifier.weight(1f),
                     )
                     if (onDismiss != null) {
-                        OpenVitalsIconButton(
-                            onClick = onDismiss,
-                            modifier = Modifier.size(28.dp),
-                        ) {
+                        OpenVitalsIconButton(onClick = onDismiss) {
                             Icon(
                                 imageVector = Icons.Outlined.Close,
                                 contentDescription = stringResource(R.string.action_close),

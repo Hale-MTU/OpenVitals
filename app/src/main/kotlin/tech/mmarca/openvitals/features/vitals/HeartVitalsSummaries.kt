@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.features.vitals
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Air
@@ -17,6 +18,7 @@ import tech.mmarca.openvitals.ui.components.PeriodChartValue
 import tech.mmarca.openvitals.ui.components.periodBarBuckets
 import java.time.LocalDate
 import java.time.ZoneId
+import tech.mmarca.openvitals.ui.theme.RespiratoryColor
 
 @Composable
 internal fun respiratoryRateSummaryMetric(
@@ -32,7 +34,7 @@ internal fun respiratoryRateSummaryMetric(
         unitFormatter = unitFormatter,
         respiratoryTitle = stringResource(R.string.metric_respiratory_rate),
         avgRespiratoryTitle = stringResource(R.string.metric_avg_respiratory_rate),
-        readingsSource = stringResource(R.string.summary_readings, unitFormatter.count(entries.size)),
+        readingsSource = pluralStringResource(R.plurals.summary_readings, entries.size, unitFormatter.count(entries.size)),
     )
 }
 
@@ -50,14 +52,14 @@ internal fun respiratoryRateSummaryMetricCore(
     if (selectedRange == TimeRange.DAY) {
         val latest = entries.maxByOrNull { it.time } ?: return null
         val value = unitFormatter.respiratoryRate(latest.breathsPerMinute)
-        return SummaryMetric(respiratoryTitle, value.value, value.unit, Icons.Outlined.Air, respiratoryColor, latest.source)
+        return SummaryMetric(respiratoryTitle, value.value, value.unit, Icons.Outlined.Air, RespiratoryColor, latest.source)
     }
 
     val average = respiratoryRateAverage(respiratoryRateBuckets(entries, selectedRange, period))
     val value = unitFormatter.respiratoryRate(average)
     val source = entries.map { it.source }.distinct().singleOrNull()
         ?: readingsSource
-    return SummaryMetric(avgRespiratoryTitle, value.value, value.unit, Icons.Outlined.Air, respiratoryColor, source)
+    return SummaryMetric(avgRespiratoryTitle, value.value, value.unit, Icons.Outlined.Air, RespiratoryColor, source)
 }
 
 internal fun respiratoryRateBuckets(

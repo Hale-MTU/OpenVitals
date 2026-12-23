@@ -3,6 +3,7 @@ package tech.mmarca.openvitals.features.workoutplans
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.features.manualentry.activity.MaxActivityWeightKg
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.model.PlannedExerciseCompletion
@@ -26,7 +27,7 @@ internal fun sessionTypeLabel(exerciseType: Int): String = exerciseTypeLabel(exe
 
 @Composable
 internal fun goalText(goalType: WorkoutPlanGoalType, value: Long): String = when (goalType) {
-    WorkoutPlanGoalType.REPETITIONS -> stringResource(R.string.activity_entry_plan_preview_reps, value.toInt())
+    WorkoutPlanGoalType.REPETITIONS -> pluralStringResource(R.plurals.activity_entry_plan_preview_reps, value.toInt(), value.toInt())
     WorkoutPlanGoalType.DURATION -> durationText(value)
 }
 
@@ -49,7 +50,7 @@ internal fun completionText(completion: PlannedExerciseCompletion): String? = wh
     is PlannedExerciseCompletion.DistanceAndDuration ->
         stringResource(R.string.workout_plan_goal_distance, completion.meters / 1000.0) + " · " +
             goalText(WorkoutPlanGoalType.DURATION, completion.seconds)
-    is PlannedExerciseCompletion.Steps -> stringResource(R.string.workout_plan_goal_steps, completion.steps)
+    is PlannedExerciseCompletion.Steps -> pluralStringResource(R.plurals.workout_plan_goal_steps, completion.steps, completion.steps)
     is PlannedExerciseCompletion.ActiveCaloriesKcal,
     is PlannedExerciseCompletion.TotalCaloriesKcal,
     -> stringResource(

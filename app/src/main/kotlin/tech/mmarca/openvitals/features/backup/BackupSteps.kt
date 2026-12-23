@@ -3,6 +3,7 @@ package tech.mmarca.openvitals.features.backup
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -10,7 +11,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -37,6 +37,7 @@ import tech.mmarca.openvitals.features.devicesync.DeviceSyncCancelButton
 import tech.mmarca.openvitals.features.devicesync.DeviceSyncCategory
 import tech.mmarca.openvitals.features.devicesync.DeviceSyncHero
 import tech.mmarca.openvitals.features.devicesync.labelRes
+import tech.mmarca.openvitals.ui.components.CheckRow
 
 /** Export: the password, twice, the warning that it cannot be recovered, and whether files go in. */
 @Composable
@@ -232,22 +233,14 @@ private fun BackupCheckboxRow(
     title: String,
     body: String,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Checkbox(checked = checked, onCheckedChange = onCheckedChange)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+    CheckRow(
+        title = title,
+        body = body,
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        titleStyle = MaterialTheme.typography.bodyLarge,
+        contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs),
+    )
 }
 
 /**

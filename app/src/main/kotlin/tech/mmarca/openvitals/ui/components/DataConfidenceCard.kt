@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -29,6 +30,7 @@ import tech.mmarca.healthcalculations.insights.DataConfidenceWarning
 import tech.mmarca.healthcalculations.insights.DataSourceConsistency
 import tech.mmarca.healthcalculations.insights.DataValueKind
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 @Composable
 fun DataConfidenceCard(
@@ -49,7 +51,7 @@ fun DataConfidenceCard(
         confidence.expectedDays,
         confidence.coveragePercent,
     )
-    val samplesText = stringResource(R.string.data_confidence_samples, confidence.sampleCount)
+    val samplesText = pluralStringResource(R.plurals.records_count, confidence.sampleCount, confidence.sampleCount)
     val sourceText = dataSourceText(confidence)
     val valueKindText = dataValueKindText(confidence.valueKind)
     val warningTexts = confidence.warnings.take(3).map { warning -> dataWarningText(warning) }
@@ -94,7 +96,7 @@ fun DataConfidenceCard(
                         text = levelText,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
-                        color = levelColor,
+                        color = accentTextColor(levelColor),
                     )
                 }
             }

@@ -234,7 +234,7 @@ private fun SleepEntrySummary(
             color = SleepColor,
         )
         Text(
-            text = "${formatter.format(session.startTime.atZone(zone))} - ${formatter.format(session.endTime.atZone(zone))}",
+            text = "${formatter.format(session.startTime.atZone(zone))} – ${formatter.format(session.endTime.atZone(zone))}",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

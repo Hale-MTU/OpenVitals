@@ -149,7 +149,9 @@
     <string name="activity_entry_set_rest_label">休息时间</string>
     <string name="activity_entry_add_set">添加一组</string>
     <string name="activity_entry_set_weight_label">重量 (%1$s)</string>
-    <string name="activity_entry_plan_preview_reps">%1$d 次</string>
+    <plurals name="activity_entry_plan_preview_reps">
+        <item quantity="other">%1$d 次</item>
+    </plurals>
     <string name="activity_entry_distance_label">距离 %1$s</string>
     <string name="activity_entry_elevation_label">爬升 %1$s</string>
     <string name="body_profile_prompt_message">要估算热量，请在身体档案中补充：%1$s。</string>
@@ -753,11 +755,21 @@
     <string name="section_minerals">矿物质</string>
     <string name="section_other_nutrients">其他营养素</string>
     <string name="summary_daily_average">日均 %1$s</string>
-    <string name="summary_days_in_range">范围内 %1$s 天</string>
-    <string name="summary_entries">%1$s 条记录</string>
-    <string name="summary_readings">%1$s 次读数</string>
-    <string name="summary_nights">%1$s 晚</string>
-    <string name="summary_recorded_stages">%1$s 段分期</string>
+    <plurals name="summary_days_in_range">
+        <item quantity="other">范围内 %1$s 天</item>
+    </plurals>
+    <plurals name="summary_entries">
+        <item quantity="other">%1$s 条记录</item>
+    </plurals>
+    <plurals name="summary_readings">
+        <item quantity="other">%1$s 次读数</item>
+    </plurals>
+    <plurals name="summary_nights">
+        <item quantity="other">%1$s 晚</item>
+    </plurals>
+    <plurals name="summary_recorded_stages">
+        <item quantity="other">%1$s 段分期</item>
+    </plurals>
     <string name="summary_average">平均</string>
     <string name="summary_avg_value">平均 %1$s</string>
     <string name="summary_avg_value_range">平均 %1$s · 范围 %2$s-%3$s</string>
@@ -910,7 +922,9 @@
     <string name="cross_metric_negative_link">负相关</string>
     <string name="cross_metric_weak_link">弱相关</string>
     <string name="cross_metric_correlation">%1$s</string>
-    <string name="cross_metric_paired_days">配对 %1$d 天</string>
+    <plurals name="cross_metric_paired_days">
+        <item quantity="other">配对 %1$d 天</item>
+    </plurals>
     <string name="cross_sleep_hrv_title">睡眠 vs HRV</string>
     <string name="cross_sleep_hrv_positive">此周期内更多睡眠倾向于对应更高的 HRV。</string>
     <string name="cross_sleep_hrv_negative">此周期内更多睡眠倾向于对应更低的 HRV。</string>
@@ -978,7 +992,9 @@
     <string name="hydration_catalog_section_carbonated_soft_drinks">碳酸饮料</string>
     <string name="hydration_catalog_section_beers">啤酒</string>
     <string name="hydration_catalog_section_other_drinks">其他饮品</string>
-    <string name="hydration_catalog_section_count">%1$d 种饮品</string>
+    <plurals name="hydration_catalog_section_count">
+        <item quantity="other">%1$d 种饮品</item>
+    </plurals>
     <string name="hydration_new_drink_action">新饮品</string>
     <string name="hydration_new_drink_title">新饮品</string>
     <string name="hydration_edit_drink_title">编辑饮品</string>
@@ -1114,7 +1130,9 @@
     <string name="dashboard_cardio_load_today_delta">今日 +%1$d%%</string>
     <string name="message_no_activities_period">所选周期内无活动。</string>
     <string name="planned_workout_completed">已完成</string>
-    <string name="planned_workout_blocks">%1$d 个模块</string>
+    <plurals name="planned_workout_blocks">
+        <item quantity="other">%1$d 个模块</item>
+    </plurals>
     <string name="message_no_step_updates">未记录步数更新</string>
     <string name="message_no_distance_updates">未记录距离更新</string>
     <string name="message_no_calories_burned">未记录总卡路里数据</string>
@@ -2110,8 +2128,9 @@
     <string name="settings_apple_health_workouts_without_route_show_all">显示全部</string>
     <string name="settings_apple_health_import_analysis_result">已扫描 %1$d 项。发现 %2$d 条兼容记录。不支持 %3$d。失败 %4$d。</string>
     <string name="settings_apple_health_import_choose_categories">选择要写入 Health Connect 的内容。</string>
-    <string name="settings_apple_health_import_category_count">%1$d 条记录</string>
-    <string name="settings_apple_health_import_category_count_routes">%1$d 条记录，%2$d 条含路线</string>
+    <plurals name="settings_apple_health_import_category_count_routes">
+        <item quantity="other">%1$d 条记录，%2$d 条含路线</item>
+    </plurals>
     <string name="settings_apple_health_import_category_workouts">锻炼和路线</string>
     <string name="settings_apple_health_import_category_workouts_desc">锻炼会话和附带的锻炼路线几何。</string>
     <string name="settings_apple_health_import_category_activity">活动指标</string>
@@ -2733,7 +2752,9 @@
     <string name="achievements_progress_value">%1$s / %2$s</string>
     <string name="achievements_achieved_on">解锁于 %1$s</string>
     <string name="achievements_earned_once">已获得</string>
-    <string name="achievements_earned_times">获得 %1$d 次</string>
+    <plurals name="achievements_earned_times">
+        <item quantity="other">获得 %1$d 次</item>
+    </plurals>
     <string name="achievements_locked">未解锁</string>
     <string name="achievements_no_data_title">无活动历史</string>
     <string name="achievements_no_data_body">Health Connect 未返回步数或距离记录。请检查活动数据是否存在且已授予历史记录访问权限。</string>
@@ -2751,7 +2772,9 @@
     <string name="data_confidence_medium">中等可信度</string>
     <string name="data_confidence_low">低可信度</string>
     <string name="data_confidence_coverage">追踪 %1$d / %2$d 天（%3$d%%）</string>
-    <string name="data_confidence_samples">%1$d 条记录</string>
+    <plurals name="records_count">
+        <item quantity="other">%1$d 条记录</item>
+    </plurals>
     <string name="data_confidence_source_unavailable">此汇总项无来源详情</string>
     <string name="data_confidence_source_single">来源：%1$s</string>
     <string name="data_confidence_source_mixed">混合来源：%1$s</string>
@@ -2830,9 +2853,12 @@
     <string name="body_energy_input_available">可用</string>
     <string name="body_energy_input_missing">缺失</string>
     <string name="body_energy_input_optional">不存在</string>
-    <string name="body_energy_input_records">%1$d 条记录</string>
-    <string name="body_energy_input_sessions">%1$d 个会话</string>
-    <string name="body_energy_input_workouts_value">%1$d 次锻炼</string>
+    <plurals name="body_energy_input_sessions">
+        <item quantity="other">%1$d 个会话</item>
+    </plurals>
+    <plurals name="body_energy_input_workouts_value">
+        <item quantity="other">%1$d 次锻炼</item>
+    </plurals>
     <string name="body_energy_input_previous_score_value">起始 %1$s</string>
     <string name="body_energy_calibration_mode_auto">自动估算</string>
     <string name="body_energy_calibration_mode_manual_values">手动数值</string>
@@ -2986,7 +3012,9 @@
     <string name="device_sync_sent">已发送</string>
     <string name="device_sync_received">已接收</string>
     <string name="device_sync_written">已写入</string>
-    <string name="device_sync_report_heading">已合并 %1$d 条记录</string>
+    <plurals name="device_sync_report_heading">
+        <item quantity="other">已合并 %1$d 条记录</item>
+    </plurals>
     <string name="device_sync_imported">已导入</string>
     <string name="device_sync_duplicates">已有（已跳过）</string>
     <string name="device_sync_report_rewrote">已有记录已重新写入。</string>
@@ -3012,7 +3040,10 @@
     <string name="activity_detail_linked_plan_body">来自训练计划的记录。</string>
     <string name="activity_detail_open_plan">打开计划</string>
     <string name="activity_recording_plan_setup_title">开始计划：%1$s</string>
-    <string name="activity_recording_plan_setup_summary">%1$d 个步骤 · 约 %2$d 分钟</string>
+    <plurals name="workout_plan_step_count">
+        <item quantity="other">%1$d 个步骤</item>
+    </plurals>
+    <string name="activity_recording_plan_setup_summary">%1$s · 约 %2$d 分钟</string>
     <string name="activity_recording_plan_setup_rest">休息 %1$d 秒</string>
     <string name="activity_recording_plan_setup_body">手机会尽可能自动计数；计时步骤和休息会倒计时并自动进入下一步。“完成”“跳过”和计数按钮始终可用。</string>
     <string name="activity_recording_plan_step_progress">第 %1$d 步，共 %2$d 步</string>
@@ -3097,10 +3128,12 @@
     <string name="workout_plan_move_up">上移</string>
     <string name="workout_plan_move_down">下移</string>
     <string name="workout_plan_remove">移除</string>
-    <string name="workout_plan_summary">%1$d 个区块 · %2$d 个步骤 · %3$d 分钟</string>
+    <string name="workout_plan_summary">%1$s · %2$s · %3$d 分钟</string>
     <string name="workout_plan_preview_seconds">%1$d 秒</string>
     <string name="workout_plan_goal_distance">%1$.2f 公里</string>
-    <string name="workout_plan_goal_steps">%1$d 步</string>
+    <plurals name="workout_plan_goal_steps">
+        <item quantity="other">%1$d 步</item>
+    </plurals>
     <string name="workout_plan_goal_kcal">%1$.0f 千卡</string>
     <string name="workout_plan_targets_kept">目标：%1$s</string>
     <string name="workout_plan_target_heart_rate">心率 %1$d–%2$d bpm</string>
@@ -3113,7 +3146,9 @@
     <string name="workout_plans_export">导出计划</string>
     <string name="workout_plans_import">导入计划</string>
     <string name="workout_plans_exported">计划已导出</string>
-    <string name="workout_plans_imported">已导入 %1$d 个计划</string>
+    <plurals name="workout_plans_imported">
+        <item quantity="other">已导入 %1$d 个计划</item>
+    </plurals>
     <string name="workout_plan_goal_seconds_short">秒</string>
     <string name="workout_plan_goal_minutes_short">分钟</string>
     <string name="workout_plan_preview_minutes">%1$d 分钟</string>
@@ -3482,7 +3517,9 @@
     <string name="cycle_estimate_basis_mucus">从 %1$s 的宫颈黏液高峰起算。</string>
     <string name="cycle_estimate_basis_confirmed">另一项记录的体征与之一致。</string>
     <string name="cycle_estimate_basis_markers_disagree">记录的体征相互矛盾，因此该范围依据你的周期历史。</string>
-    <string name="cycle_estimate_window_a11y">预估范围 %1$d 天</string>
+    <plurals name="cycle_estimate_window_a11y">
+        <item quantity="other">预估范围 %1$d 天</item>
+    </plurals>
     <plurals name="cycle_estimate_days_remaining">
         <item quantity="one">约 %1$d 天后</item>
         <item quantity="other">约 %1$d 天后</item>
@@ -3514,7 +3551,9 @@
     <string name="cycle_log_today">记录今天</string>
     <string name="cycle_edit_today">编辑观察</string>
     <string name="cycle_stats_title">周期概览</string>
-    <string name="cycle_stats_avg_length">平均长度：%1$d 天</string>
+    <plurals name="cycle_stats_avg_length">
+        <item quantity="other">平均长度：%1$d 天</item>
+    </plurals>
     <string name="cycle_stats_total">已记录周期：%1$d</string>
     <string name="cycle_stats_range">你记录的周期为 %1$d 至 %2$d 天</string>
     <string name="cycle_setup_title">细化预估</string>
@@ -3528,7 +3567,9 @@
     <string name="section_cycle_thermal">基础体温图</string>
     <string name="section_cycle_patterns">症状规律</string>
     <string name="cycle_variability_subtitle">每个周期的长度，与 21 至 35 天的参考区间对比。</string>
-    <string name="cycle_variability_total">共 %1$d 个周期</string>
+    <plurals name="cycle_variability_total">
+        <item quantity="other">共 %1$d 个周期</item>
+    </plurals>
     <string name="cycle_variability_median">中位数：%1$.1f 天</string>
     <string name="cycle_variability_mean">平均：%1$.1f 天</string>
     <string name="cycle_variability_excluded">已排除 %1$d 个</string>

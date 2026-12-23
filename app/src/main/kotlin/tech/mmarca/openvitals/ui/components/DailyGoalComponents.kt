@@ -15,7 +15,7 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Remove
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,8 +32,10 @@ import tech.mmarca.healthcalculations.insights.DailyGoalBalance
 import tech.mmarca.healthcalculations.insights.DailyGoalDirection
 import tech.mmarca.healthcalculations.insights.DailyGoalProgress
 import tech.mmarca.openvitals.core.presentation.DisplayValue
+import tech.mmarca.openvitals.core.presentation.MinusSign
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import kotlin.math.abs
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 /**
  * A [DailyGoalBalance] already put into the metric's own units, ready to render.
@@ -93,8 +95,6 @@ private fun DailyGoalBalanceDisplay.catchUpText(): String? {
     return pluralStringResource(R.plurals.goal_catch_up_per_day, remainingDays, perDayText, remainingDays)
 }
 
-/** Unicode minus rather than a hyphen, so the sign reads as a sign and not a dash. */
-private const val MINUS_SIGN = "−"
 
 @Composable
 fun DailyGoalCard(
@@ -145,7 +145,7 @@ fun DailyGoalCard(
                             text = balance.standingText(),
                             style = MaterialTheme.typography.bodySmall,
                             color = when {
-                                balance.isOnTrack || balance.isAhead -> accentColor
+                                balance.isOnTrack || balance.isAhead -> accentTextColor(accentColor)
                                 else -> MaterialTheme.colorScheme.error
                             },
                         )
@@ -215,7 +215,7 @@ fun DailyGoalStatistics(
                 title = stringResource(R.string.stat_success_rate),
                 value = unitFormatter.count(progress.successRatePercent),
                 unit = stringResource(R.string.unit_percent_symbol),
-                icon = Icons.Outlined.Star,
+                icon = Icons.Outlined.StarOutline,
                 accentColor = accentColor,
             ),
             balance?.let { standing ->
@@ -224,7 +224,7 @@ fun DailyGoalStatistics(
                     value = when {
                         standing.isOnTrack -> standing.amount.value
                         standing.isAhead -> "+${standing.amount.value}"
-                        else -> "$MINUS_SIGN${standing.amount.value}"
+                        else -> "$MinusSign${standing.amount.value}"
                     },
                     unit = standing.amount.unit,
                     icon = when {

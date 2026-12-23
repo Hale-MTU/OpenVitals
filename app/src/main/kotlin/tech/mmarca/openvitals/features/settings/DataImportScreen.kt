@@ -34,7 +34,6 @@ import tech.mmarca.openvitals.features.manualentry.activity.routeimport.FitImpor
 import tech.mmarca.openvitals.features.manualentry.activity.routeimport.RouteImportMimeTypes
 import tech.mmarca.openvitals.ui.components.ConfirmLeaveWhileImporting
 import tech.mmarca.openvitals.ui.components.OpenVitalsListRow
-import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 
 /**
@@ -190,7 +189,6 @@ private fun LazyListScope.dataImportCards(
     state: DataImportUiState,
     actions: DataImportActions,
 ) {
-    item { SectionHeader(stringResource(SettingsSection.DATA_IMPORT.titleRes)) }
     item {
         AppleHealthImportCard(
             availability = state.availability,

@@ -28,6 +28,7 @@ import tech.mmarca.healthcalculations.model.SpeedSample
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.model.PowerSample
+import tech.mmarca.openvitals.ui.components.ChartTokens
 import tech.mmarca.openvitals.ui.components.ChartXAxisWithYAxis
 import tech.mmarca.openvitals.ui.components.ChartZoom
 import tech.mmarca.openvitals.ui.components.MetricLinePlot
@@ -42,6 +43,7 @@ import tech.mmarca.openvitals.ui.theme.CycleColor
 import tech.mmarca.openvitals.ui.theme.DistanceColor
 import tech.mmarca.openvitals.ui.theme.ElevationColor
 import tech.mmarca.openvitals.ui.theme.StepsColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 @Composable
 internal fun ActivitySpeedChartCard(
@@ -241,7 +243,7 @@ internal fun ActivitySessionMetricChartCard(
     val axis = remember(sessionStart, sessionEnd, pauses) {
         SessionAxis(start = sessionStart, end = sessionEnd, pauses = pauses)
     }
-    val chartHeight = 180.dp
+    val chartHeight = ChartTokens.heightSession
     val zone = ZoneId.systemDefault()
     val timeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     val drawPoints = sortedValues.size <= 120
@@ -270,7 +272,7 @@ internal fun ActivitySessionMetricChartCard(
                 )
                 ActivitySessionMetricStat(
                     label = stringResource(R.string.summary_range),
-                    value = "${valueFormatter(minValue)}-${valueFormatter(maxValue)}",
+                    value = "${valueFormatter(minValue)} – ${valueFormatter(maxValue)}",
                     accentColor = accentColor,
                     modifier = Modifier.weight(1f),
                 )
@@ -292,7 +294,7 @@ internal fun ActivitySessionMetricChartCard(
                         chartHeight = chartHeight,
                         valueFormatter = valueFormatter,
                         pointRadius = if (drawPoints) 2.dp else 0.dp,
-                        lineStrokeWidth = 2.dp,
+                        lineStrokeWidth = ChartTokens.traceStroke,
                         drawPoints = drawPoints,
                         viewport = zoom.viewport,
                         multiTouch = zoom.multiTouch,
@@ -333,7 +335,7 @@ private fun ActivitySessionMetricStat(
         Text(
             text = value,
             style = MaterialTheme.typography.titleMedium,
-            color = accentColor,
+            color = accentTextColor(accentColor),
         )
         Text(
             text = label,

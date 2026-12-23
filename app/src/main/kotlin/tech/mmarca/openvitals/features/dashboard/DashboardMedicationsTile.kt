@@ -41,6 +41,7 @@ import tech.mmarca.openvitals.features.medications.MedicationsTileDose
 import tech.mmarca.openvitals.features.medications.labelRes
 import tech.mmarca.openvitals.ui.components.AutoResizeText
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
+import tech.mmarca.openvitals.ui.components.lineHeightOf
 import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.accentSurfaceContainerColor
 
@@ -161,8 +162,7 @@ private fun MedicationsDosesTile(
             Spacer(Modifier.size(Spacing.xs))
             val lineStyle = MaterialTheme.typography.bodySmall
             BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                // Line heights are in sp, so the count follows the user's font size.
-                val fit = with(LocalDensity.current) { (maxHeight / (lineStyle.lineHeight.toDp() + DoseLineGap)).toInt().coerceIn(0, doses.size) }
+                val fit = with(LocalDensity.current) { (maxHeight / (lineHeightOf(lineStyle) + DoseLineGap)).toInt().coerceIn(0, doses.size) }
                 Column(verticalArrangement = Arrangement.spacedBy(DoseLineGap)) {
                     doses.take(fit).forEach { dose -> DoseLine(dose, formatters) }
                 }

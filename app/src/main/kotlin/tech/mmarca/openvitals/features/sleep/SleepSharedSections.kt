@@ -25,7 +25,7 @@ internal fun dailySleepTimeRangeText(
         .joinToString(" | ") { session ->
             val start = session.startTime.atZone(zone)
             val end = session.endTime.atZone(zone)
-            "${timeFormatter.format(start)} - ${timeFormatter.format(end)}"
+            "${timeFormatter.format(start)} – ${timeFormatter.format(end)}"
         }
 
     return "${dateFormatter.format(selectedDate)}  ·  $ranges"
