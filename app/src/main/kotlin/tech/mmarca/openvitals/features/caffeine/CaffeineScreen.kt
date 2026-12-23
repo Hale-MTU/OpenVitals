@@ -48,6 +48,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.records.MealType
@@ -76,6 +77,7 @@ import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.core.presentation.rememberMetricDetailSectionOrdering
 import tech.mmarca.openvitals.healthconnect.HealthConnectFeature
+import tech.mmarca.openvitals.ui.components.AxisLabelRow
 import tech.mmarca.openvitals.ui.components.ChartEmptyState
 import tech.mmarca.openvitals.ui.components.ChartGuideLine
 import tech.mmarca.openvitals.ui.components.ChartMarker
@@ -560,7 +562,7 @@ internal fun CaffeineCurveCard(
                 unitFormatter = unitFormatter,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
                 chartHeight = 180.dp,
-                centerFooterText = stringResource(
+                footerText = stringResource(
                     R.string.caffeine_threshold_line,
                     formatMg(insights.sleepThresholdMg.toDouble(), unitFormatter),
                 ),
@@ -587,7 +589,7 @@ private fun CaffeineLineChart(
     dateTimeFormatterProvider: DateTimeFormatterProvider,
     chartHeight: Dp,
     modifier: Modifier = Modifier,
-    centerFooterText: String? = null,
+    footerText: String? = null,
 ) {
     if (points.size < 2) {
         ChartEmptyState(
@@ -676,28 +678,19 @@ private fun CaffeineLineChart(
             // Clock times for the visible slice, inset past the y-axis gutter.
             ChartXAxisWithYAxis {
                 val edges = timeAxisInstantsFor(start, end, zoom.viewport)
-                Row(
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        text = edges.first().atZone(zone).format(timeFormatter),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    centerFooterText?.let { center ->
-                        Text(
-                            text = center,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Text(
-                        text = edges.last().atZone(zone).format(timeFormatter),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                AxisLabelRow(
+                    labels = listOf(edges.first(), edges.last()).map { it.atZone(zone).format(timeFormatter) },
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            footerText?.let { footer ->
+                Text(
+                    text = footer,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
+                )
             }
         }
     }

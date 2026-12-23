@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -337,7 +338,9 @@ private fun YearHeatmapGrid(
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val weekCount = weeks.size.coerceAtLeast(1)
         val cell = (maxWidth - YearHeatmapCellGap * (weekCount - 1)) / weekCount
-        val gridHeight = YearHeatmapLabelHeight +
+        // The month names grow with the text, so the grid starts under them.
+        val labelHeight = YearHeatmapLabelHeight * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val gridHeight = labelHeight +
             cell * DaysPerWeek +
             YearHeatmapCellGap * (DaysPerWeek - 1)
         Canvas(
@@ -347,7 +350,7 @@ private fun YearHeatmapGrid(
         ) {
             val cellPx = cell.toPx()
             val gapPx = YearHeatmapCellGap.toPx()
-            val gridTop = YearHeatmapLabelHeight.toPx()
+            val gridTop = labelHeight.toPx()
             val cornerRadius = CornerRadius(cellPx * 0.3f, cellPx * 0.3f)
 
             // Greedy from the left: a label that would overlap is dropped.

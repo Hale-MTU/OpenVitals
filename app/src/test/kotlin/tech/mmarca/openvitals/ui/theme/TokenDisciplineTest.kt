@@ -103,7 +103,8 @@ class TokenDisciplineTest {
         // 2026-12-23: icon buttons took the shared touch target (1770 -> 1762).
         // 2026-12-23: the bar charts draw at full strength (alpha 87 -> 85).
         // 2026-12-23: One segmented control instead of eleven hand-built rows (1762 -> 1754).
-        const val MaxBareDp = 1754
+        // 2026-12-23: The axis row and the legend of a chart are shared (1754 -> 1753).
+        const val MaxBareDp = 1753
         const val MaxBareAlpha = 85
         const val MaxBareCorner = 16
     }

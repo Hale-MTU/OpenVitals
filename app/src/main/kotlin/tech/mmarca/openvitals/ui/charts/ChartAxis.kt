@@ -11,11 +11,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -25,6 +29,28 @@ import kotlin.math.roundToLong
 
 val ChartYAxisWidth = 56.dp
 val ChartAxisGap = 8.dp
+
+/** Past this the gutter stops growing with the text: the plot needs the rest. */
+private const val MaxYAxisTextScale = 1.5f
+private val MaxYAxisWidth = 112.dp
+
+/** The y gutter at the user's text size, so "98.5" does not end in an ellipsis. */
+@Composable
+@ReadOnlyComposable
+fun chartYAxisWidth(): Dp = ChartYAxisWidth * LocalDensity.current.fontScale.coerceIn(1f, MaxYAxisTextScale)
+
+/** The gutter for [labels]: wider when a unit such as "mmHg" needs it, up to a third of a phone. */
+@Composable
+fun chartYAxisWidth(labels: List<String>): Dp {
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelSmall
+    val density = LocalDensity.current
+    val widest = remember(labels, style, density) {
+        labels.maxOfOrNull { measurer.measure(it, style, maxLines = 1, density = density).size.width } ?: 0
+    }
+    return with(density) { widest.toDp() + 1.dp }
+        .coerceIn(chartYAxisWidth(), maxOf(MaxYAxisWidth, chartYAxisWidth()))
+}
 
 /**
  * The y bounds of a plot, and the one rule for padding them. A flat series
@@ -73,7 +99,7 @@ fun YAxisChart(
     chartHeight: Dp,
     modifier: Modifier = Modifier,
     canvasModifier: Modifier = Modifier,
-    axisWidth: Dp = ChartYAxisWidth,
+    axisWidth: Dp = chartYAxisWidth(),
     axisGap: Dp = ChartAxisGap,
     content: DrawScope.() -> Unit,
 ) {
@@ -115,7 +141,7 @@ fun YAxisChartSlot(
     labels: List<String>,
     chartHeight: Dp,
     modifier: Modifier = Modifier,
-    axisWidth: Dp = ChartYAxisWidth,
+    axisWidth: Dp = chartYAxisWidth(),
     axisGap: Dp = ChartAxisGap,
     content: @Composable () -> Unit,
 ) {
@@ -154,7 +180,7 @@ fun YAxisChartSlot(
 @Composable
 fun ChartXAxisWithYAxis(
     modifier: Modifier = Modifier,
-    axisWidth: Dp = ChartYAxisWidth,
+    axisWidth: Dp = chartYAxisWidth(),
     axisGap: Dp = ChartAxisGap,
     content: @Composable () -> Unit,
 ) {
