@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.activity
 
+import androidx.health.connect.client.records.ExerciseSegment
 import java.time.Duration
 import java.time.Instant
 import kotlin.math.cos
@@ -9,7 +10,10 @@ import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseRouteData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
+import tech.mmarca.healthcalculations.model.ExerciseSegmentData
 import tech.mmarca.openvitals.core.geo.RouteProgress
+import tech.mmarca.openvitals.ui.components.SessionAxis
+import tech.mmarca.openvitals.ui.components.SessionPause
 
 /** How far around its start and its end an exported route has no points. */
 internal const val HiddenRouteEndMeters = 300
@@ -38,7 +42,7 @@ internal class WorkoutWithoutRouteEnds(val workout: ExerciseData, val breakIndex
  * again. Null without a route, and when nothing of it would be left.
  *
  * It starts and ends with the points that are left, and its distance is theirs, with none for a
- * hidden stretch: the time or the distance from the real start would say how far away that is.
+ * hidden stretch or a pause: the time or the distance from the real start would say how far away that is.
  * What was only measured for the whole workout, such as the calories, is left out. So are the
  * notes: a watch writes figures there that it counted from the real start.
  */
@@ -56,6 +60,11 @@ internal fun ExerciseData.withoutRouteEnds(): WorkoutWithoutRouteEnds? {
     val breaks = (1 until kept.size).filter { kept[it] - kept[it - 1] > 1 }
     val start = visible.first().time
     val end = visible.last().time
+    // A hidden stretch stops the clock as a pause does, and takes in a pause that began or ended in it:
+    // the time from the last point left to that pause would say how far away the door is.
+    val hiddenStretches = breaks.map { SessionPause(visible[it - 1].time, visible[it].time) }
+    val pauses = SessionAxis(start, end, segments.toSessionPauses() + hiddenStretches).pauses
+    val legs = visible.toContinuousRouteSegments((breaks + visible.pauseBreakIndexes(pauses)).distinct().sorted())
     return WorkoutWithoutRouteEnds(
         workout = ExerciseData(
             id = id,
@@ -67,7 +76,10 @@ internal fun ExerciseData.withoutRouteEnds(): WorkoutWithoutRouteEnds? {
             endZoneOffset = endZoneOffset,
             durationMs = end.toEpochMilli() - start.toEpochMilli(),
             source = source,
-            totalDistanceMeters = visible.toContinuousRouteSegments(breaks).sumOf { RouteProgress.of(it)?.metersAt(end) ?: 0.0 },
+            totalDistanceMeters = legs.sumOf { RouteProgress.of(it)?.metersAt(end) ?: 0.0 },
+            segments = pauses.map { pause ->
+                ExerciseSegmentData(pause.start, pause.end, ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE, repetitions = 0)
+            },
             route = ExerciseRouteData(ExerciseRouteStatus.DATA, visible),
         ),
         breakIndexes = breaks,
