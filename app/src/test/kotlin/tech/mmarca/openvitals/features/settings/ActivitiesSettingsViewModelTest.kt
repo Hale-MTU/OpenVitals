@@ -44,6 +44,7 @@ import tech.mmarca.openvitals.features.activity.elevation.ElevationTileRepositor
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapImportResult
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapImportWorkController
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapLibraryState
+import tech.mmarca.openvitals.features.activity.maps.OfflineMapOriginalDeletion
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapPack
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapRepository
 import tech.mmarca.openvitals.features.manualentry.activity.recording.RecordingVoiceCheck
@@ -92,7 +93,7 @@ class ActivitiesSettingsViewModelTest {
 
     @Test fun `the original of an imported map is offered until it is deleted`() = runTest {
         val controller = importedMapController()
-        val outcomes = ArrayDeque(listOf(false, true))
+        val outcomes = ArrayDeque(listOf(OfflineMapOriginalDeletion.KEPT, OfflineMapOriginalDeletion.DELETED))
         coEvery { controller.deleteOriginal(any()) } coAnswers {
             delay(1_000)
             outcomes.removeFirst()
@@ -117,12 +118,42 @@ class ActivitiesSettingsViewModelTest {
 
     @Test fun `an original the user removed meanwhile is not a failure`() = runTest {
         val controller = importedMapController()
-        coEvery { controller.deleteOriginal(any()) } returns false
+        coEvery { controller.deleteOriginal(any()) } returns OfflineMapOriginalDeletion.GONE
+        val vm = viewModel(offlineMapRepository = offlineMapRepository(listOf(importedMap)), offlineMapImportWorkController = controller)
+        advanceUntilIdle()
+
+        vm.deleteOfflineMapOriginal()
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.offersOfflineMapOriginal)
+        assertFalse(vm.uiState.value.offlineMapOriginalDeleteFailed)
+    }
+
+    @Test fun `an original that was replaced is not offered again, and the card says it was not deleted`() = runTest {
+        val controller = importedMapController()
+        coEvery { controller.deleteOriginal(any()) } returns OfflineMapOriginalDeletion.KEPT
         coEvery { controller.hasOriginal(any()) } returnsMany listOf(true, false)
         val vm = viewModel(offlineMapRepository = offlineMapRepository(listOf(importedMap)), offlineMapImportWorkController = controller)
         advanceUntilIdle()
 
         vm.deleteOfflineMapOriginal()
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.offersOfflineMapOriginal)
+        assertTrue(vm.uiState.value.offlineMapOriginalDeleteFailed)
+    }
+
+    @Test fun `a refused delete does not offer the original again once the imported map is being deleted`() = runTest {
+        val repository = offlineMapRepository(listOf(importedMap))
+        coEvery { repository.deleteMap(any()) } coAnswers { awaitCancellation() }
+        val controller = importedMapController()
+        coEvery { controller.deleteOriginal(any()) } coAnswers {
+            delay(1_000)
+            OfflineMapOriginalDeletion.KEPT
+        }
+        val vm = viewModel(offlineMapRepository = repository, offlineMapImportWorkController = controller)
+        advanceUntilIdle()
+
+        vm.deleteOfflineMapOriginal()
+        vm.deleteOfflineMap(importedMap.id)
         advanceUntilIdle()
         assertFalse(vm.uiState.value.offersOfflineMapOriginal)
         assertFalse(vm.uiState.value.offlineMapOriginalDeleteFailed)

@@ -28,6 +28,7 @@ import tech.mmarca.openvitals.features.activity.maps.OfflineMapImportPhase
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapImportProgress
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapImportResult
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapImportWorkController
+import tech.mmarca.openvitals.features.activity.maps.OfflineMapOriginalDeletion
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapPack
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapPackFormat
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapRepository
@@ -199,12 +200,12 @@ class ActivitiesSettingsViewModel @Inject constructor(
         // Withdrawn at once, so a second tap does not find the file gone and call that a failure.
         _uiState.value = _uiState.value.copy(offlineMapOriginalLeft = false, offlineMapOriginalDeleteFailed = false)
         viewModelScope.launch {
-            val deleted = offlineMapImportWorkController.deleteOriginal(result)
-            if (deleted) return@launch
-            // Still there: a file the user removed meanwhile is no failure. Another import may have started too.
+            if (offlineMapImportWorkController.deleteOriginal(result) != OfflineMapOriginalDeletion.KEPT) return@launch
+            // Offered again only if it can be deleted at all.
             val left = offlineMapImportWorkController.hasOriginal(result)
-            if (left && _uiState.value.offlineMapImportResult == result) {
-                _uiState.value = _uiState.value.copy(offlineMapOriginalLeft = true, offlineMapOriginalDeleteFailed = true)
+            // Another import may have started, or the imported map been deleted.
+            if (_uiState.value.offlineMapImportResult == result) {
+                _uiState.value = _uiState.value.copy(offlineMapOriginalLeft = left, offlineMapOriginalDeleteFailed = true)
             }
         }
     }
@@ -221,7 +222,7 @@ class ActivitiesSettingsViewModel @Inject constructor(
     fun deleteOfflineMap(id: String) {
         // At once, not when the map is gone from the library: until then its original could still be deleted too.
         if (id == _uiState.value.offlineMapImportResult?.mapId) {
-            _uiState.value = _uiState.value.copy(offlineMapOriginalLeft = false)
+            _uiState.value = _uiState.value.copy(offlineMapImportResult = null, offlineMapOriginalDeleteFailed = false)
         }
         viewModelScope.launch {
             runCatching { offlineMapRepository.deleteMap(id) }
@@ -317,6 +318,7 @@ class ActivitiesSettingsViewModel @Inject constructor(
                                 ?: OfflineMapImportProgress(phase = OfflineMapImportPhase.QUEUED),
                             offlineMapImportResult = null,
                             offlineMapImportError = null,
+                            offlineMapOriginalDeleteFailed = false,
                         )
                     }
                     WorkInfo.State.SUCCEEDED -> {

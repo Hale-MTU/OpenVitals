@@ -941,7 +941,7 @@ internal fun OfflineMapsCard(
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
-            onDeleteOriginal?.let { OfflineMapOriginalOffer(originalDeleteFailed, it) }
+            if (onDeleteOriginal != null || originalDeleteFailed) OfflineMapOriginalOffer(originalDeleteFailed, onDeleteOriginal)
 
             if (!error.isNullOrBlank()) {
                 Text(

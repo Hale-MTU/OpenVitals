@@ -144,6 +144,7 @@ class OfflineMapsCardTest {
     fun theOriginalFileIsOfferedForDeletionOnlyWhileThereIsOne() {
         var deletes = 0
         var offered by mutableStateOf(true)
+        var failed by mutableStateOf(false)
         setContent {
             OfflineMapsCard(
                 mapPacks = listOf(ESTONIA),
@@ -156,6 +157,7 @@ class OfflineMapsCardTest {
                 onSelectActiveFormat = {},
                 onDeleteMap = {},
                 onDeleteOriginal = if (offered) { { deletes++ } } else null,
+                originalDeleteFailed = failed,
             )
         }
         composeRule.onNodeWithText(string(R.string.settings_offline_maps_original_delete)).performScrollTo().performClick()
@@ -163,6 +165,10 @@ class OfflineMapsCardTest {
 
         offered = false
         composeRule.onNodeWithText(string(R.string.settings_offline_maps_original_delete)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(R.string.settings_offline_maps_original_failed)).assertDoesNotExist()
+        // Kept, and it cannot be tried again: the user still hears that no space was freed.
+        failed = true
+        composeRule.onNodeWithText(string(R.string.settings_offline_maps_original_failed)).performScrollTo().assertIsDisplayed()
     }
 
     private fun formatOption(labelRes: Int, packCount: Int): String = string(
