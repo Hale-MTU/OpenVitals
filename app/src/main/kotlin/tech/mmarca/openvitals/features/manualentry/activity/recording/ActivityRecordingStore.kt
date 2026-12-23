@@ -129,8 +129,8 @@ class ActivityRecordingStore @Inject constructor(
 
     fun storeMetadata(state: ActivityRecordingState) {
         if (state.status == ActivityRecordingStatus.IDLE) {
-            // Idle is also written after Finish, for a sensor's late reading: the finished recording stays.
-            if (!preferences.contains(KeyFinishedAt)) clear()
+            // Idle is also written after Finish, for a sensor's late reading: an unsaved recording stays.
+            if (pendingFinish == null) clear()
         } else {
             // A new recording replaces a finished one that was never saved.
             if (preferences.contains(KeyFinishedAt)) {
