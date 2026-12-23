@@ -599,7 +599,8 @@ internal fun ActivityMetricCard(
     subtitle: String,
     icon: ImageVector,
     accentColor: Color,
-    chartValues: List<Double>,
+    /** One value per day of [chartDays]; null where nothing was recorded, so nothing is drawn. */
+    chartValues: List<Double?>,
     chartDays: List<LocalDate>,
     selectedRange: TimeRange,
     modifier: Modifier = Modifier,
@@ -668,20 +669,23 @@ internal fun ActivityMetricCard(
                     )
                 }
             }
-            ActivityMetricSparkline(
-                values = chartValues,
-                dates = chartDays,
-                selectedRange = selectedRange,
-                accentColor = accentColor,
-                contentDescription = plotSemanticSummary(title, chartValues, chartValueFormatter),
-            )
+            val recordedValues = chartValues.filterNotNull()
+            if (recordedValues.isNotEmpty()) {
+                ActivityMetricSparkline(
+                    values = chartValues,
+                    dates = chartDays,
+                    selectedRange = selectedRange,
+                    accentColor = accentColor,
+                    contentDescription = plotSemanticSummary(title, recordedValues, chartValueFormatter),
+                )
+            }
         }
     }
 }
 
 @Composable
 internal fun ActivityMetricSparkline(
-    values: List<Double>,
+    values: List<Double?>,
     dates: List<LocalDate>,
     selectedRange: TimeRange,
     accentColor: Color,
@@ -689,8 +693,9 @@ internal fun ActivityMetricSparkline(
 ) {
     val locale = LocalConfiguration.current.locales[0]
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        val maxValue = values.maxOrNull()?.takeIf { it > 0.0 } ?: 1.0
-        val minValue = values.minOrNull()?.takeIf { it < maxValue } ?: 0.0
+        val recordedValues = values.filterNotNull()
+        val maxValue = recordedValues.maxOrNull()?.takeIf { it > 0.0 } ?: 1.0
+        val minValue = recordedValues.minOrNull()?.takeIf { it < maxValue } ?: 0.0
         MetricSparklineChart(
             values = values,
             accentColor = accentColor,
@@ -726,10 +731,12 @@ internal fun ActivityMetricSparkline(
     }
 }
 
+/** A bucket with no value, or one still to come, is null: a line at zero would claim a reading. */
 internal fun activityOverviewMetricSeries(
     days: List<ActivityOverviewDay>,
     selectedRange: TimeRange,
     aggregation: ActivityOverviewMetricAggregation,
+    today: LocalDate = LocalDate.now(),
     valueSelector: (ActivityOverviewDay) -> Double?,
 ): ActivityOverviewMetricSeries {
     val maxBuckets = if (selectedRange == TimeRange.YEAR) 12 else 7
@@ -737,9 +744,9 @@ internal fun activityOverviewMetricSeries(
     return ActivityOverviewMetricSeries(
         dates = buckets.map { it.date },
         values = buckets.map { bucket ->
-            val values = bucket.days.mapNotNull(valueSelector)
+            val values = bucket.days.filterNot { it.date.isAfter(today) }.mapNotNull(valueSelector)
             when {
-                values.isEmpty() -> 0.0
+                values.isEmpty() -> null
                 aggregation == ActivityOverviewMetricAggregation.AVERAGE -> values.average()
                 else -> values.sum()
             }
@@ -858,7 +865,7 @@ internal enum class ActivityOverviewMetricAggregation {
 
 internal data class ActivityOverviewMetricSeries(
     val dates: List<LocalDate>,
-    val values: List<Double>,
+    val values: List<Double?>,
 )
 
 internal data class ActivityOverviewBucket(

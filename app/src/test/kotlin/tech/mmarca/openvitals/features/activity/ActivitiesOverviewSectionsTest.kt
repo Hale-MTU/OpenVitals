@@ -80,13 +80,13 @@ class ActivitiesOverviewSectionsTest {
         assertEquals(30, totals.cardioLoad)
         assertEquals(CardioLoadConfidence.HIGH, totals.cardioLoadConfidence)
 
-        // ...but its bucket still charts as a zero, not as a hole.
+        // ...and its bucket charts as a gap: a point at zero would claim a reading.
         val series = activityOverviewMetricSeries(
             days = days,
             selectedRange = TimeRange.WEEK,
             aggregation = ActivityOverviewMetricAggregation.SUM,
         ) { it.cardioLoad.takeIf { _ -> it.cardioLoadConfidence != CardioLoadConfidence.NO_DATA }?.toDouble() }
-        assertEquals(listOf(30.0, 0.0), series.values)
+        assertEquals(listOf(30.0, null), series.values)
     }
 
     // endregion
@@ -129,7 +129,18 @@ class ActivitiesOverviewSectionsTest {
         assertEquals(listOf(LocalDate.of(2026, 1, 5), LocalDate.of(2026, 2, 3)), steps.dates)
         // Steps sum across the month; HRV averages across the days that have it.
         assertEquals(listOf(3_000.0, 4_000.0), steps.values)
-        assertEquals(listOf(40.0, 0.0), hrv.values)
+        assertEquals(listOf(40.0, null), hrv.values)
+    }
+
+    @Test fun `a day still to come has no value, a day at zero has zero`() {
+        val series = activityOverviewMetricSeries(
+            days = listOf(day(monday, steps = 1_000), day(tuesday, steps = 0), day(wednesday, steps = 0)),
+            selectedRange = TimeRange.WEEK,
+            aggregation = ActivityOverviewMetricAggregation.SUM,
+            today = tuesday,
+        ) { it.steps.toDouble() }
+
+        assertEquals(listOf(1_000.0, 0.0, null), series.values)
     }
 
     @Test fun `more days than buckets chunk down to the cap`() {
