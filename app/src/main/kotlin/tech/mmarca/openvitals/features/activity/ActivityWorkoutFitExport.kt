@@ -12,6 +12,7 @@ import tech.mmarca.openvitals.core.fit.FitEncoder
 import tech.mmarca.openvitals.core.fit.FitEncoderField
 import tech.mmarca.openvitals.core.fit.fitSemicircles
 import tech.mmarca.openvitals.core.fit.fitTimestamp
+import tech.mmarca.openvitals.ui.components.SessionPause
 
 /**
  * A FIT Activity file in the order Garmin's cookbook writes one: file_id, a
@@ -20,7 +21,8 @@ import tech.mmarca.openvitals.core.fit.fitTimestamp
  * power and the distance so far. Without [routePoints] no position field is
  * defined anywhere, which is the routeless export's promise, and the distance
  * is what the speeds add up to; with them the records also carry position and
- * altitude, and the distance is the one covered along the route.
+ * altitude, and the distance is the one covered along the route. A trimmed
+ * workout also names its [routeBreakIndexes] and [pauses], which add none.
  *
  * Ascent is lap 21 and session 22, power lap 19/20 and session 20/21, as the
  * FIT profile numbers them. Lap position fields (3-6) are never written:
@@ -31,8 +33,10 @@ internal fun writeActivityWorkoutFit(
     series: ActivityWorkoutSeries,
     output: OutputStream,
     routePoints: List<ExerciseRoutePoint> = emptyList(),
+    routeBreakIndexes: List<Int> = emptyList(),
+    pauses: List<SessionPause> = emptyList(),
 ) {
-    val timeline = workout.workoutExportTimeline(series, routePoints)
+    val timeline = workout.workoutExportTimeline(series, routePoints, routeBreakIndexes, pauses)
     val totals = workout.fitTotals(series, timeline)
     val encoder = FitEncoder()
     encoder.writeFitFileId(totals)

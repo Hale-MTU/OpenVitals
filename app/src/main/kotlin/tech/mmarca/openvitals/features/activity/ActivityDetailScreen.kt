@@ -23,9 +23,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -116,14 +119,15 @@ internal fun ActivityDetailScreen(
             ActivityRouteExportFormat.KMZ -> saveKmzRoute.launch(fileName)
         }
     }
-    val latestSeries by rememberUpdatedState(
-        ActivityWorkoutSeries(
-            heartRate = state.heartRateSamples,
-            speed = state.speedSamples,
-            cadence = state.cadenceSamples,
-            power = state.powerSamples,
-        ),
+    val workoutSeries = ActivityWorkoutSeries(
+        heartRate = state.heartRateSamples,
+        speed = state.speedSamples,
+        cadence = state.cadenceSamples,
+        power = state.powerSamples,
     )
+    val latestSeries by rememberUpdatedState(workoutSeries)
+    var trimming by rememberSaveable { mutableStateOf(false) }
+    val canTrim = remember(workout, workoutSeries) { workout?.canTrim(workoutSeries) == true }
     fun showWorkoutExportFailure() {
         Toast.makeText(
             context,
@@ -265,6 +269,19 @@ internal fun ActivityDetailScreen(
             onShareWorkoutAsFit = { shareWorkout(ActivityWorkoutExportFormat.FIT) },
             onSaveWorkoutAsFitWithRoute = { launchWorkoutExport(ActivityWorkoutExportFormat.FIT_WITH_ROUTE) },
             onShareWorkoutAsFitWithRoute = { shareWorkout(ActivityWorkoutExportFormat.FIT_WITH_ROUTE) },
+            onTrimWorkout = if (canTrim) { { trimming = true } } else null,
+        )
+    }
+    // Outside the list, so the file picker's answer finds it wherever the list is.
+    if (workout != null && canTrim && !state.isLoading) {
+        WorkoutTrimExport(
+            workout = workout,
+            series = workoutSeries,
+            routeGapMeters = state.routeGapMeters,
+            units = unitFormatter,
+            dates = dateTimeFormatterProvider,
+            show = trimming,
+            onClose = { trimming = false },
         )
     }
 }
@@ -311,6 +328,7 @@ internal fun ActivityDetailContent(
     onShareWorkoutAsFit: () -> Unit = {},
     onSaveWorkoutAsFitWithRoute: () -> Unit = {},
     onShareWorkoutAsFitWithRoute: () -> Unit = {},
+    onTrimWorkout: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val goal = remember(workout.notes) { WorkoutGoalResult.parse(workout.notes) }
@@ -607,6 +625,7 @@ internal fun ActivityDetailContent(
                 onShareRouteAsKmz = onShareRouteAsKmz.takeIf { hasExportableRoute },
                 onSaveRouteAsFit = onSaveWorkoutAsFitWithRoute.takeIf { hasExportableRoute },
                 onShareRouteAsFit = onShareWorkoutAsFitWithRoute.takeIf { hasExportableRoute },
+                onTrim = onTrimWorkout,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = Spacing.lg, vertical = Spacing.xs),

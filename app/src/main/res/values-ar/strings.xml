@@ -335,6 +335,12 @@
     <string name="backup_home_body">النسخة الاحتياطية ملف مشفّر واحد يضم سجلاتك في Health Connect وما يحتفظ به OpenVitals بنفسه: يوميات الدورة، والأدوية، ومشروباتك وأطعمتك، وعلامات التمارين. تُنشأ على هذا الهاتف ولا تذهب إلا إلى المكان الذي تحفظها فيه.</string>
     <string name="backup_export_action">تصدير نسخة احتياطية مشفّرة</string>
     <string name="activity_route_explore">استكشاف المسار</string>
+    <string name="activity_trim_action">قص البداية أو النهاية</string>
+    <string name="activity_trim_body">يحفظ أو يشارك فقط الجزء الواقع بين البداية والنهاية اللتين تختارهما. لا يتغير التمرين نفسه. لا تُضمَّن الخطوات والسعرات الحرارية والطوابق والملاحظات لأنها تصف التمرين كاملًا.</string>
+    <string name="activity_trim_start">البداية</string>
+    <string name="activity_trim_end">النهاية</string>
+    <string name="activity_trim_earlier">%1$s: أبكر بمقدار %2$d ث</string>
+    <string name="activity_trim_later">%1$s: أبعد بمقدار %2$d ث</string>
     <string name="backup_restore_action">الاستعادة من نسخة احتياطية</string>
     <string name="backup_access_missing">بعض الفئات مستبعدة لأن OpenVitals غير مسموح له بقراءتها وكتابتها في Health Connect.</string>
     <string name="backup_access_grant">السماح بالوصول</string>

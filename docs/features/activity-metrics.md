@@ -24,6 +24,13 @@ The workout/session area also covers activity lists, activity detail, route prev
 
 On a saved workout, choose **Explore route** on the route card. Drag along the chart to see the matching point on the map, elapsed time and distance along the route. The chart uses elevation when at least half the fixes have it, then tries recorded speed with the same rule. Otherwise it shows distance and lists any available elevation or speed at the selected point. A break in the route adds no distance, and elapsed time counts moving time, as the other session charts do: a pause takes none of the chart. The view uses the data already on the screen and works without a map pack; its map keeps a tile cache of its own, because the route card's map stays open under it.
 
+**Trim start or end**, at the bottom of a workout's export card, saves or shares only part of the workout, for a recording that ran on into the drive home or started too early. The saved workout does not change, and nothing is written to Health Connect, so it works for a workout from any app. Pick the two ends with the slider, or in 5-second steps, and see the route, time, distance, pace or speed, average heart rate and climb of what is left. The slider counts moving time, as the session charts do, so an end you move never lands inside a pause.
+
+- Every figure is worked out again from the route and samples left. The distance is the route's, or what the speeds add up to without a route; a workout with neither gets none. It can differ a little from the recorded distance.
+- Steps, calories, floors, wheelchair pushes and notes are left out, as they are known only for the whole workout. TCX requires calories, so it says 0 there, as for any workout without them.
+- A pause or a gap in the route stays one: it adds no distance, and GPX and KMZ break the line there.
+- The file name ends in `-trimmed` (`-trimmed-route` for a FIT with the route), so it does not replace the full export.
+
 ## One Workout, Two Writers
 
 Health Connect does not merge workouts. Two watches worn on one walk, or a watch and its vendor app, each file their own session, and the activity statistics would add both. OpenVitals folds such sessions into one before anything counts them: two sessions whose spans overlap by at least 85 percent and whose starts and ends lie within 15 minutes of each other are the same workout, and the one carrying more (a route, a distance, a heart rate, an OpenVitals entry over another app's) is kept. Two different apps may call the same outing different things, a walk on one wrist and a hike on the other, so between sources the exercise type is not compared. Within one source two overlapping sessions of different types are two deliberate records and are both kept.
