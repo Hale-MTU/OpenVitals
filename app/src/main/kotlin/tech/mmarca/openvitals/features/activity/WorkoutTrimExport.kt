@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -217,6 +218,9 @@ private fun TrimEnds(
     RangeSlider(
         state = slider,
         onValueChange = { ends -> move(ends.start.roundToInt(), ends.endInclusive.roundToInt()) },
+        // The ends start by the screen's edges, where Android would take the drag for Back and
+        // close Trim. The padding leaves room for a finger that lands beside a handle.
+        modifier = Modifier.systemGestureExclusion().padding(horizontal = Spacing.lg),
     )
     TrimEnd(stringResource(R.string.activity_trim_start), from, range.start, dates) { move(from + it, until) }
     TrimEnd(stringResource(R.string.activity_trim_end), until, range.end, dates) { move(from, until + it) }
