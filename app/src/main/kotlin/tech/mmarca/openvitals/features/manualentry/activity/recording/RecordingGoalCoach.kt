@@ -61,10 +61,9 @@ internal class RecordingGoalCoach(
 
     fun tick(state: ActivityRecordingState, now: Instant) {
         val goal = RecordingGoal.fromId(state.goal) ?: return
-        if (state.status != ActivityRecordingStatus.RECORDING) {
-            pace.reset()
-            return
-        }
+        // Also while paused: the ten seconds start again after it.
+        if (goal is PaceRange) pace.observe(goal, state, now)?.let(cue)
+        if (state.status != ActivityRecordingStatus.RECORDING) return
         if (goal is RecordingGoal.Calories) {
             // Published when the whole kilocalorie moves, so a steady figure writes nothing.
             estimateKcal(state, now)
@@ -79,7 +78,6 @@ internal class RecordingGoalCoach(
         when (goal) {
             is RecordingGoal.Interval -> cueIntervalPhase(goal, state, now)
             is RecordingGoal.Zone -> cueZone(goal, state, now)
-            is PaceRange -> pace.observe(goal, state, now)?.let(cue)
             else -> Unit
         }
     }

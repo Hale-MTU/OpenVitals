@@ -5,7 +5,8 @@ import java.time.Instant
 
 /**
  * What the user set out to do in a recording on the phone, chosen before the start. Its ids are the ones the
- * watch uses (`time:1800`, `distance:5000`), so a goal reads the same on every device that records.
+ * watch uses (`time:1800`, `distance:5000`), so a goal reads the same on every device that records. Only
+ * [PaceRange] is the phone's own.
  */
 internal sealed interface RecordingGoal {
     val id: String

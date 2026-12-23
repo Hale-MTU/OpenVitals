@@ -28,17 +28,21 @@ internal data class PaceRange(val fast: Int, val slow: Int, val miles: Boolean) 
 
     override fun progress(state: ActivityRecordingState, now: Instant): Double? = null
 
-    /** Null where the last two fixes do not give a pace to judge: old, inexact, or across a gap or a pause. */
+    /** Null where the last two points do not give a pace to judge: inexact, across a gap or a pause, or followed by a stop. */
     fun band(state: ActivityRecordingState, now: Instant): PaceBand? {
+        if (state.status != ActivityRecordingStatus.RECORDING) return null
         if (state.recordingKind != ActivityRecordingKind.GPS_ROUTE || state.gpsStatus != ActivityGpsStatus.FIX) return null
+        if (state.lastLocationTime?.let { now.isAfter(it.plusSeconds(MaxPaceFixAgeSeconds)) } != false) return null
         val (previous, last) = state.points.takeLast(2).takeIf { it.size == 2 } ?: return null
         if (!previous.isExact() || !last.isExact()) return null
         if (state.routeBreakIndexes.lastOrNull() == state.points.lastIndex) return null
         if (state.pauseIntervals.lastOrNull()?.endTime?.let { previous.time < it } == true) return null
-        // The recorder takes a fix a little ahead of the phone clock, so the age may be negative.
-        if (Duration.between(last.time, now).toMillis() !in -MaxLocationFutureSkewSeconds * 1_000..MaxPaceFixGapMillis) return null
-        if (Duration.between(previous.time, last.time).toMillis() !in 1..MaxPaceFixGapMillis) return null
-        val speed = state.effectiveCurrentSpeedMetersPerSecond(now)
+        val leg = Duration.between(previous.time, last.time)
+        if (leg.toMillis() !in 1..MaxPaceLegSeconds * 1_000) return null
+        // Standing stores no point, so the last pace would stay. The next one is due after about as long as this one took.
+        if (Duration.between(last.time, now) > maxOf(leg.multipliedBy(2), Duration.ofSeconds(PaceSettleSeconds))) return null
+        // Not the effective speed: that is zero between two points further apart than the idle timeout.
+        val speed = state.currentSpeedMetersPerSecond
         if (!speed.isFinite() || speed <= 0 || speed > MaxPlausibleSpeedMetersPerSecond) return null
         return when {
             speed > unitMeters / fast -> PaceBand.FAST
@@ -66,48 +70,53 @@ private fun ExerciseRoutePoint.isExact() = (horizontalAccuracyMeters ?: 0.0) in 
 
 private const val MaxPaceAccuracyMeters = 30.0
 
-/** As long as the recorder waits before it calls GPS lost: at the widest recording interval, 50 m, a point is up to that far from the last. */
-private const val MaxPaceFixGapMillis = 30_000L
+/** A fix comes every second. As auto-pause, this needs the phone's clock close to GPS time. */
+private const val MaxPaceFixAgeSeconds = 5L
+
+/** A point every 50 m, the widest recording interval, down to 20 minutes a kilometer. */
+private const val MaxPaceLegSeconds = 60L
 
 /** How long the pace must stay outside the range before a cue. */
 private const val PaceSettleSeconds = 10L
 
-/**
- * One cue for each time the pace leaves the range, after [PaceSettleSeconds] of new fixes outside it.
- * The coach ticks once a second whether or not a fix came, so a repeated one is not counted.
- */
+/** One cue when the pace has been outside the range for [PaceSettleSeconds], and the next only once it was back inside. */
 internal class PaceRangeCues {
-    private var last: Instant? = null
-    private var band: PaceBand? = null
+    /** The side the legs since [since] are on. */
+    private var outside: PaceBand? = null
     private var since: Instant? = null
-    private var alerted = false
+
+    /** The side last cued, until a leg inside the range. */
+    private var cued: PaceBand? = null
+
+    /** The last moment without a pace. A leg that began before it says nothing about the pace now. */
+    private var interruptedAt: Instant? = null
 
     fun reset() {
-        last = null
-        band = null
+        outside = null
         since = null
-        alerted = false
+        cued = null
+        interruptedAt = null
     }
 
     fun observe(goal: PaceRange, state: ActivityRecordingState, now: Instant): RecordingGoalCue? {
-        val next = goal.band(state, now)
-        if (next == null || next == PaceBand.INSIDE) {
+        val band = goal.band(state, now)
+        if (band == null) {
+            outside = null
+            interruptedAt = now
+            return null
+        }
+        val (legStart, legEnd) = state.points.takeLast(2).map { it.time }
+        if (interruptedAt?.isAfter(legStart) == true) return null
+        if (band == PaceBand.INSIDE) {
             reset()
             return null
         }
-        val time = state.points.last().time
-        val prior = last
-        if (prior == time) return null
-        if (prior == null || band != next || Duration.between(prior, time).toMillis() !in 1..MaxPaceFixGapMillis ||
-            state.pauseIntervals.lastOrNull()?.endTime?.let { prior < it } == true
-        ) {
-            since = time
-            band = next
-            alerted = false
+        if (band != outside) {
+            outside = band
+            since = legStart
         }
-        last = time
-        if (alerted || Duration.between(requireNotNull(since), time).seconds < PaceSettleSeconds) return null
-        alerted = true
-        return if (next == PaceBand.FAST) RecordingGoalCue.PACE_FAST else RecordingGoalCue.PACE_SLOW
+        if (cued == band || Duration.between(since, legEnd).seconds < PaceSettleSeconds) return null
+        cued = band
+        return if (band == PaceBand.FAST) RecordingGoalCue.PACE_FAST else RecordingGoalCue.PACE_SLOW
     }
 }
