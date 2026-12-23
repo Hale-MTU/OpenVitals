@@ -99,8 +99,9 @@ class TokenDisciplineTest {
         // 2026-09-20: phone sync dropped its code keypad (1883 -> 1871).
         // 2026-09-25: the nutrient rows moved to a shared, token-based file (1868 -> 1860).
         // 2026-09-27: caffeine moved onto the metric detail scaffold (1860 -> 1823).
-        const val MaxBareDp = 1823
-        const val MaxBareAlpha = 91
+        // 2026-12-23: switches, checkboxes and radio buttons became shared rows (1823 -> 1770, alpha 91 -> 87).
+        const val MaxBareDp = 1770
+        const val MaxBareAlpha = 87
         const val MaxBareCorner = 16
     }
 }

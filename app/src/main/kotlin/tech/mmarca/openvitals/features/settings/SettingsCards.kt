@@ -4,7 +4,6 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,14 +12,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
@@ -45,7 +43,6 @@ import androidx.compose.material.icons.outlined.LocalDrink
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.MonitorHeart
-import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.outlined.Person
@@ -68,10 +65,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,16 +78,12 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.health.connect.client.PermissionController
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import java.util.Locale
 import tech.mmarca.openvitals.BuildConfig
 import tech.mmarca.openvitals.R
@@ -124,14 +115,13 @@ import tech.mmarca.openvitals.features.imports.applehealth.labelRes
 import tech.mmarca.openvitals.features.caffeine.CaffeineModelEditor
 import tech.mmarca.openvitals.features.manualentry.activity.DefaultActivityEntryTypes
 import tech.mmarca.openvitals.features.heart.bloodPressureGuidelineLabelRes
-import tech.mmarca.openvitals.healthconnect.openHealthConnectPermissionSettings
 import tech.mmarca.openvitals.ui.components.AppLanguageDropdown
-import tech.mmarca.openvitals.ui.components.FullScreenLoading
-import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsTonalButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
+import tech.mmarca.openvitals.ui.components.SwitchRow
 import tech.mmarca.openvitals.ui.theme.HydrationColor
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 @Composable
@@ -323,37 +313,15 @@ internal fun NutritionAverageBasisCard(
     OpenVitalsCard(
         modifier = modifier.fillMaxWidth(),
     ) {
-        Row(
-            modifier = Modifier.padding(Spacing.lg),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Restaurant,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(settingsCardIconSize),
-            )
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = Spacing.md)
-                    .weight(1f),
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_nutrition_average_title),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(
-                    text = stringResource(R.string.settings_nutrition_average_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = Spacing.xs),
-                )
-            }
-            Switch(
-                checked = loggedDaysOnly,
-                onCheckedChange = onLoggedDaysOnlyChange,
-            )
-        }
+        SwitchRow(
+            title = stringResource(R.string.settings_nutrition_average_title),
+            body = stringResource(R.string.settings_nutrition_average_body),
+            checked = loggedDaysOnly,
+            onCheckedChange = onLoggedDaysOnlyChange,
+            icon = Icons.Outlined.Restaurant,
+            titleStyle = MaterialTheme.typography.titleSmall,
+            contentPadding = PaddingValues(LayoutMetrics.cardPadding),
+        )
     }
 }
 
@@ -367,34 +335,15 @@ internal fun CalorieDataSourceCard(
         modifier = modifier.fillMaxWidth(),
 
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.LocalFireDepartment,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
-            )
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = 12.dp)
-                    .weight(1f),
-            ) {
-                Text(text = stringResource(R.string.settings_calorie_data_title), style = MaterialTheme.typography.titleSmall)
-                Text(
-                    text = stringResource(R.string.settings_calorie_data_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-            Switch(
-                checked = enabled,
-                onCheckedChange = onEnabledChange,
-            )
-        }
+        SwitchRow(
+            title = stringResource(R.string.settings_calorie_data_title),
+            body = stringResource(R.string.settings_calorie_data_body),
+            checked = enabled,
+            onCheckedChange = onEnabledChange,
+            icon = Icons.Outlined.LocalFireDepartment,
+            titleStyle = MaterialTheme.typography.titleSmall,
+            contentPadding = PaddingValues(LayoutMetrics.cardPadding),
+        )
     }
 }
 
@@ -407,37 +356,15 @@ internal fun DashboardSortEmptyTilesCard(
     OpenVitalsCard(
         modifier = modifier.fillMaxWidth(),
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Dashboard,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
-            )
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = 12.dp)
-                    .weight(1f),
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_dashboard_sort_empty_title),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(
-                    text = stringResource(R.string.settings_dashboard_sort_empty_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-            Switch(
-                checked = enabled,
-                onCheckedChange = onEnabledChange,
-            )
-        }
+        SwitchRow(
+            title = stringResource(R.string.settings_dashboard_sort_empty_title),
+            body = stringResource(R.string.settings_dashboard_sort_empty_body),
+            checked = enabled,
+            onCheckedChange = onEnabledChange,
+            icon = Icons.Outlined.Dashboard,
+            titleStyle = MaterialTheme.typography.titleSmall,
+            contentPadding = PaddingValues(LayoutMetrics.cardPadding),
+        )
     }
 }
 
@@ -450,37 +377,15 @@ internal fun MindfulnessIntegrationCard(
     OpenVitalsCard(
         modifier = modifier.fillMaxWidth(),
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.SelfImprovement,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
-            )
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = 12.dp)
-                    .weight(1f),
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_health_connect_mindfulness_title),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(
-                    text = stringResource(R.string.settings_health_connect_mindfulness_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-            Switch(
-                checked = enabled,
-                onCheckedChange = onEnabledChange,
-            )
-        }
+        SwitchRow(
+            title = stringResource(R.string.settings_health_connect_mindfulness_title),
+            body = stringResource(R.string.settings_health_connect_mindfulness_body),
+            checked = enabled,
+            onCheckedChange = onEnabledChange,
+            icon = Icons.Outlined.SelfImprovement,
+            titleStyle = MaterialTheme.typography.titleSmall,
+            contentPadding = PaddingValues(LayoutMetrics.cardPadding),
+        )
     }
 }
 
@@ -1101,25 +1006,7 @@ internal fun SettingsSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            modifier = Modifier.padding(start = 12.dp),
-        )
-    }
+    SwitchRow(title = title, body = body, checked = checked, onCheckedChange = onCheckedChange, modifier = modifier)
 }
 
 @Composable
@@ -1657,21 +1544,19 @@ internal fun AppleHealthImportCard(
                     importAnalysis.categorySummaries.forEach { summary ->
                         val checked = summary.category in selectedCategories
                         Row(
-                            verticalAlignment = Alignment.Top,
-                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .toggleable(
+                                    value = checked,
+                                    enabled = !isBusy,
+                                    role = Role.Checkbox,
+                                    onValueChange = { selected -> onToggleCategory(summary.category, selected) },
+                                ),
                         ) {
-                            Checkbox(
-                                checked = checked,
-                                onCheckedChange = { selected ->
-                                    onToggleCategory(summary.category, selected)
-                                },
-                                enabled = !isBusy,
-                            )
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(top = 10.dp),
-                            ) {
+                            Checkbox(checked = checked, onCheckedChange = null, enabled = !isBusy)
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = stringResource(summary.category.titleRes),
                                     style = MaterialTheme.typography.bodyMedium,
@@ -2449,29 +2334,14 @@ internal fun HealthConnectSettingsCard(
 ) {
     OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.settings_health_connect_sync_title),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        text = stringResource(R.string.settings_health_connect_sync_body),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-                Switch(
-                    checked = syncEnabled,
-                    onCheckedChange = onSyncEnabledChange,
-                    enabled = availability == HealthConnectAvailability.AVAILABLE,
-                )
-            }
+            SwitchRow(
+                title = stringResource(R.string.settings_health_connect_sync_title),
+                body = stringResource(R.string.settings_health_connect_sync_body),
+                checked = syncEnabled,
+                onCheckedChange = onSyncEnabledChange,
+                enabled = availability == HealthConnectAvailability.AVAILABLE,
+                titleStyle = MaterialTheme.typography.titleSmall,
+            )
             OpenVitalsOutlinedButton(
                 onClick = onManageAccess,
                 enabled = availability == HealthConnectAvailability.AVAILABLE,

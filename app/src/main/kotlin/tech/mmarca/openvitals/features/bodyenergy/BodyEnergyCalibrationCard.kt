@@ -14,7 +14,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalLocale
@@ -29,7 +28,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
-import java.util.Locale
 import tech.mmarca.openvitals.R
 import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
 import tech.mmarca.healthcalculations.preferences.BodyProfile
@@ -37,6 +35,7 @@ import tech.mmarca.healthcalculations.preferences.HeartZoneThresholds
 import tech.mmarca.openvitals.ui.components.OpenVitalsButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
+import tech.mmarca.openvitals.ui.components.SwitchRow
 
 /**
  * The Body Energy setup gate and settings card: the zone ladder, the birth
@@ -119,29 +118,15 @@ fun BodyEnergyCalibrationCard(
                 )
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.body_energy_calibration_manual_zones),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Text(
-                        text = stringResource(R.string.body_energy_calibration_manual_zones_body),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = useManualZones,
-                    onCheckedChange = {
-                        useManualZones = it
-                        birthYearMissing = false
-                    },
-                )
-            }
+            SwitchRow(
+                title = stringResource(R.string.body_energy_calibration_manual_zones),
+                body = stringResource(R.string.body_energy_calibration_manual_zones_body),
+                checked = useManualZones,
+                onCheckedChange = {
+                    useManualZones = it
+                    birthYearMissing = false
+                },
+            )
 
             if (useManualZones) {
                 CalibrationNumberField(

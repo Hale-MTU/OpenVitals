@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,7 +22,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -46,6 +44,7 @@ import tech.mmarca.openvitals.ui.components.DetailRow
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.StepBar
+import tech.mmarca.openvitals.ui.components.SwitchRow
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
 
@@ -301,15 +300,12 @@ private fun GroupReviewCard(plan: MedicalImportGroupPlan, onIncludedChange: (Boo
                 }
             }
             plan.otherApp?.let { other ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(R.string.medical_import_other_app, appLabel(other.packageName)),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(text = stringResource(R.string.medical_import_include_anyway), style = MaterialTheme.typography.bodySmall)
-                    Switch(checked = plan.include, onCheckedChange = onIncludedChange, modifier = Modifier.padding(start = Spacing.sm))
-                }
+                SwitchRow(
+                    title = stringResource(R.string.medical_import_include_anyway),
+                    body = stringResource(R.string.medical_import_other_app, appLabel(other.packageName)),
+                    checked = plan.include,
+                    onCheckedChange = onIncludedChange,
+                )
             }
         }
     }
