@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.Straighten
@@ -348,6 +349,7 @@ private fun BodyMeasurementType.fieldLabelRes(): Int =
 fun BodyMeasurementType.icon(): ImageVector = when (this) {
     BodyMeasurementType.HEIGHT -> Icons.Outlined.Straighten
     BodyMeasurementType.BMR -> Icons.Outlined.LocalFireDepartment
+    BodyMeasurementType.BODY_FAT -> Icons.Outlined.FitnessCenter
     else -> Icons.Outlined.MonitorWeight
 }
 

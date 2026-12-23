@@ -3,7 +3,7 @@ package tech.mmarca.openvitals.features.vitals
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.ui.res.stringResource
 import tech.mmarca.openvitals.R
 import tech.mmarca.healthcalculations.model.DatePeriod
@@ -51,7 +51,7 @@ internal fun LazyListScope.bloodPressureContent(
         noHeartMetricData(
             titleRes = R.string.metric_blood_pressure,
             messageRes = R.string.bp_time_filter_empty,
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.FavoriteBorder,
             accentColor = VitalsColor,
         )
     } else if (display.hasVitalsEntries) {
@@ -130,7 +130,7 @@ internal fun LazyListScope.bloodPressureContent(
         noHeartMetricData(
             titleRes = R.string.metric_blood_pressure,
             messageRes = R.string.message_no_blood_pressure,
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.FavoriteBorder,
             accentColor = VitalsColor,
         )
     }

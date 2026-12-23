@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Straighten
@@ -55,7 +55,7 @@ internal fun WorkoutKeyStats(workout: ExerciseData, unitFormatter: UnitFormatter
             val label = if (usesPace) R.string.metric_average_pace else R.string.metric_average_speed
             add(InsightStat(stringResource(label), it.value, it.unit, Icons.Outlined.Speed, WorkoutColor))
         }
-        heartRate?.let { add(InsightStat(stringResource(R.string.metric_average_heart_rate), it.value, it.unit, Icons.Outlined.Favorite, WorkoutColor)) }
+        heartRate?.let { add(InsightStat(stringResource(R.string.metric_average_heart_rate), it.value, it.unit, Icons.Outlined.FavoriteBorder, WorkoutColor)) }
         calories?.let { (label, kcal) ->
             val energy = unitFormatter.energy(kcal)
             add(InsightStat(stringResource(label), energy.value, energy.unit, Icons.Outlined.LocalFireDepartment, WorkoutColor))

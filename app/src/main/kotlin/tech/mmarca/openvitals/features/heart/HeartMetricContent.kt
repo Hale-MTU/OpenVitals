@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.TrendingDown
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.Icon
@@ -236,7 +235,7 @@ internal fun LazyListScope.averageHeartRateContent(
         !state.isLoading -> noHeartMetricData(
             titleRes = R.string.metric_average_heart_rate,
             messageRes = R.string.message_no_heart_period,
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.FavoriteBorder,
             accentColor = HeartColor,
         )
     }
@@ -342,11 +341,7 @@ internal fun HeartRateThresholdCheckCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = if (check.type == HeartRateThresholdCheckType.HIGH) {
-                        Icons.Outlined.Favorite
-                    } else {
-                        Icons.Outlined.FavoriteBorder
-                    },
+                    imageVector = Icons.Outlined.FavoriteBorder,
                     contentDescription = null,
                     tint = HeartColor,
                     modifier = Modifier.size(20.dp),

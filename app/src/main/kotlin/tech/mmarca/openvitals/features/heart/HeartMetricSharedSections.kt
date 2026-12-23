@@ -15,16 +15,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
-import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Air
+import androidx.compose.material.icons.outlined.Bloodtype
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DeviceThermostat
-import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -211,7 +209,7 @@ internal fun BloodPressureContextCardContent(
                 stringResource(R.string.interpretation_bp_body, status)
             },
             source = stringResource(bloodPressureGuidelineSourceRes(guideline)),
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.FavoriteBorder,
             accentColor = VitalsColor,
             severity = interpretation.severity,
         )
@@ -250,7 +248,7 @@ internal fun RespiratoryRateContextCardContent(breathsPerMinute: Double) {
         interpretation = interpretation,
         bodyRes = R.string.interpretation_vital_respiratory_body,
         sourceRes = R.string.interpretation_vital_source,
-        icon = Icons.Outlined.Favorite,
+        icon = Icons.Outlined.Air,
         accentColor = RespiratoryColor,
     )
 }
@@ -414,7 +412,7 @@ internal fun HeartRateSampleStatisticsContent(
         comparison = previousAverage?.let { periodComparison(average, it.toDouble()) },
         selectedRange = selectedRange,
         comparisonValueFormatter = { unitFormatter.heartRate(it.roundToInt().toLong()) },
-        icon = Icons.Outlined.Favorite,
+        icon = Icons.Outlined.FavoriteBorder,
         accentColor = HeartColor,
         period = period,
         baselineCurrentValue = average,
@@ -445,7 +443,7 @@ internal fun HeartRateSummaryStatisticsContent(
         },
         selectedRange = selectedRange,
         comparisonValueFormatter = { unitFormatter.heartRate(it.roundToInt().toLong()) },
-        icon = Icons.Outlined.Favorite,
+        icon = Icons.Outlined.FavoriteBorder,
         accentColor = HeartColor,
         countTitleRes = R.string.metric_logged_days,
         countUnitPluralsRes = R.plurals.unit_days,
@@ -603,14 +601,14 @@ internal fun BloodPressureStatisticsContent(
                     title = stringResource(R.string.metric_latest),
                     value = latest?.let { unitFormatter.bloodPressure(it.systolicMmHg, it.diastolicMmHg).value }.orEmpty(),
                     unit = latest?.let { unitFormatter.bloodPressure(it.systolicMmHg, it.diastolicMmHg).unit }.orEmpty(),
-                    icon = Icons.Outlined.Favorite,
+                    icon = Icons.Outlined.FavoriteBorder,
                     accentColor = VitalsColor,
                 ),
                 InsightStat(
                     title = stringResource(R.string.stat_average),
                     value = average.value,
                     unit = average.unit,
-                    icon = Icons.Outlined.Star,
+                    icon = Icons.Outlined.StarOutline,
                     accentColor = VitalsColor,
                 ),
                 InsightStat(
@@ -743,7 +741,7 @@ internal fun RespiratoryRateStatisticsContent(
         comparison = previousAverage?.let { periodComparison(average, it) },
         selectedRange = selectedRange,
         comparisonValueFormatter = { unitFormatter.respiratoryRate(it) },
-        icon = Icons.Outlined.Favorite,
+        icon = Icons.Outlined.Air,
         accentColor = RespiratoryColor,
         period = period,
         baselineCurrentValue = average,
@@ -805,7 +803,7 @@ internal fun BloodGlucoseStatisticsContent(
         comparison = previousValues.averageOrNull()?.let { periodComparison(average, it) },
         selectedRange = selectedRange,
         comparisonValueFormatter = { unitFormatter.bloodGlucose(it) },
-        icon = Icons.Outlined.Favorite,
+        icon = Icons.Outlined.Bloodtype,
         accentColor = GlucoseColor,
         period = period,
         baselineCurrentValue = average,
@@ -1084,7 +1082,7 @@ internal fun HeartNumericStatisticsContent(
                     title = stringResource(R.string.stat_lowest),
                     value = low.value,
                     unit = low.unit,
-                    icon = Icons.Outlined.Star,
+                    icon = Icons.Outlined.StarOutline,
                     accentColor = accentColor,
                 ),
                 InsightStat(

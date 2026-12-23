@@ -10,7 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -743,7 +743,7 @@ private fun NutritionStatisticsGrid(
                     title = stringResource(R.string.stat_daily_average),
                     value = average.value,
                     unit = average.unit,
-                    icon = Icons.Outlined.Star,
+                    icon = Icons.Outlined.StarOutline,
                     accentColor = metricData.color,
                 )
             },

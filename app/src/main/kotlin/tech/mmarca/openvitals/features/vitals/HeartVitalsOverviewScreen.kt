@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Air
+import androidx.compose.material.icons.outlined.Bloodtype
 import androidx.compose.material.icons.outlined.DeviceThermostat
-import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -353,10 +353,10 @@ private fun CardiovascularOverviewChartsContent(
     chartDaySelection: ChartDaySelection,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        TimedOutChartPlaceholder(VitalsPeriodMetric.BLOOD_PRESSURE, state, R.string.metric_blood_pressure, Icons.Outlined.Favorite, VitalsColor)
-        TimedOutChartPlaceholder(VitalsPeriodMetric.SPO2, state, R.string.metric_oxygen_saturation, Icons.Outlined.Favorite, OxygenColor)
+        TimedOutChartPlaceholder(VitalsPeriodMetric.BLOOD_PRESSURE, state, R.string.metric_blood_pressure, Icons.Outlined.FavoriteBorder, VitalsColor)
+        TimedOutChartPlaceholder(VitalsPeriodMetric.SPO2, state, R.string.metric_oxygen_saturation, Icons.Outlined.FavoriteBorder, OxygenColor)
         TimedOutChartPlaceholder(VitalsPeriodMetric.VO2_MAX, state, R.string.metric_vo2_max, Icons.Outlined.Speed, Vo2MaxColor)
-        TimedOutChartPlaceholder(VitalsPeriodMetric.BLOOD_GLUCOSE, state, R.string.metric_blood_glucose, Icons.Outlined.Favorite, GlucoseColor)
+        TimedOutChartPlaceholder(VitalsPeriodMetric.BLOOD_GLUCOSE, state, R.string.metric_blood_glucose, Icons.Outlined.Bloodtype, GlucoseColor)
         if (state.bloodPressure.hasRenderableChartData(state.selectedRange) { it.time }) {
             val sortedBloodPressure = state.bloodPressure.sortedBy { it.time }
             MetricLineChart(
@@ -580,7 +580,7 @@ private fun heartOverviewMetrics(
             metric = HeartMetric.AVERAGE_HEART_RATE,
             titleRes = R.string.metric_average_heart_rate,
             value = state.averageHeartRateValue(unitFormatter),
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.FavoriteBorder,
             color = HeartColor,
             source = state.daySamples.sourceForDay(state.selectedRange),
         ),
@@ -611,7 +611,7 @@ private fun cardiovascularOverviewMetrics(
             value = state.latestBloodPressure?.let {
                 unitFormatter.bloodPressure(it.systolicMmHg, it.diastolicMmHg)
             },
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.FavoriteBorder,
             color = VitalsColor,
             source = state.latestBloodPressure?.source,
         ),
@@ -619,7 +619,7 @@ private fun cardiovascularOverviewMetrics(
             metric = HeartMetric.SPO2,
             titleRes = R.string.metric_spo2,
             value = state.latestSpO2?.let { unitFormatter.percent(it.percent) },
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.FavoriteBorder,
             color = OxygenColor,
             source = state.latestSpO2?.source,
         ),
@@ -635,7 +635,7 @@ private fun cardiovascularOverviewMetrics(
             metric = HeartMetric.BLOOD_GLUCOSE,
             titleRes = R.string.metric_blood_glucose,
             value = state.latestBloodGlucose?.let { unitFormatter.bloodGlucose(it.millimolesPerLiter) },
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.Bloodtype,
             color = GlucoseColor,
             source = state.latestBloodGlucose?.source,
         ),

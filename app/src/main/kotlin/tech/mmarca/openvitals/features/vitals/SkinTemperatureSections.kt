@@ -8,7 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DeviceThermostat
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -202,7 +202,7 @@ private fun skinTemperatureReadingStats(
             title = stringResource(R.string.stat_lowest),
             value = low.value,
             unit = low.unit,
-            icon = Icons.Outlined.Star,
+            icon = Icons.Outlined.StarOutline,
             accentColor = TemperatureColor,
         ),
         InsightStat(

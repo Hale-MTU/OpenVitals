@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -235,7 +235,7 @@ private fun SummaryMetricCard(metric: SummaryMetric?, modifier: Modifier = Modif
     if (metric == null) {
         MetricCardPlaceholder(
             title = stringResource(R.string.no_data),
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.FavoriteBorder,
             accentColor = MaterialTheme.colorScheme.outline,
             message = stringResource(R.string.message_no_readings_period),
             modifier = modifier,

@@ -4,8 +4,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
+import androidx.compose.material.icons.outlined.Air
+import androidx.compose.material.icons.outlined.Bloodtype
 import androidx.compose.material.icons.outlined.DeviceThermostat
-import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.runtime.Composable
@@ -383,7 +384,7 @@ internal fun LazyListScope.respiratoryRateContent(
         noHeartMetricData(
             titleRes = R.string.metric_respiratory_rate,
             messageRes = R.string.message_no_readings_period,
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.Air,
             accentColor = RespiratoryColor,
         )
     }
@@ -575,7 +576,7 @@ internal fun LazyListScope.bloodGlucoseContent(
         noHeartMetricData(
             titleRes = R.string.metric_blood_glucose,
             messageRes = R.string.message_no_blood_glucose,
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.Bloodtype,
             accentColor = GlucoseColor,
         )
     }

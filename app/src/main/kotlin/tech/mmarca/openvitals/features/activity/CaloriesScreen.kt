@@ -13,7 +13,7 @@ import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.MonitorWeight
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -256,14 +256,14 @@ private fun CaloriesStatisticsContent(
                 title = stringResource(R.string.stat_daily_average),
                 value = totalAverageDisplay?.value ?: noData,
                 unit = totalAverageDisplay?.unit.orEmpty(),
-                icon = Icons.Outlined.Star,
+                icon = Icons.Outlined.StarOutline,
                 accentColor = CaloriesColor,
             ),
             InsightStat(
                 title = stringResource(R.string.calories_stat_active_average),
                 value = activeAverageDisplay?.value ?: noData,
                 unit = activeAverageDisplay?.unit.orEmpty(),
-                icon = Icons.Outlined.Star,
+                icon = Icons.Outlined.StarOutline,
                 accentColor = ActiveCaloriesColor,
             ),
             InsightStat(

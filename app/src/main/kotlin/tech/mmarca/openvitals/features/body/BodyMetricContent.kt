@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -472,7 +473,7 @@ internal fun LazyListScope.bodyFatContent(
                         title = stringResource(R.string.metric_body_fat),
                         value = value.value,
                         unit = value.unit,
-                        icon = Icons.Outlined.MonitorWeight,
+                        icon = Icons.Outlined.FitnessCenter,
                         accentColor = BodyFatColor,
                         modifier = metricModifier(),
                     )
@@ -534,7 +535,7 @@ internal fun LazyListScope.bodyFatContent(
                             previousLatest = previousLatestPercent,
                             selectedRange = state.selectedRange,
                             format = unitFormatter::percent,
-                            icon = Icons.Outlined.MonitorWeight,
+                            icon = Icons.Outlined.FitnessCenter,
                             accentColor = BodyFatColor,
                             unitFormatter = unitFormatter,
                             period = period,
@@ -572,7 +573,7 @@ internal fun LazyListScope.bodyFatContent(
     } else if (!state.isLoading) {
         noBodyMetricData(
             titleRes = R.string.metric_body_fat,
-            icon = Icons.Outlined.MonitorWeight,
+            icon = Icons.Outlined.FitnessCenter,
             accentColor = BodyFatColor,
         )
     }

@@ -21,7 +21,7 @@ import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -171,14 +171,14 @@ internal fun HydrationStatistics(
                 title = stringResource(R.string.stat_success_rate),
                 value = unitFormatter.count(summary.goalSuccessRatePercent),
                 unit = stringResource(R.string.unit_percent_symbol),
-                icon = Icons.Outlined.Star,
+                icon = Icons.Outlined.StarOutline,
                 accentColor = HydrationColor,
             ),
             InsightStat(
                 title = stringResource(R.string.stat_daily_average),
                 value = average.value,
                 unit = average.unit,
-                icon = Icons.Outlined.Star,
+                icon = Icons.Outlined.StarOutline,
                 accentColor = HydrationColor,
             ),
             InsightStat(

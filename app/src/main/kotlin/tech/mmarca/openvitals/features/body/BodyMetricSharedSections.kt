@@ -12,7 +12,7 @@ import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.LocalDrink
 import androidx.compose.material.icons.outlined.MonitorWeight
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -230,7 +230,7 @@ internal fun BodyNumericStatisticsContent(
                     title = stringResource(R.string.stat_average),
                     value = average.value,
                     unit = average.unit,
-                    icon = Icons.Outlined.Star,
+                    icon = Icons.Outlined.StarOutline,
                     accentColor = accentColor,
                 ),
                 InsightStat(
@@ -471,7 +471,7 @@ internal fun bodyMetricData(
             values = dailyLatestValues(state.bodyFatEntries, time = { it.time }, value = { it.percent }),
             dayValues = state.bodyFatEntries.map { BodyMetricDayValue(it.time, it.percent) },
             color = BodyFatColor,
-            icon = Icons.Outlined.MonitorWeight,
+            icon = Icons.Outlined.FitnessCenter,
             valueDisplayFormatter = { unitFormatter.percent(it) },
         ),
         BodyMetricData(

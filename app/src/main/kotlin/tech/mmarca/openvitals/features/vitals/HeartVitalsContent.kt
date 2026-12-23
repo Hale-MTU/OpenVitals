@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeviceThermostat
-import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -42,7 +42,7 @@ fun LazyListScope.HeartVitalsContent(
         item {
             MetricCardPlaceholder(
                 title = stringResource(R.string.section_vitals),
-                icon = Icons.Outlined.Favorite,
+                icon = Icons.Outlined.FavoriteBorder,
                 accentColor = VitalsColor,
                 message = stringResource(R.string.message_no_vitals_period),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -56,11 +56,11 @@ fun LazyListScope.HeartVitalsContent(
             VitalsSummaryRow(
                 first = state.latestBloodPressure?.let {
                     val value = unitFormatter.bloodPressure(it.systolicMmHg, it.diastolicMmHg)
-                    SummaryMetric(stringResource(R.string.metric_blood_pressure), value.value, value.unit, Icons.Outlined.Favorite, VitalsColor, it.source)
+                    SummaryMetric(stringResource(R.string.metric_blood_pressure), value.value, value.unit, Icons.Outlined.FavoriteBorder, VitalsColor, it.source)
                 },
                 second = state.latestSpO2?.let {
                     val value = unitFormatter.percent(it.percent)
-                    SummaryMetric(stringResource(R.string.metric_spo2), value.value, value.unit, Icons.Outlined.Favorite, OxygenColor, it.source)
+                    SummaryMetric(stringResource(R.string.metric_spo2), value.value, value.unit, Icons.Outlined.FavoriteBorder, OxygenColor, it.source)
                 },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )

@@ -6,7 +6,7 @@ import androidx.compose.material.icons.automirrored.outlined.TrendingDown
 import androidx.compose.material.icons.automirrored.outlined.TrendingFlat
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -88,7 +88,7 @@ fun personalBaselineInsightStats(
             title = stringResource(deviationTitleRes),
             value = deviation.value,
             unit = deviation.unit,
-            icon = Icons.Outlined.Star,
+            icon = Icons.Outlined.StarOutline,
             accentColor = accentColor,
         ),
     )

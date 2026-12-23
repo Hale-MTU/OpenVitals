@@ -15,7 +15,7 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Remove
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -216,7 +216,7 @@ fun DailyGoalStatistics(
                 title = stringResource(R.string.stat_success_rate),
                 value = unitFormatter.count(progress.successRatePercent),
                 unit = stringResource(R.string.unit_percent_symbol),
-                icon = Icons.Outlined.Star,
+                icon = Icons.Outlined.StarOutline,
                 accentColor = accentColor,
             ),
             balance?.let { standing ->
