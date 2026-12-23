@@ -155,10 +155,10 @@ private const val DashboardDragLongPressMillis = 500L
 private const val DashboardEditWiggleDegrees = 0.45f
 private val DashboardCompactWidgetHeight = 82.dp
 
-/** Tile height follows the text scale, clamped to [1.0, 1.6]. */
+/** Tile height follows the text scale, from 1 to the largest Android offers. */
 @Composable
 internal fun dashboardWidgetRowHeight(): androidx.compose.ui.unit.Dp =
-    DashboardCompactWidgetHeight * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
+    DashboardCompactWidgetHeight * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 2f)
 internal val DashboardWidgetGridSpacing = 12.dp
 private val DashboardWidgetHorizontalPadding = DashboardScreenPadding
 private val DashboardWidgetSectionPadding = 8.dp
@@ -706,10 +706,7 @@ internal fun WorkoutCard(
                     modifier = Modifier.weight(1f),
                 )
                 if (onEdit != null) {
-                OpenVitalsIconButton(
-                    onClick = onEdit,
-                    modifier = Modifier.size(36.dp),
-                ) {
+                    OpenVitalsIconButton(onClick = onEdit) {
                         Icon(
                             imageVector = Icons.Outlined.Edit,
                             contentDescription = stringResource(R.string.cd_edit_entry),

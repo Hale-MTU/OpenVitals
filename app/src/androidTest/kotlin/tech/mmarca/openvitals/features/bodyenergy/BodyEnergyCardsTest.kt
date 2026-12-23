@@ -42,7 +42,7 @@ class BodyEnergyCardsTest {
         composeRule.onNodeWithText(string(R.string.screen_body_energy)).assertIsDisplayed()
         composeRule.onAllNodesWithText("62").onFirst().assertIsDisplayed()
         composeRule.onNodeWithText("+14").assertIsDisplayed()
-        composeRule.onNodeWithText("-2").assertIsDisplayed()
+        composeRule.onNodeWithText("−2").assertIsDisplayed()
         composeRule
             .onNodeWithText(string(R.string.body_energy_timeline_day_title))
             .performScrollTo()

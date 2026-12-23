@@ -332,7 +332,7 @@ class PreferencesRepositoryTest {
             unitOverrideProvider = { repo.unitOverride(it) },
         )
         // The override pins its quantity...
-        assertEquals("37.0 deg C", formatter.temperature(37.0).text)
+        assertEquals("37.0 °C", formatter.temperature(37.0).text)
         // ...and DEFAULT quantities follow the system-resolved base.
         assertEquals("1.0 mi", formatter.distance(1_609.344).text)
         assertEquals("154.3 lb", formatter.weight(70.0).text)

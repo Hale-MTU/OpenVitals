@@ -37,6 +37,15 @@ class ActivityRecordingServiceRulesTest {
     }
 
     @Test
+    fun `only GPS stays registered during a motion pause`() {
+        val paused = ActivityRecordingStatus.PAUSED
+        val gps = ActivityRecordingKind.GPS_ROUTE
+        assertEquals(plan(true, false, RecordingSensorUse.OFF), recordingSensorPlan(paused, gps, run, motionPaused = true))
+        assertEquals(off, recordingSensorPlan(paused, gps, run, motionPaused = false))
+        assertEquals(off, recordingSensorPlan(paused, ActivityRecordingKind.TIMED, run, motionPaused = true))
+    }
+
+    @Test
     fun `a GPS recording reads position and pressure, and steps for a type that counts them`() {
         val recording = ActivityRecordingStatus.RECORDING
         val gps = ActivityRecordingKind.GPS_ROUTE

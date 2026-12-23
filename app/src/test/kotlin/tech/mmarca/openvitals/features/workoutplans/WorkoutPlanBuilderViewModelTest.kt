@@ -27,6 +27,7 @@ import tech.mmarca.openvitals.domain.model.PlannedExerciseData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseStepData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseWriteRequest
 import tech.mmarca.openvitals.domain.model.restPlanStep
+import tech.mmarca.openvitals.domain.model.withLastRestKept
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
 class WorkoutPlanBuilderViewModelTest {
@@ -222,6 +223,25 @@ class WorkoutPlanBuilderViewModelTest {
         assertEquals("1", step.setRestText)
         assertEquals(WorkoutPlanDurationUnit.MINUTES, step.setRestUnit)
         assertFalse(vm.uiState.value.isDirty)
+    }
+
+    @Test
+    fun `keeping the last rest is an edit that is saved with the plan`() = runTest {
+        val pullUp = plan().blocks.single().steps.single()
+        val rested = plan().copy(blocks = listOf(PlannedExerciseBlockData(1, null, listOf(pullUp, restPlanStep(60)))))
+        val repository = repo(plan = rested)
+        val vm = viewModel(repository, planId = "planned-id")
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.form.keepLastRest)
+
+        vm.updateKeepLastRest(true)
+        assertTrue(vm.uiState.value.isDirty)
+        val request = slot<PlannedExerciseWriteRequest>()
+        coEvery { repository.writePlannedWorkout(capture(request)) } returns "planned-id"
+        vm.save()
+        advanceUntilIdle()
+
+        assertEquals(rested.blocks.withLastRestKept(true), request.captured.blocks)
     }
 
     private fun plan(source: String = "tech.mmarca.openvitals"): PlannedExerciseData = PlannedExerciseData(

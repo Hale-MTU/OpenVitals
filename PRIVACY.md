@@ -134,7 +134,7 @@ Sync copies Health Connect records from one phone to another over a paired Bluet
 
 An Apple Health export you pick is copied into the app's private storage and analysed there before you choose what to import. The copy is removed after a successful import, when the analysis fails, or when you pick another export. A copy you never came back to is removed when the app next starts, once it is a day old.
 
-Exports (routes, workouts, reports, CSV files) and import reports are created on the device and leave it only if you save or share them. An import report holds counts, record types, units and reasons, and the importer's log with its error text masked. It holds no record's value or time, no names, no file names and no file locations. The workouts an Apple Health import brought in without their route are listed on the import card and kept in the app's private storage, never in the report.
+Exports (routes, workouts, reports, CSV files) and import reports are created on the device and leave it only if you save or share them. If you turn on the export of new recordings in Settings, each workout you record on this phone is also saved as a file in the folder you picked for it, until you turn it off. The file is not encrypted, and holds your locations if you picked a format with the GPS route. An import report holds counts, record types, units and reasons, and the importer's log with its error text masked. It holds no record's value or time, no names, no file names and no file locations. The workouts an Apple Health import brought in without their route are listed on the import card and kept in the app's private storage, never in the report.
 
 ## Data Sharing
 

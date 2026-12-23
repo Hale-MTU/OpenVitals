@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -93,7 +94,12 @@ internal fun ActivityPlanStepBanner(
                     val gettingReady = remaining.seconds <= GetReadySeconds
                     Text(
                         text = stringResource(
-                            if (gettingReady) R.string.activity_recording_plan_get_ready else R.string.activity_recording_plan_rest,
+                            // Nothing to get ready for after the last step.
+                            if (gettingReady && step != null) {
+                                R.string.activity_recording_plan_get_ready
+                            } else {
+                                R.string.activity_recording_plan_rest
+                            },
                         ),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
@@ -188,7 +194,7 @@ internal fun planStepGoalText(step: ActivityPlanRunStep, unitFormatter: UnitForm
     listOfNotNull(
         step.displayLabel(),
         when (step.goalKind) {
-            ActivityPlanGoalKind.REPS -> stringResource(R.string.activity_entry_plan_preview_reps, step.goalValue.toInt())
+            ActivityPlanGoalKind.REPS -> pluralStringResource(R.plurals.activity_entry_plan_preview_reps, step.goalValue.toInt(), step.goalValue.toInt())
             ActivityPlanGoalKind.SECONDS -> durationText(step.goalValue)
         },
         step.weightKg?.let { unitFormatter.load(it).text },
@@ -230,6 +236,7 @@ internal fun PlanRunControls(
             when {
                 state.isPlanComplete -> Unit
                 state.status == ActivityRecordingStatus.RESTING -> {
+                    val isLastRest = state.currentPlanStep == null
                     OpenVitalsButton(
                         onClick = onStartNextStep,
                         modifier = Modifier
@@ -237,9 +244,18 @@ internal fun PlanRunControls(
                             .height(PlanControlHeight),
                         contentPadding = PlanTextButtonPadding,
                     ) {
-                        Icon(imageVector = Icons.Outlined.PlayArrow, contentDescription = null)
+                        Icon(
+                            imageVector = if (isLastRest) Icons.Outlined.SkipNext else Icons.Outlined.PlayArrow,
+                            contentDescription = null,
+                        )
                         AutoResizeText(
-                            text = stringResource(R.string.activity_entry_recording_start_next_set),
+                            text = stringResource(
+                                if (isLastRest) {
+                                    R.string.activity_recording_plan_skip_rest
+                                } else {
+                                    R.string.activity_entry_recording_start_next_set
+                                },
+                            ),
                             modifier = Modifier.padding(start = Spacing.sm),
                         )
                     }

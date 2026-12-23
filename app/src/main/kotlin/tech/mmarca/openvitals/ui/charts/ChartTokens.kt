@@ -29,7 +29,7 @@ object ChartTokens {
     /** A heatmap cell with no reading, which must not look like a reading of zero. */
     val emptyTrack: Color
         @Composable @ReadOnlyComposable
-        get() = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f)
+        get() = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f)
 
     val tooltipSurface: Color
         @Composable @ReadOnlyComposable
@@ -69,7 +69,10 @@ object ChartTokens {
     val sleepLaneLabelHeight: Dp = 28.dp
     val sleepLaneTrackHeight: Dp = 26.dp
 
+    /** A running total: few points, one direction. */
     val lineStroke: Dp = 3.dp
+
+    /** Readings, which are many and go up and down. */
     val traceStroke: Dp = 2.dp
     val pointRadius: Dp = 3.5.dp
 

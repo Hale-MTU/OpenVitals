@@ -149,7 +149,9 @@
     <string name="activity_entry_set_rest_label">休憩時間</string>
     <string name="activity_entry_add_set">セットを追加</string>
     <string name="activity_entry_set_weight_label">重量 (%1$s)</string>
-    <string name="activity_entry_plan_preview_reps">%1$d回</string>
+    <plurals name="activity_entry_plan_preview_reps">
+        <item quantity="other">%1$d回</item>
+    </plurals>
     <string name="activity_entry_distance_label">距離%1$s</string>
     <string name="activity_entry_elevation_label">登った歩数%1$s</string>
     <string name="body_profile_prompt_message">カロリーを推定するには、体のプロフィールに次の項目を追加してください：%1$s。</string>
@@ -207,7 +209,10 @@
     <string name="activity_detail_linked_plan_body">ワークアウトプランから記録されました。</string>
     <string name="activity_detail_open_plan">プランを開く</string>
     <string name="activity_recording_plan_setup_title">プランを開始: %1$s</string>
-    <string name="activity_recording_plan_setup_summary">%1$d ステップ · 約 %2$d 分</string>
+    <plurals name="workout_plan_step_count">
+        <item quantity="other">%1$d ステップ</item>
+    </plurals>
+    <string name="activity_recording_plan_setup_summary">%1$s · 約 %2$d 分</string>
     <string name="activity_recording_plan_setup_rest">休憩 %1$d 秒</string>
     <string name="activity_recording_plan_setup_body">回数は可能な範囲でスマートフォンが数えます。時間制のステップと休憩はカウントダウンして自動で次へ進みます。「完了」「スキップ」と回数ボタンはいつでも使えます。</string>
     <string name="activity_recording_plan_step_progress">ステップ %1$d / %2$d</string>
@@ -324,6 +329,12 @@
     <string name="activity_workout_export_failed">ワークアウトファイルを保存できませんでした。</string>
     <string name="activity_workout_share_chooser_title">ワークアウトを共有するアプリ</string>
     <string name="activity_workout_share_failed">ワークアウトファイルを共有できませんでした。</string>
+    <string name="activity_trim_action">開始または終了をトリミング</string>
+    <string name="activity_trim_body">選択した開始から終了までの部分だけを保存または共有します。ワークアウト自体は変わりません。歩数、カロリー、上った階数、メモはワークアウト全体を表すため、含まれません。</string>
+    <string name="activity_trim_start">開始</string>
+    <string name="activity_trim_end">終了</string>
+    <string name="activity_trim_earlier">%1$s：%2$d 秒早く</string>
+    <string name="activity_trim_later">%1$s：%2$d 秒遅く</string>
     <string name="activity_splits_laps_title">ラップ</string>
     <string name="activity_splits_laps_body">このアクティビティを保存したデバイスまたはアプリが記録したものです。</string>
     <string name="activity_splits_derived_title">スプリット · %1$s ごと</string>
@@ -390,7 +401,7 @@
     <string name="activity_recording_hrr_phase_complete">回復完了</string>
     <string name="activity_recording_hrr_end_effort">運動を終了</string>
     <string name="activity_recording_hrr_current_bpm">%1$d bpm</string>
-    <string name="activity_recording_error_proximity_sensor">このデバイスには腕立て伏せを数える近接センサーがありません。</string>
+    <string name="activity_recording_error_proximity_sensor">このデバイスには反復回数を数える近接センサーがありません。</string>
     <string name="activity_recording_error_accelerometer">このデバイスにはこの記録に使う加速度センサーがありません。</string>
     <string name="activity_recording_error_step_detector">このデバイスは Android の歩数検出イベントを提供していません。</string>
     <string name="activity_recording_how_it_works">記録の仕組み</string>
@@ -705,10 +716,12 @@
     <string name="workout_plan_move_up">上へ移動</string>
     <string name="workout_plan_move_down">下へ移動</string>
     <string name="workout_plan_remove">削除</string>
-    <string name="workout_plan_summary">%1$d ブロック · %2$d ステップ · %3$d 分</string>
+    <string name="workout_plan_summary">%1$s · %2$s · %3$d 分</string>
     <string name="workout_plan_preview_seconds">%1$d 秒</string>
     <string name="workout_plan_goal_distance">%1$.2f km</string>
-    <string name="workout_plan_goal_steps">%1$d 歩</string>
+    <plurals name="workout_plan_goal_steps">
+        <item quantity="other">%1$d 歩</item>
+    </plurals>
     <string name="workout_plan_goal_kcal">%1$.0f kcal</string>
     <string name="workout_plan_targets_kept">目標: %1$s</string>
     <string name="workout_plan_target_heart_rate">心拍 %1$d〜%2$d bpm</string>
@@ -721,12 +734,16 @@
     <string name="workout_plans_export">プランをエクスポート</string>
     <string name="workout_plans_import">プランをインポート</string>
     <string name="workout_plans_exported">プランをエクスポートしました</string>
-    <string name="workout_plans_imported">%1$d 件のプランをインポートしました</string>
+    <plurals name="workout_plans_imported">
+        <item quantity="other">%1$d 件のプランをインポートしました</item>
+    </plurals>
     <string name="workout_plan_goal_seconds_short">秒</string>
     <string name="workout_plan_goal_minutes_short">分</string>
     <string name="workout_plan_preview_minutes">%1$d 分</string>
     <string name="workout_plan_step_sets_label">セット数</string>
     <string name="workout_plan_step_set_rest_label">各セット後の休憩</string>
+    <string name="workout_plan_keep_last_rest_title">最後の休憩を残す</string>
+    <string name="workout_plan_keep_last_rest_body">プランを開始すると、最後のエクササイズの後の休憩もカウントダウンされ、その後にプランが完了します。</string>
     <string name="workout_plan_step_weight_label">重量 (%1$s)</string>
     <string name="workout_plan_error_step_sets">セット数は 1 から 99 の間にしてください</string>
     <string name="workout_plan_error_step_set_rest">各セット後の休憩は 0 以上、24 時間以内にしてください</string>
@@ -1017,11 +1034,21 @@
     <string name="section_minerals">ミネラル</string>
     <string name="section_other_nutrients">その他の栄養素</string>
     <string name="summary_daily_average">1 日平均 %1$s</string>
-    <string name="summary_days_in_range">期間内 %1$s 日</string>
-    <string name="summary_entries">%1$s 件</string>
-    <string name="summary_readings">%1$s 回の測定</string>
-    <string name="summary_nights">%1$s 晩</string>
-    <string name="summary_recorded_stages">%1$s 件のステージ記録</string>
+    <plurals name="summary_days_in_range">
+        <item quantity="other">期間内 %1$s 日</item>
+    </plurals>
+    <plurals name="summary_entries">
+        <item quantity="other">%1$s 件</item>
+    </plurals>
+    <plurals name="summary_readings">
+        <item quantity="other">%1$s 回の測定</item>
+    </plurals>
+    <plurals name="summary_nights">
+        <item quantity="other">%1$s 晩</item>
+    </plurals>
+    <plurals name="summary_recorded_stages">
+        <item quantity="other">%1$s 件のステージ記録</item>
+    </plurals>
     <string name="summary_average">平均</string>
     <string name="summary_avg_value">平均 %1$s</string>
     <string name="summary_avg_value_range">平均 %1$s · 範囲 %2$s〜%3$s</string>
@@ -1174,7 +1201,9 @@
     <string name="cross_metric_negative_link">負の関連</string>
     <string name="cross_metric_weak_link">弱い関連</string>
     <string name="cross_metric_correlation">%1$s</string>
-    <string name="cross_metric_paired_days">%1$d 日のペア</string>
+    <plurals name="cross_metric_paired_days">
+        <item quantity="other">%1$d 日のペア</item>
+    </plurals>
     <string name="cross_sleep_hrv_title">睡眠と HRV</string>
     <string name="cross_sleep_hrv_positive">この期間では、睡眠が長いほど HRV が高い傾向があります。</string>
     <string name="cross_sleep_hrv_negative">この期間では、睡眠が長いほど HRV が低い傾向があります。</string>
@@ -1238,7 +1267,9 @@
     <string name="hydration_catalog_section_carbonated_soft_drinks">炭酸飲料</string>
     <string name="hydration_catalog_section_beers">ビール</string>
     <string name="hydration_catalog_section_other_drinks">その他の飲み物</string>
-    <string name="hydration_catalog_section_count">%1$d 種類</string>
+    <plurals name="hydration_catalog_section_count">
+        <item quantity="other">%1$d 種類</item>
+    </plurals>
     <string name="hydration_new_drink_action">新しい飲み物</string>
     <string name="hydration_new_drink_title">新しい飲み物</string>
     <string name="hydration_edit_drink_title">飲み物を編集</string>
@@ -1374,7 +1405,9 @@
     <string name="dashboard_cardio_load_today_delta">今日 +%1$d%%</string>
     <string name="message_no_activities_period">選択した期間にアクティビティはありません。</string>
     <string name="planned_workout_completed">完了</string>
-    <string name="planned_workout_blocks">%1$d ブロック</string>
+    <plurals name="planned_workout_blocks">
+        <item quantity="other">%1$d ブロック</item>
+    </plurals>
     <string name="message_no_step_updates">歩数の更新は記録されませんでした</string>
     <string name="message_no_distance_updates">距離の更新は記録されませんでした</string>
     <string name="message_no_calories_burned">総カロリーのデータは記録されませんでした</string>
@@ -2279,6 +2312,13 @@
     <string name="settings_activity_recording_keep_screen_on_body">アクティビティ記録中は画面をスリープさせません。</string>
     <string name="settings_activity_recording_auto_idle_title">自動アイドル</string>
     <string name="settings_activity_recording_auto_idle_body">選択したタイムアウトより長く停止すると移動時間を一時停止します。</string>
+    <string name="settings_activity_recording_motion_pause_title">自動一時停止と再開</string>
+    <string name="settings_activity_recording_motion_pause_body">GPS を使う新しいウォーキング、ランニング、サイクリングが対象です。停止した状態が設定時間続くと記録を一時停止し、動き出すと再開します。ハイキングなどその他の GPS ワークアウトや、インターバル目標のあるワークアウトでは、代わりに移動時間を計測します。</string>
+    <string name="recording_long_stop_title">長い停止のあとに終了</string>
+    <string name="recording_long_stop_body">自動で一時停止したワークアウトを、設定時間が過ぎてもその場にいると GPS で確認できたときに、停止した時点で終了します。保存する前に内容を確認できます。</string>
+    <string name="recording_long_stop_finished">長い停止のあと、ワークアウトを終了しました。タップして確認し、保存してください。</string>
+    <string name="activity_entry_recording_motion_paused">自動で一時停止中</string>
+    <string name="activity_entry_recording_stay_paused">一時停止を維持</string>
     <string name="settings_activity_recording_idle_timeout_title">アイドルのタイムアウト</string>
     <string name="settings_activity_recording_accuracy_title">必要な GPS 精度</string>
     <string name="settings_activity_recording_route_gap_title">途切れ後に新しいルート区間</string>
@@ -2436,8 +2476,9 @@
     <string name="settings_apple_health_workouts_without_route_show_all">すべて表示</string>
     <string name="settings_apple_health_import_analysis_result">%1$d 件をスキャン。互換性のある記録 %2$d 件。非対応 %3$d。失敗 %4$d。</string>
     <string name="settings_apple_health_import_choose_categories">Health Connect に書き込むものを選択してください。</string>
-    <string name="settings_apple_health_import_category_count">%1$d 件</string>
-    <string name="settings_apple_health_import_category_count_routes">%1$d 件、うちルート付き %2$d 件</string>
+    <plurals name="settings_apple_health_import_category_count_routes">
+        <item quantity="other">%1$d 件、うちルート付き %2$d 件</item>
+    </plurals>
     <string name="settings_apple_health_import_category_workouts">ワークアウトとルート</string>
     <string name="settings_apple_health_import_category_workouts_desc">運動セッションと付随するワークアウトルートの座標。</string>
     <string name="settings_apple_health_import_category_activity">アクティビティ指標</string>
@@ -2734,6 +2775,9 @@
     <string name="settings_offline_maps_import_background">アプリを離れてもインポートはバックグラウンドで続きます。</string>
     <string name="settings_offline_maps_import_result">%1$s (%2$s) をインポートしました。</string>
     <string name="settings_offline_maps_import_error">地図のインポートに失敗しました: %1$s</string>
+    <string name="settings_offline_maps_original_body">選んだファイルはまだこのスマートフォンにあります。OpenVitals には専用のコピーがあるため、元のファイルは不要です。</string>
+    <string name="settings_offline_maps_original_delete">元のファイルを削除</string>
+    <string name="settings_offline_maps_original_failed">元のファイルを削除できませんでした。</string>
     <string name="settings_offline_maps_import_notification_channel">オフライン地図のインポート</string>
     <string name="settings_offline_maps_import_notification_title">オフライン地図をインポート中</string>
     <string name="settings_offline_maps_import_notification_text">%1$s。</string>
@@ -3056,7 +3100,9 @@
     <string name="achievements_progress_value">%1$s / %2$s</string>
     <string name="achievements_achieved_on">%1$s に獲得</string>
     <string name="achievements_earned_once">獲得済み</string>
-    <string name="achievements_earned_times">%1$d 回</string>
+    <plurals name="achievements_earned_times">
+        <item quantity="other">%1$d 回</item>
+    </plurals>
     <string name="achievements_locked">未獲得</string>
     <string name="achievements_no_data_title">アクティビティ履歴なし</string>
     <string name="achievements_no_data_body">Health Connect から歩数や距離の記録が返されませんでした。アクティビティデータが存在し、古い記録の履歴アクセスが許可されているか確認してください。</string>
@@ -3074,7 +3120,9 @@
     <string name="data_confidence_medium">信頼度 中</string>
     <string name="data_confidence_low">信頼度 低</string>
     <string name="data_confidence_coverage">%2$d 日中 %1$d 日を記録 (%3$d%%)</string>
-    <string name="data_confidence_samples">%1$d 件</string>
+    <plurals name="records_count">
+        <item quantity="other">%1$d 件</item>
+    </plurals>
     <string name="data_confidence_source_unavailable">この集計ではソースの詳細を利用できません</string>
     <string name="data_confidence_source_single">ソース: %1$s</string>
     <string name="data_confidence_source_mixed">複数のソース: %1$s</string>
@@ -3105,13 +3153,13 @@
     <string name="body_energy_calibration_skip">今はスキップ</string>
     <string name="body_energy_calibration_saved">ボディエネルギーの調整を保存しました</string>
     <string name="body_energy_calibration_reset">ボディエネルギーの調整を自動にリセットしました</string>
-    <string name="settings_derived_metrics_reset_title">ボディエネルギー、回復、消費エネルギーを最初からやり直す</string>
-    <string name="settings_derived_metrics_reset_body">これらの指標について OpenVitals が独自に算出したものをすべて消去します。ボディエネルギーの履歴、ウォッチから学習した調整、ベースライン、消費エネルギーのキャッシュが対象です。その後、新規インストール時と同じように Health Connect から再構築します。Health Connect のデータ、体のプロフィール、心拍ゾーン、目標は残ります。</string>
+    <string name="settings_derived_metrics_reset_title">ボディエネルギーと回復を最初からやり直す</string>
+    <string name="settings_derived_metrics_reset_body">これらの指標について OpenVitals が独自に算出したものをすべて消去します。ボディエネルギーの履歴、ウォッチから学習した調整、ベースラインが対象です。その後、新規インストール時と同じように Health Connect から再構築します。Health Connect のデータ、体のプロフィール、心拍ゾーン、目標は残ります。</string>
     <string name="settings_count_hydration_title">水分補給を反映する</string>
     <string name="settings_count_hydration_body">飲んだ量を日々の予備能、身体エネルギー、ストレスの追跡に反映します。飲んだ量を記録しない場合はオフにしてください。7 日間記録がないと、水分補給は自動的に反映されなくなります。</string>
     <string name="settings_derived_metrics_reset_action">やり直す</string>
     <string name="settings_derived_metrics_reset_confirm_title">これらの指標をやり直しますか？</string>
-    <string name="settings_derived_metrics_reset_confirm_body">ボディエネルギーの履歴、学習した調整、ベースライン、消費エネルギーのキャッシュを削除し、Health Connect から再計算します。Health Connect の内容は変更されません。この操作は元に戻せません。</string>
+    <string name="settings_derived_metrics_reset_confirm_body">ボディエネルギーの履歴、学習した調整、ベースラインを削除し、Health Connect から再計算します。Health Connect の内容は変更されません。この操作は元に戻せません。</string>
     <string name="settings_derived_metrics_reset_done">指標をリセットしました。バックグラウンドで Health Connect から再計算しています。</string>
     <string name="settings_derived_metrics_reset_failed">指標をリセットできませんでした</string>
     <string name="body_energy_not_set_up">未設定</string>
@@ -3153,9 +3201,12 @@
     <string name="body_energy_input_available">あり</string>
     <string name="body_energy_input_missing">なし</string>
     <string name="body_energy_input_optional">未提供</string>
-    <string name="body_energy_input_records">%1$d 件</string>
-    <string name="body_energy_input_sessions">%1$d セッション</string>
-    <string name="body_energy_input_workouts_value">%1$d ワークアウト</string>
+    <plurals name="body_energy_input_sessions">
+        <item quantity="other">%1$d セッション</item>
+    </plurals>
+    <plurals name="body_energy_input_workouts_value">
+        <item quantity="other">%1$d ワークアウト</item>
+    </plurals>
     <string name="body_energy_input_previous_score_value">開始 %1$s</string>
     <string name="body_energy_calibration_mode_auto">自動推定</string>
     <string name="body_energy_calibration_mode_manual_values">手動の値</string>
@@ -3308,7 +3359,9 @@
     <string name="device_sync_sent">送信</string>
     <string name="device_sync_received">受信</string>
     <string name="device_sync_written">書き込み</string>
-    <string name="device_sync_report_heading">%1$d 件の記録を統合</string>
+    <plurals name="device_sync_report_heading">
+        <item quantity="other">%1$d 件の記録を統合</item>
+    </plurals>
     <string name="device_sync_imported">インポート</string>
     <string name="device_sync_duplicates">既存（スキップ）</string>
     <string name="device_sync_report_rewrote">既存の記録を書き直しました。</string>
@@ -3534,7 +3587,9 @@
     <string name="cycle_estimate_basis_mucus">%1$s の頸管粘液のピークから数えています。</string>
     <string name="cycle_estimate_basis_confirmed">記録された別のサインも一致しています。</string>
     <string name="cycle_estimate_basis_markers_disagree">記録されたサインが一致しないため、この範囲は周期の履歴に基づいています。</string>
-    <string name="cycle_estimate_window_a11y">推定範囲 %1$d日間</string>
+    <plurals name="cycle_estimate_window_a11y">
+        <item quantity="other">推定範囲 %1$d日間</item>
+    </plurals>
     <plurals name="cycle_estimate_days_remaining">
         <item quantity="one">あと約%1$d日</item>
         <item quantity="other">あと約%1$d日</item>
@@ -3566,7 +3621,9 @@
     <string name="cycle_log_today">今日を記録</string>
     <string name="cycle_edit_today">観察を編集</string>
     <string name="cycle_stats_title">周期のまとめ</string>
-    <string name="cycle_stats_avg_length">平均の長さ: %1$d日</string>
+    <plurals name="cycle_stats_avg_length">
+        <item quantity="other">平均の長さ: %1$d日</item>
+    </plurals>
     <string name="cycle_stats_total">記録された周期: %1$d</string>
     <string name="cycle_stats_range">記録された周期は%1$d〜%2$d日です</string>
     <string name="cycle_setup_title">推定を調整する</string>
@@ -3580,7 +3637,9 @@
     <string name="section_cycle_thermal">基礎体温グラフ</string>
     <string name="section_cycle_patterns">症状のパターン</string>
     <string name="cycle_variability_subtitle">各周期の長さを、21〜35日の基準範囲と比べて表示します。</string>
-    <string name="cycle_variability_total">合計: %1$d周期</string>
+    <plurals name="cycle_variability_total">
+        <item quantity="other">合計: %1$d周期</item>
+    </plurals>
     <string name="cycle_variability_median">中央値: %1$.1f日</string>
     <string name="cycle_variability_mean">平均: %1$.1f日</string>
     <string name="cycle_variability_excluded">除外 %1$d</string>
@@ -4437,7 +4496,20 @@
     <string name="workout_figure_sweat">発汗量</string>
     <string name="workout_export_with_route">%1$s · GPS ルートあり</string>
     <string name="workout_export_without_route">%1$s · GPS ルートなし</string>
+    <string name="workout_export_hide_ends">ルートの始点と終点を隠す</string>
+    <string name="workout_export_hide_ends_body">ルートの始点と終点から %1$d m 以内の地点をすべて除きます。ファイルにはワークアウトの残りの部分だけが含まれます。</string>
     <string name="workout_export_choose_folder">フォルダを選択</string>
+    <string name="workout_auto_export_title">新しい記録をエクスポート</string>
+    <string name="workout_auto_export_body">このスマートフォンで記録したワークアウトを保存するたびに、選んだフォルダにファイルを保存します。ファイルは暗号化されません。</string>
+    <string name="workout_auto_export_format">ファイル形式</string>
+    <string name="workout_auto_export_folder">フォルダ: %1$s</string>
+    <string name="workout_auto_export_saved">前回の記録をエクスポートしました。</string>
+    <string name="workout_auto_export_no_route">前回の記録の GPS ルートを読み取れなかったため、エクスポートしませんでした。</string>
+    <string name="workout_auto_export_failed">前回の記録をエクスポートできませんでした。フォルダを確認し、ワークアウトの詳細からエクスポートしてください。</string>
+    <string name="workout_auto_export_in_background">前回の記録はエクスポートされませんでした。OpenVitals がバックグラウンドにあり、他のアプリのデータを読み取れませんでした。ワークアウトの詳細からエクスポートしてください。</string>
+    <string name="workout_auto_export_no_permission">前回の記録はエクスポートされませんでした。OpenVitals に Health Connect のワークアウトを読み取る権限がありません。</string>
+    <string name="workout_auto_export_not_read">前回の記録はエクスポートされませんでした。Health Connect からすべてのデータを読み取れませんでした。ワークアウトの詳細からエクスポートしてください。</string>
+    <string name="workout_auto_export_grant">OpenVitals には、Health Connect のワークアウトをバックグラウンドでも読み取る権限が必要です。権限がないと、記録がエクスポートされないことがあります。</string>
     <string name="workout_bulk_export_title">ワークアウトファイルをエクスポート</string>
     <string name="workout_bulk_export_body">この画面のワークアウト、または利用可能な履歴すべてを選択します。形式によって健康データ、GPS ルート、またはその両方が含まれます。保存先フォルダを選択してください。</string>
     <string name="workout_bulk_export_all">利用可能なワークアウト履歴すべて</string>

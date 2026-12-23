@@ -37,11 +37,13 @@ import tech.mmarca.healthcalculations.insights.ActivitySplit
 import tech.mmarca.healthcalculations.insights.ActivitySplits
 import tech.mmarca.healthcalculations.insights.SplitSource
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.presentation.MinusSign
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.preferences.UnitQuantity
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.theme.WorkoutColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 /**
  * The splits card: one row per split with a pace bar. The header states
@@ -142,7 +144,7 @@ private fun SplitRow(
         slowestPaceSeconds != null && slowestPaceSeconds > fastestPaceSeconds &&
         paceKm <= fastestPaceSeconds + 0.5
     val shownDelta = delta?.takeIf { it.roundToInt() != 0 }
-    val deltaText = shownDelta?.let { if (it < 0) "−${formatSplitDeltaSeconds(abs(it))}" else "+${formatSplitDeltaSeconds(it)}" }
+    val deltaText = shownDelta?.let { if (it < 0) "$MinusSign${formatSplitDeltaSeconds(abs(it))}" else "+${formatSplitDeltaSeconds(it)}" }
     // The sign and the colour say it on screen; a screen reader says it in words.
     val deltaSpoken = shownDelta?.let {
         stringResource(
@@ -150,7 +152,7 @@ private fun SplitRow(
             formatSplitDeltaSeconds(abs(it)),
         )
     }
-    val deltaColor = if (delta != null && delta < 0) WorkoutColor else mutedColor
+    val deltaColor = if (delta != null && delta < 0) accentTextColor(WorkoutColor) else mutedColor
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -164,7 +166,7 @@ private fun SplitRow(
                 text = pace?.text ?: "--",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = if (isFastest) FontWeight.Bold else FontWeight.SemiBold,
-                color = if (isFastest) WorkoutColor else MaterialTheme.colorScheme.onSurface,
+                color = if (isFastest) accentTextColor(WorkoutColor) else MaterialTheme.colorScheme.onSurface,
             )
             val distance = unitFormatter.distance(split.distanceMeters).text
             Text(

@@ -11,7 +11,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 
 /** Activities: recording, the step-distance backfill, offline maps and elevation tiles. */
@@ -49,7 +48,6 @@ private fun LazyListScope.activitiesSettingsCards(
     onImportElevationTile: () -> Unit,
     onDownloadWithOpenBridge: (() -> Unit)?,
 ) {
-    item { SectionHeader(stringResource(SettingsSection.ACTIVITIES.titleRes)) }
     item {
         FavoriteActivityCard(
             selectedExerciseType = state.favoriteActivityExerciseType,
@@ -97,6 +95,8 @@ private fun LazyListScope.activitiesSettingsCards(
         )
     }
     item { SettingsCardSpacer() }
+    item { WorkoutAutoExportCard(modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter)) }
+    item { SettingsCardSpacer() }
     item {
         OfflineMapsCard(
             mapPacks = state.offlineMapPacks,
@@ -110,6 +110,8 @@ private fun LazyListScope.activitiesSettingsCards(
             onDeleteMap = viewModel::deleteOfflineMap,
             modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
             onDownloadWithOpenBridge = onDownloadWithOpenBridge,
+            onDeleteOriginal = if (state.offersOfflineMapOriginal) viewModel::deleteOfflineMapOriginal else null,
+            originalDeleteFailed = state.offlineMapOriginalDeleteFailed,
         )
     }
     item { SettingsCardSpacer() }

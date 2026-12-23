@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -30,7 +31,6 @@ import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -67,6 +67,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsTonalButton
 import tech.mmarca.openvitals.ui.components.StepBar
 import tech.mmarca.openvitals.ui.components.StepHero
 import tech.mmarca.openvitals.ui.components.StepInlineActionButton
+import tech.mmarca.openvitals.ui.components.SwitchRow
 import tech.mmarca.openvitals.ui.theme.Emphasis
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
@@ -282,27 +283,14 @@ private fun MindfulnessStep(
     )
     Spacer(Modifier.height(Spacing.xxl))
     OpenVitalsCard(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(LayoutMetrics.cardPadding),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.onboarding_mindfulness_opt_in_title),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Spacer(Modifier.height(Spacing.xs))
-                Text(
-                    text = stringResource(R.string.onboarding_mindfulness_opt_in_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(checked = state.mindfulnessOptIn, onCheckedChange = onOptInChanged)
-        }
+        SwitchRow(
+            title = stringResource(R.string.onboarding_mindfulness_opt_in_title),
+            body = stringResource(R.string.onboarding_mindfulness_opt_in_body),
+            checked = state.mindfulnessOptIn,
+            onCheckedChange = onOptInChanged,
+            titleStyle = MaterialTheme.typography.titleSmall,
+            contentPadding = PaddingValues(LayoutMetrics.cardPadding),
+        )
     }
     val row = state.mindfulnessRow
     if (state.mindfulnessOptIn && row != null) {

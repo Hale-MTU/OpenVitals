@@ -111,7 +111,7 @@
     <string name="screen_settings">Einstellungen</string>
     <string name="screen_achievements">Auszeichnungen</string>
     <string name="screen_manual_entry">Eintrag hinzufügen</string>
-    <string name="screen_hydration_entry">Hydrierungseintrag</string>
+    <string name="screen_hydration_entry">Getränkeeintrag</string>
     <string name="screen_activity_entry">Aktivitätseintrag</string>
     <string name="screen_mindfulness_entry">Achtsamkeitseintrag</string>
     <string name="screen_nutrition_entry">Ernährungseintrag</string>
@@ -127,12 +127,12 @@
     <string name="manual_entry_all_widgets_added">Alle Eintrags-Widgets werden bereits angezeigt.</string>
     <string name="mindfulness_entry_subtitle">Achtsamkeitssitzungen werden direkt in Health Connect gespeichert.</string>
     <string name="mindfulness_entry_permission_needed">Für die Übersicht fragt OpenVitals nur Leseberechtigungen an. Zum Hinzufügen von Achtsamkeitseinträgen benötigen wir eine Schreibberechtigung. OpenVitals speichert diese Sitzungen nicht; Einträge werden in Health Connect gespeichert.</string>
-    <string name="activity_entry_subtitle">Erstelle eine Aktivitätssitzung in Health Connect. Routendateien werden nur geschrieben, wenn du eine importierst.</string>
-    <string name="activity_entry_permission_needed">Für die Übersicht fragt OpenVitals nur Leseberechtigungen an. Um Aktivitäten ohne spätere Unterbrechungen hinzuzufügen, benötigen wir Health-Connect-Schreibberechtigungen für Sitzungen, Routen, Distanz, Höhenmeter, aktive Kalorien und Gesamtkalorien. OpenVitals speichert diese Einträge nicht; sie werden in Health Connect gespeichert.</string>
+    <string name="activity_entry_subtitle">Erstelle eine Aktivitätssitzung in Health Connect. Importierte Routen- oder Aktivitätsdetails werden erst beim Speichern geschrieben.</string>
+    <string name="activity_entry_permission_needed">Für die Übersicht fragt OpenVitals nur Leseberechtigungen an. Um Aktivitäten hinzuzufügen, benötigen wir Health-Connect-Schreibberechtigungen für Sitzungen, Routen, Distanz, Höhenmeter, Kalorien und aufgezeichnete Sensorwerte wie die Herzfrequenz; Laufbandeinträge fragen bei Bedarf nach Schritten. OpenVitals speichert diese Einträge nicht; sie werden in Health Connect gespeichert.</string>
     <string name="activity_entry_record_gps">Aktivität aufzeichnen</string>
     <string name="activity_entry_choose_another_source">Andere Methode wählen</string>
     <string name="activity_entry_type_label">Aktivitätstyp</string>
-    <string name="activity_entry_title_label">Titel optional</string>
+    <string name="activity_entry_title_label">Titel</string>
     <string name="activity_entry_start_date_label">Startdatum</string>
     <string name="activity_entry_start_time_label">Startzeit</string>
     <string name="activity_entry_select_time">Startzeit auswählen</string>
@@ -147,12 +147,15 @@
     <string name="activity_entry_set_rest_label">Pausenzeit</string>
     <string name="activity_entry_add_set">Satz hinzufügen</string>
     <string name="activity_entry_set_weight_label">Gewicht (%1$s)</string>
-    <string name="activity_entry_plan_preview_reps">%1$d Wdh.</string>
-    <string name="activity_entry_distance_label">Distanz %1$s optional</string>
-    <string name="activity_entry_elevation_label">Höhe %1$s optional</string>
+    <plurals name="activity_entry_plan_preview_reps">
+        <item quantity="one">%1$d Wdh.</item>
+        <item quantity="other">%1$d Wdh.</item>
+    </plurals>
+    <string name="activity_entry_distance_label">Distanz %1$s</string>
+    <string name="activity_entry_elevation_label">Anstieg %1$s</string>
     <string name="body_profile_prompt_message">Für Kalorienschätzungen im Körperprofil ergänzen: %1$s.</string>
     <string name="body_profile_prompt_action">Körperprofil öffnen</string>
-    <string name="activity_entry_notes_label">Notizen optional</string>
+    <string name="activity_entry_notes_label">Notizen</string>
     <string name="activity_entry_feeling_label">Wie hat es sich angefühlt?</string>
     <string name="activity_entry_feeling_great">Großartig</string>
     <string name="activity_entry_feeling_good">Gut</string>
@@ -234,7 +237,7 @@
     <string name="activity_entry_location_permission_needed">Für GPS-Aktivitäten ist die Berechtigung für den genauen Standort erforderlich.</string>
     <string name="activity_entry_notification_permission_needed">Die Benachrichtigungsberechtigung ist erforderlich, damit OpenVitals eine laufende Aufzeichnungsbenachrichtigung anzeigen kann.</string>
     <string name="activity_entry_activity_recognition_permission_needed">Die Aktivitätserkennung ist erforderlich, um Laufbandschritte zu zählen.</string>
-    <string name="activity_entry_route_import_failed">Routendatei konnte nicht importiert werden: %1$s</string>
+    <string name="activity_entry_route_import_failed">Aktivitätsdatei konnte nicht importiert werden: %1$s</string>
     <string name="activity_entry_recording_failed">Aktivität konnte nicht aufgezeichnet werden: %1$s</string>
     <string name="activity_entry_write_failed">Aktivitätseintrag konnte nicht geschrieben werden: %1$s</string>
     <string name="activity_route_open_in_map">Route in Karten-App öffnen</string>
@@ -424,9 +427,9 @@
     <string name="metric_wheelchair_pushes">Rollstuhlschübe</string>
     <string name="metric_workout">Training</string>
     <string name="metric_sleep">Schlaf</string>
-    <string name="metric_hydration">Hydrierung</string>
+    <string name="metric_hydration">Getränke</string>
     <string name="metric_total_hydration">Gesamthydrierung</string>
-    <string name="metric_hydration_trend">Hydrierungstrend</string>
+    <string name="metric_hydration_trend">Getränketrend</string>
     <string name="metric_logged_days">Protokollierte Tage</string>
     <string name="metric_latest_weight">Letztes Gewicht</string>
     <string name="metric_body_fat">Körperfett</string>
@@ -560,10 +563,10 @@
     <string name="dashboard_sleep_score_subtitle">%1$s • %2$s</string>
     <string name="sleep_score_calculation_title">So wird es berechnet</string>
     <string name="sleep_score_day_numbers_title">Heutige Werte</string>
-    <string name="sleep_score_calculation_summary">OpenVitals bewertet objektive Schlafgesundheit anhand von Dauer, Effizienz, Kontinuität und Regelmäßigkeit. Es diagnostiziert keine Schlafstörungen.</string>
-    <string name="sleep_score_formula">Schlafwert = Dauer 35 + Effizienz 30 + Kontinuität 20 + Regelmäßigkeit 15</string>
-    <string name="sleep_score_formula_body">Die Dauer erhält volle Punkte bei 7-9 h. Die Effizienz nutzt Gesamtschlafzeit geteilt durch Zeit im Bett. Die Kontinuität nutzt Wachzeit nach Schlafbeginn. Die Regelmäßigkeit vergleicht den heutigen Schlafmittelpunkt mit den letzten Nächten.</string>
-    <string name="sleep_score_components_body">Schlafphasendaten erhöhen die Sicherheit, aber REM und Tiefschlaf werden nicht stark gewichtet, weil Phasenschätzungen von Verbrauchergeräten variieren können. Wenn Regelmäßigkeitsverlauf fehlt, nutzt OpenVitals einen neutralen Wert und senkt die Sicherheit.</string>
+    <string name="sleep_score_calculation_summary">OpenVitals bewertet objektive Schlafgesundheit anhand von Dauer, Qualität und Erholung über Nacht – denselben drei Säulen, die Garmin beschreibt, gestützt auf schlafwissenschaftliche Quellen von NSF und AASM. Es diagnostiziert keine Schlafstörungen.</string>
+    <string name="sleep_score_formula">Schlafwert = Dauer 40 + Qualität 40 + Erholung über Nacht 20</string>
+    <string name="sleep_score_formula_body">Die Dauer folgt den NSF-Empfehlungen nach Altersgruppe (Erwachsene 7–9 h; ältere Erwachsene 7–8 h). Die Qualität verbindet Schlafeffizienz, Wachzeit nach Schlafbeginn (Kontinuität) und, wenn Phasen verfügbar sind, das Gleichgewicht von erholsamem Tief- und REM-Schlaf. Die Erholung über Nacht vergleicht die nächtliche HRV (RMSSD) mit deiner jüngsten persönlichen Basislinie.</string>
+    <string name="sleep_score_components_body">Fehlende Phasen- oder HRV-Daten bleiben neutral und senken die Sicherheit, statt dass Werte erfunden werden. Die Regelmäßigkeit des Schlafmittelpunkts wird zur Einordnung angezeigt, fließt aber nicht in den Wert ein. Phasenschätzungen von Verbrauchergeräten variieren, daher macht die Phasenverteilung nur einen kleinen Teil der Qualität aus.</string>
     <string name="sleep_score_not_diagnostic">Dieser Wert ist eine tägliche Orientierung aus Health-Connect-Datensätzen, keine Diagnose und keine Behandlungsempfehlung.</string>
     <string name="sleep_score_component_duration">Dauer</string>
     <string name="sleep_score_component_quality">Qualität</string>
@@ -663,11 +666,26 @@
     <string name="section_minerals">Mineralstoffe</string>
     <string name="section_other_nutrients">Weitere Nährstoffe</string>
     <string name="summary_daily_average">%1$s Tagesdurchschnitt</string>
-    <string name="summary_days_in_range">%1$s Tage im Zeitraum</string>
-    <string name="summary_entries">%1$s Einträge</string>
-    <string name="summary_readings">%1$s Messwerte</string>
-    <string name="summary_nights">%1$s Nächte</string>
-    <string name="summary_recorded_stages">%1$s aufgezeichnete Phasen</string>
+    <plurals name="summary_days_in_range">
+        <item quantity="one">%1$s Tag im Zeitraum</item>
+        <item quantity="other">%1$s Tage im Zeitraum</item>
+    </plurals>
+    <plurals name="summary_entries">
+        <item quantity="one">%1$s Eintrag</item>
+        <item quantity="other">%1$s Einträge</item>
+    </plurals>
+    <plurals name="summary_readings">
+        <item quantity="one">%1$s Messwert</item>
+        <item quantity="other">%1$s Messwerte</item>
+    </plurals>
+    <plurals name="summary_nights">
+        <item quantity="one">%1$sacht</item>
+        <item quantity="other">%1$sächte</item>
+    </plurals>
+    <plurals name="summary_recorded_stages">
+        <item quantity="one">%1$s aufgezeichnete Phase</item>
+        <item quantity="other">%1$s aufgezeichnete Phasen</item>
+    </plurals>
     <string name="summary_average">Durchschn.</string>
     <string name="summary_avg_value">Durchschn. %1$s</string>
     <string name="summary_avg_value_range">Durchschn. %1$s · Bereich %2$s-%3$s</string>
@@ -819,7 +837,10 @@
     <string name="cross_metric_negative_link">Negativer Zusammenhang</string>
     <string name="cross_metric_weak_link">Schwacher Zusammenhang</string>
     <string name="cross_metric_correlation">%1$s</string>
-    <string name="cross_metric_paired_days">%1$d gepaarte Tage</string>
+    <plurals name="cross_metric_paired_days">
+        <item quantity="one">%1$d gepaarter Tag</item>
+        <item quantity="other">%1$d gepaarte Tage</item>
+    </plurals>
     <string name="cross_sleep_hrv_title">Schlaf vs. HRV</string>
     <string name="cross_sleep_hrv_positive">Mehr Schlaf geht in diesem Zeitraum tendenziell mit höherer HRV einher.</string>
     <string name="cross_sleep_hrv_negative">Mehr Schlaf geht in diesem Zeitraum tendenziell mit niedrigerer HRV einher.</string>
@@ -844,21 +865,21 @@
     <string name="cd_increase_daily_goal">Tagesziel erhöhen</string>
     <string name="hydration_daily_goal">Tagesziel</string>
     <string name="hydration_goal_progress">%1$d von %2$d Tagen erreicht</string>
-    <string name="hydration_reminders_title">Hydrierungserinnerungen</string>
+    <string name="hydration_reminders_title">Getränkeerinnerungen</string>
     <string name="hydration_reminders_summary_off">Standardmäßig aus. Aktiviere Erinnerungen während aktiver Stunden, bis das heutige Hydrierungsziel erreicht ist.</string>
     <string name="hydration_reminders_summary_on">Alle %1$d Min. • %2$s-%3$s</string>
-    <string name="hydration_reminders_permission_needed">Erteile die Benachrichtigungsberechtigung, um Hydrierungserinnerungen zu aktivieren.</string>
+    <string name="hydration_reminders_permission_needed">Erteile die Benachrichtigungsberechtigung, um Getränkeerinnerungen zu aktivieren.</string>
     <string name="hydration_reminders_interval">Erinnerungsintervall</string>
     <string name="hydration_reminders_interval_value">Alle %1$d Min.</string>
     <string name="hydration_reminders_active_start">Aktiv ab</string>
     <string name="hydration_reminders_active_end">Aktiv bis</string>
     <string name="hydration_reminders_goal_note">Erinnerungen pausieren, sobald das heutige Ziel erreicht ist, und werden morgen fortgesetzt.</string>
-    <string name="hydration_reminder_notification_channel">Hydrierungserinnerungen</string>
-    <string name="hydration_reminder_notification_channel_desc">Optionale Erinnerungen, Hydrierung während aktiver Stunden zu protokollieren.</string>
-    <string name="hydration_reminder_notification_title">Hydrierungserinnerung</string>
+    <string name="hydration_reminder_notification_channel">Getränkeerinnerungen</string>
+    <string name="hydration_reminder_notification_channel_desc">Optionale Erinnerungen, Getränke während aktiver Stunden zu protokollieren.</string>
+    <string name="hydration_reminder_notification_title">Getränkeerinnerung</string>
     <string name="hydration_reminder_notification_body">Du bist heute bei %1$s von %2$s. Füge ein Getränk hinzu, wenn du kannst.</string>
     <string name="hydration_reminder_notification_progress">%1$s / %2$s</string>
-    <string name="hydration_tracker_title">Hydrierung protokollieren</string>
+    <string name="hydration_tracker_title">Getränk protokollieren</string>
     <string name="hydration_tracker_subtitle">Direkt in Health Connect gespeichert</string>
     <string name="hydration_tracker_permission_needed">Für die Übersicht fragt OpenVitals nur Leseberechtigungen an. Zum Hinzufügen dieses manuellen Eintrags benötigen wir eine Schreibberechtigung. OpenVitals speichert diese Daten nicht; Einträge werden in Health Connect gespeichert.</string>
     <string name="hydration_nutrition_permission_needed">Erteile die Schreibberechtigung für Ernährung, um Nährstoffe von Getränken in Health Connect zu speichern.</string>
@@ -875,7 +896,10 @@
     <string name="hydration_catalog_section_carbonated_soft_drinks">Kohlensäurehaltige Softdrinks</string>
     <string name="hydration_catalog_section_beers">Biere</string>
     <string name="hydration_catalog_section_other_drinks">Andere Getränke</string>
-    <string name="hydration_catalog_section_count">%1$d Getränke</string>
+    <plurals name="hydration_catalog_section_count">
+        <item quantity="one">%1$d Getränk</item>
+        <item quantity="other">%1$d Getränke</item>
+    </plurals>
     <string name="hydration_new_drink_action">Neues Getränk</string>
     <string name="hydration_new_drink_title">Neues Getränk</string>
     <string name="hydration_edit_drink_title">Getränk bearbeiten</string>
@@ -899,8 +923,8 @@
     <string name="hydration_saved_drink_amount_no_hydration">%1$s • Zählt nicht als Hydrierung</string>
     <string name="hydration_saved_drink_amount_partial_hydration">%1$s • Zählt zu %2$d%% als Hydrierung</string>
     <string name="hydration_non_hydrating_drink_saved_hint">Als Ernährung gespeichert. Es wurde keine Hydrierung hinzugefügt.</string>
-    <string name="hydration_entry_nutrition_only">Nur Ernährung</string>
-    <string name="hydration_entry_no_hydration">Keine Hydrierung</string>
+    <string name="hydration_entry_nutrition_only">Getränk</string>
+    <string name="hydration_entry_no_hydration">Keine Auswirkung auf Hydrierung</string>
     <string name="hydration_custom_drink_amount_grams">Menge (g)</string>
     <string name="hydration_custom_drink_amount_kcal">Menge (kcal)</string>
     <string name="nutrient_amount_milligrams">Menge (mg)</string>
@@ -1004,7 +1028,10 @@
     <string name="dashboard_cardio_load_today_delta">+%1$d%% heute</string>
     <string name="message_no_activities_period">Keine Aktivitäten im ausgewählten Zeitraum.</string>
     <string name="planned_workout_completed">Abgeschlossen</string>
-    <string name="planned_workout_blocks">%1$d Blöcke</string>
+    <plurals name="planned_workout_blocks">
+        <item quantity="one">%1$d Block</item>
+        <item quantity="other">%1$d Blöcke</item>
+    </plurals>
     <string name="message_no_step_updates">Es wurden keine Schrittaktualisierungen aufgezeichnet</string>
     <string name="message_no_distance_updates">Es wurden keine Distanzaktualisierungen aufgezeichnet</string>
     <string name="message_no_calories_burned">Es wurden keine Daten zu Gesamtkalorien aufgezeichnet</string>
@@ -1019,8 +1046,8 @@
     <string name="message_no_heart_samples_day">An diesem Tag wurden keine Herzfrequenzproben aufgezeichnet.</string>
     <string name="message_heart_empty_hint">Versuche ein anderes Datum oder prüfe, ob ein verbundenes Gerät punktuelle Herzdaten synchronisiert hat.</string>
     <string name="message_no_weight_period">Keine Gewichtsdaten im ausgewählten Zeitraum.\n\nSynchronisiere eine Waage oder ein Wearable, das Gewicht an Health Connect meldet.</string>
-    <string name="message_no_hydration_period">Für diesen Zeitraum wurden keine Hydrierungseinträge aufgezeichnet.</string>
-    <string name="message_no_hydration_added_period">Für diesen Zeitraum wurde keine Hydrierung hinzugefügt.</string>
+    <string name="message_no_hydration_period">Für diesen Zeitraum wurden keine Getränkeeinträge aufgezeichnet.</string>
+    <string name="message_no_hydration_added_period">In diesem Zeitraum hat kein Getränk zur Hydrierung beigetragen.</string>
     <string name="message_no_nutrition_period">Für diesen Zeitraum wurden keine Ernährungseinträge aufgezeichnet.</string>
     <string name="message_no_mindfulness_period">Für diesen Zeitraum wurden keine Achtsamkeitssitzungen aufgezeichnet.</string>
     <string name="message_no_vitals_period">Für diesen Zeitraum wurden keine Vitalwerte aufgezeichnet.</string>
@@ -1040,7 +1067,7 @@
     <string name="health_disclaimer_body">OpenVitals dient nur allgemeinen Wellness- und Informationszwecken. Es ist kein Medizinprodukt und bietet keine medizinische Beratung. Es diagnostiziert, behandelt, heilt oder verhindert keine Krankheit oder medizinische Erkrankung. Wende dich bei medizinischen Fragen, Diagnosen oder Behandlungen immer an qualifiziertes medizinisches Fachpersonal. Medizinische Unterlagen werden so gezeigt, wie sie ankommen. OpenVitals deutet sie nicht.</string>
     <string name="onboarding_health_connect_title">Unterstützt von Health Connect</string>
     <string name="onboarding_health_connect_body">Liest aus dem sicheren Android-Gesundheitsspeicher auf dem Gerät und speichert Einträge, die du erstellst, wieder in Health Connect. Funktioniert mit allen Daten, die in Health Connect importiert wurden.</string>
-    <string name="onboarding_core_required">Zugriff auf Aktivität, Schlaf und Herzfrequenz ist zum Start erforderlich. Weitere Datentypen kannst du später in den Einstellungen hinzufügen.</string>
+    <string name="onboarding_core_required">Aktivität und Schlaf werden benötigt, um dir überhaupt etwas anzeigen zu können. Der Rest ist optional \u2014 du kannst ihn jetzt oder später in den Einstellungen hinzufügen.</string>
     <string name="onboarding_unable_open_permissions">Health-Connect-Berechtigungen können nicht geöffnet werden.</string>
     <string name="onboarding_health_connect_not_supported">Health Connect wird auf diesem Gerät nicht unterstützt.</string>
     <string name="onboarding_health_connect_needs_play_store">Auf diesem Gerät läuft Android 13 mit der eigenständigen Health-Connect-App. Leider hängt diese Version von Google-Play-Store-Diensten ab, die auf diesem Gerät fehlen. Daher lehnt Health Connect Anfragen ab, bevor OpenVitals deine Daten lesen kann. OpenVitals kann dieses geräteseitige Health-Connect-Problem nicht beheben oder umgehen. Die einzige Lösung ist, Google-Play-Dienste zu installieren oder auf Android 14 oder höher zu aktualisieren, wo Health Connect Teil des Betriebssystems ist und keine Google-Dienste benötigt.</string>
@@ -1101,7 +1128,7 @@
     <string name="settings_health_connect_group_title">Health Connect</string>
     <string name="settings_health_connect_group_body">Synchronisation, Berechtigungen, Zugriff und App-Sperre</string>
     <string name="settings_debug_diagnostics_group_title">Debug-Diagnose</string>
-    <string name="settings_debug_diagnostics_group_body">Bereinigte Diagnoseprotokolle zur Fehlerbehebung speichern</string>
+    <string name="settings_debug_diagnostics_group_body">Diagnoseprotokolle zur Fehlerbehebung speichern</string>
     <string name="settings_health_connect_sync_title">Mit Health Connect synchronisieren</string>
     <string name="settings_health_connect_sync_body">Wenn aktiviert, liest und schreibt OpenVitals Gesundheitsdaten gemäß deinen Berechtigungen. Wenn deaktiviert, pausiert die Synchronisation, ohne den Zugriff zu widerrufen.</string>
     <string name="settings_health_connect_manage_access">Zugriff verwalten</string>
@@ -1129,8 +1156,8 @@
     <string name="health_connect_promote_vitals_body">Erlaube Vitaldaten, um Blutdruck, SpO2 und verwandte Messwerte zu sehen.</string>
     <string name="health_connect_promote_body_title">Körperwerte verfolgen</string>
     <string name="health_connect_promote_body_body">Erlaube Körperzusammensetzungsdaten, um Gewicht, BMI und verwandte Trends zu verfolgen.</string>
-    <string name="health_connect_promote_hydration_title">Hydration verfolgen</string>
-    <string name="health_connect_promote_hydration_body">Erlaube Hydrationsdaten, um tägliche Aufnahme und Verlauf zu sehen.</string>
+    <string name="health_connect_promote_hydration_title">Getränke verfolgen</string>
+    <string name="health_connect_promote_hydration_body">Erlaube Hydrierungs- und Ernährungsdaten, um tägliche Getränke und den Verlauf zu sehen.</string>
     <string name="health_connect_promote_nutrition_title">Ernährung ansehen</string>
     <string name="health_connect_promote_nutrition_body">Erlaube Ernährungsdaten, um Kalorien und Makros aus deinen Quellen zu prüfen.</string>
     <string name="health_connect_promote_mindfulness_title">Achtsamkeit verfolgen</string>
@@ -1677,6 +1704,13 @@
     <string name="settings_activity_recording_keep_screen_on_body">Hält den Bildschirm wach, solange eine Aktivitätsaufzeichnung aktiv ist.</string>
     <string name="settings_activity_recording_auto_idle_title">Automatischer Leerlauf</string>
     <string name="settings_activity_recording_auto_idle_body">Hält die Bewegungszeit an, wenn du länger als die gewählte Zeit stehst.</string>
+    <string name="settings_activity_recording_motion_pause_title">Automatisch pausieren und fortsetzen</string>
+    <string name="settings_activity_recording_motion_pause_body">Für neue Geh-, Lauf- und Radaktivitäten mit GPS. Pausiert die Aufzeichnung nach der Wartezeit bei Stillstand und setzt sie bei Bewegung fort. Andere GPS-Aktivitäten wie Wandern und Aktivitäten mit Intervallziel zählen stattdessen die Zeit in Bewegung.</string>
+    <string name="recording_long_stop_title">Nach langem Stopp beenden</string>
+    <string name="recording_long_stop_body">Beendet eine automatisch pausierte Aktivität dort, wo du angehalten hast, sobald GPS zeigt, dass du nach dieser Zeit noch dort bist. Du prüfst sie vor dem Speichern.</string>
+    <string name="recording_long_stop_finished">Deine Aktivität wurde nach einem langen Stopp beendet. Tippe, um sie zu prüfen und zu speichern.</string>
+    <string name="activity_entry_recording_motion_paused">Automatisch pausiert</string>
+    <string name="activity_entry_recording_stay_paused">Pausiert lassen</string>
     <string name="settings_activity_recording_idle_timeout_title">Leerlaufzeit</string>
     <string name="settings_activity_recording_accuracy_title">Erforderliche GPS-Genauigkeit</string>
     <string name="settings_activity_recording_route_gap_title">Neues Segment nach Lücke</string>
@@ -1716,7 +1750,7 @@
     <string name="settings_body_profile_body">Alter, Gewicht und Herzfrequenz personalisieren die Schätzungen für Körperenergie und Koffein. Alle Felder sind optional.</string>
     <string name="settings_body_profile_weight">Gewicht</string>
     <string name="settings_apple_health_import_title">Apple-Health-Importer</string>
-    <string name="settings_apple_health_import_body">Importiere unterstützte Datensätze aus Apple Health export.xml oder export.zip in Health Connect.</string>
+    <string name="settings_apple_health_import_body">Importiere mit Health Connect kompatible Datensätze aus Apple Health export.xml oder export.zip, mit Duplikatprüfung und einem teilbaren Diagnosebericht.</string>
     <string name="settings_apple_health_import_permissions">%1$d/%2$d Importberechtigungen erteilt.</string>
     <string name="settings_apple_health_import_grant">Importberechtigungen erteilen</string>
     <string name="settings_apple_health_import_analyze_action">Apple Health export analysieren</string>
@@ -1742,8 +1776,10 @@
     <string name="settings_apple_health_import_result">Importiert %1$d. Duplikate %2$d. Nicht ausgewählt %3$d. Nicht unterstützt %4$d. Übersprungen %5$d. Fehlgeschlagen %6$d.</string>
     <string name="settings_apple_health_import_analysis_result">%1$d Elemente gelesen. %2$d kompatible Datensätze gefunden. Nicht unterstützt %3$d. Fehlgeschlagen %4$d.</string>
     <string name="settings_apple_health_import_choose_categories">Wähle, was in Health Connect geschrieben wird.</string>
-    <string name="settings_apple_health_import_category_count">%1$d Datensätze</string>
-    <string name="settings_apple_health_import_category_count_routes">%1$d Datensätze, %2$d mit Routen</string>
+    <plurals name="settings_apple_health_import_category_count_routes">
+        <item quantity="one">%1$d Datensatz, %2$d mit Routen</item>
+        <item quantity="other">%1$d Datensätze, %2$d mit Routen</item>
+    </plurals>
     <string name="settings_apple_health_import_category_workouts">Workouts und Routen</string>
     <string name="settings_apple_health_import_category_workouts_desc">Trainingseinheiten und verknüpfte Routen-Geometrie.</string>
     <string name="settings_apple_health_import_category_activity">Aktivitätsmetriken</string>
@@ -1769,16 +1805,16 @@
     <string name="settings_apple_health_import_permission_denied">Der Zugriff auf die ausgewählte Datei ist verloren gegangen, sodass der Import nicht fortgesetzt werden konnte. Wähle den gleichen Apple-Health-Export erneut aus, um genau dort weiterzumachen, wo du aufgehört hast.</string>
     <string name="settings_apple_health_import_copy_report">Bericht kopieren</string>
     <string name="settings_apple_health_import_copy_error">Fehler kopieren</string>
-    <string name="settings_apple_health_import_save_report">Bericht speichern</string>
+    <string name="settings_apple_health_import_save_report">Vollständigen Bericht herunterladen</string>
     <string name="settings_apple_health_import_report_copied">Importbericht kopiert.</string>
     <string name="settings_apple_health_import_error_copied">Importfehler kopiert.</string>
     <string name="settings_apple_health_import_report_saved">Importbericht gespeichert.</string>
     <string name="settings_apple_health_import_report_save_failed">Importbericht konnte nicht gespeichert werden.</string>
-    <string name="settings_route_import_title">GPX/KML/KMZ-Importer</string>
-    <string name="settings_route_import_body">Importiere GPX-, KML- oder KMZ-Routendateien. Prüfe eine Datei vor dem Speichern oder importiere mehrere Dateien direkt in Health Connect.</string>
+    <string name="settings_route_import_title">GPX/KML/KMZ/TCX-Importer</string>
+    <string name="settings_route_import_body">Importiere GPX-, KML-, KMZ- oder TCX-Aktivitätsdateien. TCX enthält auch Indoor-Aktivitäten ohne GPS. Prüfe eine Datei vor dem Speichern oder importiere mehrere Dateien direkt in Health Connect.</string>
     <string name="settings_route_import_permissions">%1$d/%2$d Routenimport-Berechtigungen erteilt.</string>
     <string name="settings_route_import_grant">Routenimport-Berechtigungen erteilen</string>
-    <string name="settings_route_import_action">GPX/KML/KMZ-Datei importieren</string>
+    <string name="settings_route_import_action">GPX/KML/KMZ/TCX-Datei importieren</string>
     <string name="settings_route_import_bulk_action">Aktivitäten oder ZIP gesammelt importieren</string>
     <string name="route_import_zip_needs_bulk">Diese ZIP-Datei enthält nicht genau eine Aktivität. Importiere sie mit %1$s unter Einstellungen, %2$s.</string>
     <string name="settings_route_importing">Routen werden importiert...</string>
@@ -1816,6 +1852,9 @@
     <string name="settings_offline_maps_import_background">Der Import läuft im Hintergrund weiter, wenn du die App verlässt.</string>
     <string name="settings_offline_maps_import_result">%1$s (%2$s) importiert.</string>
     <string name="settings_offline_maps_import_error">Kartenimport fehlgeschlagen: %1$s</string>
+    <string name="settings_offline_maps_original_body">Die ausgewählte Datei ist noch auf diesem Telefon. OpenVitals hat eine eigene Kopie und braucht sie nicht.</string>
+    <string name="settings_offline_maps_original_delete">Originaldatei löschen</string>
+    <string name="settings_offline_maps_original_failed">Die Originaldatei konnte nicht gelöscht werden.</string>
     <string name="settings_offline_maps_import_notification_channel">Offline-Kartenimporte</string>
     <string name="settings_offline_maps_import_notification_title">Offline-Karte wird importiert</string>
     <string name="settings_offline_maps_import_notification_text">%1$s.</string>
@@ -1859,7 +1898,7 @@
     <string name="settings_privacy_no_ads">Keine Werbung oder Drittanbieter-Tracking</string>
     <string name="settings_privacy_on_device">Daten bleiben auf deinem Gerät</string>
     <string name="settings_privacy_read_only">Schreibgeschützt, außer bei Einträgen, die du ausdrücklich protokollierst</string>
-    <string name="settings_debug_logs_title">Bereinigte Diagnoseprotokolle</string>
+    <string name="settings_debug_logs_title">Diagnoseprotokolle</string>
     <string name="settings_debug_logs_body">Teile oder speichere OpenVitals-Protokolle als Textdatei. Jede Zeile bleibt erhalten, damit sich Probleme mit Health Connect und der Synchronisierung nachvollziehen lassen; Geräteadressen, Kennungen, Dateipfade, Datumsangaben und Fehlerdetails werden maskiert. Lies sie, bevor du sie teilst.</string>
     <string name="settings_debug_logs_share">Protokolle teilen</string>
     <string name="settings_debug_logs_share_chooser_title">Diagnoseprotokolle teilen</string>
@@ -2127,7 +2166,10 @@
     <string name="achievements_progress_value">%1$s von %2$s</string>
     <string name="achievements_achieved_on">Freigeschaltet %1$s</string>
     <string name="achievements_earned_once">Erreicht</string>
-    <string name="achievements_earned_times">%1$d-mal</string>
+    <plurals name="achievements_earned_times">
+        <item quantity="one">%1$d-mal</item>
+        <item quantity="other">%1$d-mal</item>
+    </plurals>
     <string name="achievements_locked">Gesperrt</string>
     <string name="achievements_no_data_title">Keine Aktivitätshistorie</string>
     <string name="achievements_no_data_body">Health Connect hat keine Schritt- oder Distanzdaten zurückgegeben. Prüfe, ob Aktivitätsdaten vorhanden sind und ob für ältere Einträge Verlaufszugriff gewährt ist.</string>
@@ -2139,7 +2181,10 @@
     <string name="data_confidence_medium">Mittleres Vertrauen</string>
     <string name="data_confidence_low">Niedriges Vertrauen</string>
     <string name="data_confidence_coverage">%1$d von %2$d Tagen verfolgt (%3$d%%)</string>
-    <string name="data_confidence_samples">%1$d Datensätze</string>
+    <plurals name="records_count">
+        <item quantity="one">%1$d Datensatz</item>
+        <item quantity="other">%1$d Datensätze</item>
+    </plurals>
     <string name="data_confidence_source_unavailable">Quelldetails für dieses Aggregat nicht verfügbar</string>
     <string name="data_confidence_source_single">Quelle: %1$s</string>
     <string name="data_confidence_source_mixed">Gemischte Quellen: %1$s</string>
@@ -2159,7 +2204,7 @@
     <string name="privacy_policy_body_2">Diese App lädt deine Gesundheitsdaten nicht in einen Cloud-Dienst hoch, enthält keine Werbung und teilt keine Daten mit Dritten.</string>
     <string name="privacy_policy_body_medical">Wo Health Connect medizinische Unterlagen anbietet, zeigt, importiert und exportiert OpenVitals sie auf deinem Gerät. Es liest eine Kategorie nur mit deiner Erlaubnis, schreibt nur beim Import und zeigt Einträge so, wie sie ankommen, ohne sie zu deuten.</string>
     <string name="privacy_policy_body_3">OpenVitals ist kein Medizinprodukt und diagnostiziert, behandelt, heilt oder verhindert keine Krankheit oder medizinische Erkrankung. Es ersetzt keine medizinische Beratung, Diagnose oder Behandlung durch qualifiziertes medizinisches Fachpersonal.</string>
-    <string name="body_energy_calibration_title">Körperenergie-Schätzungen verbessern</string>
+    <string name="body_energy_calibration_title">Körperenergie aktivieren</string>
     <string name="body_energy_calibration_body">OpenVitals schätzt den Verbrauch aus der Herzfrequenzintensität über die Zeit. Deine Ruhe- und Maximalherzfrequenz werden aus deinen eigenen Daten gemessen, dafür ist also nichts einzugeben.</string>
     <string name="body_energy_calibration_optional_body">Manuelle Herzfrequenzzonen sind optional. Ohne sie werden die Zonen aus deinem Geburtsjahr und der höchsten Belastung der letzten vier Wochen ermittelt — deshalb wird das Geburtsjahr gebraucht.</string>
     <string name="body_energy_calibration_birth_year">Geburtsjahr</string>
@@ -2218,9 +2263,14 @@
     <string name="body_energy_input_available">Verfügbar</string>
     <string name="body_energy_input_missing">Fehlt</string>
     <string name="body_energy_input_optional">Nicht vorhanden</string>
-    <string name="body_energy_input_records">%1$d Datensätze</string>
-    <string name="body_energy_input_sessions">%1$d Sitzungen</string>
-    <string name="body_energy_input_workouts_value">%1$d Trainings</string>
+    <plurals name="body_energy_input_sessions">
+        <item quantity="one">%1$d Sitzung</item>
+        <item quantity="other">%1$d Sitzungen</item>
+    </plurals>
+    <plurals name="body_energy_input_workouts_value">
+        <item quantity="one">%1$d Training</item>
+        <item quantity="other">%1$d Trainings</item>
+    </plurals>
     <string name="body_energy_input_previous_score_value">%1$s Start</string>
     <string name="body_energy_calibration_mode_auto">Automatische Schätzungen</string>
     <string name="body_energy_calibration_mode_manual_values">Manuelle Werte</string>
@@ -2829,7 +2879,10 @@
     <string name="device_sync_sent">Gesendet</string>
     <string name="device_sync_received">Empfangen</string>
     <string name="device_sync_written">Geschrieben</string>
-    <string name="device_sync_report_heading">%1$d Datensätze zusammengeführt</string>
+    <plurals name="device_sync_report_heading">
+        <item quantity="one">%1$d Datensatz zusammengeführt</item>
+        <item quantity="other">%1$d Datensätze zusammengeführt</item>
+    </plurals>
     <string name="device_sync_imported">Importiert</string>
     <string name="device_sync_duplicates">Bereits vorhanden (übersprungen)</string>
     <string name="device_sync_report_rewrote">Vorhandene Einträge wurden erneut geschrieben.</string>
@@ -2961,7 +3014,11 @@
     <string name="activity_detail_linked_plan_body">Aus einem Trainingsplan eingetragen.</string>
     <string name="activity_detail_open_plan">Plan öffnen</string>
     <string name="activity_recording_plan_setup_title">Plan starten: %1$s</string>
-    <string name="activity_recording_plan_setup_summary">%1$d Schritte · etwa %2$d min</string>
+    <plurals name="workout_plan_step_count">
+        <item quantity="one">%1$d Schritt</item>
+        <item quantity="other">%1$d Schritte</item>
+    </plurals>
+    <string name="activity_recording_plan_setup_summary">%1$s · etwa %2$d min</string>
     <string name="activity_recording_plan_setup_rest">Pause %1$d s</string>
     <string name="activity_recording_plan_setup_body">Wiederholungen zählt das Telefon, wo es kann; Schritte mit Zeitvorgabe und Pausen laufen ab und gehen von selbst weiter. Fertig, Überspringen und die Wiederholungstasten sind immer da.</string>
     <string name="activity_recording_plan_step_progress">Schritt %1$d von %2$d</string>
@@ -3048,10 +3105,13 @@
     <string name="workout_plan_move_up">Nach oben</string>
     <string name="workout_plan_move_down">Nach unten</string>
     <string name="workout_plan_remove">Entfernen</string>
-    <string name="workout_plan_summary">%1$d Blöcke · %2$d Schritte · %3$d min</string>
+    <string name="workout_plan_summary">%1$s · %2$s · %3$d min</string>
     <string name="workout_plan_preview_seconds">%1$d s</string>
     <string name="workout_plan_goal_distance">%1$.2f km</string>
-    <string name="workout_plan_goal_steps">%1$d Schritte</string>
+    <plurals name="workout_plan_goal_steps">
+        <item quantity="one">%1$d Schritt</item>
+        <item quantity="other">%1$d Schritte</item>
+    </plurals>
     <string name="workout_plan_goal_kcal">%1$.0f kcal</string>
     <string name="workout_plan_targets_kept">Ziele: %1$s</string>
     <string name="workout_plan_target_heart_rate">HF %1$d–%2$d bpm</string>
@@ -3064,12 +3124,17 @@
     <string name="workout_plans_export">Pläne exportieren</string>
     <string name="workout_plans_import">Pläne importieren</string>
     <string name="workout_plans_exported">Pläne exportiert</string>
-    <string name="workout_plans_imported">%1$d Pläne importiert</string>
+    <plurals name="workout_plans_imported">
+        <item quantity="one">%1$d Plan importiert</item>
+        <item quantity="other">%1$d Pläne importiert</item>
+    </plurals>
     <string name="workout_plan_goal_seconds_short">s</string>
     <string name="workout_plan_goal_minutes_short">min</string>
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Sätze</string>
     <string name="workout_plan_step_set_rest_label">Pause nach jedem Satz</string>
+    <string name="workout_plan_keep_last_rest_title">Letzte Pause beibehalten</string>
+    <string name="workout_plan_keep_last_rest_body">Wenn du den Plan startest, läuft auch die Pause nach der letzten Übung ab, bevor der Plan abgeschlossen ist.</string>
     <string name="workout_plan_step_weight_label">Gewicht (%1$s)</string>
     <string name="workout_plan_error_step_sets">Sätze müssen zwischen 1 und 99 liegen</string>
     <string name="workout_plan_error_step_set_rest">Die Pause nach jedem Satz muss zwischen 0 und 24 Stunden liegen</string>
@@ -3247,6 +3312,12 @@
     <string name="activity_workout_export_failed">Workout konnte nicht gespeichert werden.</string>
     <string name="activity_workout_share_chooser_title">Workout teilen mit</string>
     <string name="activity_workout_share_failed">Workout-Datei konnte nicht geteilt werden.</string>
+    <string name="activity_trim_action">Anfang oder Ende kürzen</string>
+    <string name="activity_trim_body">Speichert oder teilt nur den Teil zwischen dem gewählten Anfang und Ende. Das Workout selbst ändert sich nicht. Schritte, Kalorien, Etagen und Notizen fehlen, weil sie das ganze Workout beschreiben.</string>
+    <string name="activity_trim_start">Anfang</string>
+    <string name="activity_trim_end">Ende</string>
+    <string name="activity_trim_earlier">%1$s: %2$d s früher</string>
+    <string name="activity_trim_later">%1$s: %2$d s später</string>
     <string name="settings_fit_import_folder_grant">Import-Berechtigungen erteilen</string>
     <string name="settings_csv_import_metric_steps">Schritte</string>
     <string name="settings_derived_metrics_reset_done">Metriken zurücksetzen. Neubrechung im Hintergrund aus Health Connect.</string>
@@ -3477,7 +3548,10 @@
     <string name="cycle_estimate_basis_mucus">Gezählt ab deinem Schleim-Höhepunkt am %1$s.</string>
     <string name="cycle_estimate_basis_confirmed">Ein zweites erfasstes Zeichen stimmt damit überein.</string>
     <string name="cycle_estimate_basis_markers_disagree">Deine erfassten Zeichen widersprechen sich, daher nutzt dieser Zeitraum deinen Zyklusverlauf.</string>
-    <string name="cycle_estimate_window_a11y">Geschätzter Bereich von %1$d Tagen</string>
+    <plurals name="cycle_estimate_window_a11y">
+        <item quantity="one">Geschätzter Bereich von %1$d Tag</item>
+        <item quantity="other">Geschätzter Bereich von %1$d Tagen</item>
+    </plurals>
     <plurals name="cycle_estimate_days_remaining">
         <item quantity="one">In etwa %1$d Tag</item>
         <item quantity="other">In etwa %1$d Tagen</item>
@@ -3509,7 +3583,10 @@
     <string name="cycle_log_today">Heute erfassen</string>
     <string name="cycle_edit_today">Beobachtungen bearbeiten</string>
     <string name="cycle_stats_title">Deine Zyklen auf einen Blick</string>
-    <string name="cycle_stats_avg_length">Durchschnittliche Länge: %1$d Tage</string>
+    <plurals name="cycle_stats_avg_length">
+        <item quantity="one">Durchschnittliche Länge: %1$d Tag</item>
+        <item quantity="other">Durchschnittliche Länge: %1$d Tage</item>
+    </plurals>
     <string name="cycle_stats_total">Erfasste Zyklen: %1$d</string>
     <string name="cycle_stats_range">Deine erfassten Zyklen reichen von %1$d bis %2$d Tagen</string>
     <string name="cycle_setup_title">Schätzung anpassen</string>
@@ -3523,7 +3600,10 @@
     <string name="section_cycle_thermal">Temperaturkurve</string>
     <string name="section_cycle_patterns">Symptommuster</string>
     <string name="cycle_variability_subtitle">Wie lang jeder Zyklus war, gegen den Referenzbereich von 21 bis 35 Tagen.</string>
-    <string name="cycle_variability_total">Gesamt: %1$d Zyklen</string>
+    <plurals name="cycle_variability_total">
+        <item quantity="one">Gesamt: %1$d Zyklus</item>
+        <item quantity="other">Gesamt: %1$d Zyklen</item>
+    </plurals>
     <string name="cycle_variability_median">Median: %1$.1f T</string>
     <string name="cycle_variability_mean">Mittel: %1$.1f T</string>
     <string name="cycle_variability_excluded">%1$d ausgeschlossen</string>
@@ -4383,7 +4463,20 @@
     <string name="workout_figure_sweat">Schweißverlust</string>
     <string name="workout_export_with_route">%1$s · Mit GPS-Route</string>
     <string name="workout_export_without_route">%1$s · Ohne GPS-Route</string>
+    <string name="workout_export_hide_ends">Start und Ziel der Route ausblenden</string>
+    <string name="workout_export_hide_ends_body">Lässt alle Punkte im Umkreis von %1$d m um Start und Ziel weg. Die Datei enthält nur den Rest des Trainings.</string>
     <string name="workout_export_choose_folder">Ordner auswählen</string>
+    <string name="workout_auto_export_title">Neue Aufzeichnungen exportieren</string>
+    <string name="workout_auto_export_body">Speichert jedes Mal eine Datei in einem Ordner deiner Wahl, wenn du ein auf diesem Telefon aufgezeichnetes Training speicherst. Die Dateien sind nicht verschlüsselt.</string>
+    <string name="workout_auto_export_format">Dateiformat</string>
+    <string name="workout_auto_export_folder">Ordner: %1$s</string>
+    <string name="workout_auto_export_saved">Die letzte Aufzeichnung wurde exportiert.</string>
+    <string name="workout_auto_export_no_route">Die letzte Aufzeichnung wurde nicht exportiert: Es konnte keine GPS-Route gelesen werden.</string>
+    <string name="workout_auto_export_failed">Die letzte Aufzeichnung konnte nicht exportiert werden. Prüfe den Ordner und exportiere das Training dann aus seinen Details.</string>
+    <string name="workout_auto_export_in_background">Die letzte Aufzeichnung wurde nicht exportiert: OpenVitals war im Hintergrund und konnte die Daten anderer Apps nicht lesen. Exportiere das Training aus seinen Details.</string>
+    <string name="workout_auto_export_no_permission">Die letzte Aufzeichnung wurde nicht exportiert: OpenVitals darf keine Trainings aus Health Connect lesen.</string>
+    <string name="workout_auto_export_not_read">Die letzte Aufzeichnung wurde nicht exportiert: Ihre Daten konnten nicht vollständig aus Health Connect gelesen werden. Exportiere das Training aus seinen Details.</string>
+    <string name="workout_auto_export_grant">OpenVitals muss Trainings aus Health Connect lesen dürfen, auch im Hintergrund. Sonst wird eine Aufzeichnung möglicherweise nicht exportiert.</string>
     <string name="workout_bulk_export_title">Trainingsdateien exportieren</string>
     <string name="workout_bulk_export_body">Wähle Trainings aus dieser Ansicht oder den gesamten verfügbaren Verlauf. Das Format bestimmt, ob Gesundheitsdaten, GPS-Routen oder beides gespeichert werden. Wähle den Zielordner.</string>
     <string name="workout_bulk_export_all">Gesamter verfügbarer Trainingsverlauf</string>

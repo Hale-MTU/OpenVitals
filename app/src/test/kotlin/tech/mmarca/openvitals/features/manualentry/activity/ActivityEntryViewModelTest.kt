@@ -22,6 +22,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -37,6 +38,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.abs
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -1929,6 +1931,70 @@ class ActivityEntryViewModelTest {
         startTime = start,
         endTime = start.plusSeconds(600),
     )
+
+    @Test fun `a recording a long stop finished opens its review, and a late tap on Finish changes nothing`() = runTest {
+        val start = Instant.parse("2026-05-26T08:30:00Z")
+        val recording = MutableStateFlow(ActivityRecordingState(status = ActivityRecordingStatus.PAUSED))
+        val recorder = recorderMock(state = recording)
+        every { recorder.finishRecording() } returns null
+        val vm = ActivityEntryViewModel(
+            repository = activityRepo(canWrite = true),
+            activityRecorder = recorder,
+            recordingDraftStore = ActivityRecordingDraftStore(),
+            clock = Clock.fixed(start.plusSeconds(3_600), ZoneId.of("UTC")),
+        )
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.isRecordingDraft)
+
+        every { recorder.finishedRecording() } returns unsavedRecording(start)
+        recording.value = ActivityRecordingState()
+        advanceUntilIdle()
+        vm.finishGpsRecording(ActivityEntryUnits.uniform(UnitSystem.METRIC))
+
+        assertTrue(vm.uiState.value.isRecordingDraft)
+        assertEquals("1.2", vm.uiState.value.distanceText)
+        assertNull(vm.uiState.value.entryError)
+        verify(exactly = 0) { recorder.finishRecording() }
+
+        // The same screen again with a new recording, started on another one.
+        recording.value = ActivityRecordingState(status = ActivityRecordingStatus.RECORDING)
+        vm.finishGpsRecording(ActivityEntryUnits.uniform(UnitSystem.METRIC))
+        verify(exactly = 1) { recorder.finishRecording() }
+    }
+
+    @Test fun `a plan that loads after a long stop finished a recording leaves its review alone`() = runTest {
+        val start = Instant.parse("2026-05-26T08:30:00Z")
+        val cases = listOf<Pair<(ActivityEntryViewModel) -> Unit, Result<PlannedExerciseData>>>(
+            { vm: ActivityEntryViewModel -> vm.prepareGuidedPlan("plan") } to Result.success(plannedPushUpPlan()),
+            { vm: ActivityEntryViewModel -> vm.startWithPlan("plan") } to Result.failure(IllegalStateException("Health Connect is busy")),
+        )
+        for ((open, answer) in cases) {
+            val recording = MutableStateFlow(ActivityRecordingState(status = ActivityRecordingStatus.PAUSED))
+            val recorder = recorderMock(state = recording)
+            val loaded = CompletableDeferred<Result<PlannedExerciseData>>()
+            val repository = activityRepo(canWrite = true)
+            coEvery { repository.loadPlannedWorkout("plan") } coAnswers { loaded.await().getOrThrow() }
+            val vm = ActivityEntryViewModel(
+                repository = repository,
+                activityRecorder = recorder,
+                recordingDraftStore = ActivityRecordingDraftStore(),
+                clock = Clock.fixed(start.plusSeconds(3_600), ZoneId.of("UTC")),
+            )
+            open(vm)
+            advanceUntilIdle()
+            clearMocks(recorder, answers = false)
+
+            every { recorder.finishedRecording() } returns unsavedRecording(start)
+            recording.value = ActivityRecordingState()
+            advanceUntilIdle()
+            loaded.complete(answer)
+            advanceUntilIdle()
+
+            assertTrue(vm.uiState.value.isRecordingDraft)
+            assertEquals("1.2", vm.uiState.value.distanceText)
+            verify(exactly = 0) { recorder.clearFinishedRecording() }
+        }
+    }
 
     @Test fun `a shared file waits for the user while a recording is unsaved`() = runTest {
         val start = Instant.parse("2026-05-26T08:30:00Z")

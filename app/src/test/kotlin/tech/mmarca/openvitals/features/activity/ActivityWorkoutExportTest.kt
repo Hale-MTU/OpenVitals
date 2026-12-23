@@ -1,9 +1,11 @@
 package tech.mmarca.openvitals.features.activity
 
+import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import java.io.ByteArrayOutputStream
 import java.time.Instant
 import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -15,6 +17,7 @@ import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseRouteData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
+import tech.mmarca.healthcalculations.model.ExerciseSegmentData
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.SpeedSample
 import tech.mmarca.openvitals.core.fit.FitCrc
@@ -517,6 +520,95 @@ class ActivityWorkoutExportTest {
         assertEquals(activity.timestamp!! + 7200, activity.values[FitActivityLocalTimestamp])
     }
 
+    @Test fun `a pause stops the fit timer among the records and is left out of the timer time`() {
+        val output = ByteArrayOutputStream()
+
+        writeActivityWorkoutFit(
+            workout = workout().copy(segments = listOf(pause("2026-05-26T08:42:00Z", "2026-05-26T08:47:00Z"))),
+            series = ActivityWorkoutSeries(
+                heartRate = heartRateSamples() + listOf(
+                    sample("2026-05-26T08:42:00Z", 150), // the second the pause starts
+                    sample("2026-05-26T08:45:00Z", 120), // during it
+                    sample("2026-05-26T08:47:00Z", 110), // the second it ends
+                ),
+            ),
+            output = output,
+        )
+
+        val messages = fitMessages(output)
+        assertEquals(
+            listOf(
+                "start 08:30:00", "record 08:40:00", "record 08:42:00", "stop 08:42:00", "record 08:45:00",
+                "start 08:47:00", "record 08:47:00", "record 08:50:00", "stop 09:30:00",
+            ),
+            messages.timerAndRecords(),
+        )
+        messages.filter { it.globalMessageNumber == FitLap || it.globalMessageNumber == FitSession }
+            .also { assertEquals(2, it.size) }
+            .forEach { totals ->
+                assertEquals(3_600_000L, totals.values[FitTotalElapsedTime])
+                assertEquals(3_300_000L, totals.values[FitTotalTimerTime])
+            }
+        assertEquals(
+            3_300_000L,
+            messages.single { it.globalMessageNumber == FitActivity }.values[FitActivityTotalTimerTime],
+        )
+        // The app's own importer still takes the whole session.
+        assertEquals(3600L, FitRouteParser.parse(output.toByteArray()).durationSeconds)
+    }
+
+    @Test fun `a workout finished while paused stops the fit timer where the pause starts`() {
+        val output = ByteArrayOutputStream()
+
+        writeActivityWorkoutFit(
+            workout = workout().copy(segments = listOf(pause("2026-05-26T09:00:00Z", "2026-05-26T09:30:00Z"))),
+            series = ActivityWorkoutSeries(),
+            output = output,
+        )
+
+        val messages = fitMessages(output)
+        assertEquals(listOf("start 08:30:00", "stop 09:00:00"), messages.timerAndRecords())
+        val session = messages.single { it.globalMessageNumber == FitSession }
+        assertEquals(1_800_000L, session.values[FitTotalTimerTime])
+        assertEquals(3_600_000L, session.values[FitTotalElapsedTime])
+    }
+
+    @Test fun `a full fit export adds no distance through a pause, with the route or without`() {
+        val paused = workout().copy(
+            segments = listOf(pause("2026-05-26T08:40:10Z", "2026-05-26T08:50:00Z")),
+            route = ExerciseRouteData(
+                status = ExerciseRouteStatus.DATA,
+                // About 100 m, then 1,000 m by the time it resumes, then 100 m more.
+                points = listOf(
+                    routePoint("2026-05-26T08:40:00Z", latitude = 41.3800),
+                    routePoint("2026-05-26T08:40:10Z", latitude = 41.3809),
+                    routePoint("2026-05-26T08:50:00Z", latitude = 41.3899),
+                    routePoint("2026-05-26T08:50:10Z", latitude = 41.3908),
+                ),
+            ),
+        )
+        val series = ActivityWorkoutSeries(
+            speed = listOf(
+                speed("2026-05-26T08:40:00Z", 3.0),
+                speed("2026-05-26T08:40:10Z", 3.0),
+                speed("2026-05-26T08:50:00Z", 3.0),
+                speed("2026-05-26T08:50:10Z", 3.0),
+            ),
+        )
+        fun distances(format: ActivityWorkoutExportFormat): List<Double> {
+            val output = ByteArrayOutputStream()
+            writeActivityWorkoutExport(paused, series, format, output)
+            return fitMessages(output).filter { it.globalMessageNumber == FitRecord }
+                .map { it.values.getValue(FitRecordDistance) / 100.0 }
+        }
+
+        assertEquals(listOf(0.0, 30.0, 30.0, 60.0), distances(ActivityWorkoutExportFormat.FIT))
+        val alongRoute = distances(ActivityWorkoutExportFormat.FIT_WITH_ROUTE)
+        assertEquals(100.0, alongRoute[1], 1.0)
+        assertEquals(alongRoute[1], alongRoute[2], 0.01)
+        assertEquals(200.0, alongRoute[3], 1.0)
+    }
+
     @Test fun `workout export file names use selected format extension`() {
         val tcxName = workout(title = "Morning Run!").workoutExportFileName(ActivityWorkoutExportFormat.TCX)
         val csvName = workout(title = "Morning Run!").workoutExportFileName(ActivityWorkoutExportFormat.CSV)
@@ -578,6 +670,24 @@ class ActivityWorkoutExportTest {
         verticalAccuracyMeters = null,
     )
 
+    private fun pause(from: String, until: String) = ExerciseSegmentData(
+        startTime = Instant.parse(from),
+        endTime = Instant.parse(until),
+        segmentType = ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE,
+        repetitions = 0,
+    )
+
+    /** The timer events and the records in file order, each with its time of day. */
+    private fun List<FitMessage>.timerAndRecords(): List<String> = mapNotNull { message ->
+        val name = when (message.globalMessageNumber) {
+            FitRecord -> "record"
+            FitEvent -> if (message.values[FitEventType] == 0L) "start" else "stop"
+            else -> return@mapNotNull null
+        }
+        val time = Instant.parse("1989-12-31T00:00:00Z").plusSeconds(message.timestamp!!)
+        "$name ${time.atOffset(ZoneOffset.UTC).toLocalTime().format(DateTimeFormatter.ISO_LOCAL_TIME)}"
+    }
+
     private fun fitMessages(output: ByteArrayOutputStream): List<FitMessage> =
         FitDecoder.readFile(output.toByteArray(), 0).messages
 
@@ -615,6 +725,9 @@ class ActivityWorkoutExportTest {
         const val FitRecordDistance = 5
         const val FitRecordFractionalCadence = 53
         const val FitEventType = 1
+        const val FitTotalElapsedTime = 7
+        const val FitTotalTimerTime = 8
+        const val FitActivityTotalTimerTime = 0
         const val FitActivityLocalTimestamp = 5
         const val FitLapAvgPower = 19
         const val FitLapMaxPower = 20

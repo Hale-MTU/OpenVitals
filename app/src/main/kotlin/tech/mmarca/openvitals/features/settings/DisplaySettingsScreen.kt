@@ -9,7 +9,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
 
@@ -28,7 +27,6 @@ private fun LazyListScope.displaySettingsCards(
     state: DisplaySettingsUiState,
     viewModel: DisplaySettingsViewModel,
 ) {
-    item { SectionHeader(stringResource(SettingsSection.DISPLAY.titleRes)) }
     item {
         LanguageCard(
             selected = state.appLanguage,

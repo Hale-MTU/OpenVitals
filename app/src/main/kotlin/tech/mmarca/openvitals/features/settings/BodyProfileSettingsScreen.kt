@@ -14,7 +14,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.data.sync.BmrEstimateService
 import tech.mmarca.openvitals.openwatch.relativeTime
-import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.components.rememberHealthConnectPermissionLauncher
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 
@@ -29,7 +28,6 @@ fun BodyProfileSettingsScreen(viewModel: BodySettingsViewModel) {
     val permissionLauncher = rememberHealthConnectPermissionLauncher(onResult = { viewModel.refresh() })
 
     SettingsSectionList {
-        item { SectionHeader(stringResource(SettingsSection.BODY_PROFILE.titleRes)) }
         openWatchSync?.let { updatedAt ->
             item {
                 Text(

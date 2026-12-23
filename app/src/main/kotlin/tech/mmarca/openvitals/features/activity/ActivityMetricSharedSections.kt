@@ -10,15 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Accessible
-import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Stairs
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.Straighten
-import androidx.compose.material.icons.outlined.Terrain
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -69,8 +63,10 @@ import tech.mmarca.openvitals.ui.theme.CaloriesColor
 import tech.mmarca.openvitals.ui.theme.DistanceColor
 import tech.mmarca.openvitals.ui.theme.ElevationColor
 import tech.mmarca.openvitals.ui.theme.FloorsColor
+import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.StepsColor
 import tech.mmarca.openvitals.ui.theme.WheelchairPushesColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 import java.time.LocalDate
 import kotlin.math.roundToLong
 
@@ -271,7 +267,7 @@ internal fun ActivityPeriodStatisticsGrid(
                 title = stringResource(R.string.stat_daily_average),
                 value = averageValue.value,
                 unit = averageValue.unit,
-                icon = Icons.Outlined.Star,
+                icon = Icons.Outlined.StarOutline,
                 accentColor = accentColor,
             ),
             InsightStat(
@@ -374,7 +370,8 @@ internal fun <T> ActivityDailyEntriesContent(
     PaginatedEntryList(
         title = entryListTitle(titleDate, dateTimeFormatterProvider),
         entries = sortedEntries,
-        modifier = modifier.then(activityMetricModifier()),
+        // The list brings its own gutter.
+        modifier = modifier.padding(vertical = Spacing.sm),
     ) { entry, rowModifier ->
         ActivityDailyEntryRow(
             date = date(entry),
@@ -414,7 +411,7 @@ internal fun ActivityDailyEntryRow(
             Text(
                 text = value.text,
                 style = MaterialTheme.typography.titleMedium,
-                color = accentColor,
+                color = accentTextColor(accentColor),
             )
         }
     }

@@ -58,6 +58,19 @@ interface MirrorOutboxDao {
     @Query("SELECT COUNT(*) FROM mirror_records WHERE sync_state = 1")
     suspend fun pendingCount(): Int
 
+    /** True while a record of one of [types] from the time of record [id], itself included, is not in Health Connect. */
+    @Query(
+        """
+        SELECT EXISTS(
+            SELECT 1 FROM mirror_records AS own JOIN mirror_records AS waiting
+                ON waiting.start_millis < own.end_millis AND waiting.end_millis > own.start_millis
+            WHERE (own.mirror_id = :id OR own.hc_id = :id OR own.local_id = :id)
+                AND waiting.sync_state = 1 AND waiting.type IN (:types)
+        )
+        """,
+    )
+    suspend fun isWaiting(id: String, types: List<Int>): Boolean
+
     @Query("SELECT COUNT(*) FROM mirror_tombstones")
     suspend fun tombstoneCount(): Int
 

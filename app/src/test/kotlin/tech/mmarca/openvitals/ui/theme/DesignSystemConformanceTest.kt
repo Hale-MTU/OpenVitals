@@ -56,7 +56,6 @@ class DesignSystemConformanceTest {
         assertThat(LayoutMetrics.screenGutter).isEqualTo(16.dp)
         assertThat(LayoutMetrics.cardPadding).isEqualTo(16.dp)
         assertThat(LayoutMetrics.metricTilePadding).isEqualTo(12.dp)
-        assertThat(LayoutMetrics.metricTileGap).isEqualTo(8.dp)
         assertThat(LayoutMetrics.actionRowHeight).isEqualTo(48.dp)
         assertThat(LayoutMetrics.iconSurfaceSize).isEqualTo(52.dp)
     }

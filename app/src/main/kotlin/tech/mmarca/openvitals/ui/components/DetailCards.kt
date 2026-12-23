@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.core.presentation.DisplayValue
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.accentSurfaceContainerColor
 
 val OpenVitalsCardHorizontalPadding: Dp = 16.dp
@@ -425,7 +426,7 @@ fun OpenVitalsIconButton(
     val interactionEnabled = enabled && !metricSectionEditModeActive()
     IconButton(
         onClick = onClick,
-        modifier = modifier.size(44.dp),
+        modifier = modifier.size(LayoutMetrics.minTouchTarget),
         enabled = interactionEnabled,
     ) {
         content()

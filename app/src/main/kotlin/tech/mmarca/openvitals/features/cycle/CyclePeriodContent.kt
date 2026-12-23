@@ -7,7 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DeviceThermostat
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -243,7 +243,7 @@ private fun CycleStatisticsGrid(display: CycleDisplayState, unitFormatter: UnitF
                 title = stringResource(R.string.section_entries),
                 value = unitFormatter.count(summary.totalEntryCount),
                 unit = "",
-                icon = Icons.Outlined.Star,
+                icon = Icons.Outlined.StarOutline,
                 accentColor = CycleColor,
             ),
         ),

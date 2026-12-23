@@ -12,9 +12,6 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +30,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsTonalButton
+import tech.mmarca.openvitals.ui.components.SegmentedChoice
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 @Composable
@@ -132,21 +130,12 @@ private fun BodyProfileSexField(
         style = MaterialTheme.typography.bodyMedium,
         modifier = Modifier.padding(top = Spacing.md),
     )
-    SingleChoiceSegmentedButtonRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = Spacing.sm),
-    ) {
-        options.forEachIndexed { index, option ->
-            SegmentedButton(
-                selected = option == selected,
-                onClick = { onSelect(option) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-            ) {
-                Text(stringResource(option.labelRes))
-            }
-        }
-    }
+    SegmentedChoice(
+        options = options,
+        selected = selected,
+        onSelect = onSelect,
+        modifier = Modifier.padding(top = Spacing.sm),
+    ) { option -> stringResource(option.labelRes) }
     Text(
         text = stringResource(R.string.settings_body_profile_sex_body),
         style = MaterialTheme.typography.bodySmall,

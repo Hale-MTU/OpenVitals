@@ -62,7 +62,7 @@ class FileSizeRatchetTest {
 
         /** The files over the limit on 2026-09-21. Each ceiling leaves 25 to 75 lines for small fixes. */
         val Ceilings: Map<String, Int> = mapOf(
-            "features/settings/SettingsCards.kt" to 3030,
+            "features/settings/SettingsCards.kt" to 2525,
             "features/manualentry/hydration/HydrationEntryFormContent.kt" to 2200,
             "features/manualentry/activity/recording/ActivityRecording.kt" to 1850,
             "healthconnect/ActivityHealthReader.kt" to 1600,
@@ -71,7 +71,7 @@ class FileSizeRatchetTest {
             "features/manualentry/activity/ActivityEntryViewModel.kt" to 1600,
             "features/imports/applehealth/AppleHealthImportService.kt" to 1350,
             "features/heart/HeartMetricSharedSections.kt" to 1400,
-            "data/repository/PreferencesRepository.kt" to 1430,
+            "data/repository/PreferencesRepository.kt" to 1350,
             "features/body/BodyMetricContent.kt" to 1050,
             "features/activity/ActivitiesOverviewSections.kt" to 1200,
             "features/devicesync/store/SyncRecordCodec.kt" to 1150,
@@ -80,7 +80,6 @@ class FileSizeRatchetTest {
             "ui/charts/MetricLineChart.kt" to 950,
             "features/reports/pdf/ReportPdfWriter.kt" to 950,
             "features/manualentry/activity/recording/ActivityRecordingDashboard.kt" to 1000,
-            "features/body/BodyMetricSharedSections.kt" to 900,
             "features/homewidgets/HomeReadinessWidgets.kt" to 950,
             "features/activity/maps/OfflineRouteMap.kt" to 900,
             "features/vitals/HeartVitalsOverviewScreen.kt" to 850,

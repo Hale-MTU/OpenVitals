@@ -292,8 +292,19 @@ internal class MirrorHeartRateMinutes(
         private const val PageSize = 500
         private val HeartRateCode = MirrorRecordType.HeartRate.code
 
-        fun floorMinute(millis: Long): Long = Math.floorDiv(millis, MinuteMillis) * MinuteMillis
+        /** The first whole minute a Long can hold, and the last. */
+        private const val FirstMinute = Long.MIN_VALUE / MinuteMillis * MinuteMillis
+        private const val LastMinute = Long.MAX_VALUE / MinuteMillis * MinuteMillis
 
-        fun ceilMinute(millis: Long): Long = -Math.floorDiv(-millis, MinuteMillis) * MinuteMillis
+        /** The minute [millis] falls in. The start of time is its own: rounded down it would wrap to the end. */
+        fun floorMinute(millis: Long): Long =
+            if (millis < FirstMinute) Long.MIN_VALUE else Math.floorDiv(millis, MinuteMillis) * MinuteMillis
+
+        /**
+         * The first minute starting at or after [millis]. The end of time is its own: a span "from
+         * here on" has it for an end, and rounded up it would wrap to before the span's start.
+         */
+        fun ceilMinute(millis: Long): Long =
+            if (millis > LastMinute) Long.MAX_VALUE else -Math.floorDiv(-millis, MinuteMillis) * MinuteMillis
     }
 }

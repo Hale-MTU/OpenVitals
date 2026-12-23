@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Air
+import androidx.compose.material.icons.outlined.Bloodtype
 import androidx.compose.material.icons.outlined.DeviceThermostat
-import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -58,8 +59,13 @@ import tech.mmarca.openvitals.ui.components.MetricLinePoint
 import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.components.localizedPeriodTitle
 import tech.mmarca.openvitals.ui.components.rememberChartDaySelection
+import tech.mmarca.openvitals.ui.theme.GlucoseColor
 import tech.mmarca.openvitals.ui.theme.HeartColor
+import tech.mmarca.openvitals.ui.theme.OxygenColor
+import tech.mmarca.openvitals.ui.theme.RespiratoryColor
+import tech.mmarca.openvitals.ui.theme.TemperatureColor
 import tech.mmarca.openvitals.ui.theme.VitalsColor
+import tech.mmarca.openvitals.ui.theme.Vo2MaxColor
 import java.time.Instant
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -348,10 +354,10 @@ private fun CardiovascularOverviewChartsContent(
     chartDaySelection: ChartDaySelection,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        TimedOutChartPlaceholder(VitalsPeriodMetric.BLOOD_PRESSURE, state, R.string.metric_blood_pressure, Icons.Outlined.Favorite, VitalsColor)
-        TimedOutChartPlaceholder(VitalsPeriodMetric.SPO2, state, R.string.metric_oxygen_saturation, Icons.Outlined.Favorite, oxygenColor)
-        TimedOutChartPlaceholder(VitalsPeriodMetric.VO2_MAX, state, R.string.metric_vo2_max, Icons.Outlined.Speed, vo2Color)
-        TimedOutChartPlaceholder(VitalsPeriodMetric.BLOOD_GLUCOSE, state, R.string.metric_blood_glucose, Icons.Outlined.Favorite, glucoseColor)
+        TimedOutChartPlaceholder(VitalsPeriodMetric.BLOOD_PRESSURE, state, R.string.metric_blood_pressure, Icons.Outlined.FavoriteBorder, VitalsColor)
+        TimedOutChartPlaceholder(VitalsPeriodMetric.SPO2, state, R.string.metric_oxygen_saturation, Icons.Outlined.FavoriteBorder, OxygenColor)
+        TimedOutChartPlaceholder(VitalsPeriodMetric.VO2_MAX, state, R.string.metric_vo2_max, Icons.Outlined.Speed, Vo2MaxColor)
+        TimedOutChartPlaceholder(VitalsPeriodMetric.BLOOD_GLUCOSE, state, R.string.metric_blood_glucose, Icons.Outlined.Bloodtype, GlucoseColor)
         if (state.bloodPressure.hasRenderableChartData(state.selectedRange) { it.time }) {
             val sortedBloodPressure = state.bloodPressure.sortedBy { it.time }
             MetricLineChart(
@@ -366,12 +372,10 @@ private fun CardiovascularOverviewChartsContent(
                 period = period,
                 accentColor = VitalsColor,
                 summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
-                    stringResource(
-                        R.string.summary_readings,
-                        unitFormatter.count(
-                            state.bloodPressureDaily.takeIf { it.isNotEmpty() }?.sumOf { it.count }
-                                ?: sortedBloodPressure.size,
-                        ),
+                    readingsText(
+                        count = state.bloodPressureDaily.takeIf { it.isNotEmpty() }?.sumOf { it.count }
+                            ?: sortedBloodPressure.size,
+                        unitFormatter = unitFormatter,
                     )
                 }",
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
@@ -387,7 +391,7 @@ private fun CardiovascularOverviewChartsContent(
                 selectedRange = state.selectedRange,
                 period = period,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
-                accentColor = oxygenColor,
+                accentColor = OxygenColor,
                 summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
                     stringResource(
                         R.string.summary_value_avg,
@@ -418,13 +422,11 @@ private fun CardiovascularOverviewChartsContent(
                 selectedRange = state.selectedRange,
                 period = period,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
-                accentColor = vo2Color,
+                accentColor = Vo2MaxColor,
                 summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
-                    stringResource(
-                        R.string.summary_readings,
-                        unitFormatter.count(
-                            state.vo2MaxDaily.takeIf { it.isNotEmpty() }?.totalReadings() ?: sortedVo2Max.size,
-                        ),
+                    readingsText(
+                        count = state.vo2MaxDaily.takeIf { it.isNotEmpty() }?.totalReadings() ?: sortedVo2Max.size,
+                        unitFormatter = unitFormatter,
                     )
                 }",
                 modifier = overviewMetricModifier(),
@@ -443,7 +445,7 @@ private fun CardiovascularOverviewChartsContent(
                 selectedRange = state.selectedRange,
                 period = period,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
-                accentColor = glucoseColor,
+                accentColor = GlucoseColor,
                 summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
                     stringResource(
                         R.string.summary_value_avg,
@@ -473,9 +475,9 @@ private fun RespiratoryOverviewChartsContent(
     chartDaySelection: ChartDaySelection,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        TimedOutChartPlaceholder(VitalsPeriodMetric.RESPIRATORY_RATE, state, R.string.metric_respiratory_rate, Icons.Outlined.Air, respiratoryColor)
-        TimedOutChartPlaceholder(VitalsPeriodMetric.BODY_TEMPERATURE, state, R.string.metric_body_temp, Icons.Outlined.DeviceThermostat, temperatureColor)
-        TimedOutChartPlaceholder(VitalsPeriodMetric.SKIN_TEMPERATURE, state, R.string.metric_skin_temperature, Icons.Outlined.DeviceThermostat, temperatureColor)
+        TimedOutChartPlaceholder(VitalsPeriodMetric.RESPIRATORY_RATE, state, R.string.metric_respiratory_rate, Icons.Outlined.Air, RespiratoryColor)
+        TimedOutChartPlaceholder(VitalsPeriodMetric.BODY_TEMPERATURE, state, R.string.metric_body_temp, Icons.Outlined.DeviceThermostat, TemperatureColor)
+        TimedOutChartPlaceholder(VitalsPeriodMetric.SKIN_TEMPERATURE, state, R.string.metric_skin_temperature, Icons.Outlined.DeviceThermostat, TemperatureColor)
         if (state.respiratoryRate.hasRenderableChartData(state.selectedRange) { it.time }) {
             MetricLineChart(
                 title = stringResource(R.string.metric_respiratory_rate),
@@ -489,7 +491,7 @@ private fun RespiratoryOverviewChartsContent(
                 ),
                 selectedRange = state.selectedRange,
                 period = period,
-                accentColor = respiratoryColor,
+                accentColor = RespiratoryColor,
                 summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
                     stringResource(
                         R.string.summary_value_avg,
@@ -515,14 +517,12 @@ private fun RespiratoryOverviewChartsContent(
                 selectedRange = state.selectedRange,
                 period = period,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
-                accentColor = temperatureColor,
+                accentColor = TemperatureColor,
                 summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
-                    stringResource(
-                        R.string.summary_readings,
-                        unitFormatter.count(
-                            state.bodyTemperatureDaily.takeIf { it.isNotEmpty() }?.totalReadings()
-                                ?: sortedBodyTemperature.size,
-                        ),
+                    readingsText(
+                        count = state.bodyTemperatureDaily.takeIf { it.isNotEmpty() }?.totalReadings()
+                            ?: sortedBodyTemperature.size,
+                        unitFormatter = unitFormatter,
                     )
                 }",
                 modifier = overviewMetricModifier(),
@@ -543,7 +543,7 @@ private fun RespiratoryOverviewChartsContent(
                 selectedRange = state.selectedRange,
                 period = period,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
-                accentColor = temperatureColor,
+                accentColor = TemperatureColor,
                 summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
                     stringResource(
                         R.string.summary_value_avg,
@@ -575,7 +575,7 @@ private fun heartOverviewMetrics(
             metric = HeartMetric.AVERAGE_HEART_RATE,
             titleRes = R.string.metric_average_heart_rate,
             value = state.averageHeartRateValue(unitFormatter),
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.FavoriteBorder,
             color = HeartColor,
             source = state.daySamples.sourceForDay(state.selectedRange),
         ),
@@ -606,7 +606,7 @@ private fun cardiovascularOverviewMetrics(
             value = state.latestBloodPressure?.let {
                 unitFormatter.bloodPressure(it.systolicMmHg, it.diastolicMmHg)
             },
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.FavoriteBorder,
             color = VitalsColor,
             source = state.latestBloodPressure?.source,
         ),
@@ -614,8 +614,8 @@ private fun cardiovascularOverviewMetrics(
             metric = HeartMetric.SPO2,
             titleRes = R.string.metric_spo2,
             value = state.latestSpO2?.let { unitFormatter.percent(it.percent) },
-            icon = Icons.Outlined.Favorite,
-            color = oxygenColor,
+            icon = Icons.Outlined.FavoriteBorder,
+            color = OxygenColor,
             source = state.latestSpO2?.source,
         ),
         OverviewMetricCardData(
@@ -623,15 +623,15 @@ private fun cardiovascularOverviewMetrics(
             titleRes = R.string.metric_vo2_max,
             value = state.latestVo2Max?.let { unitFormatter.vo2Max(it.vo2MaxMlPerKgPerMin) },
             icon = Icons.Outlined.Speed,
-            color = vo2Color,
+            color = Vo2MaxColor,
             source = state.latestVo2Max?.source,
         ),
         OverviewMetricCardData(
             metric = HeartMetric.BLOOD_GLUCOSE,
             titleRes = R.string.metric_blood_glucose,
             value = state.latestBloodGlucose?.let { unitFormatter.bloodGlucose(it.millimolesPerLiter) },
-            icon = Icons.Outlined.Favorite,
-            color = glucoseColor,
+            icon = Icons.Outlined.Bloodtype,
+            color = GlucoseColor,
             source = state.latestBloodGlucose?.source,
         ),
     )
@@ -647,7 +647,7 @@ private fun respiratoryOverviewMetrics(
             titleRes = R.string.metric_respiratory_rate,
             value = state.respiratoryRateValue(period, unitFormatter),
             icon = Icons.Outlined.Air,
-            color = respiratoryColor,
+            color = RespiratoryColor,
             // The latest reading names the writer; non-day aggregates carry no source.
             source = state.latestRespiratoryRate?.source,
         ),
@@ -656,7 +656,7 @@ private fun respiratoryOverviewMetrics(
             titleRes = R.string.metric_body_temp,
             value = state.latestBodyTemperature?.let { unitFormatter.temperature(it.temperatureCelsius) },
             icon = Icons.Outlined.DeviceThermostat,
-            color = temperatureColor,
+            color = TemperatureColor,
             source = state.latestBodyTemperature?.source,
         ),
         OverviewMetricCardData(
@@ -664,7 +664,7 @@ private fun respiratoryOverviewMetrics(
             titleRes = R.string.metric_skin_temperature,
             value = state.skinTemperatureCardDeltaCelsius()?.let(unitFormatter::temperatureDelta),
             icon = Icons.Outlined.DeviceThermostat,
-            color = temperatureColor,
+            color = TemperatureColor,
             source = state.skinTemperatureCardSource(),
         ),
     )
@@ -804,3 +804,7 @@ private fun TimedOutChartPlaceholder(
         modifier = overviewMetricModifier(),
     )
 }
+
+@Composable
+private fun readingsText(count: Int, unitFormatter: UnitFormatter): String =
+    pluralStringResource(R.plurals.summary_readings, count, unitFormatter.count(count))

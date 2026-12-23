@@ -81,6 +81,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.focus.FocusRequester
@@ -882,8 +883,9 @@ private fun HydrationCatalogDrinkSection(
                         style = MaterialTheme.typography.labelLarge,
                     )
                     Text(
-                        text = stringResource(
-                            R.string.hydration_catalog_section_count,
+                        text = pluralStringResource(
+                            R.plurals.hydration_catalog_section_count,
+                            section.rows.size,
                             section.rows.size,
                         ),
                         style = MaterialTheme.typography.labelSmall,

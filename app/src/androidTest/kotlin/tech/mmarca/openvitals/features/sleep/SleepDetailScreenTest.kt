@@ -26,6 +26,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
+import tech.mmarca.openvitals.testing.plural
 import tech.mmarca.openvitals.testing.string
 import tech.mmarca.openvitals.ui.theme.OpenVitalsTheme
 
@@ -62,7 +63,7 @@ class SleepDetailScreenTest {
         composeRule.onAllNodesWithText(ZONE_OFFSET_TEXT).assertCountEquals(2)
 
         assertShown(string(R.string.detail_stage_events))
-        assertShown(string(R.string.summary_recorded_stages, FORMATTER.count(4)))
+        assertShown(plural(R.plurals.summary_recorded_stages, 4, FORMATTER.count(4)))
         // The shortest stage has its own row: the list is per event, not per type.
         assertShown(FORMATTER.duration(30 * MINUTE_MS))
     }

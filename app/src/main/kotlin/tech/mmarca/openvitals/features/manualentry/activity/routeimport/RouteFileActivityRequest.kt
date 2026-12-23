@@ -82,7 +82,7 @@ internal fun RouteFileImport.toImportWriteRequest(
     )
 }
 
-private fun BleRecordingSampleBuffer.within(start: Instant, end: Instant): BleRecordingSampleBuffer {
+internal fun BleRecordingSampleBuffer.within(start: Instant, end: Instant): BleRecordingSampleBuffer {
     fun Instant.isInside(): Boolean = !isBefore(start) && isBefore(end)
     return BleRecordingSampleBuffer(
         heartRateSamples = heartRateSamples.filter { it.time.isInside() },

@@ -6,6 +6,7 @@ import tech.mmarca.openvitals.core.privacy.PrivacyRedactor
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,11 +25,9 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.TaskAlt
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -36,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -46,7 +46,9 @@ import tech.mmarca.openvitals.features.devicesync.protocol.SyncPhase
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncReport
 import tech.mmarca.openvitals.features.devicesync.store.MedicalHeldBack
 import tech.mmarca.openvitals.features.devicesync.store.MedicalRecordsSyncTypes
+import tech.mmarca.openvitals.ui.components.CheckRow
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
+import tech.mmarca.openvitals.ui.components.RadioRow
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 /** Step 4 — how far back to sync. */
@@ -65,18 +67,13 @@ internal fun DeviceSyncRangeStep(
             )
         }
         items(SyncRange.entries) { range ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = state.range == range, onClick = { onSetRange(range) })
-                Text(
-                    text = stringResource(range.labelRes()),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
+            RadioRow(
+                title = stringResource(range.labelRes()),
+                selected = state.range == range,
+                onSelect = { onSetRange(range) },
+                titleStyle = MaterialTheme.typography.bodyLarge,
+                contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs),
+            )
         }
         item {
             DeviceSyncBottomButton(
@@ -118,74 +115,41 @@ internal fun DeviceSyncTypesStep(
         ) { category ->
             val types = category.types.filter { it in state.availableTypes }
             val allOn = types.all { it in state.selectedTypes }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(
-                    checked = allOn,
-                    onCheckedChange = {
-                        types.forEach { type ->
-                            if (allOn == (type in state.selectedTypes)) onToggleType(type)
-                        }
-                    },
-                )
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = if (category == DeviceSyncCategory.FILES) {
-                            stringResource(
-                                R.string.device_sync_category_files,
-                                Formatter.formatShortFileSize(LocalContext.current, state.heldFileBytes),
-                            )
-                        } else {
-                            stringResource(category.labelRes())
-                        },
-                        style = MaterialTheme.typography.bodyLarge,
+            CheckRow(
+                title = if (category == DeviceSyncCategory.FILES) {
+                    stringResource(
+                        R.string.device_sync_category_files,
+                        Formatter.formatShortFileSize(LocalContext.current, state.heldFileBytes),
                     )
-                    if (category == DeviceSyncCategory.FILES) {
-                        Text(
-                            text = stringResource(R.string.device_sync_files_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                } else {
+                    stringResource(category.labelRes())
+                },
+                body = when (category) {
+                    DeviceSyncCategory.FILES -> stringResource(R.string.device_sync_files_note)
+                    DeviceSyncCategory.MEDICAL -> stringResource(R.string.device_sync_medical_note)
+                    else -> null
+                },
+                checked = allOn,
+                onCheckedChange = {
+                    types.forEach { type ->
+                        if (allOn == (type in state.selectedTypes)) onToggleType(type)
                     }
-                    if (category == DeviceSyncCategory.MEDICAL) {
-                        Text(
-                            text = stringResource(R.string.device_sync_medical_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
+                },
+                titleStyle = MaterialTheme.typography.bodyLarge,
+                contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs),
+            )
         }
         item {
             // Off by default: a re-sync normally writes nothing it already has.
             Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(
-                    checked = state.rewriteExisting,
-                    onCheckedChange = onSetRewriteExisting,
-                )
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.device_sync_rewrite_title),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    Text(
-                        text = stringResource(R.string.device_sync_rewrite_body),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            CheckRow(
+                title = stringResource(R.string.device_sync_rewrite_title),
+                body = stringResource(R.string.device_sync_rewrite_body),
+                checked = state.rewriteExisting,
+                onCheckedChange = onSetRewriteExisting,
+                titleStyle = MaterialTheme.typography.bodyLarge,
+                contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs),
+            )
         }
         item {
             DeviceSyncBottomButton(
@@ -356,7 +320,7 @@ internal fun DeviceSyncReportStep(state: DeviceSyncState, onDone: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = stringResource(R.string.device_sync_report_heading, report.imported),
+                    text = pluralStringResource(R.plurals.device_sync_report_heading, report.imported, report.imported),
                     style = MaterialTheme.typography.headlineSmall,
                     textAlign = TextAlign.Center,
                 )

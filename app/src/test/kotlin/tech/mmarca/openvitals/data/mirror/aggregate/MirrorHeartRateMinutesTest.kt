@@ -189,6 +189,28 @@ class MirrorHeartRateMinutesTest {
         assertThat(database.heartRateDao().dirtyCount()).isEqualTo(0L)
     }
 
+    @Test
+    fun `records copied with no end to their span, as the first step of the history is, are built`() = runTest {
+        seed(seedRecords())
+        val from = day0.plusSeconds(3_600L + 17)
+        mirror.recordsCopied(MirrorRecordType.HeartRate, from.toEpochMilli(), Long.MAX_VALUE)
+        assertThat(minutes.build(maxSteps = 100)).isTrue()
+        val end = day0.plus(Duration.ofDays(3))
+
+        assertThat(mirror.aggregateGroupByDuration(metrics, day0, end, Duration.ofHours(1)).heartRate())
+            .isEqualTo(plain.aggregateGroupByDuration(metrics, day0, end, Duration.ofHours(1)).heartRate())
+        assertThat(asked.calls).isEqualTo(0)
+    }
+
+    @Test
+    fun `a minute at either end of time stays there`() {
+        assertThat(MirrorHeartRateMinutes.ceilMinute(Long.MAX_VALUE)).isEqualTo(Long.MAX_VALUE)
+        assertThat(MirrorHeartRateMinutes.floorMinute(Long.MIN_VALUE)).isEqualTo(Long.MIN_VALUE)
+        assertThat(MirrorHeartRateMinutes.ceilMinute(60_001L)).isEqualTo(120_000L)
+        assertThat(MirrorHeartRateMinutes.ceilMinute(-60_001L)).isEqualTo(-60_000L)
+        assertThat(MirrorHeartRateMinutes.floorMinute(-60_001L)).isEqualTo(-120_000L)
+    }
+
     private class Counting(private val inner: HealthAggregates) : HealthAggregates {
         var calls = 0
 

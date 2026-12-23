@@ -1,7 +1,6 @@
 package tech.mmarca.openvitals.features.body
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -13,25 +12,22 @@ import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.LocalDrink
 import androidx.compose.material.icons.outlined.MonitorWeight
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.Straighten
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.R
 import tech.mmarca.healthcalculations.insights.BaselineValue
 import tech.mmarca.healthcalculations.insights.BmiCategory
-import tech.mmarca.healthcalculations.insights.DataValueKind
 import tech.mmarca.healthcalculations.insights.FfmiCategory
 import tech.mmarca.healthcalculations.insights.PeriodComparison
 import tech.mmarca.healthcalculations.insights.bmiInterpretation
-import tech.mmarca.healthcalculations.insights.dataConfidence
 import tech.mmarca.healthcalculations.insights.ffmiInterpretation
 import tech.mmarca.healthcalculations.insights.periodComparison
 import tech.mmarca.healthcalculations.insights.personalBaselineInsight
@@ -48,15 +44,11 @@ import tech.mmarca.openvitals.domain.model.BoneMassEntry
 import tech.mmarca.openvitals.domain.model.HeightEntry
 import tech.mmarca.openvitals.domain.model.LeanBodyMassEntry
 import tech.mmarca.openvitals.domain.model.WeightEntry
-import tech.mmarca.openvitals.ui.components.ChartDaySelection
-import tech.mmarca.openvitals.ui.components.DataConfidenceCard
 import tech.mmarca.openvitals.ui.components.InsightStat
 import tech.mmarca.openvitals.ui.components.InsightStatGrid
-import tech.mmarca.openvitals.ui.components.MetricCard
 import tech.mmarca.openvitals.ui.components.MetricCardPlaceholder
 import tech.mmarca.openvitals.ui.components.MetricLineChart
 import tech.mmarca.openvitals.ui.components.MetricLinePoint
-import tech.mmarca.openvitals.ui.components.MetricDetailScaffold
 import tech.mmarca.openvitals.ui.components.MetricInterpretationCard
 import tech.mmarca.openvitals.ui.components.PaginatedEntryList
 import tech.mmarca.openvitals.ui.components.PeriodChartValue
@@ -65,7 +57,6 @@ import tech.mmarca.openvitals.ui.components.localizedPeriodTitle
 import tech.mmarca.openvitals.ui.components.entryListTitle
 import tech.mmarca.openvitals.ui.components.personalBaselineInsightStats
 import tech.mmarca.openvitals.ui.components.previousPeriodInsightStat
-import tech.mmarca.openvitals.ui.components.rememberChartDaySelection
 import tech.mmarca.openvitals.ui.theme.BodyFatColor
 import tech.mmarca.openvitals.ui.theme.CaloriesColor
 import tech.mmarca.openvitals.ui.theme.WeightColor
@@ -148,143 +139,6 @@ internal fun BmiContextCardsContent(
     }
 }
 
-internal fun LazyListScope.weightStatistics(
-    entries: List<WeightEntry>,
-    previousEntries: List<WeightEntry>,
-    baselineEntries: List<WeightEntry>,
-    period: DatePeriod,
-    selectedRange: TimeRange,
-    unitFormatter: UnitFormatter,
-) {
-    val values = entries.map { it.weightKg }
-    val latest = entries.maxByOrNull { it.time }?.let { unitFormatter.weight(it.weightKg) } ?: unitFormatter.weight(0.0)
-    val previousLatestKg = previousEntries.maxByOrNull { it.time }?.weightKg
-    item {
-        BodyNumericStatisticsContent(
-            latest = latest,
-            average = unitFormatter.weight(values.average()),
-            low = unitFormatter.weight(values.minOrNull() ?: 0.0),
-            high = unitFormatter.weight(values.maxOrNull() ?: 0.0),
-            readings = entries.size,
-            comparison = previousLatestKg?.let {
-                periodComparison(
-                    currentValue = entries.maxByOrNull { entry -> entry.time }?.weightKg ?: 0.0,
-                    previousValue = it,
-                )
-            },
-            selectedRange = selectedRange,
-            comparisonValueFormatter = { unitFormatter.weight(it) },
-            icon = Icons.Outlined.MonitorWeight,
-            accentColor = WeightColor,
-            unitFormatter = unitFormatter,
-            period = period,
-            baselineCurrentValue = entries.maxByOrNull { entry -> entry.time }?.weightKg ?: 0.0,
-            baselineValues = baselineEntries.map { it.weightBaselineValue() },
-        )
-    }
-}
-
-internal fun LazyListScope.bodyFatStatistics(
-    entries: List<BodyFatEntry>,
-    previousEntries: List<BodyFatEntry>,
-    baselineEntries: List<BodyFatEntry>,
-    period: DatePeriod,
-    selectedRange: TimeRange,
-    unitFormatter: UnitFormatter,
-) {
-    val values = entries.map { it.percent }
-    val previousLatestPercent = previousEntries.maxByOrNull { it.time }?.percent
-    item {
-        BodyNumericStatisticsContent(
-            latest = entries.maxByOrNull { it.time }?.let { unitFormatter.percent(it.percent) } ?: unitFormatter.percent(0.0),
-            average = unitFormatter.percent(values.average()),
-            low = unitFormatter.percent(values.minOrNull() ?: 0.0),
-            high = unitFormatter.percent(values.maxOrNull() ?: 0.0),
-            readings = entries.size,
-            comparison = previousLatestPercent?.let {
-                periodComparison(
-                    currentValue = entries.maxByOrNull { entry -> entry.time }?.percent ?: 0.0,
-                    previousValue = it,
-                )
-            },
-            selectedRange = selectedRange,
-            comparisonValueFormatter = { unitFormatter.percent(it) },
-            icon = Icons.Outlined.MonitorWeight,
-            accentColor = BodyFatColor,
-            unitFormatter = unitFormatter,
-            period = period,
-            baselineCurrentValue = entries.maxByOrNull { entry -> entry.time }?.percent ?: 0.0,
-            baselineValues = baselineEntries.map { it.bodyFatBaselineValue() },
-        )
-    }
-}
-
-internal fun LazyListScope.singleBodyMetricStatistics(
-    value: DisplayValue,
-    comparison: PeriodComparison?,
-    comparisonValueFormatter: @Composable (Double) -> DisplayValue,
-    icon: ImageVector,
-    accentColor: Color,
-    unitFormatter: UnitFormatter,
-    selectedRange: TimeRange?,
-    period: DatePeriod,
-    baselineCurrentValue: Double?,
-    baselineValues: List<BaselineValue>,
-    readings: Int,
-) {
-    item {
-        SingleBodyMetricStatisticsContent(
-            value = value,
-            comparison = comparison,
-            comparisonValueFormatter = comparisonValueFormatter,
-            icon = icon,
-            accentColor = accentColor,
-            unitFormatter = unitFormatter,
-            selectedRange = selectedRange,
-            period = period,
-            baselineCurrentValue = baselineCurrentValue,
-            baselineValues = baselineValues,
-            readings = readings,
-        )
-    }
-}
-
-internal fun LazyListScope.bodyNumericStatistics(
-    latest: DisplayValue,
-    average: DisplayValue,
-    low: DisplayValue,
-    high: DisplayValue,
-    readings: Int,
-    comparison: PeriodComparison?,
-    selectedRange: TimeRange,
-    comparisonValueFormatter: @Composable (Double) -> DisplayValue,
-    icon: ImageVector,
-    accentColor: Color,
-    unitFormatter: UnitFormatter,
-    period: DatePeriod,
-    baselineCurrentValue: Double,
-    baselineValues: List<BaselineValue>,
-) {
-    item {
-        BodyNumericStatisticsContent(
-            latest = latest,
-            average = average,
-            low = low,
-            high = high,
-            readings = readings,
-            comparison = comparison,
-            selectedRange = selectedRange,
-            comparisonValueFormatter = comparisonValueFormatter,
-            icon = icon,
-            accentColor = accentColor,
-            unitFormatter = unitFormatter,
-            period = period,
-            baselineCurrentValue = baselineCurrentValue,
-            baselineValues = baselineValues,
-        )
-    }
-}
-
 @Composable
 internal fun SingleBodyMetricStatisticsContent(
     value: DisplayValue,
@@ -348,21 +202,20 @@ internal fun SingleBodyMetricStatisticsContent(
 
 @Composable
 internal fun BodyNumericStatisticsContent(
-    latest: DisplayValue,
-    average: DisplayValue,
-    low: DisplayValue,
-    high: DisplayValue,
-    readings: Int,
-    comparison: PeriodComparison?,
+    statistics: BodyPeriodStatistics,
+    previousLatest: Double?,
     selectedRange: TimeRange,
-    comparisonValueFormatter: @Composable (Double) -> DisplayValue,
+    format: (Double) -> DisplayValue,
     icon: ImageVector,
     accentColor: Color,
     unitFormatter: UnitFormatter,
     period: DatePeriod,
-    baselineCurrentValue: Double,
     baselineValues: List<BaselineValue>,
 ) {
+    val latest = format(statistics.latest)
+    val average = format(statistics.average)
+    val low = format(statistics.lowest)
+    val high = format(statistics.highest)
     Column(modifier = Modifier.fillMaxWidth()) {
         SectionHeader(stringResource(R.string.section_statistics))
         InsightStatGrid(
@@ -378,7 +231,7 @@ internal fun BodyNumericStatisticsContent(
                     title = stringResource(R.string.stat_average),
                     value = average.value,
                     unit = average.unit,
-                    icon = Icons.Outlined.Star,
+                    icon = Icons.Outlined.StarOutline,
                     accentColor = accentColor,
                 ),
                 InsightStat(
@@ -397,29 +250,29 @@ internal fun BodyNumericStatisticsContent(
                 ),
                 InsightStat(
                     title = stringResource(R.string.stat_readings),
-                    value = unitFormatter.count(readings),
+                    value = unitFormatter.count(statistics.readings),
                     unit = "",
                     icon = Icons.Outlined.CheckCircle,
                     accentColor = accentColor,
                 ),
-            ) + comparison?.let {
+            ) + previousLatest?.let { previous ->
                 listOf(
                     previousPeriodInsightStat(
-                        comparison = it,
+                        comparison = periodComparison(currentValue = statistics.latest, previousValue = previous),
                         selectedRange = selectedRange,
                         unitFormatter = unitFormatter,
-                        valueFormatter = comparisonValueFormatter,
+                        valueFormatter = { format(it) },
                         accentColor = accentColor,
                     ),
                 )
             }.orEmpty() + personalBaselineInsightStats(
                 insight = personalBaselineInsight(
-                    currentValue = baselineCurrentValue,
+                    currentValue = statistics.latest,
                     values = baselineValues,
                     referenceDate = period.start.minusDays(1),
                 ),
                 unitFormatter = unitFormatter,
-                valueFormatter = comparisonValueFormatter,
+                valueFormatter = { format(it) },
                 accentColor = accentColor,
             ),
             modifier = metricModifier(),
@@ -522,7 +375,7 @@ internal fun BodyPeriodMetricChart(
 ) {
     val periodTitle = localizedPeriodTitle(selectedRange, period)
     val summary = metricData.latest?.text
-        ?: stringResource(R.string.summary_entries, metricData.values.size.toString())
+        ?: pluralStringResource(R.plurals.summary_entries, metricData.values.size, metricData.values.size.toString())
 
     MetricLineChart(
         title = stringResource(metricData.titleRes),
@@ -619,7 +472,7 @@ internal fun bodyMetricData(
             values = dailyLatestValues(state.bodyFatEntries, time = { it.time }, value = { it.percent }),
             dayValues = state.bodyFatEntries.map { BodyMetricDayValue(it.time, it.percent) },
             color = BodyFatColor,
-            icon = Icons.Outlined.MonitorWeight,
+            icon = Icons.Outlined.FitnessCenter,
             valueDisplayFormatter = { unitFormatter.percent(it) },
         ),
         BodyMetricData(

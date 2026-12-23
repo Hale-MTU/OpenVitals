@@ -144,7 +144,13 @@
     <string name="activity_detail_linked_plan_body">Zalogowano z planu treningowego.</string>
     <string name="activity_detail_open_plan">Otwórz plan</string>
     <string name="activity_recording_plan_setup_title">Rozpocznij plan: %1$s</string>
-    <string name="activity_recording_plan_setup_summary">%1$d kroki · około %2$d min</string>
+    <plurals name="workout_plan_step_count">
+        <item quantity="one">%1$d krok</item>
+        <item quantity="few">%1$d kroki</item>
+        <item quantity="many">%1$d kroków</item>
+        <item quantity="other">%1$d kroku</item>
+    </plurals>
+    <string name="activity_recording_plan_setup_summary">%1$s · około %2$d min</string>
     <string name="activity_recording_plan_setup_rest">odpocznij %1$d s</string>
     <string name="activity_recording_plan_setup_body">Liczba powtórzeń jest zliczana przez telefon, o ile to możliwe; licznik kroków i przerw odlicza czas i przechodzi do kolejnego etapu automatycznie. Przyciski „Gotowe”, „Pomiń” oraz przyciski powtórzeń są zawsze widoczne.</string>
     <string name="activity_recording_plan_step_progress">Krok %1$d z %2$d</string>
@@ -191,7 +197,12 @@
     <string name="activity_entry_set_rest_label">Czas odpoczynku</string>
     <string name="activity_entry_set_seconds_label">Ustaw %1$d sekund</string>
     <string name="activity_entry_add_set">Dodaj serię</string>
-    <string name="activity_entry_plan_preview_reps">%1$d powtórzeń</string>
+    <plurals name="activity_entry_plan_preview_reps">
+        <item quantity="one">%1$d powtórzenie</item>
+        <item quantity="few">%1$d powtórzenia</item>
+        <item quantity="many">%1$d powtórzeń</item>
+        <item quantity="other">%1$d powtórzenia</item>
+    </plurals>
     <string name="activity_entry_distance_label">Odległość %1$s</string>
     <string name="activity_entry_elevation_label">Wspinaczka %1$s</string>
     <string name="body_profile_prompt_message">Aby oszacować kalorie, uzupełnij profil ciała: %1$s.</string>
@@ -368,6 +379,12 @@
     <string name="activity_workout_export_failed">Nie udało się zapisać pliku treningu.</string>
     <string name="activity_workout_share_chooser_title">Udostępnij trening przez</string>
     <string name="activity_workout_share_failed">Nie udało się udostępnić pliku treningu.</string>
+    <string name="activity_trim_action">Przytnij początek lub koniec</string>
+    <string name="activity_trim_body">Zapisuje lub udostępnia tylko część między wybranym początkiem a końcem. Sam trening się nie zmienia. Kroki, kalorie, piętra i notatki są pomijane, ponieważ opisują cały trening.</string>
+    <string name="activity_trim_start">Początek</string>
+    <string name="activity_trim_end">Koniec</string>
+    <string name="activity_trim_earlier">%1$s: %2$d s wcześniej</string>
+    <string name="activity_trim_later">%1$s: %2$d s później</string>
     <string name="activity_splits_laps_title">Okrążenia</string>
     <string name="activity_splits_laps_body">Zarejestrowane przez urządzenie lub aplikację, która zapisała tę aktywność.</string>
     <string name="activity_splits_derived_title">Międzyczasy · co %1$s</string>
@@ -744,10 +761,15 @@
     <string name="workout_plan_move_up">Przenieś w górę</string>
     <string name="workout_plan_move_down">Przenieś w dół</string>
     <string name="workout_plan_remove">Usuń</string>
-    <string name="workout_plan_summary">%1$d bloków · %2$d kroków · %3$d min</string>
+    <string name="workout_plan_summary">%1$s · %2$s · %3$d min</string>
     <string name="workout_plan_preview_seconds">%1$d s</string>
     <string name="workout_plan_goal_distance">%1$.2f km</string>
-    <string name="workout_plan_goal_steps">%1$d kroków</string>
+    <plurals name="workout_plan_goal_steps">
+        <item quantity="one">%1$d krok</item>
+        <item quantity="few">%1$d kroki</item>
+        <item quantity="many">%1$d kroków</item>
+        <item quantity="other">%1$d kroku</item>
+    </plurals>
     <string name="workout_plan_goal_kcal">%1$.0f kcal</string>
     <string name="workout_plan_targets_kept">Cele: %1$s</string>
     <string name="workout_plan_target_heart_rate">Tętno %1$d–%2$d bpm</string>
@@ -760,12 +782,19 @@
     <string name="workout_plans_export">Eksportuj plany</string>
     <string name="workout_plans_import">Importuj plany</string>
     <string name="workout_plans_exported">Plany wyeksportowane</string>
-    <string name="workout_plans_imported">Zaimportowano planów: %1$d</string>
+    <plurals name="workout_plans_imported">
+        <item quantity="one">Zaimportowano %1$d plan</item>
+        <item quantity="few">Zaimportowano %1$d plany</item>
+        <item quantity="many">Zaimportowano %1$d planów</item>
+        <item quantity="other">Zaimportowano %1$d planu</item>
+    </plurals>
     <string name="workout_plan_goal_seconds_short">s</string>
     <string name="workout_plan_goal_minutes_short">min</string>
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Serie</string>
     <string name="workout_plan_step_set_rest_label">Odpoczynek po każdej serii</string>
+    <string name="workout_plan_keep_last_rest_title">Zachowaj ostatni odpoczynek</string>
+    <string name="workout_plan_keep_last_rest_body">Po uruchomieniu planu odliczany jest także odpoczynek po ostatnim ćwiczeniu, zanim plan zostanie ukończony.</string>
     <string name="workout_plan_step_weight_label">Ciężar (%1$s)</string>
     <string name="workout_plan_error_step_sets">Liczba serii musi wynosić od 1 do 99</string>
     <string name="workout_plan_error_step_set_rest">Odpoczynek po każdej serii musi wynosić 0 lub więcej, maksymalnie 24 godziny</string>
@@ -1056,11 +1085,36 @@
     <string name="section_minerals">Minerały</string>
     <string name="section_other_nutrients">Inne składniki odżywcze</string>
     <string name="summary_daily_average">%1$s średnio dziennie</string>
-    <string name="summary_days_in_range">%1$s dni w zakresie</string>
-    <string name="summary_entries">%1$s wpisów</string>
-    <string name="summary_readings">%1$s odczytów</string>
-    <string name="summary_nights">%1$s nocy</string>
-    <string name="summary_recorded_stages">%1$s zarejestrowanych faz</string>
+    <plurals name="summary_days_in_range">
+        <item quantity="one">%1$s dzień w zakresie</item>
+        <item quantity="few">%1$s dni w zakresie</item>
+        <item quantity="many">%1$s dni w zakresie</item>
+        <item quantity="other">%1$s dnia w zakresie</item>
+    </plurals>
+    <plurals name="summary_entries">
+        <item quantity="one">%1$s wpis</item>
+        <item quantity="few">%1$s wpisy</item>
+        <item quantity="many">%1$s wpisów</item>
+        <item quantity="other">%1$s wpisu</item>
+    </plurals>
+    <plurals name="summary_readings">
+        <item quantity="one">%1$s odczyt</item>
+        <item quantity="few">%1$s odczyty</item>
+        <item quantity="many">%1$s odczytów</item>
+        <item quantity="other">%1$s odczytu</item>
+    </plurals>
+    <plurals name="summary_nights">
+        <item quantity="one">%1$s noc</item>
+        <item quantity="few">%1$s noce</item>
+        <item quantity="many">%1$s nocy</item>
+        <item quantity="other">%1$s nocy</item>
+    </plurals>
+    <plurals name="summary_recorded_stages">
+        <item quantity="one">%1$s zarejestrowana faza</item>
+        <item quantity="few">%1$s zarejestrowane fazy</item>
+        <item quantity="many">%1$s zarejestrowanych faz</item>
+        <item quantity="other">%1$s zarejestrowanej fazy</item>
+    </plurals>
     <string name="summary_average">Śr.</string>
     <string name="summary_avg_value">Śr. %1$s</string>
     <string name="summary_avg_value_range">Śr. %1$s · zakres %2$s–%3$s</string>
@@ -1210,7 +1264,12 @@
     <string name="cross_metric_negative_link">Związek ujemny</string>
     <string name="cross_metric_weak_link">Słaby związek</string>
     <string name="cross_metric_correlation">%1$s</string>
-    <string name="cross_metric_paired_days">%1$d sparowanych dni</string>
+    <plurals name="cross_metric_paired_days">
+        <item quantity="one">%1$d sparowany dzień</item>
+        <item quantity="few">%1$d sparowane dni</item>
+        <item quantity="many">%1$d sparowanych dni</item>
+        <item quantity="other">%1$d sparowanego dnia</item>
+    </plurals>
     <string name="cross_sleep_hrv_title">Sen vs HRV</string>
     <string name="cross_sleep_hrv_positive">W tym okresie więcej snu zwykle idzie w parze z wyższym HRV.</string>
     <string name="cross_sleep_hrv_negative">W tym okresie więcej snu zwykle idzie w parze z niższym HRV.</string>
@@ -1278,7 +1337,12 @@
     <string name="hydration_catalog_section_carbonated_soft_drinks">Napoje gazowane</string>
     <string name="hydration_catalog_section_beers">Piwa</string>
     <string name="hydration_catalog_section_other_drinks">Inne napoje</string>
-    <string name="hydration_catalog_section_count">%1$d napojów</string>
+    <plurals name="hydration_catalog_section_count">
+        <item quantity="one">%1$d napój</item>
+        <item quantity="few">%1$d napoje</item>
+        <item quantity="many">%1$d napojów</item>
+        <item quantity="other">%1$d napoju</item>
+    </plurals>
     <string name="hydration_new_drink_action">Nowy napój</string>
     <string name="hydration_new_drink_title">Nowy napój</string>
     <string name="hydration_edit_drink_title">Edytuj napój</string>
@@ -1441,7 +1505,12 @@
     <string name="dashboard_body_energy_subtitle">Start %1$d  +%2$d / -%3$d</string>
     <string name="message_no_activities_period">Brak aktywności w wybranym okresie.</string>
     <string name="planned_workout_completed">Ukończono</string>
-    <string name="planned_workout_blocks">%1$d bloków</string>
+    <plurals name="planned_workout_blocks">
+        <item quantity="one">%1$d blok</item>
+        <item quantity="few">%1$d bloki</item>
+        <item quantity="many">%1$d bloków</item>
+        <item quantity="other">%1$d bloku</item>
+    </plurals>
     <string name="message_no_step_updates">Nie zarejestrowano aktualizacji kroków</string>
     <string name="message_no_distance_updates">Nie zarejestrowano aktualizacji dystansu</string>
     <string name="message_no_calories_burned">Nie zarejestrowano danych o kaloriach całkowitych</string>
@@ -2324,6 +2393,13 @@
     <string name="settings_activity_recording_keep_screen_on_body">Nie wygaszaj ekranu, gdy trwa rejestrowanie aktywności.</string>
     <string name="settings_activity_recording_auto_idle_title">Automatyczna bezczynność</string>
     <string name="settings_activity_recording_auto_idle_body">Wstrzymuj czas w ruchu, gdy zatrzymasz się na dłużej niż wybrany limit.</string>
+    <string name="settings_activity_recording_motion_pause_title">Automatyczne wstrzymywanie i wznawianie</string>
+    <string name="settings_activity_recording_motion_pause_body">Dla nowych spacerów, biegów i przejazdów rowerowych z GPS. Po upływie czasu bez ruchu nagrywanie zostaje wstrzymane i wznawia się po wykryciu ruchu. Inne treningi z GPS, na przykład wędrówki, oraz treningi z celem interwałowym liczą zamiast tego czas ruchu.</string>
+    <string name="recording_long_stop_title">Zakończ po długim postoju</string>
+    <string name="recording_long_stop_body">Kończy automatycznie wstrzymany trening tam, gdzie się zatrzymano, gdy GPS wykaże, że po tym czasie nadal tam jesteś. Przed zapisaniem możesz go sprawdzić.</string>
+    <string name="recording_long_stop_finished">Trening zakończył się po długim postoju. Dotknij, aby go sprawdzić i zapisać.</string>
+    <string name="activity_entry_recording_motion_paused">Wstrzymano automatycznie</string>
+    <string name="activity_entry_recording_stay_paused">Pozostaw wstrzymane</string>
     <string name="settings_activity_recording_idle_timeout_title">Limit bezczynności</string>
     <string name="settings_activity_recording_accuracy_title">Wymagana dokładność GPS</string>
     <string name="settings_activity_recording_route_gap_title">Nowy segment trasy po przerwie</string>
@@ -2479,8 +2555,12 @@
     <string name="settings_apple_health_workouts_without_route_show_all">Pokaż wszystko</string>
     <string name="settings_apple_health_import_analysis_result">Przeskanowano %1$d elementów. Znaleziono %2$d zgodnych rekordów. Nieobsługiwane %3$d. Nieudane %4$d.</string>
     <string name="settings_apple_health_import_choose_categories">Wybierz, co zapisać w Health Connect.</string>
-    <string name="settings_apple_health_import_category_count">%1$d rekordów</string>
-    <string name="settings_apple_health_import_category_count_routes">%1$d rekordów, %2$d z trasami</string>
+    <plurals name="settings_apple_health_import_category_count_routes">
+        <item quantity="one">%1$d rekord, %2$d z trasami</item>
+        <item quantity="few">%1$d rekordy, %2$d z trasami</item>
+        <item quantity="many">%1$d rekordów, %2$d z trasami</item>
+        <item quantity="other">%1$d rekordu, %2$d z trasami</item>
+    </plurals>
     <string name="settings_apple_health_import_category_workouts">Treningi i trasy</string>
     <string name="settings_apple_health_import_category_workouts_desc">Sesje ćwiczeń i dołączona geometria tras treningów.</string>
     <string name="settings_apple_health_import_category_activity">Metryki aktywności</string>
@@ -2806,6 +2886,9 @@
     <string name="settings_offline_maps_import_background">Import trwa w tle, gdy opuścisz aplikację.</string>
     <string name="settings_offline_maps_import_result">Zaimportowano %1$s (%2$s).</string>
     <string name="settings_offline_maps_import_error">Import mapy nie powiódł się: %1$s</string>
+    <string name="settings_offline_maps_original_body">Wybrany plik nadal jest na tym telefonie. OpenVitals ma własną kopię i go nie potrzebuje.</string>
+    <string name="settings_offline_maps_original_delete">Usuń oryginalny plik</string>
+    <string name="settings_offline_maps_original_failed">Nie udało się usunąć oryginalnego pliku.</string>
     <string name="settings_offline_maps_import_notification_channel">Importy map offline</string>
     <string name="settings_offline_maps_import_notification_title">Importowanie mapy offline</string>
     <string name="settings_offline_maps_import_notification_text">%1$s.</string>
@@ -3130,7 +3213,12 @@
     <string name="achievements_progress_value">%1$s z %2$s</string>
     <string name="achievements_achieved_on">Odblokowano %1$s</string>
     <string name="achievements_earned_once">Zdobyta</string>
-    <string name="achievements_earned_times">%1$d razy</string>
+    <plurals name="achievements_earned_times">
+        <item quantity="one">%1$d raz</item>
+        <item quantity="few">%1$d razy</item>
+        <item quantity="many">%1$d razy</item>
+        <item quantity="other">%1$d razu</item>
+    </plurals>
     <string name="achievements_locked">Zablokowana</string>
     <string name="achievements_no_data_title">Brak historii aktywności</string>
     <string name="achievements_no_data_body">Health Connect nie zwrócił rekordów kroków ani dystansu. Sprawdź, czy dane aktywności istnieją i czy przyznano dostęp do historii starszych rekordów.</string>
@@ -3148,7 +3236,12 @@
     <string name="data_confidence_medium">Średnia wiarygodność</string>
     <string name="data_confidence_low">Niska wiarygodność</string>
     <string name="data_confidence_coverage">Śledzono %1$d z %2$d dni (%3$d%%)</string>
-    <string name="data_confidence_samples">%1$d rekordów</string>
+    <plurals name="records_count">
+        <item quantity="one">%1$d rekord</item>
+        <item quantity="few">%1$d rekordy</item>
+        <item quantity="many">%1$d rekordów</item>
+        <item quantity="other">%1$d rekordu</item>
+    </plurals>
     <string name="data_confidence_source_unavailable">Szczegóły źródła nie są dostępne dla tego agregatu</string>
     <string name="data_confidence_source_single">Źródło: %1$s</string>
     <string name="data_confidence_source_mixed">Mieszane źródła: %1$s</string>
@@ -3227,9 +3320,18 @@
     <string name="body_energy_input_available">Dostępne</string>
     <string name="body_energy_input_missing">Brak</string>
     <string name="body_energy_input_optional">Nieobecne</string>
-    <string name="body_energy_input_records">%1$d rekordów</string>
-    <string name="body_energy_input_sessions">%1$d sesji</string>
-    <string name="body_energy_input_workouts_value">%1$d treningów</string>
+    <plurals name="body_energy_input_sessions">
+        <item quantity="one">%1$d sesja</item>
+        <item quantity="few">%1$d sesje</item>
+        <item quantity="many">%1$d sesji</item>
+        <item quantity="other">%1$d sesji</item>
+    </plurals>
+    <plurals name="body_energy_input_workouts_value">
+        <item quantity="one">%1$d trening</item>
+        <item quantity="few">%1$d treningi</item>
+        <item quantity="many">%1$d treningów</item>
+        <item quantity="other">%1$d treningu</item>
+    </plurals>
     <string name="body_energy_input_previous_score_value">start %1$s</string>
     <string name="body_energy_calibration_mode_auto">Szacunki automatyczne</string>
     <string name="body_energy_calibration_mode_manual_values">Wartości ręczne</string>
@@ -3394,7 +3496,12 @@
     <string name="device_sync_sent">Wysłano</string>
     <string name="device_sync_received">Odebrano</string>
     <string name="device_sync_written">Zapisano</string>
-    <string name="device_sync_report_heading">Scalono %1$d rekordów</string>
+    <plurals name="device_sync_report_heading">
+        <item quantity="one">Scalono %1$d rekord</item>
+        <item quantity="few">Scalono %1$d rekordy</item>
+        <item quantity="many">Scalono %1$d rekordów</item>
+        <item quantity="other">Scalono %1$d rekordu</item>
+    </plurals>
     <string name="device_sync_imported">Zaimportowano</string>
     <string name="device_sync_duplicates">Już były (pominięte)</string>
     <string name="device_sync_report_rewrote">Istniejące rekordy zostały zapisane ponownie.</string>
@@ -3539,7 +3646,12 @@
     <string name="cycle_estimate_basis_mucus">Liczone od Twojego szczytu śluzu z %1$s.</string>
     <string name="cycle_estimate_basis_confirmed">Drugi zapisany objaw się zgadza.</string>
     <string name="cycle_estimate_basis_markers_disagree">Twoje zapisane objawy są sprzeczne, więc ten zakres opiera się na historii cykli.</string>
-    <string name="cycle_estimate_window_a11y">Szacowany zakres %1$d dni</string>
+    <plurals name="cycle_estimate_window_a11y">
+        <item quantity="one">Szacowany zakres %1$d dnia</item>
+        <item quantity="few">Szacowany zakres %1$d dni</item>
+        <item quantity="many">Szacowany zakres %1$d dni</item>
+        <item quantity="other">Szacowany zakres %1$d dnia</item>
+    </plurals>
     <plurals name="cycle_estimate_days_remaining">
         <item quantity="one">Za około %1$d dzień</item>
         <item quantity="few">Za około %1$d dni</item>
@@ -3577,7 +3689,12 @@
     <string name="cycle_log_today">Zapisz dzisiaj</string>
     <string name="cycle_edit_today">Edytuj obserwacje</string>
     <string name="cycle_stats_title">Twoje cykle w skrócie</string>
-    <string name="cycle_stats_avg_length">Średnia długość: %1$d dni</string>
+    <plurals name="cycle_stats_avg_length">
+        <item quantity="one">Średnia długość: %1$d dzień</item>
+        <item quantity="few">Średnia długość: %1$d dni</item>
+        <item quantity="many">Średnia długość: %1$d dni</item>
+        <item quantity="other">Średnia długość: %1$d dnia</item>
+    </plurals>
     <string name="cycle_stats_total">Zapisane cykle: %1$d</string>
     <string name="cycle_stats_range">Zapisane cykle trwają od %1$d do %2$d dni</string>
     <string name="cycle_setup_title">Doprecyzuj oszacowanie</string>
@@ -3591,7 +3708,12 @@
     <string name="section_cycle_thermal">Wykres temperatury</string>
     <string name="section_cycle_patterns">Wzorce objawów</string>
     <string name="cycle_variability_subtitle">Jak długo trwał każdy cykl, na tle pasma odniesienia 21–35 dni.</string>
-    <string name="cycle_variability_total">Łącznie: %1$d cykli</string>
+    <plurals name="cycle_variability_total">
+        <item quantity="one">Łącznie: %1$d cykl</item>
+        <item quantity="few">Łącznie: %1$d cykle</item>
+        <item quantity="many">Łącznie: %1$d cykli</item>
+        <item quantity="other">Łącznie: %1$d cyklu</item>
+    </plurals>
     <string name="cycle_variability_median">Mediana: %1$.1f d</string>
     <string name="cycle_variability_mean">Średnia: %1$.1f d</string>
     <string name="cycle_variability_excluded">%1$d wykluczone</string>
@@ -4477,7 +4599,20 @@
     <string name="workout_figure_sweat">Utrata potu</string>
     <string name="workout_export_with_route">%1$s · Z trasą GPS</string>
     <string name="workout_export_without_route">%1$s · Bez trasy GPS</string>
+    <string name="workout_export_hide_ends">Ukryj początek i koniec trasy</string>
+    <string name="workout_export_hide_ends_body">Pomija wszystkie punkty w promieniu %1$d m od początku i końca trasy. Plik zawiera tylko pozostałą część treningu.</string>
     <string name="workout_export_choose_folder">Wybierz folder</string>
+    <string name="workout_auto_export_title">Eksportuj nowe nagrania</string>
+    <string name="workout_auto_export_body">Zapisuje plik w wybranym folderze za każdym razem, gdy zapisujesz trening nagrany na tym telefonie. Pliki nie są szyfrowane.</string>
+    <string name="workout_auto_export_format">Format pliku</string>
+    <string name="workout_auto_export_folder">Folder: %1$s</string>
+    <string name="workout_auto_export_saved">Ostatnie nagranie wyeksportowano.</string>
+    <string name="workout_auto_export_no_route">Ostatniego nagrania nie wyeksportowano: nie udało się odczytać trasy GPS.</string>
+    <string name="workout_auto_export_failed">Nie udało się wyeksportować ostatniego nagrania. Sprawdź folder, a potem wyeksportuj trening z jego szczegółów.</string>
+    <string name="workout_auto_export_in_background">Ostatniego nagrania nie wyeksportowano: aplikacja OpenVitals działała w tle i nie mogła odczytać danych innych aplikacji. Wyeksportuj trening z jego szczegółów.</string>
+    <string name="workout_auto_export_no_permission">Ostatniego nagrania nie wyeksportowano: OpenVitals nie ma uprawnień do odczytu treningów z Health Connect.</string>
+    <string name="workout_auto_export_not_read">Ostatniego nagrania nie wyeksportowano: nie udało się odczytać wszystkich jego danych z Health Connect. Wyeksportuj trening z jego szczegółów.</string>
+    <string name="workout_auto_export_grant">OpenVitals potrzebuje uprawnień do odczytu treningów z Health Connect, także w tle. Bez nich nagranie może nie zostać wyeksportowane.</string>
     <string name="workout_bulk_export_title">Eksportuj pliki treningów</string>
     <string name="workout_bulk_export_body">Wybierz treningi z tego widoku lub całą dostępną historię. Format określa, czy pliki zawierają dane zdrowotne, trasy GPS czy oba rodzaje danych. Wybierz folder docelowy.</string>
     <string name="workout_bulk_export_all">Cała dostępna historia treningów</string>

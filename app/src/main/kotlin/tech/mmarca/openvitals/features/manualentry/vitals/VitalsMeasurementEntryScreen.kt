@@ -84,16 +84,16 @@ import tech.mmarca.healthcalculations.model.GlucoseContext
 import tech.mmarca.healthcalculations.model.GlucoseMgPerDlPerMmolPerL
 import tech.mmarca.openvitals.domain.model.GlucoseRecordValues
 import tech.mmarca.healthcalculations.model.Vo2MaxRecordValues
-import tech.mmarca.openvitals.features.vitals.glucoseColor
-import tech.mmarca.openvitals.features.vitals.vo2Color
 import tech.mmarca.healthcalculations.model.VitalsMeasurementType
 import tech.mmarca.openvitals.ui.components.OpenVitalsButton
 import tech.mmarca.openvitals.ui.components.OptionDropdown
+import tech.mmarca.openvitals.ui.theme.GlucoseColor
+import tech.mmarca.openvitals.ui.theme.OxygenColor
+import tech.mmarca.openvitals.ui.theme.RespiratoryColor
+import tech.mmarca.openvitals.ui.theme.TemperatureColor
 import tech.mmarca.openvitals.ui.theme.VitalsColor
+import tech.mmarca.openvitals.ui.theme.Vo2MaxColor
 
-private val OxygenColor = Color(0xFF00897B)
-private val RespiratoryColor = Color(0xFF5E97F6)
-private val TemperatureColor = Color(0xFFFF7043)
 
 @Composable
 fun VitalsMeasurementEntryScreen(
@@ -550,8 +550,8 @@ fun VitalsMeasurementType.accentColor(): Color = when (this) {
     VitalsMeasurementType.RESPIRATORY_RATE -> RespiratoryColor
     VitalsMeasurementType.BODY_TEMPERATURE -> TemperatureColor
     VitalsMeasurementType.HRV -> VitalsColor
-    VitalsMeasurementType.BLOOD_GLUCOSE -> glucoseColor
-    VitalsMeasurementType.VO2_MAX -> vo2Color
+    VitalsMeasurementType.BLOOD_GLUCOSE -> GlucoseColor
+    VitalsMeasurementType.VO2_MAX -> Vo2MaxColor
 }
 
 private fun UnitFormatter.unitSystemFor(type: VitalsMeasurementType): UnitSystem = when (type) {

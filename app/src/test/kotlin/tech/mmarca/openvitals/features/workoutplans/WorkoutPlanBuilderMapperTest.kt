@@ -8,6 +8,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,6 +17,7 @@ import tech.mmarca.openvitals.domain.model.PlannedExerciseCompletion
 import tech.mmarca.openvitals.domain.model.PlannedExerciseData
 import tech.mmarca.openvitals.domain.model.PlannedExercisePerformanceTarget
 import tech.mmarca.openvitals.domain.model.PlannedExerciseStepData
+import tech.mmarca.openvitals.domain.model.keepsLastRest
 import tech.mmarca.openvitals.domain.model.restPlanStep
 
 class WorkoutPlanBuilderMapperTest {
@@ -393,5 +395,38 @@ class WorkoutPlanBuilderMapperTest {
         assertEquals(targets, form.blocks.single().steps[1].performanceTargets)
         assertEquals(distanceStep, steps[0])
         assertEquals(repStep, steps[1])
+    }
+
+    private val restedSquats = WorkoutPlanStepInput.active(squat).copy(goalValueText = "12", setsText = "3", setRestText = "10")
+
+    @Test
+    fun `a kept last rest is stored on the last rest alone and reads back as the same row`() {
+        val kept = form(listOf(restedSquats)).copy(keepLastRest = true)
+
+        val steps = stepsOf(kept)
+        assertEquals(listOf(null, null, "Final rest"), steps.filterIndexed { index, _ -> index % 2 == 1 }.map { it.description })
+
+        val stored = plan(blocks = listOf(PlannedExerciseBlockData(1, null, steps)))
+        assertTrue(stored.keepsLastRest)
+        val loaded = stored.toWorkoutPlanForm(zone)
+        assertTrue(loaded.keepLastRest)
+        assertEquals("3", loaded.blocks.single().steps.single().setsText)
+        assertEquals(steps, stepsOf(loaded))
+        // Turned off again, the plan is what it was before the option.
+        assertEquals(stepsOf(form(listOf(restedSquats))), stepsOf(loaded.copy(keepLastRest = false)))
+        assertEquals(stored.blocks, stored.toCopyForDate(LocalDate.of(2026, 8, 28), zone).blocks)
+    }
+
+    @Test
+    fun `there is a last rest to keep only when the plan ends in one`() {
+        val unrested = restedSquats.copy(setRestText = "")
+
+        assertTrue(form(listOf(restedSquats)).endsInRest)
+        assertTrue(form(listOf(unrested, WorkoutPlanStepInput.rest())).endsInRest)
+        assertFalse(form(listOf(restedSquats, unrested)).endsInRest)
+        assertFalse(form(emptyList()).endsInRest)
+
+        val steps = stepsOf(form(listOf(restedSquats, unrested)).copy(keepLastRest = true))
+        assertTrue(steps.all { it.description == null })
     }
 }

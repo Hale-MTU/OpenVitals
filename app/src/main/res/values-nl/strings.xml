@@ -175,7 +175,11 @@
     <string name="activity_detail_linked_plan_body">Vastgelegd vanuit een trainingsplan.</string>
     <string name="activity_detail_open_plan">Plan openen</string>
     <string name="activity_recording_plan_setup_title">Plan starten: %1$s</string>
-    <string name="activity_recording_plan_setup_summary">%1$d stappen · ongeveer %2$d min</string>
+    <plurals name="workout_plan_step_count">
+        <item quantity="one">%1$d stap</item>
+        <item quantity="other">%1$d stappen</item>
+    </plurals>
+    <string name="activity_recording_plan_setup_summary">%1$s · ongeveer %2$d min</string>
     <string name="activity_recording_plan_setup_rest">rust %1$d s</string>
     <string name="activity_recording_plan_setup_body">Herhalingen worden waar mogelijk door de telefoon geteld; stappen met een timer en rustmomenten tellen af en gaan vanzelf door. Klaar, Overslaan en de herhalingsknoppen zijn er altijd.</string>
     <string name="activity_recording_plan_step_progress">Stap %1$d van %2$d</string>
@@ -239,7 +243,10 @@
     <string name="activity_entry_set_seconds_label">Set %1$d seconden</string>
     <string name="activity_entry_add_set">Set toevoegen</string>
     <string name="activity_entry_set_weight_label">Gewicht (%1$s)</string>
-    <string name="activity_entry_plan_preview_reps">%1$d herhalingen</string>
+    <plurals name="activity_entry_plan_preview_reps">
+        <item quantity="one">%1$d herhaling</item>
+        <item quantity="other">%1$d herhalingen</item>
+    </plurals>
     <string name="activity_entry_distance_label">Afstand %1$s</string>
     <string name="activity_entry_elevation_label">Stijging %1$s</string>
     <string name="body_profile_prompt_message">Voor calorieschattingen vul je dit aan in je lichaamsprofiel: %1$s.</string>
@@ -360,6 +367,12 @@
     <string name="activity_workout_export_failed">Kan trainingsbestand niet opslaan.</string>
     <string name="activity_workout_share_chooser_title">Training delen met</string>
     <string name="activity_workout_share_failed">Kan trainingsbestand niet delen.</string>
+    <string name="activity_trim_action">Begin of einde inkorten</string>
+    <string name="activity_trim_body">Bewaart of deelt alleen het deel tussen het gekozen begin en einde. De training zelf verandert niet. Stappen, calorieën, verdiepingen en notities worden weggelaten, omdat ze de hele training beschrijven.</string>
+    <string name="activity_trim_start">Begin</string>
+    <string name="activity_trim_end">Einde</string>
+    <string name="activity_trim_earlier">%1$s: %2$d s eerder</string>
+    <string name="activity_trim_later">%1$s: %2$d s later</string>
     <string name="activity_splits_laps_title">Rondes</string>
     <string name="activity_splits_laps_body">Vastgelegd door het apparaat of de app die deze activiteit heeft opgeslagen.</string>
     <string name="activity_splits_derived_title">Tussentijden · elke %1$s</string>
@@ -736,10 +749,13 @@
     <string name="workout_plan_move_up">Omhoog</string>
     <string name="workout_plan_move_down">Omlaag</string>
     <string name="workout_plan_remove">Verwijderen</string>
-    <string name="workout_plan_summary">%1$d blokken · %2$d stappen · %3$d min</string>
+    <string name="workout_plan_summary">%1$s · %2$s · %3$d min</string>
     <string name="workout_plan_preview_seconds">%1$d s</string>
     <string name="workout_plan_goal_distance">%1$.2f km</string>
-    <string name="workout_plan_goal_steps">%1$d stappen</string>
+    <plurals name="workout_plan_goal_steps">
+        <item quantity="one">%1$d stap</item>
+        <item quantity="other">%1$d stappen</item>
+    </plurals>
     <string name="workout_plan_goal_kcal">%1$.0f kcal</string>
     <string name="workout_plan_targets_kept">Doelen: %1$s</string>
     <string name="workout_plan_target_heart_rate">Hartslag %1$d–%2$d bpm</string>
@@ -752,12 +768,17 @@
     <string name="workout_plans_export">Plannen exporteren</string>
     <string name="workout_plans_import">Plannen importeren</string>
     <string name="workout_plans_exported">Plannen geëxporteerd</string>
-    <string name="workout_plans_imported">%1$d plannen geïmporteerd</string>
+    <plurals name="workout_plans_imported">
+        <item quantity="one">%1$d plan geïmporteerd</item>
+        <item quantity="other">%1$d plannen geïmporteerd</item>
+    </plurals>
     <string name="workout_plan_goal_seconds_short">sec</string>
     <string name="workout_plan_goal_minutes_short">min</string>
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Sets</string>
     <string name="workout_plan_step_set_rest_label">Rust na elke set</string>
+    <string name="workout_plan_keep_last_rest_title">Laatste rust behouden</string>
+    <string name="workout_plan_keep_last_rest_body">Als je het plan start, telt ook de rust na de laatste oefening af voordat het plan voltooid is.</string>
     <string name="workout_plan_step_weight_label">Gewicht (%1$s)</string>
     <string name="workout_plan_error_step_sets">Sets moeten tussen 1 en 99 liggen</string>
     <string name="workout_plan_error_step_set_rest">Rust na elke set moet 0 of meer zijn, tot maximaal 24 uur</string>
@@ -1048,11 +1069,26 @@
     <string name="section_minerals">Mineralen</string>
     <string name="section_other_nutrients">Overige voedingsstoffen</string>
     <string name="summary_daily_average">%1$s daggemiddelde</string>
-    <string name="summary_days_in_range">%1$s dagen binnen bereik</string>
-    <string name="summary_entries">%1$s invoeren</string>
-    <string name="summary_readings">%1$s metingen</string>
-    <string name="summary_nights">%1$s nachten</string>
-    <string name="summary_recorded_stages">%1$s geregistreerde fases</string>
+    <plurals name="summary_days_in_range">
+        <item quantity="one">%1$s dag binnen bereik</item>
+        <item quantity="other">%1$s dagen binnen bereik</item>
+    </plurals>
+    <plurals name="summary_entries">
+        <item quantity="one">%1$s invoer</item>
+        <item quantity="other">%1$s invoeren</item>
+    </plurals>
+    <plurals name="summary_readings">
+        <item quantity="one">%1$s meting</item>
+        <item quantity="other">%1$s metingen</item>
+    </plurals>
+    <plurals name="summary_nights">
+        <item quantity="one">%1$s nacht</item>
+        <item quantity="other">%1$s nachten</item>
+    </plurals>
+    <plurals name="summary_recorded_stages">
+        <item quantity="one">%1$s geregistreerde fase</item>
+        <item quantity="other">%1$s geregistreerde fases</item>
+    </plurals>
     <string name="summary_average">Gem.</string>
     <string name="summary_avg_value">Gem. %1$s</string>
     <string name="summary_avg_value_range">Gem. %1$s · bereik %2$s-%3$s</string>
@@ -1205,7 +1241,10 @@
     <string name="cross_metric_negative_link">Negatief verband</string>
     <string name="cross_metric_weak_link">Zwak verband</string>
     <string name="cross_metric_correlation">%1$s</string>
-    <string name="cross_metric_paired_days">%1$d gekoppelde dagen</string>
+    <plurals name="cross_metric_paired_days">
+        <item quantity="one">%1$d gekoppelde dag</item>
+        <item quantity="other">%1$d gekoppelde dagen</item>
+    </plurals>
     <string name="cross_sleep_hrv_title">Slaap vs. HRV</string>
     <string name="cross_sleep_hrv_positive">Meer slaap gaat in deze periode meestal samen met een hogere HRV.</string>
     <string name="cross_sleep_hrv_negative">Meer slaap gaat in deze periode meestal samen met een lagere HRV.</string>
@@ -1274,7 +1313,10 @@
     <string name="hydration_catalog_section_carbonated_soft_drinks">Frisdranken met prik</string>
     <string name="hydration_catalog_section_beers">Bier</string>
     <string name="hydration_catalog_section_other_drinks">Overige drankjes</string>
-    <string name="hydration_catalog_section_count">%1$d drankjes</string>
+    <plurals name="hydration_catalog_section_count">
+        <item quantity="one">%1$d drankje</item>
+        <item quantity="other">%1$d drankjes</item>
+    </plurals>
     <string name="hydration_new_drink_action">Nieuw drankje</string>
     <string name="hydration_new_drink_title">Nieuw drankje</string>
     <string name="hydration_edit_drink_title">Drankje bewerken</string>
@@ -1440,7 +1482,10 @@
     <string name="dashboard_cardio_load_today_delta">+%1$d%% vandaag</string>
     <string name="message_no_activities_period">Geen activiteiten in de gekozen periode.</string>
     <string name="planned_workout_completed">Voltooid</string>
-    <string name="planned_workout_blocks">%1$d blokken</string>
+    <plurals name="planned_workout_blocks">
+        <item quantity="one">%1$d blok</item>
+        <item quantity="other">%1$d blokken</item>
+    </plurals>
     <string name="message_no_step_updates">Er zijn geen stappenupdates opgenomen</string>
     <string name="message_no_distance_updates">Er zijn geen afstandsupdates opgenomen</string>
     <string name="message_no_calories_burned">Er zijn geen gegevens over totale calorieën opgenomen</string>
@@ -2293,6 +2338,13 @@
     <string name="settings_activity_recording_keep_screen_on_body">Houd het scherm aan terwijl een activiteitsopname actief is.</string>
     <string name="settings_activity_recording_auto_idle_title">Automatisch pauzeren</string>
     <string name="settings_activity_recording_auto_idle_body">Pauzeer de bewegingstijd als je langer stilstaat dan de gekozen time-out.</string>
+    <string name="settings_activity_recording_motion_pause_title">Automatisch pauzeren en hervatten</string>
+    <string name="settings_activity_recording_motion_pause_body">Voor nieuwe wandelingen, hardloopsessies en fietstochten met GPS. De opname pauzeert na de ingestelde tijd en gaat verder zodra je weer beweegt. Andere GPS-activiteiten, zoals trektochten, en activiteiten met een intervaldoel tellen in plaats daarvan de bewegingstijd.</string>
+    <string name="recording_long_stop_title">Beëindigen na een lange stop</string>
+    <string name="recording_long_stop_body">Beëindigt een automatisch gepauzeerde activiteit waar je stopte, zodra GPS laat zien dat je daar na deze tijd nog bent. Je controleert de activiteit voordat die wordt opgeslagen.</string>
+    <string name="recording_long_stop_finished">Je activiteit is beëindigd na een lange stop. Tik om die te controleren en op te slaan.</string>
+    <string name="activity_entry_recording_motion_paused">Automatisch gepauzeerd</string>
+    <string name="activity_entry_recording_stay_paused">Gepauzeerd blijven</string>
     <string name="settings_activity_recording_idle_timeout_title">Time-out bij stilstand</string>
     <string name="settings_activity_recording_accuracy_title">Vereiste GPS-nauwkeurigheid</string>
     <string name="settings_activity_recording_route_gap_title">Nieuw routesegment na onderbreking</string>
@@ -2462,8 +2514,10 @@
     <string name="settings_apple_health_workouts_without_route_show_all">Alles tonen</string>
     <string name="settings_apple_health_import_analysis_result">%1$d items gescand. %2$d compatibele records gevonden. Niet ondersteund: %3$d. Mislukt: %4$d.</string>
     <string name="settings_apple_health_import_choose_categories">Kies wat je naar Health Connect wilt schrijven.</string>
-    <string name="settings_apple_health_import_category_count">%1$d records</string>
-    <string name="settings_apple_health_import_category_count_routes">%1$d records, %2$d met routes</string>
+    <plurals name="settings_apple_health_import_category_count_routes">
+        <item quantity="one">%1$d record, %2$d met routes</item>
+        <item quantity="other">%1$d records, %2$d met routes</item>
+    </plurals>
     <string name="settings_apple_health_import_category_workouts">Trainingen en routes</string>
     <string name="settings_apple_health_import_category_workouts_desc">Trainingssessies en bijbehorende routegeometrie.</string>
     <string name="settings_apple_health_import_category_activity">Activiteitsmetingen</string>
@@ -2760,6 +2814,9 @@
     <string name="settings_offline_maps_import_background">De import gaat op de achtergrond door als je de app verlaat.</string>
     <string name="settings_offline_maps_import_result">%1$s geïmporteerd (%2$s).</string>
     <string name="settings_offline_maps_import_error">Kaartimport mislukt: %1$s</string>
+    <string name="settings_offline_maps_original_body">Het gekozen bestand staat nog op deze telefoon. OpenVitals heeft een eigen kopie en heeft het niet nodig.</string>
+    <string name="settings_offline_maps_original_delete">Oorspronkelijk bestand verwijderen</string>
+    <string name="settings_offline_maps_original_failed">Het oorspronkelijke bestand kon niet worden verwijderd.</string>
     <string name="settings_offline_maps_import_notification_channel">Offline kaartimports</string>
     <string name="settings_offline_maps_import_notification_title">Offline kaart importeren</string>
     <string name="settings_offline_maps_import_notification_text">%1$s.</string>
@@ -3082,7 +3139,10 @@
     <string name="achievements_progress_value">%1$s van %2$s</string>
     <string name="achievements_achieved_on">Ontgrendeld op %1$s</string>
     <string name="achievements_earned_once">Behaald</string>
-    <string name="achievements_earned_times">%1$d keer</string>
+    <plurals name="achievements_earned_times">
+        <item quantity="one">%1$d keer</item>
+        <item quantity="other">%1$d keer</item>
+    </plurals>
     <string name="achievements_locked">Vergrendeld</string>
     <string name="achievements_no_data_title">Geen activiteitengeschiedenis</string>
     <string name="achievements_no_data_body">Health Connect heeft geen stappen- of afstandsrecords teruggegeven. Controleer of er activiteitsgegevens bestaan en of toegang tot de geschiedenis voor oudere records is toegestaan.</string>
@@ -3100,7 +3160,10 @@
     <string name="data_confidence_medium">Gemiddelde betrouwbaarheid</string>
     <string name="data_confidence_low">Lage betrouwbaarheid</string>
     <string name="data_confidence_coverage">%1$d van %2$d dagen bijgehouden (%3$d%%)</string>
-    <string name="data_confidence_samples">%1$d records</string>
+    <plurals name="records_count">
+        <item quantity="one">%1$d record</item>
+        <item quantity="other">%1$d records</item>
+    </plurals>
     <string name="data_confidence_source_unavailable">Brongegevens niet beschikbaar voor dit totaal</string>
     <string name="data_confidence_source_single">Bron: %1$s</string>
     <string name="data_confidence_source_mixed">Gemengde bronnen: %1$s</string>
@@ -3179,9 +3242,14 @@
     <string name="body_energy_input_available">Beschikbaar</string>
     <string name="body_energy_input_missing">Ontbreekt</string>
     <string name="body_energy_input_optional">Niet aanwezig</string>
-    <string name="body_energy_input_records">%1$d records</string>
-    <string name="body_energy_input_sessions">%1$d sessies</string>
-    <string name="body_energy_input_workouts_value">%1$d trainingen</string>
+    <plurals name="body_energy_input_sessions">
+        <item quantity="one">%1$d sessie</item>
+        <item quantity="other">%1$d sessies</item>
+    </plurals>
+    <plurals name="body_energy_input_workouts_value">
+        <item quantity="one">%1$d training</item>
+        <item quantity="other">%1$d trainingen</item>
+    </plurals>
     <string name="body_energy_input_previous_score_value">Start: %1$s</string>
     <string name="body_energy_calibration_mode_auto">Automatische schattingen</string>
     <string name="body_energy_calibration_mode_manual_values">Handmatige waarden</string>
@@ -3346,7 +3414,10 @@
     <string name="device_sync_sent">Verzonden</string>
     <string name="device_sync_received">Ontvangen</string>
     <string name="device_sync_written">Geschreven</string>
-    <string name="device_sync_report_heading">%1$d records samengevoegd</string>
+    <plurals name="device_sync_report_heading">
+        <item quantity="one">%1$d record samengevoegd</item>
+        <item quantity="other">%1$d records samengevoegd</item>
+    </plurals>
     <string name="device_sync_imported">Geïmporteerd</string>
     <string name="device_sync_duplicates">Al aanwezig (overgeslagen)</string>
     <string name="device_sync_report_rewrote">Bestaande records zijn opnieuw geschreven.</string>
@@ -3489,7 +3560,10 @@
     <string name="cycle_estimate_basis_mucus">Geteld vanaf je slijmpiek op %1$s.</string>
     <string name="cycle_estimate_basis_confirmed">Een tweede vastgelegd teken komt overeen.</string>
     <string name="cycle_estimate_basis_markers_disagree">Je vastgelegde tekenen komen niet overeen, dus deze periode gebruikt je cyclusgeschiedenis.</string>
-    <string name="cycle_estimate_window_a11y">Geschatte periode van %1$d dagen</string>
+    <plurals name="cycle_estimate_window_a11y">
+        <item quantity="one">Geschatte periode van %1$d dag</item>
+        <item quantity="other">Geschatte periode van %1$d dagen</item>
+    </plurals>
     <plurals name="cycle_estimate_days_remaining">
         <item quantity="one">Over ongeveer %1$d dag</item>
         <item quantity="other">Over ongeveer %1$d dagen</item>
@@ -3521,7 +3595,10 @@
     <string name="cycle_log_today">Vandaag vastleggen</string>
     <string name="cycle_edit_today">Waarnemingen bewerken</string>
     <string name="cycle_stats_title">Je cycli in één oogopslag</string>
-    <string name="cycle_stats_avg_length">Gemiddelde lengte: %1$d dagen</string>
+    <plurals name="cycle_stats_avg_length">
+        <item quantity="one">Gemiddelde lengte: %1$d dag</item>
+        <item quantity="other">Gemiddelde lengte: %1$d dagen</item>
+    </plurals>
     <string name="cycle_stats_total">Vastgelegde cycli: %1$d</string>
     <string name="cycle_stats_range">Je vastgelegde cycli duren van %1$d tot %2$d dagen</string>
     <string name="cycle_setup_title">Stem de schatting af</string>
@@ -3535,7 +3612,10 @@
     <string name="section_cycle_thermal">Temperatuurgrafiek</string>
     <string name="section_cycle_patterns">Symptoompatronen</string>
     <string name="cycle_variability_subtitle">Hoe lang elke cyclus duurde, afgezet tegen de referentiezone van 21 tot 35 dagen.</string>
-    <string name="cycle_variability_total">Totaal: %1$d cycli</string>
+    <plurals name="cycle_variability_total">
+        <item quantity="one">Totaal: %1$d cyclus</item>
+        <item quantity="other">Totaal: %1$d cycli</item>
+    </plurals>
     <string name="cycle_variability_median">Mediaan: %1$.1f d</string>
     <string name="cycle_variability_mean">Gemiddelde: %1$.1f d</string>
     <string name="cycle_variability_excluded">%1$d uitgesloten</string>
@@ -4380,7 +4460,20 @@
     <string name="workout_figure_sweat">Zweetverlies</string>
     <string name="workout_export_with_route">%1$s · Met GPS-route</string>
     <string name="workout_export_without_route">%1$s · Zonder GPS-route</string>
+    <string name="workout_export_hide_ends">Begin en einde van de route verbergen</string>
+    <string name="workout_export_hide_ends_body">Laat alle punten binnen %1$d m van het begin en het einde van de route weg. Het bestand bevat alleen de rest van de training.</string>
     <string name="workout_export_choose_folder">Map kiezen</string>
+    <string name="workout_auto_export_title">Nieuwe opnamen exporteren</string>
+    <string name="workout_auto_export_body">Slaat een bestand op in een map naar keuze telkens als je een op deze telefoon opgenomen training opslaat. De bestanden zijn niet versleuteld.</string>
+    <string name="workout_auto_export_format">Bestandsindeling</string>
+    <string name="workout_auto_export_folder">Map: %1$s</string>
+    <string name="workout_auto_export_saved">De laatste opname is geëxporteerd.</string>
+    <string name="workout_auto_export_no_route">De laatste opname is niet geëxporteerd: er kon geen GPS-route worden gelezen.</string>
+    <string name="workout_auto_export_failed">De laatste opname kon niet worden geëxporteerd. Controleer de map en exporteer de training vanuit de details.</string>
+    <string name="workout_auto_export_in_background">De laatste opname is niet geëxporteerd: OpenVitals stond op de achtergrond en kon geen gegevens van andere apps lezen. Exporteer de training vanuit de details.</string>
+    <string name="workout_auto_export_no_permission">De laatste opname is niet geëxporteerd: OpenVitals mag geen trainingen uit Health Connect lezen.</string>
+    <string name="workout_auto_export_not_read">De laatste opname is niet geëxporteerd: niet alle gegevens ervan konden uit Health Connect worden gelezen. Exporteer de training vanuit de details.</string>
+    <string name="workout_auto_export_grant">OpenVitals moet trainingen uit Health Connect mogen lezen, ook op de achtergrond. Anders wordt een opname mogelijk niet geëxporteerd.</string>
     <string name="workout_bulk_export_title">Trainingsbestanden exporteren</string>
     <string name="workout_bulk_export_body">Kies trainingen uit dit overzicht of je hele beschikbare geschiedenis. Afhankelijk van het formaat bevatten de bestanden gezondheidsgegevens, GPS-routes of beide. Kies een map om ze op te slaan.</string>
     <string name="workout_bulk_export_all">Alle beschikbare trainingen</string>

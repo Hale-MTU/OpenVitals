@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -325,7 +326,7 @@ private fun YearHeatmapGrid(
     accentColor: Color,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
 ) {
-    val emptyDayColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = HeatmapEmptyDayAlpha)
+    val emptyDayColor = ChartTokens.emptyTrack
     val outsidePeriodColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = HeatmapOutsidePeriodAlpha)
     val labelStyle = MaterialTheme.typography.labelSmall.copy(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -337,7 +338,9 @@ private fun YearHeatmapGrid(
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val weekCount = weeks.size.coerceAtLeast(1)
         val cell = (maxWidth - YearHeatmapCellGap * (weekCount - 1)) / weekCount
-        val gridHeight = YearHeatmapLabelHeight +
+        // The month names grow with the text, so the grid starts under them.
+        val labelHeight = YearHeatmapLabelHeight * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val gridHeight = labelHeight +
             cell * DaysPerWeek +
             YearHeatmapCellGap * (DaysPerWeek - 1)
         Canvas(
@@ -347,7 +350,7 @@ private fun YearHeatmapGrid(
         ) {
             val cellPx = cell.toPx()
             val gapPx = YearHeatmapCellGap.toPx()
-            val gridTop = YearHeatmapLabelHeight.toPx()
+            val gridTop = labelHeight.toPx()
             val cornerRadius = CornerRadius(cellPx * 0.3f, cellPx * 0.3f)
 
             // Greedy from the left: a label that would overlap is dropped.
@@ -533,7 +536,7 @@ private fun heatmapCellColor(
     maxValue = maxValue,
     isWithinLoadedPeriod = isWithinLoadedPeriod,
     accentColor = accentColor,
-    emptyDayColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = HeatmapEmptyDayAlpha),
+    emptyDayColor = ChartTokens.emptyTrack,
     outsidePeriodColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = HeatmapOutsidePeriodAlpha),
 )
 
@@ -563,8 +566,6 @@ private fun heatmapCellColor(
 /** The faintest a tracked day may be drawn. At 0.25 it matched the untracked grey. */
 private const val HeatmapMinCellAlpha = 0.4f
 
-/** A day inside the period with nothing tracked: visibly a slot, visibly empty. */
-private const val HeatmapEmptyDayAlpha = 0.65f
 
 /** A day the grid draws but the loaded period does not cover — future, or before a rolling window. */
 private const val HeatmapOutsidePeriodAlpha = 0.35f

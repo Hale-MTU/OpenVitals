@@ -3,6 +3,7 @@ package tech.mmarca.openvitals.features.settings
 import android.net.Uri
 import android.util.Log
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.work.WorkInfo
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -13,9 +14,11 @@ import io.mockk.runs
 import io.mockk.unmockkStatic
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -33,12 +36,16 @@ import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.repository.contract.SessionDistancePreferences
 import tech.mmarca.openvitals.data.sync.StepDistanceBackfillService
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
+import tech.mmarca.openvitals.domain.preferences.AutoIdleMode
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.features.activity.elevation.ElevationTile
 import tech.mmarca.openvitals.features.activity.elevation.ElevationTileLibraryState
 import tech.mmarca.openvitals.features.activity.elevation.ElevationTileRepository
+import tech.mmarca.openvitals.features.activity.maps.OfflineMapImportResult
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapImportWorkController
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapLibraryState
+import tech.mmarca.openvitals.features.activity.maps.OfflineMapOriginalDeletion
+import tech.mmarca.openvitals.features.activity.maps.OfflineMapPack
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapRepository
 import tech.mmarca.openvitals.features.manualentry.activity.recording.RecordingVoiceCheck
 import tech.mmarca.openvitals.features.manualentry.activity.recording.SpeechOutcome
@@ -84,6 +91,112 @@ class ActivitiesSettingsViewModelTest {
         coVerify(exactly = 1) { check.run() }
     }
 
+    @Test fun `the original of an imported map is offered until it is deleted`() = runTest {
+        val controller = importedMapController()
+        val outcomes = ArrayDeque(listOf(OfflineMapOriginalDeletion.KEPT, OfflineMapOriginalDeletion.DELETED))
+        coEvery { controller.deleteOriginal(any()) } coAnswers {
+            delay(1_000)
+            outcomes.removeFirst()
+        }
+        val vm = viewModel(offlineMapRepository = offlineMapRepository(listOf(importedMap)), offlineMapImportWorkController = controller)
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.offersOfflineMapOriginal)
+
+        vm.deleteOfflineMapOriginal()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.offersOfflineMapOriginal)
+        assertTrue(vm.uiState.value.offlineMapOriginalDeleteFailed)
+
+        // A double tap deletes once.
+        vm.deleteOfflineMapOriginal()
+        vm.deleteOfflineMapOriginal()
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.offersOfflineMapOriginal)
+        assertFalse(vm.uiState.value.offlineMapOriginalDeleteFailed)
+        coVerify(exactly = 2) { controller.deleteOriginal(any()) }
+    }
+
+    @Test fun `an original the user removed meanwhile is not a failure`() = runTest {
+        val controller = importedMapController()
+        coEvery { controller.deleteOriginal(any()) } returns OfflineMapOriginalDeletion.GONE
+        val vm = viewModel(offlineMapRepository = offlineMapRepository(listOf(importedMap)), offlineMapImportWorkController = controller)
+        advanceUntilIdle()
+
+        vm.deleteOfflineMapOriginal()
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.offersOfflineMapOriginal)
+        assertFalse(vm.uiState.value.offlineMapOriginalDeleteFailed)
+    }
+
+    @Test fun `an original that was replaced is not offered again, and the card says it was not deleted`() = runTest {
+        val controller = importedMapController()
+        coEvery { controller.deleteOriginal(any()) } returns OfflineMapOriginalDeletion.KEPT
+        coEvery { controller.hasOriginal(any()) } returnsMany listOf(true, false)
+        val vm = viewModel(offlineMapRepository = offlineMapRepository(listOf(importedMap)), offlineMapImportWorkController = controller)
+        advanceUntilIdle()
+
+        vm.deleteOfflineMapOriginal()
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.offersOfflineMapOriginal)
+        assertTrue(vm.uiState.value.offlineMapOriginalDeleteFailed)
+    }
+
+    @Test fun `a refused delete does not offer the original again once the imported map is being deleted`() = runTest {
+        val repository = offlineMapRepository(listOf(importedMap))
+        coEvery { repository.deleteMap(any()) } coAnswers { awaitCancellation() }
+        val controller = importedMapController()
+        coEvery { controller.deleteOriginal(any()) } coAnswers {
+            delay(1_000)
+            OfflineMapOriginalDeletion.KEPT
+        }
+        val vm = viewModel(offlineMapRepository = repository, offlineMapImportWorkController = controller)
+        advanceUntilIdle()
+
+        vm.deleteOfflineMapOriginal()
+        vm.deleteOfflineMap(importedMap.id)
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.offersOfflineMapOriginal)
+        assertFalse(vm.uiState.value.offlineMapOriginalDeleteFailed)
+    }
+
+    @Test fun `the original is withdrawn the moment the imported map is deleted, not when that is done`() = runTest {
+        val repository = offlineMapRepository(listOf(importedMap))
+        coEvery { repository.deleteMap(any()) } coAnswers { awaitCancellation() }
+        val controller = importedMapController()
+        val vm = viewModel(offlineMapRepository = repository, offlineMapImportWorkController = controller)
+        advanceUntilIdle()
+
+        vm.deleteOfflineMap("another-map")
+        assertTrue(vm.uiState.value.offersOfflineMapOriginal)
+        vm.deleteOfflineMap(importedMap.id)
+        vm.deleteOfflineMapOriginal()
+        advanceUntilIdle()
+        coVerify(exactly = 0) { controller.deleteOriginal(any()) }
+    }
+
+    @Test fun `the original is not offered once the imported map was deleted, since it is the last copy`() = runTest {
+        val maps = MutableStateFlow(OfflineMapLibraryState(listOf(importedMap)))
+        val repository = offlineMapRepository().also { every { it.state } returns maps }
+        val controller = importedMapController()
+        val vm = viewModel(offlineMapRepository = repository, offlineMapImportWorkController = controller)
+        advanceUntilIdle()
+
+        maps.value = OfflineMapLibraryState()
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.offersOfflineMapOriginal)
+        vm.deleteOfflineMapOriginal()
+        advanceUntilIdle()
+        coVerify(exactly = 0) { controller.deleteOriginal(any()) }
+    }
+
+    private val importedMap = OfflineMapPack("estonia-1", "estonia", "estonia.map", 512, 0, "/estonia-1.map")
+
+    private fun importedMapController() = offlineMapImportController().also { controller ->
+        every { controller.workInfos } returns flowOf(listOf(mockk { every { state } returns WorkInfo.State.SUCCEEDED }))
+        every { controller.resultFor(any()) } returns OfflineMapImportResult("estonia-1", "estonia", 512)
+        coEvery { controller.hasOriginal(any()) } returns true
+    }
+
     @Test fun `saving the step distance backfill normalizes and kicks a sync`() = runTest {
         val prefs = prefs()
         val service = mockk<StepDistanceBackfillService>(relaxed = true)
@@ -116,7 +229,7 @@ class ActivitiesSettingsViewModelTest {
         val prefs = prefs()
         val vm = viewModel(preferencesRepository = prefs)
         val recordingPreferences = ActivityRecordingPreferences(
-            autoIdleEnabled = false,
+            autoIdleMode = AutoIdleMode.OFF,
             autoIdleTimeoutSeconds = 30,
             keepScreenOnDuringRecording = true,
             requiredGpsAccuracyMeters = 50,
@@ -275,9 +388,9 @@ class ActivitiesSettingsViewModelTest {
             every { prefs.elevationCorrectionEnabled = any() } just runs
         }
 
-    private fun offlineMapRepository(): OfflineMapRepository =
+    private fun offlineMapRepository(maps: List<OfflineMapPack> = emptyList()): OfflineMapRepository =
         mockk<OfflineMapRepository>(relaxed = true).also { repository ->
-            every { repository.state } returns MutableStateFlow(OfflineMapLibraryState())
+            every { repository.state } returns MutableStateFlow(OfflineMapLibraryState(maps))
         }
 
     private fun elevationTileRepository(): ElevationTileRepository =

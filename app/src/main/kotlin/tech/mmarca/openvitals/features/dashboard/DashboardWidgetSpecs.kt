@@ -38,16 +38,13 @@ import androidx.compose.material.icons.automirrored.outlined.Accessible
 import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.outlined.BatteryChargingFull
-import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Air
 import androidx.compose.material.icons.outlined.Bed
+import androidx.compose.material.icons.outlined.Bloodtype
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.MedicalInformation
 import androidx.compose.material.icons.outlined.Medication
-import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeviceThermostat
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.LocalDrink
@@ -55,6 +52,7 @@ import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.SelfImprovement
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Stairs
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.Terrain
@@ -136,6 +134,7 @@ import tech.mmarca.openvitals.ui.theme.ElevationColor
 import tech.mmarca.openvitals.ui.theme.FloorsColor
 import tech.mmarca.openvitals.ui.theme.HeartColor
 import tech.mmarca.openvitals.ui.theme.HydrationColor
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.MindfulnessColor
 import tech.mmarca.openvitals.ui.theme.NutritionColor
 import tech.mmarca.openvitals.ui.theme.SleepColor
@@ -435,7 +434,7 @@ internal fun dashboardWidgetMeta(widgetId: DashboardWidgetId): DashboardWidgetMe
         DashboardWidgetId.STEPS -> DashboardWidgetMeta(Icons.AutoMirrored.Outlined.DirectionsWalk, StepsColor)
         DashboardWidgetId.WEEKLY_CARDIO_LOAD,
         DashboardWidgetId.CARDIO_LOAD,
-        -> DashboardWidgetMeta(Icons.Outlined.Favorite, WorkoutColor)
+        -> DashboardWidgetMeta(Icons.Outlined.FavoriteBorder, WorkoutColor)
         DashboardWidgetId.DISTANCE -> DashboardWidgetMeta(Icons.Outlined.Straighten, DistanceColor)
         DashboardWidgetId.CALORIES_OUT,
         DashboardWidgetId.BMR,
@@ -462,19 +461,19 @@ internal fun dashboardWidgetMeta(widgetId: DashboardWidgetId): DashboardWidgetMe
         -> DashboardWidgetMeta(Icons.Outlined.MonitorWeight, WeightColor)
         DashboardWidgetId.BMI -> DashboardWidgetMeta(Icons.Outlined.MonitorWeight, WeightColor)
         DashboardWidgetId.FFMI -> DashboardWidgetMeta(Icons.Outlined.FitnessCenter, BodyFatColor)
-        DashboardWidgetId.BODY_FAT -> DashboardWidgetMeta(Icons.Outlined.MonitorWeight, BodyFatColor)
+        DashboardWidgetId.BODY_FAT -> DashboardWidgetMeta(Icons.Outlined.FitnessCenter, BodyFatColor)
         DashboardWidgetId.AVG_HEART_RATE,
         DashboardWidgetId.RESTING_HEART_RATE,
         DashboardWidgetId.BLOOD_PRESSURE,
-        DashboardWidgetId.RESPIRATORY_RATE,
-        DashboardWidgetId.BODY_TEMPERATURE,
-        -> DashboardWidgetMeta(Icons.Outlined.Favorite, VitalsColor)
         DashboardWidgetId.HRV,
         DashboardWidgetId.SPO2,
         -> DashboardWidgetMeta(Icons.Outlined.FavoriteBorder, VitalsColor)
-        DashboardWidgetId.VO2_MAX -> DashboardWidgetMeta(Icons.AutoMirrored.Outlined.DirectionsRun, VitalsColor)
-        DashboardWidgetId.BLOOD_GLUCOSE -> DashboardWidgetMeta(Icons.Outlined.Favorite, VitalsColor)
-        DashboardWidgetId.SKIN_TEMPERATURE -> DashboardWidgetMeta(Icons.Outlined.DeviceThermostat, VitalsColor)
+        DashboardWidgetId.RESPIRATORY_RATE -> DashboardWidgetMeta(Icons.Outlined.Air, VitalsColor)
+        DashboardWidgetId.VO2_MAX -> DashboardWidgetMeta(Icons.Outlined.Speed, VitalsColor)
+        DashboardWidgetId.BLOOD_GLUCOSE -> DashboardWidgetMeta(Icons.Outlined.Bloodtype, VitalsColor)
+        DashboardWidgetId.BODY_TEMPERATURE,
+        DashboardWidgetId.SKIN_TEMPERATURE,
+        -> DashboardWidgetMeta(Icons.Outlined.DeviceThermostat, VitalsColor)
         DashboardWidgetId.MINDFULNESS -> DashboardWidgetMeta(Icons.Outlined.SelfImprovement, MindfulnessColor)
         DashboardWidgetId.CYCLE -> DashboardWidgetMeta(Icons.Outlined.CalendarMonth, CycleColor)
         DashboardWidgetId.MEDICAL_RECORDS -> DashboardWidgetMeta(Icons.Outlined.MedicalInformation, MedicalRecordsColor)
@@ -695,7 +694,6 @@ internal fun MutableList<DashboardWidgetSpec>.addWeeklyCardioLoadMetric(
 }
 
 /** The sync action: a spinner while the sync runs, since the tile is where the user sees it. */
-private val WatchSyncButtonSize = 32.dp
 private val WatchSyncGlyphSize = 18.dp
 private val WatchSyncSpinnerSize = 20.dp
 private val WatchSyncSpinnerStroke = 2.dp
@@ -712,7 +710,7 @@ private fun WatchSyncButton(isSyncing: Boolean, onClick: (() -> Unit)?) {
     IconButton(
         onClick = { onClick?.invoke() },
         enabled = onClick != null,
-        modifier = Modifier.size(WatchSyncButtonSize),
+        modifier = Modifier.size(LayoutMetrics.minTouchTarget),
     ) {
         Icon(
             imageVector = Icons.Outlined.Sync,
