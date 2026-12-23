@@ -467,6 +467,9 @@
     <string name="workout_bulk_export_result">تم الحفظ: %1$d · تم التخطي: %2$d · فشل: %3$d</string>
     <string name="settings_block_screenshots_title">حظر لقطات الشاشة</string>
     <string name="settings_block_screenshots_body">لا يظهر OpenVitals في لقطات الشاشة ولا في تسجيلات الشاشة. ولا تعرض قائمة التطبيقات الأخيرة معاينة له أيضًا.</string>
+    <string name="settings_offline_maps_original_body">الملف الذي اخترته لا يزال على هذا الهاتف. لدى OpenVitals نسخته الخاصة ولا يحتاج إليه.</string>
+    <string name="settings_offline_maps_original_delete">حذف الملف الأصلي</string>
+    <string name="settings_offline_maps_original_failed">تعذر حذف الملف الأصلي.</string>
     <string name="settings_route_import_bulk_action">استيراد ملفات التمارين أو ZIP</string>
     <string name="route_import_zip_needs_bulk">لا يحتوي ملف ZIP هذا على تمرين واحد بالضبط. استورده باستخدام %1$s، ضمن الإعدادات، %2$s.</string>
     <string name="settings_fit_import_title">ملفات FIT ومجلدات التمارين</string>
@@ -475,7 +478,8 @@
     <string name="settings_fit_import_folder_scanning">جارٍ البحث عن ملفات التمارين…</string>
     <string name="settings_fit_import_folder_empty">لا توجد ملفات تمارين مدعومة في هذا المجلد.</string>
     <string name="settings_fit_import_folder_truncated">تم استيراد أول %1$d ملف تمرين فقط لكبر حجم المجلد.</string>
-    <string name="settings_offline_maps_original_body">الملف الذي اخترته لا يزال على هذا الهاتف. لدى OpenVitals نسخته الخاصة ولا يحتاج إليه.</string>
-    <string name="settings_offline_maps_original_delete">حذف الملف الأصلي</string>
-    <string name="settings_offline_maps_original_failed">تعذر حذف الملف الأصلي.</string>
+    <string name="settings_activity_recording_motion_pause_title">الإيقاف المؤقت والاستئناف تلقائيًا</string>
+    <string name="settings_activity_recording_motion_pause_body">لجلسات المشي والجري وركوب الدراجات الجديدة باستخدام GPS. يتوقف التسجيل مؤقتًا بعد مهلة الخمول ويُستأنف عند الحركة. أما تمارين GPS الأخرى، مثل المشي لمسافات طويلة، والتمارين ذات هدف الفترات، فتحسب وقت الحركة بدلًا من ذلك.</string>
+    <string name="activity_entry_recording_motion_paused">تم الإيقاف مؤقتًا تلقائيًا</string>
+    <string name="activity_entry_recording_stay_paused">إبقاء التسجيل متوقفًا مؤقتًا</string>
 </resources>

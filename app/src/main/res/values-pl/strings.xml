@@ -2324,6 +2324,10 @@
     <string name="settings_activity_recording_keep_screen_on_body">Nie wygaszaj ekranu, gdy trwa rejestrowanie aktywności.</string>
     <string name="settings_activity_recording_auto_idle_title">Automatyczna bezczynność</string>
     <string name="settings_activity_recording_auto_idle_body">Wstrzymuj czas w ruchu, gdy zatrzymasz się na dłużej niż wybrany limit.</string>
+    <string name="settings_activity_recording_motion_pause_title">Automatyczne wstrzymywanie i wznawianie</string>
+    <string name="settings_activity_recording_motion_pause_body">Dla nowych spacerów, biegów i przejazdów rowerowych z GPS. Po upływie czasu bez ruchu nagrywanie zostaje wstrzymane i wznawia się po wykryciu ruchu. Inne treningi z GPS, na przykład wędrówki, oraz treningi z celem interwałowym liczą zamiast tego czas ruchu.</string>
+    <string name="activity_entry_recording_motion_paused">Wstrzymano automatycznie</string>
+    <string name="activity_entry_recording_stay_paused">Pozostaw wstrzymane</string>
     <string name="settings_activity_recording_idle_timeout_title">Limit bezczynności</string>
     <string name="settings_activity_recording_accuracy_title">Wymagana dokładność GPS</string>
     <string name="settings_activity_recording_route_gap_title">Nowy segment trasy po przerwie</string>
@@ -2806,6 +2810,9 @@
     <string name="settings_offline_maps_import_background">Import trwa w tle, gdy opuścisz aplikację.</string>
     <string name="settings_offline_maps_import_result">Zaimportowano %1$s (%2$s).</string>
     <string name="settings_offline_maps_import_error">Import mapy nie powiódł się: %1$s</string>
+    <string name="settings_offline_maps_original_body">Wybrany plik nadal jest na tym telefonie. OpenVitals ma własną kopię i go nie potrzebuje.</string>
+    <string name="settings_offline_maps_original_delete">Usuń oryginalny plik</string>
+    <string name="settings_offline_maps_original_failed">Nie udało się usunąć oryginalnego pliku.</string>
     <string name="settings_offline_maps_import_notification_channel">Importy map offline</string>
     <string name="settings_offline_maps_import_notification_title">Importowanie mapy offline</string>
     <string name="settings_offline_maps_import_notification_text">%1$s.</string>
@@ -4477,7 +4484,4 @@
     <string name="workout_bulk_export_all">Cała dostępna historia treningów</string>
     <string name="workout_bulk_export_zip">Zapisz pliki GPX w ZIP</string>
     <string name="workout_bulk_export_result">Zapisano: %1$d · Pominięto: %2$d · Niepowodzenia: %3$d</string>
-    <string name="settings_offline_maps_original_body">Wybrany plik nadal jest na tym telefonie. OpenVitals ma własną kopię i go nie potrzebuje.</string>
-    <string name="settings_offline_maps_original_delete">Usuń oryginalny plik</string>
-    <string name="settings_offline_maps_original_failed">Nie udało się usunąć oryginalnego pliku.</string>
 </resources>

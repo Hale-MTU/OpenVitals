@@ -4,6 +4,7 @@ import android.location.Location
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import java.time.Duration
 import java.time.Instant
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -16,6 +17,7 @@ import org.junit.Before
 import org.junit.Test
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
+import tech.mmarca.openvitals.domain.preferences.AutoIdleMode
 
 /**
  * The live GPS accumulator: distance, elevation, speed, the route and its breaks, and the
@@ -66,7 +68,7 @@ class ActivityRecordingAcceptedLocationTest {
         recordingDistanceIntervalMeters = 5,
         recordingTimeIntervalMillis = 0,
         routeGapMeters = null,
-        autoIdleEnabled = false,
+        autoIdleMode = AutoIdleMode.OFF,
     )
 
     private fun recording(
@@ -98,6 +100,31 @@ class ActivityRecordingAcceptedLocationTest {
         accuracyMeters = accuracyMeters,
         recordingPreferences = prefs,
     )
+
+    @Test fun `an automatic resume opens a new leg at its first fix, a manual one joins the route as before`() {
+        val beforePause = point(seconds = 10, altitudeMeters = 0.0)
+        val resumed = recording(points = listOf(beforePause))
+            .pausedFor(ActivityRecordingPauseReason.MOTION, start.plusSeconds(11))
+            .resumedAt(start.plusSeconds(26))
+        val firstMoving = point(seconds = 26, latMilliDegrees = 1.0, altitudeMeters = 100.0)
+
+        val first = resumed.withAcceptedLocation(firstMoving, 5.0, preferences, startsSegment = true)
+        assertEquals(listOf(beforePause, firstMoving), first.points)
+        assertEquals(listOf(1), first.routeBreakIndexes)
+        assertEquals(0.0, first.distanceMeters, 0.0)
+        assertEquals(0.0, first.elevationGainedMeters, 0.0)
+        assertEquals(0.0, first.currentSpeedMetersPerSecond, 0.0)
+
+        val second = accept(first, point(seconds = 30, latMilliDegrees = 1.1, altitudeMeters = 103.0))
+        assertEquals(0.1 * metersPerMilliDegreeLat, second.distanceMeters, 0.1)
+        assertEquals(3.0, second.elevationGainedMeters, 0.0)
+        assertEquals(listOf(1), second.routeBreakIndexes)
+
+        // Without the flag, as after a tap on Resume, the fix joins the leg before the pause.
+        val joined = accept(resumed, firstMoving)
+        assertTrue(joined.routeBreakIndexes.isEmpty())
+        assertEquals(metersPerMilliDegreeLat, joined.distanceMeters, 0.1)
+    }
 
     @Test fun `the first fix opens the route but banks no distance or speed`() {
         val result = accept(recording(), point(seconds = 0))
@@ -175,7 +202,7 @@ class ActivityRecordingAcceptedLocationTest {
             recordingDistanceIntervalMeters = 5,
             recordingTimeIntervalMillis = 0,
             routeGapMeters = 50,
-            autoIdleEnabled = false,
+            autoIdleMode = AutoIdleMode.OFF,
         )
         val first = accept(recording(), point(seconds = 0), prefs = gapped)
         // ~111 m, well past the 50 m gap.
@@ -203,7 +230,7 @@ class ActivityRecordingAcceptedLocationTest {
     }
 
     @Test fun `auto-idle charges only the stretch beyond the timeout`() {
-        val idlePreferences = preferences.copy(autoIdleEnabled = true)
+        val idlePreferences = preferences.copy(autoIdleMode = AutoIdleMode.MOVING_TIME)
         val first = accept(
             recording(autoIdleEnabled = true, lastMovementAt = start),
             point(seconds = 0),
@@ -220,8 +247,29 @@ class ActivityRecordingAcceptedLocationTest {
         assertEquals(start.plusSeconds(30), result.lastMovementAt)
     }
 
+    @Test fun `an automatic pause banks the idle that led to it and its resume restarts the idle clock`() {
+        val idlePreferences = preferences.copy(autoIdleMode = AutoIdleMode.PAUSE_RECORDING)
+        val recording = recording(points = listOf(point(0)), autoIdleEnabled = true, lastMovementAt = start)
+        val paused = recording.pausedFor(ActivityRecordingPauseReason.MOTION, start.plusSeconds(15))
+        // Still from the start: idle from the 10 s timeout until the pause at 15 s. The moving time holds there.
+        assertEquals(5_000L, paused.totalIdleMillis)
+        assertEquals(Duration.ofSeconds(10), recording.movingDuration(start.plusSeconds(15)))
+        assertEquals(Duration.ofSeconds(10), paused.movingDuration(start.plusSeconds(40)))
+        val kept = paused.pausedFor(ActivityRecordingPauseReason.MANUAL, start.plusSeconds(40))
+        assertEquals(Duration.ofSeconds(10), kept.movingDuration(start.plusSeconds(50)))
+
+        val first = paused.resumedAt(start.plusSeconds(60))
+            .withAcceptedLocation(point(60, latMilliDegrees = 1.0), 5.0, idlePreferences, startsSegment = true)
+        assertEquals(5_000L, first.totalIdleMillis)
+        assertEquals(start.plusSeconds(60), first.lastMovementAt)
+
+        val second = accept(first, point(62, latMilliDegrees = 1.1), prefs = idlePreferences)
+        assertEquals(5_000L, second.totalIdleMillis)
+        assertEquals(Duration.ofSeconds(12), second.movingDuration(start.plusSeconds(62)))
+    }
+
     @Test fun `moving again inside the timeout accrues no idle at all`() {
-        val idlePreferences = preferences.copy(autoIdleEnabled = true)
+        val idlePreferences = preferences.copy(autoIdleMode = AutoIdleMode.MOVING_TIME)
         val first = accept(
             recording(autoIdleEnabled = true, lastMovementAt = start),
             point(seconds = 0),
@@ -242,7 +290,7 @@ class ActivityRecordingAcceptedLocationTest {
             recordingDistanceIntervalMeters = 5,
             recordingTimeIntervalMillis = 0,
             routeGapMeters = 50,
-            autoIdleEnabled = true,
+            autoIdleMode = AutoIdleMode.MOVING_TIME,
         )
         val first = accept(
             recording(autoIdleEnabled = true, lastMovementAt = start),

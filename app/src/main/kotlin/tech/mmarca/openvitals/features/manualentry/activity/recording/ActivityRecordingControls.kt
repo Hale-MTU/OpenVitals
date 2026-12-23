@@ -102,8 +102,10 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -132,12 +134,38 @@ import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.domain.preferences.isDarkTheme
 import tech.mmarca.openvitals.ui.components.AutoResizeText
 import tech.mmarca.openvitals.ui.theme.ActivityRecordingTheme
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
+import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.activityRecordingAccentColor
 import tech.mmarca.openvitals.ui.theme.recordingOutdoorAccentForAppTheme
 import tech.mmarca.openvitals.ui.components.OpenVitalsButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsIconButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsSurface
+
+@Composable
+internal fun RecordingMotionPauseControls(state: ActivityRecordingState, onStayPaused: () -> Unit) {
+    if (!state.motionPauseEnabled || state.status != ActivityRecordingStatus.PAUSED) return
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Text(
+            text = stringResource(if (state.isMotionPaused) {
+                R.string.activity_entry_recording_motion_paused
+            } else {
+                R.string.activity_entry_recording_paused
+            }),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        if (state.isMotionPaused) {
+            OpenVitalsOutlinedButton(
+                onClick = onStayPaused,
+                modifier = Modifier.fillMaxWidth().heightIn(min = LayoutMetrics.minTouchTarget),
+            ) {
+                Text(stringResource(R.string.activity_entry_recording_stay_paused))
+            }
+        }
+    }
+}
 
 @Composable
 internal fun TimedRecordingControls(
@@ -287,6 +315,7 @@ internal fun GpsRecordingControls(
                 return@Column
             }
 
+            RecordingMotionPauseControls(state, onPauseRecording)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

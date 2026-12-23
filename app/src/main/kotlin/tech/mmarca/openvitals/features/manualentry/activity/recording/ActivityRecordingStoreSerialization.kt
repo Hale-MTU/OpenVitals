@@ -38,6 +38,9 @@ internal fun SharedPreferences.restoreRecordingState(): ActivityRecordingState {
         startTime = getLong(KeyStartTime, MissingLong).toInstantOrNull(),
         endTime = getLong(KeyEndTime, MissingLong).toInstantOrNull(),
         pausedStartedAt = getLong(KeyPausedStartedAt, MissingLong).toInstantOrNull(),
+        motionPauseEnabled = getBoolean(KeyMotionPauseEnabled, false),
+        pauseReason = getString(KeyPauseReason, null)
+            ?.let { runCatching { ActivityRecordingPauseReason.valueOf(it) }.getOrNull() },
         totalPausedMillis = getLong(KeyTotalPausedMillis, 0L),
         pauseIntervals = getString(KeyPauseIntervals, null).orEmpty().decodePauseIntervals(),
         points = getString(KeyPoints, null).orEmpty().decodeRoutePoints(),
@@ -108,6 +111,8 @@ internal fun SharedPreferences.storeRecordingMetadata(state: ActivityRecordingSt
         putLong(KeyStartTime, state.startTime?.toEpochMilli() ?: MissingLong)
         putLong(KeyEndTime, state.endTime?.toEpochMilli() ?: MissingLong)
         putLong(KeyPausedStartedAt, state.pausedStartedAt?.toEpochMilli() ?: MissingLong)
+        putBoolean(KeyMotionPauseEnabled, state.motionPauseEnabled)
+        putString(KeyPauseReason, state.pauseReason?.name)
         putLong(KeyTotalPausedMillis, state.totalPausedMillis)
         putString(KeyPauseIntervals, state.pauseIntervals.encodePauseIntervals())
         putString(KeyRouteBreakIndexes, state.routeBreakIndexes.encodeIntList())

@@ -212,6 +212,7 @@ internal fun ActivityRecordingFocusMode(
             fillHeight = true,
         )
 
+        RecordingMotionPauseControls(state, onPauseRecording)
         OpenVitalsButton(
             onClick = if (isPaused) onResumeRecording else onPauseRecording,
             enabled = state.status == ActivityRecordingStatus.RECORDING || isPaused,

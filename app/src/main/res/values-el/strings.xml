@@ -2337,6 +2337,10 @@
     <string name="settings_activity_recording_keep_screen_on_body">Διατηρεί την οθόνη ενεργή όσο γίνεται καταγραφή δραστηριότητας.</string>
     <string name="settings_activity_recording_auto_idle_title">Αυτόματη αδράνεια</string>
     <string name="settings_activity_recording_auto_idle_body">Παύση του χρόνου κίνησης όταν σταματάτε για περισσότερο από το επιλεγμένο χρονικό όριο.</string>
+    <string name="settings_activity_recording_motion_pause_title">Αυτόματη παύση και συνέχιση</string>
+    <string name="settings_activity_recording_motion_pause_body">Για νέες δραστηριότητες περπατήματος, τρεξίματος και ποδηλασίας με GPS. Η καταγραφή σταματά μετά το όριο αδράνειας και συνεχίζεται όταν κινηθείτε. Οι άλλες δραστηριότητες με GPS, όπως η πεζοπορία, και όσες έχουν στόχο διαστημάτων μετρούν αντί γι’ αυτό τον χρόνο κίνησης.</string>
+    <string name="activity_entry_recording_motion_paused">Αυτόματη παύση</string>
+    <string name="activity_entry_recording_stay_paused">Παραμονή σε παύση</string>
     <string name="settings_activity_recording_idle_timeout_title">Χρονικό όριο αδράνειας</string>
     <string name="settings_activity_recording_accuracy_title">Απαιτούμενη ακρίβεια GPS</string>
     <string name="settings_activity_recording_route_gap_title">Νέο τμήμα διαδρομής μετά από διακοπή</string>
@@ -3066,6 +3070,9 @@
     <string name="settings_offline_maps_import_background">Η εισαγωγή συνεχίζεται στο παρασκήνιο ενώ χρησιμοποιείτε άλλες εφαρμογές.</string>
     <string name="settings_offline_maps_import_result">Εισήχθη %1$s (%2$s).</string>
     <string name="settings_offline_maps_import_error">Η εισαγωγή του χάρτη απέτυχε: %1$s</string>
+    <string name="settings_offline_maps_original_body">Το αρχείο που επιλέξατε είναι ακόμη σε αυτό το τηλέφωνο. Το OpenVitals έχει δικό του αντίγραφο και δεν το χρειάζεται.</string>
+    <string name="settings_offline_maps_original_delete">Διαγραφή του αρχικού αρχείου</string>
+    <string name="settings_offline_maps_original_failed">Δεν ήταν δυνατή η διαγραφή του αρχικού αρχείου.</string>
     <string name="settings_offline_maps_import_notification_channel">Εισαγωγές χαρτών εκτός σύνδεσης</string>
     <string name="settings_offline_maps_import_notification_title">Εισαγωγή χάρτη εκτός σύνδεσης</string>
     <string name="settings_offline_maps_import_notification_text">%1$s.</string>
@@ -3657,7 +3664,4 @@
     <string name="workout_bulk_export_all">Όλο το διαθέσιμο ιστορικό προπονήσεων</string>
     <string name="workout_bulk_export_zip">Αποθήκευση αρχείων GPX σε ZIP</string>
     <string name="workout_bulk_export_result">Αποθηκεύτηκαν: %1$d · Παραλείφθηκαν: %2$d · Απέτυχαν: %3$d</string>
-    <string name="settings_offline_maps_original_body">Το αρχείο που επιλέξατε είναι ακόμη σε αυτό το τηλέφωνο. Το OpenVitals έχει δικό του αντίγραφο και δεν το χρειάζεται.</string>
-    <string name="settings_offline_maps_original_delete">Διαγραφή του αρχικού αρχείου</string>
-    <string name="settings_offline_maps_original_failed">Δεν ήταν δυνατή η διαγραφή του αρχικού αρχείου.</string>
 </resources>

@@ -432,6 +432,9 @@
     <string name="workout_bulk_export_result">נשמרו: %1$d · דולגו: %2$d · נכשלו: %3$d</string>
     <string name="settings_block_screenshots_title">חסימת צילומי מסך</string>
     <string name="settings_block_screenshots_body">OpenVitals לא יופיע בצילומי מסך ובהקלטות מסך. גם ברשימת האפליקציות האחרונות לא תוצג תצוגה מקדימה.</string>
+    <string name="settings_offline_maps_original_body">הקובץ שבחרת עדיין נמצא בטלפון הזה. ל־OpenVitals יש עותק משלו והוא לא זקוק לו.</string>
+    <string name="settings_offline_maps_original_delete">מחיקת הקובץ המקורי</string>
+    <string name="settings_offline_maps_original_failed">לא ניתן למחוק את הקובץ המקורי.</string>
     <string name="settings_route_import_bulk_action">ייבוא אימונים או ZIP בקבוצה</string>
     <string name="route_import_zip_needs_bulk">קובץ ה-ZIP הזה אינו מכיל בדיוק אימון אחד. ייבאו אותו באמצעות %1$s, בהגדרות, %2$s.</string>
     <string name="settings_fit_import_title">קובצי FIT ותיקיות אימונים</string>
@@ -440,7 +443,8 @@
     <string name="settings_fit_import_folder_scanning">חיפוש קובצי אימונים…</string>
     <string name="settings_fit_import_folder_empty">בתיקייה אין קובצי אימונים נתמכים.</string>
     <string name="settings_fit_import_folder_truncated">התיקייה גדולה. רק %1$d קובצי האימונים הראשונים יובאו.</string>
-    <string name="settings_offline_maps_original_body">הקובץ שבחרת עדיין נמצא בטלפון הזה. ל־OpenVitals יש עותק משלו והוא לא זקוק לו.</string>
-    <string name="settings_offline_maps_original_delete">מחיקת הקובץ המקורי</string>
-    <string name="settings_offline_maps_original_failed">לא ניתן למחוק את הקובץ המקורי.</string>
+    <string name="settings_activity_recording_motion_pause_title">השהיה וחידוש אוטומטיים</string>
+    <string name="settings_activity_recording_motion_pause_body">להליכות, ריצות ורכיבות חדשות עם GPS. ההקלטה תושהה בתום זמן חוסר הפעילות ותתחדש בעת תנועה. אימוני GPS אחרים, כמו טיולים רגליים, ואימונים עם יעד אינטרוולים סופרים במקום זאת זמן תנועה.</string>
+    <string name="activity_entry_recording_motion_paused">הושהה אוטומטית</string>
+    <string name="activity_entry_recording_stay_paused">להישאר בהשהיה</string>
 </resources>

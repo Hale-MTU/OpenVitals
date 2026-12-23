@@ -2309,6 +2309,10 @@
     <string name="settings_activity_recording_keep_screen_on_body">Pidä näyttö hereillä, kun aktiviteetin tallennus on käynnissä.</string>
     <string name="settings_activity_recording_auto_idle_title">Automaattinen paikallaanolo</string>
     <string name="settings_activity_recording_auto_idle_body">Keskeytä liikkumisaika, kun pysähdyt valittua aikakatkaisua pidemmäksi ajaksi.</string>
+    <string name="settings_activity_recording_motion_pause_title">Automaattinen tauko ja jatkaminen</string>
+    <string name="settings_activity_recording_motion_pause_body">Uusille GPS-kävelyille, -juoksuille ja -pyörälenkeille. Tallennus keskeytyy asetetun odotusajan jälkeen ja jatkuu, kun liikut. Muut GPS-harjoitukset, kuten vaellus, ja intervallitavoitteen harjoitukset laskevat sen sijaan liikkumisajan.</string>
+    <string name="activity_entry_recording_motion_paused">Automaattisesti tauolla</string>
+    <string name="activity_entry_recording_stay_paused">Pysy tauolla</string>
     <string name="settings_activity_recording_idle_timeout_title">Paikallaanolon aikakatkaisu</string>
     <string name="settings_activity_recording_accuracy_title">Vaadittu GPS-tarkkuus</string>
     <string name="settings_activity_recording_route_gap_title">Uusi reittisegmentti katkon jälkeen</string>
@@ -2760,6 +2764,9 @@
     <string name="settings_offline_maps_import_background">Tuonti jatkuu taustalla, kun poistut sovelluksesta.</string>
     <string name="settings_offline_maps_import_result">Tuotu %1$s (%2$s).</string>
     <string name="settings_offline_maps_import_error">Kartan tuonti epäonnistui: %1$s</string>
+    <string name="settings_offline_maps_original_body">Valitsemasi tiedosto on yhä tässä puhelimessa. OpenVitalsilla on oma kopio, eikä se tarvitse sitä.</string>
+    <string name="settings_offline_maps_original_delete">Poista alkuperäinen tiedosto</string>
+    <string name="settings_offline_maps_original_failed">Alkuperäistä tiedostoa ei voitu poistaa.</string>
     <string name="settings_offline_maps_import_notification_channel">Offline-karttojen tuonnit</string>
     <string name="settings_offline_maps_import_notification_title">Tuodaan offline-karttaa</string>
     <string name="settings_offline_maps_import_notification_text">%1$s.</string>
@@ -4383,7 +4390,4 @@
     <string name="workout_bulk_export_all">Koko käytettävissä oleva harjoitushistoria</string>
     <string name="workout_bulk_export_zip">Tallenna GPX-tiedostot ZIP-pakettiin</string>
     <string name="workout_bulk_export_result">Tallennettu: %1$d · Ohitettu: %2$d · Epäonnistui: %3$d</string>
-    <string name="settings_offline_maps_original_body">Valitsemasi tiedosto on yhä tässä puhelimessa. OpenVitalsilla on oma kopio, eikä se tarvitse sitä.</string>
-    <string name="settings_offline_maps_original_delete">Poista alkuperäinen tiedosto</string>
-    <string name="settings_offline_maps_original_failed">Alkuperäistä tiedostoa ei voitu poistaa.</string>
 </resources>

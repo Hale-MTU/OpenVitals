@@ -36,6 +36,7 @@ import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.repository.contract.SessionDistancePreferences
 import tech.mmarca.openvitals.data.sync.StepDistanceBackfillService
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
+import tech.mmarca.openvitals.domain.preferences.AutoIdleMode
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.features.activity.elevation.ElevationTile
 import tech.mmarca.openvitals.features.activity.elevation.ElevationTileLibraryState
@@ -197,7 +198,7 @@ class ActivitiesSettingsViewModelTest {
         val prefs = prefs()
         val vm = viewModel(preferencesRepository = prefs)
         val recordingPreferences = ActivityRecordingPreferences(
-            autoIdleEnabled = false,
+            autoIdleMode = AutoIdleMode.OFF,
             autoIdleTimeoutSeconds = 30,
             keepScreenOnDuringRecording = true,
             requiredGpsAccuracyMeters = 50,
