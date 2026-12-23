@@ -49,7 +49,8 @@ internal suspend fun Context.saveActivityRouteExport(
     endsHidden: Boolean,
 ): Result<Unit> =
     offMainIo {
-        contentResolver.openOutputStream(destination)?.use { output ->
+        // "wt": "w" may leave the end of a longer file that is replaced, with the last points of a whole route.
+        contentResolver.openOutputStream(destination, "wt")?.use { output ->
             writeActivityRouteExport(
                 workout = workout,
                 format = format,

@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.activity
 
+import java.time.Duration
+import java.time.Instant
 import kotlin.math.cos
 import tech.mmarca.healthcalculations.geo.haversineMeters
 import tech.mmarca.healthcalculations.model.ExerciseData
@@ -12,7 +14,23 @@ import tech.mmarca.openvitals.core.geo.RouteProgress
 internal const val HiddenRouteEndMeters = 300
 
 /** The part of a workout away from its route's ends, and where in its points a hidden stretch was cut out. */
-internal class WorkoutWithoutRouteEnds(val workout: ExerciseData, val breakIndexes: List<Int>)
+internal class WorkoutWithoutRouteEnds(val workout: ExerciseData, val breakIndexes: List<Int>) {
+    /**
+     * [series] without the samples of a hidden stretch in the middle: the speeds there add up to the
+     * way to the door. Those before the first point and after the last are outside [workout].
+     */
+    fun visible(series: ActivityWorkoutSeries): ActivityWorkoutSeries {
+        val points = workout.route.points
+        val hidden = breakIndexes.map { points[it - 1].time to points[it].time }
+        fun isVisible(time: Instant) = hidden.none { (from, to) -> time > from && time < to }
+        return ActivityWorkoutSeries(
+            heartRate = series.heartRate.filter { isVisible(it.time) },
+            speed = series.speed.filter { isVisible(it.time) },
+            cadence = series.cadence.filter { isVisible(it.time) },
+            power = series.power.filter { isVisible(it.time) },
+        )
+    }
+}
 
 /**
  * The workout without the route near its start and its end, there also where the route comes past
@@ -20,12 +38,13 @@ internal class WorkoutWithoutRouteEnds(val workout: ExerciseData, val breakIndex
  *
  * It starts and ends with the points that are left, and its distance is theirs: the time or the
  * distance from the real start would say how far away that is. What was only measured for the
- * whole workout, such as the calories, is left out.
+ * whole workout, such as the calories, is left out. So are the notes: a watch writes figures there
+ * that it counted from the real start.
  */
 internal fun ExerciseData.withoutRouteEnds(): WorkoutWithoutRouteEnds? {
     if (route.status != ExerciseRouteStatus.DATA || route.points.isEmpty()) return null
     val points = route.points.sortedBy { it.time }
-    val hidden = listOf(points.first().nearestGridPoint(), points.last().nearestGridPoint())
+    val hidden = (points.endPoints() + points.asReversed().endPoints()).map { it.nearestGridPoint() }.distinct()
     val kept = points.indices.filter { index ->
         hidden.all { (latitude, longitude) ->
             haversineMeters(points[index].latitude, points[index].longitude, latitude, longitude) > HiddenRouteEndMeters + GridReachMeters
@@ -39,7 +58,6 @@ internal fun ExerciseData.withoutRouteEnds(): WorkoutWithoutRouteEnds? {
         workout = ExerciseData(
             id = id,
             title = title,
-            notes = notes,
             exerciseType = exerciseType,
             startTime = start,
             endTime = end,
@@ -55,10 +73,23 @@ internal fun ExerciseData.withoutRouteEnds(): WorkoutWithoutRouteEnds? {
 }
 
 /**
+ * The first point, and after a jump close to it every point up to the far side of the jump. A route
+ * can begin with a stale fix: the real start is then the one past the jump.
+ */
+private fun List<ExerciseRoutePoint>.endPoints(): List<ExerciseRoutePoint> =
+    take(take(minOf(PointsNearEnd, size / 2)).zipWithNext().indexOfLast { (a, b) -> a.jumpsTo(b) } + 2)
+
+private fun ExerciseRoutePoint.jumpsTo(other: ExerciseRoutePoint): Boolean {
+    val seconds = Duration.between(time, other.time).abs().toMillis() / 1_000.0
+    return haversineMeters(latitude, longitude, other.latitude, other.longitude) / seconds > RouteProgress.MaxPlausibleMetersPerSecond
+}
+
+/**
  * The middle of the hidden circle. Points left out around the end itself would give it away as
  * their center, so the circle is around a point of a fixed grid, and is wider by [GridReachMeters].
- * Its limit: with an end right between two grid points, two files can be cut around different ones,
- * and together say that it is on the line between them.
+ * Its limit: the grid and the radius are known, so where the visible route begins usually tells which
+ * grid point it was. The end is then somewhere in a square of [GridStepDegrees], and where only one
+ * house stands in it, that is the house.
  */
 private fun ExerciseRoutePoint.nearestGridPoint(): Pair<Double, Double> {
     val row = Math.round(latitude / GridStepDegrees) * GridStepDegrees
@@ -67,6 +98,8 @@ private fun ExerciseRoutePoint.nearestGridPoint(): Pair<Double, Double> {
     return row to Math.round(longitude / columnStep) * columnStep
 }
 
-/** 222 m, so the nearest grid point is at most 158 m away. */
-private const val GridStepDegrees = 0.002
-private const val GridReachMeters = 160
+private const val PointsNearEnd = 10
+
+/** 556 m, so the nearest grid point is at most 394 m away. */
+private const val GridStepDegrees = 0.005
+private const val GridReachMeters = 395

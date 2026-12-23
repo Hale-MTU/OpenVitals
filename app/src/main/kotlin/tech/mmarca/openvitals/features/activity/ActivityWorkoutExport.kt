@@ -45,7 +45,7 @@ internal suspend fun Context.saveActivityWorkoutExport(
     endsHidden: Boolean,
 ): Result<Unit> =
     offMainIo {
-        contentResolver.openOutputStream(destination)?.use { output ->
+        contentResolver.openOutputStream(destination, "wt")?.use { output ->
             writeActivityWorkoutExport(
                 workout = workout,
                 series = series,
@@ -107,8 +107,9 @@ internal fun writeActivityWorkoutExport(
         ActivityWorkoutExportFormat.CSV -> writeActivityWorkoutCsv(workout, series.heartRate, output)
         ActivityWorkoutExportFormat.FIT -> writeActivityWorkoutFit(workout, series, output)
         ActivityWorkoutExportFormat.FIT_WITH_ROUTE -> {
-            val exported = if (endsHidden) checkNotNull(workout.withoutRouteEnds()).workout else workout
-            writeActivityWorkoutFit(exported, series, output, exported.sortedRoutePointsForExport())
+            val hidden = if (endsHidden) checkNotNull(workout.withoutRouteEnds()) else null
+            val exported = hidden?.workout ?: workout
+            writeActivityWorkoutFit(exported, hidden?.visible(series) ?: series, output, exported.sortedRoutePointsForExport())
         }
     }
 }
