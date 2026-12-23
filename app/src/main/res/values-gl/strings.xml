@@ -2303,6 +2303,9 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="settings_activity_recording_auto_idle_body">Pausa o tempo en movemento cando paras máis do tempo de espera seleccionado.</string>
     <string name="settings_activity_recording_motion_pause_title">Pausa e continuación automáticas</string>
     <string name="settings_activity_recording_motion_pause_body">Para novas camiñadas, carreiras e saídas en bicicleta con GPS. A gravación detense tras o tempo de inactividade e continúa cando te moves. Os outros adestramentos con GPS, como o sendeirismo, e os que teñen un obxectivo de intervalos contan o tempo en movemento.</string>
+    <string name="recording_long_stop_title">Finalizar tras unha parada longa</string>
+    <string name="recording_long_stop_body">Finaliza un adestramento en pausa automática onde te detiveches, cando o GPS mostra que segues alí despois deste tempo. Revísalo antes de gardalo.</string>
+    <string name="recording_long_stop_finished">O teu adestramento rematou tras unha parada longa. Toca para revisalo e gardalo.</string>
     <string name="activity_entry_recording_motion_paused">Pausada automaticamente</string>
     <string name="activity_entry_recording_stay_paused">Manter en pausa</string>
     <string name="settings_activity_recording_idle_timeout_title">Tempo de espera de pausa</string>

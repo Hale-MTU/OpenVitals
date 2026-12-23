@@ -1709,6 +1709,9 @@
     <string name="settings_activity_recording_auto_idle_body">Metti in pausa il tempo di movimento quando ti fermi per più del timeout selezionato.</string>
     <string name="settings_activity_recording_motion_pause_title">Pausa e ripresa automatiche</string>
     <string name="settings_activity_recording_motion_pause_body">Per nuove camminate, corse e uscite in bici con GPS. Mette in pausa la registrazione dopo il tempo di inattività e la riprende quando ti muovi. Le altre attività GPS, come l’escursionismo, e quelle con un obiettivo a intervalli contano invece il tempo di movimento.</string>
+    <string name="recording_long_stop_title">Termina dopo una lunga sosta</string>
+    <string name="recording_long_stop_body">Termina un allenamento in pausa automatica nel punto in cui ti sei fermato, quando il GPS mostra che sei ancora lì dopo questo tempo. Lo controlli prima di salvarlo.</string>
+    <string name="recording_long_stop_finished">L’allenamento è terminato dopo una lunga sosta. Tocca per controllarlo e salvarlo.</string>
     <string name="activity_entry_recording_motion_paused">In pausa automatica</string>
     <string name="activity_entry_recording_stay_paused">Mantieni in pausa</string>
     <string name="settings_activity_recording_idle_timeout_title">Timeout inattività</string>

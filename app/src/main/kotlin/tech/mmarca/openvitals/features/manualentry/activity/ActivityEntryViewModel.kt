@@ -53,11 +53,9 @@ import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.openvitals.features.manualentry.activity.recording.RecordingGoalChoices
 import tech.mmarca.openvitals.features.manualentry.activity.recording.loadRecordingGoalChoices
 import tech.mmarca.openvitals.features.manualentry.activity.recording.notesWithGoal
-import tech.mmarca.healthcalculations.model.ActivityRecordingLap
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
 import tech.mmarca.openvitals.domain.model.CoMapsNavigationState
 import tech.mmarca.openvitals.domain.model.CoMapsRoutePolyline
-import tech.mmarca.healthcalculations.model.ExerciseLapData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseData
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardLayout
 import tech.mmarca.openvitals.navigation.ACTIVITY_ENTRY_ID_ARG
@@ -178,9 +176,8 @@ class ActivityEntryViewModel(
         refreshPermission()
         activityRecorder?.state
             ?.onEach { recording ->
-                if (recording.isActive) {
-                    applyRecordingProgress(recording)
-                }
+                // Also when a long stop finished it: nobody tapped Finish here.
+                if (recording.isActive) applyRecordingProgress(recording) else restoreFinishedRecording()
             }
             ?.launchIn(viewModelScope)
         restoreFinishedRecording()
@@ -234,7 +231,10 @@ class ActivityEntryViewModel(
                 detailError = null,
                 validationErrors = emptySet(),
             )
-            runCatching { repository.loadPlannedWorkout(planId) }
+            val loaded = runCatching { repository.loadPlannedWorkout(planId) }
+            // A long stop finished a recording meanwhile: its review is on screen, and the plan would drop it.
+            if (_uiState.value.isRecordingDraft) return@launch
+            loaded
                 .onSuccess { plan ->
                     if (plan != null) {
                         applyPlannedWorkout(plan)
@@ -320,7 +320,9 @@ class ActivityEntryViewModel(
         }
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoadingHubPlans = true, entryError = null, detailError = null)
-            runCatching { repository.loadPlannedWorkout(planId) }
+            val loaded = runCatching { repository.loadPlannedWorkout(planId) }
+            if (_uiState.value.isRecordingDraft) return@launch
+            loaded
                 .onSuccess { plan ->
                     if (plan != null) {
                         showGuidedPlanSetup(plan)
@@ -1195,6 +1197,8 @@ class ActivityEntryViewModel(
     }
 
     fun finishGpsRecording(units: ActivityEntryUnits) {
+        // A long stop finished it just before the tap.
+        if (_uiState.value.isRecordingDraft && !recordingState.value.isActive) return
         val snapshot = activityRecorder?.finishRecording()
         if (snapshot == null) {
             _uiState.value = _uiState.value.copy(
@@ -1580,16 +1584,4 @@ class ActivityEntryViewModel(
     }
 
     private fun rememberLastActivityType(exerciseType: Int) { recordingPreferences?.lastActivityExerciseType = exerciseType }
-}
-
-private fun ActivityRecordingLap.toExerciseLapData(): ExerciseLapData =
-    ExerciseLapData(
-        startTime = startTime,
-        endTime = endTime,
-        lengthMeters = distanceMeters,
-    )
-
-private fun PlannedExerciseData.durationMinutesText(): String {
-    val minutes = Duration.ofMillis(durationMs).toMinutes().coerceAtLeast(1L)
-    return minutes.coerceIn(1, MaxActivityDurationMinutes).toString()
 }

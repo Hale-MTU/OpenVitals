@@ -13,6 +13,8 @@ internal fun SharedPreferences.readActivityRecordingPreferences(): ActivityRecor
             KEY_ACTIVITY_RECORDING_AUTO_IDLE_TIMEOUT_SECONDS,
             ActivityRecordingPreferences.DefaultAutoIdleTimeoutSeconds,
         ),
+        longStopFinishMinutes = getInt(KEY_ACTIVITY_RECORDING_LONG_STOP_FINISH_MINUTES, RECORDING_INTERVAL_OFF)
+            .takeIf { it != RECORDING_INTERVAL_OFF },
         keepScreenOnDuringRecording = getBoolean(
             KEY_ACTIVITY_RECORDING_KEEP_SCREEN_ON,
             ActivityRecordingPreferences.DefaultKeepScreenOnDuringRecording,
@@ -77,6 +79,7 @@ internal fun SharedPreferences.writeActivityRecordingPreferences(preferences: Ac
         putString(KEY_ACTIVITY_RECORDING_AUTO_IDLE_MODE, normalized.autoIdleMode.name)
         remove(KEY_ACTIVITY_RECORDING_AUTO_IDLE_ENABLED)
         putInt(KEY_ACTIVITY_RECORDING_AUTO_IDLE_TIMEOUT_SECONDS, normalized.autoIdleTimeoutSeconds)
+        putInt(KEY_ACTIVITY_RECORDING_LONG_STOP_FINISH_MINUTES, normalized.longStopFinishMinutes ?: RECORDING_INTERVAL_OFF)
         putBoolean(KEY_ACTIVITY_RECORDING_KEEP_SCREEN_ON, normalized.keepScreenOnDuringRecording)
         putInt(KEY_ACTIVITY_RECORDING_REQUIRED_GPS_ACCURACY_METERS, normalized.requiredGpsAccuracyMeters)
         putInt(KEY_ACTIVITY_RECORDING_ROUTE_GAP_METERS, normalized.routeGapMeters ?: ROUTE_GAP_OFF)
@@ -127,6 +130,7 @@ private fun SharedPreferences.autoIdleMode(): AutoIdleMode {
 private const val KEY_ACTIVITY_RECORDING_AUTO_IDLE_MODE = "activity_recording_auto_idle_mode"
 private const val KEY_ACTIVITY_RECORDING_AUTO_IDLE_ENABLED = "activity_recording_auto_idle_enabled"
 private const val KEY_ACTIVITY_RECORDING_AUTO_IDLE_TIMEOUT_SECONDS = "activity_recording_auto_idle_timeout_seconds"
+private const val KEY_ACTIVITY_RECORDING_LONG_STOP_FINISH_MINUTES = "activity_recording_long_stop_finish_minutes"
 private const val KEY_ACTIVITY_RECORDING_KEEP_SCREEN_ON = "activity_recording_keep_screen_on"
 private const val KEY_ACTIVITY_RECORDING_REQUIRED_GPS_ACCURACY_METERS = "activity_recording_required_gps_accuracy_meters"
 private const val KEY_ACTIVITY_RECORDING_ROUTE_GAP_METERS = "activity_recording_route_gap_meters"

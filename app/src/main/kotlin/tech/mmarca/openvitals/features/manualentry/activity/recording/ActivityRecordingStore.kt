@@ -164,6 +164,7 @@ class ActivityRecordingStore @Inject constructor(
         }
         routePointsFile.delete()
         finishedSamplesFile.delete()
+        context.cancelLongStopNotification()
     }
 }
 

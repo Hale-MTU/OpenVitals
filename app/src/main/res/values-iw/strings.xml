@@ -464,6 +464,9 @@
     <string name="settings_fit_import_folder_truncated">התיקייה גדולה. רק %1$d קובצי האימונים הראשונים יובאו.</string>
     <string name="settings_activity_recording_motion_pause_title">השהיה וחידוש אוטומטיים</string>
     <string name="settings_activity_recording_motion_pause_body">להליכות, ריצות ורכיבות חדשות עם GPS. ההקלטה תושהה בתום זמן חוסר הפעילות ותתחדש בעת תנועה. אימוני GPS אחרים, כמו טיולים רגליים, ואימונים עם יעד אינטרוולים סופרים במקום זאת זמן תנועה.</string>
+    <string name="recording_long_stop_title">סיום אחרי עצירה ארוכה</string>
+    <string name="recording_long_stop_body">מסיים אימון שהושהה אוטומטית במקום שבו עצרת, ברגע שה־GPS מראה שגם אחרי פרק הזמן הזה לא עזבת אותו. אפשר לבדוק את האימון לפני השמירה.</string>
+    <string name="recording_long_stop_finished">האימון הסתיים אחרי עצירה ארוכה. יש להקיש כדי לבדוק ולשמור אותו.</string>
     <string name="activity_entry_recording_motion_paused">הושהה אוטומטית</string>
     <string name="activity_entry_recording_stay_paused">להישאר בהשהיה</string>
     <string name="workout_plan_keep_last_rest_title">שמירת המנוחה האחרונה</string>

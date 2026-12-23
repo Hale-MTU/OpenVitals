@@ -499,6 +499,9 @@
     <string name="settings_fit_import_folder_truncated">تم استيراد أول %1$d ملف تمرين فقط لكبر حجم المجلد.</string>
     <string name="settings_activity_recording_motion_pause_title">الإيقاف المؤقت والاستئناف تلقائيًا</string>
     <string name="settings_activity_recording_motion_pause_body">لجلسات المشي والجري وركوب الدراجات الجديدة باستخدام GPS. يتوقف التسجيل مؤقتًا بعد مهلة الخمول ويُستأنف عند الحركة. أما تمارين GPS الأخرى، مثل المشي لمسافات طويلة، والتمارين ذات هدف الفترات، فتحسب وقت الحركة بدلًا من ذلك.</string>
+    <string name="recording_long_stop_title">إنهاء بعد توقف طويل</string>
+    <string name="recording_long_stop_body">ينهي التمرين المتوقف مؤقتًا تلقائيًا في المكان الذي توقفت فيه، بمجرد أن يُظهر GPS أنك ما زلت هناك بعد هذه المدة. تراجعه قبل حفظه.</string>
+    <string name="recording_long_stop_finished">انتهى تمرينك بعد توقف طويل. اضغط لمراجعته وحفظه.</string>
     <string name="activity_entry_recording_motion_paused">تم الإيقاف مؤقتًا تلقائيًا</string>
     <string name="activity_entry_recording_stay_paused">إبقاء التسجيل متوقفًا مؤقتًا</string>
     <string name="workout_plan_keep_last_rest_title">الاحتفاظ بالراحة الأخيرة</string>

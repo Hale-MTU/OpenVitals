@@ -49,6 +49,16 @@ while the resume was being confirmed stay on the route, and a wheel sensor's
 distance counts from the same fix. Steps count again only once the resume is
 confirmed, since GPS is the only phone sensor left on during the pause.
 
+With auto-pause on, **Finish after a long stop** can end a workout that was
+never finished. It is off by default; choose 10, 30 or 60 minutes. Once an
+automatic pause has lasted that long and a reliable fix still shows you
+standing within about 100 m of where you stopped, the workout is finished as
+of the start of the pause, or of a lap marked during it. Sensor readings from
+the pause are left out. It is not saved: the phone vibrates, a notification
+opens the review, and an open recording screen changes to it. Weak or missing
+GPS never finishes a workout, and neither does a pause you chose yourself. After
+a long stop without GPS, such as indoors, the first reliable fix can finish it.
+
 Tap **Stay paused** to wait for a manual resume. **Resume** always works,
 with or without GPS or a location grant. Manual pauses record as they do
 with the other choices. Idle and resume voice cues use the existing voice
