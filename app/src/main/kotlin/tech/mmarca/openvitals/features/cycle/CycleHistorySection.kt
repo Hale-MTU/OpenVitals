@@ -96,7 +96,7 @@ internal fun CycleHistoryCard(
                 return@Column
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                Text(text = stringResource(R.string.cycle_variability_total, stats.totalCyclesCount), style = MaterialTheme.typography.bodyMedium)
+                Text(text = pluralStringResource(R.plurals.cycle_variability_total, stats.totalCyclesCount, stats.totalCyclesCount), style = MaterialTheme.typography.bodyMedium)
                 stats.medianDays?.let {
                     Text(
                         text = stringResource(R.string.cycle_variability_median, it),

@@ -15,6 +15,7 @@ import java.time.Instant
 import org.junit.Rule
 import org.junit.Test
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.presentation.rangeText
 import tech.mmarca.openvitals.domain.model.BleHeartRateSample
 import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
 import tech.mmarca.openvitals.testing.string
@@ -41,7 +42,7 @@ class ActivityRecordedSensorSummaryTest {
         composeRule.onAllNodesWithText(formatter.heartRate(135).text).onFirst().assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.summary_range)).performScrollTo().assertIsDisplayed()
         composeRule
-            .onNodeWithText("${formatter.heartRate(120).text}-${formatter.heartRate(149).text}")
+            .onNodeWithText(rangeText(formatter.heartRate(120), formatter.heartRate(149)))
             .performScrollTo()
             .assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.summary_samples)).performScrollTo().assertIsDisplayed()

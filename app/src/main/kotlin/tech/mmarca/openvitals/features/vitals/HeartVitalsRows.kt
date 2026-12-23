@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,11 +22,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
+import tech.mmarca.openvitals.core.presentation.rangeText
 import tech.mmarca.openvitals.ui.components.MetricCard
 import tech.mmarca.openvitals.ui.components.MetricCardPlaceholder
 import tech.mmarca.openvitals.ui.components.OpenVitalsIconButton
@@ -36,6 +38,8 @@ import tech.mmarca.openvitals.ui.components.SwipeToDeleteEntryRow
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import tech.mmarca.openvitals.ui.theme.RespiratoryColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 private const val VitalsEntryPageSize = 10
 
@@ -80,15 +84,15 @@ internal fun RespiratoryRateDayRow(
                 Text(
                     text = stringResource(R.string.summary_value_avg, unitFormatter.respiratoryRate(summary.average).text),
                     style = MaterialTheme.typography.titleSmall,
-                    color = respiratoryColor,
+                    color = accentTextColor(RespiratoryColor),
                 )
                 Text(
-                    text = "${unitFormatter.respiratoryRate(summary.min).text}-${unitFormatter.respiratoryRate(summary.max).text}",
+                    text = rangeText(unitFormatter.respiratoryRate(summary.min), unitFormatter.respiratoryRate(summary.max)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    text = stringResource(R.string.summary_readings, unitFormatter.count(summary.readings)),
+                    text = pluralStringResource(R.plurals.summary_readings, summary.readings, unitFormatter.count(summary.readings)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -233,7 +237,7 @@ private fun SummaryMetricCard(metric: SummaryMetric?, modifier: Modifier = Modif
     if (metric == null) {
         MetricCardPlaceholder(
             title = stringResource(R.string.no_data),
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.FavoriteBorder,
             accentColor = MaterialTheme.colorScheme.outline,
             message = stringResource(R.string.message_no_readings_period),
             modifier = modifier,

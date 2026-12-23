@@ -21,7 +21,6 @@ import tech.mmarca.openvitals.features.mindfulness.MindfulnessReminderCard
 import tech.mmarca.openvitals.features.settings.SettingsSection
 import tech.mmarca.openvitals.features.settings.SettingsSectionList
 import tech.mmarca.openvitals.ui.components.NotificationPermissionRequest
-import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.components.rememberNotificationPermissionRequest
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
@@ -59,7 +58,6 @@ fun RemindersSettingsScreen(
 
 /** The keys of the items [remindersItems] lays out, in their order, so a kind can be scrolled to. */
 private fun remindersKeys(state: RemindersSettingsUiState): List<String> = buildList {
-    add(HeaderKey)
     add(AboutKey)
     if (state.medications != null) add(ReminderKind.MEDICATIONS.name)
     add(ReminderKind.HYDRATION.name)
@@ -77,7 +75,6 @@ private fun LazyListScope.remindersItems(
 ) {
     // Each card keeps the gap above it, so the one scrolled to is not flush with the top.
     val card = Modifier.padding(start = LayoutMetrics.screenGutter, end = LayoutMetrics.screenGutter, top = Spacing.sm)
-    item(key = HeaderKey) { SectionHeader(stringResource(SettingsSection.REMINDERS.titleRes)) }
     item(key = AboutKey) {
         RemindersAboutCard(canNotify = state.canNotify, onGrant = { permission.request {} }, modifier = card)
     }
@@ -137,5 +134,4 @@ private fun LazyListScope.remindersItems(
     }
 }
 
-private const val HeaderKey = "header"
 private const val AboutKey = "about"

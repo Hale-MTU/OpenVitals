@@ -13,7 +13,7 @@ import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.MonitorWeight
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -58,6 +59,7 @@ import tech.mmarca.openvitals.ui.components.renderOrderedMetricDetailSections
 import tech.mmarca.openvitals.ui.theme.ActiveCaloriesColor
 import tech.mmarca.openvitals.ui.theme.CaloriesColor
 import tech.mmarca.openvitals.ui.theme.WeightColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -255,14 +257,14 @@ private fun CaloriesStatisticsContent(
                 title = stringResource(R.string.stat_daily_average),
                 value = totalAverageDisplay?.value ?: noData,
                 unit = totalAverageDisplay?.unit.orEmpty(),
-                icon = Icons.Outlined.Star,
+                icon = Icons.Outlined.StarOutline,
                 accentColor = CaloriesColor,
             ),
             InsightStat(
                 title = stringResource(R.string.calories_stat_active_average),
                 value = activeAverageDisplay?.value ?: noData,
                 unit = activeAverageDisplay?.unit.orEmpty(),
-                icon = Icons.Outlined.Star,
+                icon = Icons.Outlined.StarOutline,
                 accentColor = ActiveCaloriesColor,
             ),
             InsightStat(
@@ -355,7 +357,6 @@ private fun TotalCaloriesTrendContent(
                 period = period,
                 summaryValue = unitFormatter.energy(total).text,
                 accentColor = CaloriesColor,
-                accentAlpha = 0.8f,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
                 modifier = metricModifier(),
                 selectedDate = selectedDate,
@@ -407,7 +408,6 @@ private fun ActiveCaloriesTrendContent(
                 period = period,
                 summaryValue = unitFormatter.energy(total).text,
                 accentColor = ActiveCaloriesColor,
-                accentAlpha = 0.8f,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
                 modifier = metricModifier(),
                 selectedDate = selectedDate,
@@ -447,7 +447,7 @@ private fun BmrTrendContent(
                 append(unitFormatter.energy(latest).text)
                 append(" · ")
             }
-            append(stringResource(R.string.summary_readings, unitFormatter.count(entries.size)))
+            append(pluralStringResource(R.plurals.summary_readings, entries.size, unitFormatter.count(entries.size)))
         },
         dateTimeFormatterProvider = dateTimeFormatterProvider,
         modifier = metricModifier(),
@@ -558,7 +558,7 @@ private fun CalorieBreakdownValue(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
-            color = color,
+            color = accentTextColor(color),
             maxLines = 1,
         )
     }

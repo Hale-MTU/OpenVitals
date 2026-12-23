@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -88,8 +89,8 @@ internal fun WorkoutPlanRow(
                 text = listOfNotNull(
                     stringResource(
                         R.string.workout_plan_summary,
-                        plan.blocks.size,
-                        plan.stepCount,
+                        pluralStringResource(R.plurals.planned_workout_blocks, plan.blocks.size, plan.blocks.size),
+                        pluralStringResource(R.plurals.workout_plan_step_count, plan.stepCount, plan.stepCount),
                         Duration.ofMillis(plan.durationMs).toMinutes().coerceAtLeast(1L),
                     ),
                     stringResource(R.string.planned_workout_completed).takeIf { isCompleted },

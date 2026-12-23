@@ -94,7 +94,7 @@ class UnitFormatter(
 
     /**
      * A difference: no freezing-point offset, and a value that rounds to zero is "0.0", unsigned.
-     * [signed] false drops the "+" for running text ("about 0.3 deg C").
+     * [signed] false drops the "+" for running text ("about 0.3 °C").
      */
     fun temperatureDelta(celsius: Double, signed: Boolean = true): DisplayValue {
         val system = unitSystem(UnitQuantity.TEMPERATURE)

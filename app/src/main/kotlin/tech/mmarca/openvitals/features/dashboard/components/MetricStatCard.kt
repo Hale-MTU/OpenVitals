@@ -29,6 +29,7 @@ import tech.mmarca.openvitals.features.dashboard.dashboardDisplayValue
 import tech.mmarca.openvitals.ui.components.AutoResizeText
 import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
+import tech.mmarca.openvitals.ui.components.isLargeText
 import tech.mmarca.openvitals.ui.theme.accentSurfaceContainerColor
 
 private val MetricStatIconSize = 28.dp
@@ -57,6 +58,7 @@ internal fun MetricStatCard(
         fallback = MaterialTheme.colorScheme.surfaceContainerHighest,
     )
     val progressFillColor = accentColor.copy(alpha = 0.55f)
+    val isLargeText = isLargeText()
 
     OpenVitalsCard(
         modifier = modifier.fillMaxWidth(),
@@ -71,20 +73,23 @@ internal fun MetricStatCard(
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(MetricStatIconSize)
-                        .background(color = iconContainerColor, shape = CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = accentColor,
-                        modifier = Modifier.size(MetricStatIconGlyphSize),
-                    )
+                // Decoration, and the title needs its width more.
+                if (!isLargeText) {
+                    Box(
+                        modifier = Modifier
+                            .size(MetricStatIconSize)
+                            .background(color = iconContainerColor, shape = CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = accentColor,
+                            modifier = Modifier.size(MetricStatIconGlyphSize),
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
                 }
-                Spacer(Modifier.width(10.dp))
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.Center,
@@ -94,7 +99,7 @@ internal fun MetricStatCard(
                             text = title,
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
+                            maxLines = if (isLargeText) 2 else 1,
                         )
                     }
                     AutoResizeText(

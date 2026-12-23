@@ -2,18 +2,13 @@ package tech.mmarca.openvitals.features.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,11 +16,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import tech.mmarca.openvitals.R
 import tech.mmarca.healthcalculations.cycle.AgeBand
 import tech.mmarca.healthcalculations.cycle.ContextGroup
@@ -33,8 +26,10 @@ import tech.mmarca.healthcalculations.cycle.CycleTrackingProfile
 import tech.mmarca.healthcalculations.cycle.TrackingContext
 import tech.mmarca.openvitals.features.cycle.ageBandLabelRes
 import tech.mmarca.openvitals.features.cycle.trackingContextLabelRes
+import tech.mmarca.openvitals.ui.components.CheckRow
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
+import tech.mmarca.openvitals.ui.components.RadioRow
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
 
@@ -64,20 +59,11 @@ internal fun CycleContextsCard(
                 )
                 TrackingContext.entries.filter { it.group == group }.forEach { context ->
                     val checked = context in profile.contexts
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggleContext(context, it) })
-                            .padding(vertical = Spacing.xs),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Checkbox(checked = checked, onCheckedChange = null)
-                        Text(
-                            text = stringResource(trackingContextLabelRes(context)),
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(start = Spacing.sm),
-                        )
-                    }
+                    CheckRow(
+                        title = stringResource(trackingContextLabelRes(context)),
+                        checked = checked,
+                        onCheckedChange = { onToggleContext(context, it) },
+                    )
                 }
             }
         }
@@ -119,20 +105,11 @@ internal fun CycleAgeBandCard(
             }
             Column(modifier = Modifier.selectableGroup()) {
                 options.forEach { band ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(selected = selected == band, role = Role.RadioButton, onClick = { onSelect(band) })
-                            .padding(vertical = Spacing.xs),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = selected == band, onClick = null)
-                        Text(
-                            text = band?.let { stringResource(ageBandLabelRes(it)) } ?: none,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(start = Spacing.sm),
-                        )
-                    }
+                    RadioRow(
+                        title = band?.let { stringResource(ageBandLabelRes(it)) } ?: none,
+                        selected = selected == band,
+                        onSelect = { onSelect(band) },
+                    )
                 }
             }
         }

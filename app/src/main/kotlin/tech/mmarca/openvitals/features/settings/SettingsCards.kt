@@ -4,7 +4,6 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,14 +12,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
@@ -45,7 +43,6 @@ import androidx.compose.material.icons.outlined.LocalDrink
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.MonitorHeart
-import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.outlined.Person
@@ -65,13 +62,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,16 +75,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.health.connect.client.PermissionController
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import java.util.Locale
 import tech.mmarca.openvitals.BuildConfig
 import tech.mmarca.openvitals.R
@@ -124,14 +113,14 @@ import tech.mmarca.openvitals.features.imports.applehealth.labelRes
 import tech.mmarca.openvitals.features.caffeine.CaffeineModelEditor
 import tech.mmarca.openvitals.features.manualentry.activity.DefaultActivityEntryTypes
 import tech.mmarca.openvitals.features.heart.bloodPressureGuidelineLabelRes
-import tech.mmarca.openvitals.healthconnect.openHealthConnectPermissionSettings
 import tech.mmarca.openvitals.ui.components.AppLanguageDropdown
-import tech.mmarca.openvitals.ui.components.FullScreenLoading
-import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsTonalButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
+import tech.mmarca.openvitals.ui.components.SegmentedChoice
+import tech.mmarca.openvitals.ui.components.SwitchRow
 import tech.mmarca.openvitals.ui.theme.HydrationColor
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 @Composable
@@ -323,37 +312,15 @@ internal fun NutritionAverageBasisCard(
     OpenVitalsCard(
         modifier = modifier.fillMaxWidth(),
     ) {
-        Row(
-            modifier = Modifier.padding(Spacing.lg),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Restaurant,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(settingsCardIconSize),
-            )
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = Spacing.md)
-                    .weight(1f),
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_nutrition_average_title),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(
-                    text = stringResource(R.string.settings_nutrition_average_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = Spacing.xs),
-                )
-            }
-            Switch(
-                checked = loggedDaysOnly,
-                onCheckedChange = onLoggedDaysOnlyChange,
-            )
-        }
+        SwitchRow(
+            title = stringResource(R.string.settings_nutrition_average_title),
+            body = stringResource(R.string.settings_nutrition_average_body),
+            checked = loggedDaysOnly,
+            onCheckedChange = onLoggedDaysOnlyChange,
+            icon = Icons.Outlined.Restaurant,
+            titleStyle = MaterialTheme.typography.titleSmall,
+            contentPadding = PaddingValues(LayoutMetrics.cardPadding),
+        )
     }
 }
 
@@ -367,34 +334,15 @@ internal fun CalorieDataSourceCard(
         modifier = modifier.fillMaxWidth(),
 
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.LocalFireDepartment,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
-            )
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = 12.dp)
-                    .weight(1f),
-            ) {
-                Text(text = stringResource(R.string.settings_calorie_data_title), style = MaterialTheme.typography.titleSmall)
-                Text(
-                    text = stringResource(R.string.settings_calorie_data_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-            Switch(
-                checked = enabled,
-                onCheckedChange = onEnabledChange,
-            )
-        }
+        SwitchRow(
+            title = stringResource(R.string.settings_calorie_data_title),
+            body = stringResource(R.string.settings_calorie_data_body),
+            checked = enabled,
+            onCheckedChange = onEnabledChange,
+            icon = Icons.Outlined.LocalFireDepartment,
+            titleStyle = MaterialTheme.typography.titleSmall,
+            contentPadding = PaddingValues(LayoutMetrics.cardPadding),
+        )
     }
 }
 
@@ -407,37 +355,15 @@ internal fun DashboardSortEmptyTilesCard(
     OpenVitalsCard(
         modifier = modifier.fillMaxWidth(),
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Dashboard,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
-            )
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = 12.dp)
-                    .weight(1f),
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_dashboard_sort_empty_title),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(
-                    text = stringResource(R.string.settings_dashboard_sort_empty_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-            Switch(
-                checked = enabled,
-                onCheckedChange = onEnabledChange,
-            )
-        }
+        SwitchRow(
+            title = stringResource(R.string.settings_dashboard_sort_empty_title),
+            body = stringResource(R.string.settings_dashboard_sort_empty_body),
+            checked = enabled,
+            onCheckedChange = onEnabledChange,
+            icon = Icons.Outlined.Dashboard,
+            titleStyle = MaterialTheme.typography.titleSmall,
+            contentPadding = PaddingValues(LayoutMetrics.cardPadding),
+        )
     }
 }
 
@@ -450,37 +376,15 @@ internal fun MindfulnessIntegrationCard(
     OpenVitalsCard(
         modifier = modifier.fillMaxWidth(),
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.SelfImprovement,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
-            )
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = 12.dp)
-                    .weight(1f),
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_health_connect_mindfulness_title),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(
-                    text = stringResource(R.string.settings_health_connect_mindfulness_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-            Switch(
-                checked = enabled,
-                onCheckedChange = onEnabledChange,
-            )
-        }
+        SwitchRow(
+            title = stringResource(R.string.settings_health_connect_mindfulness_title),
+            body = stringResource(R.string.settings_health_connect_mindfulness_body),
+            checked = enabled,
+            onCheckedChange = onEnabledChange,
+            icon = Icons.Outlined.SelfImprovement,
+            titleStyle = MaterialTheme.typography.titleSmall,
+            contentPadding = PaddingValues(LayoutMetrics.cardPadding),
+        )
     }
 }
 
@@ -531,31 +435,20 @@ internal fun ThemeModeCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-            ) {
-                AppThemeMode.entries.forEachIndexed { index, mode ->
-                    SegmentedButton(
-                        selected = selected == mode,
-                        onClick = { onSelect(mode) },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = AppThemeMode.entries.size,
-                        ),
-                        label = {
-                            Text(
-                                when (mode) {
-                                    AppThemeMode.SYSTEM -> stringResource(R.string.settings_theme_system)
-                                    AppThemeMode.LIGHT -> stringResource(R.string.settings_theme_light)
-                                    AppThemeMode.DARK -> stringResource(R.string.settings_theme_dark)
-                                    AppThemeMode.AMOLED -> stringResource(R.string.settings_theme_amoled)
-                                }
-                            )
-                        },
-                    )
-                }
+            SegmentedChoice(
+                options = AppThemeMode.entries,
+                selected = selected,
+                onSelect = onSelect,
+                modifier = Modifier.padding(top = Spacing.md),
+            ) { mode ->
+                stringResource(
+                    when (mode) {
+                        AppThemeMode.SYSTEM -> R.string.settings_theme_system
+                        AppThemeMode.LIGHT -> R.string.settings_theme_light
+                        AppThemeMode.DARK -> R.string.settings_theme_dark
+                        AppThemeMode.AMOLED -> R.string.settings_theme_amoled
+                    },
+                )
             }
             SettingsSwitchRow(
                 title = stringResource(R.string.settings_dynamic_color_title),
@@ -682,37 +575,20 @@ internal fun HomeWidgetRefreshCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-            ) {
-                HomeWidgetRefreshInterval.entries.forEachIndexed { index, interval ->
-                    SegmentedButton(
-                        selected = selected == interval,
-                        onClick = { onSelect(interval) },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = HomeWidgetRefreshInterval.entries.size,
-                        ),
-                        label = {
-                            Text(
-                                text = stringResource(
-                                    when (interval) {
-                                        HomeWidgetRefreshInterval.EVERY_15_MINUTES ->
-                                            R.string.settings_home_widget_refresh_15m
-                                        HomeWidgetRefreshInterval.EVERY_30_MINUTES ->
-                                            R.string.settings_home_widget_refresh_30m
-                                        HomeWidgetRefreshInterval.HOURLY ->
-                                            R.string.settings_home_widget_refresh_1h
-                                        HomeWidgetRefreshInterval.EVERY_2_HOURS ->
-                                            R.string.settings_home_widget_refresh_2h
-                                    },
-                                ),
-                            )
-                        },
-                    )
-                }
+            SegmentedChoice(
+                options = HomeWidgetRefreshInterval.entries,
+                selected = selected,
+                onSelect = onSelect,
+                modifier = Modifier.padding(top = Spacing.sm),
+            ) { interval ->
+                stringResource(
+                    when (interval) {
+                        HomeWidgetRefreshInterval.EVERY_15_MINUTES -> R.string.settings_home_widget_refresh_15m
+                        HomeWidgetRefreshInterval.EVERY_30_MINUTES -> R.string.settings_home_widget_refresh_30m
+                        HomeWidgetRefreshInterval.HOURLY -> R.string.settings_home_widget_refresh_1h
+                        HomeWidgetRefreshInterval.EVERY_2_HOURS -> R.string.settings_home_widget_refresh_2h
+                    },
+                )
             }
         }
     }
@@ -736,33 +612,18 @@ internal fun ActivityWeekModeCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-            ) {
-                ActivityWeekMode.entries.forEachIndexed { index, mode ->
-                    SegmentedButton(
-                        selected = selected == mode,
-                        onClick = { onSelect(mode) },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = ActivityWeekMode.entries.size,
-                        ),
-                        label = {
-                            Text(
-                                when (mode) {
-                                    ActivityWeekMode.MONDAY_TO_SUNDAY -> {
-                                        stringResource(R.string.settings_activity_week_monday_to_sunday)
-                                    }
-                                    ActivityWeekMode.LAST_7_DAYS -> {
-                                        stringResource(R.string.settings_activity_week_last_7_days)
-                                    }
-                                }
-                            )
-                        },
-                    )
-                }
+            SegmentedChoice(
+                options = ActivityWeekMode.entries,
+                selected = selected,
+                onSelect = onSelect,
+                modifier = Modifier.padding(top = Spacing.md),
+            ) { mode ->
+                stringResource(
+                    when (mode) {
+                        ActivityWeekMode.MONDAY_TO_SUNDAY -> R.string.settings_activity_week_monday_to_sunday
+                        ActivityWeekMode.LAST_7_DAYS -> R.string.settings_activity_week_last_7_days
+                    },
+                )
             }
         }
     }
@@ -1014,28 +875,17 @@ private fun OfflineMapRenderFormatSelector(
             text = stringResource(R.string.settings_offline_maps_render_format_title),
             style = MaterialTheme.typography.bodyMedium,
         )
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            OfflineMapPackFormat.entries.forEachIndexed { index, format ->
-                val packCount = mapPacks.count { it.format == format }
-                SegmentedButton(
-                    selected = activeFormat == format,
-                    enabled = packCount > 0,
-                    onClick = { onSelect(format) },
-                    shape = SegmentedButtonDefaults.itemShape(
-                        index = index,
-                        count = OfflineMapPackFormat.entries.size,
-                    ),
-                    label = {
-                        Text(
-                            stringResource(
-                                R.string.settings_offline_maps_render_format_option,
-                                stringResource(format.settingsLabelRes),
-                                packCount,
-                            ),
-                        )
-                    },
-                )
-            }
+        SegmentedChoice(
+            options = OfflineMapPackFormat.entries,
+            selected = activeFormat,
+            onSelect = onSelect,
+            isEnabled = { format -> mapPacks.any { it.format == format } },
+        ) { format ->
+            stringResource(
+                R.string.settings_offline_maps_render_format_option,
+                format?.let { stringResource(it.settingsLabelRes) }.orEmpty(),
+                mapPacks.count { it.format == format },
+            )
         }
         Text(
             text = stringResource(R.string.settings_offline_maps_render_format_body),
@@ -1101,25 +951,7 @@ internal fun SettingsSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            modifier = Modifier.padding(start = 12.dp),
-        )
-    }
+    SwitchRow(title = title, body = body, checked = checked, onCheckedChange = onCheckedChange, modifier = modifier)
 }
 
 @Composable
@@ -1272,23 +1104,12 @@ internal fun ActivitySplitDistanceCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-            ) {
-                presets.forEachIndexed { index, presetMeters ->
-                    SegmentedButton(
-                        selected = selectedPreset == presetMeters,
-                        onClick = { onSelect(presetMeters) },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = presets.size,
-                        ),
-                        label = { Text(splitDistanceLabel(unitFormatter, presetMeters)) },
-                    )
-                }
-            }
+            SegmentedChoice(
+                options = presets,
+                selected = selectedPreset,
+                onSelect = onSelect,
+                modifier = Modifier.padding(top = Spacing.md),
+            ) { presetMeters -> splitDistanceLabel(unitFormatter, presetMeters) }
         }
     }
 }
@@ -1312,30 +1133,19 @@ internal fun UnitSystemCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-            ) {
-                UnitSystemPreference.entries.forEachIndexed { index, preference ->
-                    SegmentedButton(
-                        selected = selected == preference,
-                        onClick = { onSelect(preference) },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = UnitSystemPreference.entries.size,
-                        ),
-                        label = {
-                            Text(
-                                when (preference) {
-                                    UnitSystemPreference.SYSTEM -> stringResource(R.string.settings_unit_system)
-                                    UnitSystemPreference.METRIC -> stringResource(R.string.settings_unit_metric)
-                                    UnitSystemPreference.IMPERIAL -> stringResource(R.string.settings_unit_imperial)
-                                }
-                            )
-                        },
-                    )
-                }
+            SegmentedChoice(
+                options = UnitSystemPreference.entries,
+                selected = selected,
+                onSelect = onSelect,
+                modifier = Modifier.padding(top = Spacing.md),
+            ) { preference ->
+                stringResource(
+                    when (preference) {
+                        UnitSystemPreference.SYSTEM -> R.string.settings_unit_system
+                        UnitSystemPreference.METRIC -> R.string.settings_unit_metric
+                        UnitSystemPreference.IMPERIAL -> R.string.settings_unit_imperial
+                    },
+                )
             }
             if (selected == UnitSystemPreference.SYSTEM) {
                 Text(
@@ -1405,14 +1215,16 @@ private fun UnitOverrideRow(
         R.string.settings_unit_override_default,
         quantity.unitLabel(baseUnitSystem),
     )
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    // The picker takes the width it needs; when that leaves the name too little, it goes underneath.
+    FlowRow(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth(),
     ) {
         Text(
             text = stringResource(quantity.labelRes()),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.padding(end = Spacing.md),
         )
         Box {
             OpenVitalsOutlinedButton(onClick = { expanded = true }) {
@@ -1485,7 +1297,7 @@ private fun UnitQuantity.unitLabel(system: UnitSystem): String {
         UnitQuantity.ELEVATION -> if (imperial) "ft" else "m"
         UnitQuantity.WEIGHT -> if (imperial) "lb" else "kg"
         UnitQuantity.HEIGHT -> if (imperial) "ft/in" else "cm"
-        UnitQuantity.TEMPERATURE -> if (imperial) "deg F" else "deg C"
+        UnitQuantity.TEMPERATURE -> if (imperial) "°F" else "°C"
         UnitQuantity.HYDRATION -> if (imperial) "fl oz" else "L"
         UnitQuantity.BLOOD_GLUCOSE -> if (imperial) "mg/dL" else "mmol/L"
     }
@@ -1657,21 +1469,19 @@ internal fun AppleHealthImportCard(
                     importAnalysis.categorySummaries.forEach { summary ->
                         val checked = summary.category in selectedCategories
                         Row(
-                            verticalAlignment = Alignment.Top,
-                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .toggleable(
+                                    value = checked,
+                                    enabled = !isBusy,
+                                    role = Role.Checkbox,
+                                    onValueChange = { selected -> onToggleCategory(summary.category, selected) },
+                                ),
                         ) {
-                            Checkbox(
-                                checked = checked,
-                                onCheckedChange = { selected ->
-                                    onToggleCategory(summary.category, selected)
-                                },
-                                enabled = !isBusy,
-                            )
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(top = 10.dp),
-                            ) {
+                            Checkbox(checked = checked, onCheckedChange = null, enabled = !isBusy)
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = stringResource(summary.category.titleRes),
                                     style = MaterialTheme.typography.bodyMedium,
@@ -1683,14 +1493,16 @@ internal fun AppleHealthImportCard(
                                 )
                                 Text(
                                     text = if (summary.routeSessions > 0) {
-                                        stringResource(
-                                            R.string.settings_apple_health_import_category_count_routes,
+                                        pluralStringResource(
+                                            R.plurals.settings_apple_health_import_category_count_routes,
+                                            summary.convertedRecords,
                                             summary.convertedRecords,
                                             summary.routeSessions,
                                         )
                                     } else {
-                                        stringResource(
-                                            R.string.settings_apple_health_import_category_count,
+                                        pluralStringResource(
+                                            R.plurals.records_count,
+                                            summary.convertedRecords,
                                             summary.convertedRecords,
                                         )
                                     },
@@ -2449,29 +2261,14 @@ internal fun HealthConnectSettingsCard(
 ) {
     OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.settings_health_connect_sync_title),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        text = stringResource(R.string.settings_health_connect_sync_body),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-                Switch(
-                    checked = syncEnabled,
-                    onCheckedChange = onSyncEnabledChange,
-                    enabled = availability == HealthConnectAvailability.AVAILABLE,
-                )
-            }
+            SwitchRow(
+                title = stringResource(R.string.settings_health_connect_sync_title),
+                body = stringResource(R.string.settings_health_connect_sync_body),
+                checked = syncEnabled,
+                onCheckedChange = onSyncEnabledChange,
+                enabled = availability == HealthConnectAvailability.AVAILABLE,
+                titleStyle = MaterialTheme.typography.titleSmall,
+            )
             OpenVitalsOutlinedButton(
                 onClick = onManageAccess,
                 enabled = availability == HealthConnectAvailability.AVAILABLE,

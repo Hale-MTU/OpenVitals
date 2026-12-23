@@ -19,6 +19,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 /** Symptom counts by phase. Descriptive only; the copy says so. */
 @Composable
@@ -85,7 +86,7 @@ private fun PatternRow(pattern: SymptomPattern) {
                     pattern.phaseBreakdown[phase] ?: 0,
                 ),
                 style = MaterialTheme.typography.labelSmall,
-                color = cyclePhaseColor(phase),
+                color = accentTextColor(cyclePhaseColor(phase)),
             )
         }
     }

@@ -110,7 +110,6 @@ class PeriodChartGoldenTest {
             period = period,
             accentColor = SleepColor,
             // Sleep's own alpha, not the 0.85 default.
-            accentAlpha = 0.75f,
             summaryValue = summary,
             dateTimeFormatterProvider = DateTimeFormatterProvider(),
             yearAggregation = yearAggregation,

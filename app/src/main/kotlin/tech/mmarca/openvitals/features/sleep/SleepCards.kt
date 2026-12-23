@@ -36,6 +36,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.SourceChip
 import tech.mmarca.openvitals.ui.theme.SleepColor
 import tech.mmarca.openvitals.ui.theme.Spacing
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -134,7 +135,7 @@ private fun SleepSessionTimelineCardContent(
                         unitFormatter.duration(session.endTime.toEpochMilli() - session.startTime.toEpochMilli())
                     } ${stringResource(R.string.sleep_time_in_bed).lowercase()}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             SourceChip(source = session.source)
@@ -233,7 +234,7 @@ internal fun SleepSessionItem(
                         style = MaterialTheme.typography.titleSmall,
                     )
                     Text(
-                        text = "${timeFormatter.format(start)} - ${timeFormatter.format(end)}",
+                        text = "${timeFormatter.format(start)} – ${timeFormatter.format(end)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -242,7 +243,7 @@ internal fun SleepSessionItem(
                     Text(
                         text = unitFormatter.duration(session.durationMs),
                         style = MaterialTheme.typography.titleMedium,
-                        color = SleepColor,
+                        color = accentTextColor(SleepColor),
                     )
                     SourceChip(source = session.source)
                 }
@@ -323,7 +324,7 @@ internal fun SleepSummaryCard(
                 color = SleepColor,
             )
             Text(
-                text = "${formatDateTime(start, dateTimeFormatterProvider)} - ${formatDateTime(end, dateTimeFormatterProvider)}",
+                text = "${formatDateTime(start, dateTimeFormatterProvider)} – ${formatDateTime(end, dateTimeFormatterProvider)}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -447,9 +448,9 @@ private fun formatTimeRange(
     dateTimeFormatterProvider: DateTimeFormatterProvider,
 ): String =
     if (start.toLocalDate() == end.toLocalDate()) {
-        "${dateTimeFormatterProvider.shortTime().format(start)} - ${dateTimeFormatterProvider.shortTime().format(end)}"
+        "${dateTimeFormatterProvider.shortTime().format(start)} – ${dateTimeFormatterProvider.shortTime().format(end)}"
     } else {
-        "${formatDateTime(start, dateTimeFormatterProvider)} - ${formatDateTime(end, dateTimeFormatterProvider)}"
+        "${formatDateTime(start, dateTimeFormatterProvider)} – ${formatDateTime(end, dateTimeFormatterProvider)}"
     }
 
 @Composable

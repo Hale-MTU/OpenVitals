@@ -92,6 +92,6 @@ fun localizedPeriodSubtitle(range: TimeRange, period: DatePeriod): String {
         TimeRange.DAY -> dateFormatter.format(period.start)
         TimeRange.WEEK,
         TimeRange.MONTH,
-        TimeRange.YEAR -> "${dateFormatter.format(period.start)} - ${dateFormatter.format(period.end)}"
+        TimeRange.YEAR -> "${dateFormatter.format(period.start)} – ${dateFormatter.format(period.end)}"
     }
 }

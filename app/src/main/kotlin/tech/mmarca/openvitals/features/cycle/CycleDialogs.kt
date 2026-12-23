@@ -2,8 +2,6 @@ package tech.mmarca.openvitals.features.cycle
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -15,9 +13,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -26,10 +22,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -37,6 +31,8 @@ import tech.mmarca.healthcalculations.cycle.CycleExclusionReason
 import tech.mmarca.healthcalculations.cycle.LongitudinalCycleItem
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
+import tech.mmarca.openvitals.ui.components.RadioRow
+import tech.mmarca.openvitals.ui.components.SwitchRow
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
 
@@ -64,32 +60,20 @@ internal fun CycleExclusionDialog(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(text = stringResource(R.string.cycle_exclusion_switch), style = MaterialTheme.typography.bodyMedium)
-                    Switch(checked = excluded, onCheckedChange = { excluded = it })
-                }
+                SwitchRow(
+                    title = stringResource(R.string.cycle_exclusion_switch),
+                    checked = excluded,
+                    onCheckedChange = { excluded = it },
+                )
                 if (excluded) {
                     Text(text = stringResource(R.string.cycle_exclusion_reason_label), style = MaterialTheme.typography.titleSmall)
                     Column(modifier = Modifier.selectableGroup()) {
                         CycleExclusionReason.entries.forEach { option ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .selectable(selected = reason == option, role = Role.RadioButton, onClick = { reason = option })
-                                    .padding(vertical = Spacing.xs),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                RadioButton(selected = reason == option, onClick = null)
-                                Text(
-                                    text = stringResource(exclusionReasonLabelRes(option)),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.padding(start = Spacing.sm),
-                                )
-                            }
+                            RadioRow(
+                                title = stringResource(exclusionReasonLabelRes(option)),
+                                selected = reason == option,
+                                onSelect = { reason = option },
+                            )
                         }
                     }
                 }

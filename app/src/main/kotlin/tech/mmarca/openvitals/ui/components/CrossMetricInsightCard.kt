@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,6 +31,7 @@ import tech.mmarca.healthcalculations.insights.CrossMetricInsight
 import tech.mmarca.healthcalculations.insights.CrossMetricStrength
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import tech.mmarca.openvitals.core.presentation.MinusSign
 
 @Composable
 fun CrossMetricInsightCard(
@@ -119,7 +121,7 @@ fun CrossMetricInsightCard(
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = stringResource(R.string.cross_metric_paired_days, insight.pairedDays),
+                text = pluralStringResource(R.plurals.cross_metric_paired_days, insight.pairedDays, insight.pairedDays),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -130,6 +132,6 @@ fun CrossMetricInsightCard(
 private fun signedPercent(value: Int): String =
     when {
         value > 0 -> "+${abs(value)}%"
-        value < 0 -> "-${abs(value)}%"
+        value < 0 -> "$MinusSign${abs(value)}%"
         else -> "0%"
     }

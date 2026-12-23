@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,7 +41,6 @@ import tech.mmarca.openvitals.ui.components.DataConfidenceCard
 import tech.mmarca.openvitals.ui.components.InsightStat
 import tech.mmarca.openvitals.ui.components.InsightStatGrid
 import tech.mmarca.openvitals.ui.components.MetricCard
-import tech.mmarca.openvitals.ui.components.MetricCardPlaceholder
 import tech.mmarca.openvitals.ui.components.MetricDetailScaffold
 import tech.mmarca.openvitals.ui.components.PaginatedEntryList
 import tech.mmarca.openvitals.ui.components.SectionHeader
@@ -341,7 +341,7 @@ internal fun LazyListScope.weightContent(
 ) {
     if (state.weightEntries.isNotEmpty()) {
         val metricData = state.metricDataFor(BodyMetric.WEIGHT, unitFormatter)
-        val values = state.weightEntries.map { it.weightKg }
+        val statistics = bodyPeriodStatistics(state.weightEntries, { it.time }, { it.weightKg })
         val latest = state.weightEntries.maxByOrNull { it.time }?.let { unitFormatter.weight(it.weightKg) }
             ?: unitFormatter.weight(0.0)
         val previousLatestKg = state.previousWeightEntries.maxByOrNull { it.time }?.weightKg
@@ -403,28 +403,20 @@ internal fun LazyListScope.weightContent(
                         accentColor = WeightColor,
                     )
                 },
-                statistics = {
-                    BodyNumericStatisticsContent(
-                        latest = latest,
-                        average = unitFormatter.weight(values.average()),
-                        low = unitFormatter.weight(values.minOrNull() ?: 0.0),
-                        high = unitFormatter.weight(values.maxOrNull() ?: 0.0),
-                        readings = state.weightEntries.size,
-                        comparison = previousLatestKg?.let {
-                            periodComparison(
-                                currentValue = state.weightEntries.maxByOrNull { entry -> entry.time }?.weightKg ?: 0.0,
-                                previousValue = it,
-                            )
-                        },
-                        selectedRange = state.selectedRange,
-                        comparisonValueFormatter = { unitFormatter.weight(it) },
-                        icon = Icons.Outlined.MonitorWeight,
-                        accentColor = WeightColor,
-                        unitFormatter = unitFormatter,
-                        period = period,
-                        baselineCurrentValue = state.weightEntries.maxByOrNull { entry -> entry.time }?.weightKg ?: 0.0,
-                        baselineValues = state.baselineWeightEntries.map { it.weightBaselineValue() },
-                    )
+                statistics = statistics?.let { stats ->
+                    {
+                        BodyNumericStatisticsContent(
+                            statistics = stats,
+                            previousLatest = previousLatestKg,
+                            selectedRange = state.selectedRange,
+                            format = unitFormatter::weight,
+                            icon = Icons.Outlined.MonitorWeight,
+                            accentColor = WeightColor,
+                            unitFormatter = unitFormatter,
+                            period = period,
+                            baselineValues = state.baselineWeightEntries.map { it.weightBaselineValue() },
+                        )
+                    }
                 },
                 entries = {
                     PaginatedEntryList(
@@ -466,7 +458,8 @@ internal fun LazyListScope.bodyFatContent(
     val latest = state.summary.latestBodyFatPercent
     if (latest != null) {
         val metricData = state.metricDataFor(BodyMetric.BODY_FAT, unitFormatter)
-        val values = state.bodyFatEntries.map { it.percent }
+        // The headline falls back to an older reading; the statistics are the period's own.
+        val statistics = bodyPeriodStatistics(state.bodyFatEntries, { it.time }, { it.percent })
         val previousLatestPercent = state.previousBodyFatEntries.maxByOrNull { it.time }?.percent
         renderBodyMetricOrderedContent(
             BodyMetricOrderedContentSpec(
@@ -480,7 +473,7 @@ internal fun LazyListScope.bodyFatContent(
                         title = stringResource(R.string.metric_body_fat),
                         value = value.value,
                         unit = value.unit,
-                        icon = Icons.Outlined.MonitorWeight,
+                        icon = Icons.Outlined.FitnessCenter,
                         accentColor = BodyFatColor,
                         modifier = metricModifier(),
                     )
@@ -535,29 +528,20 @@ internal fun LazyListScope.bodyFatContent(
                         accentColor = BodyFatColor,
                     )
                 },
-                statistics = {
-                    BodyNumericStatisticsContent(
-                        latest = state.bodyFatEntries.maxByOrNull { it.time }?.let { unitFormatter.percent(it.percent) }
-                            ?: unitFormatter.percent(0.0),
-                        average = unitFormatter.percent(values.average()),
-                        low = unitFormatter.percent(values.minOrNull() ?: 0.0),
-                        high = unitFormatter.percent(values.maxOrNull() ?: 0.0),
-                        readings = state.bodyFatEntries.size,
-                        comparison = previousLatestPercent?.let {
-                            periodComparison(
-                                currentValue = state.bodyFatEntries.maxByOrNull { entry -> entry.time }?.percent ?: 0.0,
-                                previousValue = it,
-                            )
-                        },
-                        selectedRange = state.selectedRange,
-                        comparisonValueFormatter = { unitFormatter.percent(it) },
-                        icon = Icons.Outlined.MonitorWeight,
-                        accentColor = BodyFatColor,
-                        unitFormatter = unitFormatter,
-                        period = period,
-                        baselineCurrentValue = state.bodyFatEntries.maxByOrNull { entry -> entry.time }?.percent ?: 0.0,
-                        baselineValues = state.baselineBodyFatEntries.map { it.bodyFatBaselineValue() },
-                    )
+                statistics = statistics?.let { stats ->
+                    {
+                        BodyNumericStatisticsContent(
+                            statistics = stats,
+                            previousLatest = previousLatestPercent,
+                            selectedRange = state.selectedRange,
+                            format = unitFormatter::percent,
+                            icon = Icons.Outlined.FitnessCenter,
+                            accentColor = BodyFatColor,
+                            unitFormatter = unitFormatter,
+                            period = period,
+                            baselineValues = state.baselineBodyFatEntries.map { it.bodyFatBaselineValue() },
+                        )
+                    }
                 },
                 entries = {
                     PaginatedEntryList(
@@ -589,7 +573,7 @@ internal fun LazyListScope.bodyFatContent(
     } else if (!state.isLoading) {
         noBodyMetricData(
             titleRes = R.string.metric_body_fat,
-            icon = Icons.Outlined.MonitorWeight,
+            icon = Icons.Outlined.FitnessCenter,
             accentColor = BodyFatColor,
         )
     }
@@ -637,22 +621,29 @@ internal fun LazyListScope.singleBodyMetricContent(
                 periodChart = periodChart,
                 selectedDayEntries = selectedDayEntries,
                 dataConfidence = dataConfidence,
-                statistics = {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        SingleBodyMetricStatisticsContent(
-                            value = value,
-                            comparison = comparison,
-                            comparisonValueFormatter = comparisonValueFormatter,
-                            icon = icon,
-                            accentColor = accentColor,
-                            unitFormatter = unitFormatter,
-                            selectedRange = selectedRange,
-                            period = period,
-                            baselineCurrentValue = baselineCurrentValue,
-                            baselineValues = baselineValues,
-                            readings = entryCount,
-                        )
-                        extraStatistics?.invoke()
+                // Without a reading in the period only the context of the older one is left.
+                statistics = if (entryCount == 0 && extraStatistics == null) {
+                    null
+                } else {
+                    {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            if (entryCount > 0) {
+                                SingleBodyMetricStatisticsContent(
+                                    value = value,
+                                    comparison = comparison,
+                                    comparisonValueFormatter = comparisonValueFormatter,
+                                    icon = icon,
+                                    accentColor = accentColor,
+                                    unitFormatter = unitFormatter,
+                                    selectedRange = selectedRange,
+                                    period = period,
+                                    baselineCurrentValue = baselineCurrentValue,
+                                    baselineValues = baselineValues,
+                                    readings = entryCount,
+                                )
+                            }
+                            extraStatistics?.invoke()
+                        }
                     }
                 },
                 entries = entries,

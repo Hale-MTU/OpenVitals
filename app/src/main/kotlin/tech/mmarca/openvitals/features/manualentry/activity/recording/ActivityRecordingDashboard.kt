@@ -130,6 +130,7 @@ import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.domain.preferences.isDarkTheme
 import tech.mmarca.openvitals.ui.components.AutoResizeText
 import tech.mmarca.openvitals.ui.theme.ActivityRecordingTheme
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 import tech.mmarca.openvitals.ui.theme.activityRecordingAccentColor
 import tech.mmarca.openvitals.ui.theme.recordingOutdoorAccentForAppTheme
 import tech.mmarca.openvitals.ui.components.OpenVitalsButton
@@ -751,7 +752,7 @@ internal fun RecordingDashboardTileContent(
             AutoResizeText(
                 text = stat.label.uppercase(),
                 style = labelStyle,
-                color = activityRecordingAccentColor(),
+                color = accentTextColor(activityRecordingAccentColor()),
                 maxLines = 1,
             )
         }

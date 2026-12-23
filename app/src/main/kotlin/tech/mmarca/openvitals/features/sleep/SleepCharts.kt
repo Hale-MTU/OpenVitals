@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,6 +33,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.R
 import tech.mmarca.healthcalculations.insights.SleepScoreConfidence
@@ -41,11 +43,14 @@ import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.DisplayValue
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.ui.components.AutoResizeText
+import tech.mmarca.openvitals.ui.components.AxisLabelRow
 import tech.mmarca.openvitals.ui.components.MetricSparklineChart
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.SectionHeader
+import tech.mmarca.openvitals.ui.components.isLargeText
 import tech.mmarca.openvitals.ui.components.localizedPeriodTitle
 import tech.mmarca.openvitals.ui.theme.SleepColor
+import tech.mmarca.openvitals.ui.theme.Spacing
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.TextStyle
@@ -146,36 +151,30 @@ private fun SleepOverviewTopCards(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        SleepOverviewPair { cardModifier ->
             SleepOverviewTopCard(
                 title = stringResource(R.string.recovery_sleep_score),
                 value = sleepScoreOrNoData(summary, unitFormatter),
                 subtitle = sleepScoreConfidenceLabel(summary.sleepScoreConfidence),
                 icon = Icons.Outlined.DarkMode,
                 onClick = onOpenSleepScore,
-                modifier = Modifier.weight(1f),
+                modifier = cardModifier,
             )
             SleepOverviewTopCard(
                 title = stringResource(R.string.recovery_sleep_duration),
                 value = durationOrNoData(summary.sleepDurationMs, unitFormatter),
                 subtitle = sleepOverviewAverageSubtitle(selectedRange, period),
                 icon = Icons.Outlined.Bed,
-                modifier = Modifier.weight(1f),
+                modifier = cardModifier,
             )
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        SleepOverviewPair { cardModifier ->
             SleepOverviewTopCard(
                 title = stringResource(R.string.sleep_time_in_bed),
                 value = durationOrNoData(summary.timeInBedMs, unitFormatter),
                 subtitle = sleepOverviewAverageSubtitle(selectedRange, period),
                 icon = Icons.Outlined.Hotel,
-                modifier = Modifier.weight(1f),
+                modifier = cardModifier,
             )
             SleepOverviewTopCard(
                 title = stringResource(R.string.sleep_stage_awake),
@@ -186,11 +185,31 @@ private fun SleepOverviewTopCards(
                 },
                 subtitle = sleepOverviewAverageSubtitle(selectedRange, period),
                 icon = Icons.Outlined.WbSunny,
-                modifier = Modifier.weight(1f),
+                modifier = cardModifier,
             )
         }
     }
 }
+
+/** Two cards side by side, or one above the other when the text is too large to share the width. */
+@Composable
+private fun SleepOverviewPair(cards: @Composable (Modifier) -> Unit) {
+    if (isLargeText()) {
+        cards(Modifier.fillMaxWidth())
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            cards(Modifier.weight(1f))
+        }
+    }
+}
+
+/** A set height keeps a row of cards even, but cuts text this large. */
+@Composable
+private fun Modifier.sleepCardHeight(height: Dp): Modifier =
+    if (isLargeText()) heightIn(min = height) else height(height)
 
 @Composable
 private fun SleepOverviewTopCard(
@@ -202,8 +221,7 @@ private fun SleepOverviewTopCard(
     onClick: (() -> Unit)? = null,
 ) {
     OpenVitalsCard(
-        modifier = modifier
-            .height(SleepOverviewTopCardHeight),
+        modifier = modifier.sleepCardHeight(SleepOverviewTopCardHeight),
         onClick = onClick,
     ) {
         Row(
@@ -280,45 +298,67 @@ private fun SleepOverviewMetricCard(
     OpenVitalsCard(
         modifier = modifier
             .fillMaxWidth()
-            .height(SleepOverviewMetricCardHeight),
+            .heightIn(min = SleepOverviewMetricCardHeight),
         onClick = onClick,
     ) {
+        if (isLargeText()) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md),
+            ) {
+                SleepOverviewMetricText(title, value, subtitle, icon, valueEmphasis)
+                chartContent?.invoke()
+            }
+            return@OpenVitalsCard
+        }
         Row(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = SleepColor,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    AutoResizeText(
-                        text = title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                    )
-                }
-                Spacer(Modifier.height(12.dp))
-                SleepOverviewValue(
-                    value = value,
-                    emphasis = valueEmphasis,
-                )
-                AutoResizeText(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                )
-            }
+            SleepOverviewMetricText(title, value, subtitle, icon, valueEmphasis, Modifier.weight(1f))
             chartContent?.invoke()
         }
+    }
+}
+
+@Composable
+private fun SleepOverviewMetricText(
+    title: String,
+    value: DisplayValue,
+    subtitle: String,
+    icon: ImageVector,
+    valueEmphasis: SleepOverviewValueEmphasis,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = SleepColor,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            AutoResizeText(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        SleepOverviewValue(
+            value = value,
+            emphasis = valueEmphasis,
+        )
+        AutoResizeText(
+            text = subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
     }
 }
 
@@ -344,18 +384,11 @@ private fun SleepOverviewSparkline(
             contentDescription = plotSemanticSummary(title, values, valueFormatter),
         )
         Spacer(Modifier.height(6.dp))
-        Row(
+        AxisLabelRow(
+            labels = labelDates.map { date -> sleepOverviewSparklineLabel(date, selectedRange, locale) },
             modifier = Modifier.width(SleepOverviewChartWidth),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            labelDates.forEach { date ->
-                Text(
-                    text = sleepOverviewSparklineLabel(date, selectedRange, locale),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+            style = MaterialTheme.typography.labelMedium,
+        )
     }
 }
 
@@ -421,7 +454,7 @@ private fun sleepScheduleOrNoData(
     val formatter = dateTimeFormatterProvider.shortTime()
     val start = LocalTime.of(schedule.startMinute / 60, schedule.startMinute % 60)
     val end = LocalTime.of(schedule.endMinute / 60, schedule.endMinute % 60)
-    return DisplayValue("${formatter.format(start)} - ${formatter.format(end)}", "")
+    return DisplayValue("${formatter.format(start)} – ${formatter.format(end)}", "")
 }
 
 @Composable

@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -128,7 +128,7 @@ private fun GoalFields(kind: RecordingGoalKind, goal: RecordingGoal, onStep: (in
                 // A kind's only number goes by the kind's name to a screen reader.
                 val name = label ?: kindName(kind)
                 StepButton(
-                    icon = Icons.Default.Remove,
+                    icon = Icons.Outlined.Remove,
                     description = stringResource(R.string.cd_decrease_setting, name),
                     enabled = values[index] > field.min,
                     onStep = { onStep(index, -1) },
@@ -145,7 +145,7 @@ private fun GoalFields(kind: RecordingGoalKind, goal: RecordingGoal, onStep: (in
                     )
                 }
                 StepButton(
-                    icon = Icons.Default.Add,
+                    icon = Icons.Outlined.Add,
                     description = stringResource(R.string.cd_increase_setting, name),
                     enabled = values[index] < field.max,
                     onStep = { onStep(index, 1) },

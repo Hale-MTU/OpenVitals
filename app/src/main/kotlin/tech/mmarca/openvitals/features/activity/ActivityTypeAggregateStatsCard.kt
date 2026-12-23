@@ -31,6 +31,7 @@ import tech.mmarca.openvitals.ui.components.AutoResizeText
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.theme.WorkoutColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 @Composable
 internal fun ActivityTypeAggregateStatsCard(
@@ -122,7 +123,7 @@ private fun ActivityTypeAggregateRow(
                 text = "${(timeShare * 100).toInt()}%",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = WorkoutColor,
+                color = accentTextColor(WorkoutColor),
             )
         }
         aggregate.speedTrendPercent?.takeIf { kotlin.math.abs(it) >= 1.0 }?.let { trend ->
@@ -132,7 +133,7 @@ private fun ActivityTypeAggregateRow(
                     kotlin.math.abs(trend).toInt(),
                 ),
                 style = MaterialTheme.typography.bodySmall,
-                color = if (trend > 0) WorkoutColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (trend > 0) accentTextColor(WorkoutColor) else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         androidx.compose.material3.LinearProgressIndicator(

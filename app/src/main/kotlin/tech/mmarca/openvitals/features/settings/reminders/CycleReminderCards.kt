@@ -2,28 +2,23 @@ package tech.mmarca.openvitals.features.settings.reminders
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import java.time.LocalTime
 import tech.mmarca.healthcalculations.model.CycleReminderConfig
 import tech.mmarca.healthcalculations.model.CycleReminderVisibility
@@ -36,6 +31,7 @@ import tech.mmarca.openvitals.features.settings.SettingsSwitchRow
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OptionDropdown
+import tech.mmarca.openvitals.ui.components.RadioRow
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
 
@@ -176,19 +172,12 @@ private fun CycleVisibilityChoice(config: CycleReminderConfig, editor: CycleRemi
                 CycleReminderVisibility.CUSTOM ->
                     R.string.cycle_reminders_visibility_custom to R.string.cycle_reminders_visibility_custom_body
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .selectable(selected = config.visibility == option, role = Role.RadioButton, onClick = { editor.setVisibility(option) })
-                    .padding(vertical = Spacing.xs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = config.visibility == option, onClick = null)
-                Column(modifier = Modifier.padding(start = Spacing.sm)) {
-                    Text(text = stringResource(title), style = MaterialTheme.typography.bodyMedium)
-                    Text(text = stringResource(body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            RadioRow(
+                title = stringResource(title),
+                body = stringResource(body),
+                selected = config.visibility == option,
+                onSelect = { editor.setVisibility(option) },
+            )
         }
     }
     if (config.visibility == CycleReminderVisibility.CUSTOM) {

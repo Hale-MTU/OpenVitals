@@ -24,6 +24,7 @@ import tech.mmarca.openvitals.core.presentation.BpBodyPositionLabels
 import tech.mmarca.openvitals.core.presentation.BpMeasurementLocationLabels
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.DisplayValue
+import tech.mmarca.openvitals.core.presentation.MinusSign
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.data.repository.report.ReportCancellation
 import tech.mmarca.openvitals.data.repository.report.ReportDataLoader
@@ -346,7 +347,7 @@ class ReportExportService @Inject constructor(
 
             override fun signedValue(metric: ReportMetric, delta: Double): String {
                 val formatted = displayValue(metric, kotlin.math.abs(delta))
-                return if (delta < 0) "-$formatted" else "+$formatted"
+                return if (delta < 0) "$MinusSign$formatted" else "+$formatted"
             }
 
             override fun percent(value: Double): String = unitFormatter.percent(value, 0).text
