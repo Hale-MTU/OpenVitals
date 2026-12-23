@@ -4435,6 +4435,17 @@
     <string name="workout_export_hide_ends">Nascondi l’inizio e la fine del percorso</string>
     <string name="workout_export_hide_ends_body">Esclude tutti i punti entro %1$d m dall’inizio e dalla fine del percorso. Il file contiene solo il resto dell’allenamento.</string>
     <string name="workout_export_choose_folder">Scegli cartella</string>
+    <string name="workout_auto_export_title">Esporta le nuove registrazioni</string>
+    <string name="workout_auto_export_body">Salva un file in una cartella a tua scelta ogni volta che salvi un allenamento registrato su questo telefono. I file non sono cifrati.</string>
+    <string name="workout_auto_export_format">Formato del file</string>
+    <string name="workout_auto_export_folder">Cartella: %1$s</string>
+    <string name="workout_auto_export_saved">L’ultima registrazione è stata esportata.</string>
+    <string name="workout_auto_export_no_route">L’ultima registrazione non è stata esportata: non è stato possibile leggere un percorso GPS.</string>
+    <string name="workout_auto_export_failed">Impossibile esportare l’ultima registrazione. Controlla la cartella, poi esporta l’allenamento dai suoi dettagli.</string>
+    <string name="workout_auto_export_in_background">L’ultima registrazione non è stata esportata: OpenVitals era in background e non poteva leggere i dati delle altre app. Esporta l’allenamento dai suoi dettagli.</string>
+    <string name="workout_auto_export_no_permission">L’ultima registrazione non è stata esportata: OpenVitals non può leggere gli allenamenti da Health Connect.</string>
+    <string name="workout_auto_export_not_read">L’ultima registrazione non è stata esportata: non è stato possibile leggere tutti i suoi dati da Health Connect. Esporta l’allenamento dai suoi dettagli.</string>
+    <string name="workout_auto_export_grant">OpenVitals deve poter leggere gli allenamenti da Health Connect, anche in background. Altrimenti una registrazione potrebbe non essere esportata.</string>
     <string name="workout_bulk_export_title">Esporta file di allenamento</string>
     <string name="workout_bulk_export_body">Seleziona gli allenamenti di questa vista o tutto lo storico disponibile. Il formato determina se i file contengono dati sanitari, percorsi GPS o entrambi. Scegli la cartella di destinazione.</string>
     <string name="workout_bulk_export_all">Tutto lo storico disponibile</string>

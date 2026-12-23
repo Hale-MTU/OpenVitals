@@ -63,6 +63,14 @@ Besides the session and its route, a GPS activity stores what other apps chart a
 
 Health Sync builds the activity it sends to Intervals.icu from these. With one distance record for the whole session and no speed, it put the whole distance in the first minute, so Intervals.icu showed a speed spike, then zero, and about one minute of moving time ([#444](https://github.com/Hale-MTU/OpenVitals/issues/444)). Activities saved before the fix keep the old records.
 
+### Exporting Each Recording
+
+**Settings > Activities > Export new recordings** writes a file each time a workout recorded on this phone is saved. It is off until a folder is picked; turning it off gives the folder access back and leaves the files where they are. The formats are those of the export in Activities, and `WorkoutAutoExportWorker` writes the file the same way, from the saved workout, through `ActivityWorkoutFitFile.write`. It does so right after the save: what a watch or another app syncs later is not in the file, and is in one exported from Activities then. Workouts typed in, imported, edited or recorded on a watch are not exported.
+
+The worker can run after the app was left. In the background Health Connect gives other apps' data only with the background-read grant, and says nothing when it leaves it out, so the worker checks `readsOtherAppsDataNow()` before and after it reads and writes no file without it. It also gives Health Connect the workout's own records first, since the totals are asked there, and writes no file while some still wait. The card asks for the grants that are missing.
+
+A format with the route skips a recording that has none. A failed export is not tried again: the card shows what came of the last one (no route, no permission, in the background, not read, or not written to the folder), and the workout can be exported from its details. The setting stays on this phone, out of the backup and of a transfer, since the folder access does.
+
 ## Repetition Activity
 
 Repetition-oriented flows support activities such as strength training, push-ups, pull-ups, rope skipping, treadmill steps, and similar workouts where counts, sets, or repetition stats matter more than a GPS route.

@@ -97,6 +97,8 @@ private fun LazyListScope.activitiesSettingsCards(
         )
     }
     item { SettingsCardSpacer() }
+    item { WorkoutAutoExportCard(modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter)) }
+    item { SettingsCardSpacer() }
     item {
         OfflineMapsCard(
             mapPacks = state.offlineMapPacks,

@@ -4453,6 +4453,17 @@
     <string name="workout_export_hide_ends">Hide the start and end of the route</string>
     <string name="workout_export_hide_ends_body">Leaves out every point within %1$d m of where the route starts and ends. The file covers only the rest of the workout.</string>
     <string name="workout_export_choose_folder">Choose folder</string>
+    <string name="workout_auto_export_title">Export new recordings</string>
+    <string name="workout_auto_export_body">Saves a file to a folder you choose each time you save a workout recorded on this phone. The files are not encrypted.</string>
+    <string name="workout_auto_export_format">File format</string>
+    <string name="workout_auto_export_folder">Folder: %1$s</string>
+    <string name="workout_auto_export_saved">The last recording was exported.</string>
+    <string name="workout_auto_export_no_route">The last recording was not exported: no GPS route could be read.</string>
+    <string name="workout_auto_export_failed">The last recording could not be exported. Check the folder, then export the workout from its details.</string>
+    <string name="workout_auto_export_in_background">The last recording was not exported: OpenVitals was in the background and could not read data from other apps. Export the workout from its details.</string>
+    <string name="workout_auto_export_no_permission">The last recording was not exported: OpenVitals may not read workouts from Health Connect.</string>
+    <string name="workout_auto_export_not_read">The last recording was not exported: not all of its data could be read from Health Connect. Export the workout from its details.</string>
+    <string name="workout_auto_export_grant">OpenVitals needs permission to read workouts from Health Connect, also in the background. Without it, a recording may not be exported.</string>
     <string name="workout_bulk_export_title">Export workout files</string>
     <string name="workout_bulk_export_body">Select workouts from this view or all available history. The selected format determines whether the files contain health data, GPS routes, or both. Files save to a folder you choose.</string>
     <string name="workout_bulk_export_all">All available workout history</string>

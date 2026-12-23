@@ -4487,6 +4487,17 @@
     <string name="workout_export_hide_ends">Скрыть начало и конец маршрута</string>
     <string name="workout_export_hide_ends_body">Исключает все точки в радиусе %1$d м от начала и конца маршрута. Файл содержит только остальную часть тренировки.</string>
     <string name="workout_export_choose_folder">Выбрать папку</string>
+    <string name="workout_auto_export_title">Экспортировать новые записи</string>
+    <string name="workout_auto_export_body">Сохраняет файл в выбранную папку каждый раз, когда вы сохраняете тренировку, записанную на этом телефоне. Файлы не шифруются.</string>
+    <string name="workout_auto_export_format">Формат файла</string>
+    <string name="workout_auto_export_folder">Папка: %1$s</string>
+    <string name="workout_auto_export_saved">Последняя запись экспортирована.</string>
+    <string name="workout_auto_export_no_route">Последняя запись не экспортирована: не удалось прочитать маршрут GPS.</string>
+    <string name="workout_auto_export_failed">Не удалось экспортировать последнюю запись. Проверьте папку и экспортируйте тренировку из её сведений.</string>
+    <string name="workout_auto_export_in_background">Последняя запись не экспортирована: приложение OpenVitals было в фоне и не могло прочитать данные других приложений. Экспортируйте тренировку из её сведений.</string>
+    <string name="workout_auto_export_no_permission">Последняя запись не экспортирована: у OpenVitals нет разрешения читать тренировки из Health Connect.</string>
+    <string name="workout_auto_export_not_read">Последняя запись не экспортирована: не удалось прочитать все её данные из Health Connect. Экспортируйте тренировку из её сведений.</string>
+    <string name="workout_auto_export_grant">OpenVitals нужно разрешение читать тренировки из Health Connect, в том числе в фоне. Без него запись может не экспортироваться.</string>
     <string name="workout_bulk_export_title">Экспорт файлов тренировок</string>
     <string name="workout_bulk_export_body">Выберите тренировки из этого списка или всю доступную историю. Формат определяет, будут ли в файлах сведения о здоровье, маршруты GPS или и то и другое. Выберите папку для сохранения.</string>
     <string name="workout_bulk_export_all">Вся доступная история тренировок</string>

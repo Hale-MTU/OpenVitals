@@ -4486,6 +4486,17 @@
     <string name="workout_export_hide_ends">Ukryj początek i koniec trasy</string>
     <string name="workout_export_hide_ends_body">Pomija wszystkie punkty w promieniu %1$d m od początku i końca trasy. Plik zawiera tylko pozostałą część treningu.</string>
     <string name="workout_export_choose_folder">Wybierz folder</string>
+    <string name="workout_auto_export_title">Eksportuj nowe nagrania</string>
+    <string name="workout_auto_export_body">Zapisuje plik w wybranym folderze za każdym razem, gdy zapisujesz trening nagrany na tym telefonie. Pliki nie są szyfrowane.</string>
+    <string name="workout_auto_export_format">Format pliku</string>
+    <string name="workout_auto_export_folder">Folder: %1$s</string>
+    <string name="workout_auto_export_saved">Ostatnie nagranie wyeksportowano.</string>
+    <string name="workout_auto_export_no_route">Ostatniego nagrania nie wyeksportowano: nie udało się odczytać trasy GPS.</string>
+    <string name="workout_auto_export_failed">Nie udało się wyeksportować ostatniego nagrania. Sprawdź folder, a potem wyeksportuj trening z jego szczegółów.</string>
+    <string name="workout_auto_export_in_background">Ostatniego nagrania nie wyeksportowano: aplikacja OpenVitals działała w tle i nie mogła odczytać danych innych aplikacji. Wyeksportuj trening z jego szczegółów.</string>
+    <string name="workout_auto_export_no_permission">Ostatniego nagrania nie wyeksportowano: OpenVitals nie ma uprawnień do odczytu treningów z Health Connect.</string>
+    <string name="workout_auto_export_not_read">Ostatniego nagrania nie wyeksportowano: nie udało się odczytać wszystkich jego danych z Health Connect. Wyeksportuj trening z jego szczegółów.</string>
+    <string name="workout_auto_export_grant">OpenVitals potrzebuje uprawnień do odczytu treningów z Health Connect, także w tle. Bez nich nagranie może nie zostać wyeksportowane.</string>
     <string name="workout_bulk_export_title">Eksportuj pliki treningów</string>
     <string name="workout_bulk_export_body">Wybierz treningi z tego widoku lub całą dostępną historię. Format określa, czy pliki zawierają dane zdrowotne, trasy GPS czy oba rodzaje danych. Wybierz folder docelowy.</string>
     <string name="workout_bulk_export_all">Cała dostępna historia treningów</string>

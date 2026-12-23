@@ -11,10 +11,11 @@ import javax.inject.Singleton
 import kotlinx.coroutines.sync.Mutex
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
+import tech.mmarca.openvitals.features.activity.exportSavedRecording
 
 @Singleton
 class ActivityRecordingStore @Inject constructor(
-    @ApplicationContext context: Context,
+    @param:ApplicationContext private val context: Context,
 ) {
     private val preferences: SharedPreferences =
         context.getSharedPreferences(RecordingPreferencesName, Context.MODE_PRIVATE)
@@ -61,6 +62,9 @@ class ActivityRecordingStore @Inject constructor(
         clear()
         return true
     }
+
+    /** The recording is in Health Connect as [workoutId]: its file follows, when the user asked for one. */
+    internal fun exportSaved(workoutId: String) = context.exportSavedRecording(workoutId)
 
     private fun isPending(clientId: String): Boolean =
         preferences.getString(KeySaveClientId, null) == clientId && pendingFinish != null

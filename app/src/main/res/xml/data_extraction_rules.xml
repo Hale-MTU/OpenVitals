@@ -3,7 +3,8 @@
     allowBackup="false" keeps the app out of cloud backup, but from Android 12 on it
     does not stop a transfer to a new phone. Keep diagnostics and unfinished
     recordings on this phone. The local Health Connect copy also stays here:
-    its record IDs and change tokens belong to this phone's Health Connect.
+    its record IDs and change tokens belong to this phone's Health Connect. So does
+    the automatic workout export: its folder access is this phone's.
 -->
 <data-extraction-rules>
     <cloud-backup>
@@ -18,6 +19,7 @@
         <exclude domain="file" path="import_reports/" />
         <exclude domain="file" path="device_sync/" />
         <exclude domain="sharedpref" path="activity_recording.xml" />
+        <exclude domain="sharedpref" path="workout_auto_export.xml" />
         <exclude domain="file" path="activity_recording_points.csv" />
         <exclude domain="file" path="activity_recording_finished_samples.csv" />
         <exclude domain="database" path="health_mirror.db" />

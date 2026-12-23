@@ -468,6 +468,17 @@
     <string name="workout_export_hide_ends">إخفاء بداية المسار ونهايته</string>
     <string name="workout_export_hide_ends_body">لا يتضمن الملف أي نقطة ضمن %1$d م من بداية المسار أو نهايته. ولا يشمل الملف سوى بقية التمرين.</string>
     <string name="workout_export_choose_folder">اختيار مجلد</string>
+    <string name="workout_auto_export_title">تصدير التسجيلات الجديدة</string>
+    <string name="workout_auto_export_body">يحفظ ملفًا في مجلد تختاره في كل مرة تحفظ فيها تمرينًا مسجلًا على هذا الهاتف. الملفات غير مشفرة.</string>
+    <string name="workout_auto_export_format">صيغة الملف</string>
+    <string name="workout_auto_export_folder">المجلد: %1$s</string>
+    <string name="workout_auto_export_saved">تم تصدير آخر تسجيل.</string>
+    <string name="workout_auto_export_no_route">لم يتم تصدير آخر تسجيل: تعذرت قراءة مسار GPS.</string>
+    <string name="workout_auto_export_failed">تعذر تصدير آخر تسجيل. تحقق من المجلد، ثم صدّر التمرين من تفاصيله.</string>
+    <string name="workout_auto_export_in_background">لم يتم تصدير آخر تسجيل: كان OpenVitals يعمل في الخلفية ولم يتمكن من قراءة بيانات التطبيقات الأخرى. صدّر التمرين من تفاصيله.</string>
+    <string name="workout_auto_export_no_permission">لم يتم تصدير آخر تسجيل: لا يملك OpenVitals إذن قراءة التمارين من Health Connect.</string>
+    <string name="workout_auto_export_not_read">لم يتم تصدير آخر تسجيل: تعذرت قراءة كل بياناته من Health Connect. صدّر التمرين من تفاصيله.</string>
+    <string name="workout_auto_export_grant">يحتاج OpenVitals إلى إذن قراءة التمارين من Health Connect، وفي الخلفية أيضًا. من دون ذلك قد لا يتم تصدير التسجيل.</string>
     <string name="workout_bulk_export_title">تصدير ملفات التمارين</string>
     <string name="workout_bulk_export_body">حدد تمارين من هذا العرض أو من السجل المتاح بالكامل. تحدد الصيغة ما إذا كانت الملفات تشمل بيانات صحية أو مسارات GPS أو كليهما. اختر مجلد الحفظ.</string>
     <string name="workout_bulk_export_all">كل سجل التمارين المتاح</string>

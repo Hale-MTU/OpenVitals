@@ -4446,6 +4446,17 @@
     <string name="workout_export_hide_ends">ルートの始点と終点を隠す</string>
     <string name="workout_export_hide_ends_body">ルートの始点と終点から %1$d m 以内の地点をすべて除きます。ファイルにはワークアウトの残りの部分だけが含まれます。</string>
     <string name="workout_export_choose_folder">フォルダを選択</string>
+    <string name="workout_auto_export_title">新しい記録をエクスポート</string>
+    <string name="workout_auto_export_body">このスマートフォンで記録したワークアウトを保存するたびに、選んだフォルダにファイルを保存します。ファイルは暗号化されません。</string>
+    <string name="workout_auto_export_format">ファイル形式</string>
+    <string name="workout_auto_export_folder">フォルダ: %1$s</string>
+    <string name="workout_auto_export_saved">前回の記録をエクスポートしました。</string>
+    <string name="workout_auto_export_no_route">前回の記録の GPS ルートを読み取れなかったため、エクスポートしませんでした。</string>
+    <string name="workout_auto_export_failed">前回の記録をエクスポートできませんでした。フォルダを確認し、ワークアウトの詳細からエクスポートしてください。</string>
+    <string name="workout_auto_export_in_background">前回の記録はエクスポートされませんでした。OpenVitals がバックグラウンドにあり、他のアプリのデータを読み取れませんでした。ワークアウトの詳細からエクスポートしてください。</string>
+    <string name="workout_auto_export_no_permission">前回の記録はエクスポートされませんでした。OpenVitals に Health Connect のワークアウトを読み取る権限がありません。</string>
+    <string name="workout_auto_export_not_read">前回の記録はエクスポートされませんでした。Health Connect からすべてのデータを読み取れませんでした。ワークアウトの詳細からエクスポートしてください。</string>
+    <string name="workout_auto_export_grant">OpenVitals には、Health Connect のワークアウトをバックグラウンドでも読み取る権限が必要です。権限がないと、記録がエクスポートされないことがあります。</string>
     <string name="workout_bulk_export_title">ワークアウトファイルをエクスポート</string>
     <string name="workout_bulk_export_body">この画面のワークアウト、または利用可能な履歴すべてを選択します。形式によって健康データ、GPS ルート、またはその両方が含まれます。保存先フォルダを選択してください。</string>
     <string name="workout_bulk_export_all">利用可能なワークアウト履歴すべて</string>
