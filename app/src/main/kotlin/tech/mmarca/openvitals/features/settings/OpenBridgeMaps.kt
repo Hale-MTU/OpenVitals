@@ -17,6 +17,9 @@ internal const val OpenBridgeDownloadMapsAction = "tech.mmarca.openvitals.bridge
 /**
  * Opens OpenBridge's map screen, or null when no OpenBridge that has one is installed. Looked up
  * again on every resume: OpenBridge may have been installed in the meantime.
+ *
+ * The screen opens in OpenBridge's own task. Started in this one, it stayed on top here while a
+ * map downloaded, and OpenVitals' icon showed OpenBridge.
  */
 @Composable
 internal fun rememberOpenBridgeMaps(): (() -> Unit)? {
@@ -29,7 +32,7 @@ internal fun rememberOpenBridgeMaps(): (() -> Unit)? {
     return if (available) {
         {
             try {
-                context.startActivity(Intent(OpenBridgeDownloadMapsAction))
+                context.startActivity(Intent(OpenBridgeDownloadMapsAction).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             } catch (_: ActivityNotFoundException) {
                 available = false
             }

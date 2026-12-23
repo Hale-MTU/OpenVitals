@@ -322,7 +322,7 @@
     <string name="activity_recording_hrr_phase_complete">Recuperação concluída</string>
     <string name="activity_recording_hrr_end_effort">Terminar esforço</string>
     <string name="activity_recording_hrr_current_bpm">%1$d bpm</string>
-    <string name="activity_recording_error_proximity_sensor">Este dispositivo não disponibiliza um sensor de proximidade para contar flexões.</string>
+    <string name="activity_recording_error_proximity_sensor">Este dispositivo não disponibiliza um sensor de proximidade para contar repetições.</string>
     <string name="activity_recording_error_accelerometer">Este dispositivo não disponibiliza um acelerómetro para esta gravação.</string>
     <string name="activity_recording_error_step_detector">Este dispositivo não disponibiliza eventos do detetor de passos do Android.</string>
     <string name="activity_recording_how_it_works">Como funciona a gravação</string>
@@ -638,10 +638,10 @@
     <string name="dashboard_sleep_score_subtitle">%1$s • %2$s</string>
     <string name="sleep_score_calculation_title">Como se calcula</string>
     <string name="sleep_score_day_numbers_title">Valores de hoje</string>
-    <string name="sleep_score_calculation_summary">O OpenVitals pontua a saúde objetiva do sono com base na duração, eficiência, continuidade e regularidade. Não diagnostica perturbações do sono.</string>
-    <string name="sleep_score_formula">Pontuação do sono = duração 35 + eficiência 30 + continuidade 20 + regularidade 15</string>
-    <string name="sleep_score_formula_body">A duração dá crédito total a 7-9 h. A eficiência usa o tempo total de sono a dividir pelo tempo na cama. A continuidade usa o tempo acordado após o início do sono. A regularidade compara o ponto médio do sono de hoje com as noites recentes.</string>
-    <string name="sleep_score_components_body">Os dados de fases do sono aumentam a confiança, mas o sono REM e o sono profundo não pesam muito na pontuação, porque as estimativas de fases dos dispositivos de consumo podem variar. Se faltar o histórico de regularidade, o OpenVitals usa um valor de regularidade neutro e reduz a confiança.</string>
+    <string name="sleep_score_calculation_summary">O OpenVitals pontua a saúde objetiva do sono com base na duração, na qualidade e na recuperação noturna — os mesmos três pilares que a Garmin descreve, assentes em referências da ciência do sono da NSF e da AASM. Não diagnostica perturbações do sono.</string>
+    <string name="sleep_score_formula">Pontuação do sono = duração 40 + qualidade 40 + recuperação noturna 20</string>
+    <string name="sleep_score_formula_body">A duração usa as recomendações da NSF por faixa etária (adultos 7–9 h; idosos 7–8 h). A qualidade combina a eficiência do sono, o tempo acordado após adormecer (continuidade) e o equilíbrio reparador entre sono profundo e REM, quando há fases disponíveis. A recuperação noturna compara a VFC RMSSD da noite com a sua linha de base pessoal recente.</string>
+    <string name="sleep_score_components_body">Os dados de fases ou de VFC em falta ficam neutros e reduzem a confiança, em vez de se inventarem valores. A regularidade do ponto médio do sono é mostrada como contexto, mas não conta para a pontuação. As estimativas de fases dos dispositivos de consumo variam, por isso o equilíbrio das fases tem um peso modesto na qualidade.</string>
     <string name="sleep_score_not_diagnostic">Esta pontuação é um guia diário baseado nos registos do Health Connect, não um diagnóstico nem uma recomendação de tratamento.</string>
     <string name="sleep_score_component_duration">Duração</string>
     <string name="sleep_score_component_quality">Qualidade</string>
@@ -1237,7 +1237,7 @@
     <string name="settings_health_connect_group_title">Health Connect</string>
     <string name="settings_health_connect_group_body">Sincronização, permissões, acesso e bloqueio da aplicação</string>
     <string name="settings_debug_diagnostics_group_title">Diagnóstico de depuração</string>
-    <string name="settings_debug_diagnostics_group_body">Guarde registos de diagnóstico anonimizados para resolução de problemas</string>
+    <string name="settings_debug_diagnostics_group_body">Guarde registos de diagnóstico para resolução de problemas</string>
     <string name="settings_health_connect_sync_title">Sincronizar com o Health Connect</string>
     <string name="settings_health_connect_sync_body">Quando ativado, o OpenVitals lê e escreve dados de saúde de acordo com as suas permissões. Quando desativado, a sincronização fica em pausa sem revogar o acesso.</string>
     <string name="settings_health_connect_manage_access">Gerir acesso</string>
@@ -1789,7 +1789,7 @@
     <string name="privacy_reconsent_title">Política de privacidade atualizada</string>
     <string name="privacy_reconsent_body">A nossa política de privacidade mudou. Reveja e aceite para continuar a sincronizar com o Health Connect.</string>
     <string name="privacy_reconsent_action">Rever política</string>
-    <string name="settings_debug_logs_title">Registos de diagnóstico anonimizados</string>
+    <string name="settings_debug_logs_title">Registos de diagnóstico</string>
     <string name="settings_debug_logs_body">Partilhe ou guarde os registos do OpenVitals como ficheiro de texto. Todas as linhas são mantidas para que os problemas do Health Connect e da sincronização possam ser seguidos; endereços de dispositivos, identificadores, localizações de ficheiros, datas e detalhes de erros são ocultados. Leia-o antes de o partilhar.</string>
     <string name="settings_debug_logs_share">Partilhar registos</string>
     <string name="settings_debug_logs_share_chooser_title">Partilhar registos de diagnóstico</string>
@@ -1850,6 +1850,10 @@
     <string name="settings_activity_recording_keep_screen_on_body">Manter o ecrã ativo enquanto uma gravação de atividade estiver em curso.</string>
     <string name="settings_activity_recording_auto_idle_title">Inatividade automática</string>
     <string name="settings_activity_recording_auto_idle_body">Pausar o tempo em movimento quando parar durante mais do que o tempo limite selecionado.</string>
+    <string name="settings_activity_recording_motion_pause_title">Pausa e retoma automáticas</string>
+    <string name="settings_activity_recording_motion_pause_body">Para novas caminhadas, corridas e voltas de bicicleta com GPS. A gravação para após o tempo de inatividade e é retomada quando se move. Os outros treinos com GPS, como o pedestrianismo, e os que têm um objetivo de intervalos contam antes o tempo em movimento.</string>
+    <string name="activity_entry_recording_motion_paused">Pausada automaticamente</string>
+    <string name="activity_entry_recording_stay_paused">Manter em pausa</string>
     <string name="settings_activity_recording_idle_timeout_title">Tempo limite de inatividade</string>
     <string name="settings_activity_recording_accuracy_title">Precisão GPS exigida</string>
     <string name="settings_activity_recording_route_gap_title">Novo segmento de rota após intervalo</string>
@@ -2674,13 +2678,13 @@
     <string name="body_energy_calibration_skip">Ignorar por agora</string>
     <string name="body_energy_calibration_saved">Calibração da Energia corporal guardada</string>
     <string name="body_energy_calibration_reset">Calibração da Energia corporal reposta para automática</string>
-    <string name="settings_derived_metrics_reset_title">Recomeçar a Energia corporal, a Recuperação e o Gasto energético</string>
-    <string name="settings_derived_metrics_reset_body">Apaga tudo o que o OpenVitals calculou por si para estas métricas — o histórico da Energia corporal e a afinação aprendida com o seu relógio, as linhas de base e a cache do gasto energético — e reconstrói-as a partir do Health Connect, como numa instalação nova. Os seus dados do Health Connect, o perfil corporal, as zonas cardíacas e os objetivos são mantidos.</string>
+    <string name="settings_derived_metrics_reset_title">Recomeçar a Energia corporal e a Recuperação</string>
+    <string name="settings_derived_metrics_reset_body">Apaga tudo o que o OpenVitals calculou por si para estas métricas — o histórico da Energia corporal, a afinação aprendida com o seu relógio e as linhas de base — e reconstrói-as a partir do Health Connect, como numa instalação nova. Os seus dados do Health Connect, o perfil corporal, as zonas cardíacas e os objetivos são mantidos.</string>
     <string name="settings_count_hydration_title">Contar a hidratação</string>
     <string name="settings_count_hydration_body">O que se bebe conta na Prontidão diária, na Energia corporal e na monitorização do stress. Desative se não regista o que bebe. Sem nada registado durante 7 dias, a hidratação deixa de contar por si só.</string>
     <string name="settings_derived_metrics_reset_action">Recomeçar</string>
     <string name="settings_derived_metrics_reset_confirm_title">Recomeçar estas métricas?</string>
-    <string name="settings_derived_metrics_reset_confirm_body">O histórico da Energia corporal, a afinação aprendida, as linhas de base e a cache do gasto energético serão eliminados e recalculados a partir do Health Connect. Nada é alterado no Health Connect. Isto não pode ser anulado.</string>
+    <string name="settings_derived_metrics_reset_confirm_body">O histórico da Energia corporal, a afinação aprendida e as linhas de base serão eliminados e recalculados a partir do Health Connect. Nada é alterado no Health Connect. Isto não pode ser anulado.</string>
     <string name="settings_derived_metrics_reset_done">Métricas repostas. A recalcular a partir do Health Connect em segundo plano.</string>
     <string name="settings_derived_metrics_reset_failed">Não foi possível repor as métricas</string>
     <string name="body_energy_not_set_up">Não configurada</string>

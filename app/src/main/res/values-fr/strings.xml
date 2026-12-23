@@ -323,7 +323,7 @@
     <string name="activity_recording_hrr_phase_complete">Récupération terminée</string>
     <string name="activity_recording_hrr_end_effort">Terminer l\'effort</string>
     <string name="activity_recording_hrr_current_bpm">%1$d bpm</string>
-    <string name="activity_recording_error_proximity_sensor">Cet appareil n\'expose pas de capteur de proximité pour compter les pompes.</string>
+    <string name="activity_recording_error_proximity_sensor">Cet appareil n\'expose pas de capteur de proximité pour compter les répétitions.</string>
     <string name="activity_recording_error_accelerometer">Cet appareil n\'expose pas d\'accéléromètre pour cet enregistrement.</string>
     <string name="activity_recording_error_step_detector">Cet appareil n\'expose pas les événements du détecteur de pas Android.</string>
     <string name="activity_recording_how_it_works">Fonctionnement de l\'enregistrement</string>
@@ -1969,6 +1969,10 @@
     <string name="settings_activity_recording_keep_screen_on_body">Garder l\'écran allumé pendant l\'enregistrement d\'une activité.</string>
     <string name="settings_activity_recording_auto_idle_title">Pause automatique</string>
     <string name="settings_activity_recording_auto_idle_body">Mettre en pause le temps en mouvement lorsque vous vous arrêtez plus longtemps que le délai choisi.</string>
+    <string name="settings_activity_recording_motion_pause_title">Pause et reprise automatiques</string>
+    <string name="settings_activity_recording_motion_pause_body">Pour les nouvelles marches, courses et sorties à vélo avec GPS. La durée d’inactivité écoulée, l’enregistrement se met en pause et reprend quand vous bougez. Les autres activités GPS, comme la randonnée, et celles avec un objectif d’intervalles comptent plutôt le temps en mouvement.</string>
+    <string name="activity_entry_recording_motion_paused">En pause automatiquement</string>
+    <string name="activity_entry_recording_stay_paused">Rester en pause</string>
     <string name="settings_activity_recording_idle_timeout_title">Délai de pause</string>
     <string name="settings_activity_recording_accuracy_title">Précision GPS requise</string>
     <string name="settings_activity_recording_route_gap_title">Nouveau segment après une interruption</string>
@@ -2793,13 +2797,13 @@
     <string name="body_energy_calibration_skip">Passer pour l\'instant</string>
     <string name="body_energy_calibration_saved">Calibrage de l\'Énergie corporelle enregistré</string>
     <string name="body_energy_calibration_reset">Calibrage de l\'Énergie corporelle remis en automatique</string>
-    <string name="settings_derived_metrics_reset_title">Repartir de zéro pour l\'Énergie corporelle, la Récupération et la Dépense</string>
-    <string name="settings_derived_metrics_reset_body">Efface tout ce qu\'OpenVitals a calculé de lui-même pour ces mesures — l\'historique de l\'Énergie corporelle et les réglages appris de votre montre, les références et le cache de dépense — et les reconstruit à partir de Santé Connect, comme après une nouvelle installation. Vos données Santé Connect, votre profil corporel, vos zones cardiaques et vos objectifs sont conservés.</string>
+    <string name="settings_derived_metrics_reset_title">Repartir de zéro pour l\'Énergie corporelle et la Récupération</string>
+    <string name="settings_derived_metrics_reset_body">Efface tout ce qu\'OpenVitals a calculé de lui-même pour ces mesures — l\'historique de l\'Énergie corporelle, les réglages appris de votre montre et les références — et les reconstruit à partir de Santé Connect, comme après une nouvelle installation. Vos données Santé Connect, votre profil corporel, vos zones cardiaques et vos objectifs sont conservés.</string>
     <string name="settings_count_hydration_title">Compter l\'hydratation</string>
     <string name="settings_count_hydration_body">Ce que vous buvez compte dans la Forme du jour, l\'Énergie corporelle et le suivi du stress. Désactivez cette option si vous n\'enregistrez pas ce que vous buvez. Sans rien d\'enregistré pendant 7 jours, l\'hydratation cesse de compter d\'elle-même.</string>
     <string name="settings_derived_metrics_reset_action">Repartir de zéro</string>
     <string name="settings_derived_metrics_reset_confirm_title">Repartir de zéro pour ces mesures ?</string>
-    <string name="settings_derived_metrics_reset_confirm_body">L\'historique de l\'Énergie corporelle, les réglages appris, les références et le cache de dépense seront supprimés puis recalculés à partir de Santé Connect. Rien n\'est modifié dans Santé Connect. Cette action ne peut pas être annulée.</string>
+    <string name="settings_derived_metrics_reset_confirm_body">L\'historique de l\'Énergie corporelle, les réglages appris et les références seront supprimés puis recalculés à partir de Santé Connect. Rien n\'est modifié dans Santé Connect. Cette action ne peut pas être annulée.</string>
     <string name="settings_derived_metrics_reset_done">Mesures réinitialisées. Recalcul à partir de Santé Connect en arrière-plan.</string>
     <string name="settings_derived_metrics_reset_failed">Impossible de réinitialiser les mesures</string>
     <string name="body_energy_not_set_up">Non configuré</string>

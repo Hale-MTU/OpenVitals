@@ -440,6 +440,10 @@
     <string name="settings_fit_import_folder_scanning">חיפוש קובצי אימונים…</string>
     <string name="settings_fit_import_folder_empty">בתיקייה אין קובצי אימונים נתמכים.</string>
     <string name="settings_fit_import_folder_truncated">התיקייה גדולה. רק %1$d קובצי האימונים הראשונים יובאו.</string>
+    <string name="settings_activity_recording_motion_pause_title">השהיה וחידוש אוטומטיים</string>
+    <string name="settings_activity_recording_motion_pause_body">להליכות, ריצות ורכיבות חדשות עם GPS. ההקלטה תושהה בתום זמן חוסר הפעילות ותתחדש בעת תנועה. אימוני GPS אחרים, כמו טיולים רגליים, ואימונים עם יעד אינטרוולים סופרים במקום זאת זמן תנועה.</string>
+    <string name="activity_entry_recording_motion_paused">הושהה אוטומטית</string>
+    <string name="activity_entry_recording_stay_paused">להישאר בהשהיה</string>
     <string name="workout_export_hide_ends">הסתרת תחילת המסלול וסופו</string>
     <string name="workout_export_hide_ends_body">משמיט כל נקודה בטווח %1$d מ׳ מתחילת המסלול ומסופו. הקובץ מכיל רק את שאר האימון.</string>
 </resources>

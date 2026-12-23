@@ -2293,6 +2293,10 @@
     <string name="settings_activity_recording_keep_screen_on_body">Houd het scherm aan terwijl een activiteitsopname actief is.</string>
     <string name="settings_activity_recording_auto_idle_title">Automatisch pauzeren</string>
     <string name="settings_activity_recording_auto_idle_body">Pauzeer de bewegingstijd als je langer stilstaat dan de gekozen time-out.</string>
+    <string name="settings_activity_recording_motion_pause_title">Automatisch pauzeren en hervatten</string>
+    <string name="settings_activity_recording_motion_pause_body">Voor nieuwe wandelingen, hardloopsessies en fietstochten met GPS. De opname pauzeert na de ingestelde tijd en gaat verder zodra je weer beweegt. Andere GPS-activiteiten, zoals trektochten, en activiteiten met een intervaldoel tellen in plaats daarvan de bewegingstijd.</string>
+    <string name="activity_entry_recording_motion_paused">Automatisch gepauzeerd</string>
+    <string name="activity_entry_recording_stay_paused">Gepauzeerd blijven</string>
     <string name="settings_activity_recording_idle_timeout_title">Time-out bij stilstand</string>
     <string name="settings_activity_recording_accuracy_title">Vereiste GPS-nauwkeurigheid</string>
     <string name="settings_activity_recording_route_gap_title">Nieuw routesegment na onderbreking</string>

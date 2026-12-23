@@ -131,6 +131,8 @@ internal fun ActivityRecordingState.withAcceptedLocation(
     point: ExerciseRoutePoint,
     accuracyMeters: Double,
     recordingPreferences: ActivityRecordingPreferences,
+    // The first fix of an automatic resume opens a new leg: the stop adds no distance or speed.
+    startsSegment: Boolean = false,
 ): ActivityRecordingState {
     val lastPoint = points.lastOrNull()
     var distanceIncrement = 0.0
@@ -140,7 +142,15 @@ internal fun ActivityRecordingState.withAcceptedLocation(
     var routeBreakIndexes = this.routeBreakIndexes
     var lastMovementAt = this.lastMovementAt ?: startTime ?: point.time
     var totalIdleMillis = this.totalIdleMillis
-    if (lastPoint != null) {
+    if (startsSegment) {
+        if (lastPoint != null) {
+            if (!point.time.isAfter(lastPoint.time)) {
+                return withDroppedLocation(accuracyMeters, point.time, ActivityGpsStatus.FIX)
+            }
+            routeBreakIndexes = routeBreakIndexes + points.size
+        }
+        lastMovementAt = point.time
+    } else if (lastPoint != null) {
         if (!point.time.isAfter(lastPoint.time)) {
             return withDroppedLocation(accuracyMeters, point.time, ActivityGpsStatus.FIX)
         }
