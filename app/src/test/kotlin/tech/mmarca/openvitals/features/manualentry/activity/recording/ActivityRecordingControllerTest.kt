@@ -174,6 +174,20 @@ class ActivityRecordingControllerTest {
         assertEquals(listOf(142L), restored.bleSamples.heartRateSamples.map { it.beatsPerMinute })
     }
 
+    @Test fun `a sensor reading after Finish does not drop the finished recording`() {
+        val recorder = controller()
+        recorder.startRecording(stationaryBike, null)
+        Thread.sleep(5)
+        recorder.finishRecording()
+
+        // OpenWatch hears of the end a moment later and sends on until then.
+        every { SystemClock.elapsedRealtime() } returns MetadataPersistThrottleMillis
+        recorder.acceptBleMetrics(BleRecordingMetrics(heartRateBpm = 141))
+
+        assertNotNull(recorder.finishedRecording())
+        assertNotNull(controller().finishedRecording())
+    }
+
     @Test fun `saving or discarding the entry drops the finished recording`() {
         val recorder = controller()
         recorder.startRecording(stationaryBike, null)
