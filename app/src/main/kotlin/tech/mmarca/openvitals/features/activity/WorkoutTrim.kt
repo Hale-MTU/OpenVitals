@@ -13,7 +13,6 @@ import tech.mmarca.healthcalculations.model.ExerciseSegmentData
 import tech.mmarca.healthcalculations.model.withSampleBackfilledMetrics
 import tech.mmarca.openvitals.core.geo.RouteProgress
 import tech.mmarca.openvitals.ui.components.SessionAxis
-import tech.mmarca.openvitals.ui.components.SessionPause
 
 /** The stretch of a workout a trimmed export keeps, both moments included. */
 internal data class WorkoutTrimRange(val start: Instant, val end: Instant)
@@ -23,7 +22,7 @@ internal data class WorkoutTrimRange(val start: Instant, val end: Instant)
  * it. A pause takes none of it, so an end that was moved never lands inside one.
  */
 internal class WorkoutTrimTimeline(workout: ExerciseData) {
-    private val axis = SessionAxis(workout.startTime, workout.endTime, workout.segments.toSessionPauses())
+    private val axis = workout.sessionAxis()
 
     val lastSecond: Int = (axis.durationMs / MillisPerSecond).toInt()
 
@@ -52,16 +51,15 @@ internal class TrimmedWorkout(
     val workout: ExerciseData,
     val series: ActivityWorkoutSeries,
     val routeBreakIndexes: List<Int>,
-    private val pauses: List<SessionPause>,
 ) {
     fun write(format: WorkoutFileFormat, output: OutputStream) {
         val points = workout.route.points
         when (format) {
-            WorkoutFileFormat.FIT -> writeActivityWorkoutFit(workout, series, output, pauses = pauses)
+            WorkoutFileFormat.FIT -> writeActivityWorkoutFit(workout, series, output)
             WorkoutFileFormat.TCX -> writeActivityWorkoutTcx(workout, series, output)
             WorkoutFileFormat.CSV -> writeActivityWorkoutCsv(workout, series.heartRate, output)
             WorkoutFileFormat.FIT_WITH_ROUTE ->
-                writeActivityWorkoutFit(workout, series, output, points, routeBreakIndexes, pauses)
+                writeActivityWorkoutFit(workout, series, output, points, routeBreakIndexes)
             WorkoutFileFormat.GPX -> writeActivityRouteGpx(workout, points, output, routeBreakIndexes)
             WorkoutFileFormat.KMZ -> writeActivityRouteKmz(workout, points, output, routeBreakIndexes)
         }
@@ -138,22 +136,14 @@ internal fun ExerciseData.trimmedTo(
     val meters = if (points.size > 1) {
         legs.sumOf { leg -> RouteProgress.of(leg)?.metersAt(leg.last().time) ?: 0.0 }
     } else {
-        trimmed.workoutExportTimeline(kept, pauses = pauses).lastOrNull()?.distanceMeters
+        trimmed.workoutExportTimeline(kept).lastOrNull()?.distanceMeters
     }
     return TrimmedWorkout(
         workout = trimmed.copy(totalDistanceMeters = meters?.takeIf { it > 0.0 }),
         series = kept,
         routeBreakIndexes = breaks,
-        pauses = pauses,
     )
 }
-
-/** Before the first fix after each pause, unless the track went on through it. */
-private fun List<ExerciseRoutePoint>.pauseBreakIndexes(pauses: List<SessionPause>): List<Int> =
-    pauses.mapNotNull { pause ->
-        val resumed = indexOfFirst { !it.time.isBefore(pause.end) }
-        resumed.takeIf { it > 0 && this[it - 1].time.toEpochMilli() <= pause.start.toEpochMilli() }
-    }
 
 /** The shortest stretch Trim keeps, so the ends never meet. */
 internal const val MinTrimmedSeconds = 1

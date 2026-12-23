@@ -151,6 +151,9 @@ class WorkoutTrimTest {
         // The 90 m walked during the pause are not covered by the record that resumes. Records are on
         // whole seconds, a quarter of one off these fixes.
         assertThat((distances[61] - distances[60]) / 100.0).isLessThan(1.0)
+        val session = FitDecoder.readFile(file, 0).messages.single { it.globalMessageNumber == SessionMessage }
+        assertThat(session.values[SessionElapsedTime]).isEqualTo(1_200_000)
+        assertThat(session.values[SessionTimerTime]).isEqualTo(900_000)
     }
 
     @Test
@@ -270,5 +273,8 @@ class WorkoutTrimTest {
         const val MetersPerDegree = 111_194.93
         const val RecordMessage = 20
         const val RecordDistance = 5
+        const val SessionMessage = 18
+        const val SessionElapsedTime = 7
+        const val SessionTimerTime = 8
     }
 }
