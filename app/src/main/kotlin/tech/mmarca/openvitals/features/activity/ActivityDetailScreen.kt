@@ -124,14 +124,15 @@ internal fun ActivityDetailScreen(
             ActivityRouteExportFormat.KMZ -> saveKmzRoute.launch(fileName)
         }
     }
-    val latestSeries by rememberUpdatedState(
-        ActivityWorkoutSeries(
-            heartRate = state.heartRateSamples,
-            speed = state.speedSamples,
-            cadence = state.cadenceSamples,
-            power = state.powerSamples,
-        ),
+    val workoutSeries = ActivityWorkoutSeries(
+        heartRate = state.heartRateSamples,
+        speed = state.speedSamples,
+        cadence = state.cadenceSamples,
+        power = state.powerSamples,
     )
+    val latestSeries by rememberUpdatedState(workoutSeries)
+    var trimming by rememberSaveable { mutableStateOf(false) }
+    val canTrim = remember(workout, workoutSeries) { workout?.canTrim(workoutSeries) == true }
     fun showWorkoutExportFailure() {
         Toast.makeText(
             context,
@@ -281,6 +282,19 @@ internal fun ActivityDetailScreen(
             onShareWorkoutAsFit = { shareWorkout(ActivityWorkoutExportFormat.FIT) },
             onSaveWorkoutAsFitWithRoute = { launchWorkoutExport(ActivityWorkoutExportFormat.FIT_WITH_ROUTE) },
             onShareWorkoutAsFitWithRoute = { shareWorkout(ActivityWorkoutExportFormat.FIT_WITH_ROUTE) },
+            onTrimWorkout = if (canTrim) { { trimming = true } } else null,
+        )
+    }
+    // Outside the list, so the file picker's answer finds it wherever the list is.
+    if (workout != null && canTrim && !state.isLoading) {
+        WorkoutTrimExport(
+            workout = workout,
+            series = workoutSeries,
+            routeGapMeters = state.routeGapMeters,
+            units = unitFormatter,
+            dates = dateTimeFormatterProvider,
+            show = trimming,
+            onClose = { trimming = false },
         )
     }
 }
@@ -329,6 +343,7 @@ internal fun ActivityDetailContent(
     onShareWorkoutAsFitWithRoute: () -> Unit = {},
     hideRouteEnds: Boolean = false,
     onHideRouteEndsChange: ((Boolean) -> Unit)? = null,
+    onTrimWorkout: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val goal = remember(workout.notes) { WorkoutGoalResult.parse(workout.notes) }
@@ -627,6 +642,7 @@ internal fun ActivityDetailContent(
                 onShareRouteAsFit = onShareWorkoutAsFitWithRoute.takeIf { hasExportableRoute },
                 hideRouteEnds = hideRouteEnds,
                 onHideRouteEndsChange = onHideRouteEndsChange,
+                onTrim = onTrimWorkout,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = Spacing.lg, vertical = Spacing.xs),

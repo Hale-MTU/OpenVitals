@@ -67,28 +67,36 @@ internal fun ExploreRouteButton(
     OpenVitalsOutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { Text(title) }
     if (!open) return
 
+    WorkoutFullScreenDialog(title = title, onClose = { open = false }) {
+        val profile by produceState<RouteExplorerProfile?>(null, points, breaks, start, end, pauses, speeds) {
+            value = withContext(Dispatchers.Default) {
+                routeExplorerProfile(points, breaks, start, end, pauses, speeds)
+            }
+        }
+        val data = profile
+        if (data == null) FullScreenLoading() else RouteExplorer(points, breaks, data, units)
+    }
+}
+
+/** A view of a saved workout over the whole screen, with a title and Close. Leaving the app closes it. */
+@Composable
+internal fun WorkoutFullScreenDialog(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
     // A dialog has its own window above the app lock.
     val activity = LocalActivity.current
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-        if (activity?.isChangingConfigurations != true) open = false
+        if (activity?.isChangingConfigurations != true) onClose()
     }
     Dialog(
-        onDismissRequest = { open = false },
+        onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding().padding(horizontal = Spacing.lg)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-                    OpenVitalsTextButton(onClick = { open = false }) { Text(stringResource(R.string.action_close)) }
+                    OpenVitalsTextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) }
                 }
-                val profile by produceState<RouteExplorerProfile?>(null, points, breaks, start, end, pauses, speeds) {
-                    value = withContext(Dispatchers.Default) {
-                        routeExplorerProfile(points, breaks, start, end, pauses, speeds)
-                    }
-                }
-                val data = profile
-                if (data == null) FullScreenLoading() else RouteExplorer(points, breaks, data, units)
+                content()
             }
         }
     }

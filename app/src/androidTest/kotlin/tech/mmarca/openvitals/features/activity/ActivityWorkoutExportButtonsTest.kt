@@ -73,6 +73,7 @@ class ActivityWorkoutExportButtonsTest {
             R.string.activity_route_export_kmz,
             R.string.activity_route_share_gpx,
             R.string.activity_route_share_kmz,
+            R.string.activity_trim_action,
         ).forEach { actionRes ->
             composeRule.onNodeWithText(string(actionRes)).assertDoesNotExist()
         }
@@ -105,7 +106,20 @@ class ActivityWorkoutExportButtonsTest {
         composeRule.onNodeWithText(string(R.string.workout_export_hide_ends)).assertDoesNotExist()
     }
 
-    private fun setCard(withRoute: Boolean, pressed: MutableList<String>, hideable: () -> Boolean = { false }) {
+    @Test
+    fun trimIsOfferedOnlyWhereThereIsSomethingToTrim() {
+        val pressed = mutableListOf<String>()
+        setCard(withRoute = false, pressed = pressed, canTrim = true)
+        composeRule.onNodeWithText(string(R.string.activity_trim_action)).performScrollTo().performClick()
+        assertEquals(listOf("trim"), pressed)
+    }
+
+    private fun setCard(
+        withRoute: Boolean,
+        pressed: MutableList<String>,
+        canTrim: Boolean = false,
+        hideable: () -> Boolean = { false },
+    ) {
         fun action(tag: String): () -> Unit = { pressed += tag }
         fun routeAction(tag: String): (() -> Unit)? = if (withRoute) action(tag) else null
         composeRule.setContent {
@@ -125,6 +139,7 @@ class ActivityWorkoutExportButtonsTest {
                         onSaveRouteAsFit = routeAction("save-route-fit"),
                         onShareRouteAsFit = routeAction("share-route-fit"),
                         onHideRouteEndsChange = if (hideable()) { hide -> if (hide) pressed += "hide-ends" } else null,
+                        onTrim = if (canTrim) action("trim") else null,
                     )
                 }
             }

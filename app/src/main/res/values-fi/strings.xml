@@ -401,6 +401,12 @@
     <string name="activity_workout_export_failed">Treenitiedostoa ei voitu tallentaa.</string>
     <string name="activity_workout_share_chooser_title">Jaa treeni sovelluksella</string>
     <string name="activity_workout_share_failed">Treenitiedostoa ei voitu jakaa.</string>
+    <string name="activity_trim_action">Rajaa alkua tai loppua</string>
+    <string name="activity_trim_body">Tallentaa tai jakaa vain valitsemasi alun ja lopun välisen osan. Itse treeni ei muutu. Askeleet, kalorit, kerrokset ja muistiinpanot jätetään pois, koska ne kuvaavat koko treeniä.</string>
+    <string name="activity_trim_start">Alku</string>
+    <string name="activity_trim_end">Loppu</string>
+    <string name="activity_trim_earlier">%1$s: %2$d s aiemmin</string>
+    <string name="activity_trim_later">%1$s: %2$d s myöhemmin</string>
     <string name="activity_splits_laps_title">Kierrokset</string>
     <string name="activity_splits_laps_body">Tallentanut laite tai sovellus, joka tallensi tämän aktiviteetin.</string>
     <string name="activity_splits_derived_title">Väliajat · joka %1$s</string>

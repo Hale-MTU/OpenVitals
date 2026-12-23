@@ -78,6 +78,7 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 - View activity metrics including steps, distance, pace, speed, recorded speed, power, cadence, calories, wheelchair pushes, floors, and elevation.
 - View route previews, route point counts, start/end route points, offline maps from imported PMTiles or Mapsforge packs, map opening, and GPX, KMZ or FIT export when route data is available; the FIT carries the route with heart rate, speed and cadence beside it.
 - Export or share any workout's metrics without its GPS route, as TCX or FIT (with heart-rate, speed and cadence samples) or CSV.
+- Trim the start or end off a workout and export or share only the part left, with its time, distance and route previewed first; the saved workout does not change.
 - View activity segments, laps, repetitions, and set information where available.
 - Configure the activity recording dashboard, use Focus mode, keep the screen awake while recording, and monitor heart rate for supported strength and repetition training recordings.
 

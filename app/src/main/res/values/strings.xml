@@ -365,6 +365,12 @@
     <string name="activity_workout_export_failed">Could not save workout file.</string>
     <string name="activity_workout_share_chooser_title">Share workout with</string>
     <string name="activity_workout_share_failed">Could not share workout file.</string>
+    <string name="activity_trim_action">Trim start or end</string>
+    <string name="activity_trim_body">Saves or shares only the part between the start and the end you pick. The workout itself does not change. Steps, calories, floors and notes are left out, as they describe the whole workout.</string>
+    <string name="activity_trim_start">Start</string>
+    <string name="activity_trim_end">End</string>
+    <string name="activity_trim_earlier">%1$s: %2$d s earlier</string>
+    <string name="activity_trim_later">%1$s: %2$d s later</string>
     <string name="activity_splits_laps_title">Laps</string>
     <string name="activity_splits_laps_body">Recorded by the device or app that saved this activity.</string>
     <string name="activity_splits_derived_title">Splits · every %1$s</string>

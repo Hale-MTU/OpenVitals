@@ -74,25 +74,28 @@ internal suspend fun Context.shareActivityWorkout(
                     endsHidden = endsHidden,
                 )
             }
-    }.mapCatching { exportFile ->
-        val uri = FileProvider.getUriForFile(
-            this,
-            "$packageName.fileprovider",
-            exportFile,
-        )
-        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-            type = format.mimeType
-            putExtra(Intent.EXTRA_STREAM, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            clipData = ClipData.newUri(contentResolver, exportFile.name, uri)
-        }
-        startActivity(
-            Intent.createChooser(
-                shareIntent,
-                getString(R.string.activity_workout_share_chooser_title),
-            )
-        )
+    }.mapCatching { exportFile -> openWorkoutShareSheet(exportFile, format.mimeType) }
+
+/** Offers a workout file staged in [WorkoutExportCacheDirectory] to other apps. */
+internal fun Context.openWorkoutShareSheet(exportFile: File, mimeType: String) {
+    val uri = FileProvider.getUriForFile(
+        this,
+        "$packageName.fileprovider",
+        exportFile,
+    )
+    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+        type = mimeType
+        putExtra(Intent.EXTRA_STREAM, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        clipData = ClipData.newUri(contentResolver, exportFile.name, uri)
     }
+    startActivity(
+        Intent.createChooser(
+            shareIntent,
+            getString(R.string.activity_workout_share_chooser_title),
+        )
+    )
+}
 
 /** [endsHidden] is about the route, so it changes nothing in the formats without one. */
 internal fun writeActivityWorkoutExport(

@@ -66,7 +66,7 @@ When elevation correction is on and imported tiles cover the whole route, the fi
 
 ## Export
 
-Saved route data can also be exported as GPX or KMZ when the activity has route points available.
+Saved route data can also be exported as GPX or KMZ when the activity has route points available. To export only part of a workout, see **Trim start or end** in [Activity metrics](activity-metrics.md).
 
 **Hide the start and end of the route**, on the export card of a workout, applies to its GPX, KMZ and FIT with the route, saved or shared. The file then has no point within 300 m of where the route starts and ends, also where it comes past again later; GPX and KMZ break the line there. It covers only what is left: it starts with the first point left, its distance is that of the points, and a FIT file has no samples from a hidden stretch and no calories, since the time or the distance from the real start would say how far away that is. The workout's notes are left out for the same reason: OpenWatch writes figures there that it counted from the start. The hidden area is centered on a grid point near each end and is up to 395 m wider for it, because the points left around a circle would give its center away. What a file can still give away is the grid square of an end, 556 m wide. When a route begins or ends with a jump, such as from a stale fix, both sides of it are hidden. The option is not offered when nothing of the route would be left. The formats without the route, **Open route in map app** and the export from the Activities app bar do not change.
 
