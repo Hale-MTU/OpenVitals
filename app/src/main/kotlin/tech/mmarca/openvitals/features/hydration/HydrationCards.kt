@@ -126,7 +126,7 @@ internal fun HydrationSummary(
             unit = pluralStringResource(R.plurals.unit_days, summary.trackedDays),
             icon = Icons.Outlined.LocalDrink,
             accentColor = HydrationColor,
-            subtitle = stringResource(R.string.summary_days_in_range, unitFormatter.count(summary.loggedDays)),
+            subtitle = pluralStringResource(R.plurals.summary_days_in_range, summary.loggedDays, unitFormatter.count(summary.loggedDays)),
             modifier = Modifier.weight(1f),
         )
     }

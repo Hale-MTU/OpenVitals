@@ -655,7 +655,7 @@ private fun NutritionMetricSummaryContent(
         icon = Icons.Outlined.Restaurant,
         accentColor = metricData.color,
         subtitle = if (state.entries.isNotEmpty()) {
-            stringResource(R.string.summary_entries, unitFormatter.count(state.entries.size))
+            pluralStringResource(R.plurals.summary_entries, state.entries.size, unitFormatter.count(state.entries.size))
         } else {
             stringResource(R.string.summary_across_selected_period)
         },

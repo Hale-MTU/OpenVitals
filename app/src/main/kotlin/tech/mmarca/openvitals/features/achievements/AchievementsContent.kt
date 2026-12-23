@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -442,7 +443,7 @@ internal fun AchievementProgress.statusText(
     dateTimeFormatterProvider: DateTimeFormatterProvider,
 ): String =
     when {
-        timesEarned > 1 -> stringResource(R.string.achievements_earned_times, timesEarned)
+        timesEarned > 1 -> pluralStringResource(R.plurals.achievements_earned_times, timesEarned, timesEarned)
         isUnlocked && achievedOn != null -> stringResource(
             R.string.achievements_achieved_on,
             achievedOn.format(dateTimeFormatterProvider.mediumDate()),

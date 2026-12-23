@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.features.vitals
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Air
@@ -33,7 +34,7 @@ internal fun respiratoryRateSummaryMetric(
         unitFormatter = unitFormatter,
         respiratoryTitle = stringResource(R.string.metric_respiratory_rate),
         avgRespiratoryTitle = stringResource(R.string.metric_avg_respiratory_rate),
-        readingsSource = stringResource(R.string.summary_readings, unitFormatter.count(entries.size)),
+        readingsSource = pluralStringResource(R.plurals.summary_readings, entries.size, unitFormatter.count(entries.size)),
     )
 }
 

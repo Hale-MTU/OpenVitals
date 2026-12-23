@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -707,7 +708,11 @@ internal fun ActivityPlanRunSetupCard(
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
-            text = stringResource(R.string.activity_recording_plan_setup_summary, guidedPlan.steps.size, plannedMinutes),
+            text = stringResource(
+                R.string.activity_recording_plan_setup_summary,
+                pluralStringResource(R.plurals.workout_plan_step_count, guidedPlan.steps.size, guidedPlan.steps.size),
+                plannedMinutes,
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -733,7 +738,7 @@ internal fun ActivityPlanRunSetupCard(
                         }
                     }
                     val goal = when (step.goalKind) {
-                        ActivityPlanGoalKind.REPS -> stringResource(R.string.activity_entry_plan_preview_reps, step.goalValue.toInt())
+                        ActivityPlanGoalKind.REPS -> pluralStringResource(R.plurals.activity_entry_plan_preview_reps, step.goalValue.toInt(), step.goalValue.toInt())
                         ActivityPlanGoalKind.SECONDS -> durationText(step.goalValue)
                     }
                     val weight = step.weightKg?.let { unitFormatter.load(it).text }

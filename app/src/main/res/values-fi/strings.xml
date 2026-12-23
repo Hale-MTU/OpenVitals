@@ -40,7 +40,11 @@
     <string name="stress_factor_hydration">Nesteytystä tänään on %1$s L tähän mennessä.</string>
     <string name="stress_factor_nutrition_plain">Ravinto kirjataan tämän päivän kontekstiin.</string>
     <string name="stress_caveat_workout">Tälle päivälle on kirjattu tallennettuja aktiviteetteja tai aktiivisia minuutteja, joten tätä ei pidä lukea hiljaisen ja rauhallisen lepostressin tulokseksi.</string>
-    <string name="activity_recording_plan_setup_summary">%1$d askelta · noin %2$d minuuttia</string>
+    <plurals name="workout_plan_step_count">
+        <item quantity="one">%1$d vaihe</item>
+        <item quantity="other">%1$d vaihetta</item>
+    </plurals>
+    <string name="activity_recording_plan_setup_summary">%1$s · noin %2$d minuuttia</string>
     <string name="activity_entry_steps_title">Askeleet</string>
     <string name="activity_entry_steps_label">Askeleet</string>
     <string name="activity_recording_guidance_treadmill">Kanna puhelinta mukanasi. Androidin askelmittari laskee askeleet; GPS-reittejä ei tallenneta.</string>
@@ -280,7 +284,10 @@
     <string name="activity_entry_set_seconds_label">Sarjan %1$d sekunnit</string>
     <string name="activity_entry_add_set">Lisää sarja</string>
     <string name="activity_entry_set_weight_label">Paino (%1$s)</string>
-    <string name="activity_entry_plan_preview_reps">%1$d toistoa</string>
+    <plurals name="activity_entry_plan_preview_reps">
+        <item quantity="one">%1$d toisto</item>
+        <item quantity="other">%1$d toistoa</item>
+    </plurals>
     <string name="activity_entry_distance_label">Matka %1$s</string>
     <string name="activity_entry_elevation_label">Nousu %1$s</string>
     <string name="body_profile_prompt_message">Kalorien arvioita varten lisää kehoprofiiliin: %1$s.</string>
@@ -775,10 +782,13 @@
     <string name="workout_plan_move_up">Siirrä ylös</string>
     <string name="workout_plan_move_down">Siirrä alas</string>
     <string name="workout_plan_remove">Poista</string>
-    <string name="workout_plan_summary">%1$d lohkoa · %2$d vaihetta · %3$d min</string>
+    <string name="workout_plan_summary">%1$s · %2$s · %3$d min</string>
     <string name="workout_plan_preview_seconds">%1$d s</string>
     <string name="workout_plan_goal_distance">%1$.2f km</string>
-    <string name="workout_plan_goal_steps">%1$d askelta</string>
+    <plurals name="workout_plan_goal_steps">
+        <item quantity="one">%1$d askel</item>
+        <item quantity="other">%1$d askelta</item>
+    </plurals>
     <string name="workout_plan_goal_kcal">%1$.0f kcal</string>
     <string name="workout_plan_targets_kept">Tavoitteet: %1$s</string>
     <string name="workout_plan_target_heart_rate">Syke %1$d–%2$d bpm</string>
@@ -791,7 +801,10 @@
     <string name="workout_plans_export">Vie suunnitelmat</string>
     <string name="workout_plans_import">Tuo suunnitelmat</string>
     <string name="workout_plans_exported">Suunnitelmat viety</string>
-    <string name="workout_plans_imported">%1$d suunnitelmaa tuotu</string>
+    <plurals name="workout_plans_imported">
+        <item quantity="one">%1$d suunnitelma tuotu</item>
+        <item quantity="other">%1$d suunnitelmaa tuotu</item>
+    </plurals>
     <string name="workout_plan_goal_seconds_short">s</string>
     <string name="workout_plan_goal_minutes_short">min</string>
     <string name="workout_plan_preview_minutes">%1$d min</string>
@@ -1089,11 +1102,26 @@
     <string name="section_minerals">Kivennäisaineet</string>
     <string name="section_other_nutrients">Muut ravintoaineet</string>
     <string name="summary_daily_average">%1$s päivittäinen keskiarvo</string>
-    <string name="summary_days_in_range">%1$s päivää jaksolla</string>
-    <string name="summary_entries">%1$s merkintää</string>
-    <string name="summary_readings">%1$s lukemaa</string>
-    <string name="summary_nights">%1$s yötä</string>
-    <string name="summary_recorded_stages">%1$s tallennettua vaihetta</string>
+    <plurals name="summary_days_in_range">
+        <item quantity="one">%1$s päivä jaksolla</item>
+        <item quantity="other">%1$s päivää jaksolla</item>
+    </plurals>
+    <plurals name="summary_entries">
+        <item quantity="one">%1$s merkintä</item>
+        <item quantity="other">%1$s merkintää</item>
+    </plurals>
+    <plurals name="summary_readings">
+        <item quantity="one">%1$s lukema</item>
+        <item quantity="other">%1$s lukemaa</item>
+    </plurals>
+    <plurals name="summary_nights">
+        <item quantity="one">%1$s yö</item>
+        <item quantity="other">%1$s yötä</item>
+    </plurals>
+    <plurals name="summary_recorded_stages">
+        <item quantity="one">%1$s tallennettu vaihe</item>
+        <item quantity="other">%1$s tallennettua vaihetta</item>
+    </plurals>
     <string name="summary_average">Keskim.</string>
     <string name="summary_avg_value">Keskim. %1$s</string>
     <string name="summary_avg_value_range">Keskim. %1$s · vaihteluväli %2$s–%3$s</string>
@@ -1243,7 +1271,10 @@
     <string name="cross_metric_negative_link">Negatiivinen yhteys</string>
     <string name="cross_metric_weak_link">Heikko yhteys</string>
     <string name="cross_metric_correlation">%1$s</string>
-    <string name="cross_metric_paired_days">%1$d paritettua päivää</string>
+    <plurals name="cross_metric_paired_days">
+        <item quantity="one">%1$d paritettu päivä</item>
+        <item quantity="other">%1$d paritettua päivää</item>
+    </plurals>
     <string name="cross_sleep_hrv_title">Uni vs. HRV</string>
     <string name="cross_sleep_hrv_positive">Enemmän unta liittyy tällä jaksolla yleensä korkeampaan HRV:hen.</string>
     <string name="cross_sleep_hrv_negative">Enemmän unta liittyy tällä jaksolla yleensä matalampaan HRV:hen.</string>
@@ -1309,7 +1340,10 @@
     <string name="hydration_catalog_section_carbonated_soft_drinks">Hiilihapotetut virvoitusjuomat</string>
     <string name="hydration_catalog_section_beers">Oluet</string>
     <string name="hydration_catalog_section_other_drinks">Muut juomat</string>
-    <string name="hydration_catalog_section_count">%1$d juomaa</string>
+    <plurals name="hydration_catalog_section_count">
+        <item quantity="one">%1$d juoma</item>
+        <item quantity="other">%1$d juomaa</item>
+    </plurals>
     <string name="hydration_new_drink_action">Uusi juoma</string>
     <string name="hydration_new_drink_title">Uusi juoma</string>
     <string name="hydration_edit_drink_title">Muokkaa juomaa</string>
@@ -1472,7 +1506,10 @@
     <string name="dashboard_body_energy_subtitle">Alku %1$d  +%2$d / -%3$d</string>
     <string name="message_no_activities_period">Ei aktiviteetteja valitulla jaksolla.</string>
     <string name="planned_workout_completed">Suoritettu</string>
-    <string name="planned_workout_blocks">%1$d lohkoa</string>
+    <plurals name="planned_workout_blocks">
+        <item quantity="one">%1$d lohko</item>
+        <item quantity="other">%1$d lohkoa</item>
+    </plurals>
     <string name="message_no_step_updates">Askelpäivityksiä ei tallennettu</string>
     <string name="message_no_distance_updates">Matkapäivityksiä ei tallennettu</string>
     <string name="message_no_calories_burned">Kokonaiskaloritietoja ei tallennettu</string>
@@ -2474,8 +2511,10 @@
     <string name="settings_apple_health_workouts_without_route_show_all">Näytä kaikki</string>
     <string name="settings_apple_health_import_analysis_result">Luettu %1$d kohdetta. Löydetty %2$d yhteensopivaa tietuetta. Ei tuettu %3$d. Epäonnistui %4$d.</string>
     <string name="settings_apple_health_import_choose_categories">Valitse, mitä kirjoitetaan Health Connectiin.</string>
-    <string name="settings_apple_health_import_category_count">%1$d tietuetta</string>
-    <string name="settings_apple_health_import_category_count_routes">%1$d tietuetta, %2$d reitillä</string>
+    <plurals name="settings_apple_health_import_category_count_routes">
+        <item quantity="one">%1$d tietue, %2$d reitillä</item>
+        <item quantity="other">%1$d tietuetta, %2$d reitillä</item>
+    </plurals>
     <string name="settings_apple_health_import_category_workouts">Treenit ja reitit</string>
     <string name="settings_apple_health_import_category_workouts_desc">Harjoitusjaksot ja niihin liitetty treenireitin geometria.</string>
     <string name="settings_apple_health_import_category_activity">Aktiivisuusmittarit</string>
@@ -3093,7 +3132,10 @@
     <string name="achievements_progress_value">%1$s / %2$s</string>
     <string name="achievements_achieved_on">Avattu %1$s</string>
     <string name="achievements_earned_once">Ansaittu</string>
-    <string name="achievements_earned_times">%1$d kertaa</string>
+    <plurals name="achievements_earned_times">
+        <item quantity="one">%1$d kerta</item>
+        <item quantity="other">%1$d kertaa</item>
+    </plurals>
     <string name="achievements_locked">Lukittu</string>
     <string name="achievements_no_data_title">Ei aktiivisuushistoriaa</string>
     <string name="achievements_no_data_body">Health Connect ei palauttanut askel- tai matkatietueita. Tarkista, että aktiivisuustietoja on ja että historian käyttöoikeus on myönnetty vanhemmille tietueille.</string>
@@ -3111,7 +3153,10 @@
     <string name="data_confidence_medium">Keskitason luotettavuus</string>
     <string name="data_confidence_low">Matala luotettavuus</string>
     <string name="data_confidence_coverage">%1$d/%2$d päivää seurattu (%3$d%%)</string>
-    <string name="data_confidence_samples">%1$d tietuetta</string>
+    <plurals name="records_count">
+        <item quantity="one">%1$d tietue</item>
+        <item quantity="other">%1$d tietuetta</item>
+    </plurals>
     <string name="data_confidence_source_unavailable">Lähdetiedot eivät ole saatavilla tälle koosteelle</string>
     <string name="data_confidence_source_single">Lähde: %1$s</string>
     <string name="data_confidence_source_mixed">Useita lähteitä: %1$s</string>
@@ -3190,9 +3235,14 @@
     <string name="body_energy_input_available">Saatavilla</string>
     <string name="body_energy_input_missing">Puuttuu</string>
     <string name="body_energy_input_optional">Ei mukana</string>
-    <string name="body_energy_input_records">%1$d tietuetta</string>
-    <string name="body_energy_input_sessions">%1$d jaksoa</string>
-    <string name="body_energy_input_workouts_value">%1$d treeniä</string>
+    <plurals name="body_energy_input_sessions">
+        <item quantity="one">%1$d jakso</item>
+        <item quantity="other">%1$d jaksoa</item>
+    </plurals>
+    <plurals name="body_energy_input_workouts_value">
+        <item quantity="one">%1$d treeni</item>
+        <item quantity="other">%1$d treeniä</item>
+    </plurals>
     <string name="body_energy_input_previous_score_value">%1$s alussa</string>
     <string name="body_energy_calibration_mode_auto">Automaattiset arviot</string>
     <string name="body_energy_calibration_mode_manual_values">Käsin asetetut arvot</string>
@@ -3349,7 +3399,10 @@
     <string name="device_sync_sent">Lähetetty</string>
     <string name="device_sync_received">Vastaanotettu</string>
     <string name="device_sync_written">Kirjoitettu</string>
-    <string name="device_sync_report_heading">Yhdistetty %1$d tietuetta</string>
+    <plurals name="device_sync_report_heading">
+        <item quantity="one">Yhdistetty %1$d tietue</item>
+        <item quantity="other">Yhdistetty %1$d tietuetta</item>
+    </plurals>
     <string name="device_sync_imported">Tuotu</string>
     <string name="device_sync_duplicates">Oli jo (ohitettu)</string>
     <string name="device_sync_report_rewrote">Olemassa olevat tietueet kirjoitettiin uudelleen.</string>
@@ -3492,7 +3545,10 @@
     <string name="cycle_estimate_basis_mucus">Laskettu limahuipustasi %1$s.</string>
     <string name="cycle_estimate_basis_confirmed">Toinen kirjattu merkki on samassa linjassa.</string>
     <string name="cycle_estimate_basis_markers_disagree">Kirjatut merkkisi ovat ristiriidassa, joten tämä väli perustuu kiertohistoriaasi.</string>
-    <string name="cycle_estimate_window_a11y">Arvioitu vaihteluväli %1$d päivää</string>
+    <plurals name="cycle_estimate_window_a11y">
+        <item quantity="one">Arvioitu vaihteluväli %1$d päivä</item>
+        <item quantity="other">Arvioitu vaihteluväli %1$d päivää</item>
+    </plurals>
     <plurals name="cycle_estimate_days_remaining">
         <item quantity="one">Noin %1$d päivän päästä</item>
         <item quantity="other">Noin %1$d päivän päästä</item>
@@ -3524,7 +3580,10 @@
     <string name="cycle_log_today">Kirjaa tämä päivä</string>
     <string name="cycle_edit_today">Muokkaa havaintoja</string>
     <string name="cycle_stats_title">Kiertosi yhdellä silmäyksellä</string>
-    <string name="cycle_stats_avg_length">Keskipituus: %1$d päivää</string>
+    <plurals name="cycle_stats_avg_length">
+        <item quantity="one">Keskipituus: %1$d päivä</item>
+        <item quantity="other">Keskipituus: %1$d päivää</item>
+    </plurals>
     <string name="cycle_stats_total">Kirjattuja kiertoja: %1$d</string>
     <string name="cycle_stats_range">Kirjatut kiertosi kestävät %1$d–%2$d päivää</string>
     <string name="cycle_setup_title">Tarkenna arviota</string>
@@ -3538,7 +3597,10 @@
     <string name="section_cycle_thermal">Lämpökäyrä</string>
     <string name="section_cycle_patterns">Oirekuviot</string>
     <string name="cycle_variability_subtitle">Kuinka pitkä kukin kierto oli verrattuna 21–35 päivän viitealueeseen.</string>
-    <string name="cycle_variability_total">Yhteensä: %1$d kiertoa</string>
+    <plurals name="cycle_variability_total">
+        <item quantity="one">Yhteensä: %1$d kierto</item>
+        <item quantity="other">Yhteensä: %1$d kiertoa</item>
+    </plurals>
     <string name="cycle_variability_median">Mediaani: %1$.1f pv</string>
     <string name="cycle_variability_mean">Keskiarvo: %1$.1f pv</string>
     <string name="cycle_variability_excluded">%1$d pois jätetty</string>

@@ -271,7 +271,7 @@ internal fun ActivitySessionMetricChartCard(
                 )
                 ActivitySessionMetricStat(
                     label = stringResource(R.string.summary_range),
-                    value = "${valueFormatter(minValue)}-${valueFormatter(maxValue)}",
+                    value = "${valueFormatter(minValue)} – ${valueFormatter(maxValue)}",
                     accentColor = accentColor,
                     modifier = Modifier.weight(1f),
                 )

@@ -23,6 +23,7 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
+import tech.mmarca.openvitals.core.presentation.rangeText
 import androidx.health.connect.client.records.ExerciseSegment
 import tech.mmarca.openvitals.domain.model.BleHeartRateSample
 import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
@@ -96,7 +97,7 @@ internal fun ActivityHeartRateChartCard(
                 )
                 ActivityHeartRateStat(
                     label = stringResource(R.string.summary_range),
-                    value = "${unitFormatter.heartRate(minBpm).text}-${unitFormatter.heartRate(maxBpm).text}",
+                    value = rangeText(unitFormatter.heartRate(minBpm), unitFormatter.heartRate(maxBpm)),
                     modifier = Modifier.weight(1f),
                 )
                 ActivityHeartRateStat(

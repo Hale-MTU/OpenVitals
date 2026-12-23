@@ -76,6 +76,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -1296,7 +1297,7 @@ private fun UnitQuantity.unitLabel(system: UnitSystem): String {
         UnitQuantity.ELEVATION -> if (imperial) "ft" else "m"
         UnitQuantity.WEIGHT -> if (imperial) "lb" else "kg"
         UnitQuantity.HEIGHT -> if (imperial) "ft/in" else "cm"
-        UnitQuantity.TEMPERATURE -> if (imperial) "deg F" else "deg C"
+        UnitQuantity.TEMPERATURE -> if (imperial) "°F" else "°C"
         UnitQuantity.HYDRATION -> if (imperial) "fl oz" else "L"
         UnitQuantity.BLOOD_GLUCOSE -> if (imperial) "mg/dL" else "mmol/L"
     }
@@ -1492,14 +1493,16 @@ internal fun AppleHealthImportCard(
                                 )
                                 Text(
                                     text = if (summary.routeSessions > 0) {
-                                        stringResource(
-                                            R.string.settings_apple_health_import_category_count_routes,
+                                        pluralStringResource(
+                                            R.plurals.settings_apple_health_import_category_count_routes,
+                                            summary.convertedRecords,
                                             summary.convertedRecords,
                                             summary.routeSessions,
                                         )
                                     } else {
-                                        stringResource(
-                                            R.string.settings_apple_health_import_category_count,
+                                        pluralStringResource(
+                                            R.plurals.records_count,
+                                            summary.convertedRecords,
                                             summary.convertedRecords,
                                         )
                                     },

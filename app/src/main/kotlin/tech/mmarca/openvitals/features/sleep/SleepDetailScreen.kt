@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.R
@@ -143,8 +144,9 @@ internal fun SleepDetailContent(
                         .padding(horizontal = 16.dp, vertical = 4.dp),
                 ) {
                     Text(
-                        text = stringResource(
-                            R.string.summary_recorded_stages,
+                        text = pluralStringResource(
+                            R.plurals.summary_recorded_stages,
+                            session.stages.size,
                             unitFormatter.count(session.stages.size),
                         ),
                         style = MaterialTheme.typography.bodySmall,

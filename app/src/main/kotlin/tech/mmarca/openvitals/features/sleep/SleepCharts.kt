@@ -454,7 +454,7 @@ private fun sleepScheduleOrNoData(
     val formatter = dateTimeFormatterProvider.shortTime()
     val start = LocalTime.of(schedule.startMinute / 60, schedule.startMinute % 60)
     val end = LocalTime.of(schedule.endMinute / 60, schedule.endMinute % 60)
-    return DisplayValue("${formatter.format(start)} - ${formatter.format(end)}", "")
+    return DisplayValue("${formatter.format(start)} – ${formatter.format(end)}", "")
 }
 
 @Composable

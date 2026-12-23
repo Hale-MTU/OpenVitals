@@ -147,7 +147,10 @@
     <string name="activity_entry_set_rest_label">Pausenzeit</string>
     <string name="activity_entry_add_set">Satz hinzufügen</string>
     <string name="activity_entry_set_weight_label">Gewicht (%1$s)</string>
-    <string name="activity_entry_plan_preview_reps">%1$d Wdh.</string>
+    <plurals name="activity_entry_plan_preview_reps">
+        <item quantity="one">%1$d Wdh.</item>
+        <item quantity="other">%1$d Wdh.</item>
+    </plurals>
     <string name="activity_entry_distance_label">Distanz %1$s</string>
     <string name="activity_entry_elevation_label">Anstieg %1$s</string>
     <string name="body_profile_prompt_message">Für Kalorienschätzungen im Körperprofil ergänzen: %1$s.</string>
@@ -663,11 +666,26 @@
     <string name="section_minerals">Mineralstoffe</string>
     <string name="section_other_nutrients">Weitere Nährstoffe</string>
     <string name="summary_daily_average">%1$s Tagesdurchschnitt</string>
-    <string name="summary_days_in_range">%1$s Tage im Zeitraum</string>
-    <string name="summary_entries">%1$s Einträge</string>
-    <string name="summary_readings">%1$s Messwerte</string>
-    <string name="summary_nights">%1$s Nächte</string>
-    <string name="summary_recorded_stages">%1$s aufgezeichnete Phasen</string>
+    <plurals name="summary_days_in_range">
+        <item quantity="one">%1$s Tag im Zeitraum</item>
+        <item quantity="other">%1$s Tage im Zeitraum</item>
+    </plurals>
+    <plurals name="summary_entries">
+        <item quantity="one">%1$s Eintrag</item>
+        <item quantity="other">%1$s Einträge</item>
+    </plurals>
+    <plurals name="summary_readings">
+        <item quantity="one">%1$s Messwert</item>
+        <item quantity="other">%1$s Messwerte</item>
+    </plurals>
+    <plurals name="summary_nights">
+        <item quantity="one">%1$sacht</item>
+        <item quantity="other">%1$sächte</item>
+    </plurals>
+    <plurals name="summary_recorded_stages">
+        <item quantity="one">%1$s aufgezeichnete Phase</item>
+        <item quantity="other">%1$s aufgezeichnete Phasen</item>
+    </plurals>
     <string name="summary_average">Durchschn.</string>
     <string name="summary_avg_value">Durchschn. %1$s</string>
     <string name="summary_avg_value_range">Durchschn. %1$s · Bereich %2$s-%3$s</string>
@@ -819,7 +837,10 @@
     <string name="cross_metric_negative_link">Negativer Zusammenhang</string>
     <string name="cross_metric_weak_link">Schwacher Zusammenhang</string>
     <string name="cross_metric_correlation">%1$s</string>
-    <string name="cross_metric_paired_days">%1$d gepaarte Tage</string>
+    <plurals name="cross_metric_paired_days">
+        <item quantity="one">%1$d gepaarter Tag</item>
+        <item quantity="other">%1$d gepaarte Tage</item>
+    </plurals>
     <string name="cross_sleep_hrv_title">Schlaf vs. HRV</string>
     <string name="cross_sleep_hrv_positive">Mehr Schlaf geht in diesem Zeitraum tendenziell mit höherer HRV einher.</string>
     <string name="cross_sleep_hrv_negative">Mehr Schlaf geht in diesem Zeitraum tendenziell mit niedrigerer HRV einher.</string>
@@ -875,7 +896,10 @@
     <string name="hydration_catalog_section_carbonated_soft_drinks">Kohlensäurehaltige Softdrinks</string>
     <string name="hydration_catalog_section_beers">Biere</string>
     <string name="hydration_catalog_section_other_drinks">Andere Getränke</string>
-    <string name="hydration_catalog_section_count">%1$d Getränke</string>
+    <plurals name="hydration_catalog_section_count">
+        <item quantity="one">%1$d Getränk</item>
+        <item quantity="other">%1$d Getränke</item>
+    </plurals>
     <string name="hydration_new_drink_action">Neues Getränk</string>
     <string name="hydration_new_drink_title">Neues Getränk</string>
     <string name="hydration_edit_drink_title">Getränk bearbeiten</string>
@@ -1004,7 +1028,10 @@
     <string name="dashboard_cardio_load_today_delta">+%1$d%% heute</string>
     <string name="message_no_activities_period">Keine Aktivitäten im ausgewählten Zeitraum.</string>
     <string name="planned_workout_completed">Abgeschlossen</string>
-    <string name="planned_workout_blocks">%1$d Blöcke</string>
+    <plurals name="planned_workout_blocks">
+        <item quantity="one">%1$d Block</item>
+        <item quantity="other">%1$d Blöcke</item>
+    </plurals>
     <string name="message_no_step_updates">Es wurden keine Schrittaktualisierungen aufgezeichnet</string>
     <string name="message_no_distance_updates">Es wurden keine Distanzaktualisierungen aufgezeichnet</string>
     <string name="message_no_calories_burned">Es wurden keine Daten zu Gesamtkalorien aufgezeichnet</string>
@@ -1746,8 +1773,10 @@
     <string name="settings_apple_health_import_result">Importiert %1$d. Duplikate %2$d. Nicht ausgewählt %3$d. Nicht unterstützt %4$d. Übersprungen %5$d. Fehlgeschlagen %6$d.</string>
     <string name="settings_apple_health_import_analysis_result">%1$d Elemente gelesen. %2$d kompatible Datensätze gefunden. Nicht unterstützt %3$d. Fehlgeschlagen %4$d.</string>
     <string name="settings_apple_health_import_choose_categories">Wähle, was in Health Connect geschrieben wird.</string>
-    <string name="settings_apple_health_import_category_count">%1$d Datensätze</string>
-    <string name="settings_apple_health_import_category_count_routes">%1$d Datensätze, %2$d mit Routen</string>
+    <plurals name="settings_apple_health_import_category_count_routes">
+        <item quantity="one">%1$d Datensatz, %2$d mit Routen</item>
+        <item quantity="other">%1$d Datensätze, %2$d mit Routen</item>
+    </plurals>
     <string name="settings_apple_health_import_category_workouts">Workouts und Routen</string>
     <string name="settings_apple_health_import_category_workouts_desc">Trainingseinheiten und verknüpfte Routen-Geometrie.</string>
     <string name="settings_apple_health_import_category_activity">Aktivitätsmetriken</string>
@@ -2134,7 +2163,10 @@
     <string name="achievements_progress_value">%1$s von %2$s</string>
     <string name="achievements_achieved_on">Freigeschaltet %1$s</string>
     <string name="achievements_earned_once">Erreicht</string>
-    <string name="achievements_earned_times">%1$d-mal</string>
+    <plurals name="achievements_earned_times">
+        <item quantity="one">%1$d-mal</item>
+        <item quantity="other">%1$d-mal</item>
+    </plurals>
     <string name="achievements_locked">Gesperrt</string>
     <string name="achievements_no_data_title">Keine Aktivitätshistorie</string>
     <string name="achievements_no_data_body">Health Connect hat keine Schritt- oder Distanzdaten zurückgegeben. Prüfe, ob Aktivitätsdaten vorhanden sind und ob für ältere Einträge Verlaufszugriff gewährt ist.</string>
@@ -2146,7 +2178,10 @@
     <string name="data_confidence_medium">Mittleres Vertrauen</string>
     <string name="data_confidence_low">Niedriges Vertrauen</string>
     <string name="data_confidence_coverage">%1$d von %2$d Tagen verfolgt (%3$d%%)</string>
-    <string name="data_confidence_samples">%1$d Datensätze</string>
+    <plurals name="records_count">
+        <item quantity="one">%1$d Datensatz</item>
+        <item quantity="other">%1$d Datensätze</item>
+    </plurals>
     <string name="data_confidence_source_unavailable">Quelldetails für dieses Aggregat nicht verfügbar</string>
     <string name="data_confidence_source_single">Quelle: %1$s</string>
     <string name="data_confidence_source_mixed">Gemischte Quellen: %1$s</string>
@@ -2225,9 +2260,14 @@
     <string name="body_energy_input_available">Verfügbar</string>
     <string name="body_energy_input_missing">Fehlt</string>
     <string name="body_energy_input_optional">Nicht vorhanden</string>
-    <string name="body_energy_input_records">%1$d Datensätze</string>
-    <string name="body_energy_input_sessions">%1$d Sitzungen</string>
-    <string name="body_energy_input_workouts_value">%1$d Trainings</string>
+    <plurals name="body_energy_input_sessions">
+        <item quantity="one">%1$d Sitzung</item>
+        <item quantity="other">%1$d Sitzungen</item>
+    </plurals>
+    <plurals name="body_energy_input_workouts_value">
+        <item quantity="one">%1$d Training</item>
+        <item quantity="other">%1$d Trainings</item>
+    </plurals>
     <string name="body_energy_input_previous_score_value">%1$s Start</string>
     <string name="body_energy_calibration_mode_auto">Automatische Schätzungen</string>
     <string name="body_energy_calibration_mode_manual_values">Manuelle Werte</string>
@@ -2836,7 +2876,10 @@
     <string name="device_sync_sent">Gesendet</string>
     <string name="device_sync_received">Empfangen</string>
     <string name="device_sync_written">Geschrieben</string>
-    <string name="device_sync_report_heading">%1$d Datensätze zusammengeführt</string>
+    <plurals name="device_sync_report_heading">
+        <item quantity="one">%1$d Datensatz zusammengeführt</item>
+        <item quantity="other">%1$d Datensätze zusammengeführt</item>
+    </plurals>
     <string name="device_sync_imported">Importiert</string>
     <string name="device_sync_duplicates">Bereits vorhanden (übersprungen)</string>
     <string name="device_sync_report_rewrote">Vorhandene Einträge wurden erneut geschrieben.</string>
@@ -2968,7 +3011,11 @@
     <string name="activity_detail_linked_plan_body">Aus einem Trainingsplan eingetragen.</string>
     <string name="activity_detail_open_plan">Plan öffnen</string>
     <string name="activity_recording_plan_setup_title">Plan starten: %1$s</string>
-    <string name="activity_recording_plan_setup_summary">%1$d Schritte · etwa %2$d min</string>
+    <plurals name="workout_plan_step_count">
+        <item quantity="one">%1$d Schritt</item>
+        <item quantity="other">%1$d Schritte</item>
+    </plurals>
+    <string name="activity_recording_plan_setup_summary">%1$s · etwa %2$d min</string>
     <string name="activity_recording_plan_setup_rest">Pause %1$d s</string>
     <string name="activity_recording_plan_setup_body">Wiederholungen zählt das Telefon, wo es kann; Schritte mit Zeitvorgabe und Pausen laufen ab und gehen von selbst weiter. Fertig, Überspringen und die Wiederholungstasten sind immer da.</string>
     <string name="activity_recording_plan_step_progress">Schritt %1$d von %2$d</string>
@@ -3055,10 +3102,13 @@
     <string name="workout_plan_move_up">Nach oben</string>
     <string name="workout_plan_move_down">Nach unten</string>
     <string name="workout_plan_remove">Entfernen</string>
-    <string name="workout_plan_summary">%1$d Blöcke · %2$d Schritte · %3$d min</string>
+    <string name="workout_plan_summary">%1$s · %2$s · %3$d min</string>
     <string name="workout_plan_preview_seconds">%1$d s</string>
     <string name="workout_plan_goal_distance">%1$.2f km</string>
-    <string name="workout_plan_goal_steps">%1$d Schritte</string>
+    <plurals name="workout_plan_goal_steps">
+        <item quantity="one">%1$d Schritt</item>
+        <item quantity="other">%1$d Schritte</item>
+    </plurals>
     <string name="workout_plan_goal_kcal">%1$.0f kcal</string>
     <string name="workout_plan_targets_kept">Ziele: %1$s</string>
     <string name="workout_plan_target_heart_rate">HF %1$d–%2$d bpm</string>
@@ -3071,7 +3121,10 @@
     <string name="workout_plans_export">Pläne exportieren</string>
     <string name="workout_plans_import">Pläne importieren</string>
     <string name="workout_plans_exported">Pläne exportiert</string>
-    <string name="workout_plans_imported">%1$d Pläne importiert</string>
+    <plurals name="workout_plans_imported">
+        <item quantity="one">%1$d Plan importiert</item>
+        <item quantity="other">%1$d Pläne importiert</item>
+    </plurals>
     <string name="workout_plan_goal_seconds_short">s</string>
     <string name="workout_plan_goal_minutes_short">min</string>
     <string name="workout_plan_preview_minutes">%1$d min</string>
@@ -3492,7 +3545,10 @@
     <string name="cycle_estimate_basis_mucus">Gezählt ab deinem Schleim-Höhepunkt am %1$s.</string>
     <string name="cycle_estimate_basis_confirmed">Ein zweites erfasstes Zeichen stimmt damit überein.</string>
     <string name="cycle_estimate_basis_markers_disagree">Deine erfassten Zeichen widersprechen sich, daher nutzt dieser Zeitraum deinen Zyklusverlauf.</string>
-    <string name="cycle_estimate_window_a11y">Geschätzter Bereich von %1$d Tagen</string>
+    <plurals name="cycle_estimate_window_a11y">
+        <item quantity="one">Geschätzter Bereich von %1$d Tag</item>
+        <item quantity="other">Geschätzter Bereich von %1$d Tagen</item>
+    </plurals>
     <plurals name="cycle_estimate_days_remaining">
         <item quantity="one">In etwa %1$d Tag</item>
         <item quantity="other">In etwa %1$d Tagen</item>
@@ -3524,7 +3580,10 @@
     <string name="cycle_log_today">Heute erfassen</string>
     <string name="cycle_edit_today">Beobachtungen bearbeiten</string>
     <string name="cycle_stats_title">Deine Zyklen auf einen Blick</string>
-    <string name="cycle_stats_avg_length">Durchschnittliche Länge: %1$d Tage</string>
+    <plurals name="cycle_stats_avg_length">
+        <item quantity="one">Durchschnittliche Länge: %1$d Tag</item>
+        <item quantity="other">Durchschnittliche Länge: %1$d Tage</item>
+    </plurals>
     <string name="cycle_stats_total">Erfasste Zyklen: %1$d</string>
     <string name="cycle_stats_range">Deine erfassten Zyklen reichen von %1$d bis %2$d Tagen</string>
     <string name="cycle_setup_title">Schätzung anpassen</string>
@@ -3538,7 +3597,10 @@
     <string name="section_cycle_thermal">Temperaturkurve</string>
     <string name="section_cycle_patterns">Symptommuster</string>
     <string name="cycle_variability_subtitle">Wie lang jeder Zyklus war, gegen den Referenzbereich von 21 bis 35 Tagen.</string>
-    <string name="cycle_variability_total">Gesamt: %1$d Zyklen</string>
+    <plurals name="cycle_variability_total">
+        <item quantity="one">Gesamt: %1$d Zyklus</item>
+        <item quantity="other">Gesamt: %1$d Zyklen</item>
+    </plurals>
     <string name="cycle_variability_median">Median: %1$.1f T</string>
     <string name="cycle_variability_mean">Mittel: %1$.1f T</string>
     <string name="cycle_variability_excluded">%1$d ausgeschlossen</string>

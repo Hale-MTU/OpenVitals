@@ -10,6 +10,7 @@ import androidx.compose.material.icons.outlined.DeviceThermostat
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import tech.mmarca.openvitals.R
 import tech.mmarca.healthcalculations.model.DatePeriod
@@ -185,7 +186,7 @@ internal fun LazyListScope.vo2MaxContent(
                         dateTimeFormatterProvider = dateTimeFormatterProvider,
                         accentColor = Vo2MaxColor,
                         summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
-                            stringResource(R.string.summary_readings, unitFormatter.count(sorted.size))
+                            pluralStringResource(R.plurals.summary_readings, sorted.size, unitFormatter.count(sorted.size))
                         }",
                         modifier = metricModifier(),
                         time = { it.time },
@@ -416,7 +417,7 @@ internal fun LazyListScope.bodyTemperatureContent(
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
                     accentColor = TemperatureColor,
                     summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
-                        stringResource(R.string.summary_readings, unitFormatter.count(sorted.size))
+                        pluralStringResource(R.plurals.summary_readings, sorted.size, unitFormatter.count(sorted.size))
                     }",
                     modifier = metricModifier(),
                     time = { it.time },

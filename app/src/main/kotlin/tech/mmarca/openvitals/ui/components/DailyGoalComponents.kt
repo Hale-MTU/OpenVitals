@@ -32,6 +32,7 @@ import tech.mmarca.healthcalculations.insights.DailyGoalBalance
 import tech.mmarca.healthcalculations.insights.DailyGoalDirection
 import tech.mmarca.healthcalculations.insights.DailyGoalProgress
 import tech.mmarca.openvitals.core.presentation.DisplayValue
+import tech.mmarca.openvitals.core.presentation.MinusSign
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import kotlin.math.abs
 import tech.mmarca.openvitals.ui.theme.accentTextColor
@@ -94,8 +95,6 @@ private fun DailyGoalBalanceDisplay.catchUpText(): String? {
     return pluralStringResource(R.plurals.goal_catch_up_per_day, remainingDays, perDayText, remainingDays)
 }
 
-/** Unicode minus rather than a hyphen, so the sign reads as a sign and not a dash. */
-private const val MINUS_SIGN = "−"
 
 @Composable
 fun DailyGoalCard(
@@ -225,7 +224,7 @@ fun DailyGoalStatistics(
                     value = when {
                         standing.isOnTrack -> standing.amount.value
                         standing.isAhead -> "+${standing.amount.value}"
-                        else -> "$MINUS_SIGN${standing.amount.value}"
+                        else -> "$MinusSign${standing.amount.value}"
                     },
                     unit = standing.amount.unit,
                     icon = when {

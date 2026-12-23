@@ -143,7 +143,7 @@ private fun HydrationEntryRowContent(
     val timeText = if (isNutritionOnly) {
         "$dateText • ${dateTimeFormatterProvider.shortTime().format(start)}"
     } else {
-        "${dateTimeFormatterProvider.shortTime().format(start)} - ${dateTimeFormatterProvider.shortTime().format(end)}"
+        "${dateTimeFormatterProvider.shortTime().format(start)} – ${dateTimeFormatterProvider.shortTime().format(end)}"
     }
     val amountText = if (isNutritionOnly) {
         stringResource(R.string.hydration_entry_no_hydration)

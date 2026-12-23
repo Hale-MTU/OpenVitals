@@ -23,6 +23,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.healthcalculations.stats.timeBucketedAverageOrNull
+import tech.mmarca.openvitals.core.presentation.rangeText
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.HeartRateSummary
 import tech.mmarca.healthcalculations.model.HrvSample
@@ -106,7 +107,7 @@ internal fun HeartRateTimelineCard(
                 )
                 HeartRateStat(
                     label = stringResource(R.string.summary_range),
-                    value = "${unitFormatter.heartRate(minBpm).text}-${unitFormatter.heartRate(maxBpm).text}",
+                    value = rangeText(unitFormatter.heartRate(minBpm), unitFormatter.heartRate(maxBpm)),
                     modifier = Modifier.weight(1f),
                 )
                 HeartRateStat(
@@ -207,7 +208,7 @@ internal fun HrvTimelineCard(
                 )
                 HeartRateStat(
                     label = stringResource(R.string.summary_range),
-                    value = "${unitFormatter.hrv(minMs).text}-${unitFormatter.hrv(maxMs).text}",
+                    value = rangeText(unitFormatter.hrv(minMs), unitFormatter.hrv(maxMs)),
                     modifier = Modifier.weight(1f),
                 )
                 HeartRateStat(
@@ -300,7 +301,7 @@ internal fun HeartRateDayRow(
                     color = accentTextColor(HeartColor),
                 )
                 Text(
-                    text = "${unitFormatter.heartRate(summary.minBpm).text}-${unitFormatter.heartRate(summary.maxBpm).text}",
+                    text = rangeText(unitFormatter.heartRate(summary.minBpm), unitFormatter.heartRate(summary.maxBpm)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

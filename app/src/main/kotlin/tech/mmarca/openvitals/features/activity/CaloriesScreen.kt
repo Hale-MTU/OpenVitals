@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -446,7 +447,7 @@ private fun BmrTrendContent(
                 append(unitFormatter.energy(latest).text)
                 append(" · ")
             }
-            append(stringResource(R.string.summary_readings, unitFormatter.count(entries.size)))
+            append(pluralStringResource(R.plurals.summary_readings, entries.size, unitFormatter.count(entries.size)))
         },
         dateTimeFormatterProvider = dateTimeFormatterProvider,
         modifier = metricModifier(),

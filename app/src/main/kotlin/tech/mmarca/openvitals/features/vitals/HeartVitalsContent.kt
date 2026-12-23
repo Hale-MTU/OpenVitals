@@ -8,6 +8,7 @@ import androidx.compose.material.icons.outlined.DeviceThermostat
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.R
@@ -80,7 +81,7 @@ fun LazyListScope.HeartVitalsContent(
                     period = period,
                     accentColor = VitalsColor,
                     summaryText = "${localizedPeriodTitle(selectedRange, period)} · ${
-                        stringResource(R.string.summary_readings, unitFormatter.count(sortedBloodPressure.size))
+                        pluralStringResource(R.plurals.summary_readings, sortedBloodPressure.size, unitFormatter.count(sortedBloodPressure.size))
                     }",
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
                     modifier = Modifier
@@ -132,7 +133,7 @@ fun LazyListScope.HeartVitalsContent(
                         dateTimeFormatterProvider = dateTimeFormatterProvider,
                         accentColor = Vo2MaxColor,
                         summaryText = "${localizedPeriodTitle(selectedRange, period)} · ${
-                            stringResource(R.string.summary_readings, unitFormatter.count(sortedVo2Max.size))
+                            pluralStringResource(R.plurals.summary_readings, sortedVo2Max.size, unitFormatter.count(sortedVo2Max.size))
                         }",
                         modifier = Modifier
                             .fillMaxWidth()
@@ -242,7 +243,7 @@ fun LazyListScope.HeartVitalsContent(
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
                     accentColor = TemperatureColor,
                     summaryText = "${localizedPeriodTitle(selectedRange, period)} · ${
-                        stringResource(R.string.summary_readings, unitFormatter.count(sortedBodyTemperature.size))
+                        pluralStringResource(R.plurals.summary_readings, sortedBodyTemperature.size, unitFormatter.count(sortedBodyTemperature.size))
                     }",
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     time = { it.time },

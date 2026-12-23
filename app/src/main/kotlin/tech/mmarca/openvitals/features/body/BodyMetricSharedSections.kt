@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.R
@@ -374,7 +375,7 @@ internal fun BodyPeriodMetricChart(
 ) {
     val periodTitle = localizedPeriodTitle(selectedRange, period)
     val summary = metricData.latest?.text
-        ?: stringResource(R.string.summary_entries, metricData.values.size.toString())
+        ?: pluralStringResource(R.plurals.summary_entries, metricData.values.size, metricData.values.size.toString())
 
     MetricLineChart(
         title = stringResource(metricData.titleRes),

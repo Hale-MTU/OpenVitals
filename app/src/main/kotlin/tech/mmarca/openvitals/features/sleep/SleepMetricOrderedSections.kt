@@ -222,7 +222,7 @@ internal fun LazyListScope.renderSleepPeriodOrderedContent(
         section(MetricDetailSectionId.PERIOD_CHART) {
             val summaryValue = "${
                 stringResource(R.string.summary_avg_value, "${unitFormatter.decimal(averageHours, 1)}h")
-            } · ${stringResource(R.string.summary_nights, unitFormatter.count(nightsWithSleep.size))}"
+            } · ${pluralStringResource(R.plurals.summary_nights, nightsWithSleep.size, unitFormatter.count(nightsWithSleep.size))}"
             val chartModifier = Modifier
                 .fillMaxWidth()
                 .testTag("sleep_week_period_content")

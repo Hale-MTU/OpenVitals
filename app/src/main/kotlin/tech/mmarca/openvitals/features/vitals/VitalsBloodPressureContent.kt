@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import tech.mmarca.openvitals.R
 import tech.mmarca.healthcalculations.model.DatePeriod
@@ -74,7 +75,7 @@ internal fun LazyListScope.bloodPressureContent(
                     period = period,
                     accentColor = VitalsColor,
                     summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
-                        stringResource(R.string.summary_readings, unitFormatter.count(shown.current.size))
+                        pluralStringResource(R.plurals.summary_readings, shown.current.size, unitFormatter.count(shown.current.size))
                     }",
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
                     modifier = metricModifier(),

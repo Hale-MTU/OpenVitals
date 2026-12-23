@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -50,7 +51,7 @@ fun DataConfidenceCard(
         confidence.expectedDays,
         confidence.coveragePercent,
     )
-    val samplesText = stringResource(R.string.data_confidence_samples, confidence.sampleCount)
+    val samplesText = pluralStringResource(R.plurals.records_count, confidence.sampleCount, confidence.sampleCount)
     val sourceText = dataSourceText(confidence)
     val valueKindText = dataValueKindText(confidence.valueKind)
     val warningTexts = confidence.warnings.take(3).map { warning -> dataWarningText(warning) }

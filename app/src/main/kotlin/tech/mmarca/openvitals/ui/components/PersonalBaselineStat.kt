@@ -14,6 +14,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.healthcalculations.insights.BaselineStatus
 import tech.mmarca.healthcalculations.insights.PersonalBaselineInsight
 import tech.mmarca.openvitals.core.presentation.DisplayValue
+import tech.mmarca.openvitals.core.presentation.MinusSign
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -111,6 +112,6 @@ private fun signedValue(value: String, status: BaselineStatus): String =
         BaselineStatus.ABOVE,
         BaselineStatus.UNUSUAL_HIGH -> "+$value"
         BaselineStatus.BELOW,
-        BaselineStatus.UNUSUAL_LOW -> "-$value"
+        BaselineStatus.UNUSUAL_LOW -> "$MinusSign$value"
         BaselineStatus.USUAL -> value
     }

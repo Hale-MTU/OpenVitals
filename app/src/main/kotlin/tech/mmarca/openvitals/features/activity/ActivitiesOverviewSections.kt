@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -337,7 +338,7 @@ internal fun PlannedWorkoutRow(
             )
             AutoResizeText(
                 text = "${localizedDayTitle(start.toLocalDate())} / ${dateTimeFormatterProvider.shortTime().format(start)}" +
-                    " - ${dateTimeFormatterProvider.shortTime().format(end)}",
+                    " – ${dateTimeFormatterProvider.shortTime().format(end)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -363,7 +364,7 @@ internal fun PlannedWorkoutRow(
                 text = if (plannedWorkout.completedExerciseSessionId != null) {
                     stringResource(R.string.planned_workout_completed)
                 } else {
-                    stringResource(R.string.planned_workout_blocks, plannedWorkout.blockCount)
+                    pluralStringResource(R.plurals.planned_workout_blocks, plannedWorkout.blockCount, plannedWorkout.blockCount)
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

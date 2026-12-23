@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -371,12 +372,10 @@ private fun CardiovascularOverviewChartsContent(
                 period = period,
                 accentColor = VitalsColor,
                 summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
-                    stringResource(
-                        R.string.summary_readings,
-                        unitFormatter.count(
-                            state.bloodPressureDaily.takeIf { it.isNotEmpty() }?.sumOf { it.count }
-                                ?: sortedBloodPressure.size,
-                        ),
+                    readingsText(
+                        count = state.bloodPressureDaily.takeIf { it.isNotEmpty() }?.sumOf { it.count }
+                            ?: sortedBloodPressure.size,
+                        unitFormatter = unitFormatter,
                     )
                 }",
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
@@ -425,11 +424,9 @@ private fun CardiovascularOverviewChartsContent(
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
                 accentColor = Vo2MaxColor,
                 summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
-                    stringResource(
-                        R.string.summary_readings,
-                        unitFormatter.count(
-                            state.vo2MaxDaily.takeIf { it.isNotEmpty() }?.totalReadings() ?: sortedVo2Max.size,
-                        ),
+                    readingsText(
+                        count = state.vo2MaxDaily.takeIf { it.isNotEmpty() }?.totalReadings() ?: sortedVo2Max.size,
+                        unitFormatter = unitFormatter,
                     )
                 }",
                 modifier = overviewMetricModifier(),
@@ -522,12 +519,10 @@ private fun RespiratoryOverviewChartsContent(
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
                 accentColor = TemperatureColor,
                 summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
-                    stringResource(
-                        R.string.summary_readings,
-                        unitFormatter.count(
-                            state.bodyTemperatureDaily.takeIf { it.isNotEmpty() }?.totalReadings()
-                                ?: sortedBodyTemperature.size,
-                        ),
+                    readingsText(
+                        count = state.bodyTemperatureDaily.takeIf { it.isNotEmpty() }?.totalReadings()
+                            ?: sortedBodyTemperature.size,
+                        unitFormatter = unitFormatter,
                     )
                 }",
                 modifier = overviewMetricModifier(),
@@ -809,3 +804,7 @@ private fun TimedOutChartPlaceholder(
         modifier = overviewMetricModifier(),
     )
 }
+
+@Composable
+private fun readingsText(count: Int, unitFormatter: UnitFormatter): String =
+    pluralStringResource(R.plurals.summary_readings, count, unitFormatter.count(count))

@@ -25,12 +25,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.presentation.MinusSign
 import tech.mmarca.openvitals.core.presentation.resolve
 import tech.mmarca.healthcalculations.insights.BanisterTrimpUrl
 import tech.mmarca.healthcalculations.insights.BodyEnergyCalibrationMode
@@ -273,7 +275,7 @@ private fun BodyEnergySummaryContent(
             )
             BodyEnergyStat(
                 label = stringResource(R.string.body_energy_timeline_drained),
-                value = "-${timeline?.drained ?: 0}",
+                value = "$MinusSign${timeline?.drained ?: 0}",
                 modifier = Modifier.weight(1f),
             )
         }
@@ -404,7 +406,7 @@ private fun BodyEnergyReasonRow(reason: BodyEnergyReason) {
             text = if (reason.direction == BodyEnergyReasonDirection.CHARGE) {
                 "+${reason.roundedAmount}"
             } else {
-                "-${reason.roundedAmount}"
+                "$MinusSign${reason.roundedAmount}"
             },
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
@@ -648,13 +650,13 @@ private fun inputStatusText(row: BodyEnergyInputRow): String =
         BodyEnergyInputKind.HEART_RATE,
         BodyEnergyInputKind.HRV,
         BodyEnergyInputKind.RESPIRATORY_RATE ->
-            row.count?.let { stringResource(R.string.body_energy_input_records, it) }
+            row.count?.let { pluralStringResource(R.plurals.records_count, it, it) }
                 ?: inputStatusText(row.status)
         BodyEnergyInputKind.SLEEP ->
-            row.count?.let { stringResource(R.string.body_energy_input_sessions, it) }
+            row.count?.let { pluralStringResource(R.plurals.body_energy_input_sessions, it, it) }
                 ?: inputStatusText(row.status)
         BodyEnergyInputKind.WORKOUTS ->
-            row.count?.let { stringResource(R.string.body_energy_input_workouts_value, it) }
+            row.count?.let { pluralStringResource(R.plurals.body_energy_input_workouts_value, it, it) }
                 ?: inputStatusText(row.status)
         BodyEnergyInputKind.PREVIOUS_SCORE ->
             row.value?.let { stringResource(R.string.body_energy_input_previous_score_value, it) }

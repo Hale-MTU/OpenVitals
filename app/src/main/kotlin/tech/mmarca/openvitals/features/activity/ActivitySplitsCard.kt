@@ -37,6 +37,7 @@ import tech.mmarca.healthcalculations.insights.ActivitySplit
 import tech.mmarca.healthcalculations.insights.ActivitySplits
 import tech.mmarca.healthcalculations.insights.SplitSource
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.presentation.MinusSign
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.preferences.UnitQuantity
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
@@ -143,7 +144,7 @@ private fun SplitRow(
         slowestPaceSeconds != null && slowestPaceSeconds > fastestPaceSeconds &&
         paceKm <= fastestPaceSeconds + 0.5
     val shownDelta = delta?.takeIf { it.roundToInt() != 0 }
-    val deltaText = shownDelta?.let { if (it < 0) "−${formatSplitDeltaSeconds(abs(it))}" else "+${formatSplitDeltaSeconds(it)}" }
+    val deltaText = shownDelta?.let { if (it < 0) "$MinusSign${formatSplitDeltaSeconds(abs(it))}" else "+${formatSplitDeltaSeconds(it)}" }
     // The sign and the colour say it on screen; a screen reader says it in words.
     val deltaSpoken = shownDelta?.let {
         stringResource(

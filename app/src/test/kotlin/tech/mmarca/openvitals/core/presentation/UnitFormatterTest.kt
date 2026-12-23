@@ -64,32 +64,32 @@ class UnitFormatterTest {
     }
 
     @Test fun `imperial temperature uses fahrenheit`() {
-        assertEquals("98.6 deg F", formatter(UnitSystem.IMPERIAL).temperature(37.0).text)
+        assertEquals("98.6 °F", formatter(UnitSystem.IMPERIAL).temperature(37.0).text)
     }
 
     @Test fun `metric temperature delta keeps celsius delta`() {
-        assertEquals("+1.5 deg C", formatter(UnitSystem.METRIC).temperatureDelta(1.5).text)
-        assertEquals("-0.4 deg C", formatter(UnitSystem.METRIC).temperatureDelta(-0.4).text)
+        assertEquals("+1.5 °C", formatter(UnitSystem.METRIC).temperatureDelta(1.5).text)
+        assertEquals("-0.4 °C", formatter(UnitSystem.METRIC).temperatureDelta(-0.4).text)
     }
 
     @Test fun `imperial temperature delta converts to fahrenheit delta`() {
-        assertEquals("+2.7 deg F", formatter(UnitSystem.IMPERIAL).temperatureDelta(1.5).text)
+        assertEquals("+2.7 °F", formatter(UnitSystem.IMPERIAL).temperatureDelta(1.5).text)
     }
 
     @Test fun `an unsigned temperature delta drops the plus for running text`() {
-        assertEquals("0.3 deg C", formatter(UnitSystem.METRIC).temperatureDelta(0.3, signed = false).text)
-        assertEquals("0.5 deg F", formatter(UnitSystem.IMPERIAL).temperatureDelta(0.3, signed = false).text)
+        assertEquals("0.3 °C", formatter(UnitSystem.METRIC).temperatureDelta(0.3, signed = false).text)
+        assertEquals("0.5 °F", formatter(UnitSystem.IMPERIAL).temperatureDelta(0.3, signed = false).text)
     }
 
     @Test fun `a temperature delta that rounds to zero prints unsigned`() {
-        // The dashboard tile read "-0.0 deg C" for a hair below zero.
+        // The dashboard tile read "-0.0 °C" for a hair below zero.
         val metric = formatter(UnitSystem.METRIC)
-        assertEquals("0.0 deg C", metric.temperatureDelta(-0.04).text)
-        assertEquals("0.0 deg C", metric.temperatureDelta(0.04).text)
-        assertEquals("0.0 deg C", metric.temperatureDelta(-0.0).text)
-        assertEquals("+0.3 deg C", metric.temperatureDelta(0.26).text)
-        assertEquals("-0.1 deg C", metric.temperatureDelta(-0.06).text)
-        assertEquals("0.0 deg F", formatter(UnitSystem.IMPERIAL).temperatureDelta(-0.02).text)
+        assertEquals("0.0 °C", metric.temperatureDelta(-0.04).text)
+        assertEquals("0.0 °C", metric.temperatureDelta(0.04).text)
+        assertEquals("0.0 °C", metric.temperatureDelta(-0.0).text)
+        assertEquals("+0.3 °C", metric.temperatureDelta(0.26).text)
+        assertEquals("-0.1 °C", metric.temperatureDelta(-0.06).text)
+        assertEquals("0.0 °F", formatter(UnitSystem.IMPERIAL).temperatureDelta(-0.02).text)
     }
 
     @Test fun `metric blood glucose uses mmol per liter`() {
@@ -174,7 +174,7 @@ class UnitFormatterTest {
         )
         assertEquals("1.5 km", formatter.distance(1_500.0).text)
         assertEquals("2.00 L", formatter.hydration(2.0).text)
-        assertEquals("37.0 deg C", formatter.temperature(37.0).text)
+        assertEquals("37.0 °C", formatter.temperature(37.0).text)
     }
 
     @Test fun `a metric override pins a quantity under an imperial base`() {
@@ -182,8 +182,8 @@ class UnitFormatterTest {
             UnitSystem.IMPERIAL,
             overrides = mapOf(UnitQuantity.TEMPERATURE to UnitSystem.METRIC),
         )
-        assertEquals("37.0 deg C", formatter.temperature(37.0).text)
-        assertEquals("+1.5 deg C", formatter.temperatureDelta(1.5).text)
+        assertEquals("37.0 °C", formatter.temperature(37.0).text)
+        assertEquals("+1.5 °C", formatter.temperatureDelta(1.5).text)
         assertEquals("154.3 lb", formatter.weight(70.0).text)
     }
 
