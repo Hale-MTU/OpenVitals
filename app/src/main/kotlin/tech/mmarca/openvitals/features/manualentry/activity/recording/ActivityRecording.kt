@@ -30,6 +30,7 @@ import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.compose.runtime.Immutable
@@ -321,6 +322,8 @@ class ActivityRecordingController @Inject constructor(
     private var wheelReading: Pair<Long, Double>? = null
     /** An automatic pause's fixes and the wheel reading at each, so a resume can bank the movement it waited to confirm. */
     private val motionPauseFixes = ArrayDeque<Pair<Location, Pair<Long, Double>?>>()
+    /** What [finishLongStop] ended, with the CoMaps guidance the store does not keep. */
+    private var longStop: ActivityRecordingSnapshot? = null
     private var restCompletionJob: Job? = null
     private var planStepJob: Job? = null
     val state: StateFlow<ActivityRecordingState> = _state.asStateFlow()
@@ -1007,12 +1010,40 @@ class ActivityRecordingController @Inject constructor(
     }
 
     /**
+     * The workout ends where the long stop began and waits for its review, as after Finish. Stored
+     * first: when that fails the recording is still there, and paused until the user resumes it.
+     */
+    private fun finishLongStop() {
+        val current = _state.value
+        val start = current.startTime ?: return
+        val end = current.longStopEnd() ?: return
+        // The sensors and CoMaps went on through the pause.
+        val bleSamples = sensors.currentSampleBuffer().within(start, end).trimmed()
+        val coMapsSamples = coMapsWatch.samples().filter { it.sampledAt.isBefore(end) }
+        val snapshot = current.toSnapshot(end, bleSamples, coMapsSamples) ?: return
+        runCatching { recordingStore.storeFinished(current, end, bleSamples) }.onFailure { error ->
+            Log.e("ActivityRecording", "Long stop not finished", error)
+            return pauseRecording()
+        }
+        // Someone about to go on should notice. Before the reset, which takes the service out of the
+        // foreground: with the phone in a pocket Android drops a vibration after it.
+        vibrate(LongStopVibrationMillis)
+        longStop = snapshot
+        resetRecording()
+        // After the reset: the sensors' last reading would write the live recording over the finished one.
+        sensors.stopRecording()
+        stopRecordingService()
+        context.notifyLongStopFinished()
+    }
+
+    /**
      * A recording that was finished but whose entry was never saved or discarded. It comes
      * from disk, so it is still there after the process was killed. CoMaps guidance is not
      * kept: it is app-local context, not part of the workout.
      */
     fun finishedRecording(): ActivityRecordingSnapshot? =
-        recordingStore.restoreFinished()?.let { it.state.toSnapshot(it.finishedAt, it.bleSamples, emptyList()) }
+        longStop?.takeIf { it.endTime.toEpochMilli() == recordingStore.pendingFinish }
+            ?: recordingStore.restoreFinished()?.let { it.state.toSnapshot(it.finishedAt, it.bleSamples, emptyList()) }
 
     /** The entry was saved or the draft given up. */
     fun clearFinishedRecording() = recordingStore.clearFinished()
@@ -1078,8 +1109,8 @@ class ActivityRecordingController @Inject constructor(
     /** Feeds a fix to auto-pause. Returns whether the caller still banks it: not during an automatic pause, nor at its start or end. */
     private fun observeMotion(current: ActivityRecordingState, location: Location): Boolean {
         val now = Instant.now()
-        val requiredAccuracy = preferencesRepository.activityRecordingPreferences().requiredGpsAccuracyMeters.toDouble()
-        val quality = location.activityGpsFixQuality(current.startTime, now, requiredAccuracy)
+        val preferences = preferencesRepository.activityRecordingPreferences()
+        val quality = location.activityGpsFixQuality(current.startTime, now, preferences.requiredGpsAccuracyMeters.toDouble())
         val fix = location.recordingMotionFix(
             quality, now, SystemClock.elapsedRealtime(), current.motionFixAfter(), current.isMotionPaused,
         )
@@ -1090,7 +1121,10 @@ class ActivityRecordingController @Inject constructor(
         when (val transition = motionPause.observe(fix, current.isMotionPaused, current.autoIdleTimeoutMillis)) {
             RecordingMotionTransition.Pause -> pauseRecording(ActivityRecordingPauseReason.MOTION, now)
             is RecordingMotionTransition.Resume -> resumeFromMotion(transition.sinceElapsedMillis, now)
-            null -> return !current.isMotionPaused
+            null -> {
+                if (current.isLongStop(fix, preferences.longStopFinishMinutes, now)) finishLongStop()
+                return !current.isMotionPaused
+            }
         }
         return false
     }
@@ -1712,6 +1746,7 @@ internal const val RestCountdownSeconds = 5L
 internal const val CountdownBeepMillis = 120
 internal const val CountdownBeepVolume = 70
 internal const val HrrCueVibrationMillis = 400L
+internal const val LongStopVibrationMillis = 400L
 internal const val MetadataPersistThrottleMillis = 2_000L
 // A resume confirms movement over 3 s of fixes; at 1 Hz, with room for a phone that sends more.
 internal const val MaxMotionResumeFixes = 16

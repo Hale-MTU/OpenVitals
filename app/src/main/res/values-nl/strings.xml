@@ -2340,6 +2340,9 @@
     <string name="settings_activity_recording_auto_idle_body">Pauzeer de bewegingstijd als je langer stilstaat dan de gekozen time-out.</string>
     <string name="settings_activity_recording_motion_pause_title">Automatisch pauzeren en hervatten</string>
     <string name="settings_activity_recording_motion_pause_body">Voor nieuwe wandelingen, hardloopsessies en fietstochten met GPS. De opname pauzeert na de ingestelde tijd en gaat verder zodra je weer beweegt. Andere GPS-activiteiten, zoals trektochten, en activiteiten met een intervaldoel tellen in plaats daarvan de bewegingstijd.</string>
+    <string name="recording_long_stop_title">Beëindigen na een lange stop</string>
+    <string name="recording_long_stop_body">Beëindigt een automatisch gepauzeerde activiteit waar je stopte, zodra GPS laat zien dat je daar na deze tijd nog bent. Je controleert de activiteit voordat die wordt opgeslagen.</string>
+    <string name="recording_long_stop_finished">Je activiteit is beëindigd na een lange stop. Tik om die te controleren en op te slaan.</string>
     <string name="activity_entry_recording_motion_paused">Automatisch gepauzeerd</string>
     <string name="activity_entry_recording_stay_paused">Gepauzeerd blijven</string>
     <string name="settings_activity_recording_idle_timeout_title">Time-out bij stilstand</string>

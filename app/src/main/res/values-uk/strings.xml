@@ -2420,6 +2420,9 @@
     <string name="settings_activity_recording_auto_idle_body">Призупиняти рух, коли ви стоїте довше за вибраний час.</string>
     <string name="settings_activity_recording_motion_pause_title">Автоматична пауза й відновлення</string>
     <string name="settings_activity_recording_motion_pause_body">Для нових прогулянок, пробіжок і велопоїздок із GPS. Запис призупиняється після часу без руху й відновлюється, коли ви знову рухаєтеся. Інші тренування з GPS, як-от походи, і тренування з інтервальною ціллю натомість враховують час у русі.</string>
+    <string name="recording_long_stop_title">Завершувати після довгої зупинки</string>
+    <string name="recording_long_stop_body">Завершує тренування на автопаузі там, де ви зупинилися, щойно GPS покаже, що через цей час ви досі там. Перед збереженням ви його перевірите.</string>
+    <string name="recording_long_stop_finished">Тренування завершено після довгої зупинки. Натисніть, щоб перевірити й зберегти його.</string>
     <string name="activity_entry_recording_motion_paused">Автоматично призупинено</string>
     <string name="activity_entry_recording_stay_paused">Залишити на паузі</string>
     <string name="settings_activity_recording_idle_timeout_title">Час до паузи</string>

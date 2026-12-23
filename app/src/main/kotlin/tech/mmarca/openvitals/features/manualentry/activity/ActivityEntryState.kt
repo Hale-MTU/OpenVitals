@@ -20,10 +20,12 @@ import tech.mmarca.openvitals.features.manualentry.vitals.*
 
 
 import androidx.compose.runtime.Immutable
+import java.time.Duration
 import java.time.Instant
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.healthcalculations.model.ActivityPauseInterval
+import tech.mmarca.healthcalculations.model.ActivityRecordingLap
 import tech.mmarca.openvitals.domain.model.ActivityRecordingMarker
 import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
 import tech.mmarca.openvitals.domain.model.CoMapsNavigationSnapshot
@@ -237,3 +239,15 @@ data class ActivityEntryUiState(
  */
 internal fun ActivityEntryUiState.withNotificationGrant(granted: Boolean): ActivityEntryUiState =
     if (granted && entryError == ActivityEntryError.NOTIFICATION_PERMISSION_NEEDED) copy(entryError = null) else this
+
+internal fun ActivityRecordingLap.toExerciseLapData(): ExerciseLapData =
+    ExerciseLapData(
+        startTime = startTime,
+        endTime = endTime,
+        lengthMeters = distanceMeters,
+    )
+
+internal fun PlannedExerciseData.durationMinutesText(): String {
+    val minutes = Duration.ofMillis(durationMs).toMinutes().coerceAtLeast(1L)
+    return minutes.coerceIn(1, MaxActivityDurationMinutes).toString()
+}

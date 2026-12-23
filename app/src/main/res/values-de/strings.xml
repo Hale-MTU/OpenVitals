@@ -1706,6 +1706,9 @@
     <string name="settings_activity_recording_auto_idle_body">Hält die Bewegungszeit an, wenn du länger als die gewählte Zeit stehst.</string>
     <string name="settings_activity_recording_motion_pause_title">Automatisch pausieren und fortsetzen</string>
     <string name="settings_activity_recording_motion_pause_body">Für neue Geh-, Lauf- und Radaktivitäten mit GPS. Pausiert die Aufzeichnung nach der Wartezeit bei Stillstand und setzt sie bei Bewegung fort. Andere GPS-Aktivitäten wie Wandern und Aktivitäten mit Intervallziel zählen stattdessen die Zeit in Bewegung.</string>
+    <string name="recording_long_stop_title">Nach langem Stopp beenden</string>
+    <string name="recording_long_stop_body">Beendet eine automatisch pausierte Aktivität dort, wo du angehalten hast, sobald GPS zeigt, dass du nach dieser Zeit noch dort bist. Du prüfst sie vor dem Speichern.</string>
+    <string name="recording_long_stop_finished">Deine Aktivität wurde nach einem langen Stopp beendet. Tippe, um sie zu prüfen und zu speichern.</string>
     <string name="activity_entry_recording_motion_paused">Automatisch pausiert</string>
     <string name="activity_entry_recording_stay_paused">Pausiert lassen</string>
     <string name="settings_activity_recording_idle_timeout_title">Leerlaufzeit</string>

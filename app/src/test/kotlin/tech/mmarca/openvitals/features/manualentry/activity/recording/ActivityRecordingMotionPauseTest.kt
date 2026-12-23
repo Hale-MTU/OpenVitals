@@ -11,6 +11,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 
 class ActivityRecordingMotionPauseTest {
     private val policy = ActivityRecordingMotionPause()
@@ -127,6 +128,31 @@ class ActivityRecordingMotionPauseTest {
         assertTrue(run.copy(goal = "distance:5000").canObserveRecordingMotion)
         assertFalse(run.pausedFor(ActivityRecordingPauseReason.MANUAL, Instant.EPOCH).canObserveRecordingMotion)
         assertTrue(run.pausedFor(ActivityRecordingPauseReason.MOTION, Instant.EPOCH).canObserveRecordingMotion)
+    }
+
+    @Test fun `only a reliable fix that shows the user still at the stop makes it a long one`() {
+        val pausedAt = Instant.parse("2026-05-26T08:30:00Z")
+        val later = pausedAt.plusSeconds(600)
+        val paused = ActivityRecordingState(
+            status = ActivityRecordingStatus.PAUSED,
+            motionPauseEnabled = true,
+            pauseReason = ActivityRecordingPauseReason.MOTION,
+            pausedStartedAt = pausedAt,
+            points = listOf(ExerciseRoutePoint(pausedAt.minusSeconds(5), 0.0, 0.0, null, 5.0, null)),
+        )
+        // 89 m away, as a room behind the front door can look to GPS.
+        val standing = RecordingMotionFix(1_000, 0.0008, 0.0, 20.0, speedMetersPerSecond = 0.1, speedAccuracyMetersPerSecond = 0.3)
+
+        assertTrue(paused.isLongStop(standing, 10, later))
+        assertFalse(paused.isLongStop(standing, 10, later.minusSeconds(1)))
+        assertFalse(paused.isLongStop(standing, null, later))
+        // Weak GPS gives no fix.
+        assertFalse(paused.isLongStop(null, 10, later))
+        assertFalse(paused.isLongStop(standing.copy(speedMetersPerSecond = 0.4), 10, later))
+        // Went on while GPS was weak, and waits at a light 220 m further.
+        assertFalse(paused.isLongStop(standing.copy(latitude = 0.002), 10, later))
+        assertFalse(paused.pausedFor(ActivityRecordingPauseReason.MANUAL, later).isLongStop(standing, 10, later))
+        assertFalse(paused.resumedAt(later).isLongStop(standing, 10, later))
     }
 
     private fun observe(second: Long, speed: Double, motionPaused: Boolean, longitude: Double = 0.0) =

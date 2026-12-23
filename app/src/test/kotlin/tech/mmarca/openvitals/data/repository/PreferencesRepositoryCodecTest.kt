@@ -240,6 +240,7 @@ class PreferencesRepositoryCodecTest {
                     ActivityRecordingPreferences(
                         routeGapMeters = 50,
                         recordingDistanceIntervalMeters = 10,
+                        longStopFinishMinutes = 30,
                     ).normalized(),
                 )
             },
@@ -247,6 +248,7 @@ class PreferencesRepositoryCodecTest {
         )
         assertNotNull(result.routeGapMeters)
         assertNotNull(result.recordingDistanceIntervalMeters)
+        assertEquals(30, result.longStopFinishMinutes)
     }
 
     @Test fun `the old auto-idle switch migrates once to Moving time or Off, never to pauses`() {

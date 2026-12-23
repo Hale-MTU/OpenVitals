@@ -96,6 +96,21 @@ internal fun ActivityRecordingPreferencesCard(
                 onSelect = { seconds -> onChange(preferences.copy(autoIdleTimeoutSeconds = seconds)) },
             )
 
+            if (preferences.autoIdleMode == AutoIdleMode.PAUSE_RECORDING) {
+                ActivityRecordingNullableChoice(
+                    title = stringResource(R.string.recording_long_stop_title),
+                    options = ActivityRecordingPreferences.AllowedLongStopFinishMinutes,
+                    selected = preferences.longStopFinishMinutes,
+                    label = { minutes -> stringResource(R.string.activity_entry_recording_split_minutes, minutes) },
+                    onSelect = { minutes -> onChange(preferences.copy(longStopFinishMinutes = minutes)) },
+                )
+                Text(
+                    text = stringResource(R.string.recording_long_stop_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
             ActivityRecordingSegmentedChoice(
                 title = stringResource(R.string.settings_activity_recording_accuracy_title),
                 options = ActivityRecordingPreferences.AllowedGpsAccuracyMeters,

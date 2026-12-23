@@ -145,7 +145,8 @@ class ActivityRecordingStore @Inject constructor(
 
     fun storeMetadata(state: ActivityRecordingState) {
         if (state.status == ActivityRecordingStatus.IDLE) {
-            clear()
+            // Idle is also written after Finish, for a sensor's late reading: an unsaved recording stays.
+            if (pendingFinish == null) clear()
         } else {
             // A new recording replaces a finished one that was never saved.
             if (preferences.contains(KeyFinishedAt)) {
@@ -179,6 +180,7 @@ class ActivityRecordingStore @Inject constructor(
         }
         routePointsFile.delete()
         finishedSamplesFile.delete()
+        context.cancelLongStopNotification()
     }
 }
 

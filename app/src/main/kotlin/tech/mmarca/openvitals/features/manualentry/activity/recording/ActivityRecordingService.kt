@@ -48,7 +48,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import tech.mmarca.openvitals.MainActivity
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.features.manualentry.activity.activityEntryTypeById
 import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
@@ -58,8 +57,6 @@ import tech.mmarca.healthcalculations.insights.timeWeightedMeanHeartRate
 import java.time.LocalDate
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
-import tech.mmarca.openvitals.navigation.EXTRA_OPENVITALS_ROUTE
-import tech.mmarca.openvitals.navigation.Screen
 
 @AndroidEntryPoint
 class ActivityRecordingService : Service() {
@@ -480,22 +477,12 @@ class ActivityRecordingService : Service() {
     }
 
     private fun buildNotification(state: ActivityRecordingState): Notification {
-        val contentIntent = PendingIntent.getActivity(
-            this,
-            RequestOpenApp,
-            Intent(this, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra(EXTRA_OPENVITALS_ROUTE, Screen.ActivityEntry.createRoute())
-            },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-
         val contentText = notificationText(state)
         val builder = recordingNotificationBuilder(state.status)
             .setContentTitle(getString(R.string.activity_recording_notification_title))
             .setContentText(contentText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(contentText))
-            .setContentIntent(contentIntent)
+            .setContentIntent(recordingContentIntent())
             .setCategory(NotificationCompat.CATEGORY_WORKOUT)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOnlyAlertOnce(true)
@@ -731,7 +718,6 @@ private const val NotificationId = 4027
 private const val LocationSamplingIntervalMillis = 1_000L
 private const val LocationSamplingDistanceMeters = 0f
 private const val GpsLostTimeoutMillis = 30_000L
-private const val RequestOpenApp = 10
 private const val RequestPause = 11
 private const val RequestResume = 12
 private const val RequestCompletePlanStep = 14

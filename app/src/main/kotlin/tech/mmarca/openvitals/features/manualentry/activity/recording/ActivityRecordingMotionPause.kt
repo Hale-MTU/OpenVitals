@@ -42,7 +42,26 @@ internal data class RecordingMotionFix(
     val accuracyMeters: Double,
     val speedMetersPerSecond: Double,
     val speedAccuracyMetersPerSecond: Double,
-)
+) {
+    val isStanding: Boolean get() = speedMetersPerSecond + speedAccuracyMetersPerSecond <= MotionStopSpeed
+}
+
+/**
+ * Whether an automatic pause has lasted [finishMinutes] and [fix] still shows the user standing where
+ * it began. Weak GPS gives no fix, so it never finishes a workout. Someone who went on while GPS was
+ * weak is further away than [MaxLongStopDriftMeters] when it is back: their pause goes on too.
+ */
+internal fun ActivityRecordingState.isLongStop(fix: RecordingMotionFix?, finishMinutes: Int?, now: Instant): Boolean {
+    val pausedAt = pausedStartedAt?.takeIf { isMotionPaused } ?: return false
+    val stop = points.lastOrNull() ?: return false
+    if (fix == null || finishMinutes == null || now.isBefore(pausedAt.plusSeconds(finishMinutes * 60L))) return false
+    return fix.isStanding &&
+        haversineMeters(stop.latitude, stop.longitude, fix.latitude, fix.longitude) <= MaxLongStopDriftMeters + fix.accuracyMeters
+}
+
+/** Where a long stop ends the workout: when the pause began, or at a lap marked during it. */
+internal fun ActivityRecordingState.longStopEnd(): Instant? =
+    listOfNotNull(pausedStartedAt, manualLaps.maxOfOrNull { it.endTime }).maxOrNull()
 
 internal fun Location.recordingMotionFix(
     quality: ActivityGpsFixQuality,
@@ -105,7 +124,7 @@ internal class ActivityRecordingMotionPause {
         val hasEvidence = if (motionPaused) {
             fix.speedMetersPerSecond - fix.speedAccuracyMetersPerSecond >= MotionResumeSpeed
         } else {
-            fix.speedMetersPerSecond + fix.speedAccuracyMetersPerSecond <= MotionStopSpeed
+            fix.isStanding
         }
         if (!hasEvidence) {
             evidenceSinceMillis = null
@@ -126,3 +145,6 @@ private const val MotionMaxAccuracyMeters = 15.0
 private const val MotionStopSpeed = 0.5
 private const val MotionResumeSpeed = 0.5
 private const val MotionResumeDwellMillis = 3_000L
+
+/** From the door where the run ended to a room behind it, with GPS wandering indoors. */
+private const val MaxLongStopDriftMeters = 100.0

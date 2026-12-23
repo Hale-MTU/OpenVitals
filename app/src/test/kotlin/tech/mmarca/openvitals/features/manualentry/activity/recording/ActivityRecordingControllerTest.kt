@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
 import android.os.SystemClock
+import android.os.Vibrator
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.health.connect.client.records.ExerciseSessionRecord
@@ -31,6 +32,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import kotlinx.coroutines.flow.MutableStateFlow
+import tech.mmarca.healthcalculations.model.ActivityRecordingLap
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
@@ -174,6 +176,20 @@ class ActivityRecordingControllerTest {
         assertEquals(listOf(142L), restored.bleSamples.heartRateSamples.map { it.beatsPerMinute })
     }
 
+    @Test fun `a sensor reading after Finish does not drop the finished recording`() {
+        val recorder = controller()
+        recorder.startRecording(stationaryBike, null)
+        Thread.sleep(5)
+        recorder.finishRecording()
+
+        // OpenWatch hears of the end a moment later and sends on until then.
+        every { SystemClock.elapsedRealtime() } returns MetadataPersistThrottleMillis
+        recorder.acceptBleMetrics(BleRecordingMetrics(heartRateBpm = 141))
+
+        assertNotNull(recorder.finishedRecording())
+        assertNotNull(controller().finishedRecording())
+    }
+
     @Test fun `saving or discarding the entry drops the finished recording`() {
         val recorder = controller()
         recorder.startRecording(stationaryBike, null)
@@ -287,9 +303,15 @@ class ActivityRecordingControllerTest {
         assertEquals(stationaryBike.id, second.state.value.activityTypeId)
     }
 
-    private fun restoreMotionRecording(state: ActivityRecordingState, points: List<ExerciseRoutePoint> = emptyList()): ActivityRecordingController {
-        every { preferencesRepository.activityRecordingPreferences() } returns
-            ActivityRecordingPreferences(autoIdleMode = AutoIdleMode.PAUSE_RECORDING)
+    private fun restoreMotionRecording(
+        state: ActivityRecordingState,
+        points: List<ExerciseRoutePoint> = emptyList(),
+        longStopFinishMinutes: Int? = null,
+    ): ActivityRecordingController {
+        every { preferencesRepository.activityRecordingPreferences() } returns ActivityRecordingPreferences(
+            autoIdleMode = AutoIdleMode.PAUSE_RECORDING,
+            longStopFinishMinutes = longStopFinishMinutes,
+        )
         val store = ActivityRecordingStore(context)
         store.storeMetadata(state.copy(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, motionPauseEnabled = true))
         store.replaceRoutePoints(points)
@@ -362,6 +384,82 @@ class ActivityRecordingControllerTest {
         // The wheel counts from the first moving fix too: 18 m to the resume and 6 m after it.
         recorder.acceptBleMetrics(BleRecordingMetrics(cyclingDistanceMeters = 124.0))
         assertEquals(24.0, recorder.state.value.sensorDistanceMeters!!, 1e-9)
+    }
+
+    /** Paused by itself 15 minutes ago, 5 minutes into the run. */
+    private fun longStop(start: Instant) = ActivityRecordingState(
+        status = ActivityRecordingStatus.PAUSED,
+        startTime = start,
+        pausedStartedAt = start.plusSeconds(300),
+        pauseReason = ActivityRecordingPauseReason.MOTION,
+    )
+
+    private fun routeTo(start: Instant) = listOf(
+        ExerciseRoutePoint(start.plusSeconds(1), -0.01, 0.0, null, 5.0, null),
+        ExerciseRoutePoint(start.plusSeconds(290), 0.0, 0.0, null, 5.0, null),
+    )
+
+    @Test fun `a long stop finishes the workout where it began and keeps it for the review`() {
+        val start = Instant.ofEpochMilli(System.currentTimeMillis() - 20 * 60_000L)
+        val stop = start.plusSeconds(300)
+        every { ble.currentSampleBuffer() } returns BleRecordingSampleBuffer(
+            heartRateSamples = listOf(BleHeartRateSample(start.plusSeconds(60), 142L), BleHeartRateSample(stop.plusSeconds(60), 90L)),
+        )
+        val recorder = restoreMotionRecording(longStop(start), routeTo(start), longStopFinishMinutes = 10)
+        var activeAtVibration = false
+        every { context.getSystemService(Context.VIBRATOR_SERVICE) } answers {
+            activeAtVibration = recorder.state.value.isActive
+            mockk<Vibrator>(relaxed = true)
+        }
+
+        deliver(recorder, System.currentTimeMillis() - 1_000L, second = 1, speed = 0f, latitude = 0.0001)
+
+        assertFalse(recorder.state.value.isActive)
+        // Once it is not, the service has left the foreground and Android drops the vibration.
+        assertTrue(activeAtVibration)
+        verify { ble.stopRecording() }
+        // The same from memory and, after a restart, from the store.
+        for (finished in listOf(recorder.finishedRecording(), controller(sensors = bleCoordinator()).finishedRecording())) {
+            assertEquals(stop, finished!!.endTime)
+            assertTrue(finished.pauseIntervals.isEmpty())
+            assertEquals(2, finished.points.size)
+            assertEquals(listOf(142L), finished.bleSamples.heartRateSamples.map { it.beatsPerMinute })
+        }
+        recorder.clearFinishedRecording()
+        assertNull(recorder.finishedRecording())
+    }
+
+    @Test fun `a lap marked during a long stop is kept, and the workout ends there`() {
+        val start = Instant.ofEpochMilli(System.currentTimeMillis() - 20 * 60_000L)
+        val lapEnd = start.plusSeconds(400)
+        val recorder = restoreMotionRecording(
+            longStop(start).copy(manualLaps = listOf(ActivityRecordingLap(start, lapEnd, 1_100.0))),
+            routeTo(start),
+            longStopFinishMinutes = 10,
+        )
+        every { ble.currentSampleBuffer() } returns BleRecordingSampleBuffer()
+
+        deliver(recorder, System.currentTimeMillis() - 1_000L, second = 1, speed = 0f, latitude = 0.0)
+
+        val finished = recorder.finishedRecording()!!
+        assertEquals(lapEnd, finished.endTime)
+        assertEquals(lapEnd, finished.manualLaps.single().endTime)
+        assertEquals(start.plusSeconds(300), finished.pauseIntervals.single().startTime)
+    }
+
+    @Test fun `a long stop that cannot be stored keeps the recording, paused until the user resumes it`() {
+        val start = Instant.ofEpochMilli(System.currentTimeMillis() - 20 * 60_000L)
+        every { ble.currentSampleBuffer() } returns BleRecordingSampleBuffer()
+        val recorder = restoreMotionRecording(longStop(start), routeTo(start), longStopFinishMinutes = 10)
+        filesDir.deleteRecursively()
+
+        deliver(recorder, System.currentTimeMillis() - 1_000L, second = 1, speed = 0f, latitude = 0.0)
+
+        assertEquals(ActivityRecordingStatus.PAUSED, recorder.state.value.status)
+        assertEquals(ActivityRecordingPauseReason.MANUAL, recorder.state.value.pauseReason)
+        assertEquals(2, recorder.state.value.points.size)
+        assertNull(recorder.finishedRecording())
+        verify(exactly = 0) { ble.stopRecording() }
     }
 
     @Test fun `Stay paused, then Resume works without GPS or a location grant`() {
