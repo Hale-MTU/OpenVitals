@@ -336,6 +336,12 @@
     <string name="activity_workout_export_failed">Не удалось сохранить файл тренировки.</string>
     <string name="activity_workout_share_chooser_title">Поделиться тренировкой с помощью</string>
     <string name="activity_workout_share_failed">Не удалось поделиться файлом тренировки.</string>
+    <string name="activity_trim_action">Обрезать начало или конец</string>
+    <string name="activity_trim_body">Сохраняет или отправляет только часть между выбранными началом и концом. Сама тренировка не меняется. Шаги, калории, этажи и заметки не включаются, потому что относятся ко всей тренировке.</string>
+    <string name="activity_trim_start">Начало</string>
+    <string name="activity_trim_end">Конец</string>
+    <string name="activity_trim_earlier">%1$s: на %2$d с раньше</string>
+    <string name="activity_trim_later">%1$s: на %2$d с позже</string>
     <string name="activity_splits_laps_title">Круги</string>
     <string name="activity_splits_laps_body">Записано устройством или приложением, сохранившим эту активность.</string>
     <string name="activity_splits_derived_title">Отрезки · каждые %1$s</string>

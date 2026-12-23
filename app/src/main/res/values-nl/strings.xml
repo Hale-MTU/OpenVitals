@@ -360,6 +360,12 @@
     <string name="activity_workout_export_failed">Kan trainingsbestand niet opslaan.</string>
     <string name="activity_workout_share_chooser_title">Training delen met</string>
     <string name="activity_workout_share_failed">Kan trainingsbestand niet delen.</string>
+    <string name="activity_trim_action">Begin of einde inkorten</string>
+    <string name="activity_trim_body">Bewaart of deelt alleen het deel tussen het gekozen begin en einde. De training zelf verandert niet. Stappen, calorieën, verdiepingen en notities worden weggelaten, omdat ze de hele training beschrijven.</string>
+    <string name="activity_trim_start">Begin</string>
+    <string name="activity_trim_end">Einde</string>
+    <string name="activity_trim_earlier">%1$s: %2$d s eerder</string>
+    <string name="activity_trim_later">%1$s: %2$d s later</string>
     <string name="activity_splits_laps_title">Rondes</string>
     <string name="activity_splits_laps_body">Vastgelegd door het apparaat of de app die deze activiteit heeft opgeslagen.</string>
     <string name="activity_splits_derived_title">Tussentijden · elke %1$s</string>

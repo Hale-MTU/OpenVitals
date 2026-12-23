@@ -318,6 +318,12 @@
     <string name="backup_home_body">גיבוי הוא קובץ מוצפן אחד עם הרשומות שלך מ-Health Connect ועם מה ש-OpenVitals שומר בעצמו: יומן המחזור, התרופות, המשקאות והמזונות שלך וסימוני האימונים. הוא נוצר בטלפון הזה ומגיע רק למקום שבו שומרים אותו.</string>
     <string name="backup_export_action">ייצוא גיבוי מוצפן</string>
     <string name="activity_route_explore">סיור במסלול</string>
+    <string name="activity_trim_action">חיתוך ההתחלה או הסוף</string>
+    <string name="activity_trim_body">שומר או משתף רק את החלק שבין ההתחלה והסוף שתבחרו. האימון עצמו לא משתנה. צעדים, קלוריות, קומות והערות לא נכללים, כי הם מתארים את האימון כולו.</string>
+    <string name="activity_trim_start">התחלה</string>
+    <string name="activity_trim_end">סוף</string>
+    <string name="activity_trim_earlier">%1$s: %2$d שנ׳ מוקדם יותר</string>
+    <string name="activity_trim_later">%1$s: %2$d שנ׳ מאוחר יותר</string>
     <string name="backup_restore_action">שחזור מגיבוי</string>
     <string name="backup_access_missing">חלק מהקטגוריות נשארות בחוץ, כי ל-OpenVitals אין הרשאה לקרוא ולכתוב אותן ב-Health Connect.</string>
     <string name="backup_access_grant">מתן גישה</string>

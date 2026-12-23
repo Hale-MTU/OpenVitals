@@ -102,7 +102,7 @@ private fun BulkWorkoutExportDialog(
                         }, !state.busy)
                     }
                 }
-                BulkWorkoutFormatMenu(format, !state.busy) { format = it }
+                WorkoutFormatMenu(format, !state.busy) { format = it }
                 if (format == WorkoutFileFormat.GPX) {
                     WorkoutOutputCheck(stringResource(R.string.workout_bulk_export_zip), zip, { zip = it }, !state.busy)
                 }
@@ -125,14 +125,19 @@ private fun BulkWorkoutExportDialog(
 }
 
 @Composable
-private fun BulkWorkoutFormatMenu(format: WorkoutFileFormat, enabled: Boolean, onSelect: (WorkoutFileFormat) -> Unit) {
+internal fun WorkoutFormatMenu(
+    format: WorkoutFileFormat,
+    enabled: Boolean,
+    choices: List<WorkoutFileFormat> = WorkoutFileFormat.entries,
+    onSelect: (WorkoutFileFormat) -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         OpenVitalsOutlinedButton(onClick = { expanded = true }, enabled = enabled) {
             Text(stringResource(format.labelRes, format.label))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            WorkoutFileFormat.entries.forEach { choice ->
+            choices.forEach { choice ->
                 DropdownMenuItem(text = { Text(stringResource(choice.labelRes, choice.label)) }, onClick = {
                     expanded = false
                     onSelect(choice)

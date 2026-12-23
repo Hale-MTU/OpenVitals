@@ -5,6 +5,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.TreeMap
 import kotlin.math.roundToLong
+import tech.mmarca.healthcalculations.insights.toContinuousRouteSegments
 import tech.mmarca.healthcalculations.model.ActivityCadenceKind
 import tech.mmarca.healthcalculations.model.ActivityCadenceSample
 import tech.mmarca.healthcalculations.model.ExerciseData
@@ -13,6 +14,7 @@ import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.SpeedSample
 import tech.mmarca.openvitals.core.geo.RouteProgress
 import tech.mmarca.openvitals.domain.model.PowerSample
+import tech.mmarca.openvitals.ui.components.SessionPause
 
 /** The per-sample series the detail screen read for a workout, as the exports take them. */
 internal data class ActivityWorkoutSeries(
@@ -43,10 +45,14 @@ internal data class WorkoutExportPoint(
  * record. Two samples of one series in a second: the later wins.
  * [routePoints] add position, and every second gets the distance covered
  * along them by then; without them the timeline has no location in it.
+ * Neither a break in the route ([routeBreakIndexes]) nor one of [pauses]
+ * between two speeds adds distance.
  */
 internal fun ExerciseData.workoutExportTimeline(
     series: ActivityWorkoutSeries,
     routePoints: List<ExerciseRoutePoint> = emptyList(),
+    routeBreakIndexes: List<Int> = emptyList(),
+    pauses: List<SessionPause> = emptyList(),
 ): List<WorkoutExportPoint> {
     val points = TreeMap<Long, WorkoutExportPoint>()
     fun update(time: Instant, change: (WorkoutExportPoint) -> WorkoutExportPoint) {
@@ -70,9 +76,9 @@ internal fun ExerciseData.workoutExportTimeline(
         .sortedBy { it.time }
         .forEach { sample -> update(sample.time) { it.copy(powerWatts = sample.watts) } }
     routePoints.forEach { point -> update(point.time) { it.copy(position = point) } }
-    if (routePoints.isEmpty()) return points.values.toList().withDistanceFromSpeed()
-    val progress = RouteProgress.of(routePoints)
-    return points.values.map { it.copy(distanceMeters = progress?.metersAt(it.time) ?: 0.0) }
+    if (routePoints.isEmpty()) return points.values.toList().withDistanceFromSpeed(pauses)
+    val legs = routePoints.toContinuousRouteSegments(routeBreakIndexes).mapNotNull { RouteProgress.of(it) }
+    return points.values.map { point -> point.copy(distanceMeters = legs.sumOf { it.metersAt(point.time) }) }
 }
 
 /**
@@ -80,7 +86,11 @@ internal fun ExerciseData.workoutExportTimeline(
  * without a route agrees with its own speed. Without one a reader takes every record for
  * zero metres, and Golden Cheetah flags each speed as inconsistent with it (#444).
  */
-private fun List<WorkoutExportPoint>.withDistanceFromSpeed(): List<WorkoutExportPoint> {
+private fun List<WorkoutExportPoint>.withDistanceFromSpeed(pauses: List<SessionPause>): List<WorkoutExportPoint> {
+    // In whole seconds, as the points are.
+    fun isPausedBetween(from: Instant, until: Instant) = pauses.any { pause ->
+        pause.start.epochSecond >= from.epochSecond && pause.end.epochSecond <= until.epochSecond
+    }
     var covered: Double? = null
     var lastSpeed: WorkoutExportPoint? = null
     return map { point ->
@@ -88,7 +98,9 @@ private fun List<WorkoutExportPoint>.withDistanceFromSpeed(): List<WorkoutExport
         if (speed != null) {
             val previous = lastSpeed
             val previousSpeed = previous?.speedMetersPerSecond
-            covered = (covered ?: 0.0) + if (previous != null && previousSpeed != null) {
+            covered = (covered ?: 0.0) + if (
+                previous != null && previousSpeed != null && !isPausedBetween(previous.time, point.time)
+            ) {
                 (previousSpeed + speed) / 2.0 * Duration.between(previous.time, point.time).seconds
             } else {
                 0.0

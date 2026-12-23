@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.HorizontalDivider
@@ -32,6 +33,7 @@ import tech.mmarca.openvitals.ui.theme.Spacing
  * Every way a workout leaves the app. Route formats only with a route,
  * under their own heading; metric formats on every workout. FIT is in both
  * groups: with the route it is the whole recording, without it the metrics.
+ * [onTrim] exports part of the workout instead, in any of them.
  */
 @Composable
 internal fun WorkoutExportCard(
@@ -47,6 +49,7 @@ internal fun WorkoutExportCard(
     onShareRouteAsKmz: (() -> Unit)? = null,
     onSaveRouteAsFit: (() -> Unit)? = null,
     onShareRouteAsFit: (() -> Unit)? = null,
+    onTrim: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val hasRouteFormats = onSaveRouteAsGpx != null && onSaveRouteAsKmz != null &&
@@ -110,6 +113,15 @@ internal fun WorkoutExportCard(
             onSave = onSaveAsFit,
             onShare = onShareAsFit,
         )
+        if (onTrim != null) {
+            ExportRowDivider()
+            WorkoutExportButton(
+                label = stringResource(R.string.activity_trim_action),
+                icon = Icons.Outlined.ContentCut,
+                onClick = onTrim,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
