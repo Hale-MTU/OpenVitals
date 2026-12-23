@@ -52,6 +52,7 @@ import tech.mmarca.openvitals.ui.theme.CycleColor
 import tech.mmarca.openvitals.ui.theme.Emphasis
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 private val TrackHeight: Dp = 10.dp
 private const val StackHeroFontScale = 1.3f
@@ -352,7 +353,7 @@ private fun EstimateBasisText(estimate: CycleEstimate, formatter: DateTimeFormat
 @Composable
 private fun EstimateWindowTrack(leadDays: Int, windowDays: Int, latestLabel: String) {
     val scheme = MaterialTheme.colorScheme
-    val description = stringResource(R.string.cycle_estimate_window_a11y, windowDays)
+    val description = pluralStringResource(R.plurals.cycle_estimate_window_a11y, windowDays, windowDays)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Row(
             modifier = Modifier
@@ -410,7 +411,7 @@ internal fun CycleDailyCard(today: CycleTodayDisplay, modifier: Modifier = Modif
                         stringResource(cyclePhaseLabelRes(phase.phase)),
                     ),
                     style = MaterialTheme.typography.labelLarge,
-                    color = cyclePhaseColor(phase.phase),
+                    color = accentTextColor(cyclePhaseColor(phase.phase)),
                 )
             }
             Text(text = text, style = MaterialTheme.typography.bodyMedium)
@@ -434,7 +435,7 @@ internal fun CycleStatsCard(today: CycleTodayDisplay, modifier: Modifier = Modif
             Text(text = stringResource(R.string.cycle_stats_title), style = MaterialTheme.typography.titleMedium)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
-                    text = stringResource(R.string.cycle_stats_avg_length, lengths.average().roundToInt()),
+                    text = pluralStringResource(R.plurals.cycle_stats_avg_length, lengths.average().roundToInt(), lengths.average().roundToInt()),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(

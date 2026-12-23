@@ -2,25 +2,20 @@ package tech.mmarca.openvitals.features.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import java.time.LocalDate
@@ -32,6 +27,7 @@ import tech.mmarca.openvitals.features.manualentry.localizedDateText
 import tech.mmarca.openvitals.ui.components.HealthDatePickerDialog
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
+import tech.mmarca.openvitals.ui.components.RadioRow
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
 
@@ -111,20 +107,11 @@ internal fun CycleHormonalContraceptionCard(
 private fun HormonalKindPicker(selected: HormonalContraceptionKind, onSelectKind: (HormonalContraceptionKind) -> Unit) {
     Column(modifier = Modifier.selectableGroup()) {
         HormonalContraceptionKind.entries.forEach { kind ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .selectable(selected = selected == kind, role = Role.RadioButton, onClick = { onSelectKind(kind) })
-                    .padding(vertical = Spacing.xs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = selected == kind, onClick = null)
-                Text(
-                    text = stringResource(hormonalKindLabelRes(kind)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(start = Spacing.sm),
-                )
-            }
+            RadioRow(
+                title = stringResource(hormonalKindLabelRes(kind)),
+                selected = selected == kind,
+                onSelect = { onSelectKind(kind) },
+            )
         }
     }
 }

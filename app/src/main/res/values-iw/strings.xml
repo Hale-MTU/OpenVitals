@@ -35,7 +35,12 @@
     <string name="sleep_score_component_continuity">המשכיות</string>
     <string name="sleep_score_total_sleep">סה״כ שינה</string>
     <string name="sleep_score_time_in_bed">זמן במיטה</string>
-    <string name="activity_recording_plan_setup_summary">%1$d צעדים · סביבות %2$d דקות</string>
+    <plurals name="workout_plan_step_count">
+        <item quantity="one">צעד %1$d</item>
+        <item quantity="two">%1$d צעדים</item>
+        <item quantity="other">%1$d צעדים</item>
+    </plurals>
+    <string name="activity_recording_plan_setup_summary">%1$s · סביבות %2$d דקות</string>
     <string name="activity_recording_plan_step_progress">צעד %1$d מתוך %2$d</string>
     <string name="activity_entry_step_exercise_label">תרגיל</string>
     <string name="activity_entry_step_choose_exercise">בחירת תרגיל</string>
@@ -57,7 +62,11 @@
     <string name="metric_fat">שומן</string>
     <string name="metric_cholesterol">כולסטרול</string>
     <string name="workout_plan_step_description_label">תווית (רשות)</string>
-    <string name="workout_plan_goal_steps">%1$d צעדים</string>
+    <plurals name="workout_plan_goal_steps">
+        <item quantity="one">צעד %1$d</item>
+        <item quantity="two">%1$d צעדים</item>
+        <item quantity="other">%1$d צעדים</item>
+    </plurals>
     <string name="workout_plan_step_weight_label">משקל (%1$s)</string>
     <string name="skin_temperature_variation_title">סטייה מקו הבסיס</string>
     <string name="skin_temperature_variation_caption">עד כמה טמפרטורת העור התרחקה מקו הבסיס שהמכשיר קבע. לא טמפרטורה מוחלטת.</string>

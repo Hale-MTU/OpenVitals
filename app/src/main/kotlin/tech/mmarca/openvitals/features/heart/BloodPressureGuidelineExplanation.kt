@@ -62,7 +62,7 @@ internal fun bloodPressureGuidelineLabelRes(guideline: BloodPressureGuideline): 
 @Composable
 internal fun BloodPressureGuidelineExplanation(guideline: BloodPressureGuideline) {
     var showCategories by rememberSaveable { mutableStateOf(false) }
-    SectionHeader(stringResource(R.string.interpretation_bp_explanation_title))
+    SectionHeader(stringResource(R.string.interpretation_bp_explanation_title), insideGutter = true)
     OpenVitalsCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(Spacing.lg)) {
             Text(
@@ -107,7 +107,7 @@ internal fun BloodPressureGuidelineExplanation(guideline: BloodPressureGuideline
             }
         }
     }
-    SectionHeader(stringResource(R.string.references_backed_links))
+    SectionHeader(stringResource(R.string.references_backed_links), insideGutter = true)
     OpenVitalsCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(Spacing.lg)) {
             guideline.references().forEach { reference ->

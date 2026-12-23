@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Biotech
 import androidx.compose.material.icons.outlined.DeviceThermostat
-import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Mood
 import androidx.compose.material.icons.outlined.Opacity
 import androidx.compose.material.icons.outlined.Science
@@ -77,7 +77,7 @@ internal val CycleEntrySection.icon: ImageVector
         CycleEntrySection.FEELING -> Icons.Outlined.Mood
         CycleEntrySection.PREGNANCY_TEST -> Icons.Outlined.Science
         CycleEntrySection.OVULATION_TEST -> Icons.Outlined.Biotech
-        CycleEntrySection.SEXUAL_ACTIVITY -> Icons.Outlined.Favorite
+        CycleEntrySection.SEXUAL_ACTIVITY -> Icons.Outlined.FavoriteBorder
         CycleEntrySection.BASAL_BODY_TEMPERATURE -> Icons.Outlined.DeviceThermostat
         CycleEntrySection.CERVICAL_MUCUS -> Icons.Outlined.Opacity
     }

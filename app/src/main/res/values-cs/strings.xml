@@ -148,7 +148,12 @@
     <string name="activity_entry_set_rest_label">Doba odpočinku</string>
     <string name="activity_entry_add_set">Přidat sérii</string>
     <string name="activity_entry_set_weight_label">Váha (%1$s)</string>
-    <string name="activity_entry_plan_preview_reps">%1$d opakování</string>
+    <plurals name="activity_entry_plan_preview_reps">
+        <item quantity="one">%1$d opakování</item>
+        <item quantity="few">%1$d opakování</item>
+        <item quantity="many">%1$d opakování</item>
+        <item quantity="other">%1$d opakování</item>
+    </plurals>
     <string name="activity_entry_distance_label">Vzdálenost %1$s</string>
     <string name="activity_entry_elevation_label">Stoupání %1$s</string>
     <string name="body_profile_prompt_message">Pro odhad kalorií doplňte do tělesného profilu: %1$s.</string>
@@ -760,11 +765,36 @@
     <string name="section_minerals">Minerály</string>
     <string name="section_other_nutrients">Ostatní živiny</string>
     <string name="summary_daily_average">%1$s denní průměr</string>
-    <string name="summary_days_in_range">%1$s dní v rozmezí</string>
-    <string name="summary_entries">%1$s záznamů</string>
-    <string name="summary_readings">%1$s měření</string>
-    <string name="summary_nights">%1$s nocí</string>
-    <string name="summary_recorded_stages">%1$s zaznamenaných fází</string>
+    <plurals name="summary_days_in_range">
+        <item quantity="one">%1$s den v rozmezí</item>
+        <item quantity="few">%1$s dny v rozmezí</item>
+        <item quantity="many">%1$s dne v rozmezí</item>
+        <item quantity="other">%1$s dní v rozmezí</item>
+    </plurals>
+    <plurals name="summary_entries">
+        <item quantity="one">%1$s záznam</item>
+        <item quantity="few">%1$s záznamy</item>
+        <item quantity="many">%1$s záznamu</item>
+        <item quantity="other">%1$s záznamů</item>
+    </plurals>
+    <plurals name="summary_readings">
+        <item quantity="one">%1$s měření</item>
+        <item quantity="few">%1$s měření</item>
+        <item quantity="many">%1$s měření</item>
+        <item quantity="other">%1$s měření</item>
+    </plurals>
+    <plurals name="summary_nights">
+        <item quantity="one">%1$s noc</item>
+        <item quantity="few">%1$s noci</item>
+        <item quantity="many">%1$s noci</item>
+        <item quantity="other">%1$s nocí</item>
+    </plurals>
+    <plurals name="summary_recorded_stages">
+        <item quantity="one">%1$s zaznamenaná fáze</item>
+        <item quantity="few">%1$s zaznamenané fáze</item>
+        <item quantity="many">%1$s zaznamenané fáze</item>
+        <item quantity="other">%1$s zaznamenaných fází</item>
+    </plurals>
     <string name="summary_average">Prům.</string>
     <string name="summary_avg_value">Prům. %1$s</string>
     <string name="summary_avg_value_range">Prům. %1$s · rozmezí %2$s-%3$s</string>
@@ -916,7 +946,12 @@
     <string name="cross_metric_negative_link">Negativní vazba</string>
     <string name="cross_metric_weak_link">Slabá vazba</string>
     <string name="cross_metric_correlation">%1$s</string>
-    <string name="cross_metric_paired_days">%1$d spárovaných dní</string>
+    <plurals name="cross_metric_paired_days">
+        <item quantity="one">%1$d spárovaný den</item>
+        <item quantity="few">%1$d spárované dny</item>
+        <item quantity="many">%1$d spárovaného dne</item>
+        <item quantity="other">%1$d spárovaných dní</item>
+    </plurals>
     <string name="cross_sleep_hrv_title">Spánek vs. HRV</string>
     <string name="cross_sleep_hrv_positive">V tomto období bývá delší spánek spojen s vyšší HRV.</string>
     <string name="cross_sleep_hrv_negative">V tomto období bývá delší spánek spojen s nižší HRV.</string>
@@ -975,7 +1010,12 @@
     <string name="hydration_catalog_section_carbonated_soft_drinks">Sycené limonády</string>
     <string name="hydration_catalog_section_beers">Piva</string>
     <string name="hydration_catalog_section_other_drinks">Ostatní nápoje</string>
-    <string name="hydration_catalog_section_count">%1$d nápojů</string>
+    <plurals name="hydration_catalog_section_count">
+        <item quantity="one">%1$d nápoj</item>
+        <item quantity="few">%1$d nápoje</item>
+        <item quantity="many">%1$d nápoje</item>
+        <item quantity="other">%1$d nápojů</item>
+    </plurals>
     <string name="hydration_new_drink_action">Nový nápoj</string>
     <string name="hydration_new_drink_title">Nový nápoj</string>
     <string name="hydration_edit_drink_title">Upravit nápoj</string>
@@ -1106,7 +1146,12 @@
     <string name="dashboard_cardio_load_today_delta">dnes +%1$d%%</string>
     <string name="message_no_activities_period">Ve vybraném období nejsou žádné aktivity.</string>
     <string name="planned_workout_completed">Dokončeno</string>
-    <string name="planned_workout_blocks">%1$d bloků</string>
+    <plurals name="planned_workout_blocks">
+        <item quantity="one">%1$d blok</item>
+        <item quantity="few">%1$d bloky</item>
+        <item quantity="many">%1$d bloku</item>
+        <item quantity="other">%1$d bloků</item>
+    </plurals>
     <string name="message_no_step_updates">Nebyly zaznamenány žádné aktualizace kroků</string>
     <string name="message_no_distance_updates">Nebyly zaznamenány žádné aktualizace vzdálenosti</string>
     <string name="message_no_calories_burned">Nebyla zaznamenána žádná data o celkových kaloriích</string>
@@ -2155,8 +2200,12 @@
     <string name="settings_apple_health_workouts_without_route_show_all">Zobrazit vše</string>
     <string name="settings_apple_health_import_analysis_result">Prohledáno %1$d položek. Nalezeno %2$d kompatibilních záznamů. Nepodporováno %3$d. Selhalo %4$d.</string>
     <string name="settings_apple_health_import_choose_categories">Vyberte, co se má zapsat do Health Connect.</string>
-    <string name="settings_apple_health_import_category_count">%1$d záznamů</string>
-    <string name="settings_apple_health_import_category_count_routes">%1$d záznamů, %2$d s trasami</string>
+    <plurals name="settings_apple_health_import_category_count_routes">
+        <item quantity="one">%1$d záznam, %2$d s trasami</item>
+        <item quantity="few">%1$d záznamy, %2$d s trasami</item>
+        <item quantity="many">%1$d záznamu, %2$d s trasami</item>
+        <item quantity="other">%1$d záznamů, %2$d s trasami</item>
+    </plurals>
     <string name="settings_apple_health_import_category_workouts">Tréninky a trasy</string>
     <string name="settings_apple_health_import_category_workouts_desc">Relace cvičení a k nim připojená geometrie tras.</string>
     <string name="settings_apple_health_import_category_activity">Metriky aktivity</string>
@@ -2776,7 +2825,12 @@
     <string name="achievements_progress_value">%1$s z %2$s</string>
     <string name="achievements_achieved_on">Odemčeno %1$s</string>
     <string name="achievements_earned_once">Získáno</string>
-    <string name="achievements_earned_times">%1$d×</string>
+    <plurals name="achievements_earned_times">
+        <item quantity="one">%1$d×</item>
+        <item quantity="few">%1$d×</item>
+        <item quantity="many">%1$d×</item>
+        <item quantity="other">%1$d×</item>
+    </plurals>
     <string name="achievements_locked">Zamčeno</string>
     <string name="achievements_no_data_title">Žádná historie aktivity</string>
     <string name="achievements_no_data_body">Health Connect nevrátil žádné záznamy o krocích ani vzdálenosti. Ověřte, že data o aktivitě existují a že je pro starší záznamy udělen přístup k historii.</string>
@@ -2794,7 +2848,12 @@
     <string name="data_confidence_medium">Střední spolehlivost</string>
     <string name="data_confidence_low">Nízká spolehlivost</string>
     <string name="data_confidence_coverage">Sledováno %1$d z %2$d dní (%3$d%%)</string>
-    <string name="data_confidence_samples">%1$d záznamů</string>
+    <plurals name="records_count">
+        <item quantity="one">%1$d záznam</item>
+        <item quantity="few">%1$d záznamy</item>
+        <item quantity="many">%1$d záznamu</item>
+        <item quantity="other">%1$d záznamů</item>
+    </plurals>
     <string name="data_confidence_source_unavailable">Pro tento souhrn nejsou k dispozici podrobnosti o zdroji</string>
     <string name="data_confidence_source_single">Zdroj: %1$s</string>
     <string name="data_confidence_source_mixed">Různé zdroje: %1$s</string>
@@ -2873,9 +2932,18 @@
     <string name="body_energy_input_available">K dispozici</string>
     <string name="body_energy_input_missing">Chybí</string>
     <string name="body_energy_input_optional">Není přítomno</string>
-    <string name="body_energy_input_records">%1$d záznamů</string>
-    <string name="body_energy_input_sessions">%1$d relací</string>
-    <string name="body_energy_input_workouts_value">%1$d tréninků</string>
+    <plurals name="body_energy_input_sessions">
+        <item quantity="one">%1$d relace</item>
+        <item quantity="few">%1$d relace</item>
+        <item quantity="many">%1$d relace</item>
+        <item quantity="other">%1$d relací</item>
+    </plurals>
+    <plurals name="body_energy_input_workouts_value">
+        <item quantity="one">%1$d trénink</item>
+        <item quantity="few">%1$d tréninky</item>
+        <item quantity="many">%1$d tréninku</item>
+        <item quantity="other">%1$d tréninků</item>
+    </plurals>
     <string name="body_energy_input_previous_score_value">start %1$s</string>
     <string name="body_energy_calibration_mode_auto">Automatické odhady</string>
     <string name="body_energy_calibration_mode_manual_values">Ruční hodnoty</string>
@@ -3026,7 +3094,12 @@
     <string name="device_sync_sent">Odesláno</string>
     <string name="device_sync_received">Přijato</string>
     <string name="device_sync_written">Zapsáno</string>
-    <string name="device_sync_report_heading">Sloučeno %1$d záznamů</string>
+    <plurals name="device_sync_report_heading">
+        <item quantity="one">Sloučen %1$d záznam</item>
+        <item quantity="few">Sloučeny %1$d záznamy</item>
+        <item quantity="many">Sloučeno %1$d záznamu</item>
+        <item quantity="other">Sloučeno %1$d záznamů</item>
+    </plurals>
     <string name="device_sync_imported">Naimportováno</string>
     <string name="device_sync_duplicates">Již přítomno (přeskočeno)</string>
     <string name="device_sync_report_rewrote">Existující záznamy byly zapsány znovu.</string>
@@ -3052,7 +3125,13 @@
     <string name="activity_detail_linked_plan_body">Zapsáno z tréninkového plánu.</string>
     <string name="activity_detail_open_plan">Otevřít plán</string>
     <string name="activity_recording_plan_setup_title">Spustit plán: %1$s</string>
-    <string name="activity_recording_plan_setup_summary">%1$d kroků · asi %2$d min</string>
+    <plurals name="workout_plan_step_count">
+        <item quantity="one">%1$d krok</item>
+        <item quantity="few">%1$d kroky</item>
+        <item quantity="many">%1$d kroku</item>
+        <item quantity="other">%1$d kroků</item>
+    </plurals>
+    <string name="activity_recording_plan_setup_summary">%1$s · asi %2$d min</string>
     <string name="activity_recording_plan_setup_rest">odpočinek %1$d s</string>
     <string name="activity_recording_plan_setup_body">Opakování počítá telefon tam, kde to umí; časované kroky a odpočinky odpočítávají a pokračují samy. Hotovo, Přeskočit a tlačítka opakování jsou vždy k dispozici.</string>
     <string name="activity_recording_plan_step_progress">Krok %1$d z %2$d</string>
@@ -3145,10 +3224,15 @@
     <string name="workout_plan_move_up">Posunout nahoru</string>
     <string name="workout_plan_move_down">Posunout dolů</string>
     <string name="workout_plan_remove">Odebrat</string>
-    <string name="workout_plan_summary">%1$d bloků · %2$d kroků · %3$d min</string>
+    <string name="workout_plan_summary">%1$s · %2$s · %3$d min</string>
     <string name="workout_plan_preview_seconds">%1$d s</string>
     <string name="workout_plan_goal_distance">%1$.2f km</string>
-    <string name="workout_plan_goal_steps">%1$d kroků</string>
+    <plurals name="workout_plan_goal_steps">
+        <item quantity="one">%1$d krok</item>
+        <item quantity="few">%1$d kroky</item>
+        <item quantity="many">%1$d kroku</item>
+        <item quantity="other">%1$d kroků</item>
+    </plurals>
     <string name="workout_plan_goal_kcal">%1$.0f kcal</string>
     <string name="workout_plan_targets_kept">Cíle: %1$s</string>
     <string name="workout_plan_target_heart_rate">TF %1$d–%2$d tep/min</string>
@@ -3161,7 +3245,12 @@
     <string name="workout_plans_export">Exportovat plány</string>
     <string name="workout_plans_import">Importovat plány</string>
     <string name="workout_plans_exported">Plány exportovány</string>
-    <string name="workout_plans_imported">Importováno plánů: %1$d</string>
+    <plurals name="workout_plans_imported">
+        <item quantity="one">Importován %1$d plán</item>
+        <item quantity="few">Importovány %1$d plány</item>
+        <item quantity="many">Importováno %1$d plánu</item>
+        <item quantity="other">Importováno %1$d plánů</item>
+    </plurals>
     <string name="workout_plan_goal_seconds_short">s</string>
     <string name="workout_plan_goal_minutes_short">min</string>
     <string name="workout_plan_preview_minutes">%1$d min</string>
@@ -3557,7 +3646,12 @@
     <string name="cycle_estimate_basis_mucus">Počítáno od tvého vrcholu hlenu %1$s.</string>
     <string name="cycle_estimate_basis_confirmed">Druhý zaznamenaný příznak souhlasí.</string>
     <string name="cycle_estimate_basis_markers_disagree">Tvé zaznamenané příznaky si odporují, proto tento rozsah vychází z historie cyklů.</string>
-    <string name="cycle_estimate_window_a11y">Odhadované rozmezí %1$d dní</string>
+    <plurals name="cycle_estimate_window_a11y">
+        <item quantity="one">Odhadované rozmezí %1$d dne</item>
+        <item quantity="few">Odhadované rozmezí %1$d dní</item>
+        <item quantity="many">Odhadované rozmezí %1$d dne</item>
+        <item quantity="other">Odhadované rozmezí %1$d dní</item>
+    </plurals>
     <plurals name="cycle_estimate_days_remaining">
         <item quantity="one">Asi za %1$d den</item>
         <item quantity="few">Asi za %1$d dny</item>
@@ -3595,7 +3689,12 @@
     <string name="cycle_log_today">Zaznamenat dnešek</string>
     <string name="cycle_edit_today">Upravit pozorování</string>
     <string name="cycle_stats_title">Vaše cykly v kostce</string>
-    <string name="cycle_stats_avg_length">Průměrná délka: %1$d dní</string>
+    <plurals name="cycle_stats_avg_length">
+        <item quantity="one">Průměrná délka: %1$d den</item>
+        <item quantity="few">Průměrná délka: %1$d dny</item>
+        <item quantity="many">Průměrná délka: %1$d dne</item>
+        <item quantity="other">Průměrná délka: %1$d dní</item>
+    </plurals>
     <string name="cycle_stats_total">Zaznamenané cykly: %1$d</string>
     <string name="cycle_stats_range">Vaše zaznamenané cykly trvají %1$d až %2$d dní</string>
     <string name="cycle_setup_title">Zpřesněte odhad</string>
@@ -3609,7 +3708,12 @@
     <string name="section_cycle_thermal">Teplotní graf</string>
     <string name="section_cycle_patterns">Vzorce příznaků</string>
     <string name="cycle_variability_subtitle">Jak dlouho každý cyklus trval, ve srovnání s referenčním pásmem 21 až 35 dní.</string>
-    <string name="cycle_variability_total">Celkem: %1$d cyklů</string>
+    <plurals name="cycle_variability_total">
+        <item quantity="one">Celkem: %1$d cyklus</item>
+        <item quantity="few">Celkem: %1$d cykly</item>
+        <item quantity="many">Celkem: %1$d cyklu</item>
+        <item quantity="other">Celkem: %1$d cyklů</item>
+    </plurals>
     <string name="cycle_variability_median">Medián: %1$.1f d</string>
     <string name="cycle_variability_mean">Průměr: %1$.1f d</string>
     <string name="cycle_variability_excluded">%1$d vyloučeno</string>

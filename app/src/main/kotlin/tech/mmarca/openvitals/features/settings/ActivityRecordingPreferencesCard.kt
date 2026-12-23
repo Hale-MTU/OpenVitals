@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,6 +16,7 @@ import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
 import tech.mmarca.openvitals.domain.preferences.AutoIdleMode
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OptionDropdown
+import tech.mmarca.openvitals.ui.components.SegmentedChoice
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 @Composable
@@ -236,24 +234,14 @@ private fun ActivityRecordingSegmentedChoice(
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
         )
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp),
-        ) {
-            options.forEachIndexed { index, value ->
-                SegmentedButton(
-                    selected = selected == value,
-                    enabled = enabled,
-                    onClick = { onSelect(value) },
-                    shape = SegmentedButtonDefaults.itemShape(
-                        index = index,
-                        count = options.size,
-                    ),
-                    label = { Text(label(value)) },
-                )
-            }
-        }
+        SegmentedChoice(
+            options = options,
+            selected = selected,
+            onSelect = onSelect,
+            modifier = Modifier.padding(top = Spacing.sm),
+            isEnabled = { enabled },
+            label = label,
+        )
     }
 }
 
@@ -269,29 +257,16 @@ private fun ActivityRecordingRouteGapChoice(
             text = stringResource(R.string.settings_activity_recording_route_gap_title),
             style = MaterialTheme.typography.bodyMedium,
         )
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp),
-        ) {
-            options.forEachIndexed { index, value ->
-                SegmentedButton(
-                    selected = selected == value,
-                    onClick = { onSelect(value) },
-                    shape = SegmentedButtonDefaults.itemShape(
-                        index = index,
-                        count = options.size,
-                    ),
-                    label = {
-                        Text(
-                            if (value == null) {
-                                stringResource(R.string.settings_activity_recording_off)
-                            } else {
-                                stringResource(R.string.settings_activity_recording_meters, value)
-                            }
-                        )
-                    },
-                )
+        SegmentedChoice(
+            options = options,
+            selected = selected,
+            onSelect = onSelect,
+            modifier = Modifier.padding(top = Spacing.sm),
+        ) { value ->
+            if (value == null) {
+                stringResource(R.string.settings_activity_recording_off)
+            } else {
+                stringResource(R.string.settings_activity_recording_meters, value)
             }
         }
     }
@@ -358,25 +333,12 @@ private fun ActivityRecordingNullableChoice(
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
         )
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp),
-        ) {
-            allOptions.forEachIndexed { index, value ->
-                SegmentedButton(
-                    selected = selected == value,
-                    enabled = enabled,
-                    onClick = { onSelect(value) },
-                    shape = SegmentedButtonDefaults.itemShape(
-                        index = index,
-                        count = allOptions.size,
-                    ),
-                    label = {
-                        Text(if (value == null) offLabel else label(value))
-                    },
-                )
-            }
-        }
+        SegmentedChoice(
+            options = allOptions,
+            selected = selected,
+            onSelect = onSelect,
+            modifier = Modifier.padding(top = Spacing.sm),
+            isEnabled = { enabled },
+        ) { value -> if (value == null) offLabel else label(value) }
     }
 }

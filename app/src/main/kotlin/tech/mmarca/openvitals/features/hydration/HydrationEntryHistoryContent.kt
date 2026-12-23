@@ -28,6 +28,7 @@ import tech.mmarca.openvitals.ui.components.SourceChip
 import tech.mmarca.openvitals.ui.components.SwipeToDeleteEntryRow
 import tech.mmarca.openvitals.ui.components.entryListTitle
 import tech.mmarca.openvitals.ui.theme.HydrationColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -142,7 +143,7 @@ private fun HydrationEntryRowContent(
     val timeText = if (isNutritionOnly) {
         "$dateText • ${dateTimeFormatterProvider.shortTime().format(start)}"
     } else {
-        "${dateTimeFormatterProvider.shortTime().format(start)} - ${dateTimeFormatterProvider.shortTime().format(end)}"
+        "${dateTimeFormatterProvider.shortTime().format(start)} – ${dateTimeFormatterProvider.shortTime().format(end)}"
     }
     val amountText = if (isNutritionOnly) {
         stringResource(R.string.hydration_entry_no_hydration)
@@ -179,7 +180,7 @@ private fun HydrationEntryRowContent(
             Text(
                 text = amountText,
                 style = MaterialTheme.typography.titleMedium,
-                color = amountColor,
+                color = accentTextColor(amountColor),
             )
             if (onEdit != null) {
                 OpenVitalsIconButton(onClick = onEdit) {

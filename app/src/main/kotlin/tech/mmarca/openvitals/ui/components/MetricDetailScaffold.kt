@@ -33,6 +33,8 @@ import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.resolve
 import tech.mmarca.openvitals.domain.preferences.MetricDetailSectionId
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
+import tech.mmarca.openvitals.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -166,7 +168,10 @@ fun MetricDetailScaffold(
                     }
                 }
                 content(period)
-                item { Spacer(Modifier.height(16.dp)) }
+                item {
+                    val endRoom = if (LocalHasFloatingAction.current) LayoutMetrics.floatingActionRoom else Spacing.lg
+                    Spacer(Modifier.height(endRoom))
+                }
             }
         }
     }

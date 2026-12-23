@@ -28,6 +28,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsIconButton
 import tech.mmarca.openvitals.ui.components.SourceChip
 import tech.mmarca.openvitals.ui.components.SwipeToDeleteEntryRow
 import tech.mmarca.openvitals.ui.theme.CycleColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 import java.time.ZoneId
 
 @Composable
@@ -116,7 +117,7 @@ private fun ObservationValue(text: String, textAlign: TextAlign? = null) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = CycleColor,
+        color = accentTextColor(CycleColor),
         fontWeight = FontWeight.SemiBold,
         textAlign = textAlign,
     )

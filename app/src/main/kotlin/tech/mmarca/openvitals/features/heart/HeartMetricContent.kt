@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.TrendingDown
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.Icon
@@ -236,7 +235,7 @@ internal fun LazyListScope.averageHeartRateContent(
         !state.isLoading -> noHeartMetricData(
             titleRes = R.string.metric_average_heart_rate,
             messageRes = R.string.message_no_heart_period,
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.FavoriteBorder,
             accentColor = HeartColor,
         )
     }
@@ -297,6 +296,7 @@ internal fun HeartRateThresholdChecksContent(
         SectionHeader(
             text = stringResource(R.string.heart_rate_health_checks_title),
             modifier = Modifier.padding(top = 8.dp),
+            insideGutter = true,
         )
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -342,11 +342,7 @@ internal fun HeartRateThresholdCheckCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = if (check.type == HeartRateThresholdCheckType.HIGH) {
-                        Icons.Outlined.Favorite
-                    } else {
-                        Icons.Outlined.FavoriteBorder
-                    },
+                    imageVector = Icons.Outlined.FavoriteBorder,
                     contentDescription = null,
                     tint = HeartColor,
                     modifier = Modifier.size(20.dp),
@@ -373,20 +369,14 @@ internal fun HeartRateThresholdCheckCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
             ) {
-                OpenVitalsIconButton(
-                    onClick = onDecreaseThreshold,
-                    modifier = Modifier.size(36.dp),
-                ) {
+                OpenVitalsIconButton(onClick = onDecreaseThreshold) {
                     Icon(
                         imageVector = Icons.Outlined.Remove,
                         contentDescription = stringResource(R.string.cd_decrease_hr_threshold),
                         modifier = Modifier.size(18.dp),
                     )
                 }
-                OpenVitalsIconButton(
-                    onClick = onIncreaseThreshold,
-                    modifier = Modifier.size(36.dp),
-                ) {
+                OpenVitalsIconButton(onClick = onIncreaseThreshold) {
                     Icon(
                         imageVector = Icons.Outlined.Add,
                         contentDescription = stringResource(R.string.cd_increase_hr_threshold),

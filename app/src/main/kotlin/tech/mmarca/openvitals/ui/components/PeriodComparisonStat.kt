@@ -12,6 +12,7 @@ import tech.mmarca.healthcalculations.insights.PeriodComparison
 import tech.mmarca.healthcalculations.insights.PeriodComparisonDirection
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.presentation.DisplayValue
+import tech.mmarca.openvitals.core.presentation.MinusSign
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -81,6 +82,6 @@ fun previousPeriodInsightStat(
 private fun signedValue(value: String, direction: PeriodComparisonDirection): String =
     when (direction) {
         PeriodComparisonDirection.UP -> "+$value"
-        PeriodComparisonDirection.DOWN -> "-$value"
+        PeriodComparisonDirection.DOWN -> "$MinusSign$value"
         PeriodComparisonDirection.SAME -> value
     }

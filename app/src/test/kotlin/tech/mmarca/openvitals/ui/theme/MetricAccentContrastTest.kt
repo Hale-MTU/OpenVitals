@@ -2,54 +2,63 @@ package tech.mmarca.openvitals.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import com.google.common.truth.Truth.assertWithMessage
-import kotlin.math.pow
 import org.junit.Test
 
 /**
- * Every metric accent clears WCAG 1.4.11's 3:1 floor against both static surfaces.
- * This measures rather than pins hex values, because brightening is the regression.
- * The stock Material-500 swatches failed on eight of seventeen; the worst case now is 3.09.
+ * Every colour that draws data clears WCAG 1.4.11's 3:1 on the page and on a card, light and dark.
+ * This measures rather than pins hex values, because brightening is the regression. A card is
+ * lighter than the page in dark and darker in light, so it is the harder of the two.
  */
 class MetricAccentContrastTest {
 
     @Test
-    fun `every metric accent clears 3 to 1 on both light and dark surfaces`() {
-        val failures = MetricAccents.mapNotNull { (name, color) ->
-            val onLight = contrastRatio(color, LightSurface)
-            val onDark = contrastRatio(color, DarkSurface)
-            val worst = minOf(onLight, onDark)
-            if (worst >= GraphicalObjectFloor) {
-                null
-            } else {
-                "%s: %.2f:1 on light, %.2f:1 on dark".format(name, onLight, onDark)
+    fun `every data colour clears 3 to 1 on the page and on a card`() {
+        val failures = DataColors.flatMap { (name, color) ->
+            Surfaces.mapNotNull { (surfaceName, surface) ->
+                val ratio = contrastRatio(color, surface)
+                "%s: %.2f:1 on the %s".format(name, ratio, surfaceName).takeIf { ratio < GraphicalObjectFloor }
             }
         }
 
-        assertWithMessage(
-            "accents are drawn as chart strokes and icons, so WCAG 1.4.11's 3:1 " +
-                "applies against BOTH static surfaces: re-measure before brightening one",
-        )
+        assertWithMessage("drawn as chart strokes, dots and icons: re-measure before brightening one")
             .that(failures)
             .isEmpty()
     }
 
     @Test
-    fun `the palette keeps the headroom the audit left it`() {
-        // The worst case is 3.09:1. A drop takes the last of the margin; a big climb wants re-auditing.
-        val worst = MetricAccents.minOf { (_, color) ->
-            minOf(contrastRatio(color, LightSurface), contrastRatio(color, DarkSurface))
+    fun `an accent used as small text reads on the page and on a card`() {
+        val failures = Schemes.flatMap { (schemeName, scheme) ->
+            DataColors.mapNotNull { (name, color) ->
+                val text = readableAccent(color, scheme.onSurface, scheme.surfaces)
+                val worst = scheme.surfaces.minOf { contrastRatio(text, it) }
+                "%s: %.2f:1 in %s".format(name, worst, schemeName).takeIf { worst < TextContrastFloor }
+            }
         }
 
-        assertWithMessage("worst-case accent contrast was %.2f:1".format(worst))
-            .that(worst)
-            .isAtLeast(GraphicalObjectFloor)
+        assertWithMessage("accentTextColor must clear WCAG 1.4.3's 4.5:1").that(failures).isEmpty()
+    }
+
+    @Test
+    fun `a colour that already reads is left alone`() {
+        assertWithMessage("no shift needed")
+            .that(readableAccent(Color.Black, Color(0xFF1A1C1E), listOf(LightSurface, LightCard)))
+            .isEqualTo(Color.Black)
+    }
+
+    @Test
+    fun `button labels read on the outdoor recording accents`() {
+        listOf(RecordingOutdoorLightColorScheme, RecordingOutdoorDarkColorScheme).forEach { scheme ->
+            assertWithMessage("onPrimary on primary")
+                .that(contrastRatio(scheme.onPrimary, scheme.primary))
+                .isAtLeast(TextContrastFloor)
+        }
     }
 
     @Test
     fun `the contrast maths agrees with a known pair`() {
         // Guards the guard: black on white is exactly 21:1 by definition.
         assertWithMessage("black on white must be 21:1")
-            .that(contrastRatio(Color(0xFF000000), Color(0xFFFFFFFF)))
+            .that(contrastRatio(Color.Black, Color.White))
             .isWithin(0.01)
             .of(21.0)
         assertWithMessage("a colour against itself is 1:1")
@@ -58,36 +67,31 @@ class MetricAccentContrastTest {
             .of(1.0)
     }
 
-    private fun contrastRatio(a: Color, b: Color): Double {
-        val la = relativeLuminance(a)
-        val lb = relativeLuminance(b)
-        val lighter = maxOf(la, lb)
-        val darker = minOf(la, lb)
-        return (lighter + 0.05) / (darker + 0.05)
-    }
-
-    /** WCAG 2.x relative luminance, sRGB. */
-    private fun relativeLuminance(color: Color): Double {
-        fun channel(value: Float): Double {
-            val c = value.toDouble()
-            return if (c <= 0.04045) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
-        }
-        return 0.2126 * channel(color.red) +
-            0.7152 * channel(color.green) +
-            0.0722 * channel(color.blue)
-    }
+    private class Scheme(val onSurface: Color, val surfaces: List<Color>)
 
     private companion object {
         /** WCAG 1.4.11: graphical objects and user-interface components. */
         const val GraphicalObjectFloor = 3.0
 
-        /** `LightColorScheme.surface`. */
+        /** `surface` and `surfaceContainer` of the light scheme, then of the dark one. */
         val LightSurface = Color(0xFFFCFCFF)
+        val LightCard = Color(0xFFEFF1F4)
+        val DarkSurface = SurfaceDark
+        val DarkCard = SurfaceContainerDark
 
-        /** `SurfaceDark`, the dark scheme's surface. */
-        val DarkSurface = Color(0xFF1A1C1E)
+        val Surfaces = listOf(
+            "light page" to LightSurface,
+            "light card" to LightCard,
+            "dark page" to DarkSurface,
+            "dark card" to DarkCard,
+        )
 
-        val MetricAccents: List<Pair<String, Color>> = listOf(
+        val Schemes = listOf(
+            "light" to Scheme(Color(0xFF1A1C1E), listOf(LightSurface, LightCard)),
+            "dark" to Scheme(Color(0xFFE0E3E6), listOf(DarkSurface, DarkCard)),
+        )
+
+        val DataColors: List<Pair<String, Color>> = listOf(
             "steps" to StepsColor,
             "distance" to DistanceColor,
             "sleep" to SleepColor,
@@ -105,6 +109,23 @@ class MetricAccentContrastTest {
             "wheelchair pushes" to WheelchairPushesColor,
             "mindfulness" to MindfulnessColor,
             "cycle" to CycleColor,
+            "oxygen" to OxygenColor,
+            "respiratory" to RespiratoryColor,
+            "temperature" to TemperatureColor,
+            "VO2 max" to Vo2MaxColor,
+            "glucose" to GlucoseColor,
+            "carbohydrates" to CarbohydratesColor,
+            "fat" to FatColor,
+            "vitamins" to VitaminsColor,
+            "minerals" to MineralsColor,
+            "sleep awake" to SleepAwakeColor,
+            "sleep light" to SleepLightColor,
+            "sleep deep" to SleepDeepColor,
+            "sleep REM" to SleepRemColor,
+            "sleep awake in bed" to SleepAwakeInBedColor,
+            "sleep unstaged" to SleepUnstagedColor,
+            "sleep out of bed" to SleepOutOfBedColor,
+            "sleep unknown stage" to SleepUnknownStageColor,
         )
     }
 }

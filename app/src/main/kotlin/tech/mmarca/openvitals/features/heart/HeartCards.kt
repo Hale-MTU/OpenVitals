@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.features.heart
 
 import androidx.compose.runtime.remember
+import tech.mmarca.openvitals.ui.components.ChartTokens
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
+import tech.mmarca.openvitals.core.presentation.rangeText
 import tech.mmarca.healthcalculations.stats.timeBucketedAverageOrNull
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.HeartRateSummary
@@ -29,6 +31,7 @@ import tech.mmarca.healthcalculations.model.HrvSample
 import tech.mmarca.healthcalculations.model.RestingHeartRateSample
 import tech.mmarca.openvitals.ui.components.DayTimelineLinePlot
 import tech.mmarca.openvitals.ui.theme.HeartColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
@@ -88,7 +91,7 @@ internal fun HeartRateTimelineCard(
     val firstSample = sorted.first().time.atZone(zone)
     val lastSample = sorted.last().time.atZone(zone)
     val timeFormatter = dateTimeFormatterProvider.shortTime()
-    val chartHeight = 180.dp
+    val chartHeight = ChartTokens.heightDay
 
     OpenVitalsCard(
         modifier = modifier,
@@ -105,7 +108,7 @@ internal fun HeartRateTimelineCard(
                 )
                 HeartRateStat(
                     label = stringResource(R.string.summary_range),
-                    value = "${unitFormatter.heartRate(minBpm).text}-${unitFormatter.heartRate(maxBpm).text}",
+                    value = rangeText(unitFormatter.heartRate(minBpm), unitFormatter.heartRate(maxBpm)),
                     modifier = Modifier.weight(1f),
                 )
                 HeartRateStat(
@@ -188,7 +191,7 @@ internal fun HrvTimelineCard(
     val firstSample = sorted.first().time.atZone(zone)
     val lastSample = sorted.last().time.atZone(zone)
     val timeFormatter = dateTimeFormatterProvider.shortTime()
-    val chartHeight = 180.dp
+    val chartHeight = ChartTokens.heightDay
 
     OpenVitalsCard(
         modifier = modifier,
@@ -206,7 +209,7 @@ internal fun HrvTimelineCard(
                 )
                 HeartRateStat(
                     label = stringResource(R.string.summary_range),
-                    value = "${unitFormatter.hrv(minMs).text}-${unitFormatter.hrv(maxMs).text}",
+                    value = rangeText(unitFormatter.hrv(minMs), unitFormatter.hrv(maxMs)),
                     modifier = Modifier.weight(1f),
                 )
                 HeartRateStat(
@@ -296,10 +299,10 @@ internal fun HeartRateDayRow(
                 Text(
                     text = stringResource(R.string.summary_value_avg, unitFormatter.heartRate(summary.avgBpm).text),
                     style = MaterialTheme.typography.titleSmall,
-                    color = HeartColor,
+                    color = accentTextColor(HeartColor),
                 )
                 Text(
-                    text = "${unitFormatter.heartRate(summary.minBpm).text}-${unitFormatter.heartRate(summary.maxBpm).text}",
+                    text = rangeText(unitFormatter.heartRate(summary.minBpm), unitFormatter.heartRate(summary.maxBpm)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

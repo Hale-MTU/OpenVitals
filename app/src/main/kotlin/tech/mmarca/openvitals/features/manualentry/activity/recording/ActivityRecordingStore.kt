@@ -6,6 +6,7 @@ import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.sync.Mutex
@@ -28,6 +29,21 @@ class ActivityRecordingStore @Inject constructor(
     internal val pendingFinish: Long?
         get() = if (!preferences.contains(KeyFinishedAt) || finishedSaveCompleted()) null
         else preferences.getLong(KeyFinishedAt, 0L)
+
+    /**
+     * When the recordings that are in Health Connect were finished. The store lets go of a recording
+     * when it is saved and when it is discarded, and a screen left open on its review can still tap
+     * Save. In memory, as those screens are.
+     */
+    private val writtenFinishes = ConcurrentHashMap.newKeySet<Long>().apply {
+        if (finishedSaveRowId() != null) pendingFinish?.let(::add)
+    }
+
+    internal fun isWritten(finishedAt: Long): Boolean = finishedAt in writtenFinishes
+
+    internal fun markWritten(finishedAt: Long) {
+        writtenFinishes.add(finishedAt)
+    }
 
     @Synchronized
     internal fun reserveFinishedSave(start: Instant, finishedAt: Long): FinishedRecordingSave? {
@@ -129,8 +145,8 @@ class ActivityRecordingStore @Inject constructor(
 
     fun storeMetadata(state: ActivityRecordingState) {
         if (state.status == ActivityRecordingStatus.IDLE) {
-            // Idle is also written after Finish, for a sensor's late reading: the finished recording stays.
-            if (!preferences.contains(KeyFinishedAt)) clear()
+            // Idle is also written after Finish, for a sensor's late reading: an unsaved recording stays.
+            if (pendingFinish == null) clear()
         } else {
             // A new recording replaces a finished one that was never saved.
             if (preferences.contains(KeyFinishedAt)) {

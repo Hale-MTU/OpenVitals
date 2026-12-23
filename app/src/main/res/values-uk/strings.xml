@@ -177,7 +177,13 @@
     <string name="activity_detail_linked_plan_body">Записано з тренувального плану.</string>
     <string name="activity_detail_open_plan">Відкрити план</string>
     <string name="activity_recording_plan_setup_title">Почати план: %1$s</string>
-    <string name="activity_recording_plan_setup_summary">%1$d кроків · близько %2$d хв</string>
+    <plurals name="workout_plan_step_count">
+        <item quantity="one">%1$d крок</item>
+        <item quantity="few">%1$d кроки</item>
+        <item quantity="many">%1$d кроків</item>
+        <item quantity="other">%1$d кроку</item>
+    </plurals>
+    <string name="activity_recording_plan_setup_summary">%1$s · близько %2$d хв</string>
     <string name="activity_recording_plan_setup_rest">відпочинок %1$d с</string>
     <string name="activity_recording_plan_setup_body">Повторення рахуються на телефоні, де це можливо; кроки та відпочинки з відліком часу завершуються і переходять далі самостійно. Кнопки «Готово», «Пропустити» та повторення завжди на місці.</string>
     <string name="activity_recording_plan_step_progress">Крок %1$d з %2$d</string>
@@ -247,7 +253,12 @@
     <string name="activity_entry_set_seconds_label">Секунди підходу %1$d</string>
     <string name="activity_entry_add_set">Додати підхід</string>
     <string name="activity_entry_set_weight_label">Вага (%1$s)</string>
-    <string name="activity_entry_plan_preview_reps">%1$d повторень</string>
+    <plurals name="activity_entry_plan_preview_reps">
+        <item quantity="one">%1$d повторення</item>
+        <item quantity="few">%1$d повторення</item>
+        <item quantity="many">%1$d повторень</item>
+        <item quantity="other">%1$d повторення</item>
+    </plurals>
     <string name="activity_entry_distance_label">Дистанція %1$s</string>
     <string name="activity_entry_elevation_label">Набір висоти %1$s</string>
     <string name="body_profile_prompt_message">Для оцінки калорій додайте у свій профіль тіла: %1$s.</string>
@@ -758,10 +769,15 @@
     <string name="workout_plan_move_up">Перемістити вгору</string>
     <string name="workout_plan_move_down">Перемістити вниз</string>
     <string name="workout_plan_remove">Видалити</string>
-    <string name="workout_plan_summary">%1$d блоків · %2$d кроків · %3$d хв</string>
+    <string name="workout_plan_summary">%1$s · %2$s · %3$d хв</string>
     <string name="workout_plan_preview_seconds">%1$d с</string>
     <string name="workout_plan_goal_distance">%1$.2f км</string>
-    <string name="workout_plan_goal_steps">%1$d кроків</string>
+    <plurals name="workout_plan_goal_steps">
+        <item quantity="one">%1$d крок</item>
+        <item quantity="few">%1$d кроки</item>
+        <item quantity="many">%1$d кроків</item>
+        <item quantity="other">%1$d кроку</item>
+    </plurals>
     <string name="workout_plan_goal_kcal">%1$.0f ккал</string>
     <string name="workout_plan_targets_kept">Цілі: %1$s</string>
     <string name="workout_plan_target_heart_rate">Пульс %1$d-%2$d уд/хв</string>
@@ -774,7 +790,12 @@
     <string name="workout_plans_export">Експортувати плани</string>
     <string name="workout_plans_import">Імпортувати плани</string>
     <string name="workout_plans_exported">Плани експортовано</string>
-    <string name="workout_plans_imported">%1$d планів імпортовано</string>
+    <plurals name="workout_plans_imported">
+        <item quantity="one">%1$d план імпортовано</item>
+        <item quantity="few">%1$d плани імпортовано</item>
+        <item quantity="many">%1$d планів імпортовано</item>
+        <item quantity="other">%1$d плану імпортовано</item>
+    </plurals>
     <string name="workout_plan_goal_seconds_short">с</string>
     <string name="workout_plan_goal_minutes_short">хв</string>
     <string name="workout_plan_preview_minutes">%1$d хв</string>
@@ -1072,11 +1093,36 @@
     <string name="section_minerals">Мінерали</string>
     <string name="section_other_nutrients">Інші поживні речовини</string>
     <string name="summary_daily_average">%1$s щоденно, у середньому</string>
-    <string name="summary_days_in_range">%1$s днів у діапазоні</string>
-    <string name="summary_entries">Записів: %1$s</string>
-    <string name="summary_readings">Вимірювань: %1$s</string>
-    <string name="summary_nights">Ночей: %1$s</string>
-    <string name="summary_recorded_stages">Записаних стадій: %1$s</string>
+    <plurals name="summary_days_in_range">
+        <item quantity="one">%1$s день у діапазоні</item>
+        <item quantity="few">%1$s дні у діапазоні</item>
+        <item quantity="many">%1$s днів у діапазоні</item>
+        <item quantity="other">%1$s дня у діапазоні</item>
+    </plurals>
+    <plurals name="summary_entries">
+        <item quantity="one">%1$s запис</item>
+        <item quantity="few">%1$s записи</item>
+        <item quantity="many">%1$s записів</item>
+        <item quantity="other">%1$s запису</item>
+    </plurals>
+    <plurals name="summary_readings">
+        <item quantity="one">%1$s вимірювання</item>
+        <item quantity="few">%1$s вимірювання</item>
+        <item quantity="many">%1$s вимірювань</item>
+        <item quantity="other">%1$s вимірювання</item>
+    </plurals>
+    <plurals name="summary_nights">
+        <item quantity="one">%1$s ніч</item>
+        <item quantity="few">%1$s ночі</item>
+        <item quantity="many">%1$s ночей</item>
+        <item quantity="other">%1$s ночі</item>
+    </plurals>
+    <plurals name="summary_recorded_stages">
+        <item quantity="one">%1$s записана стадія</item>
+        <item quantity="few">%1$s записані стадії</item>
+        <item quantity="many">%1$s записаних стадій</item>
+        <item quantity="other">%1$s записаної стадії</item>
+    </plurals>
     <string name="summary_average">Сер.</string>
     <string name="summary_avg_value">Сер. %1$s</string>
     <string name="summary_avg_value_range">Сер. %1$s · діапазон %2$s-%3$s</string>
@@ -1229,7 +1275,12 @@
     <string name="cross_metric_negative_link">Негативний звʼязок</string>
     <string name="cross_metric_weak_link">Слабкий звʼязок</string>
     <string name="cross_metric_correlation">%1$s</string>
-    <string name="cross_metric_paired_days">%1$d спарених днів</string>
+    <plurals name="cross_metric_paired_days">
+        <item quantity="one">%1$d спарений день</item>
+        <item quantity="few">%1$d спарені дні</item>
+        <item quantity="many">%1$d спарених днів</item>
+        <item quantity="other">%1$d спареного дня</item>
+    </plurals>
     <string name="cross_sleep_hrv_title">Сон і ВСР</string>
     <string name="cross_sleep_hrv_positive">У цей період більше сну зазвичай відповідає вищій ВСР.</string>
     <string name="cross_sleep_hrv_negative">У цей період більше сну зазвичай відповідає нижчій ВСР.</string>
@@ -1300,7 +1351,12 @@
     <string name="hydration_catalog_section_carbonated_soft_drinks">Газовані напої</string>
     <string name="hydration_catalog_section_beers">Пиво</string>
     <string name="hydration_catalog_section_other_drinks">Інші напої</string>
-    <string name="hydration_catalog_section_count">Напоїв: %1$d</string>
+    <plurals name="hydration_catalog_section_count">
+        <item quantity="one">%1$d напій</item>
+        <item quantity="few">%1$d напої</item>
+        <item quantity="many">%1$d напоїв</item>
+        <item quantity="other">%1$d напою</item>
+    </plurals>
     <string name="hydration_new_drink_action">Новий напій</string>
     <string name="hydration_new_drink_title">Новий напій</string>
     <string name="hydration_edit_drink_title">Редагувати напій</string>
@@ -1466,7 +1522,12 @@
     <string name="dashboard_cardio_load_today_delta">+%1$d%% сьогодні</string>
     <string name="message_no_activities_period">У вибраний період немає активностей.</string>
     <string name="planned_workout_completed">Виконано</string>
-    <string name="planned_workout_blocks">%1$d блоків</string>
+    <plurals name="planned_workout_blocks">
+        <item quantity="one">%1$d блок</item>
+        <item quantity="few">%1$d блоки</item>
+        <item quantity="many">%1$d блоків</item>
+        <item quantity="other">%1$d блоку</item>
+    </plurals>
     <string name="message_no_step_updates">Не записано оновлень кроків</string>
     <string name="message_no_distance_updates">Не записано оновлень дистанції</string>
     <string name="message_no_calories_burned">Не записано даних про загальні калорії</string>
@@ -1637,7 +1698,7 @@
     <string name="report_save_failed_toast">Не вдалося зберегти звіт</string>
     <string name="report_error_body">Не вдалося створити звіт. Спробуйте ще раз.</string>
     <string name="report_pdf_generated_at">Створено %1$s за допомогою OpenVitals</string>
-    <string name="report_pdf_range_line">%1$s - %2$s · %3$s</string>
+    <string name="report_pdf_range_line">%1$s – %2$s · %3$s</string>
     <string name="report_pdf_stat_average">Середнє</string>
     <string name="report_pdf_stat_min">Мін</string>
     <string name="report_pdf_stat_max">Макс</string>
@@ -1655,9 +1716,9 @@
     <string name="report_pdf_notice_cancelled">Цей звіт скасовано під час створення, тому пізніші розділи можуть бути відсутніми.</string>
     <string name="report_pdf_page_of">Сторінка %1$d з %2$d</string>
     <string name="report_pdf_caption_sum">Усього %1$s · середнє за день %2$s</string>
-    <string name="report_pdf_caption_average">Середнє %1$s · діапазон %2$s - %3$s</string>
-    <string name="report_pdf_week_range">%1$s - %2$s</string>
-    <string name="report_pdf_caption_blood_pressure">Середнє %1$s · систолічний %2$s - %3$s · діастолічний %4$s - %5$s</string>
+    <string name="report_pdf_caption_average">Середнє %1$s · діапазон %2$s – %3$s</string>
+    <string name="report_pdf_week_range">%1$s – %2$s</string>
+    <string name="report_pdf_caption_blood_pressure">Середнє %1$s · систолічний %2$s – %3$s · діастолічний %4$s – %5$s</string>
     <string name="report_pdf_bp_systolic">Систолічний</string>
     <string name="report_pdf_bp_diastolic">Діастолічний</string>
     <string name="report_pdf_bp_time_of_day">Час доби</string>
@@ -2535,8 +2596,12 @@
     <string name="settings_apple_health_workouts_without_route_show_all">Показати все</string>
     <string name="settings_apple_health_import_analysis_result">Скановано %1$d обʼєктів. Знайдено %2$d сумісних записів. Непідтримуваних %3$d. Помилок %4$d.</string>
     <string name="settings_apple_health_import_choose_categories">Виберіть, що записувати до Health Connect.</string>
-    <string name="settings_apple_health_import_category_count">%1$d записів</string>
-    <string name="settings_apple_health_import_category_count_routes">%1$d записів, %2$d з маршрутами</string>
+    <plurals name="settings_apple_health_import_category_count_routes">
+        <item quantity="one">%1$d запис, %2$d з маршрутами</item>
+        <item quantity="few">%1$d записи, %2$d з маршрутами</item>
+        <item quantity="many">%1$d записів, %2$d з маршрутами</item>
+        <item quantity="other">%1$d запису, %2$d з маршрутами</item>
+    </plurals>
     <string name="settings_apple_health_import_category_workouts">Тренування й маршрути</string>
     <string name="settings_apple_health_import_category_workouts_desc">Сесії вправ і прикріплена геометрія маршруту тренування.</string>
     <string name="settings_apple_health_import_category_activity">Показники активності</string>
@@ -3142,7 +3207,7 @@
     <string name="unknown_source">Невідоме джерело</string>
     <string name="achievements_legacy_title">Застарілі значки активності</string>
     <string name="achievements_progress_summary">Розблоковано %1$d з %2$d</string>
-    <string name="achievements_data_window">%1$s - %2$s · %3$s днів з даними</string>
+    <string name="achievements_data_window">%1$s – %2$s · %3$s днів з даними</string>
     <string name="achievements_tracked_days">Днів з даними</string>
     <string name="achievements_best_steps">Найкращі кроки</string>
     <string name="achievements_total_distance">Загальна дистанція</string>
@@ -3160,7 +3225,12 @@
     <string name="achievements_progress_value">%1$s з %2$s</string>
     <string name="achievements_achieved_on">Розблоковано %1$s</string>
     <string name="achievements_earned_once">Одержано</string>
-    <string name="achievements_earned_times">%1$d разів</string>
+    <plurals name="achievements_earned_times">
+        <item quantity="one">%1$d раз</item>
+        <item quantity="few">%1$d рази</item>
+        <item quantity="many">%1$d разів</item>
+        <item quantity="other">%1$d разу</item>
+    </plurals>
     <string name="achievements_locked">Заблоковано</string>
     <string name="achievements_no_data_title">Немає історії активності</string>
     <string name="achievements_no_data_body">Health Connect не повернув записів кроків чи дистанції. Переконайтеся, що дані про активність існують і що надано доступ до історії давніших записів.</string>
@@ -3178,7 +3248,12 @@
     <string name="data_confidence_medium">Середня впевненість</string>
     <string name="data_confidence_low">Низька впевненість</string>
     <string name="data_confidence_coverage">%1$d з %2$d днів з даними (%3$d%%)</string>
-    <string name="data_confidence_samples">%1$d записів</string>
+    <plurals name="records_count">
+        <item quantity="one">%1$d запис</item>
+        <item quantity="few">%1$d записи</item>
+        <item quantity="many">%1$d записів</item>
+        <item quantity="other">%1$d запису</item>
+    </plurals>
     <string name="data_confidence_source_unavailable">Деталі джерела для цієї сукупності недоступні</string>
     <string name="data_confidence_source_single">Джерело: %1$s</string>
     <string name="data_confidence_source_mixed">Змішані джерела: %1$s</string>
@@ -3257,9 +3332,18 @@
     <string name="body_energy_input_available">Доступно</string>
     <string name="body_energy_input_missing">Відсутньо</string>
     <string name="body_energy_input_optional">Немає</string>
-    <string name="body_energy_input_records">%1$d записів</string>
-    <string name="body_energy_input_sessions">%1$d сесій</string>
-    <string name="body_energy_input_workouts_value">%1$d тренувань</string>
+    <plurals name="body_energy_input_sessions">
+        <item quantity="one">%1$d сесія</item>
+        <item quantity="few">%1$d сесії</item>
+        <item quantity="many">%1$d сесій</item>
+        <item quantity="other">%1$d сесії</item>
+    </plurals>
+    <plurals name="body_energy_input_workouts_value">
+        <item quantity="one">%1$d тренування</item>
+        <item quantity="few">%1$d тренування</item>
+        <item quantity="many">%1$d тренувань</item>
+        <item quantity="other">%1$d тренування</item>
+    </plurals>
     <string name="body_energy_input_previous_score_value">Початок %1$s</string>
     <string name="body_energy_calibration_mode_auto">Автоматичні оцінки</string>
     <string name="body_energy_calibration_mode_manual_values">Ручні значення</string>
@@ -3424,7 +3508,12 @@
     <string name="device_sync_sent">Надіслано</string>
     <string name="device_sync_received">Отримано</string>
     <string name="device_sync_written">Записано</string>
-    <string name="device_sync_report_heading">Обʼєднано %1$d записів</string>
+    <plurals name="device_sync_report_heading">
+        <item quantity="one">Обʼєднано %1$d запис</item>
+        <item quantity="few">Обʼєднано %1$d записи</item>
+        <item quantity="many">Обʼєднано %1$d записів</item>
+        <item quantity="other">Обʼєднано %1$d запису</item>
+    </plurals>
     <string name="device_sync_imported">Імпортовано</string>
     <string name="device_sync_duplicates">Уже було (пропущено)</string>
     <string name="device_sync_report_rewrote">Наявні записи записано знову.</string>
@@ -3569,7 +3658,12 @@
     <string name="cycle_estimate_basis_mucus">Відлік від вашого піку слизу %1$s.</string>
     <string name="cycle_estimate_basis_confirmed">Друга записана ознака погоджується.</string>
     <string name="cycle_estimate_basis_markers_disagree">Ваші записані ознаки не збігаються, тому цей діапазон базується на історії ваших циклів.</string>
-    <string name="cycle_estimate_window_a11y">Оцінений діапазон %1$d днів</string>
+    <plurals name="cycle_estimate_window_a11y">
+        <item quantity="one">Оцінений діапазон: %1$d день</item>
+        <item quantity="few">Оцінений діапазон: %1$d дні</item>
+        <item quantity="many">Оцінений діапазон: %1$d днів</item>
+        <item quantity="other">Оцінений діапазон: %1$d дня</item>
+    </plurals>
     <plurals name="cycle_estimate_days_remaining">
         <item quantity="one">Приблизно через %1$d день</item>
         <item quantity="few">Приблизно через %1$d дні</item>
@@ -3607,7 +3701,12 @@
     <string name="cycle_log_today">Записати сьогодні</string>
     <string name="cycle_edit_today">Редагувати спостереження</string>
     <string name="cycle_stats_title">Ваші цикли одним поглядом</string>
-    <string name="cycle_stats_avg_length">Середня тривалість: %1$d днів</string>
+    <plurals name="cycle_stats_avg_length">
+        <item quantity="one">Середня тривалість: %1$d день</item>
+        <item quantity="few">Середня тривалість: %1$d дні</item>
+        <item quantity="many">Середня тривалість: %1$d днів</item>
+        <item quantity="other">Середня тривалість: %1$d дня</item>
+    </plurals>
     <string name="cycle_stats_total">Записано циклів: %1$d</string>
     <string name="cycle_stats_range">Ваші записані цикли від %1$d до %2$d днів</string>
     <string name="cycle_setup_title">Налаштуйте оцінку</string>
@@ -3621,7 +3720,12 @@
     <string name="section_cycle_thermal">Температурна діаграма</string>
     <string name="section_cycle_patterns">Закономірності симптомів</string>
     <string name="cycle_variability_subtitle">Тривалість кожного циклу проти еталонної зони 21-35 днів.</string>
-    <string name="cycle_variability_total">Усього: %1$d циклів</string>
+    <plurals name="cycle_variability_total">
+        <item quantity="one">Усього: %1$d цикл</item>
+        <item quantity="few">Усього: %1$d цикли</item>
+        <item quantity="many">Усього: %1$d циклів</item>
+        <item quantity="other">Усього: %1$d циклу</item>
+    </plurals>
     <string name="cycle_variability_median">Медіана: %1$.1f д</string>
     <string name="cycle_variability_mean">Середнє: %1$.1f д</string>
     <string name="cycle_variability_excluded">Виключено: %1$d</string>
@@ -3835,7 +3939,7 @@
     <string name="widget_cycle_no_cycle">Немає поточного циклу</string>
     <string name="widget_cycle_estimate_needs_history">Оцінка недоступна: запишіть ще один початок місячних.</string>
     <string name="widget_cycle_estimate_out_of_range">Немає оціненого діапазону за записаними циклами.</string>
-    <string name="widget_cycle_estimate_range">Оцінено: %1$s - %2$s</string>
+    <string name="widget_cycle_estimate_range">Оцінено: %1$s – %2$s</string>
     <string name="widget_cycle_estimate_in_progress">Оцінений діапазон у процесі.</string>
     <string name="widget_cycle_today_recorded">Спостереження записано сьогодні</string>
     <string name="widget_cycle_today_empty">Сьогодні нічого не записано</string>

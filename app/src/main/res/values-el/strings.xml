@@ -175,7 +175,11 @@
     <string name="activity_detail_linked_plan_body">Καταχωρίστηκε από πρόγραμμα προπόνησης.</string>
     <string name="activity_detail_open_plan">Άνοιγμα προγράμματος</string>
     <string name="activity_recording_plan_setup_title">Έναρξη προγράμματος: %1$s</string>
-    <string name="activity_recording_plan_setup_summary">%1$d βήματα · περίπου %2$d λεπτά</string>
+    <plurals name="workout_plan_step_count">
+        <item quantity="one">%1$d βήμα</item>
+        <item quantity="other">%1$d βήματα</item>
+    </plurals>
+    <string name="activity_recording_plan_setup_summary">%1$s · περίπου %2$d λεπτά</string>
     <string name="activity_recording_plan_setup_rest">Ανάπαυση %1$d s</string>
     <string name="activity_recording_plan_setup_body">Οι επαναλήψεις μετρώνται από το τηλέφωνο όπου αυτό είναι εφικτό. Τα χρονομετρημένα βήματα και οι περίοδοι ανάπαυσης μετρούν αντίστροφα και προχωρούν αυτόματα. Τα κουμπιά Ολοκλήρωση, Παράλειψη και τα κουμπιά επαναλήψεων είναι πάντα διαθέσιμα.</string>
     <string name="activity_recording_plan_step_progress">Βήμα %1$d από %2$d</string>
@@ -239,7 +243,10 @@
     <string name="activity_entry_set_seconds_label">Σετ %1$d δευτερόλεπτα</string>
     <string name="activity_entry_add_set">Προσθήκη σετ</string>
     <string name="activity_entry_set_weight_label">Βάρος (%1$s)</string>
-    <string name="activity_entry_plan_preview_reps">%1$d επαναλήψεις</string>
+    <plurals name="activity_entry_plan_preview_reps">
+        <item quantity="one">%1$d επανάληψη</item>
+        <item quantity="other">%1$d επαναλήψεις</item>
+    </plurals>
     <string name="activity_entry_distance_label">Απόσταση %1$s</string>
     <string name="activity_entry_elevation_label">Ανάβαση %1$s</string>
     <string name="body_profile_prompt_message">Για εκτίμηση θερμίδων, προσθέστε στο προφίλ σώματος: %1$s.</string>
@@ -783,10 +790,13 @@
     <string name="workout_plan_move_up">Μετακίνηση προς τα πάνω</string>
     <string name="workout_plan_move_down">Μετακίνηση προς τα κάτω</string>
     <string name="workout_plan_remove">Αφαίρεση</string>
-    <string name="workout_plan_summary">%1$d μπλοκ · %2$d βήματα · %3$d λεπτά</string>
+    <string name="workout_plan_summary">%1$s · %2$s · %3$d λεπτά</string>
     <string name="workout_plan_preview_seconds">%1$d s</string>
     <string name="workout_plan_goal_distance">%1$.2f χλμ</string>
-    <string name="workout_plan_goal_steps">%1$d βήματα</string>
+    <plurals name="workout_plan_goal_steps">
+        <item quantity="one">%1$d βήμα</item>
+        <item quantity="other">%1$d βήματα</item>
+    </plurals>
     <string name="workout_plan_goal_kcal">%1$.0f kcal</string>
     <string name="workout_plan_targets_kept">Στόχοι: %1$s</string>
     <string name="workout_plan_target_heart_rate">Καρδιακοί παλμοί %1$d–%2$d bpm</string>
@@ -799,7 +809,10 @@
     <string name="workout_plans_export">Εξαγωγή προγραμμάτων</string>
     <string name="workout_plans_import">Εισαγωγή προγραμμάτων</string>
     <string name="workout_plans_exported">Τα προγράμματα εξήχθησαν</string>
-    <string name="workout_plans_imported">Εισήχθησαν %1$d προγράμματα</string>
+    <plurals name="workout_plans_imported">
+        <item quantity="one">Εισήχθη %1$d πρόγραμμα</item>
+        <item quantity="other">Εισήχθησαν %1$d προγράμματα</item>
+    </plurals>
     <string name="workout_plan_goal_seconds_short">δευτ.</string>
     <string name="workout_plan_goal_minutes_short">λεπ.</string>
     <string name="workout_plan_preview_minutes">%1$d λεπ.</string>
@@ -1096,11 +1109,26 @@
     <string name="section_minerals">Μέταλλα</string>
     <string name="section_other_nutrients">Άλλα θρεπτικά συστατικά</string>
     <string name="summary_daily_average">%1$s Ημερήσιος μέσος όρος</string>
-    <string name="summary_days_in_range">%1$s Ημέρες εντός εύρους</string>
-    <string name="summary_entries">%1$s Καταχωρίσεις</string>
-    <string name="summary_readings">%1$s Μετρήσεις</string>
-    <string name="summary_nights">%1$s Νύχτες</string>
-    <string name="summary_recorded_stages">%1$s Καταγεγραμμένα στάδια</string>
+    <plurals name="summary_days_in_range">
+        <item quantity="one">%1$s ημέρα εντός εύρους</item>
+        <item quantity="other">%1$s ημέρες εντός εύρους</item>
+    </plurals>
+    <plurals name="summary_entries">
+        <item quantity="one">%1$s καταχώριση</item>
+        <item quantity="other">%1$s καταχωρίσεις</item>
+    </plurals>
+    <plurals name="summary_readings">
+        <item quantity="one">%1$s μέτρηση</item>
+        <item quantity="other">%1$s μετρήσεις</item>
+    </plurals>
+    <plurals name="summary_nights">
+        <item quantity="one">%1$s νύχτα</item>
+        <item quantity="other">%1$s νύχτες</item>
+    </plurals>
+    <plurals name="summary_recorded_stages">
+        <item quantity="one">%1$s καταγεγραμμένο στάδιο</item>
+        <item quantity="other">%1$s καταγεγραμμένα στάδια</item>
+    </plurals>
     <string name="summary_average">Μέσος όρος</string>
     <string name="summary_avg_value">Μέσος όρος %1$s</string>
     <string name="summary_avg_value_range">Μέσος όρος %1$s · Εύρος %2$s-%3$s</string>
@@ -1262,7 +1290,10 @@
     <string name="cross_metric_negative_link">Αρνητική συσχέτιση</string>
     <string name="cross_metric_weak_link">Ασθενής συσχέτιση</string>
     <string name="cross_metric_correlation">%1$s</string>
-    <string name="cross_metric_paired_days">%1$d ημέρες με διαθέσιμες μετρήσεις και για τα δύο μεγέθη</string>
+    <plurals name="cross_metric_paired_days">
+        <item quantity="one">%1$d ημέρα με διαθέσιμες μετρήσεις και για τα δύο μεγέθη</item>
+        <item quantity="other">%1$d ημέρες με διαθέσιμες μετρήσεις και για τα δύο μεγέθη</item>
+    </plurals>
     <string name="cross_sleep_hrv_title">Ύπνος έναντι HRV</string>
     <string name="cross_sleep_hrv_positive">Σε αυτή την περίοδο, περισσότερος ύπνος τείνει να συνδέεται με υψηλότερο HRV.</string>
     <string name="cross_sleep_hrv_negative">Σε αυτή την περίοδο, περισσότερος ύπνος τείνει να συνδέεται με χαμηλότερο HRV.</string>
@@ -1331,7 +1362,10 @@
     <string name="hydration_catalog_section_carbonated_soft_drinks">Αναψυκτικά με ανθρακικό</string>
     <string name="hydration_catalog_section_beers">Μπύρες</string>
     <string name="hydration_catalog_section_other_drinks">Άλλα ροφήματα</string>
-    <string name="hydration_catalog_section_count">%1$d ροφήματα</string>
+    <plurals name="hydration_catalog_section_count">
+        <item quantity="one">%1$d ρόφημα</item>
+        <item quantity="other">%1$d ροφήματα</item>
+    </plurals>
     <string name="hydration_new_drink_action">Νέα ροφήματα</string>
     <string name="hydration_new_drink_title">Νέo ρόφημα</string>
     <string name="hydration_edit_drink_title">Επεξεργασία ποτών</string>
@@ -1495,7 +1529,10 @@
     <string name="dashboard_cardio_load_today_delta">+%1$d%% σήμερα</string>
     <string name="message_no_activities_period">Δεν υπάρχουν δραστηριότητες στην επιλεγμένη περίοδο.</string>
     <string name="planned_workout_completed">Ολοκληρώθηκε</string>
-    <string name="planned_workout_blocks">%1$d μπλοκs</string>
+    <plurals name="planned_workout_blocks">
+        <item quantity="one">%1$d μπλοκ</item>
+        <item quantity="other">%1$d μπλοκ</item>
+    </plurals>
     <string name="message_no_step_updates">Δεν καταγράφηκαν ενημερώσεις βημάτων.</string>
     <string name="message_no_distance_updates">Δεν καταγράφηκαν ενημερώσεις απόστασης</string>
     <string name="message_no_calories_burned">Δεν καταγράφηκαν δεδομένα συνολικών θερμίδων</string>
@@ -2508,8 +2545,10 @@
     <string name="settings_apple_health_workouts_without_route_show_all">Εμφάνιση όλων</string>
     <string name="settings_apple_health_import_analysis_result">Σαρώθηκαν %1$d στοιχεία. Βρέθηκαν %2$d συμβατές εγγραφές. Μη υποστηριζόμενες: %3$d. Απέτυχαν: %4$d.</string>
     <string name="settings_apple_health_import_choose_categories">Επιλέξτε τι θα καταχωριστεί στο Health Connect.</string>
-    <string name="settings_apple_health_import_category_count">%1$d εγγραφές</string>
-    <string name="settings_apple_health_import_category_count_routes">%1$d εγγραφές, %2$d με διαδρομές</string>
+    <plurals name="settings_apple_health_import_category_count_routes">
+        <item quantity="one">%1$d εγγραφή, %2$d με διαδρομές</item>
+        <item quantity="other">%1$d εγγραφές, %2$d με διαδρομές</item>
+    </plurals>
     <string name="settings_apple_health_import_category_workouts">Προπονήσεις και διαδρομές</string>
     <string name="settings_apple_health_import_category_workouts_desc">Συνεδρίες άσκησης και γεωμετρικά δεδομένα των συνδεδεμένων διαδρομών προπόνησης.</string>
     <string name="settings_apple_health_import_category_activity">Μετρήσεις δραστηριότητας</string>
@@ -2938,7 +2977,10 @@
     <string name="achievements_progress_value">%1$s από %2$s</string>
     <string name="achievements_achieved_on">Ξεκλειδώθηκε: %1$s</string>
     <string name="achievements_earned_once">Κερδήθηκε</string>
-    <string name="achievements_earned_times">%1$d φορές</string>
+    <plurals name="achievements_earned_times">
+        <item quantity="one">%1$d φορά</item>
+        <item quantity="other">%1$d φορές</item>
+    </plurals>
     <string name="achievements_locked">Κλειδωμένο</string>
     <string name="achievements_no_data_title">Δεν υπάρχει ιστορικό δραστηριότητας</string>
     <string name="achievements_no_data_body">Δεν επιστράφηκαν εγγραφές βημάτων ή απόστασης από το Health Connect. Ελέγξτε αν υπάρχουν δεδομένα δραστηριότητας και αν έχει παραχωρηθεί πρόσβαση στο ιστορικό παλαιότερων εγγραφών.</string>
@@ -2956,7 +2998,10 @@
     <string name="data_confidence_medium">Μέτρια αξιοπιστία</string>
     <string name="data_confidence_low">Χαμηλή αξιοπιστία</string>
     <string name="data_confidence_coverage">Καταγράφηκαν %1$d από τις %2$d ημέρες (%3$d%%)</string>
-    <string name="data_confidence_samples">%1$d εγγραφές</string>
+    <plurals name="records_count">
+        <item quantity="one">%1$d εγγραφή</item>
+        <item quantity="other">%1$d εγγραφές</item>
+    </plurals>
     <string name="data_confidence_source_unavailable">Δεν υπάρχουν διαθέσιμες λεπτομέρειες πηγής για αυτό το συγκεντρωτικό στοιχείο</string>
     <string name="data_confidence_source_single">Πηγή: %1$s</string>
     <string name="data_confidence_source_mixed">Μικτές πηγές: %1$s</string>
@@ -3214,9 +3259,14 @@
     <string name="recording_comaps_destination_with_distance">Προορισμός %1$s</string>
     <string name="body_energy_why_title">Τι το επηρέασε</string>
     <string name="body_energy_why_empty">Δεν υπήρξε ακόμη κάποια σαφής επίδραση αποκατάστασης ή επιβάρυνσης που να κυριαρχεί αυτήν την ημέρα.</string>
-    <string name="body_energy_input_records">%1$d εγγραφές</string>
-    <string name="body_energy_input_sessions">%1$d συνεδρίες</string>
-    <string name="body_energy_input_workouts_value">%1$d προπονήσεις</string>
+    <plurals name="body_energy_input_sessions">
+        <item quantity="one">%1$d συνεδρία</item>
+        <item quantity="other">%1$d συνεδρίες</item>
+    </plurals>
+    <plurals name="body_energy_input_workouts_value">
+        <item quantity="one">%1$d προπόνηση</item>
+        <item quantity="other">%1$d προπονήσεις</item>
+    </plurals>
     <string name="body_energy_input_previous_score_value">%1$s έναρξη</string>
     <string name="body_energy_calibration_mode_auto">Αυτόματες εκτιμήσεις</string>
     <string name="body_energy_calibration_mode_manual_values">Μη αυτόματες τιμές</string>
