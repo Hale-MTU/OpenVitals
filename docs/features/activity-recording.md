@@ -25,6 +25,35 @@ The recording flow supports:
 - Offline route maps when map packs have been imported.
 - Post-activity speed, cadence and power charts when compatible samples are available.
 
+### Auto-idle
+
+In **Settings > Activities > Activity recording**, choose **Auto-idle**:
+
+- **Off** keeps counting time while you stand still.
+- **Moving time** excludes time after the idle timeout without pausing the
+  recording. This is the default. Existing settings keep their behavior.
+- **Auto-pause and resume** pauses new GPS walks, runs and rides after the
+  idle timeout. It keeps GPS on to detect movement. Other GPS workouts, such
+  as hikes, count moving time instead. So does a workout with an interval
+  goal, whose easy parts run on while you stand. The setting says so.
+
+Moving time is still counted while auto-pause is on, so a phone that never
+reports a reliable speed records as with **Moving time**. A pause needs GPS
+speed plus its reported error at or under 0.5 m/s for the idle timeout. A
+resume needs speed minus its error at or over 0.5 m/s for 3 seconds. Weak
+GPS, missing speed accuracy or a gap in fixes clears the evidence.
+
+An automatic resume starts at the first fix that showed the movement. That
+fix opens a new route segment, so the stop adds no distance. The fixes taken
+while the resume was being confirmed stay on the route, and a wheel sensor's
+distance counts from the same fix. Steps count again only once the resume is
+confirmed, since GPS is the only phone sensor left on during the pause.
+
+Tap **Stay paused** to wait for a manual resume. **Resume** always works,
+with or without GPS or a location grant. Manual pauses record as they do
+with the other choices. Idle and resume voice cues use the existing voice
+setting.
+
 ### What A GPS Activity Stores
 
 Besides the session and its route, a GPS activity stores what other apps chart a workout over time with:

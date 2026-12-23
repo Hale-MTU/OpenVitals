@@ -8,6 +8,7 @@ class ActivityRecordingPreferencesTest {
     @Test fun `defaults match practical recording settings`() {
         val preferences = ActivityRecordingPreferences()
 
+        assertEquals(AutoIdleMode.MOVING_TIME, preferences.autoIdleMode)
         assertEquals(true, preferences.autoIdleEnabled)
         assertEquals(10, preferences.autoIdleTimeoutSeconds)
         assertEquals(false, preferences.keepScreenOnDuringRecording)

@@ -390,7 +390,7 @@
     <string name="activity_recording_hrr_phase_complete">Recuperación completada</string>
     <string name="activity_recording_hrr_end_effort">Rematar esforzo</string>
     <string name="activity_recording_hrr_current_bpm">%1$d ppm</string>
-    <string name="activity_recording_error_proximity_sensor">Este dispositivo non ten sensor de proximidade para contar flexións.</string>
+    <string name="activity_recording_error_proximity_sensor">Este dispositivo non ten sensor de proximidade para contar repeticións.</string>
     <string name="activity_recording_error_accelerometer">Este dispositivo non ten acelerómetro para esta gravación.</string>
     <string name="activity_recording_error_step_detector">Este dispositivo non ofrece eventos do detector de pasos de Android.</string>
     <string name="activity_recording_how_it_works">Como funciona a gravación</string>
@@ -2293,6 +2293,10 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="settings_activity_recording_keep_screen_on_body">Mantén a pantalla esperta mentres hai unha gravación de actividade activa.</string>
     <string name="settings_activity_recording_auto_idle_title">Pausa automática</string>
     <string name="settings_activity_recording_auto_idle_body">Pausa o tempo en movemento cando paras máis do tempo de espera seleccionado.</string>
+    <string name="settings_activity_recording_motion_pause_title">Pausa e continuación automáticas</string>
+    <string name="settings_activity_recording_motion_pause_body">Para novas camiñadas, carreiras e saídas en bicicleta con GPS. A gravación detense tras o tempo de inactividade e continúa cando te moves. Os outros adestramentos con GPS, como o sendeirismo, e os que teñen un obxectivo de intervalos contan o tempo en movemento.</string>
+    <string name="activity_entry_recording_motion_paused">Pausada automaticamente</string>
+    <string name="activity_entry_recording_stay_paused">Manter en pausa</string>
     <string name="settings_activity_recording_idle_timeout_title">Tempo de espera de pausa</string>
     <string name="settings_activity_recording_accuracy_title">Precisión GPS requirida</string>
     <string name="settings_activity_recording_route_gap_title">Novo segmento de ruta tras un oco</string>
@@ -3119,13 +3123,13 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="body_energy_calibration_skip">Saltar por agora</string>
     <string name="body_energy_calibration_saved">Calibración da enerxía corporal gardada</string>
     <string name="body_energy_calibration_reset">Calibración da enerxía corporal restablecida a automática</string>
-    <string name="settings_derived_metrics_reset_title">Comezar de cero a enerxía corporal, a recuperación e o gasto</string>
-    <string name="settings_derived_metrics_reset_body">Borra todo o que OpenVitals calculou pola súa conta para estas métricas — o historial de enerxía corporal e o axuste aprendido do teu reloxo, as liñas base e a caché de gasto — e reconstrúeo desde Health Connect, como faría unha instalación nova. Consérvanse os teus datos de Health Connect, o perfil corporal, as zonas cardíacas e os obxectivos.</string>
+    <string name="settings_derived_metrics_reset_title">Comezar de cero a enerxía corporal e a recuperación</string>
+    <string name="settings_derived_metrics_reset_body">Borra todo o que OpenVitals calculou pola súa conta para estas métricas — o historial de enerxía corporal, o axuste aprendido do teu reloxo e as liñas base — e reconstrúeo desde Health Connect, como faría unha instalación nova. Consérvanse os teus datos de Health Connect, o perfil corporal, as zonas cardíacas e os obxectivos.</string>
     <string name="settings_count_hydration_title">Contar a hidratación</string>
     <string name="settings_count_hydration_body">O que bebes conta na Preparación diaria, na Enerxía corporal e no seguimento do estrés. Desactívao se non rexistras o que bebes. Se non hai nada rexistrado en 7 días, a hidratación deixa de contar por si soa.</string>
     <string name="settings_derived_metrics_reset_action">Comezar de cero</string>
     <string name="settings_derived_metrics_reset_confirm_title">Comezar estas métricas de cero?</string>
-    <string name="settings_derived_metrics_reset_confirm_body">O historial de enerxía corporal, o axuste aprendido, as liñas base e a caché de gasto eliminaranse e recalcularanse desde Health Connect. Non se cambia nada en Health Connect. Isto non se pode desfacer.</string>
+    <string name="settings_derived_metrics_reset_confirm_body">O historial de enerxía corporal, o axuste aprendido e as liñas base eliminaranse e recalcularanse desde Health Connect. Non se cambia nada en Health Connect. Isto non se pode desfacer.</string>
     <string name="settings_derived_metrics_reset_done">Métricas restablecidas. Recalculando desde Health Connect en segundo plano.</string>
     <string name="settings_derived_metrics_reset_failed">Non se puideron restablecer as métricas</string>
     <string name="body_energy_not_set_up">Sen configurar</string>
@@ -4449,11 +4453,6 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="workout_export_with_route">%1$s · Con ruta GPS</string>
     <string name="workout_export_without_route">%1$s · Sen ruta GPS</string>
     <string name="workout_export_choose_folder">Escoller cartafol</string>
-    <string name="workout_bulk_export_title">Exportar ficheiros de adestramentos</string>
-    <string name="workout_bulk_export_body">Selecciona adestramentos desta vista ou todo o historial dispoñible. O formato determina se os ficheiros inclúen datos de saúde, rutas GPS ou ambos. Escolle o cartafol de destino.</string>
-    <string name="workout_bulk_export_all">Todo o historial de adestramentos dispoñible</string>
-    <string name="workout_bulk_export_zip">Gardar os GPX nun ZIP</string>
-    <string name="workout_bulk_export_result">Gardados: %1$d · Omitidos: %2$d · Fallidos: %3$d</string>
     <string name="workout_auto_export_title">Exportar as gravacións novas</string>
     <string name="workout_auto_export_body">Garda un ficheiro no cartafol que escollas cada vez que gardas un adestramento gravado neste teléfono. Os ficheiros non están cifrados.</string>
     <string name="workout_auto_export_format">Formato de ficheiro</string>
@@ -4461,4 +4460,9 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="workout_auto_export_saved">Exportouse a última gravación.</string>
     <string name="workout_auto_export_no_route">Non se exportou a última gravación: non se puido ler ningunha ruta GPS.</string>
     <string name="workout_auto_export_failed">Non se puido exportar a última gravación. Comproba o cartafol e exporta o adestramento desde os seus detalles.</string>
+    <string name="workout_bulk_export_title">Exportar ficheiros de adestramentos</string>
+    <string name="workout_bulk_export_body">Selecciona adestramentos desta vista ou todo o historial dispoñible. O formato determina se os ficheiros inclúen datos de saúde, rutas GPS ou ambos. Escolle o cartafol de destino.</string>
+    <string name="workout_bulk_export_all">Todo o historial de adestramentos dispoñible</string>
+    <string name="workout_bulk_export_zip">Gardar os GPX nun ZIP</string>
+    <string name="workout_bulk_export_result">Gardados: %1$d · Omitidos: %2$d · Fallidos: %3$d</string>
 </resources>

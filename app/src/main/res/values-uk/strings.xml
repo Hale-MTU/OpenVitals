@@ -2349,6 +2349,10 @@
     <string name="settings_activity_recording_keep_screen_on_body">Не гасити екран під час активного запису активності.</string>
     <string name="settings_activity_recording_auto_idle_title">Авто-пауза</string>
     <string name="settings_activity_recording_auto_idle_body">Призупиняти рух, коли ви стоїте довше за вибраний час.</string>
+    <string name="settings_activity_recording_motion_pause_title">Автоматична пауза й відновлення</string>
+    <string name="settings_activity_recording_motion_pause_body">Для нових прогулянок, пробіжок і велопоїздок із GPS. Запис призупиняється після часу без руху й відновлюється, коли ви знову рухаєтеся. Інші тренування з GPS, як-от походи, і тренування з інтервальною ціллю натомість враховують час у русі.</string>
+    <string name="activity_entry_recording_motion_paused">Автоматично призупинено</string>
+    <string name="activity_entry_recording_stay_paused">Залишити на паузі</string>
     <string name="settings_activity_recording_idle_timeout_title">Час до паузи</string>
     <string name="settings_activity_recording_accuracy_title">Необхідна точність GPS</string>
     <string name="settings_activity_recording_route_gap_title">Новий сегмент маршруту після розриву</string>
@@ -4471,11 +4475,6 @@
     <string name="workout_export_with_route">%1$s · З маршрутом GPS</string>
     <string name="workout_export_without_route">%1$s · Без маршруту GPS</string>
     <string name="workout_export_choose_folder">Вибрати папку</string>
-    <string name="workout_bulk_export_title">Експортувати файли тренувань</string>
-    <string name="workout_bulk_export_body">Виберіть тренування з цього списку або всю доступну історію. Формат визначає, чи файли містять дані про здоров’я, маршрути GPS чи обидва типи даних. Виберіть папку для збереження.</string>
-    <string name="workout_bulk_export_all">Уся доступна історія тренувань</string>
-    <string name="workout_bulk_export_zip">Зберегти файли GPX у ZIP</string>
-    <string name="workout_bulk_export_result">Збережено: %1$d · Пропущено: %2$d · Помилок: %3$d</string>
     <string name="workout_auto_export_title">Експортувати нові записи</string>
     <string name="workout_auto_export_body">Зберігає файл у вибрану папку щоразу, коли ви зберігаєте тренування, записане на цьому телефоні. Файли не шифруються.</string>
     <string name="workout_auto_export_format">Формат файлу</string>
@@ -4483,4 +4482,9 @@
     <string name="workout_auto_export_saved">Останній запис експортовано.</string>
     <string name="workout_auto_export_no_route">Останній запис не експортовано: не вдалося прочитати маршрут GPS.</string>
     <string name="workout_auto_export_failed">Не вдалося експортувати останній запис. Перевірте папку й експортуйте тренування з його подробиць.</string>
+    <string name="workout_bulk_export_title">Експортувати файли тренувань</string>
+    <string name="workout_bulk_export_body">Виберіть тренування з цього списку або всю доступну історію. Формат визначає, чи файли містять дані про здоров’я, маршрути GPS чи обидва типи даних. Виберіть папку для збереження.</string>
+    <string name="workout_bulk_export_all">Уся доступна історія тренувань</string>
+    <string name="workout_bulk_export_zip">Зберегти файли GPX у ZIP</string>
+    <string name="workout_bulk_export_result">Збережено: %1$d · Пропущено: %2$d · Помилок: %3$d</string>
 </resources>

@@ -323,7 +323,7 @@
     <string name="activity_recording_hrr_phase_complete">恢复完成</string>
     <string name="activity_recording_hrr_end_effort">结束运动</string>
     <string name="activity_recording_hrr_current_bpm">%1$d bpm</string>
-    <string name="activity_recording_error_proximity_sensor">此设备未提供用于俯卧撑计数的距离传感器。</string>
+    <string name="activity_recording_error_proximity_sensor">此设备未提供用于重复次数计数的距离传感器。</string>
     <string name="activity_recording_error_accelerometer">此设备未提供用于此记录的加速度计。</string>
     <string name="activity_recording_error_step_detector">此设备未提供 Android 步数检测事件。</string>
     <string name="activity_recording_how_it_works">记录工作原理</string>
@@ -1943,6 +1943,10 @@
     <string name="settings_activity_recording_keep_screen_on_body">活动记录进行时保持屏幕唤醒。</string>
     <string name="settings_activity_recording_auto_idle_title">自动空闲</string>
     <string name="settings_activity_recording_auto_idle_body">当你停止超过所选超时时暂停移动时间。</string>
+    <string name="settings_activity_recording_motion_pause_title">自动暂停和恢复</string>
+    <string name="settings_activity_recording_motion_pause_body">适用于新开始的 GPS 步行、跑步和骑行。停下达到闲置时限后暂停记录，再次移动时恢复。徒步等其他 GPS 运动以及设有间歇目标的运动改为统计移动时间。</string>
+    <string name="activity_entry_recording_motion_paused">已自动暂停</string>
+    <string name="activity_entry_recording_stay_paused">保持暂停</string>
     <string name="settings_activity_recording_idle_timeout_title">空闲超时</string>
     <string name="settings_activity_recording_accuracy_title">所需 GPS 精度</string>
     <string name="settings_activity_recording_route_gap_title">间隙后的新路段</string>
@@ -2769,13 +2773,13 @@
     <string name="body_energy_calibration_skip">暂且跳过</string>
     <string name="body_energy_calibration_saved">身体电量校准已保存</string>
     <string name="body_energy_calibration_reset">身体电量校准已重置为自动</string>
-    <string name="settings_derived_metrics_reset_title">重新开始计算身体电量、恢复和消耗</string>
-    <string name="settings_derived_metrics_reset_body">清除 OpenVitals 为这些指标自行计算出的所有内容 — 身体电量历史、从手表学到的校准、基线和消耗缓存 — 并像全新安装一样从 Health Connect 重建。你的 Health Connect 数据、身体档案、心率区间和目标会保留。</string>
+    <string name="settings_derived_metrics_reset_title">重新开始计算身体电量和恢复</string>
+    <string name="settings_derived_metrics_reset_body">清除 OpenVitals 为这些指标自行计算出的所有内容 — 身体电量历史、从手表学到的校准和基线 — 并像全新安装一样从 Health Connect 重建。你的 Health Connect 数据、身体档案、心率区间和目标会保留。</string>
     <string name="settings_count_hydration_title">计入饮水</string>
     <string name="settings_count_hydration_body">饮水量会计入每日就绪状态、身体电量和压力追踪。如果您不记录饮水，请关闭此项。连续 7 天没有记录时，饮水会自动不再计入。</string>
     <string name="settings_derived_metrics_reset_action">重新开始</string>
     <string name="settings_derived_metrics_reset_confirm_title">重新开始计算这些指标？</string>
-    <string name="settings_derived_metrics_reset_confirm_body">身体电量历史、学到的校准、基线和消耗缓存将被删除，并从 Health Connect 重新计算。Health Connect 中的内容不会更改。此操作无法撤销。</string>
+    <string name="settings_derived_metrics_reset_confirm_body">身体电量历史、学到的校准和基线将被删除，并从 Health Connect 重新计算。Health Connect 中的内容不会更改。此操作无法撤销。</string>
     <string name="settings_derived_metrics_reset_done">指标已重置。正在后台从 Health Connect 重新计算。</string>
     <string name="settings_derived_metrics_reset_failed">无法重置指标</string>
     <string name="body_energy_not_set_up">未设置</string>
@@ -4365,11 +4369,6 @@
     <string name="workout_export_with_route">%1$s · 包含 GPS 路线</string>
     <string name="workout_export_without_route">%1$s · 不含 GPS 路线</string>
     <string name="workout_export_choose_folder">选择文件夹</string>
-    <string name="workout_bulk_export_title">导出锻炼文件</string>
-    <string name="workout_bulk_export_body">可选择此视图中的锻炼或全部可用历史记录。格式决定文件是否包含健康数据、GPS 路线或两者。请选择保存文件夹。</string>
-    <string name="workout_bulk_export_all">全部可用锻炼历史记录</string>
-    <string name="workout_bulk_export_zip">将 GPX 文件保存到 ZIP</string>
-    <string name="workout_bulk_export_result">已保存：%1$d · 已跳过：%2$d · 失败：%3$d</string>
     <string name="workout_auto_export_title">导出新记录</string>
     <string name="workout_auto_export_body">每次保存在此手机上记录的锻炼时，都会在您选择的文件夹中保存一个文件。文件未加密。</string>
     <string name="workout_auto_export_format">文件格式</string>
@@ -4377,4 +4376,9 @@
     <string name="workout_auto_export_saved">上一条记录已导出。</string>
     <string name="workout_auto_export_no_route">上一条记录未导出：无法读取 GPS 路线。</string>
     <string name="workout_auto_export_failed">无法导出上一条记录。请检查文件夹，然后从锻炼详情中导出。</string>
+    <string name="workout_bulk_export_title">导出锻炼文件</string>
+    <string name="workout_bulk_export_body">可选择此视图中的锻炼或全部可用历史记录。格式决定文件是否包含健康数据、GPS 路线或两者。请选择保存文件夹。</string>
+    <string name="workout_bulk_export_all">全部可用锻炼历史记录</string>
+    <string name="workout_bulk_export_zip">将 GPX 文件保存到 ZIP</string>
+    <string name="workout_bulk_export_result">已保存：%1$d · 已跳过：%2$d · 失败：%3$d</string>
 </resources>

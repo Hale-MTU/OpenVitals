@@ -4,12 +4,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import java.time.Duration
 import java.time.Instant
@@ -91,6 +96,39 @@ class ActivityRecordingControlsTest {
         composeRule.onNodeWithText(string(R.string.activity_entry_recording_marker))
             .performScrollTo()
             .assertIsNotEnabled()
+    }
+
+    @Test
+    fun aMotionPauseOffersResumeOrStayPausedWithDifferentStatusText() {
+        setContent {
+            var state by remember {
+                mutableStateOf(ActivityRecordingState(
+                    status = ActivityRecordingStatus.PAUSED,
+                    recordingKind = ActivityRecordingKind.GPS_ROUTE,
+                    activityTypeId = "running",
+                    pausedStartedAt = START,
+                    motionPauseEnabled = true,
+                    pauseReason = ActivityRecordingPauseReason.MOTION,
+                ))
+            }
+            GpsRecordingControls(
+                state = state,
+                canStartRecording = false,
+                onStartRecording = {},
+                onPauseRecording = { state = state.pausedFor(ActivityRecordingPauseReason.MANUAL, START) },
+                onResumeRecording = {},
+                onEnterFocusMode = {},
+                onFinishRecording = {},
+                onAddLap = {},
+                onAddMarker = {},
+                onChooseSource = {},
+            )
+        }
+        composeRule.onNodeWithText(string(R.string.activity_entry_recording_motion_paused)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.action_resume)).assertIsEnabled()
+        composeRule.onNodeWithText(string(R.string.activity_entry_recording_stay_paused)).performClick()
+        composeRule.onNodeWithText(string(R.string.activity_entry_recording_paused)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.activity_entry_recording_stay_paused)).assertDoesNotExist()
     }
 
     @Test

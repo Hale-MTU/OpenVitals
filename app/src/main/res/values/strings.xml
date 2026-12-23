@@ -2314,6 +2314,10 @@
     <string name="settings_activity_recording_keep_screen_on_body">Keep the screen awake while an activity recording is active.</string>
     <string name="settings_activity_recording_auto_idle_title">Auto-idle</string>
     <string name="settings_activity_recording_auto_idle_body">Pause moving time when you stop for longer than the selected timeout.</string>
+    <string name="settings_activity_recording_motion_pause_title">Auto-pause and resume</string>
+    <string name="settings_activity_recording_motion_pause_body">For new GPS walks, runs, and rides. Recording pauses after the idle timeout and resumes when GPS confirms movement. Other GPS workouts, such as hikes, and workouts with an interval goal count moving time instead.</string>
+    <string name="activity_entry_recording_motion_paused">Paused automatically</string>
+    <string name="activity_entry_recording_stay_paused">Stay paused</string>
     <string name="settings_activity_recording_idle_timeout_title">Idle timeout</string>
     <string name="settings_activity_recording_accuracy_title">Required GPS accuracy</string>
     <string name="settings_activity_recording_route_gap_title">New route segment after gap</string>
@@ -4439,11 +4443,6 @@
     <string name="workout_export_with_route">%1$s · Includes GPS route</string>
     <string name="workout_export_without_route">%1$s · No GPS route</string>
     <string name="workout_export_choose_folder">Choose folder</string>
-    <string name="workout_bulk_export_title">Export workout files</string>
-    <string name="workout_bulk_export_body">Select workouts from this view or all available history. The selected format determines whether the files contain health data, GPS routes, or both. Files save to a folder you choose.</string>
-    <string name="workout_bulk_export_all">All available workout history</string>
-    <string name="workout_bulk_export_zip">Save GPX files in a ZIP</string>
-    <string name="workout_bulk_export_result">Saved: %1$d · Skipped: %2$d · Failed: %3$d</string>
     <string name="workout_auto_export_title">Export new recordings</string>
     <string name="workout_auto_export_body">Saves a file to a folder you choose each time you save a workout recorded on this phone. The files are not encrypted.</string>
     <string name="workout_auto_export_format">File format</string>
@@ -4451,4 +4450,9 @@
     <string name="workout_auto_export_saved">The last recording was exported.</string>
     <string name="workout_auto_export_no_route">The last recording was not exported: no GPS route could be read.</string>
     <string name="workout_auto_export_failed">The last recording could not be exported. Check the folder, then export the workout from its details.</string>
+    <string name="workout_bulk_export_title">Export workout files</string>
+    <string name="workout_bulk_export_body">Select workouts from this view or all available history. The selected format determines whether the files contain health data, GPS routes, or both. Files save to a folder you choose.</string>
+    <string name="workout_bulk_export_all">All available workout history</string>
+    <string name="workout_bulk_export_zip">Save GPX files in a ZIP</string>
+    <string name="workout_bulk_export_result">Saved: %1$d · Skipped: %2$d · Failed: %3$d</string>
 </resources>

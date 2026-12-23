@@ -425,6 +425,13 @@
     <string name="workout_export_with_route">%1$s · כולל מסלול GPS</string>
     <string name="workout_export_without_route">%1$s · ללא מסלול GPS</string>
     <string name="workout_export_choose_folder">בחירת תיקייה</string>
+    <string name="workout_auto_export_title">ייצוא הקלטות חדשות</string>
+    <string name="workout_auto_export_body">שומר קובץ בתיקייה שבחרת בכל שמירה של אימון שהוקלט בטלפון הזה. הקבצים אינם מוצפנים.</string>
+    <string name="workout_auto_export_format">פורמט הקובץ</string>
+    <string name="workout_auto_export_folder">תיקייה: %1$s</string>
+    <string name="workout_auto_export_saved">ההקלטה האחרונה יוצאה.</string>
+    <string name="workout_auto_export_no_route">ההקלטה האחרונה לא יוצאה: לא ניתן היה לקרוא מסלול GPS.</string>
+    <string name="workout_auto_export_failed">לא ניתן לייצא את ההקלטה האחרונה. כדאי לבדוק את התיקייה ואז לייצא את האימון מהפרטים שלו.</string>
     <string name="workout_bulk_export_title">ייצוא קובצי אימונים</string>
     <string name="workout_bulk_export_body">אפשר לבחור אימונים מתצוגה זו או את כל ההיסטוריה הזמינה. סוג הקובץ קובע אם ייכללו נתוני בריאות, מסלולי GPS או שניהם. יש לבחור תיקיית יעד.</string>
     <string name="workout_bulk_export_all">כל היסטוריית האימונים הזמינה</string>
@@ -440,11 +447,8 @@
     <string name="settings_fit_import_folder_scanning">חיפוש קובצי אימונים…</string>
     <string name="settings_fit_import_folder_empty">בתיקייה אין קובצי אימונים נתמכים.</string>
     <string name="settings_fit_import_folder_truncated">התיקייה גדולה. רק %1$d קובצי האימונים הראשונים יובאו.</string>
-    <string name="workout_auto_export_title">ייצוא הקלטות חדשות</string>
-    <string name="workout_auto_export_body">שומר קובץ בתיקייה שבחרת בכל שמירה של אימון שהוקלט בטלפון הזה. הקבצים אינם מוצפנים.</string>
-    <string name="workout_auto_export_format">פורמט הקובץ</string>
-    <string name="workout_auto_export_folder">תיקייה: %1$s</string>
-    <string name="workout_auto_export_saved">ההקלטה האחרונה יוצאה.</string>
-    <string name="workout_auto_export_no_route">ההקלטה האחרונה לא יוצאה: לא ניתן היה לקרוא מסלול GPS.</string>
-    <string name="workout_auto_export_failed">לא ניתן לייצא את ההקלטה האחרונה. כדאי לבדוק את התיקייה ואז לייצא את האימון מהפרטים שלו.</string>
+    <string name="settings_activity_recording_motion_pause_title">השהיה וחידוש אוטומטיים</string>
+    <string name="settings_activity_recording_motion_pause_body">להליכות, ריצות ורכיבות חדשות עם GPS. ההקלטה תושהה בתום זמן חוסר הפעילות ותתחדש בעת תנועה. אימוני GPS אחרים, כמו טיולים רגליים, ואימונים עם יעד אינטרוולים סופרים במקום זאת זמן תנועה.</string>
+    <string name="activity_entry_recording_motion_paused">הושהה אוטומטית</string>
+    <string name="activity_entry_recording_stay_paused">להישאר בהשהיה</string>
 </resources>

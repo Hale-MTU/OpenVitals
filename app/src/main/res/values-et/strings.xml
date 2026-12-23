@@ -269,7 +269,7 @@
     <string name="activity_recording_error_waiting_for_gps">Enne alustamist oota täpset GPS-signaali.</string>
     <string name="activity_recording_error_provider">Lülita marsruudi salvestamiseks GPS sisse.</string>
     <string name="activity_recording_error_unsupported_type">Seda treeningu liiki ei saa reaalajas salvestada.</string>
-    <string name="activity_recording_error_proximity_sensor">Sellel seadmel ei ole kätesurvete lugemiseks lähedusandurit.</string>
+    <string name="activity_recording_error_proximity_sensor">Sellel seadmel ei ole korduste lugemiseks lähedusandurit.</string>
     <string name="activity_recording_error_accelerometer">Sellel seadmel ei ole selle salvestuse jaoks kiirendusandurit.</string>
     <string name="activity_recording_error_step_detector">Sellel seadmel ei ole Androidi sammuloenduri sündmusi.</string>
     <string name="activity_recording_how_it_works">Kuidas salvestamine toimib</string>
@@ -561,10 +561,10 @@
     <string name="dashboard_sleep_score_subtitle">%1$s • %2$s</string>
     <string name="sleep_score_calculation_title">Kuidas seda arvutatakse</string>
     <string name="sleep_score_day_numbers_title">Tänased väärtused</string>
-    <string name="sleep_score_calculation_summary">OpenVitals hindab objektiivset une tervist kestuse, efektiivsuse, järjepidevuse ja regulaarsuse põhjal. See ei diagnoosi unehäireid.</string>
-    <string name="sleep_score_formula">Unehinne = kestus 35 + efektiivsus 30 + järjepidevus 20 + regulaarsus 15</string>
-    <string name="sleep_score_formula_body">Kestuse eest antakse täispunktid 7-9 tunni kohta. Efektiivsus kasutab koguuneaega jagatuna voodis oldud ajaga. Järjepidevus kasutab ärkveloleku aega pärast uinumist. Regulaarsus võrdleb tänase une keskpunkti viimaste öödega.</string>
-    <string name="sleep_score_components_body">Unefaaside andmed suurendavad usaldusväärsust, kuid REM- ja sügavat und ei hinnata kõrgelt, kuna tarbijaseadmete faasihinnangud võivad varieeruda. Kui regulaarsuse ajalugu puudub, kasutab OpenVitals neutraalset regulaarsuse väärtust ja langetab usaldusväärsust.</string>
+    <string name="sleep_score_calculation_summary">OpenVitals hindab objektiivset une tervist kestuse, kvaliteedi ja öise taastumise põhjal — need on samad kolm sammast, mida kirjeldab Garmin, ja need tuginevad NSF-i ja AASM-i uneteaduse allikatele. See ei diagnoosi unehäireid.</string>
+    <string name="sleep_score_formula">Unehinne = kestus 40 + kvaliteet 40 + öine taastumine 20</string>
+    <string name="sleep_score_formula_body">Kestus lähtub NSF-i soovitustest vanuserühmade kaupa (täiskasvanud 7–9 h; eakad 7–8 h). Kvaliteet ühendab une efektiivsuse, ärkveloleku pärast uinumist (järjepidevuse) ning taastava süva- ja REM-une tasakaalu, kui unefaasid on saadaval. Öine taastumine võrdleb öist HRV RMSSD-d sinu hiljutise isikliku lähtetasemega.</string>
+    <string name="sleep_score_components_body">Puuduvad unefaaside või HRV andmed jäävad neutraalseks ja langetavad usaldusväärsust, selle asemel et väärtusi välja mõelda. Une keskpunkti regulaarsust näidatakse taustaks, kuid hindesse see ei loe. Tarbijaseadmete faasihinnangud varieeruvad, seega on faaside tasakaalul kvaliteedis tagasihoidlik osakaal.</string>
     <string name="sleep_score_not_diagnostic">See hinne on igapäevane suunis Health Connecti andmete põhjal, mitte diagnoos ega ravisoovitus.</string>
     <string name="sleep_score_component_duration">Kestus</string>
     <string name="sleep_score_component_quality">Kvaliteet</string>
@@ -1101,7 +1101,7 @@
     <string name="settings_health_connect_group_title">Health Connect</string>
     <string name="settings_health_connect_group_body">Sünkroonimine, load, juurdepääs ja rakenduse lukk</string>
     <string name="settings_debug_diagnostics_group_title">Silumisdiagnostika</string>
-    <string name="settings_debug_diagnostics_group_body">Salvesta tõrkeotsinguks anonümiseeritud diagnostikalogid</string>
+    <string name="settings_debug_diagnostics_group_body">Salvesta tõrkeotsinguks diagnostikalogid</string>
     <string name="settings_health_connect_sync_title">Sünkrooni Health Connectiga</string>
     <string name="settings_health_connect_sync_body">Kui sees, loeb ja kirjutab OpenVitals terviseandmeid vastavalt sinu lubadele. Kui väljas, sünkroonimine peatub ilma juurdepääsu tühistamata.</string>
     <string name="settings_health_connect_manage_access">Halda juurdepääsu</string>
@@ -1637,7 +1637,7 @@
     <string name="privacy_reconsent_title">Privaatsuspoliitika on uuendatud</string>
     <string name="privacy_reconsent_body">Meie privaatsuspoliitika on muutunud. Vaata üle ja nõustu, et jätkata Health Connectiga sünkroonimist.</string>
     <string name="privacy_reconsent_action">Vaata poliitika üle</string>
-    <string name="settings_debug_logs_title">Anonümiseeritud diagnostikalogid</string>
+    <string name="settings_debug_logs_title">Diagnostikalogid</string>
     <string name="settings_debug_logs_body">Jaga või salvesta OpenVitalsi logid tekstifailina. Iga rida jääb alles, et Health Connecti ja sünkroonimise probleeme saaks jälgida; seadmete aadressid, identifikaatorid, failide asukohad, kuupäevad ja vigade üksikasjad on varjatud. Loe see enne jagamist läbi.</string>
     <string name="settings_debug_logs_share">Jaga logisid</string>
     <string name="settings_debug_logs_share_chooser_title">Jaga diagnostikalogisid</string>
@@ -1650,7 +1650,7 @@
     <string name="settings_app_lock_body">Nõua OpenVitalsi avamiseks seadme lukust vabastamist.</string>
     <string name="settings_block_screenshots_title">Blokeeri ekraanipildid</string>
     <string name="settings_block_screenshots_body">OpenVitals ei ilmu ekraanipiltidele ega ekraanisalvestistele. Eelvaadet ei näita ka hiljutiste rakenduste loend.</string>
-    <string name="onboarding_core_required">Alustamiseks on vaja treeningu, une ja pulsi juurdepääsu. Rohkem andmetüüpe saad hiljem lisada seadetest.</string>
+    <string name="onboarding_core_required">Et sulle üldse midagi näidata, on vaja treeningu ja une andmeid. Ülejäänu on valikuline \u2014 saad need lisada kohe või hiljem seadetest.</string>
     <string name="settings_language_title">Keel</string>
     <string name="settings_language_body">Vali rakenduse keel või järgi süsteemi seadistust.</string>
     <string name="settings_language_system">Süsteem</string>
@@ -1685,6 +1685,10 @@
     <string name="settings_activity_recording_keep_screen_on_body">Hoia ekraan ärkvel, kui treeningu salvestamine on aktiivne.</string>
     <string name="settings_activity_recording_auto_idle_title">Automaatne passiivsus</string>
     <string name="settings_activity_recording_auto_idle_body">Peata liikumisaeg, kui peatud kauemaks kui valitud ajapiirang.</string>
+    <string name="settings_activity_recording_motion_pause_title">Automaatne peatamine ja jätkamine</string>
+    <string name="settings_activity_recording_motion_pause_body">Uutele GPS-iga jalutuskäikudele, jooksudele ja rattasõitudele. Pärast jõudeaja täitumist peatab salvestuse ja liikumisel jätkab seda. Teised GPS-treeningud, näiteks matkamine, ja intervallieesmärgiga treeningud arvestavad selle asemel liikumisaega.</string>
+    <string name="activity_entry_recording_motion_paused">Automaatselt peatatud</string>
+    <string name="activity_entry_recording_stay_paused">Jää pausile</string>
     <string name="settings_activity_recording_idle_timeout_title">Passiivsuse ajapiirang</string>
     <string name="settings_activity_recording_accuracy_title">Nõutav GPS-täpsus</string>
     <string name="settings_activity_recording_route_gap_title">Uus marsruudilõik pärast katkestust</string>
@@ -1782,11 +1786,11 @@
     <string name="settings_apple_health_import_error">Import ebaõnnestus: %1$s</string>
     <string name="settings_apple_health_import_error_truncated">See on vea algus. Ülejäänu saamiseks vali „Kopeeri viga“ või „Laadi alla täielik raport“.</string>
     <string name="settings_apple_health_import_permission_denied">Ligipääs valitud failile kadus, mistõttu importimist ei saanud jätkata. Vali sama Apple Health\'i eksport uuesti, et jätkata täpselt sealt, kus pooleli jäi.</string>
-    <string name="settings_route_import_title">GPX/KML/KMZ-importija</string>
-    <string name="settings_route_import_body">Impordi GPX-, KML- või KMZ-marsruudifaile. Vaata üks fail enne salvestamist üle või impordi mitu faili otse Health Connectisse.</string>
+    <string name="settings_route_import_title">GPX/KML/KMZ/TCX-importija</string>
+    <string name="settings_route_import_body">Impordi GPX-, KML-, KMZ- või TCX-treeningufaile. TCX sisaldab ka siseruumides tehtud treeninguid, millel pole GPS-i. Vaata üks fail enne salvestamist üle või impordi mitu faili otse Health Connectisse.</string>
     <string name="settings_route_import_permissions">%1$d/%2$d marsruudiimpordi õigust antud.</string>
     <string name="settings_route_import_grant">Anna marsruudiimpordi õigused</string>
-    <string name="settings_route_import_action">Impordi GPX/KML/KMZ-fail</string>
+    <string name="settings_route_import_action">Impordi GPX/KML/KMZ/TCX-fail</string>
     <string name="settings_route_import_bulk_action">Impordi tegevused või ZIP hulgana</string>
     <string name="route_import_zip_needs_bulk">See ZIP ei sisalda täpselt üht tegevust. Impordi see valikuga %1$s jaotises Seaded, %2$s.</string>
     <string name="settings_route_importing">Marsruute imporditakse...</string>
@@ -2159,7 +2163,7 @@
     <string name="data_confidence_warning_manual">Sel perioodil sisalduvad käsitsi kirjed.</string>
     <string name="data_confidence_warning_calculated">See väärtus on tuletatud, mitte otseselt mõõdetud.</string>
     <string name="data_confidence_warning_no_sources">See koondandmestik ei näita allikapõhiseid üksikasju.</string>
-    <string name="body_energy_calibration_title">Paranda kehaenergia hinnanguid</string>
+    <string name="body_energy_calibration_title">Lülita kehaenergia sisse</string>
     <string name="body_energy_calibration_body">OpenVitals hindab kulu pulsi intensiivsuse põhjal aja jooksul. Sinu puhkeoleku ja maksimaalne pulss mõõdetakse sinu enda andmetest, seega pole nende jaoks midagi sisestada.</string>
     <string name="body_energy_calibration_optional_body">Käsitsi seatud pulsitsoonid on valikulised. Ilma nendeta arvutatakse tsoonid sünniaasta ja viimase nelja nädala raskeima pingutuse põhjal — seetõttu ongi sünniaastat vaja.</string>
     <string name="body_energy_calibration_birth_year">Sünniaasta</string>
@@ -2175,13 +2179,13 @@
     <string name="body_energy_calibration_skip">Jäta praegu vahele</string>
     <string name="body_energy_calibration_saved">Kehaenergia kalibreerimine salvestatud</string>
     <string name="body_energy_calibration_reset">Kehaenergia kalibreerimine lähtestatud automaatseks</string>
-    <string name="settings_derived_metrics_reset_title">Alusta kehaenergia, taastumise ja energiakuluga otsast</string>
-    <string name="settings_derived_metrics_reset_body">Kustutab kõik, mille OpenVitals on nende näitajate jaoks ise välja arvutanud — kehaenergia ajaloo ja kellalt õpitud häälestuse, lähtetasemed ja energiakulu vahemälu — ning koostab need Health Connecti põhjal uuesti, nagu värske paigalduse korral. Sinu Health Connecti andmed, kehaprofiil, pulsitsoonid ja eesmärgid jäävad alles.</string>
+    <string name="settings_derived_metrics_reset_title">Alusta kehaenergia ja taastumisega otsast</string>
+    <string name="settings_derived_metrics_reset_body">Kustutab kõik, mille OpenVitals on nende näitajate jaoks ise välja arvutanud — kehaenergia ajaloo, kellalt õpitud häälestuse ja lähtetasemed — ning koostab need Health Connecti põhjal uuesti, nagu värske paigalduse korral. Sinu Health Connecti andmed, kehaprofiil, pulsitsoonid ja eesmärgid jäävad alles.</string>
     <string name="settings_count_hydration_title">Arvesta vedelikutarbimist</string>
     <string name="settings_count_hydration_body">See, mida jood, läheb arvesse igapäevases valmisolekus, kehaenergias ja stressi jälgimises. Lülita see välja, kui sa ei märgi üles, mida jood. Kui 7 päeva jooksul pole midagi märgitud, jääb vedelikutarbimine ise arvestamata.</string>
     <string name="settings_derived_metrics_reset_action">Alusta otsast</string>
     <string name="settings_derived_metrics_reset_confirm_title">Kas alustada nende näitajatega otsast?</string>
-    <string name="settings_derived_metrics_reset_confirm_body">Kehaenergia ajalugu, õpitud häälestus, lähtetasemed ja energiakulu vahemälu kustutatakse ning arvutatakse Health Connecti põhjal uuesti. Health Connectis ei muudeta midagi. Seda ei saa tagasi võtta.</string>
+    <string name="settings_derived_metrics_reset_confirm_body">Kehaenergia ajalugu, õpitud häälestus ja lähtetasemed kustutatakse ning arvutatakse Health Connecti põhjal uuesti. Health Connectis ei muudeta midagi. Seda ei saa tagasi võtta.</string>
     <string name="settings_derived_metrics_reset_done">Näitajad lähtestatud. Arvutan need taustal Health Connecti põhjal uuesti.</string>
     <string name="settings_derived_metrics_reset_failed">Näitajaid ei õnnestunud lähtestada</string>
     <string name="body_energy_not_set_up">Pole seadistatud</string>
@@ -2208,7 +2212,7 @@
     <string name="body_energy_reason_elevated_hr_detail">Ärkveloleku pulss üle puhkeoleku taseme lisas stressitühjenemist.</string>
     <string name="body_energy_reason_recovery_debt_detail">Hiljutine raskem pingutus hoidis pärast väikest tühjenemist aktiivsena.</string>
     <string name="body_energy_reason_no_data_detail">Health Connect ei andnud selle lõigu jaoks piisavalt signaali.</string>
-    <string name="body_energy_reason_steady_detail">Hinnang püsis enamasti stabiilsena.</string>
+    <string name="body_energy_reason_steady_detail">Põhiainevahetus kulutas energiat ühtlaselt ja mõõdukalt.</string>
     <string name="body_energy_inputs_title">Kasutatud sisendid</string>
     <string name="body_energy_inputs_summary">Algoritm v%1$d, %2$d-minutilised lõigud</string>
     <string name="body_energy_input_heart_rate">Pulsinäidud</string>
@@ -4378,11 +4382,6 @@
     <string name="workout_export_with_route">%1$s · GPS-marsruudiga</string>
     <string name="workout_export_without_route">%1$s · GPS-marsruudita</string>
     <string name="workout_export_choose_folder">Vali kaust</string>
-    <string name="workout_bulk_export_title">Ekspordi treeningufailid</string>
-    <string name="workout_bulk_export_body">Vali treeningud sellest vaatest või kogu saadaval olev ajalugu. Vorming määrab, kas failid sisaldavad terviseandmeid, GPS-radu või mõlemat. Vali salvestuskaust.</string>
-    <string name="workout_bulk_export_all">Kogu saadaval olev treeninguajalugu</string>
-    <string name="workout_bulk_export_zip">Salvesta GPX-failid ZIP-i</string>
-    <string name="workout_bulk_export_result">Salvestatud: %1$d · Vahele jäetud: %2$d · Nurjus: %3$d</string>
     <string name="workout_auto_export_title">Ekspordi uued salvestused</string>
     <string name="workout_auto_export_body">Salvestab valitud kausta faili iga kord, kui salvestad selles telefonis lindistatud treeningu. Failid ei ole krüptitud.</string>
     <string name="workout_auto_export_format">Failivorming</string>
@@ -4390,4 +4389,9 @@
     <string name="workout_auto_export_saved">Viimane salvestus eksporditi.</string>
     <string name="workout_auto_export_no_route">Viimast salvestust ei eksporditud: GPS-marsruuti ei saanud lugeda.</string>
     <string name="workout_auto_export_failed">Viimast salvestust ei saanud eksportida. Kontrolli kausta ja ekspordi treening selle üksikasjadest.</string>
+    <string name="workout_bulk_export_title">Ekspordi treeningufailid</string>
+    <string name="workout_bulk_export_body">Vali treeningud sellest vaatest või kogu saadaval olev ajalugu. Vorming määrab, kas failid sisaldavad terviseandmeid, GPS-radu või mõlemat. Vali salvestuskaust.</string>
+    <string name="workout_bulk_export_all">Kogu saadaval olev treeninguajalugu</string>
+    <string name="workout_bulk_export_zip">Salvesta GPX-failid ZIP-i</string>
+    <string name="workout_bulk_export_result">Salvestatud: %1$d · Vahele jäetud: %2$d · Nurjus: %3$d</string>
 </resources>
