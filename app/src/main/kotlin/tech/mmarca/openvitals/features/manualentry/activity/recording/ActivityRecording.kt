@@ -1025,13 +1025,14 @@ class ActivityRecordingController @Inject constructor(
             Log.e("ActivityRecording", "Long stop not finished", error)
             return pauseRecording()
         }
+        // Someone about to go on should notice. Before the reset, which takes the service out of the
+        // foreground: with the phone in a pocket Android drops a vibration after it.
+        vibrate(LongStopVibrationMillis)
         longStop = snapshot
         resetRecording()
         // After the reset: the sensors' last reading would write the live recording over the finished one.
         sensors.stopRecording()
         stopRecordingService()
-        // Someone about to go on should notice.
-        vibrate(LongStopVibrationMillis)
         context.notifyLongStopFinished()
     }
 

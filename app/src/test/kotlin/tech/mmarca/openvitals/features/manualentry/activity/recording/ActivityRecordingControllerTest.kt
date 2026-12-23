@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
 import android.os.SystemClock
+import android.os.Vibrator
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.health.connect.client.records.ExerciseSessionRecord
@@ -405,10 +406,17 @@ class ActivityRecordingControllerTest {
             heartRateSamples = listOf(BleHeartRateSample(start.plusSeconds(60), 142L), BleHeartRateSample(stop.plusSeconds(60), 90L)),
         )
         val recorder = restoreMotionRecording(longStop(start), routeTo(start), longStopFinishMinutes = 10)
+        var activeAtVibration = false
+        every { context.getSystemService(Context.VIBRATOR_SERVICE) } answers {
+            activeAtVibration = recorder.state.value.isActive
+            mockk<Vibrator>(relaxed = true)
+        }
 
         deliver(recorder, System.currentTimeMillis() - 1_000L, second = 1, speed = 0f, latitude = 0.0001)
 
         assertFalse(recorder.state.value.isActive)
+        // Once it is not, the service has left the foreground and Android drops the vibration.
+        assertTrue(activeAtVibration)
         verify { ble.stopRecording() }
         // The same from memory and, after a restart, from the store.
         for (finished in listOf(recorder.finishedRecording(), controller(sensors = bleCoordinator()).finishedRecording())) {
