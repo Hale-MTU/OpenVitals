@@ -4,6 +4,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.delay
 
 @Singleton
 class AppForegroundGate @Inject constructor() {
@@ -29,6 +30,13 @@ class AppForegroundGate @Inject constructor() {
     var foregroundEpoch: Int = 0
         private set
 
+    /**
+     * Returns once [isForeground] knows whether the app was left before this call. The process
+     * lifecycle reports a stop 700 ms late, in case another Activity starts: until then
+     * [isForeground] is still true, while Health Connect already treats the app as in the background.
+     */
+    suspend fun awaitStopReport() = delay(StopReportMillis)
+
     fun registerProcessLifecycle(owner: LifecycleOwner) {
         owner.lifecycle.addObserver(
             object : DefaultLifecycleObserver {
@@ -42,5 +50,10 @@ class AppForegroundGate @Inject constructor() {
                 }
             },
         )
+    }
+
+    private companion object {
+        /** `ProcessLifecycleOwner`'s 700 ms, and some for the main thread to get to it. */
+        const val StopReportMillis = 1_000L
     }
 }

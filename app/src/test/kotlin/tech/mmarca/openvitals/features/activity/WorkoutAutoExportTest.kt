@@ -9,9 +9,11 @@ import androidx.work.WorkRequest
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
+import io.mockk.runs
 import io.mockk.unmockkAll
 import io.mockk.verify
 import java.io.File
@@ -62,7 +64,9 @@ class WorkoutAutoExportTest {
         every { recording.activityRecordingPreferences() } returns ActivityRecordingPreferences()
         coEvery { healthConnect.hasPermission(ReadWorkoutsPermission) } returns true
         coEvery { healthConnect.readsOtherAppsDataNow() } returns true
+        coEvery { healthConnect.readOtherAppsDataUntilNow() } returns true
         coEvery { mirrorSync.pushWorkout(any()) } returns true
+        coEvery { mirrorSync.forgetWorkoutTotals(any()) } just runs
     }
 
     @After fun tearDown() = unmockkAll()
@@ -94,6 +98,7 @@ class WorkoutAutoExportTest {
         export.export("run")
 
         assertEquals(listOf("morning-run.gpx" to "route"), published)
+        coVerify(exactly = 0) { mirrorSync.forgetWorkoutTotals(any()) }
         assertEquals(emptyList<String>(), cache.root.list().orEmpty().toList())
         // A restarted app shows the same.
         assertEquals(WorkoutAutoExportState("content://a", WorkoutFileFormat.GPX, WorkoutAutoExportResult.SAVED), export().state.value)
@@ -143,11 +148,17 @@ class WorkoutAutoExportTest {
         coVerify(exactly = 0) { files.write(any(), any(), any(), any()) }
     }
 
-    @Test fun `an app left while the workout is read writes no file`() = runTest {
-        coEvery { healthConnect.readsOtherAppsDataNow() } returnsMany listOf(true, false)
+    @Test fun `an app left while the workout is read writes no file, and keeps no totals from it`() = runTest {
+        coEvery { healthConnect.readOtherAppsDataUntilNow() } returns false
         coEvery { files.write(any(), any(), any(), any()) } returns "run.fit"
         assertEquals(WorkoutAutoExportResult.IN_BACKGROUND, resultOfExport())
         assertEquals(emptyList<Pair<String, String>>(), published)
+        coVerify(exactly = 1) { mirrorSync.forgetWorkoutTotals("run") }
+
+        // The totals come before the samples: they can be there when a later read fails.
+        coEvery { files.write(any(), any(), any(), any()) } throws IllegalStateException("Health Connect access is paused")
+        assertEquals(WorkoutAutoExportResult.IN_BACKGROUND, resultOfExport())
+        coVerify(exactly = 2) { mirrorSync.forgetWorkoutTotals("run") }
     }
 
     @Test fun `a refused read is not blamed on the folder`() = runTest {

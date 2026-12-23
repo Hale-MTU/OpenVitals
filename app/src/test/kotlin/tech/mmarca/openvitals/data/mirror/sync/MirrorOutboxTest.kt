@@ -32,6 +32,7 @@ import tech.mmarca.openvitals.data.mirror.db.SyncState
 import tech.mmarca.openvitals.data.mirror.openMirrorTestDatabase
 import tech.mmarca.openvitals.data.mirror.read.MirrorHealthConnectClient
 import tech.mmarca.openvitals.healthconnect.AggregatingFakeHealthConnectClient
+import tech.mmarca.openvitals.healthconnect.HealthConnectAccess
 import tech.mmarca.openvitals.healthconnect.HealthConnectAggregates
 import tech.mmarca.openvitals.healthconnect.HealthConnectDiagnostics
 import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
@@ -154,6 +155,44 @@ class MirrorOutboxTest {
 
         mirror.insertRecords(listOf(distance(end.minusSeconds(60), end)))
         assertThat(database.outboxDao().isWaiting(workout, types)).isTrue()
+    }
+
+    @Test
+    fun `a workout's totals asked without other apps' data are asked again once forgotten`() = runTest {
+        val start = Instant.parse("2026-11-02T07:00:00Z")
+        val end = start.plusSeconds(1_800)
+        val workout = mirror.insertRecords(
+            listOf(
+                ExerciseSessionRecord(
+                    startTime = start, startZoneOffset = ZoneOffset.UTC, endTime = end, endZoneOffset = ZoneOffset.UTC,
+                    metadata = Metadata.manualEntry(), exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+                ),
+            ),
+        ).recordIdsList.single()
+        suspend fun meters() = aggregates.aggregate(setOf(DistanceRecord.DISTANCE_TOTAL), start, end)[DistanceRecord.DISTANCE_TOTAL]?.inMeters
+        assertThat(meters()).isNull()
+
+        // Another app's record, there all along: the copy hears of no change.
+        fake.insertRecords(
+            listOf(DistanceRecord(start, ZoneOffset.UTC, end, ZoneOffset.UTC, Length.meters(500.0), Metadata.manualEntry())),
+        )
+        assertThat(meters()).isNull()
+
+        val sync = MirrorSync(
+            database = database,
+            access = mockk<HealthConnectAccess> {
+                every { readerSupport } returns support
+                every { mirrorAggregates } returns aggregates
+                every { outbox } returns this@MirrorOutboxTest.outbox
+            },
+            mirrorAccess = mockk(),
+            foregroundGate = mockk(),
+            changeTime = mockk(relaxed = true),
+            context = mockk(),
+        )
+        sync.forgetWorkoutTotals(workout)
+
+        assertThat(meters()).isEqualTo(500.0)
     }
 
     @Test

@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import tech.mmarca.openvitals.core.performance.runCatchingCancellable
 import tech.mmarca.openvitals.core.presentation.isPermissionFailure
 import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
 import tech.mmarca.openvitals.data.repository.contract.RecordingPreferences
@@ -125,10 +126,13 @@ internal class WorkoutAutoExport @Inject constructor(
             val gap = recordingPreferences.activityRecordingPreferences().routeGapMeters
             val name = try {
                 whatStopsReading(workoutId)?.let { return it }
-                val name = files.write(workoutId, format, gap, staged)
-                // The app may have been left while it was read.
-                if (!healthConnect.readsOtherAppsDataNow()) return WorkoutAutoExportResult.IN_BACKGROUND
-                name ?: return WorkoutAutoExportResult.NO_ROUTE
+                val name = runCatchingCancellable { files.write(workoutId, format, gap, staged) }
+                // The app may have been left while it was read, also by a read that failed later.
+                if (!healthConnect.readOtherAppsDataUntilNow()) {
+                    mirrorSync.forgetWorkoutTotals(workoutId)
+                    return WorkoutAutoExportResult.IN_BACKGROUND
+                }
+                name.getOrThrow() ?: return WorkoutAutoExportResult.NO_ROUTE
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {

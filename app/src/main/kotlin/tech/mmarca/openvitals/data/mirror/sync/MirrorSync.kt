@@ -123,6 +123,15 @@ class MirrorSync @Inject internal constructor(
         return !outboxDao.isWaiting(id, WorkoutTypes.map { it.code })
     }
 
+    /**
+     * The totals over workout [id] were asked in the background, where Health Connect leaves other
+     * apps' data out: the next read asks again. Kept, the workout's own screen showed them for days.
+     */
+    internal suspend fun forgetWorkoutTotals(id: String) {
+        val workout = recordDao.keyByAnyId(id) ?: return
+        WorkoutTypes.forEach { aggregates.recordsChanged(it, workout.startMillis, workout.endMillis) }
+    }
+
     /** One push and one pull, waited for. The background worker's. */
     internal suspend fun pull(): MirrorPullResult {
         push()

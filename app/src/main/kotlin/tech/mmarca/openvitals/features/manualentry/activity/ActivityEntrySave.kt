@@ -54,10 +54,11 @@ internal suspend fun ActivityRepository.saveWorkoutEntry(
             ids
         }
         keys.firstOrNull()?.let { saveExtras(it, keys.drop(1)) }
-        val completed = withContext(Dispatchers.IO) { store.completeFinishedSave(clientId) }
+        val completed = withContext(Dispatchers.IO) {
+            // Only a completed save: a retry comes through here again and would export a second file.
+            store.completeFinishedSave(clientId).also { if (it) keys.firstOrNull()?.let(store::exportSaved) }
+        }
         if (completed && store.pendingFinish == null) drafts?.clear()
-        // Only a completed save: a retry comes through here again and would export a second file.
-        if (completed) keys.firstOrNull()?.let(store::exportSaved)
         keys.isNotEmpty()
     }
 }
