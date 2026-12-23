@@ -126,7 +126,7 @@ class RouteEndPrivacyTest {
 
     @Test fun `a FIT file has no sample from a pass by an end, and no distance for it`() {
         // Home again after 4 minutes, between the points at 2 and at 5.
-        val original = workout(0.0, 0.008, 0.009, 0.001, 0.0, 0.009, 0.010, 0.030)
+        val original = workout(0.0, 0.008, 0.009, 0.001, 0.0, 0.011, 0.012, 0.030)
         val times = listOf(60L, 120L, 121L, 240L, 299L, 300L, 360L).map(start::plusSeconds)
         val output = ByteArrayOutputStream()
         writeActivityWorkoutExport(

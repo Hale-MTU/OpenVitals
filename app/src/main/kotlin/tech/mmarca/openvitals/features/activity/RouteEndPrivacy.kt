@@ -4,6 +4,7 @@ import java.time.Duration
 import java.time.Instant
 import kotlin.math.cos
 import tech.mmarca.healthcalculations.geo.haversineMeters
+import tech.mmarca.healthcalculations.insights.toContinuousRouteSegments
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseRouteData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
@@ -36,10 +37,10 @@ internal class WorkoutWithoutRouteEnds(val workout: ExerciseData, val breakIndex
  * The workout without the route near its start and its end, there also where the route comes past
  * again. Null without a route, and when nothing of it would be left.
  *
- * It starts and ends with the points that are left, and its distance is theirs: the time or the
- * distance from the real start would say how far away that is. What was only measured for the
- * whole workout, such as the calories, is left out. So are the notes: a watch writes figures there
- * that it counted from the real start.
+ * It starts and ends with the points that are left, and its distance is theirs, with none for a
+ * hidden stretch: the time or the distance from the real start would say how far away that is.
+ * What was only measured for the whole workout, such as the calories, is left out. So are the
+ * notes: a watch writes figures there that it counted from the real start.
  */
 internal fun ExerciseData.withoutRouteEnds(): WorkoutWithoutRouteEnds? {
     if (route.status != ExerciseRouteStatus.DATA || route.points.isEmpty()) return null
@@ -52,6 +53,7 @@ internal fun ExerciseData.withoutRouteEnds(): WorkoutWithoutRouteEnds? {
     }
     if (kept.size < 2) return null
     val visible = kept.map(points::get)
+    val breaks = (1 until kept.size).filter { kept[it] - kept[it - 1] > 1 }
     val start = visible.first().time
     val end = visible.last().time
     return WorkoutWithoutRouteEnds(
@@ -65,10 +67,10 @@ internal fun ExerciseData.withoutRouteEnds(): WorkoutWithoutRouteEnds? {
             endZoneOffset = endZoneOffset,
             durationMs = end.toEpochMilli() - start.toEpochMilli(),
             source = source,
-            totalDistanceMeters = RouteProgress.of(visible)?.metersAt(end),
+            totalDistanceMeters = visible.toContinuousRouteSegments(breaks).sumOf { RouteProgress.of(it)?.metersAt(end) ?: 0.0 },
             route = ExerciseRouteData(ExerciseRouteStatus.DATA, visible),
         ),
-        breakIndexes = (1 until kept.size).filter { kept[it] - kept[it - 1] > 1 },
+        breakIndexes = breaks,
     )
 }
 

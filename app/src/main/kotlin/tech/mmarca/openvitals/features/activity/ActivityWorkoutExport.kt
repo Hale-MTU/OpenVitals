@@ -112,7 +112,13 @@ internal fun writeActivityWorkoutExport(
         ActivityWorkoutExportFormat.FIT_WITH_ROUTE -> {
             val hidden = if (endsHidden) checkNotNull(workout.withoutRouteEnds()) else null
             val exported = hidden?.workout ?: workout
-            writeActivityWorkoutFit(exported, hidden?.visible(series) ?: series, output, exported.sortedRoutePointsForExport())
+            writeActivityWorkoutFit(
+                workout = exported,
+                series = hidden?.visible(series) ?: series,
+                output = output,
+                routePoints = exported.sortedRoutePointsForExport(),
+                routeBreakIndexes = hidden?.breakIndexes.orEmpty(),
+            )
         }
     }
 }
