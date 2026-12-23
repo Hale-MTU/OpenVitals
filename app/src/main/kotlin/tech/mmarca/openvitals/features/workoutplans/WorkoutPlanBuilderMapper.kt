@@ -15,8 +15,10 @@ import tech.mmarca.openvitals.domain.model.PlannedExercisePerformanceTarget
 import tech.mmarca.openvitals.domain.model.PlannedExerciseStepData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseWriteRequest
 import tech.mmarca.openvitals.domain.model.isRestStep
+import tech.mmarca.openvitals.domain.model.keepsLastRest
 import tech.mmarca.openvitals.domain.model.plannedWeightKg
 import tech.mmarca.openvitals.domain.model.restPlanStep
+import tech.mmarca.openvitals.domain.model.withLastRestKept
 import tech.mmarca.openvitals.features.manualentry.activity.MaxActivityRepetitionSets
 import tech.mmarca.openvitals.features.manualentry.activity.MaxActivityRestSeconds
 import tech.mmarca.openvitals.features.manualentry.activity.toWeightKgOrNull
@@ -64,7 +66,9 @@ internal fun PlannedExerciseData.toWorkoutPlanForm(zone: ZoneId): WorkoutPlanFor
         startDateText = DateTimeFormatter.ISO_LOCAL_DATE.format(start.toLocalDate()),
         startTimeText = WorkoutPlanTimeFormatter.format(start.toLocalTime()),
         durationMinutesText = minutes.toString(),
-        blocks = blocks.map { it.toBlockInput() },
+        // The mark comes off first, or the last set would no longer match the ones before it.
+        blocks = blocks.withLastRestKept(false).map { it.toBlockInput() },
+        keepLastRest = keepsLastRest,
     )
 }
 
@@ -240,9 +244,19 @@ internal fun WorkoutPlanFormInput.toWriteRequest(zone: ZoneId, existingId: Strin
         endTime = start.plus(Duration.ofMinutes(minutes)),
         title = titleText.trim(),
         notes = notesText.trim().takeIf { it.isNotEmpty() },
-        blocks = blocks.map { it.toBlockData() },
+        blocks = blocks.map { it.toBlockData() }.withLastRestKept(keepLastRest),
     )
 }
+
+/** Whether the plan ends in a rest, so there is one to keep. */
+internal val WorkoutPlanFormInput.endsInRest: Boolean
+    get() = blocks.lastOrNull()?.steps?.lastOrNull()?.let { step ->
+        when (step.kind) {
+            WorkoutPlanStepKind.REST -> true
+            WorkoutPlanStepKind.ACTIVE -> (step.setRestSecondsOrNull() ?: 0L) > 0L
+            WorkoutPlanStepKind.UNSUPPORTED -> false
+        }
+    } == true
 
 private fun WorkoutPlanBlockInput.toBlockData(): PlannedExerciseBlockData =
     PlannedExerciseBlockData(

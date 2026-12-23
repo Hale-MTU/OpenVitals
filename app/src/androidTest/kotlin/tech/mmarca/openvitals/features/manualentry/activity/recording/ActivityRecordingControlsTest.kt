@@ -16,6 +16,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.health.connect.client.records.ExerciseSegment
 import java.time.Duration
 import java.time.Instant
 import org.junit.Rule
@@ -175,6 +176,68 @@ class ActivityRecordingControlsTest {
 
         composeRule.onNodeWithText(string(R.string.activity_entry_recording_end_set)).assertIsNotEnabled()
     }
+
+    @Test
+    fun theLastRestOfAPlanCanBeSkippedAndAnnouncesNothingToGetReadyFor() {
+        val now = START.plusSeconds(27)
+        setContent {
+            ActivityPlanStepBanner(state = planRest(stepsDone = 1), now = now, unitFormatter = testUnitFormatter())
+            PlanRunControls(
+                state = planRest(stepsDone = 1),
+                onCompleteStep = {},
+                onSkipStep = {},
+                onStartNextStep = {},
+                onFinishRecording = {},
+            )
+        }
+
+        composeRule.onNodeWithText(string(R.string.activity_recording_plan_rest)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.activity_recording_plan_get_ready)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(R.string.activity_recording_plan_complete)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(R.string.activity_recording_plan_skip_rest)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.activity_entry_recording_start_next_set)).assertDoesNotExist()
+    }
+
+    @Test
+    fun aRestBetweenStepsStillSaysGetReadyAndStartsTheNextSet() {
+        val now = START.plusSeconds(27)
+        setContent {
+            ActivityPlanStepBanner(state = planRest(stepsDone = 0), now = now, unitFormatter = testUnitFormatter())
+            PlanRunControls(
+                state = planRest(stepsDone = 0),
+                onCompleteStep = {},
+                onSkipStep = {},
+                onStartNextStep = {},
+                onFinishRecording = {},
+            )
+        }
+
+        composeRule.onNodeWithText(string(R.string.activity_recording_plan_get_ready)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.activity_entry_recording_start_next_set)).performScrollTo().assertIsDisplayed()
+    }
+
+    /** Ten seconds of rest from [START] + 20 s, in a plan of one step with [stepsDone] of it done. */
+    private fun planRest(stepsDone: Int) = ActivityRecordingState(
+        recordingKind = ActivityRecordingKind.REPETITION,
+        activityTypeId = "calisthenics",
+        status = ActivityRecordingStatus.RESTING,
+        startTime = START,
+        restStartedAt = START.plusSeconds(20),
+        repetitionRestSeconds = 10L,
+        planSteps = listOf(
+            ActivityPlanRunStep(
+                segmentType = ExerciseSegment.EXERCISE_SEGMENT_TYPE_PLANK,
+                label = null,
+                goalKind = ActivityPlanGoalKind.SECONDS,
+                goalValue = 20L,
+                restSeconds = 10L,
+                blockIndex = 0,
+                round = 1,
+                rounds = 1,
+            ),
+        ),
+        planStepIndex = stepsDone,
+    )
 
     private fun repetitionState(count: Long) = ActivityRecordingState(
         recordingKind = ActivityRecordingKind.REPETITION,

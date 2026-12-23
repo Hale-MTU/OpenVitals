@@ -774,6 +774,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Sets</string>
     <string name="workout_plan_step_set_rest_label">Rest after each set</string>
+    <string name="workout_plan_keep_last_rest_title">Keep the last rest</string>
+    <string name="workout_plan_keep_last_rest_body">When you start the plan, the rest after the last exercise counts down too, before the plan is complete.</string>
     <string name="workout_plan_step_weight_label">Weight (%1$s)</string>
     <string name="workout_plan_error_step_sets">Sets must be between 1 and 99</string>
     <string name="workout_plan_error_step_set_rest">Rest after each set must be 0 or more, up to 24 hours</string>

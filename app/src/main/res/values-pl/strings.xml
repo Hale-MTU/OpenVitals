@@ -772,6 +772,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Serie</string>
     <string name="workout_plan_step_set_rest_label">Odpoczynek po każdej serii</string>
+    <string name="workout_plan_keep_last_rest_title">Zachowaj ostatni odpoczynek</string>
+    <string name="workout_plan_keep_last_rest_body">Po uruchomieniu planu odliczany jest także odpoczynek po ostatnim ćwiczeniu, zanim plan zostanie ukończony.</string>
     <string name="workout_plan_step_weight_label">Ciężar (%1$s)</string>
     <string name="workout_plan_error_step_sets">Liczba serii musi wynosić od 1 do 99</string>
     <string name="workout_plan_error_step_set_rest">Odpoczynek po każdej serii musi wynosić 0 lub więcej, maksymalnie 24 godziny</string>

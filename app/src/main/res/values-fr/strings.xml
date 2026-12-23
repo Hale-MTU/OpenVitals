@@ -3141,6 +3141,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Séries</string>
     <string name="workout_plan_step_set_rest_label">Repos après chaque série</string>
+    <string name="workout_plan_keep_last_rest_title">Garder le dernier repos</string>
+    <string name="workout_plan_keep_last_rest_body">Quand vous lancez le plan, le repos après le dernier exercice est aussi décompté avant que le plan soit terminé.</string>
     <string name="workout_plan_step_weight_label">Charge (%1$s)</string>
     <string name="workout_plan_error_step_sets">Le nombre de séries doit être compris entre 1 et 99</string>
     <string name="workout_plan_error_step_set_rest">Le repos après chaque série doit être de 0 ou plus, jusqu\'à 24 heures</string>

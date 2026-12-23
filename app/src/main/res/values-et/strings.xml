@@ -3105,6 +3105,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Seeriad</string>
     <string name="workout_plan_step_set_rest_label">Puhkus pärast iga seeriat</string>
+    <string name="workout_plan_keep_last_rest_title">Säilita viimane puhkus</string>
+    <string name="workout_plan_keep_last_rest_body">Kui alustad plaani, loetakse maha ka puhkus pärast viimast harjutust, enne kui plaan on tehtud.</string>
     <string name="workout_plan_step_weight_label">Raskus (%1$s)</string>
     <string name="workout_plan_error_step_sets">Seeriaid peab olema 1 kuni 99</string>
     <string name="workout_plan_error_step_set_rest">Puhkus pärast iga seeriat peab olema 0 või rohkem, kuni 24 tundi</string>

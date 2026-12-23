@@ -764,6 +764,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Sets</string>
     <string name="workout_plan_step_set_rest_label">Rust na elke set</string>
+    <string name="workout_plan_keep_last_rest_title">Laatste rust behouden</string>
+    <string name="workout_plan_keep_last_rest_body">Als je het plan start, telt ook de rust na de laatste oefening af voordat het plan voltooid is.</string>
     <string name="workout_plan_step_weight_label">Gewicht (%1$s)</string>
     <string name="workout_plan_error_step_sets">Sets moeten tussen 1 en 99 liggen</string>
     <string name="workout_plan_error_step_set_rest">Rust na elke set moet 0 of meer zijn, tot maximaal 24 uur</string>

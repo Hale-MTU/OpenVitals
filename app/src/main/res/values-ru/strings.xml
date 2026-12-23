@@ -747,6 +747,8 @@
     <string name="workout_plan_preview_minutes">%1$d мин</string>
     <string name="workout_plan_step_sets_label">Подходы</string>
     <string name="workout_plan_step_set_rest_label">Отдых после каждого подхода</string>
+    <string name="workout_plan_keep_last_rest_title">Сохранять последний отдых</string>
+    <string name="workout_plan_keep_last_rest_body">При запуске плана отсчитывается и отдых после последнего упражнения, и только потом план завершается.</string>
     <string name="workout_plan_step_weight_label">Вес (%1$s)</string>
     <string name="workout_plan_error_step_sets">Количество подходов должно быть от 1 до 99</string>
     <string name="workout_plan_error_step_set_rest">Отдых после каждого подхода должен составлять от 0 до 24 часов</string>

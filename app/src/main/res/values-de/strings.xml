@@ -3074,6 +3074,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Sätze</string>
     <string name="workout_plan_step_set_rest_label">Pause nach jedem Satz</string>
+    <string name="workout_plan_keep_last_rest_title">Letzte Pause beibehalten</string>
+    <string name="workout_plan_keep_last_rest_body">Wenn du den Plan startest, läuft auch die Pause nach der letzten Übung ab, bevor der Plan abgeschlossen ist.</string>
     <string name="workout_plan_step_weight_label">Gewicht (%1$s)</string>
     <string name="workout_plan_error_step_sets">Sätze müssen zwischen 1 und 99 liegen</string>
     <string name="workout_plan_error_step_set_rest">Die Pause nach jedem Satz muss zwischen 0 und 24 Stunden liegen</string>

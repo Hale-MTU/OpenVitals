@@ -780,6 +780,8 @@
     <string name="workout_plan_preview_minutes">%1$d хв</string>
     <string name="workout_plan_step_sets_label">Підходи</string>
     <string name="workout_plan_step_set_rest_label">Відпочинок після кожного підходу</string>
+    <string name="workout_plan_keep_last_rest_title">Зберігати останній відпочинок</string>
+    <string name="workout_plan_keep_last_rest_body">Коли ви запускаєте план, відлічується й відпочинок після останньої вправи, і лише потім план виконано.</string>
     <string name="workout_plan_step_weight_label">Вага (%1$s)</string>
     <string name="workout_plan_error_step_sets">Підходів має бути від 1 до 99</string>
     <string name="workout_plan_error_step_set_rest">Відпочинок після кожного підходу має бути від 0 до 24 годин</string>
