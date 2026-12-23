@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.activity
 
+import android.text.format.DateUtils
 import tech.mmarca.openvitals.ui.theme.Spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -472,7 +473,8 @@ private fun SegmentBlock(
     segment.setIndex?.let { setIndex ->
         DetailRow(stringResource(R.string.detail_set), unitFormatter.count(setIndex + 1))
     }
-    DetailRow(stringResource(R.string.detail_duration), unitFormatter.duration(segment.durationMs))
+    // With seconds: a plan's step may last 25 of them.
+    DetailRow(stringResource(R.string.detail_duration), DateUtils.formatElapsedTime(segment.durationMs / 1_000))
     DetailRow(
         stringResource(R.string.detail_repetitions),
         if (segment.repetitions > 0) unitFormatter.count(segment.repetitions) else stringResource(R.string.not_recorded),

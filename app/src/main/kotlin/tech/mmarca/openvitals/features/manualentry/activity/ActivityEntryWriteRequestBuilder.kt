@@ -72,9 +72,9 @@ internal fun buildWriteRequest(
     if (lastSampleTime != null && !lastSampleTime.isBefore(end)) {
         end = lastSampleTime.plusSeconds(1)
     }
-    // Likewise to the end of a timed plan's last step, up to the minute the form loses.
+    // Likewise to the end of a timed plan's last step, up to the minute a new entry's form loses.
     state.recordedSegments.lastOrNull()?.endTime
-        ?.takeIf { it.isAfter(end) && it.isBefore(end.plusSeconds(60)) }
+        ?.takeIf { state.isRecordingDraft && !state.editEntryLoaded && it.isAfter(end) && it.isBefore(end.plusSeconds(60)) }
         ?.let { end = it }
     // The start is the user's and is not stretched. A sample before it is dropped
     // rather than clamped onto it. Only that sample: one early reading used to cost

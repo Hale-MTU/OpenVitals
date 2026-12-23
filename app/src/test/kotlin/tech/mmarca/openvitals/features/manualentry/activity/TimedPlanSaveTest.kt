@@ -61,10 +61,13 @@ class TimedPlanSaveTest {
     }
 
     @Test fun `an edit keeps the steps, and fills a workout without any as before`() {
-        fun edit(segments: List<ActivityExerciseSegmentWrite>) = ExerciseData(
+        fun edit(
+            segments: List<ActivityExerciseSegmentWrite>,
+            exerciseType: Int = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+        ) = ExerciseData(
             id = "w1",
             title = "Sprints",
-            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+            exerciseType = exerciseType,
             startTime = start,
             endTime = start.plusSeconds(160),
             durationMs = 160_000L,
@@ -73,6 +76,12 @@ class TimedPlanSaveTest {
         ).toEditState(units, Clock.systemDefaultZone(), mockk(relaxed = true), canWrite = true, isCheckingPermission = false)
 
         assertEquals(draft.recordedSegments, saved(edit(draft.recordedSegments)).exerciseSegments)
+        // The form says 3 minutes; 2 is the user's own choice.
+        val shorter = edit(draft.recordedSegments).copy(durationMinutesText = "2")
+        assertEquals(start.plusSeconds(120), saved(shorter).endTime)
+        assertEquals(start.plusSeconds(120), saved(shorter.copy(isRecordingDraft = true)).endTime)
+        // Sets are the form's own.
+        assertTrue(edit(draft.recordedSegments, ExerciseSessionRecord.EXERCISE_TYPE_CALISTHENICS).recordedSegments.isEmpty())
         val plain = listOf(segment(0, 60, run), segment(60, 70, ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE), segment(70, 160, run))
         assertTrue(saved(edit(plain)).exerciseSegments.isEmpty())
     }

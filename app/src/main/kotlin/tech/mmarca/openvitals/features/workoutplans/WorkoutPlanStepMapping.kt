@@ -58,7 +58,7 @@ fun PlannedExerciseData.toRepetitionSetInputs(ownSegmentType: Int?): List<Activi
             }
             is PlannedExerciseCompletion.DurationSeconds -> if (isRest) {
                 val last = rows.lastOrNull() ?: return@forEachUnrolledStep
-                rows[rows.lastIndex] = last.copy(restMinutesText = completion.seconds.toString())
+                rows[rows.lastIndex] = last.copy(restMinutesText = ((last.restMinutesText.toLongOrNull() ?: 0L) + completion.seconds).toString())
             } else {
                 rows += ActivityRepetitionSetInput(
                     repetitionsText = completion.seconds.toString(),
@@ -105,7 +105,8 @@ fun PlannedExerciseData.toPlanRunSteps(
             }
             is PlannedExerciseCompletion.DurationSeconds -> if (isRest) {
                 val last = steps.lastOrNull() ?: return@forEachUnrolledStep
-                steps[steps.lastIndex] = last.copy(restSeconds = completion.seconds.coerceAtLeast(0L))
+                // A block may end in a rest and the next begin with one.
+                steps[steps.lastIndex] = last.copy(restSeconds = last.restSeconds + completion.seconds.coerceAtLeast(0L))
             } else {
                 steps += ActivityPlanRunStep(
                     segmentType = step.exerciseType,

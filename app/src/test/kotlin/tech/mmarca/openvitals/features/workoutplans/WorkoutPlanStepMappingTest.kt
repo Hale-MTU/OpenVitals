@@ -272,7 +272,21 @@ class WorkoutPlanStepMappingTest {
         // A type with sets keeps the run that goes set by set.
         val strength = run.copy(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING)
         assertNull(strength.timedActivityType())
+        assertNull(run.copy(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL).timedActivityType())
         assertTrue(strength.isGuidedRunnable())
+    }
+
+    @Test
+    fun `a rest that ends a block and one that begins the next are one long rest`() {
+        val squats = listOf(weightedSquat, restPlanStep(30))
+        val twoBlocks = plan.copy(
+            blocks = listOf(
+                PlannedExerciseBlockData(2, null, squats),
+                PlannedExerciseBlockData(1, null, listOf(restPlanStep(60)) + squats),
+            ),
+        )
+        assertEquals(listOf(30L, 90L, 0L), twoBlocks.toPlanRunSteps().map { it.restSeconds })
+        assertEquals(listOf("30", "90", "30"), twoBlocks.toRepetitionSetInputs(ownSegmentType = null).map { it.restMinutesText })
     }
 
     @Test

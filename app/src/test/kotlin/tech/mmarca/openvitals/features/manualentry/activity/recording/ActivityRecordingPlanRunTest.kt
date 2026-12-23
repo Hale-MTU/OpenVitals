@@ -195,6 +195,9 @@ class ActivityRecordingPlanRunTest {
         assertNull(started.currentPlanStep)
         assertTrue(started.keepScreenOnDuringRecording)
 
+        // The process may die: the plan comes back with the recording.
+        assertEquals(started.timedPlan, controller().state.value.timedPlan)
+
         // The set run's Done does nothing here.
         recorder.completeCurrentPlanStep()
         assertEquals(started, recorder.state.value)

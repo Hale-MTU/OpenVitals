@@ -102,7 +102,7 @@ internal fun ExerciseData.toEditState(
             .filter { it.segmentType == ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE }
             .map { ActivityPauseInterval(startTime = it.startTime, endTime = it.endTime) },
         recordedLaps = laps,
-        recordedSegments = segments.timedPlanSteps(),
+        recordedSegments = if (selectedType.supportsSetRepetitions) emptyList() else segments.timedPlanSteps(),
         // A recovery test ends with a REST segment that marks where the effort stopped. The
         // form cannot show it, so the edit carries it, or the save would rebuild the
         // segments without it and the session would leave the recovery screen. A session
@@ -123,7 +123,7 @@ internal fun ExerciseData.toEditState(
 }
 
 /**
- * The segments when two without a pause between them touch: a timed plan's steps. The form cannot show them, so
+ * The segments when two follow each other without a pause between them: a timed plan's steps. The form cannot show them, so
  * the edit carries them. A save fills a workout without steps with one segment, split at its pauses.
  */
 private fun List<ExerciseSegmentData>.timedPlanSteps(): List<ActivityExerciseSegmentWrite> {

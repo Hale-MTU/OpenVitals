@@ -51,7 +51,7 @@ A plan's **Start** (on the start hub, the Activities plan rows, and the plan lis
 
 Finishing lands in the review form with the steps as actually done (real reps and seconds), each set prefilled with the plan's weight so a lighter or heavier set can be corrected before saving, linked to the plan; saving completes it in Health Connect. **Log** remains the manual alternative for any plan, and is what Start falls back to for plans the recorder cannot walk through (a run with a distance step, for instance).
 
-A plan whose steps are all timed also starts guided for the other activities: a run of 25 seconds fast and 10 seconds walking, a HIIT or a yoga session. It records as that activity does, with or without GPS, and each step and rest counts down over it and moves on by itself, with the same cues. Pause stops the countdown; Done, Skip and Back are for sets only. The recording goes on after the last step until Finish, and the workout is saved with a segment for each step and rest, linked to the plan.
+A plan whose steps are all timed also starts guided for the other activities: a run of 25 seconds fast and 10 seconds walking, a HIIT or a yoga session. It records as that activity does, with or without GPS, and each step and rest counts down over it and moves on by itself, with the same cues. Pause stops the countdown; Done, Skip and Back are for sets only. A rest before the first step is not run, as in a guided set run; rests in a row are one long rest. The recording goes on after the last step until Finish, and the workout is saved with a segment for each step and rest, linked to the plan.
 
 ## Repeating A Plan
 
