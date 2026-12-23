@@ -3103,6 +3103,7 @@
     <string name="activity_recording_plan_setup_summary">%1$s · environ %2$d min</string>
     <string name="activity_recording_plan_setup_rest">repos %1$d s</string>
     <string name="activity_recording_plan_setup_body">Le téléphone compte les répétitions quand il le peut ; les étapes chronométrées et les repos défilent et passent à la suite tout seuls. Terminé, Passer et les boutons de répétitions restent toujours disponibles.</string>
+    <string name="activity_recording_plan_setup_timed_body">Chaque étape et chaque repos défilent et la suite démarre toute seule, avec un signal à chaque changement. La pause arrête aussi le décompte.</string>
     <string name="activity_recording_plan_step_progress">Étape %1$d sur %2$d</string>
     <string name="activity_recording_plan_round_progress">Tour %1$d sur %2$d</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>

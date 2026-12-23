@@ -159,6 +159,7 @@
     <string name="activity_recording_plan_setup_summary">%1$s · около %2$d мин</string>
     <string name="activity_recording_plan_setup_rest">отдых %1$d с</string>
     <string name="activity_recording_plan_setup_body">Телефон считает повторения, где это возможно; шаги с заданным временем и периоды отдыха отсчитываются автоматически и сменяются сами. Кнопки «Готово», «Пропустить» и кнопки повторений доступны всегда.</string>
+    <string name="activity_recording_plan_setup_timed_body">Для каждого шага и отдыха идёт обратный отсчёт, следующий начинается сам, с сигналом при каждой смене. Пауза останавливает и отсчёт.</string>
     <string name="activity_recording_plan_step_progress">Шаг %1$d из %2$d</string>
     <string name="activity_recording_plan_round_progress">Раунд %1$d из %2$d</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>

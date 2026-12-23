@@ -187,6 +187,7 @@ class ActivityRecordingService : Service() {
             publishKcal = controller::setGoalKcal,
             markReached = controller::markGoalReached,
             cue = ::playGoalCue,
+            cuePlan = controller::cueTimedPlan,
         )
     }
     private var goalTickerJob: Job? = null
@@ -218,7 +219,7 @@ class ActivityRecordingService : Service() {
 
     /** A goal's cues are about time; state emits are not per second, so a ticker runs while a goal does. */
     private fun syncGoalTicker(state: ActivityRecordingState) {
-        if (state.goal == null) {
+        if (state.activeGoal == null) {
             goalTickerJob?.cancel()
             goalTickerJob = null
             return

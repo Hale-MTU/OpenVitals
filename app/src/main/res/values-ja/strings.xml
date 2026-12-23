@@ -215,6 +215,7 @@
     <string name="activity_recording_plan_setup_summary">%1$s · 約 %2$d 分</string>
     <string name="activity_recording_plan_setup_rest">休憩 %1$d 秒</string>
     <string name="activity_recording_plan_setup_body">回数は可能な範囲でスマートフォンが数えます。時間制のステップと休憩はカウントダウンして自動で次へ進みます。「完了」「スキップ」と回数ボタンはいつでも使えます。</string>
+    <string name="activity_recording_plan_setup_timed_body">各ステップと休憩はカウントダウンし、次が自動で始まります。切り替わるたびに合図があります。一時停止するとカウントダウンも止まります。</string>
     <string name="activity_recording_plan_step_progress">ステップ %1$d / %2$d</string>
     <string name="activity_recording_plan_round_progress">ラウンド %1$d / %2$d</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>

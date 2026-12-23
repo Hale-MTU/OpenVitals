@@ -49,11 +49,13 @@ A plan's **Start** (on the start hub, the Activities plan rows, and the plan lis
 
 - **Back a step** reopens the step just finished with its count restored (a rep the sensor imagined can be taken away with − and the set ended again); a skipped step recorded nothing, so Back past it pops nothing.
 
-Finishing lands in the review form with the steps as actually done (real reps and seconds), each set prefilled with the plan's weight so a lighter or heavier set can be corrected before saving, linked to the plan; saving completes it in Health Connect. **Log** remains the manual alternative for any plan, and is what Start falls back to for plans the recorder cannot walk through (a running plan, for instance).
+Finishing lands in the review form with the steps as actually done (real reps and seconds), each set prefilled with the plan's weight so a lighter or heavier set can be corrected before saving, linked to the plan; saving completes it in Health Connect. **Log** remains the manual alternative for any plan, and is what Start falls back to for plans the recorder cannot walk through (a run with a distance step, for instance).
+
+A plan whose steps are all timed also starts guided for the other activities: a run of 25 seconds fast and 10 seconds walking, a HIIT or a yoga session. It records as that activity does, with or without GPS, and each step and rest counts down over it and moves on by itself, with the same cues. Pause stops the countdown; Done, Skip and Back are for sets only. The recording goes on after the last step until Finish, and the workout is saved with a segment for each step and rest, linked to the plan.
 
 ## Repeating A Plan
 
-The hub lists the plans completed in the last 30 days (one per title) under **Repeat a recent plan**; Repeat writes today's copy scheduled for now and opens the guided setup on it. The plan list offers **Repeat** on completed plans and **Copy to today** on any plan; a copy keeps the plan's clock time unless it has already gone by, in which case it is scheduled for now. The recording setup reached from the dashboard's *Start workout* shows a **Today's plan** shortcut when a runnable plan is due today. A saved session's detail shows **From plan: …** with a way to the plan. Guided runs are limited to set-based plans (calisthenics, strength); a walking or running plan is logged, not run.
+The hub lists the plans completed in the last 30 days (one per title) under **Repeat a recent plan**; Repeat writes today's copy scheduled for now and opens the guided setup on it. The plan list offers **Repeat** on completed plans and **Copy to today** on any plan; a copy keeps the plan's clock time unless it has already gone by, in which case it is scheduled for now. The recording setup reached from the dashboard's *Start workout* shows a **Today's plan** shortcut when a runnable plan is due today. A saved session's detail shows **From plan: …** with a way to the plan. Guided runs cover set-based plans (calisthenics, strength) and plans of timed steps for any other activity the phone records; a plan with a distance or calorie step is logged, not run.
 
 ## Steps In The Form
 

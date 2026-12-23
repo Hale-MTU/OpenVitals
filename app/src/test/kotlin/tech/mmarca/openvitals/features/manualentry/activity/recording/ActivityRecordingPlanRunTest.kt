@@ -178,6 +178,33 @@ class ActivityRecordingPlanRunTest {
         assertNotNull(next.currentSetStartedAt)
     }
 
+    @Test fun `a plan of timed steps runs over the activity's own recording`() {
+        val hiit = DefaultActivityEntryTypes.single {
+            it.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING
+        }
+        val planks = plan().copy(exerciseType = hiit.exerciseType, blocks = plan().blocks.drop(1))
+        val recorder = controller()
+        recorder.pendingGoal = "time:600"
+        assertTrue(recorder.startRecording(hiit, initialFix = null, repetitionRestSeconds = 0L, plan = planks))
+
+        val started = recorder.state.value
+        assertEquals(ActivityRecordingKind.TIMED, started.recordingKind)
+        assertEquals(45L, started.timedPlan?.parts?.single()?.seconds)
+        assertNull(started.goal)
+        assertFalse(started.isPlanRun)
+        assertNull(started.currentPlanStep)
+        assertTrue(started.keepScreenOnDuringRecording)
+
+        // The set run's Done does nothing here.
+        recorder.completeCurrentPlanStep()
+        assertEquals(started, recorder.state.value)
+
+        val snapshot = requireNotNull(recorder.finishRecording())
+        assertEquals("plan-1", snapshot.planId)
+        assertTrue(snapshot.repetitionSets.isEmpty())
+        assertEquals(ExerciseSegment.EXERCISE_SEGMENT_TYPE_PLANK, snapshot.planSegments.single().segmentType)
+    }
+
     @Test fun `counting the rest of a set at once ends the step with the whole count`() {
         val recorder = controller()
         assertTrue(recorder.startPlanRecording(plan(), calisthenics))

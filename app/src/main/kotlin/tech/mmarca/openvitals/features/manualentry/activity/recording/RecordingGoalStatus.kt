@@ -17,7 +17,11 @@ import tech.mmarca.openvitals.R
  */
 @Composable
 internal fun RecordingGoalStatus(state: ActivityRecordingState, now: Instant, modifier: Modifier = Modifier) {
-    val goal = RecordingGoal.fromId(state.goal) ?: return
+    val goal = state.activeGoal ?: return
+    if (goal is TimedPlan) {
+        TimedPlanStatus(goal, state, now, modifier)
+        return
+    }
     val percent = state.goalPercent(now)
     Column(modifier = modifier) {
         (goal as? RecordingGoal.Interval)?.phaseAt(state.intervalClock(now).seconds)?.takeUnless { it.done }?.let { phase ->

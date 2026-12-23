@@ -3052,6 +3052,7 @@
     <string name="activity_recording_plan_setup_summary">%1$s · umbes %2$d min</string>
     <string name="activity_recording_plan_setup_rest">puhkus %1$d s</string>
     <string name="activity_recording_plan_setup_body">Telefon loeb kordusi seal, kus saab; ajastatud sammud ja puhkused loevad aega maha ja liiguvad ise edasi. Valmis, Jäta vahele ja korduste nupud on alati olemas.</string>
+    <string name="activity_recording_plan_setup_timed_body">Iga samm ja puhkus loeb aega maha ning järgmine algab ise, iga vahetuse juures on märguanne. Paus peatab ka mahalugemise.</string>
     <string name="activity_recording_plan_step_progress">Samm %1$d / %2$d</string>
     <string name="activity_recording_plan_round_progress">Ring %1$d / %2$d</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>

@@ -186,6 +186,7 @@
     <string name="activity_recording_plan_setup_summary">%1$s · близько %2$d хв</string>
     <string name="activity_recording_plan_setup_rest">відпочинок %1$d с</string>
     <string name="activity_recording_plan_setup_body">Повторення рахуються на телефоні, де це можливо; кроки та відпочинки з відліком часу завершуються і переходять далі самостійно. Кнопки «Готово», «Пропустити» та повторення завжди на місці.</string>
+    <string name="activity_recording_plan_setup_timed_body">Кожен крок і відпочинок має зворотний відлік, а наступний починається сам, із сигналом при кожній зміні. Пауза зупиняє і відлік.</string>
     <string name="activity_recording_plan_step_progress">Крок %1$d з %2$d</string>
     <string name="activity_recording_plan_round_progress">Раунд %1$d з %2$d</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>

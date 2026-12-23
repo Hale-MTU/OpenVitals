@@ -3021,6 +3021,7 @@
     <string name="activity_recording_plan_setup_summary">%1$s · etwa %2$d min</string>
     <string name="activity_recording_plan_setup_rest">Pause %1$d s</string>
     <string name="activity_recording_plan_setup_body">Wiederholungen zählt das Telefon, wo es kann; Schritte mit Zeitvorgabe und Pausen laufen ab und gehen von selbst weiter. Fertig, Überspringen und die Wiederholungstasten sind immer da.</string>
+    <string name="activity_recording_plan_setup_timed_body">Jeder Schritt und jede Pause läuft ab, und der nächste beginnt von selbst, mit einem Signal bei jedem Wechsel. Anhalten stoppt auch den Countdown.</string>
     <string name="activity_recording_plan_step_progress">Schritt %1$d von %2$d</string>
     <string name="activity_recording_plan_round_progress">Runde %1$d von %2$d</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>

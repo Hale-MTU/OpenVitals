@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.manualentry.activity
 
+import tech.mmarca.openvitals.domain.model.ActivityExerciseSegmentWrite
 import tech.mmarca.openvitals.domain.model.ActivityFormMetric
 import tech.mmarca.healthcalculations.insights.BmrInput
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -33,6 +34,7 @@ import tech.mmarca.healthcalculations.model.ExerciseLapData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.openvitals.domain.model.PlannedExerciseData
+import tech.mmarca.openvitals.features.workoutplans.timedActivityType
 import tech.mmarca.openvitals.R
 
 enum class ActivityEntryError {
@@ -98,7 +100,10 @@ data class ActivityGuidedPlan(
     val plan: PlannedExerciseData,
     val activityType: ActivityEntryType,
     val steps: List<ActivityPlanRunStep>,
-)
+) {
+    /** Runs on the clock over a GPS or timed recording, not one set at a time. */
+    val isTimed: Boolean get() = plan.timedActivityType() != null
+}
 
 /** The plan a session is logged against; the title is null when only the id is known. */
 data class ActivityLinkedPlan(
@@ -188,6 +193,8 @@ data class ActivityEntryUiState(
     val importedRoute: RouteFileImport? = null,
     val recordedPauseIntervals: List<ActivityPauseInterval> = emptyList(),
     val recordedLaps: List<ExerciseLapData> = emptyList(),
+    /** A timed plan's steps, rests and pauses as they ran. The form does not show them; the save writes them. */
+    val recordedSegments: List<ActivityExerciseSegmentWrite> = emptyList(),
     val recordedMarkers: List<ActivityRecordingMarker> = emptyList(),
     val writePermissions: Set<String> = emptySet(),
     val canWrite: Boolean = false,

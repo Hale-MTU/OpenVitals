@@ -247,14 +247,46 @@ class WorkoutPlanStepMappingTest {
     }
 
     @Test
-    fun `a plan whose type is not set-based is not guided-runnable`() {
+    fun `a plan of timed steps runs guided as its own activity`() {
+        fun timed(segmentType: Int) = active(segmentType, PlannedExerciseCompletion.DurationSeconds(25))
+        val run = plan.copy(
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+            blocks = listOf(
+                PlannedExerciseBlockData(
+                    repetitions = 20,
+                    description = null,
+                    steps = listOf(
+                        timed(ExerciseSegment.EXERCISE_SEGMENT_TYPE_RUNNING),
+                        timed(ExerciseSegment.EXERCISE_SEGMENT_TYPE_WALKING),
+                    ),
+                ),
+            ),
+        )
+        assertTrue(run.isGuidedRunnable())
+        assertEquals(ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, run.guidedActivityType()?.exerciseType)
+
+        // Its exercises differ, and it is still a HIIT session, not strength sets.
+        val hiit = run.copy(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING)
+        assertEquals(hiit.exerciseType, hiit.guidedActivityType()?.exerciseType)
+
+        // A type with sets keeps the run that goes set by set.
+        val strength = run.copy(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING)
+        assertNull(strength.timedActivityType())
+        assertTrue(strength.isGuidedRunnable())
+    }
+
+    @Test
+    fun `a run with a step that is not timed is not guided-runnable`() {
         val run = plan.copy(
             exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
             blocks = listOf(
                 PlannedExerciseBlockData(
                     repetitions = 1,
                     description = null,
-                    steps = listOf(active(ExerciseSegment.EXERCISE_SEGMENT_TYPE_RUNNING, PlannedExerciseCompletion.DurationSeconds(600))),
+                    steps = listOf(
+                        active(ExerciseSegment.EXERCISE_SEGMENT_TYPE_RUNNING, PlannedExerciseCompletion.DurationSeconds(600)),
+                        active(ExerciseSegment.EXERCISE_SEGMENT_TYPE_RUNNING, PlannedExerciseCompletion.DistanceMeters(1_000.0)),
+                    ),
                 ),
             ),
         )

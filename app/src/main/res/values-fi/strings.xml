@@ -225,6 +225,7 @@
     <string name="activity_recording_plan_setup_title">Aloita suunnitelma: %1$s</string>
     <string name="activity_recording_plan_setup_rest">lepo %1$d s</string>
     <string name="activity_recording_plan_setup_body">Puhelin laskee toistot, kun se pystyy; ajastetut vaiheet ja levot laskevat alaspäin ja etenevät itsestään. Valmis, Ohita ja toistopainikkeet ovat aina käytettävissä.</string>
+    <string name="activity_recording_plan_setup_timed_body">Jokainen vaihe ja lepo laskee alaspäin ja seuraava alkaa itsestään, ja jokaisesta vaihdosta tulee merkki. Tauko pysäyttää myös laskennan.</string>
     <string name="activity_recording_plan_step_progress">Vaihe %1$d/%2$d</string>
     <string name="activity_recording_plan_round_progress">Kierros %1$d/%2$d</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>

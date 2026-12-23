@@ -38,6 +38,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.nio.charset.StandardCharsets
 import java.time.Duration
 import java.time.Instant
+import tech.mmarca.openvitals.domain.model.ActivityExerciseSegmentWrite
 import tech.mmarca.openvitals.domain.model.BleHeartRateSample
 import java.util.Base64
 import java.util.UUID
@@ -279,6 +280,8 @@ data class ActivityRecordingSnapshot(
     val repetitionSets: List<ActivityRecordedRepetitionSet> = emptyList(),
     val planId: String? = null,
     val planTitle: String? = null,
+    /** A timed plan's steps, rests and pauses; empty for any other recording. */
+    val planSegments: List<ActivityExerciseSegmentWrite> = emptyList(),
     val bleSamples: BleRecordingSampleBuffer = BleRecordingSampleBuffer(),
     /** When the effort stopped in a recovery test. Written as a trailing rest segment. */
     val hrrEffortEndedAt: Instant? = null,
@@ -394,12 +397,25 @@ class ActivityRecordingController @Inject constructor(
         repetitionRestSeconds: Long,
         // Record a GPS-capable activity without GPS: duration and heart rate only.
         withoutGps: Boolean = false,
+        // A plan of timed steps to run over the recording, in place of a goal.
+        plan: PlannedExerciseData? = null,
     ): Boolean {
-        val goal = pendingGoal
+        val goal = pendingGoal.takeIf { plan == null }
         val started = startRecordingOf(activityType, initialFix, repetitionRestSeconds, withoutGps)
         if (started) {
             pendingGoal = null
             if (goal != null) updateAndPersist(_state.value.copy(goal = goal))
+            if (plan != null) {
+                updateAndPersist(
+                    _state.value.copy(
+                        planId = plan.id,
+                        planTitle = plan.title,
+                        planSteps = plan.toPlanRunSteps(localizedTitle = { context.getString(it.labelRes) }),
+                        // Read from the floor, unlike a phone carried on a run.
+                        keepScreenOnDuringRecording = _state.value.keepScreenOnDuringRecording || !activityType.supportsGpsRoute,
+                    ),
+                )
+            }
         }
         return started
     }
@@ -844,6 +860,13 @@ class ActivityRecordingController @Inject constructor(
         }
     }
 
+    /** A timed plan came to [part], or to its end. */
+    internal fun cueTimedPlan(plan: TimedPlan, part: TimedPlan.Part?) = when {
+        part == null -> cuePlanComplete(withBell = true)
+        part.isRest -> cuePlanRest(part.seconds, plan.steps.getOrNull(part.stepIndex + 1), withBell = true)
+        else -> cuePlanStep(part.step, withBell = true)
+    }
+
     /** A cue cuts off whatever the voice was saying: it is the one that matters now. */
     private fun speakCue(text: String) {
         voice.say(text, flush = true)
@@ -1072,6 +1095,7 @@ class ActivityRecordingController @Inject constructor(
             repetitionSets = recordedRepetitionSets(end),
             planId = planId,
             planTitle = planTitle,
+            planSegments = timedPlanSegments(end),
             bleSamples = bleSamples,
             // Only with heart rate behind it, or the rest segment claims a measurement never taken.
             hrrEffortEndedAt = if (bleSamples.heartRateSamples.isEmpty()) null else hrrEffortEndedAt,
