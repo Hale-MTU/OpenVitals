@@ -250,7 +250,6 @@ internal fun LazyListScope.renderSleepPeriodOrderedContent(
                         period = period,
                         goal = state.dailyGoalHours,
                         accentColor = SleepColor,
-                        accentAlpha = 0.75f,
                         summaryValue = summaryValue,
                         dateTimeFormatterProvider = dateTimeFormatterProvider,
                         modifier = chartModifier,

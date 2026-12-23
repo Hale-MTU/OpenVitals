@@ -52,6 +52,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsCardStyle
 import tech.mmarca.openvitals.ui.components.ReferenceLinkButton
 import tech.mmarca.openvitals.ui.components.WithHealthConnectFeatureScreen
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 /** The Body Energy day view, and the home of the day's readiness verdict. */
 @Composable
@@ -407,7 +408,7 @@ private fun BodyEnergyReasonRow(reason: BodyEnergyReason) {
             },
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = bodyEnergyInfluenceColor(reason.influence),
+            color = accentTextColor(bodyEnergyInfluenceColor(reason.influence)),
         )
     }
 }

@@ -38,6 +38,7 @@ import tech.mmarca.openvitals.ui.components.SessionAxisLabels
 import tech.mmarca.openvitals.ui.components.SessionPause
 import tech.mmarca.openvitals.ui.components.formatElapsedChartLabel
 import tech.mmarca.openvitals.ui.theme.HeartColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 @Composable
 internal fun ActivityHeartRateChartCard(
@@ -155,7 +156,7 @@ private fun ActivityHeartRateStat(
         Text(
             text = value,
             style = MaterialTheme.typography.titleMedium,
-            color = HeartColor,
+            color = accentTextColor(HeartColor),
         )
         Text(
             text = label,

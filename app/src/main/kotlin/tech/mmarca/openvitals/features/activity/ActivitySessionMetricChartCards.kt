@@ -42,6 +42,7 @@ import tech.mmarca.openvitals.ui.theme.CycleColor
 import tech.mmarca.openvitals.ui.theme.DistanceColor
 import tech.mmarca.openvitals.ui.theme.ElevationColor
 import tech.mmarca.openvitals.ui.theme.StepsColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 @Composable
 internal fun ActivitySpeedChartCard(
@@ -333,7 +334,7 @@ private fun ActivitySessionMetricStat(
         Text(
             text = value,
             style = MaterialTheme.typography.titleMedium,
-            color = accentColor,
+            color = accentTextColor(accentColor),
         )
         Text(
             text = label,

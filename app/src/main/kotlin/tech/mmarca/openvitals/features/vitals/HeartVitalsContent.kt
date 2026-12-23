@@ -23,7 +23,11 @@ import tech.mmarca.openvitals.ui.components.MetricLineChart
 import tech.mmarca.openvitals.ui.components.PaginatedEntryList
 import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.components.localizedPeriodTitle
+import tech.mmarca.openvitals.ui.theme.OxygenColor
+import tech.mmarca.openvitals.ui.theme.RespiratoryColor
+import tech.mmarca.openvitals.ui.theme.TemperatureColor
 import tech.mmarca.openvitals.ui.theme.VitalsColor
+import tech.mmarca.openvitals.ui.theme.Vo2MaxColor
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
@@ -56,7 +60,7 @@ fun LazyListScope.HeartVitalsContent(
                 },
                 second = state.latestSpO2?.let {
                     val value = unitFormatter.percent(it.percent)
-                    SummaryMetric(stringResource(R.string.metric_spo2), value.value, value.unit, Icons.Outlined.Favorite, oxygenColor, it.source)
+                    SummaryMetric(stringResource(R.string.metric_spo2), value.value, value.unit, Icons.Outlined.Favorite, OxygenColor, it.source)
                 },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
@@ -95,7 +99,7 @@ fun LazyListScope.HeartVitalsContent(
                     selectedRange = selectedRange,
                     period = period,
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
-                    accentColor = oxygenColor,
+                    accentColor = OxygenColor,
                     summaryText = "${localizedPeriodTitle(selectedRange, period)} · ${
                         stringResource(
                             R.string.summary_value_avg,
@@ -126,7 +130,7 @@ fun LazyListScope.HeartVitalsContent(
                         selectedRange = selectedRange,
                         period = period,
                         dateTimeFormatterProvider = dateTimeFormatterProvider,
-                        accentColor = vo2Color,
+                        accentColor = Vo2MaxColor,
                         summaryText = "${localizedPeriodTitle(selectedRange, period)} · ${
                             stringResource(R.string.summary_readings, unitFormatter.count(sortedVo2Max.size))
                         }",
@@ -145,7 +149,7 @@ fun LazyListScope.HeartVitalsContent(
                     value = vo2Max.value,
                     unit = vo2Max.unit,
                     icon = Icons.Outlined.Speed,
-                    accentColor = vo2Color,
+                    accentColor = Vo2MaxColor,
                     source = latest.source,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
@@ -165,7 +169,7 @@ fun LazyListScope.HeartVitalsContent(
                 ),
                 second = state.latestBodyTemperature?.let {
                     val value = unitFormatter.temperature(it.temperatureCelsius)
-                    SummaryMetric(stringResource(R.string.metric_body_temp), value.value, value.unit, Icons.Outlined.DeviceThermostat, temperatureColor, it.source)
+                    SummaryMetric(stringResource(R.string.metric_body_temp), value.value, value.unit, Icons.Outlined.DeviceThermostat, TemperatureColor, it.source)
                 },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
@@ -184,7 +188,7 @@ fun LazyListScope.HeartVitalsContent(
                     ),
                     selectedRange = selectedRange,
                     period = period,
-                    accentColor = respiratoryColor,
+                    accentColor = RespiratoryColor,
                     summaryText = "${localizedPeriodTitle(selectedRange, period)} · ${
                         stringResource(
                             R.string.summary_value_avg,
@@ -236,7 +240,7 @@ fun LazyListScope.HeartVitalsContent(
                     selectedRange = selectedRange,
                     period = period,
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
-                    accentColor = temperatureColor,
+                    accentColor = TemperatureColor,
                     summaryText = "${localizedPeriodTitle(selectedRange, period)} · ${
                         stringResource(R.string.summary_readings, unitFormatter.count(sortedBodyTemperature.size))
                     }",

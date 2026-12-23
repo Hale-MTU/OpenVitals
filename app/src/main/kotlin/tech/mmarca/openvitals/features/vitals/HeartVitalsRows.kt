@@ -36,6 +36,8 @@ import tech.mmarca.openvitals.ui.components.SwipeToDeleteEntryRow
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import tech.mmarca.openvitals.ui.theme.RespiratoryColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 private const val VitalsEntryPageSize = 10
 
@@ -80,7 +82,7 @@ internal fun RespiratoryRateDayRow(
                 Text(
                     text = stringResource(R.string.summary_value_avg, unitFormatter.respiratoryRate(summary.average).text),
                     style = MaterialTheme.typography.titleSmall,
-                    color = respiratoryColor,
+                    color = accentTextColor(RespiratoryColor),
                 )
                 Text(
                     text = "${unitFormatter.respiratoryRate(summary.min).text}-${unitFormatter.respiratoryRate(summary.max).text}",

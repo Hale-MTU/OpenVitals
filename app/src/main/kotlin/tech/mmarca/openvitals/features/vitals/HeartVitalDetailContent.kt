@@ -41,6 +41,11 @@ import tech.mmarca.openvitals.ui.components.PaginatedEntryList
 import tech.mmarca.openvitals.ui.components.localizedPeriodTitle
 import java.time.ZoneId
 import kotlin.math.roundToInt
+import tech.mmarca.openvitals.ui.theme.GlucoseColor
+import tech.mmarca.openvitals.ui.theme.OxygenColor
+import tech.mmarca.openvitals.ui.theme.RespiratoryColor
+import tech.mmarca.openvitals.ui.theme.TemperatureColor
+import tech.mmarca.openvitals.ui.theme.Vo2MaxColor
 
 /**
  * Every SpO2 chart's y axis. A saturation cannot pass 100 %; the padded top
@@ -73,7 +78,7 @@ internal fun LazyListScope.spO2Content(
                     selectedRange = state.selectedRange,
                     period = period,
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
-                    accentColor = oxygenColor,
+                    accentColor = OxygenColor,
                     // The same minute-bucketed mean as the statistics card.
                     summaryText = spO2Stats(state.spO2)?.let { stats ->
                         "${localizedPeriodTitle(state.selectedRange, period)} · ${
@@ -112,7 +117,7 @@ internal fun LazyListScope.spO2Content(
                     entries = state.spO2,
                     source = { it.source },
                     time = { it.time },
-                    accentColor = oxygenColor,
+                    accentColor = OxygenColor,
                 )
             },
             contextInsight = {
@@ -146,7 +151,7 @@ internal fun LazyListScope.spO2Content(
             titleRes = R.string.metric_spo2,
             messageRes = R.string.message_no_oxygen,
             icon = Icons.Outlined.FavoriteBorder,
-            accentColor = oxygenColor,
+            accentColor = OxygenColor,
         )
     }
 }
@@ -177,7 +182,7 @@ internal fun LazyListScope.vo2MaxContent(
                         selectedRange = state.selectedRange,
                         period = period,
                         dateTimeFormatterProvider = dateTimeFormatterProvider,
-                        accentColor = vo2Color,
+                        accentColor = Vo2MaxColor,
                         summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
                             stringResource(R.string.summary_readings, unitFormatter.count(sorted.size))
                         }",
@@ -197,7 +202,7 @@ internal fun LazyListScope.vo2MaxContent(
                     value = value.value,
                     unit = value.unit,
                     icon = Icons.Outlined.Speed,
-                    accentColor = vo2Color,
+                    accentColor = Vo2MaxColor,
                     source = latest.source,
                     modifier = metricModifier(),
                 )
@@ -208,7 +213,7 @@ internal fun LazyListScope.vo2MaxContent(
                     entries = state.vo2Max,
                     source = { it.source },
                     time = { it.time },
-                    accentColor = vo2Color,
+                    accentColor = Vo2MaxColor,
                 )
             },
             statistics = {
@@ -239,7 +244,7 @@ internal fun LazyListScope.vo2MaxContent(
             titleRes = R.string.metric_vo2_max,
             messageRes = R.string.message_no_vo2_max,
             icon = Icons.AutoMirrored.Outlined.DirectionsRun,
-            accentColor = vo2Color,
+            accentColor = Vo2MaxColor,
         )
     }
 }
@@ -274,7 +279,7 @@ internal fun LazyListScope.respiratoryRateContent(
                     ),
                     selectedRange = state.selectedRange,
                     period = period,
-                    accentColor = respiratoryColor,
+                    accentColor = RespiratoryColor,
                     summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
                         stringResource(
                             R.string.summary_value_avg,
@@ -313,7 +318,7 @@ internal fun LazyListScope.respiratoryRateContent(
                     entries = state.respiratoryRate,
                     source = { it.source },
                     time = { it.time },
-                    accentColor = respiratoryColor,
+                    accentColor = RespiratoryColor,
                 )
             },
             contextInsight = {
@@ -379,7 +384,7 @@ internal fun LazyListScope.respiratoryRateContent(
             titleRes = R.string.metric_respiratory_rate,
             messageRes = R.string.message_no_readings_period,
             icon = Icons.Outlined.Favorite,
-            accentColor = respiratoryColor,
+            accentColor = RespiratoryColor,
         )
     }
 }
@@ -408,7 +413,7 @@ internal fun LazyListScope.bodyTemperatureContent(
                     selectedRange = state.selectedRange,
                     period = period,
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
-                    accentColor = temperatureColor,
+                    accentColor = TemperatureColor,
                     summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
                         stringResource(R.string.summary_readings, unitFormatter.count(sorted.size))
                     }",
@@ -424,7 +429,7 @@ internal fun LazyListScope.bodyTemperatureContent(
                     entries = state.bodyTemperature,
                     source = { it.source },
                     time = { it.time },
-                    accentColor = temperatureColor,
+                    accentColor = TemperatureColor,
                 )
             },
             contextInsight = {
@@ -472,7 +477,7 @@ internal fun LazyListScope.bodyTemperatureContent(
             titleRes = R.string.metric_body_temp,
             messageRes = R.string.message_no_readings_period,
             icon = Icons.Outlined.DeviceThermostat,
-            accentColor = temperatureColor,
+            accentColor = TemperatureColor,
         )
     }
 }
@@ -502,7 +507,7 @@ internal fun LazyListScope.bloodGlucoseContent(
                     selectedRange = state.selectedRange,
                     period = period,
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
-                    accentColor = glucoseColor,
+                    accentColor = GlucoseColor,
                     summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
                         stringResource(
                             R.string.summary_value_avg,
@@ -540,7 +545,7 @@ internal fun LazyListScope.bloodGlucoseContent(
                     entries = state.bloodGlucose,
                     source = { it.source },
                     time = { it.time },
-                    accentColor = glucoseColor,
+                    accentColor = GlucoseColor,
                 )
             },
             statistics = {
@@ -571,7 +576,7 @@ internal fun LazyListScope.bloodGlucoseContent(
             titleRes = R.string.metric_blood_glucose,
             messageRes = R.string.message_no_blood_glucose,
             icon = Icons.Outlined.Favorite,
-            accentColor = glucoseColor,
+            accentColor = GlucoseColor,
         )
     }
 }
@@ -620,7 +625,7 @@ internal fun LazyListScope.skinTemperatureContent(
                         selectedRange = state.selectedRange,
                         period = period,
                         dateTimeFormatterProvider = dateTimeFormatterProvider,
-                        accentColor = temperatureColor,
+                        accentColor = TemperatureColor,
                         summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · ${
                             stringResource(
                                 R.string.summary_value_avg,
@@ -663,7 +668,7 @@ internal fun LazyListScope.skinTemperatureContent(
                     entries = state.skinTemperature,
                     source = { it.source },
                     time = { it.time },
-                    accentColor = temperatureColor,
+                    accentColor = TemperatureColor,
                 )
             },
             statistics = {
@@ -691,7 +696,7 @@ internal fun LazyListScope.skinTemperatureContent(
             titleRes = R.string.metric_skin_temperature,
             messageRes = R.string.message_no_skin_temperature,
             icon = Icons.Outlined.DeviceThermostat,
-            accentColor = temperatureColor,
+            accentColor = TemperatureColor,
         )
     }
 }

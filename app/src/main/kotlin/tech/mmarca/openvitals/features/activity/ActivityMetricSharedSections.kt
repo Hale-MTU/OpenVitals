@@ -71,6 +71,7 @@ import tech.mmarca.openvitals.ui.theme.ElevationColor
 import tech.mmarca.openvitals.ui.theme.FloorsColor
 import tech.mmarca.openvitals.ui.theme.StepsColor
 import tech.mmarca.openvitals.ui.theme.WheelchairPushesColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 import java.time.LocalDate
 import kotlin.math.roundToLong
 
@@ -414,7 +415,7 @@ internal fun ActivityDailyEntryRow(
             Text(
                 text = value.text,
                 style = MaterialTheme.typography.titleMedium,
-                color = accentColor,
+                color = accentTextColor(accentColor),
             )
         }
     }

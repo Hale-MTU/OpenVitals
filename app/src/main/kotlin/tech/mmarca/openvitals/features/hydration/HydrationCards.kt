@@ -65,8 +65,6 @@ import tech.mmarca.openvitals.ui.components.previousPeriodInsightStat
 import tech.mmarca.openvitals.ui.theme.HydrationColor
 import java.time.LocalTime
 
-internal val HydrationWeekChartColor = Color(0xFFB8C0FF)
-
 
 @Composable
 internal fun HydrationDataConfidence(

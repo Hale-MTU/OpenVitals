@@ -54,7 +54,15 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.ui.components.ChartTokens
 import tech.mmarca.openvitals.ui.components.DetailSectionCard
+import tech.mmarca.openvitals.ui.theme.SleepAwakeColor
+import tech.mmarca.openvitals.ui.theme.SleepAwakeInBedColor
 import tech.mmarca.openvitals.ui.theme.SleepColor
+import tech.mmarca.openvitals.ui.theme.SleepDeepColor
+import tech.mmarca.openvitals.ui.theme.SleepLightColor
+import tech.mmarca.openvitals.ui.theme.SleepOutOfBedColor
+import tech.mmarca.openvitals.ui.theme.SleepRemColor
+import tech.mmarca.openvitals.ui.theme.SleepUnknownStageColor
+import tech.mmarca.openvitals.ui.theme.SleepUnstagedColor
 import tech.mmarca.healthcalculations.model.SleepStage
 import java.time.Duration
 import java.time.Instant
@@ -567,15 +575,15 @@ internal fun SleepStageLegend(stages: List<SleepStage>, unitFormatter: UnitForma
 internal val SleepInBedBaseColor: Color = SleepColor.copy(alpha = 0.5f)
 
 internal fun stageColor(stageType: Int): Color = when (stageType) {
-    SleepStage.STAGE_AWAKE -> Color(0xFFF48FB1)
-    SleepStage.STAGE_LIGHT -> Color(0xFF8AB4F8)
-    SleepStage.STAGE_DEEP -> Color(0xFF8E63CE)
-    SleepStage.STAGE_REM -> Color(0xFFB3E5FC)
-    SleepStage.STAGE_AWAKE_IN_BED -> Color(0xFFF8A6C6)
-    SleepStage.STAGE_SLEEPING -> Color(0xFF7EA7F5)
+    SleepStage.STAGE_AWAKE -> SleepAwakeColor
+    SleepStage.STAGE_LIGHT -> SleepLightColor
+    SleepStage.STAGE_DEEP -> SleepDeepColor
+    SleepStage.STAGE_REM -> SleepRemColor
+    SleepStage.STAGE_AWAKE_IN_BED -> SleepAwakeInBedColor
+    SleepStage.STAGE_SLEEPING -> SleepUnstagedColor
     // Out of bed is a kind of awake: a dusty rose, far from every cool sleep stage.
-    SleepStage.STAGE_OUT_OF_BED -> Color(0xFFC98FA6)
-    else -> Color(0xFF90A4AE)
+    SleepStage.STAGE_OUT_OF_BED -> SleepOutOfBedColor
+    else -> SleepUnknownStageColor
 }
 
 @Composable

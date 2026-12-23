@@ -80,12 +80,7 @@ import tech.mmarca.healthcalculations.model.RespiratoryRateEntry
 import tech.mmarca.healthcalculations.model.SpO2Entry
 import tech.mmarca.healthcalculations.model.VitalsMeasurementType
 import tech.mmarca.healthcalculations.model.Vo2MaxEntry
-import tech.mmarca.openvitals.features.vitals.glucoseColor
-import tech.mmarca.openvitals.features.vitals.oxygenColor
-import tech.mmarca.openvitals.features.vitals.respiratoryColor
-import tech.mmarca.openvitals.features.vitals.temperatureColor
 import tech.mmarca.openvitals.features.vitals.VitalsReadingRow
-import tech.mmarca.openvitals.features.vitals.vo2Color
 import tech.mmarca.openvitals.ui.components.ChartDaySelection
 import tech.mmarca.openvitals.ui.components.DataConfidenceCard
 import tech.mmarca.openvitals.ui.components.InsightStat
@@ -101,8 +96,14 @@ import tech.mmarca.openvitals.ui.components.localizedPeriodTitle
 import tech.mmarca.openvitals.ui.components.personalBaselineInsightStats
 import tech.mmarca.openvitals.ui.components.previousPeriodInsightStat
 import tech.mmarca.openvitals.ui.components.rememberChartDaySelection
+import tech.mmarca.openvitals.ui.theme.GlucoseColor
 import tech.mmarca.openvitals.ui.theme.HeartColor
+import tech.mmarca.openvitals.ui.theme.OxygenColor
+import tech.mmarca.openvitals.ui.theme.RespiratoryColor
+import tech.mmarca.openvitals.ui.theme.TemperatureColor
 import tech.mmarca.openvitals.ui.theme.VitalsColor
+import tech.mmarca.openvitals.ui.theme.Vo2MaxColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
@@ -238,7 +239,7 @@ internal fun OxygenSaturationContextCardContent(entry: SpO2Entry?) {
         bodyRes = R.string.interpretation_vital_oxygen_body,
         sourceRes = R.string.interpretation_oxygen_source,
         icon = Icons.Outlined.FavoriteBorder,
-        accentColor = oxygenColor,
+        accentColor = OxygenColor,
     )
 }
 
@@ -250,7 +251,7 @@ internal fun RespiratoryRateContextCardContent(breathsPerMinute: Double) {
         bodyRes = R.string.interpretation_vital_respiratory_body,
         sourceRes = R.string.interpretation_vital_source,
         icon = Icons.Outlined.Favorite,
-        accentColor = respiratoryColor,
+        accentColor = RespiratoryColor,
     )
 }
 
@@ -262,7 +263,7 @@ internal fun BodyTemperatureContextCardContent(entry: BodyTempEntry?) {
         bodyRes = R.string.interpretation_vital_temperature_body,
         sourceRes = R.string.interpretation_vital_source,
         icon = Icons.Outlined.DeviceThermostat,
-        accentColor = temperatureColor,
+        accentColor = TemperatureColor,
     )
 }
 
@@ -676,7 +677,7 @@ internal fun SpO2StatisticsContent(
         selectedRange = selectedRange,
         comparisonValueFormatter = { unitFormatter.percent(it) },
         icon = Icons.Outlined.FavoriteBorder,
-        accentColor = oxygenColor,
+        accentColor = OxygenColor,
         period = period,
         baselineCurrentValue = average,
         baselineValues = baselineEntries.map { it.spO2BaselineValue() },
@@ -708,7 +709,7 @@ internal fun Vo2MaxStatisticsContent(
         selectedRange = selectedRange,
         comparisonValueFormatter = { unitFormatter.vo2Max(it) },
         icon = Icons.Outlined.Speed,
-        accentColor = vo2Color,
+        accentColor = Vo2MaxColor,
         period = period,
         baselineCurrentValue = average,
         baselineValues = baselineEntries.map { it.vo2BaselineValue() },
@@ -743,7 +744,7 @@ internal fun RespiratoryRateStatisticsContent(
         selectedRange = selectedRange,
         comparisonValueFormatter = { unitFormatter.respiratoryRate(it) },
         icon = Icons.Outlined.Favorite,
-        accentColor = respiratoryColor,
+        accentColor = RespiratoryColor,
         period = period,
         baselineCurrentValue = average,
         baselineValues = baselineEntries.map { it.respiratoryRateBaselineValue() },
@@ -774,7 +775,7 @@ internal fun BodyTemperatureStatisticsContent(
         selectedRange = selectedRange,
         comparisonValueFormatter = { unitFormatter.temperature(it) },
         icon = Icons.Outlined.DeviceThermostat,
-        accentColor = temperatureColor,
+        accentColor = TemperatureColor,
         period = period,
         baselineCurrentValue = average,
         baselineValues = baselineEntries.map { it.bodyTemperatureBaselineValue() },
@@ -805,7 +806,7 @@ internal fun BloodGlucoseStatisticsContent(
         selectedRange = selectedRange,
         comparisonValueFormatter = { unitFormatter.bloodGlucose(it) },
         icon = Icons.Outlined.Favorite,
-        accentColor = glucoseColor,
+        accentColor = GlucoseColor,
         period = period,
         baselineCurrentValue = average,
         baselineValues = baselineEntries.map { it.bloodGlucoseBaselineValue() },
@@ -1278,7 +1279,7 @@ internal fun HeartDailyEntryRow(
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleMedium,
-                color = accentColor,
+                color = accentTextColor(accentColor),
             )
         }
     }

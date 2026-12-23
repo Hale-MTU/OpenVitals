@@ -29,6 +29,7 @@ import tech.mmarca.healthcalculations.insights.DataConfidenceWarning
 import tech.mmarca.healthcalculations.insights.DataSourceConsistency
 import tech.mmarca.healthcalculations.insights.DataValueKind
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 @Composable
 fun DataConfidenceCard(
@@ -94,7 +95,7 @@ fun DataConfidenceCard(
                         text = levelText,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
-                        color = levelColor,
+                        color = accentTextColor(levelColor),
                     )
                 }
             }

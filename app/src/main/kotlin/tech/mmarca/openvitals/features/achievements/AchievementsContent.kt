@@ -298,7 +298,11 @@ internal fun AchievementBadgeCard(
                 AutoResizeText(
                     text = progress.statusText(achievedOn, dateTimeFormatterProvider),
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (progress.isUnlocked) color else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (progress.isUnlocked) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                     maxLines = 1,
                 )
             }

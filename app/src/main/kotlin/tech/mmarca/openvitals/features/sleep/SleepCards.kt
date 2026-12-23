@@ -36,6 +36,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.SourceChip
 import tech.mmarca.openvitals.ui.theme.SleepColor
 import tech.mmarca.openvitals.ui.theme.Spacing
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -134,7 +135,7 @@ private fun SleepSessionTimelineCardContent(
                         unitFormatter.duration(session.endTime.toEpochMilli() - session.startTime.toEpochMilli())
                     } ${stringResource(R.string.sleep_time_in_bed).lowercase()}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             SourceChip(source = session.source)
@@ -242,7 +243,7 @@ internal fun SleepSessionItem(
                     Text(
                         text = unitFormatter.duration(session.durationMs),
                         style = MaterialTheme.typography.titleMedium,
-                        color = SleepColor,
+                        color = accentTextColor(SleepColor),
                     )
                     SourceChip(source = session.source)
                 }

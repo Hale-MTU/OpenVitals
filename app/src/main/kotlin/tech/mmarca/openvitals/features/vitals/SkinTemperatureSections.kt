@@ -37,6 +37,7 @@ import tech.mmarca.openvitals.ui.components.personalBaselineInsightStats
 import tech.mmarca.openvitals.ui.components.previousPeriodInsightStat
 import java.time.ZoneId
 import kotlin.math.abs
+import tech.mmarca.openvitals.ui.theme.TemperatureColor
 
 /*
  * Skin temperature is a signed variation from a baseline the device set, not
@@ -120,7 +121,7 @@ internal fun rememberSkinTemperatureRowLabel(unitFormatter: UnitFormatter): (Ski
 
 /** The zero line a variation reads against: warmer above, cooler below. */
 internal fun skinTemperatureZeroGuides(): List<ChartGuideLine> =
-    listOf(ChartGuideLine(value = 0.0, color = temperatureColor.copy(alpha = 0.45f)))
+    listOf(ChartGuideLine(value = 0.0, color = TemperatureColor.copy(alpha = 0.45f)))
 
 @Composable
 internal fun SkinTemperatureStatisticsContent(
@@ -154,7 +155,7 @@ internal fun SkinTemperatureStatisticsContent(
                             selectedRange = selectedRange,
                             unitFormatter = unitFormatter,
                             valueFormatter = variation,
-                            accentColor = temperatureColor,
+                            accentColor = TemperatureColor,
                             style = ComparisonDisplayStyle.SIGNED_VALUE,
                         )
                     },
@@ -169,7 +170,7 @@ internal fun SkinTemperatureStatisticsContent(
                     ),
                     unitFormatter = unitFormatter,
                     valueFormatter = variation,
-                    accentColor = temperatureColor,
+                    accentColor = TemperatureColor,
                     style = ComparisonDisplayStyle.SIGNED_VALUE,
                     // "Baseline deviation" would collide with the device's baseline shown beside it.
                     deviationTitleRes = R.string.stat_vs_usual_average,
@@ -195,35 +196,35 @@ private fun skinTemperatureReadingStats(
             value = average.value,
             unit = average.unit,
             icon = Icons.Outlined.DeviceThermostat,
-            accentColor = temperatureColor,
+            accentColor = TemperatureColor,
         ),
         InsightStat(
             title = stringResource(R.string.stat_lowest),
             value = low.value,
             unit = low.unit,
             icon = Icons.Outlined.Star,
-            accentColor = temperatureColor,
+            accentColor = TemperatureColor,
         ),
         InsightStat(
             title = stringResource(R.string.stat_highest),
             value = high.value,
             unit = high.unit,
             icon = Icons.Outlined.CalendarMonth,
-            accentColor = temperatureColor,
+            accentColor = TemperatureColor,
         ),
         InsightStat(
             title = stringResource(R.string.stat_readings),
             value = unitFormatter.count(stats.readings),
             unit = "",
             icon = Icons.Outlined.CheckCircle,
-            accentColor = temperatureColor,
+            accentColor = TemperatureColor,
         ),
         InsightStat(
             title = stringResource(R.string.stat_baseline),
             value = baseline?.value ?: "\u2014",
             unit = baseline?.unit.orEmpty(),
             icon = Icons.Outlined.DeviceThermostat,
-            accentColor = temperatureColor,
+            accentColor = TemperatureColor,
             caption = when {
                 periodBaseline == null -> stringResource(R.string.skin_temperature_baseline_not_provided)
                 !periodBaseline.shared -> stringResource(R.string.skin_temperature_baseline_newest)

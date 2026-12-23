@@ -49,20 +49,27 @@ pinned by test so a later "align with Material" sweep has to argue with them:
 
 ## The metric accents are an accessibility floor, not a palette
 
-The seventeen accents are drawn as chart strokes, icons and small indicators, so
-WCAG 1.4.11's **3:1 for graphical objects** binds — against *both* static
-surfaces, light `#FCFCFF` and dark `#1A1C1E`. Dynamic colour re-tints the chrome
-but leaves the accents fixed, so the static surfaces stay the constraint; AMOLED
-only ever increases contrast.
+The seventeen accents, the colours of the measurements and nutrients without an
+accent of their own, and the sleep stages are drawn as chart strokes, icons and
+small indicators, so WCAG 1.4.11's **3:1 for graphical objects** binds. It binds
+on *four* static surfaces: the page (light `#FCFCFF`, dark `#1A1C1E`) and the
+card (light `#EFF1F4`, dark `#2B2D30`), which is where nearly all of them are
+drawn and the harder of the two. Dynamic colour re-tints the chrome but leaves
+the accents fixed, so the static surfaces stay the constraint; AMOLED only ever
+increases contrast.
 
-This app shipped the stock Material-500 swatches until 2026-08-04. Measured
-against its own surfaces, **eight of sixteen fell below 3:1**, floors/amber
-worst at **1.59:1**. The audited palette clears 3:1 on both, worst case 3.09 —
-which is very little headroom.
+This app shipped the stock Material-500 swatches until 2026-08-04, and until
+2026-12-23 the audited palette was measured on the page only: eight accents, the
+secondary colours and seven of the eight sleep stages were under 3:1 on a card.
+Many now sit just above the floor, so there is no headroom.
 
-**Never brighten an accent without re-measuring against both surfaces.** Making
-one "pop" is the exact regression the palette was built to fix.
-`MetricAccentContrastTest` fails the build if it happens.
+**Never brighten a data colour without re-measuring, and never draw one at a
+lower alpha** where the shape carries the value: a 3:1 colour at 75 % is not 3:1.
+`MetricAccentContrastTest` fails the build on the first; the second is yours.
+
+**An accent is not a text colour.** Small text needs 4.5:1 and no accent has it
+everywhere. A label or a list value goes through `accentTextColor(accent)`, which
+mixes in the text colour until it reads; large numerals may use the accent as is.
 
 The other half of the rule: accents appear only on **data**, never on
 interactive chrome. A wallpaper-derived `primary` can converge on an accent

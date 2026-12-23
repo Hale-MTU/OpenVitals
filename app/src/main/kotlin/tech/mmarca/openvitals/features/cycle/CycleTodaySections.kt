@@ -52,6 +52,7 @@ import tech.mmarca.openvitals.ui.theme.CycleColor
 import tech.mmarca.openvitals.ui.theme.Emphasis
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 private val TrackHeight: Dp = 10.dp
 private const val StackHeroFontScale = 1.3f
@@ -410,7 +411,7 @@ internal fun CycleDailyCard(today: CycleTodayDisplay, modifier: Modifier = Modif
                         stringResource(cyclePhaseLabelRes(phase.phase)),
                     ),
                     style = MaterialTheme.typography.labelLarge,
-                    color = cyclePhaseColor(phase.phase),
+                    color = accentTextColor(cyclePhaseColor(phase.phase)),
                 )
             }
             Text(text = text, style = MaterialTheme.typography.bodyMedium)

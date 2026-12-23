@@ -22,6 +22,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import tech.mmarca.openvitals.ui.theme.TemperatureColor
 
 /** The day's samples across every record, in time order. A record without samples contributes nothing. */
 internal fun skinTemperatureDaySamples(
@@ -66,7 +67,7 @@ internal fun SkinTemperatureDayChart(
                 dayEnd = dayEnd,
                 minValue = summary.axisMin,
                 maxValue = summary.axisMax,
-                accentColor = temperatureColor,
+                accentColor = TemperatureColor,
                 valueFormatter = { unitFormatter.temperatureDelta(it).text },
                 title = title,
                 timeLabel = { at -> timeFormatter.format(at.atZone(zone)) },

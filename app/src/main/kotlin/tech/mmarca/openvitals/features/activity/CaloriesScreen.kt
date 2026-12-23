@@ -58,6 +58,7 @@ import tech.mmarca.openvitals.ui.components.renderOrderedMetricDetailSections
 import tech.mmarca.openvitals.ui.theme.ActiveCaloriesColor
 import tech.mmarca.openvitals.ui.theme.CaloriesColor
 import tech.mmarca.openvitals.ui.theme.WeightColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -355,7 +356,6 @@ private fun TotalCaloriesTrendContent(
                 period = period,
                 summaryValue = unitFormatter.energy(total).text,
                 accentColor = CaloriesColor,
-                accentAlpha = 0.8f,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
                 modifier = metricModifier(),
                 selectedDate = selectedDate,
@@ -407,7 +407,6 @@ private fun ActiveCaloriesTrendContent(
                 period = period,
                 summaryValue = unitFormatter.energy(total).text,
                 accentColor = ActiveCaloriesColor,
-                accentAlpha = 0.8f,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
                 modifier = metricModifier(),
                 selectedDate = selectedDate,
@@ -558,7 +557,7 @@ private fun CalorieBreakdownValue(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
-            color = color,
+            color = accentTextColor(color),
             maxLines = 1,
         )
     }

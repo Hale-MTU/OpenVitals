@@ -17,6 +17,7 @@ import tech.mmarca.openvitals.ui.components.PeriodChartValue
 import tech.mmarca.openvitals.ui.components.periodBarBuckets
 import java.time.LocalDate
 import java.time.ZoneId
+import tech.mmarca.openvitals.ui.theme.RespiratoryColor
 
 @Composable
 internal fun respiratoryRateSummaryMetric(
@@ -50,14 +51,14 @@ internal fun respiratoryRateSummaryMetricCore(
     if (selectedRange == TimeRange.DAY) {
         val latest = entries.maxByOrNull { it.time } ?: return null
         val value = unitFormatter.respiratoryRate(latest.breathsPerMinute)
-        return SummaryMetric(respiratoryTitle, value.value, value.unit, Icons.Outlined.Air, respiratoryColor, latest.source)
+        return SummaryMetric(respiratoryTitle, value.value, value.unit, Icons.Outlined.Air, RespiratoryColor, latest.source)
     }
 
     val average = respiratoryRateAverage(respiratoryRateBuckets(entries, selectedRange, period))
     val value = unitFormatter.respiratoryRate(average)
     val source = entries.map { it.source }.distinct().singleOrNull()
         ?: readingsSource
-    return SummaryMetric(avgRespiratoryTitle, value.value, value.unit, Icons.Outlined.Air, respiratoryColor, source)
+    return SummaryMetric(avgRespiratoryTitle, value.value, value.unit, Icons.Outlined.Air, RespiratoryColor, source)
 }
 
 internal fun respiratoryRateBuckets(

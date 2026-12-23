@@ -42,6 +42,7 @@ import tech.mmarca.openvitals.domain.preferences.UnitQuantity
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.theme.WorkoutColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 /**
  * The splits card: one row per split with a pace bar. The header states
@@ -150,7 +151,7 @@ private fun SplitRow(
             formatSplitDeltaSeconds(abs(it)),
         )
     }
-    val deltaColor = if (delta != null && delta < 0) WorkoutColor else mutedColor
+    val deltaColor = if (delta != null && delta < 0) accentTextColor(WorkoutColor) else mutedColor
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -164,7 +165,7 @@ private fun SplitRow(
                 text = pace?.text ?: "--",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = if (isFastest) FontWeight.Bold else FontWeight.SemiBold,
-                color = if (isFastest) WorkoutColor else MaterialTheme.colorScheme.onSurface,
+                color = if (isFastest) accentTextColor(WorkoutColor) else MaterialTheme.colorScheme.onSurface,
             )
             val distance = unitFormatter.distance(split.distanceMeters).text
             Text(

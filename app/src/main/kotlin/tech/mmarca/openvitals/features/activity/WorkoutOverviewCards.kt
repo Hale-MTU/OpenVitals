@@ -36,6 +36,7 @@ import tech.mmarca.openvitals.ui.components.DetailSectionCard
 import tech.mmarca.openvitals.ui.components.InsightStat
 import tech.mmarca.openvitals.ui.components.InsightStatGrid
 import tech.mmarca.openvitals.ui.theme.WorkoutColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 /** The workout's headline figures as large tiles, ahead of the table of every metric; its duration is the summary card's. */
 @Composable
@@ -235,7 +236,7 @@ internal fun WorkoutGoalCard(goal: WorkoutGoalResult, zoneSharePercent: Int?, mo
             Text(
                 text = stringResource(if (goal.reached) R.string.workout_goal_reached else R.string.workout_goal_missed),
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (goal.reached) WorkoutColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (goal.reached) accentTextColor(WorkoutColor) else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         zoneSharePercent?.let {

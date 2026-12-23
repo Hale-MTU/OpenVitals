@@ -16,6 +16,7 @@ import tech.mmarca.openvitals.ui.components.dailyAverageLinePoints
 import tech.mmarca.openvitals.ui.components.mapLinePoints
 import tech.mmarca.openvitals.ui.theme.DistanceColor
 import tech.mmarca.openvitals.ui.theme.HeartColor
+import tech.mmarca.openvitals.ui.theme.RespiratoryColor
 import tech.mmarca.openvitals.ui.theme.VitalsColor
 import java.time.Instant
 import java.time.ZoneId
@@ -60,12 +61,12 @@ internal fun respiratoryRateSeries(
         value = { it.breathsPerMinute },
     )
     return if (selectedRange == TimeRange.DAY) {
-        listOf(MetricLineSeries(rawPoints, respiratoryColor, metricLabel))
+        listOf(MetricLineSeries(rawPoints, RespiratoryColor, metricLabel))
     } else {
         buildList {
-            add(MetricLineSeries(dailyValues.average, respiratoryColor, averageLabel))
+            add(MetricLineSeries(dailyValues.average, RespiratoryColor, averageLabel))
             if (dailyValues.hasRange) {
-                add(MetricLineSeries(dailyValues.min, respiratoryColor.copy(alpha = 0.55f), lowestLabel))
+                add(MetricLineSeries(dailyValues.min, RespiratoryColor.copy(alpha = 0.55f), lowestLabel))
                 add(MetricLineSeries(dailyValues.max, VitalsColor.copy(alpha = 0.75f), highestLabel))
             }
         }

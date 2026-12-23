@@ -30,6 +30,7 @@ import tech.mmarca.openvitals.ui.components.SourceChip
 import tech.mmarca.openvitals.ui.components.SwipeToDeleteEntryRow
 import tech.mmarca.openvitals.ui.theme.CaloriesColor
 import tech.mmarca.openvitals.ui.theme.NutritionColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
@@ -101,7 +102,7 @@ private fun NutritionEntryRowContent(
                 Text(
                     text = entry.energyKcal?.let { unitFormatter.energy(it).text } ?: stringResource(R.string.message_no_kcal),
                     style = MaterialTheme.typography.labelLarge,
-                    color = CaloriesColor,
+                    color = accentTextColor(CaloriesColor),
                 )
                 Spacer(Modifier.height(4.dp))
                 SourceChip(source = entry.source)

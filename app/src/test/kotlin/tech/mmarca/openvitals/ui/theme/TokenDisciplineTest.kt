@@ -101,8 +101,9 @@ class TokenDisciplineTest {
         // 2026-09-27: caffeine moved onto the metric detail scaffold (1860 -> 1823).
         // 2026-12-23: switches, checkboxes and radio buttons became shared rows (1823 -> 1770, alpha 91 -> 87).
         // 2026-12-23: icon buttons took the shared touch target (1770 -> 1762).
+        // 2026-12-23: the bar charts draw at full strength (alpha 87 -> 85).
         const val MaxBareDp = 1762
-        const val MaxBareAlpha = 87
+        const val MaxBareAlpha = 85
         const val MaxBareCorner = 16
     }
 }

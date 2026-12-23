@@ -233,15 +233,13 @@ private fun HydrationTrendContent(
             modifier = modifier,
         )
     } else {
-        val useWeekAccent = state.selectedRange == TimeRange.WEEK
         MetricBarChart(
             title = stringResource(R.string.metric_hydration_trend),
             data = state.dailyHydration,
             selectedRange = state.selectedRange,
             period = period,
             goal = state.dailyGoalLiters,
-            accentColor = if (useWeekAccent) HydrationWeekChartColor else HydrationColor,
-            accentAlpha = if (useWeekAccent) 1f else 0.85f,
+            accentColor = HydrationColor,
             summaryValue = unitFormatter.hydration(display.summary.totalLiters).text,
             dateTimeFormatterProvider = dateTimeFormatterProvider,
             date = { it.date },

@@ -28,6 +28,7 @@ import tech.mmarca.openvitals.ui.components.SourceChip
 import tech.mmarca.openvitals.ui.components.SwipeToDeleteEntryRow
 import tech.mmarca.openvitals.ui.components.entryListTitle
 import tech.mmarca.openvitals.ui.theme.HydrationColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -179,7 +180,7 @@ private fun HydrationEntryRowContent(
             Text(
                 text = amountText,
                 style = MaterialTheme.typography.titleMedium,
-                color = amountColor,
+                color = accentTextColor(amountColor),
             )
             if (onEdit != null) {
                 OpenVitalsIconButton(onClick = onEdit) {

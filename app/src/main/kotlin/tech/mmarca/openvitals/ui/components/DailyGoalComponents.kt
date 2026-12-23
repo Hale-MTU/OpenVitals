@@ -34,6 +34,7 @@ import tech.mmarca.healthcalculations.insights.DailyGoalProgress
 import tech.mmarca.openvitals.core.presentation.DisplayValue
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import kotlin.math.abs
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 
 /**
  * A [DailyGoalBalance] already put into the metric's own units, ready to render.
@@ -145,7 +146,7 @@ fun DailyGoalCard(
                             text = balance.standingText(),
                             style = MaterialTheme.typography.bodySmall,
                             color = when {
-                                balance.isOnTrack || balance.isAhead -> accentColor
+                                balance.isOnTrack || balance.isAhead -> accentTextColor(accentColor)
                                 else -> MaterialTheme.colorScheme.error
                             },
                         )

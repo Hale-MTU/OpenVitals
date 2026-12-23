@@ -29,6 +29,7 @@ import tech.mmarca.healthcalculations.model.HrvSample
 import tech.mmarca.healthcalculations.model.RestingHeartRateSample
 import tech.mmarca.openvitals.ui.components.DayTimelineLinePlot
 import tech.mmarca.openvitals.ui.theme.HeartColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
@@ -296,7 +297,7 @@ internal fun HeartRateDayRow(
                 Text(
                     text = stringResource(R.string.summary_value_avg, unitFormatter.heartRate(summary.avgBpm).text),
                     style = MaterialTheme.typography.titleSmall,
-                    color = HeartColor,
+                    color = accentTextColor(HeartColor),
                 )
                 Text(
                     text = "${unitFormatter.heartRate(summary.minBpm).text}-${unitFormatter.heartRate(summary.maxBpm).text}",
