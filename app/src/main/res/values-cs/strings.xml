@@ -3161,6 +3161,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Série</string>
     <string name="workout_plan_step_set_rest_label">Odpočinek po každé sérii</string>
+    <string name="workout_plan_keep_last_rest_title">Zachovat poslední odpočinek</string>
+    <string name="workout_plan_keep_last_rest_body">Když plán spustíte, odpočítá se i odpočinek po posledním cviku a teprve pak je plán dokončen.</string>
     <string name="workout_plan_step_weight_label">Váha (%1$s)</string>
     <string name="workout_plan_error_step_sets">Počet sérií musí být od 1 do 99</string>
     <string name="workout_plan_error_step_set_rest">Odpočinek po každé sérii musí být 0 nebo více, nejvýše 24 hodin</string>

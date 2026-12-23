@@ -544,11 +544,14 @@ class ActivityRecordingService : Service() {
         val step = state.currentPlanStep
         return when {
             state.isPlanComplete -> getString(R.string.activity_recording_notification_plan_complete, totalTime)
-            state.status == ActivityRecordingStatus.RESTING -> getString(
-                R.string.activity_recording_notification_plan_resting,
-                formatNotificationElapsed(state.restRemainingDuration(now)),
-                step?.displayLabel(this).orEmpty(),
-            )
+            state.status == ActivityRecordingStatus.RESTING -> {
+                val remaining = formatNotificationElapsed(state.restRemainingDuration(now))
+                if (step != null) {
+                    getString(R.string.activity_recording_notification_plan_resting, remaining, step.displayLabel(this))
+                } else {
+                    getString(R.string.activity_entry_recording_rest_remaining, remaining)
+                }
+            }
             state.status == ActivityRecordingStatus.RECORDING && step != null ->
                 if (step.goalKind == ActivityPlanGoalKind.SECONDS) {
                     getString(

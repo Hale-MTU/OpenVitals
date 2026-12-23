@@ -3280,6 +3280,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Conjuntos</string>
     <string name="workout_plan_step_set_rest_label">Descansa después de cada serie</string>
+    <string name="workout_plan_keep_last_rest_title">Mantener el último descanso</string>
+    <string name="workout_plan_keep_last_rest_body">Al iniciar el plan, también se cuenta el descanso después del último ejercicio antes de dar el plan por completado.</string>
     <string name="workout_plan_step_weight_label">Peso (%1$s)</string>
     <string name="workout_plan_error_step_sets">Los conjuntos deben estar entre 1 y 99</string>
     <string name="settings_elevation_tile_import_action">Importar mosaico de elevación</string>

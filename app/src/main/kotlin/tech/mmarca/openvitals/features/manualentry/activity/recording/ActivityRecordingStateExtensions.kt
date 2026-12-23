@@ -143,8 +143,9 @@ val ActivityRecordingState.currentPlanStep: ActivityPlanRunStep?
 val ActivityRecordingState.nextPlanStep: ActivityPlanRunStep?
     get() = planSteps.getOrNull(planStepIndex + 1)
 
+/** Every step is done, and so is the rest after the last one if the plan keeps it. */
 val ActivityRecordingState.isPlanComplete: Boolean
-    get() = isPlanRun && planStepIndex >= planSteps.size
+    get() = isPlanRun && planStepIndex >= planSteps.size && status != ActivityRecordingStatus.RESTING
 
 /** When a timed step ends, or null when the step in progress is not timed. */
 internal fun ActivityRecordingState.planStepEndTime(): Instant? {

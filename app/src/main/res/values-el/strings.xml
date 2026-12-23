@@ -805,6 +805,8 @@
     <string name="workout_plan_preview_minutes">%1$d λεπ.</string>
     <string name="workout_plan_step_sets_label">Σετ</string>
     <string name="workout_plan_step_set_rest_label">Διάλειμμα μετά από κάθε σετ</string>
+    <string name="workout_plan_keep_last_rest_title">Διατήρηση της τελευταίας ανάπαυσης</string>
+    <string name="workout_plan_keep_last_rest_body">Όταν ξεκινάτε το πρόγραμμα, μετράει αντίστροφα και η ανάπαυση μετά την τελευταία άσκηση, πριν ολοκληρωθεί το πρόγραμμα.</string>
     <string name="workout_plan_step_weight_label">Βάρος (%1$s)</string>
     <string name="workout_plan_error_step_sets">Τα σετ πρέπει να είναι από 1 έως 99</string>
     <string name="workout_plan_error_step_set_rest">Ο χρόνος ανάπαυσης μετά από κάθε σετ πρέπει να είναι τουλάχιστον 0 και έως 24 ώρες</string>

@@ -450,4 +450,6 @@
     <string name="settings_activity_recording_motion_pause_body">להליכות, ריצות ורכיבות חדשות עם GPS. ההקלטה תושהה בתום זמן חוסר הפעילות ותתחדש בעת תנועה. אימוני GPS אחרים, כמו טיולים רגליים, ואימונים עם יעד אינטרוולים סופרים במקום זאת זמן תנועה.</string>
     <string name="activity_entry_recording_motion_paused">הושהה אוטומטית</string>
     <string name="activity_entry_recording_stay_paused">להישאר בהשהיה</string>
+    <string name="workout_plan_keep_last_rest_title">שמירת המנוחה האחרונה</string>
+    <string name="workout_plan_keep_last_rest_body">כשמתחילים את התוכנית, גם המנוחה שאחרי התרגיל האחרון נספרת לאחור לפני שהתוכנית מסתיימת.</string>
 </resources>

@@ -485,4 +485,6 @@
     <string name="settings_activity_recording_motion_pause_body">لجلسات المشي والجري وركوب الدراجات الجديدة باستخدام GPS. يتوقف التسجيل مؤقتًا بعد مهلة الخمول ويُستأنف عند الحركة. أما تمارين GPS الأخرى، مثل المشي لمسافات طويلة، والتمارين ذات هدف الفترات، فتحسب وقت الحركة بدلًا من ذلك.</string>
     <string name="activity_entry_recording_motion_paused">تم الإيقاف مؤقتًا تلقائيًا</string>
     <string name="activity_entry_recording_stay_paused">إبقاء التسجيل متوقفًا مؤقتًا</string>
+    <string name="workout_plan_keep_last_rest_title">الاحتفاظ بالراحة الأخيرة</string>
+    <string name="workout_plan_keep_last_rest_body">عند بدء الخطة، يُحسب أيضًا وقت الراحة بعد التمرين الأخير تنازليًا قبل اكتمال الخطة.</string>
 </resources>

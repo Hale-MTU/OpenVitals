@@ -736,6 +736,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Series</string>
     <string name="workout_plan_step_set_rest_label">Descanso tras cada serie</string>
+    <string name="workout_plan_keep_last_rest_title">Manter o último descanso</string>
+    <string name="workout_plan_keep_last_rest_body">Ao iniciar o plan, tamén se conta o descanso despois do último exercicio antes de dar o plan por completado.</string>
     <string name="workout_plan_step_weight_label">Peso (%1$s)</string>
     <string name="workout_plan_error_step_sets">As series deben estar entre 1 e 99</string>
     <string name="workout_plan_error_step_set_rest">O descanso tras cada serie debe ser 0 ou máis, ata 24 horas</string>

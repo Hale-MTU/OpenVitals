@@ -3116,6 +3116,8 @@
     <string name="workout_plan_preview_minutes">%1$d 分钟</string>
     <string name="workout_plan_step_sets_label">组数</string>
     <string name="workout_plan_step_set_rest_label">每组后休息</string>
+    <string name="workout_plan_keep_last_rest_title">保留最后一次休息</string>
+    <string name="workout_plan_keep_last_rest_body">开始计划后，最后一个动作之后的休息也会倒计时，然后计划才算完成。</string>
     <string name="workout_plan_step_weight_label">重量 (%1$s)</string>
     <string name="workout_plan_error_step_sets">组数须在 1 到 99 之间</string>
     <string name="workout_plan_error_step_set_rest">每组后休息须为 0 或以上，最长 24 小时</string>

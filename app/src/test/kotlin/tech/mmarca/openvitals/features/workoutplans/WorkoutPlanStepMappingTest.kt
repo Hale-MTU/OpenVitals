@@ -13,6 +13,7 @@ import tech.mmarca.openvitals.domain.model.PlannedExerciseData
 import tech.mmarca.openvitals.domain.model.PlannedExercisePerformanceTarget
 import tech.mmarca.openvitals.domain.model.PlannedExerciseStepData
 import tech.mmarca.openvitals.domain.model.restPlanStep
+import tech.mmarca.openvitals.domain.model.withLastRestKept
 import tech.mmarca.openvitals.features.manualentry.activity.ActivityRepetitionSetInput
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityPlanGoalKind
 import tech.mmarca.openvitals.features.manualentry.activity.recording.planStepSensorTypeId
@@ -281,5 +282,16 @@ class WorkoutPlanStepMappingTest {
         assertEquals(1, blocks[1].steps.size)
         assertEquals(PlannedExerciseCompletion.DurationSeconds(45), blocks[1].steps[0].completion)
         assertNull(emptyList<ActivityRepetitionSetInput>().toPlannedBlocks(1))
+    }
+
+    @Test
+    fun `the last step of a run has a rest only when the plan keeps it`() {
+        val plank = active(ExerciseSegment.EXERCISE_SEGMENT_TYPE_PLANK, PlannedExerciseCompletion.DurationSeconds(20))
+        val blocks = listOf(PlannedExerciseBlockData(3, null, listOf(plank, restPlanStep(10))))
+
+        fun rests(keep: Boolean) = plan.copy(blocks = blocks.withLastRestKept(keep)).toPlanRunSteps().map { it.restSeconds }
+
+        assertEquals(listOf(10L, 10L, 0L), rests(keep = false))
+        assertEquals(listOf(10L, 10L, 10L), rests(keep = true))
     }
 }
