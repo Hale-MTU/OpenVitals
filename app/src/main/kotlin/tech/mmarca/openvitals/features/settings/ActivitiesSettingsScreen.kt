@@ -97,6 +97,8 @@ private fun LazyListScope.activitiesSettingsCards(
         )
     }
     item { SettingsCardSpacer() }
+    item { WorkoutAutoExportCard(modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter)) }
+    item { SettingsCardSpacer() }
     item {
         OfflineMapsCard(
             mapPacks = state.offlineMapPacks,
@@ -110,6 +112,8 @@ private fun LazyListScope.activitiesSettingsCards(
             onDeleteMap = viewModel::deleteOfflineMap,
             modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
             onDownloadWithOpenBridge = onDownloadWithOpenBridge,
+            onDeleteOriginal = if (state.offersOfflineMapOriginal) viewModel::deleteOfflineMapOriginal else null,
+            originalDeleteFailed = state.offlineMapOriginalDeleteFailed,
         )
     }
     item { SettingsCardSpacer() }

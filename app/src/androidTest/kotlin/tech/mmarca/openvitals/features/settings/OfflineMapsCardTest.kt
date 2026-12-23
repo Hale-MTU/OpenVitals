@@ -4,13 +4,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import tech.mmarca.openvitals.R
@@ -133,6 +138,37 @@ class OfflineMapsCardTest {
         composeRule.onNodeWithText(string(R.string.settings_offline_maps_import_action))
             .performScrollTo()
             .assertIsEnabled()
+    }
+
+    @Test
+    fun theOriginalFileIsOfferedForDeletionOnlyWhileThereIsOne() {
+        var deletes = 0
+        var offered by mutableStateOf(true)
+        var failed by mutableStateOf(false)
+        setContent {
+            OfflineMapsCard(
+                mapPacks = listOf(ESTONIA),
+                activeFormat = OfflineMapPackFormat.PMTILES,
+                isImporting = false,
+                progress = null,
+                result = null,
+                error = null,
+                onImport = {},
+                onSelectActiveFormat = {},
+                onDeleteMap = {},
+                onDeleteOriginal = if (offered) { { deletes++ } } else null,
+                originalDeleteFailed = failed,
+            )
+        }
+        composeRule.onNodeWithText(string(R.string.settings_offline_maps_original_delete)).performScrollTo().performClick()
+        assertEquals(1, deletes)
+
+        offered = false
+        composeRule.onNodeWithText(string(R.string.settings_offline_maps_original_delete)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(R.string.settings_offline_maps_original_failed)).assertDoesNotExist()
+        // Kept, and it cannot be tried again: the user still hears that no space was freed.
+        failed = true
+        composeRule.onNodeWithText(string(R.string.settings_offline_maps_original_failed)).performScrollTo().assertIsDisplayed()
     }
 
     private fun formatOption(labelRes: Int, packCount: Int): String = string(

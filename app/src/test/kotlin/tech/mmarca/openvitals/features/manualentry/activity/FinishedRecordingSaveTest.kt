@@ -8,7 +8,11 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.runs
+import io.mockk.verify
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -29,6 +33,7 @@ import tech.mmarca.openvitals.data.repository.ActivityMarkerRepository
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.domain.model.ActivityWriteRequest
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
+import tech.mmarca.openvitals.features.activity.exportSavedRecording
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingController
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingDraftStore
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingKind
@@ -122,12 +127,34 @@ class FinishedRecordingSaveTest {
         coEvery { repo.loadWorkoutForEdit("provider") } returns null
         val reopened = viewModel(ActivityRecordingDraftStore(), ActivityRecordingStore(context))
         assertTrue(reopened.uiState.first { !it.isSavingEntry }.needsSavedWorkout)
-        reopened.addEntry(units)
-        reopened.uiState.first { it.saveCompleted }
+        mockkStatic("tech.mmarca.openvitals.features.activity.WorkoutAutoExportKt") {
+            every { any<Context>().exportSavedRecording(any()) } just runs
+            reopened.addEntry(units)
+            reopened.uiState.first { it.saveCompleted }
+            verify(exactly = 1) { any<Context>().exportSavedRecording("provider") }
+        }
         coVerify(exactly = 1) { markers.setMarkersForActivity("provider", any(), listOf("saved-row")) }
         coVerify(exactly = 0) { repo.updateActivityEntry(any(), any()) }
         coVerify(exactly = 1) { repo.writeActivityEntry(any()) }
         assertNull(store.pendingFinish)
+    }
+
+    @Test fun `a recording is exported once, when its save is complete, and an edited workout never`() = runTest {
+        mockkStatic("tech.mmarca.openvitals.features.activity.WorkoutAutoExportKt") {
+            every { any<Context>().exportSavedRecording(any()) } just runs
+            val vm = partiallySave()
+            verify(exactly = 0) { any<Context>().exportSavedRecording(any()) }
+
+            coEvery { repo.workoutIds("saved-row", any()) } returns listOf("provider", "saved-row")
+            vm.addEntry(units)
+            vm.uiState.first { it.saveCompleted }
+            verify(exactly = 1) { any<Context>().exportSavedRecording("provider") }
+
+            val request = ActivityWriteRequest(exerciseType = 56, startTime = start, endTime = end)
+            repo.saveWorkoutEntry(request, "provider", null, null, null) { _, _ -> }
+            repo.saveWorkoutEntry(request, null, null, null, null) { _, _ -> }
+            verify(exactly = 1) { any<Context>().exportSavedRecording(any()) }
+        }
     }
 
     @Test fun `ordinary edit also clears the old client key when the mirror has no alias`() = runTest {

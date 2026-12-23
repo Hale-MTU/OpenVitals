@@ -30,7 +30,6 @@ import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.RecordingPreferences
 import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
-import tech.mmarca.openvitals.healthconnect.withStrictHealthConnectReads
 
 internal data class BulkWorkoutExportRequest(
     val ids: List<String>?,
@@ -98,14 +97,7 @@ internal class BulkWorkoutExportViewModel @Inject constructor(
         try {
             val archiveName = "workouts-${LocalDateTime.now().format(ArchiveTimeFormatter)}.zip"
             exportWorkouts(ids, request.format, request.zip, directory, archiveName, stage = { id, file ->
-                withStrictHealthConnectReads {
-                    val workout = activities.loadWorkout(id) ?: return@withStrictHealthConnectReads null
-                    if (!request.format.supports(workout)) return@withStrictHealthConnectReads null
-                    val series = if (request.format.needsSeries) files.series(workout) else ActivityWorkoutSeries()
-                    file.outputStream().use { request.format.write(workout, series, it, gap) }
-                    // Named as a single export names it: the title and the start.
-                    workout.exportFileName(request.format.extension, fallbackName = "workout")
-                }
+                files.write(id, request.format, gap, file)
             }, publish = { mime, name, file ->
                 context.contentResolver.writeNewWorkoutFile(tree, mime, name, file)
             }, progress = { mutableState.value = mutableState.value.copy(result = it) })

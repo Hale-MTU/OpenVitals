@@ -54,9 +54,11 @@ internal suspend fun ActivityRepository.saveWorkoutEntry(
             ids
         }
         keys.firstOrNull()?.let { saveExtras(it, keys.drop(1)) }
-        if (withContext(Dispatchers.IO) { store.completeFinishedSave(clientId) } && store.pendingFinish == null) {
-            drafts?.clear()
+        val completed = withContext(Dispatchers.IO) {
+            // Only a completed save: a retry comes through here again and would export a second file.
+            store.completeFinishedSave(clientId).also { if (it) keys.firstOrNull()?.let(store::exportSaved) }
         }
+        if (completed && store.pendingFinish == null) drafts?.clear()
         keys.isNotEmpty()
     }
 }
@@ -84,7 +86,10 @@ internal suspend fun ActivityRepository.resumeRecordingSave(
         // Saving local extras needs neither a new write nor read access to the workout.
         if (finishExtras != null) {
             finishExtras(id, ids.drop(1))
-            withContext(NonCancellable + Dispatchers.IO) { store.completeFinishedSave(checkpoint.clientId) }
+            // Together: leaving the screen in between would complete the save and lose its export.
+            withContext(NonCancellable + Dispatchers.IO) {
+                if (store.completeFinishedSave(checkpoint.clientId)) store.exportSaved(id)
+            }
             drafts?.clear()
             return@runCatchingCancellable ActivityEntryUiState(saveCompleted = true)
         }

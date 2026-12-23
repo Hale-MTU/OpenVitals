@@ -52,7 +52,7 @@ class OfflineMapImportWorker(
                 totalBytes = completeBytes,
             )
             setProgress(completeProgress.toData())
-            Result.success(pack?.toOutputData() ?: completeProgress.toData())
+            Result.success(pack?.toOutputData(source = uri.takeUnless { deleteSources }) ?: completeProgress.toData())
         } catch (error: Throwable) {
             Result.failure(errorData(error.localizedMessage ?: "Offline map import failed."))
         } finally {
@@ -186,6 +186,7 @@ class OfflineMapImportWorker(
         private const val KeyDisplayName = "display_name"
         private const val KeySizeBytes = "size_bytes"
         private const val KeyFormat = "format"
+        private const val KeySource = "source"
 
         private const val ChannelId = "offline_map_imports"
         private const val NotificationId = 4081
@@ -218,6 +219,7 @@ class OfflineMapImportWorker(
                 format = data.getString(KeyFormat)
                     ?.let { value -> runCatching { OfflineMapPackFormat.valueOf(value) }.getOrNull() }
                     ?: OfflineMapPackFormat.PMTILES,
+                source = data.getString(KeySource),
             )
         }
 
@@ -233,7 +235,7 @@ class OfflineMapImportWorker(
                 .putLong(KeyTotalBytes, totalBytes)
                 .build()
 
-        private fun OfflineMapPack.toOutputData(): Data =
+        private fun OfflineMapPack.toOutputData(source: Uri?): Data =
             Data.Builder()
                 .putString(KeyPhase, OfflineMapImportPhase.COMPLETE.name)
                 .putLong(KeyBytesCopied, sizeBytes)
@@ -242,6 +244,7 @@ class OfflineMapImportWorker(
                 .putString(KeyDisplayName, displayName)
                 .putLong(KeySizeBytes, sizeBytes)
                 .putString(KeyFormat, format.name)
+                .putString(KeySource, source?.toString())
                 .build()
     }
 }

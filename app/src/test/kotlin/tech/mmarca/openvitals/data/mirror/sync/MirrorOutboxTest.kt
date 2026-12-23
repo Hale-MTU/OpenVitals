@@ -2,6 +2,8 @@ package tech.mmarca.openvitals.data.mirror.sync
 
 import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.WeightRecord
@@ -10,6 +12,7 @@ import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.response.InsertRecordsResponse
 import androidx.health.connect.client.testing.FakeHealthConnectClient
 import androidx.health.connect.client.time.TimeRangeFilter
+import androidx.health.connect.client.units.Length
 import androidx.health.connect.client.units.Mass
 import androidx.health.connect.client.units.Volume
 import com.google.common.truth.Truth.assertThat
@@ -29,6 +32,7 @@ import tech.mmarca.openvitals.data.mirror.db.SyncState
 import tech.mmarca.openvitals.data.mirror.openMirrorTestDatabase
 import tech.mmarca.openvitals.data.mirror.read.MirrorHealthConnectClient
 import tech.mmarca.openvitals.healthconnect.AggregatingFakeHealthConnectClient
+import tech.mmarca.openvitals.healthconnect.HealthConnectAccess
 import tech.mmarca.openvitals.healthconnect.HealthConnectAggregates
 import tech.mmarca.openvitals.healthconnect.HealthConnectDiagnostics
 import tech.mmarca.openvitals.healthconnect.HealthConnectRateLimitBackoff
@@ -125,6 +129,70 @@ class MirrorOutboxTest {
         // Known by Health Connect's id now; the id handed out first still finds it.
         assertThat(row(id).mirrorId).isEqualTo(inHc.metadata.id)
         assertThat(mirror.readRecord(WeightRecord::class, id).record.metadata.id).isEqualTo(inHc.metadata.id)
+    }
+
+    @Test
+    fun `a workout waits while a record of its own does, and not for others`() = runTest {
+        val start = Instant.parse("2026-11-02T07:00:00Z")
+        val end = start.plusSeconds(1_800)
+        fun distance(from: Instant, to: Instant) =
+            DistanceRecord(from, ZoneOffset.UTC, to, ZoneOffset.UTC, Length.meters(500.0), Metadata.manualEntry())
+        val types = listOf(MirrorRecordType.ExerciseSession.code, MirrorRecordType.Distance.code)
+        val workout = mirror.insertRecords(
+            listOf(
+                ExerciseSessionRecord(
+                    startTime = start, startZoneOffset = ZoneOffset.UTC, endTime = end, endZoneOffset = ZoneOffset.UTC,
+                    metadata = Metadata.manualEntry(), exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+                ),
+            ),
+        ).recordIdsList.single()
+        assertThat(database.outboxDao().isWaiting(workout, types)).isFalse()
+
+        HealthConnectRateLimitBackoff.markRateLimited(IllegalStateException("rate limited"), { "rate limited" })
+        mirror.insertRecords(listOf(weight(80.0, time = "2026-11-02T07:10:00Z")))
+        mirror.insertRecords(listOf(distance(end, end.plusSeconds(60))))
+        assertThat(database.outboxDao().isWaiting(workout, types)).isFalse()
+
+        mirror.insertRecords(listOf(distance(end.minusSeconds(60), end)))
+        assertThat(database.outboxDao().isWaiting(workout, types)).isTrue()
+    }
+
+    @Test
+    fun `a workout's totals asked without other apps' data are asked again once forgotten`() = runTest {
+        val start = Instant.parse("2026-11-02T07:00:00Z")
+        val end = start.plusSeconds(1_800)
+        val workout = mirror.insertRecords(
+            listOf(
+                ExerciseSessionRecord(
+                    startTime = start, startZoneOffset = ZoneOffset.UTC, endTime = end, endZoneOffset = ZoneOffset.UTC,
+                    metadata = Metadata.manualEntry(), exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+                ),
+            ),
+        ).recordIdsList.single()
+        suspend fun meters() = aggregates.aggregate(setOf(DistanceRecord.DISTANCE_TOTAL), start, end)[DistanceRecord.DISTANCE_TOTAL]?.inMeters
+        assertThat(meters()).isNull()
+
+        // Another app's record, there all along: the copy hears of no change.
+        fake.insertRecords(
+            listOf(DistanceRecord(start, ZoneOffset.UTC, end, ZoneOffset.UTC, Length.meters(500.0), Metadata.manualEntry())),
+        )
+        assertThat(meters()).isNull()
+
+        val sync = MirrorSync(
+            database = database,
+            access = mockk<HealthConnectAccess> {
+                every { readerSupport } returns support
+                every { mirrorAggregates } returns aggregates
+                every { outbox } returns this@MirrorOutboxTest.outbox
+            },
+            mirrorAccess = mockk(),
+            foregroundGate = mockk(),
+            changeTime = mockk(relaxed = true),
+            context = mockk(),
+        )
+        sync.forgetWorkoutTotals(workout)
+
+        assertThat(meters()).isEqualTo(500.0)
     }
 
     @Test
