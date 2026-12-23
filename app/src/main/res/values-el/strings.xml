@@ -3671,13 +3671,13 @@
     <string name="recording_goal_easy">Χαλαρά</string>
     <string name="recording_goal_time">Χρόνος</string>
     <string name="recording_goal_kind_zone">Ζώνη</string>
+    <string name="recording_goal_kind_pace">Ρυθμός</string>
     <string name="pace_range">Εύρος ρυθμού</string>
     <string name="pace_fast_limit">Ταχύτερος ρυθμός</string>
     <string name="pace_slow_limit">Βραδύτερος ρυθμός</string>
     <string name="pace_slow_down">Πιο αργά</string>
     <string name="pace_speed_up">Πιο γρήγορα</string>
     <string name="pace_in_range">Εντός ορίων</string>
-    <string name="recording_goal_kind_pace">Ρυθμός</string>
     <string name="recording_goal_kind_interval">Διαστήματα</string>
     <string name="recording_goal_minutes">%1$d λεπ.</string>
     <string name="recording_goal_km">%1$d χλμ</string>

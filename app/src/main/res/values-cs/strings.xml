@@ -4543,13 +4543,13 @@
     <string name="recording_goal_easy">Volně</string>
     <string name="recording_goal_time">Čas</string>
     <string name="recording_goal_kind_zone">Zóna</string>
+    <string name="recording_goal_kind_pace">Tempo</string>
     <string name="pace_range">Rozmezí tempa</string>
     <string name="pace_fast_limit">Nejrychlejší tempo</string>
     <string name="pace_slow_limit">Nejpomalejší tempo</string>
     <string name="pace_slow_down">Zpomalte</string>
     <string name="pace_speed_up">Zrychlete</string>
     <string name="pace_in_range">V rozmezí</string>
-    <string name="recording_goal_kind_pace">Tempo</string>
     <string name="recording_goal_kind_interval">Intervaly</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>

@@ -4480,13 +4480,13 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="recording_goal_easy">Suave</string>
     <string name="recording_goal_time">Tempo</string>
     <string name="recording_goal_kind_zone">Zona</string>
+    <string name="recording_goal_kind_pace">Ritmo</string>
     <string name="pace_range">Intervalo de ritmo</string>
     <string name="pace_fast_limit">Ritmo máis rápido</string>
     <string name="pace_slow_limit">Ritmo máis lento</string>
     <string name="pace_slow_down">Reduce o ritmo</string>
     <string name="pace_speed_up">Aumenta o ritmo</string>
     <string name="pace_in_range">Dentro do intervalo</string>
-    <string name="recording_goal_kind_pace">Ritmo</string>
     <string name="recording_goal_kind_interval">Intervalos</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>

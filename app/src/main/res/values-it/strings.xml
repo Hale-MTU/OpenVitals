@@ -4473,13 +4473,13 @@
     <string name="recording_goal_easy">Piano</string>
     <string name="recording_goal_time">Tempo</string>
     <string name="recording_goal_kind_zone">Zona</string>
+    <string name="recording_goal_kind_pace">Ritmo</string>
     <string name="pace_range">Intervallo di passo</string>
     <string name="pace_fast_limit">Passo più veloce</string>
     <string name="pace_slow_limit">Passo più lento</string>
     <string name="pace_slow_down">Rallenta</string>
     <string name="pace_speed_up">Accelera</string>
     <string name="pace_in_range">Nell’intervallo</string>
-    <string name="recording_goal_kind_pace">Ritmo</string>
     <string name="recording_goal_kind_interval">Intervalli</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>

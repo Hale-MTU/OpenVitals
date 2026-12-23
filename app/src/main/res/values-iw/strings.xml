@@ -436,14 +436,14 @@
         <item quantity="two">כל %d שנים</item>
         <item quantity="other">כל %d שנים</item>
     </plurals>
+    <string name="medical_repeat_note">כשיום הביקור הזה עובר, הביקור הבא מתוכנן עם אותה תזכורת.</string>
+    <string name="workout_export_with_route">%1$s · כולל מסלול GPS</string>
     <string name="pace_range">טווח קצב</string>
     <string name="pace_fast_limit">הקצב המהיר ביותר</string>
     <string name="pace_slow_limit">הקצב האיטי ביותר</string>
     <string name="pace_slow_down">להאט</string>
     <string name="pace_speed_up">להאיץ</string>
     <string name="pace_in_range">בטווח</string>
-    <string name="medical_repeat_note">כשיום הביקור הזה עובר, הביקור הבא מתוכנן עם אותה תזכורת.</string>
-    <string name="workout_export_with_route">%1$s · כולל מסלול GPS</string>
     <string name="workout_export_without_route">%1$s · ללא מסלול GPS</string>
     <string name="workout_export_hide_ends">הסתרת תחילת המסלול וסופו</string>
     <string name="workout_export_hide_ends_body">משמיט כל נקודה בטווח %1$d מ׳ מתחילת המסלול ומסופו. הקובץ מכיל רק את שאר האימון.</string>

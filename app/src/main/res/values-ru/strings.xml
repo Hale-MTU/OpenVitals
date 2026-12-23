@@ -4544,13 +4544,13 @@
     <string name="recording_goal_easy">Легко</string>
     <string name="recording_goal_time">Время</string>
     <string name="recording_goal_kind_zone">Зона</string>
+    <string name="recording_goal_kind_pace">Темп</string>
     <string name="pace_range">Диапазон темпа</string>
     <string name="pace_fast_limit">Максимальный темп</string>
     <string name="pace_slow_limit">Минимальный темп</string>
     <string name="pace_slow_down">Замедлитесь</string>
     <string name="pace_speed_up">Ускорьтесь</string>
     <string name="pace_in_range">В диапазоне</string>
-    <string name="recording_goal_kind_pace">Темп</string>
     <string name="recording_goal_kind_interval">Интервалы</string>
     <string name="recording_goal_minutes">%1$d мин</string>
     <string name="recording_goal_km">%1$d км</string>

@@ -4376,13 +4376,13 @@
     <string name="recording_goal_easy">放松</string>
     <string name="recording_goal_time">时间</string>
     <string name="recording_goal_kind_zone">区间</string>
+    <string name="recording_goal_kind_pace">配速</string>
     <string name="pace_range">配速范围</string>
     <string name="pace_fast_limit">最快配速</string>
     <string name="pace_slow_limit">最慢配速</string>
     <string name="pace_slow_down">减速</string>
     <string name="pace_speed_up">加速</string>
     <string name="pace_in_range">范围内</string>
-    <string name="recording_goal_kind_pace">配速</string>
     <string name="recording_goal_kind_interval">间歇</string>
     <string name="recording_goal_minutes">%1$d 分钟</string>
     <string name="recording_goal_km">%1$d 公里</string>
