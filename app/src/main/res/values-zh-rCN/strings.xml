@@ -4376,6 +4376,10 @@
     <string name="workout_auto_export_saved">上一条记录已导出。</string>
     <string name="workout_auto_export_no_route">上一条记录未导出：无法读取 GPS 路线。</string>
     <string name="workout_auto_export_failed">无法导出上一条记录。请检查文件夹，然后从锻炼详情中导出。</string>
+    <string name="workout_auto_export_in_background">上一条记录未导出：OpenVitals 当时在后台，无法读取其他应用的数据。请从锻炼详情中导出。</string>
+    <string name="workout_auto_export_no_permission">上一条记录未导出：OpenVitals 没有从 Health Connect 读取锻炼的权限。</string>
+    <string name="workout_auto_export_not_read">上一条记录未导出：无法从 Health Connect 读取其全部数据。请从锻炼详情中导出。</string>
+    <string name="workout_auto_export_grant">OpenVitals 需要从 Health Connect 读取锻炼的权限，包括在后台读取。没有该权限，记录可能不会导出。</string>
     <string name="workout_bulk_export_title">导出锻炼文件</string>
     <string name="workout_bulk_export_body">可选择此视图中的锻炼或全部可用历史记录。格式决定文件是否包含健康数据、GPS 路线或两者。请选择保存文件夹。</string>
     <string name="workout_bulk_export_all">全部可用锻炼历史记录</string>

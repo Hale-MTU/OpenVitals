@@ -4435,6 +4435,10 @@
     <string name="workout_auto_export_saved">Le dernier enregistrement a été exporté.</string>
     <string name="workout_auto_export_no_route">Le dernier enregistrement n’a pas été exporté : aucun tracé GPS n’a pu être lu.</string>
     <string name="workout_auto_export_failed">Impossible d’exporter le dernier enregistrement. Vérifiez le dossier, puis exportez l’entraînement depuis ses détails.</string>
+    <string name="workout_auto_export_in_background">Le dernier enregistrement n’a pas été exporté : OpenVitals était en arrière-plan et n’a pas pu lire les données des autres applis. Exportez l’entraînement depuis ses détails.</string>
+    <string name="workout_auto_export_no_permission">Le dernier enregistrement n’a pas été exporté : OpenVitals n’est pas autorisé à lire les entraînements de Santé Connect.</string>
+    <string name="workout_auto_export_not_read">Le dernier enregistrement n’a pas été exporté : toutes ses données n’ont pas pu être lues dans Santé Connect. Exportez l’entraînement depuis ses détails.</string>
+    <string name="workout_auto_export_grant">OpenVitals doit être autorisé à lire les entraînements de Santé Connect, y compris en arrière-plan. Sinon, un enregistrement risque de ne pas être exporté.</string>
     <string name="workout_bulk_export_title">Exporter les fichiers de séances</string>
     <string name="workout_bulk_export_body">Sélectionnez des séances dans cette vue ou tout l’historique disponible. Le format détermine si les fichiers contiennent des données de santé, des parcours GPS ou les deux. Choisissez un dossier de destination.</string>
     <string name="workout_bulk_export_all">Tout l’historique de séances disponible</string>

@@ -4435,6 +4435,10 @@
     <string name="workout_auto_export_saved">Se exportó la última grabación.</string>
     <string name="workout_auto_export_no_route">No se exportó la última grabación: no se pudo leer ninguna ruta GPS.</string>
     <string name="workout_auto_export_failed">No se pudo exportar la última grabación. Comprueba la carpeta y exporta el entrenamiento desde sus detalles.</string>
+    <string name="workout_auto_export_in_background">No se exportó la última grabación: OpenVitals estaba en segundo plano y no pudo leer los datos de otras apps. Exporta el entrenamiento desde sus detalles.</string>
+    <string name="workout_auto_export_no_permission">No se exportó la última grabación: OpenVitals no tiene permiso para leer entrenamientos de Health Connect.</string>
+    <string name="workout_auto_export_not_read">No se exportó la última grabación: no se pudieron leer todos sus datos de Health Connect. Exporta el entrenamiento desde sus detalles.</string>
+    <string name="workout_auto_export_grant">OpenVitals necesita permiso para leer entrenamientos de Health Connect, también en segundo plano. Sin él, es posible que una grabación no se exporte.</string>
     <string name="workout_bulk_export_title">Exportar archivos de entrenamientos</string>
     <string name="workout_bulk_export_body">Selecciona entrenamientos de esta vista o todo el historial disponible. El formato determina si los archivos contienen datos de salud, rutas GPS o ambos. Elige la carpeta de destino.</string>
     <string name="workout_bulk_export_all">Todo el historial disponible</string>

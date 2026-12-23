@@ -4460,6 +4460,10 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="workout_auto_export_saved">Exportouse a última gravación.</string>
     <string name="workout_auto_export_no_route">Non se exportou a última gravación: non se puido ler ningunha ruta GPS.</string>
     <string name="workout_auto_export_failed">Non se puido exportar a última gravación. Comproba o cartafol e exporta o adestramento desde os seus detalles.</string>
+    <string name="workout_auto_export_in_background">Non se exportou a última gravación: OpenVitals estaba en segundo plano e non puido ler os datos doutras apps. Exporta o adestramento desde os seus detalles.</string>
+    <string name="workout_auto_export_no_permission">Non se exportou a última gravación: OpenVitals non ten permiso para ler adestramentos de Health Connect.</string>
+    <string name="workout_auto_export_not_read">Non se exportou a última gravación: non se puideron ler todos os seus datos de Health Connect. Exporta o adestramento desde os seus detalles.</string>
+    <string name="workout_auto_export_grant">OpenVitals precisa permiso para ler adestramentos de Health Connect, tamén en segundo plano. Sen el, é posible que unha gravación non se exporte.</string>
     <string name="workout_bulk_export_title">Exportar ficheiros de adestramentos</string>
     <string name="workout_bulk_export_body">Selecciona adestramentos desta vista ou todo o historial dispoñible. O formato determina se os ficheiros inclúen datos de saúde, rutas GPS ou ambos. Escolle o cartafol de destino.</string>
     <string name="workout_bulk_export_all">Todo o historial de adestramentos dispoñible</string>

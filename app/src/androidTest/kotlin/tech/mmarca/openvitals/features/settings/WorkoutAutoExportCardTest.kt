@@ -25,13 +25,15 @@ class WorkoutAutoExportCardTest {
     fun theSwitchAsksForAFolderAndTheRestShowsOnceThereIsOne() {
         val pressed = mutableListOf<String>()
         var state by mutableStateOf(WorkoutAutoExportState())
+        var needsGrant by mutableStateOf(true)
         composeRule.setContent {
             OpenVitalsTheme {
-                WorkoutAutoExportCard(state, { pressed += "folder" }, { pressed += "off" }, {})
+                WorkoutAutoExportCard(state, needsGrant, { pressed += "grant" }, { pressed += "folder" }, { pressed += "off" }, {})
             }
         }
         composeRule.onNodeWithText(string(R.string.workout_auto_export_format)).assertDoesNotExist()
         composeRule.onNodeWithText(string(R.string.workout_export_choose_folder)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(R.string.workout_auto_export_grant)).assertDoesNotExist()
         composeRule.onNode(isToggleable()).performClick()
         assertEquals(listOf("folder"), pressed)
 
@@ -43,6 +45,10 @@ class WorkoutAutoExportCardTest {
         composeRule.onNodeWithText(string(R.string.workout_auto_export_no_route)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.workout_export_choose_folder)).performClick()
         composeRule.onNode(isToggleable()).performClick()
-        assertEquals(listOf("folder", "folder", "off"), pressed)
+        composeRule.onNodeWithText(string(R.string.action_grant_permission)).performClick()
+        assertEquals(listOf("folder", "folder", "off", "grant"), pressed)
+
+        needsGrant = false
+        composeRule.onNodeWithText(string(R.string.workout_auto_export_grant)).assertDoesNotExist()
     }
 }

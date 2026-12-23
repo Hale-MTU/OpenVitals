@@ -432,6 +432,10 @@
     <string name="workout_auto_export_saved">ההקלטה האחרונה יוצאה.</string>
     <string name="workout_auto_export_no_route">ההקלטה האחרונה לא יוצאה: לא ניתן היה לקרוא מסלול GPS.</string>
     <string name="workout_auto_export_failed">לא ניתן לייצא את ההקלטה האחרונה. כדאי לבדוק את התיקייה ואז לייצא את האימון מהפרטים שלו.</string>
+    <string name="workout_auto_export_in_background">ההקלטה האחרונה לא יוצאה: OpenVitals פעלה ברקע ולא יכלה לקרוא נתונים של אפליקציות אחרות. אפשר לייצא את האימון מהפרטים שלו.</string>
+    <string name="workout_auto_export_no_permission">ההקלטה האחרונה לא יוצאה: ל־OpenVitals אין הרשאה לקרוא אימונים מ־Health Connect.</string>
+    <string name="workout_auto_export_not_read">ההקלטה האחרונה לא יוצאה: לא ניתן היה לקרוא את כל הנתונים שלה מ־Health Connect. אפשר לייצא את האימון מהפרטים שלו.</string>
+    <string name="workout_auto_export_grant">ל־OpenVitals דרושה הרשאה לקרוא אימונים מ־Health Connect, גם ברקע. בלעדיה ייתכן שהקלטה לא תיוצא.</string>
     <string name="workout_bulk_export_title">ייצוא קובצי אימונים</string>
     <string name="workout_bulk_export_body">אפשר לבחור אימונים מתצוגה זו או את כל ההיסטוריה הזמינה. סוג הקובץ קובע אם ייכללו נתוני בריאות, מסלולי GPS או שניהם. יש לבחור תיקיית יעד.</string>
     <string name="workout_bulk_export_all">כל היסטוריית האימונים הזמינה</string>

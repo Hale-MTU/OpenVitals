@@ -3663,6 +3663,10 @@
     <string name="workout_auto_export_saved">Η τελευταία καταγραφή εξήχθη.</string>
     <string name="workout_auto_export_no_route">Η τελευταία καταγραφή δεν εξήχθη: δεν ήταν δυνατή η ανάγνωση διαδρομής GPS.</string>
     <string name="workout_auto_export_failed">Δεν ήταν δυνατή η εξαγωγή της τελευταίας καταγραφής. Ελέγξτε τον φάκελο και εξαγάγετε την προπόνηση από τις λεπτομέρειές της.</string>
+    <string name="workout_auto_export_in_background">Η τελευταία καταγραφή δεν εξήχθη: το OpenVitals ήταν στο παρασκήνιο και δεν μπορούσε να διαβάσει δεδομένα άλλων εφαρμογών. Εξαγάγετε την προπόνηση από τις λεπτομέρειές της.</string>
+    <string name="workout_auto_export_no_permission">Η τελευταία καταγραφή δεν εξήχθη: το OpenVitals δεν έχει άδεια να διαβάζει προπονήσεις από το Health Connect.</string>
+    <string name="workout_auto_export_not_read">Η τελευταία καταγραφή δεν εξήχθη: δεν ήταν δυνατή η ανάγνωση όλων των δεδομένων της από το Health Connect. Εξαγάγετε την προπόνηση από τις λεπτομέρειές της.</string>
+    <string name="workout_auto_export_grant">Το OpenVitals χρειάζεται άδεια να διαβάζει προπονήσεις από το Health Connect, και στο παρασκήνιο. Διαφορετικά, μια καταγραφή μπορεί να μην εξαχθεί.</string>
     <string name="workout_bulk_export_title">Εξαγωγή αρχείων προπόνησης</string>
     <string name="workout_bulk_export_body">Επιλέξτε προπονήσεις από αυτήν την προβολή ή όλο το διαθέσιμο ιστορικό. Η μορφή καθορίζει αν τα αρχεία περιέχουν δεδομένα υγείας, διαδρομές GPS ή και τα δύο. Επιλέξτε φάκελο αποθήκευσης.</string>
     <string name="workout_bulk_export_all">Όλο το διαθέσιμο ιστορικό προπονήσεων</string>

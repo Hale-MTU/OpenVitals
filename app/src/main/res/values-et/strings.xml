@@ -4389,6 +4389,10 @@
     <string name="workout_auto_export_saved">Viimane salvestus eksporditi.</string>
     <string name="workout_auto_export_no_route">Viimast salvestust ei eksporditud: GPS-marsruuti ei saanud lugeda.</string>
     <string name="workout_auto_export_failed">Viimast salvestust ei saanud eksportida. Kontrolli kausta ja ekspordi treening selle üksikasjadest.</string>
+    <string name="workout_auto_export_in_background">Viimast salvestust ei eksporditud: OpenVitals oli taustal ega saanud lugeda teiste rakenduste andmeid. Ekspordi treening selle üksikasjadest.</string>
+    <string name="workout_auto_export_no_permission">Viimast salvestust ei eksporditud: OpenVitals ei tohi Health Connectist treeninguid lugeda.</string>
+    <string name="workout_auto_export_not_read">Viimast salvestust ei eksporditud: kõiki selle andmeid ei saanud Health Connectist lugeda. Ekspordi treening selle üksikasjadest.</string>
+    <string name="workout_auto_export_grant">OpenVitals vajab luba lugeda Health Connectist treeninguid, ka taustal. Ilma selleta võib salvestus eksportimata jääda.</string>
     <string name="workout_bulk_export_title">Ekspordi treeningufailid</string>
     <string name="workout_bulk_export_body">Vali treeningud sellest vaatest või kogu saadaval olev ajalugu. Vorming määrab, kas failid sisaldavad terviseandmeid, GPS-radu või mõlemat. Vali salvestuskaust.</string>
     <string name="workout_bulk_export_all">Kogu saadaval olev treeninguajalugu</string>

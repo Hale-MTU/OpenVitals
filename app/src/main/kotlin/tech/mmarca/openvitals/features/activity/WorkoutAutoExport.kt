@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import androidx.core.content.edit
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.work.CoroutineWorker
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
@@ -24,10 +26,32 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import tech.mmarca.openvitals.core.presentation.isPermissionFailure
+import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
 import tech.mmarca.openvitals.data.repository.contract.RecordingPreferences
+import tech.mmarca.openvitals.healthconnect.HealthConnectManager
 
 /** What came of the last recording's export. */
-internal enum class WorkoutAutoExportResult { SAVED, NO_ROUTE, FAILED }
+internal enum class WorkoutAutoExportResult {
+    SAVED,
+
+    /** The workout was read, has no route, and the format needs one. */
+    NO_ROUTE,
+
+    /** The app may not read workouts. */
+    NO_PERMISSION,
+
+    /** In the background without the grant for it, where other apps' data is left out of every answer. */
+    IN_BACKGROUND,
+
+    /** Health Connect is paused or refuses, or has not taken all of the workout yet. */
+    NOT_READ,
+
+    /** The file could not be written to the folder. */
+    NOT_WRITTEN,
+}
+
+internal val ReadWorkoutsPermission = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
 
 /** [folder] is the tree the user picked, null while the automatic export is off. */
 internal data class WorkoutAutoExportState(
@@ -50,6 +74,8 @@ internal class WorkoutAutoExport @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val files: ActivityWorkoutFitFile,
     private val recordingPreferences: RecordingPreferences,
+    private val healthConnect: HealthConnectManager,
+    private val mirrorSync: MirrorSync,
 ) {
     private val preferences = context.workoutAutoExportPreferences()
     private val _state = MutableStateFlow(
@@ -87,7 +113,7 @@ internal class WorkoutAutoExport @Inject constructor(
             throw error
         } catch (error: Exception) {
             Log.w(TAG, "Automatic workout export failed", error)
-            WorkoutAutoExportResult.FAILED
+            WorkoutAutoExportResult.NOT_WRITTEN
         }
         // Turned off or moved in the meantime: the result is no longer about what Settings shows.
         change { if (it.folder == folder) it.copy(lastResult = result) else it }
@@ -97,13 +123,31 @@ internal class WorkoutAutoExport @Inject constructor(
         val staged = File.createTempFile("workout-auto-", null, context.cacheDir)
         try {
             val gap = recordingPreferences.activityRecordingPreferences().routeGapMeters
-            val name = files.write(workoutId, format, gap, staged)
-                ?: return if (format.includesRoute) WorkoutAutoExportResult.NO_ROUTE else WorkoutAutoExportResult.FAILED
+            val name = try {
+                whatStopsReading(workoutId)?.let { return it }
+                val name = files.write(workoutId, format, gap, staged)
+                // The app may have been left while it was read.
+                if (!healthConnect.readsOtherAppsDataNow()) return WorkoutAutoExportResult.IN_BACKGROUND
+                name ?: return WorkoutAutoExportResult.NO_ROUTE
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.w(TAG, "Workout not read for its export", error)
+                return if (error.isPermissionFailure()) WorkoutAutoExportResult.NO_PERMISSION else WorkoutAutoExportResult.NOT_READ
+            }
             context.contentResolver.writeNewWorkoutFile(Uri.parse(folder), format.mimeType, name, staged)
             return WorkoutAutoExportResult.SAVED
         } finally {
             staged.delete()
         }
+    }
+
+    /** Why a file written now would lack something, or null. The reads themselves do not say so. */
+    private suspend fun whatStopsReading(workoutId: String): WorkoutAutoExportResult? = when {
+        !healthConnect.hasPermission(ReadWorkoutsPermission) -> WorkoutAutoExportResult.NO_PERMISSION
+        !mirrorSync.pushWorkout(workoutId) -> WorkoutAutoExportResult.NOT_READ
+        !healthConnect.readsOtherAppsDataNow() -> WorkoutAutoExportResult.IN_BACKGROUND
+        else -> null
     }
 
     /** Settings and the worker both write. */

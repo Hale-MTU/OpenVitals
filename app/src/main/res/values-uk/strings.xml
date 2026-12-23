@@ -4482,6 +4482,10 @@
     <string name="workout_auto_export_saved">Останній запис експортовано.</string>
     <string name="workout_auto_export_no_route">Останній запис не експортовано: не вдалося прочитати маршрут GPS.</string>
     <string name="workout_auto_export_failed">Не вдалося експортувати останній запис. Перевірте папку й експортуйте тренування з його подробиць.</string>
+    <string name="workout_auto_export_in_background">Останній запис не експортовано: застосунок OpenVitals був у фоновому режимі й не міг прочитати дані інших застосунків. Експортуйте тренування з його подробиць.</string>
+    <string name="workout_auto_export_no_permission">Останній запис не експортовано: OpenVitals не має дозволу читати тренування з Health Connect.</string>
+    <string name="workout_auto_export_not_read">Останній запис не експортовано: не вдалося прочитати всі його дані з Health Connect. Експортуйте тренування з його подробиць.</string>
+    <string name="workout_auto_export_grant">OpenVitals потрібен дозвіл читати тренування з Health Connect, зокрема у фоновому режимі. Без нього запис може не експортуватися.</string>
     <string name="workout_bulk_export_title">Експортувати файли тренувань</string>
     <string name="workout_bulk_export_body">Виберіть тренування з цього списку або всю доступну історію. Формат визначає, чи файли містять дані про здоров’я, маршрути GPS чи обидва типи даних. Виберіть папку для збереження.</string>
     <string name="workout_bulk_export_all">Уся доступна історія тренувань</string>
