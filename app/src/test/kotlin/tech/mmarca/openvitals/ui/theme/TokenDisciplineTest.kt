@@ -106,7 +106,8 @@ class TokenDisciplineTest {
         // 2026-12-23: The axis row and the legend of a chart are shared (1754 -> 1753).
         // 2026-12-23: Tiles that stack with large text (1753 -> 1752).
         // 2026-12-23: Section headings and the end of a list use the layout tokens (1752 -> 1749).
-        const val MaxBareDp = 1749
+        // 2026-12-23: Charts use the chart tokens for their height and stroke (1749 -> 1735).
+        const val MaxBareDp = 1735
         const val MaxBareAlpha = 85
         const val MaxBareCorner = 16
     }

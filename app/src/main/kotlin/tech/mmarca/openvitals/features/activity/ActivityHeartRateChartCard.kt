@@ -29,6 +29,7 @@ import tech.mmarca.openvitals.domain.model.BleHeartRateSample
 import tech.mmarca.openvitals.domain.model.BleRecordingSampleBuffer
 import tech.mmarca.healthcalculations.model.ExerciseSegmentData
 import tech.mmarca.healthcalculations.model.HeartRateSample
+import tech.mmarca.openvitals.ui.components.ChartTokens
 import tech.mmarca.openvitals.ui.components.ChartXAxisWithYAxis
 import tech.mmarca.openvitals.ui.components.ChartZoom
 import tech.mmarca.openvitals.ui.components.MetricLinePlot
@@ -63,7 +64,7 @@ internal fun ActivityHeartRateChartCard(
     val axis = remember(sessionStart, sessionEnd, pauses) {
         SessionAxis(start = sessionStart, end = sessionEnd, pauses = pauses)
     }
-    val chartHeight = 180.dp
+    val chartHeight = ChartTokens.heightSession
     val zone = ZoneId.systemDefault()
     val timeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     // Built once, identity-stable, so the geometry cache holds.
@@ -117,7 +118,7 @@ internal fun ActivityHeartRateChartCard(
                         chartHeight = chartHeight,
                         valueFormatter = { unitFormatter.heartRate(it.roundToLong()).text },
                         pointRadius = if (sorted.size <= 120) 2.dp else 0.dp,
-                        lineStrokeWidth = 2.dp,
+                        lineStrokeWidth = ChartTokens.traceStroke,
                         drawPoints = sorted.size <= 120,
                         viewport = zoom.viewport,
                         multiTouch = zoom.multiTouch,

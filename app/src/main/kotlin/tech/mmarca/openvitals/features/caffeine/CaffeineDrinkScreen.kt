@@ -234,7 +234,7 @@ private fun CaffeineDrinkCurveCard(
                         accentColor = accentColor,
                         chartHeight = ChartTokens.heightDay,
                         valueFormatter = { drinkMg(it, unitFormatter) },
-                        lineStrokeWidth = 3.dp,
+                        lineStrokeWidth = ChartTokens.lineStroke,
                         drawPoints = false,
                         viewport = zoom.viewport,
                         multiTouch = zoom.multiTouch,

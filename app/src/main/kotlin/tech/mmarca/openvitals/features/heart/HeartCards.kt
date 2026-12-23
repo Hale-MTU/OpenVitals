@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.features.heart
 
 import androidx.compose.runtime.remember
+import tech.mmarca.openvitals.ui.components.ChartTokens
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 
 import androidx.compose.foundation.layout.Arrangement
@@ -22,8 +23,8 @@ import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
-import tech.mmarca.healthcalculations.stats.timeBucketedAverageOrNull
 import tech.mmarca.openvitals.core.presentation.rangeText
+import tech.mmarca.healthcalculations.stats.timeBucketedAverageOrNull
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.HeartRateSummary
 import tech.mmarca.healthcalculations.model.HrvSample
@@ -90,7 +91,7 @@ internal fun HeartRateTimelineCard(
     val firstSample = sorted.first().time.atZone(zone)
     val lastSample = sorted.last().time.atZone(zone)
     val timeFormatter = dateTimeFormatterProvider.shortTime()
-    val chartHeight = 180.dp
+    val chartHeight = ChartTokens.heightDay
 
     OpenVitalsCard(
         modifier = modifier,
@@ -190,7 +191,7 @@ internal fun HrvTimelineCard(
     val firstSample = sorted.first().time.atZone(zone)
     val lastSample = sorted.last().time.atZone(zone)
     val timeFormatter = dateTimeFormatterProvider.shortTime()
-    val chartHeight = 180.dp
+    val chartHeight = ChartTokens.heightDay
 
     OpenVitalsCard(
         modifier = modifier,

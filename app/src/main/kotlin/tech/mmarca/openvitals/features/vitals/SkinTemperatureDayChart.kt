@@ -16,6 +16,7 @@ import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.healthcalculations.model.SkinTemperatureDeltaSample
 import tech.mmarca.healthcalculations.model.SkinTemperatureEntry
+import tech.mmarca.openvitals.ui.components.ChartTokens
 import tech.mmarca.openvitals.ui.components.DayTimelineLinePlot
 import tech.mmarca.openvitals.ui.components.LineAxisRange
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
@@ -73,7 +74,7 @@ internal fun SkinTemperatureDayChart(
                 timeLabel = { at -> timeFormatter.format(at.atZone(zone)) },
                 time = { it.time },
                 value = { it.deltaCelsius },
-                chartHeight = 180.dp,
+                chartHeight = ChartTokens.heightDay,
                 pointRadius = 3.dp,
                 zoomKey = date,
                 guides = skinTemperatureZeroGuides(),

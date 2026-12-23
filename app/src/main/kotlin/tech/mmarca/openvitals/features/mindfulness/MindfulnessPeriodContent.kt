@@ -286,7 +286,7 @@ private fun MindfulnessIntradayChartCard(
                             accentColor = MindfulnessColor,
                             chartHeight = ChartTokens.heightDay,
                             valueFormatter = { unitFormatter.minutes(it.roundToLong()).text },
-                            lineStrokeWidth = 3.dp,
+                            lineStrokeWidth = ChartTokens.lineStroke,
                             viewport = zoom.viewport,
                             multiTouch = zoom.multiTouch,
                             title = stringResource(R.string.metric_mindfulness),

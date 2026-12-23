@@ -476,7 +476,7 @@ private fun NutritionIntradayChartCard(
                             accentColor = metricData.color,
                             chartHeight = ChartTokens.heightDay,
                             valueFormatter = { metricData.valueDisplayFormatter(it).text },
-                            lineStrokeWidth = 3.dp,
+                            lineStrokeWidth = ChartTokens.lineStroke,
                             viewport = zoom.viewport,
                             multiTouch = zoom.multiTouch,
                             title = stringResource(metricData.titleRes),

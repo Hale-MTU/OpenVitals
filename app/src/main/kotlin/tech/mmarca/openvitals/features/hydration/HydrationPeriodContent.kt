@@ -321,7 +321,7 @@ private fun HydrationIntradayChartCard(
                             accentColor = HydrationColor,
                             chartHeight = ChartTokens.heightDay,
                             valueFormatter = { unitFormatter.hydration(it).text },
-                            lineStrokeWidth = 3.dp,
+                            lineStrokeWidth = ChartTokens.lineStroke,
                             viewport = zoom.viewport,
                             multiTouch = zoom.multiTouch,
                             title = stringResource(R.string.metric_hydration),

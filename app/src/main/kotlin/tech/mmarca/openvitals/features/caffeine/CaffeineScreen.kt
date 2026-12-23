@@ -81,6 +81,7 @@ import tech.mmarca.openvitals.ui.components.AxisLabelRow
 import tech.mmarca.openvitals.ui.components.ChartEmptyState
 import tech.mmarca.openvitals.ui.components.ChartGuideLine
 import tech.mmarca.openvitals.ui.components.ChartMarker
+import tech.mmarca.openvitals.ui.components.ChartTokens
 import tech.mmarca.openvitals.ui.components.ChartXAxisWithYAxis
 import tech.mmarca.openvitals.ui.components.ChartZoom
 import tech.mmarca.openvitals.ui.components.MetricDetailScaffold
@@ -561,7 +562,7 @@ internal fun CaffeineCurveCard(
                 onSelectEntry = onSelectEntry,
                 unitFormatter = unitFormatter,
                 dateTimeFormatterProvider = dateTimeFormatterProvider,
-                chartHeight = 180.dp,
+                chartHeight = ChartTokens.heightDay,
                 footerText = stringResource(
                     R.string.caffeine_threshold_line,
                     formatMg(insights.sleepThresholdMg.toDouble(), unitFormatter),
@@ -595,7 +596,7 @@ private fun CaffeineLineChart(
         ChartEmptyState(
             message = stringResource(R.string.caffeine_empty),
             modifier = modifier,
-            height = 180.dp,
+            height = ChartTokens.heightDay,
         )
         return
     }
@@ -642,7 +643,7 @@ private fun CaffeineLineChart(
                 accentColor = lineColor,
                 chartHeight = chartHeight,
                 valueFormatter = { formatMg(it, unitFormatter) },
-                lineStrokeWidth = 3.dp,
+                lineStrokeWidth = ChartTokens.lineStroke,
                 drawPoints = false,
                 guides = guides,
                 markers = markers,

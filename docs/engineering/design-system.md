@@ -140,19 +140,19 @@ metric screen, with no failing assertion anywhere near the change that caused it
 
 ## Outstanding
 
-Backlog in the golden's own priority order. None of these is a silent skip; each
-is a measured count as of 2026-08-04.
+Counted on 2026-12-23. The ratchets in `TokenDisciplineTest` hold the first one:
+the numbers only go down.
 
-1. **Sentence-case first-party strings** (audit F3). Several first-party strings
-   are title case. Garmin's product names — Training Readiness, Intensity
-   Minutes, Stress Level — are third-party terms and keep their casing. This is l10n churn across five catalogs.
-2. **Spacing / radius / alpha literals** (F5). 2,075 bare `dp` literals, 95
-   hand-written alphas, 21 hand-built `RoundedCornerShape`s. Explicitly a
-   per-screen migration with golden cover, not a sweep. **Rule for all new
-   code: no bare numbers for spacing, radius, or alpha.**
-3. **Raw colour audit** (F7). 4 `Color.White`/`Color.Black` outside the theme
-   (chart scrims, mostly legitimate) and 27 hex `Color(0x…)` literals in feature
-   code. Every colour should resolve from the `ColorScheme`, `Color.kt`, or
-   `ChartTokens`; a raw one needs a comment saying why the scheme is wrong there.
-4. **Chart semantics.** Charts are visual-only; each needs a one-line semantic
-   summary for screen readers.
+1. **Spacing, radius and alpha literals.** 1,735 bare `dp`, 85 hand-written
+   alphas and 16 hand-built corners. Most of the `dp` are honest one-off sizes.
+   New code uses the scales.
+2. **Raw colours.** 6 hex colours and 14 `Color.White`/`Color.Black` outside the
+   theme, most of them scrims over maps and photos.
+3. **Heatmaps cannot tell no reading from zero.** Most of what feeds
+   `PeriodHeatmap` turns a day without data into 0 before it arrives, so the grid
+   draws both the same. The readers have to keep the null first.
+4. **Two metrics share a heart.** Blood pressure and blood oxygen use the glyph of
+   heart rate, because the icon set has nothing closer.
+
+Garmin's product names, Training Readiness, Intensity Minutes and Stress Level,
+keep their capitals. Everything of our own is in sentence case.

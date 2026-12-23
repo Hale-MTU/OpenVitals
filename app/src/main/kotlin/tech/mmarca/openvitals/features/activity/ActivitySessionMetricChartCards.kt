@@ -28,6 +28,7 @@ import tech.mmarca.healthcalculations.model.SpeedSample
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.model.PowerSample
+import tech.mmarca.openvitals.ui.components.ChartTokens
 import tech.mmarca.openvitals.ui.components.ChartXAxisWithYAxis
 import tech.mmarca.openvitals.ui.components.ChartZoom
 import tech.mmarca.openvitals.ui.components.MetricLinePlot
@@ -242,7 +243,7 @@ internal fun ActivitySessionMetricChartCard(
     val axis = remember(sessionStart, sessionEnd, pauses) {
         SessionAxis(start = sessionStart, end = sessionEnd, pauses = pauses)
     }
-    val chartHeight = 180.dp
+    val chartHeight = ChartTokens.heightSession
     val zone = ZoneId.systemDefault()
     val timeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     val drawPoints = sortedValues.size <= 120
@@ -293,7 +294,7 @@ internal fun ActivitySessionMetricChartCard(
                         chartHeight = chartHeight,
                         valueFormatter = valueFormatter,
                         pointRadius = if (drawPoints) 2.dp else 0.dp,
-                        lineStrokeWidth = 2.dp,
+                        lineStrokeWidth = ChartTokens.traceStroke,
                         drawPoints = drawPoints,
                         viewport = zoom.viewport,
                         multiTouch = zoom.multiTouch,

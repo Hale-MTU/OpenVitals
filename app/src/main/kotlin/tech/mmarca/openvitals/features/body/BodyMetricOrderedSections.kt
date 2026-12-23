@@ -28,6 +28,7 @@ import tech.mmarca.openvitals.domain.model.BodyMeasurementType
 import tech.mmarca.openvitals.domain.preferences.MetricDetailSectionId
 import tech.mmarca.openvitals.ui.components.ChartDaySelection
 import tech.mmarca.openvitals.ui.components.ChartEmptyState
+import tech.mmarca.openvitals.ui.components.ChartTokens
 import tech.mmarca.openvitals.ui.components.DataConfidenceCard
 import tech.mmarca.openvitals.ui.components.DayTimelineLinePlot
 import tech.mmarca.openvitals.ui.components.InsightStat
@@ -193,7 +194,7 @@ private fun BodyIntradayMetricChartCard(
                     timeLabel = { at -> timeFormatter.format(at.atZone(zone)) },
                     time = { it.time },
                     value = { it.value },
-                    lineStrokeWidth = 3.dp,
+                    lineStrokeWidth = ChartTokens.lineStroke,
                     title = stringResource(metricData.titleRes),
                     zoomKey = selectedDate,
                 )

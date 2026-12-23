@@ -326,7 +326,7 @@ private fun YearHeatmapGrid(
     accentColor: Color,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
 ) {
-    val emptyDayColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = HeatmapEmptyDayAlpha)
+    val emptyDayColor = ChartTokens.emptyTrack
     val outsidePeriodColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = HeatmapOutsidePeriodAlpha)
     val labelStyle = MaterialTheme.typography.labelSmall.copy(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -536,7 +536,7 @@ private fun heatmapCellColor(
     maxValue = maxValue,
     isWithinLoadedPeriod = isWithinLoadedPeriod,
     accentColor = accentColor,
-    emptyDayColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = HeatmapEmptyDayAlpha),
+    emptyDayColor = ChartTokens.emptyTrack,
     outsidePeriodColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = HeatmapOutsidePeriodAlpha),
 )
 
@@ -566,8 +566,6 @@ private fun heatmapCellColor(
 /** The faintest a tracked day may be drawn. At 0.25 it matched the untracked grey. */
 private const val HeatmapMinCellAlpha = 0.4f
 
-/** A day inside the period with nothing tracked: visibly a slot, visibly empty. */
-private const val HeatmapEmptyDayAlpha = 0.65f
 
 /** A day the grid draws but the loaded period does not cover — future, or before a rolling window. */
 private const val HeatmapOutsidePeriodAlpha = 0.35f
