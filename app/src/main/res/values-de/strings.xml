@@ -3254,6 +3254,12 @@
     <string name="activity_workout_export_failed">Workout konnte nicht gespeichert werden.</string>
     <string name="activity_workout_share_chooser_title">Workout teilen mit</string>
     <string name="activity_workout_share_failed">Workout-Datei konnte nicht geteilt werden.</string>
+    <string name="activity_trim_action">Anfang oder Ende kürzen</string>
+    <string name="activity_trim_body">Speichert oder teilt nur den Teil zwischen dem gewählten Anfang und Ende. Das Workout selbst ändert sich nicht. Schritte, Kalorien, Etagen und Notizen fehlen, weil sie das ganze Workout beschreiben.</string>
+    <string name="activity_trim_start">Anfang</string>
+    <string name="activity_trim_end">Ende</string>
+    <string name="activity_trim_earlier">%1$s: %2$d s früher</string>
+    <string name="activity_trim_later">%1$s: %2$d s später</string>
     <string name="settings_fit_import_folder_grant">Import-Berechtigungen erteilen</string>
     <string name="settings_csv_import_metric_steps">Schritte</string>
     <string name="settings_derived_metrics_reset_done">Metriken zurücksetzen. Neubrechung im Hintergrund aus Health Connect.</string>

@@ -368,6 +368,12 @@
     <string name="activity_workout_export_failed">Nie udało się zapisać pliku treningu.</string>
     <string name="activity_workout_share_chooser_title">Udostępnij trening przez</string>
     <string name="activity_workout_share_failed">Nie udało się udostępnić pliku treningu.</string>
+    <string name="activity_trim_action">Przytnij początek lub koniec</string>
+    <string name="activity_trim_body">Zapisuje lub udostępnia tylko część między wybranym początkiem a końcem. Sam trening się nie zmienia. Kroki, kalorie, piętra i notatki są pomijane, ponieważ opisują cały trening.</string>
+    <string name="activity_trim_start">Początek</string>
+    <string name="activity_trim_end">Koniec</string>
+    <string name="activity_trim_earlier">%1$s: %2$d s wcześniej</string>
+    <string name="activity_trim_later">%1$s: %2$d s później</string>
     <string name="activity_splits_laps_title">Okrążenia</string>
     <string name="activity_splits_laps_body">Zarejestrowane przez urządzenie lub aplikację, która zapisała tę aktywność.</string>
     <string name="activity_splits_derived_title">Międzyczasy · co %1$s</string>

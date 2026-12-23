@@ -265,6 +265,12 @@
     <string name="activity_workout_export_failed">Impossible d\'enregistrer le fichier d\'entraînement.</string>
     <string name="activity_workout_share_chooser_title">Partager l\'entraînement avec</string>
     <string name="activity_workout_share_failed">Impossible de partager le fichier d\'entraînement.</string>
+    <string name="activity_trim_action">Couper le début ou la fin</string>
+    <string name="activity_trim_body">Enregistre ou partage uniquement la partie comprise entre le début et la fin choisis. L\'entraînement lui-même ne change pas. Les pas, les calories, les étages et les notes sont omis, car ils décrivent l\'entraînement entier.</string>
+    <string name="activity_trim_start">Début</string>
+    <string name="activity_trim_end">Fin</string>
+    <string name="activity_trim_earlier">%1$s : %2$d s plus tôt</string>
+    <string name="activity_trim_later">%1$s : %2$d s plus tard</string>
     <string name="activity_splits_laps_title">Tours</string>
     <string name="activity_splits_laps_body">Enregistrés par l\'appareil ou l\'app qui a sauvegardé cette activité.</string>
     <string name="activity_splits_derived_title">Intervalles · tous les %1$s</string>

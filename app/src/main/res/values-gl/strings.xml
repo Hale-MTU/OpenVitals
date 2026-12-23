@@ -324,6 +324,12 @@
     <string name="activity_workout_export_failed">Non se puido gardar o ficheiro do adestramento.</string>
     <string name="activity_workout_share_chooser_title">Compartir o adestramento con</string>
     <string name="activity_workout_share_failed">Non se puido compartir o ficheiro do adestramento.</string>
+    <string name="activity_trim_action">Recortar o inicio ou o final</string>
+    <string name="activity_trim_body">Garda ou comparte só a parte entre o inicio e o final que elixas. O adestramento non cambia. Os pasos, as calorías, os andares e as notas non se inclúen, porque describen o adestramento completo.</string>
+    <string name="activity_trim_start">Inicio</string>
+    <string name="activity_trim_end">Final</string>
+    <string name="activity_trim_earlier">%1$s: %2$d s antes</string>
+    <string name="activity_trim_later">%1$s: %2$d s despois</string>
     <string name="activity_splits_laps_title">Voltas</string>
     <string name="activity_splits_laps_body">Gravadas polo dispositivo ou app que gardou esta actividade.</string>
     <string name="activity_splits_derived_title">Parciais · cada %1$s</string>

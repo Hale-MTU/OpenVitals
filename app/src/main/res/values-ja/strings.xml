@@ -324,6 +324,12 @@
     <string name="activity_workout_export_failed">ワークアウトファイルを保存できませんでした。</string>
     <string name="activity_workout_share_chooser_title">ワークアウトを共有するアプリ</string>
     <string name="activity_workout_share_failed">ワークアウトファイルを共有できませんでした。</string>
+    <string name="activity_trim_action">開始または終了をトリミング</string>
+    <string name="activity_trim_body">選択した開始から終了までの部分だけを保存または共有します。ワークアウト自体は変わりません。歩数、カロリー、上った階数、メモはワークアウト全体を表すため、含まれません。</string>
+    <string name="activity_trim_start">開始</string>
+    <string name="activity_trim_end">終了</string>
+    <string name="activity_trim_earlier">%1$s：%2$d 秒早く</string>
+    <string name="activity_trim_later">%1$s：%2$d 秒遅く</string>
     <string name="activity_splits_laps_title">ラップ</string>
     <string name="activity_splits_laps_body">このアクティビティを保存したデバイスまたはアプリが記録したものです。</string>
     <string name="activity_splits_derived_title">スプリット · %1$s ごと</string>

@@ -368,6 +368,12 @@
     <string name="activity_workout_export_failed">Не вдалося зберегти файл тренування.</string>
     <string name="activity_workout_share_chooser_title">Поділитися тренуванням у</string>
     <string name="activity_workout_share_failed">Не вдалося поділитися файлом тренування.</string>
+    <string name="activity_trim_action">Обрізати початок або кінець</string>
+    <string name="activity_trim_body">Зберігає або надсилає лише частину між вибраними початком і кінцем. Саме тренування не змінюється. Кроки, калорії, поверхи та нотатки не включаються, бо стосуються всього тренування.</string>
+    <string name="activity_trim_start">Початок</string>
+    <string name="activity_trim_end">Кінець</string>
+    <string name="activity_trim_earlier">%1$s: на %2$d с раніше</string>
+    <string name="activity_trim_later">%1$s: на %2$d с пізніше</string>
     <string name="activity_splits_laps_title">Кола</string>
     <string name="activity_splits_laps_body">Записано пристроєм або застосунком, який зберіг цю активність.</string>
     <string name="activity_splits_derived_title">Розбивки · кожні %1$s</string>

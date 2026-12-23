@@ -264,6 +264,12 @@
     <string name="activity_workout_export_failed">Soubor s tréninkem se nepodařilo uložit.</string>
     <string name="activity_workout_share_chooser_title">Sdílet trénink pomocí</string>
     <string name="activity_workout_share_failed">Soubor s tréninkem se nepodařilo sdílet.</string>
+    <string name="activity_trim_action">Oříznout začátek nebo konec</string>
+    <string name="activity_trim_body">Uloží nebo sdílí jen část mezi zvoleným začátkem a koncem. Samotný trénink se nezmění. Kroky, kalorie, patra a poznámky se vynechají, protože popisují celý trénink.</string>
+    <string name="activity_trim_start">Začátek</string>
+    <string name="activity_trim_end">Konec</string>
+    <string name="activity_trim_earlier">%1$s: o %2$d s dříve</string>
+    <string name="activity_trim_later">%1$s: o %2$d s později</string>
     <string name="activity_splits_laps_title">Kola</string>
     <string name="activity_splits_laps_body">Zaznamenáno zařízením nebo aplikací, která tuto aktivitu uložila.</string>
     <string name="activity_splits_derived_title">Úseky · každých %1$s</string>

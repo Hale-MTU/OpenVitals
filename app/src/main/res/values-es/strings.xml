@@ -3197,6 +3197,12 @@
     <string name="activity_workout_export_failed">Error al guardar el entrenamiento.</string>
     <string name="activity_workout_share_chooser_title">Compartir el entrenamiento con</string>
     <string name="activity_workout_share_failed">Erroral compartir el entrenamiento.</string>
+    <string name="activity_trim_action">Recortar el inicio o el final</string>
+    <string name="activity_trim_body">Guarda o comparte solo la parte entre el inicio y el final que elijas. El entrenamiento no cambia. Los pasos, las calorías, los pisos y las notas no se incluyen, porque describen el entrenamiento completo.</string>
+    <string name="activity_trim_start">Inicio</string>
+    <string name="activity_trim_end">Final</string>
+    <string name="activity_trim_earlier">%1$s: %2$d s antes</string>
+    <string name="activity_trim_later">%1$s: %2$d s después</string>
     <string name="activity_recording_guidance_squats">Coloca el teléfono pantalla arriba en el suelo entre tus pies o sostenlo enfrente. El sensor de proximidad cuenta una repetición cada vez que te acercas abajo en la sentadilla.</string>
     <string name="settings_csv_import_role_end_timestamp">Fecha y hora de finalización</string>
     <string name="settings_csv_import_role_food_name">Nombre del alimento</string>

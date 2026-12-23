@@ -2354,6 +2354,12 @@
     <string name="activity_workout_export_failed">Treeningufaili ei õnnestunud salvestada.</string>
     <string name="activity_workout_share_chooser_title">Jaga treeningut rakendusega</string>
     <string name="activity_workout_share_failed">Treeningufaili ei õnnestunud jagada.</string>
+    <string name="activity_trim_action">Kärbi algust või lõppu</string>
+    <string name="activity_trim_body">Salvestab või jagab ainult valitud alguse ja lõpu vahelise osa. Treening ise ei muutu. Sammud, kalorid, korrused ja märkmed jäetakse välja, sest need kirjeldavad kogu treeningut.</string>
+    <string name="activity_trim_start">Algus</string>
+    <string name="activity_trim_end">Lõpp</string>
+    <string name="activity_trim_earlier">%1$s: %2$d s varem</string>
+    <string name="activity_trim_later">%1$s: %2$d s hiljem</string>
     <string name="activity_splits_laps_title">Ringid</string>
     <string name="activity_splits_laps_body">Pärinevad seadmest või rakendusest, mis selle treeningu salvestas.</string>
     <string name="activity_splits_derived_title">Lõigud · iga %1$s järel</string>
