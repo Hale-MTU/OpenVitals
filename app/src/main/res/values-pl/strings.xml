@@ -4483,6 +4483,8 @@
     <string name="workout_figure_sweat">Utrata potu</string>
     <string name="workout_export_with_route">%1$s · Z trasą GPS</string>
     <string name="workout_export_without_route">%1$s · Bez trasy GPS</string>
+    <string name="workout_export_hide_ends">Ukryj początek i koniec trasy</string>
+    <string name="workout_export_hide_ends_body">Pomija wszystkie punkty w promieniu %1$d m od początku i końca trasy. Plik zawiera tylko pozostałą część treningu.</string>
     <string name="workout_export_choose_folder">Wybierz folder</string>
     <string name="workout_bulk_export_title">Eksportuj pliki treningów</string>
     <string name="workout_bulk_export_body">Wybierz treningi z tego widoku lub całą dostępną historię. Format określa, czy pliki zawierają dane zdrowotne, trasy GPS czy oba rodzaje danych. Wybierz folder docelowy.</string>

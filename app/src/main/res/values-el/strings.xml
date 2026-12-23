@@ -3663,6 +3663,8 @@
     <string name="workout_figure_sweat">Απώλεια ιδρώτα</string>
     <string name="workout_export_with_route">%1$s · Με διαδρομή GPS</string>
     <string name="workout_export_without_route">%1$s · Χωρίς διαδρομή GPS</string>
+    <string name="workout_export_hide_ends">Απόκρυψη της αρχής και του τέλους της διαδρομής</string>
+    <string name="workout_export_hide_ends_body">Παραλείπει κάθε σημείο σε απόσταση έως %1$d μ. από την αρχή και το τέλος της διαδρομής. Το αρχείο περιλαμβάνει μόνο την υπόλοιπη προπόνηση.</string>
     <string name="workout_export_choose_folder">Επιλογή φακέλου</string>
     <string name="workout_bulk_export_title">Εξαγωγή αρχείων προπόνησης</string>
     <string name="workout_bulk_export_body">Επιλέξτε προπονήσεις από αυτήν την προβολή ή όλο το διαθέσιμο ιστορικό. Η μορφή καθορίζει αν τα αρχεία περιέχουν δεδομένα υγείας, διαδρομές GPS ή και τα δύο. Επιλέξτε φάκελο αποθήκευσης.</string>

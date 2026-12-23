@@ -4483,6 +4483,8 @@
     <string name="workout_figure_sweat">Ztráta potu</string>
     <string name="workout_export_with_route">%1$s · S trasou GPS</string>
     <string name="workout_export_without_route">%1$s · Bez trasy GPS</string>
+    <string name="workout_export_hide_ends">Skrýt začátek a konec trasy</string>
+    <string name="workout_export_hide_ends_body">Vynechá všechny body do %1$d m od začátku a konce trasy. Soubor obsahuje jen zbytek tréninku.</string>
     <string name="workout_export_choose_folder">Vybrat složku</string>
     <string name="workout_bulk_export_title">Exportovat soubory tréninků</string>
     <string name="workout_bulk_export_body">Vyberte tréninky z tohoto zobrazení nebo celou dostupnou historii. Formát určuje, zda soubory obsahují zdravotní údaje, trasy GPS nebo obojí. Zvolte složku pro uložení.</string>

@@ -4482,6 +4482,8 @@
     <string name="workout_figure_sweat">Втрата поту</string>
     <string name="workout_export_with_route">%1$s · З маршрутом GPS</string>
     <string name="workout_export_without_route">%1$s · Без маршруту GPS</string>
+    <string name="workout_export_hide_ends">Приховати початок і кінець маршруту</string>
+    <string name="workout_export_hide_ends_body">Вилучає всі точки в радіусі %1$d м від початку й кінця маршруту. Файл містить лише решту тренування.</string>
     <string name="workout_export_choose_folder">Вибрати папку</string>
     <string name="workout_bulk_export_title">Експортувати файли тренувань</string>
     <string name="workout_bulk_export_body">Виберіть тренування з цього списку або всю доступну історію. Формат визначає, чи файли містять дані про здоров’я, маршрути GPS чи обидва типи даних. Виберіть папку для збереження.</string>

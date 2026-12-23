@@ -4389,6 +4389,8 @@
     <string name="workout_figure_sweat">Hikoiluhävikki</string>
     <string name="workout_export_with_route">%1$s · Sisältää GPS-reitin</string>
     <string name="workout_export_without_route">%1$s · Ilman GPS-reittiä</string>
+    <string name="workout_export_hide_ends">Piilota reitin alku ja loppu</string>
+    <string name="workout_export_hide_ends_body">Jättää pois kaikki pisteet, jotka ovat enintään %1$d metrin päässä reitin alusta tai lopusta. Tiedosto sisältää vain muun osan harjoituksesta.</string>
     <string name="workout_export_choose_folder">Valitse kansio</string>
     <string name="workout_bulk_export_title">Vie harjoitustiedostoja</string>
     <string name="workout_bulk_export_body">Valitse harjoitukset tästä näkymästä tai koko käytettävissä oleva historia. Muoto määrittää, sisältävätkö tiedostot terveystietoja, GPS-reittejä vai molempia. Valitse tallennuskansio.</string>

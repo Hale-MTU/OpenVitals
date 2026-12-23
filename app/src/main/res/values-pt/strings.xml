@@ -4429,6 +4429,8 @@
     <string name="workout_figure_sweat">Perda de suor</string>
     <string name="workout_export_with_route">%1$s · Com percurso GPS</string>
     <string name="workout_export_without_route">%1$s · Sem percurso GPS</string>
+    <string name="workout_export_hide_ends">Ocultar o início e o fim do percurso</string>
+    <string name="workout_export_hide_ends_body">Omite todos os pontos a menos de %1$d m do início e do fim do percurso. O ficheiro contém apenas o resto do treino.</string>
     <string name="workout_export_choose_folder">Escolher pasta</string>
     <string name="workout_bulk_export_title">Exportar arquivos de treinos</string>
     <string name="workout_bulk_export_body">Selecione treinos desta tela ou todo o histórico disponível. O formato define se os arquivos contêm dados de saúde, trajetos GPS ou ambos. Escolha a pasta de destino.</string>

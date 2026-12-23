@@ -465,6 +465,8 @@
     <string name="medical_repeat_note">عند انقضاء يوم هذه الزيارة، تُخطَّط الزيارة التالية بالتذكير نفسه.</string>
     <string name="workout_export_with_route">%1$s · يتضمن مسار GPS</string>
     <string name="workout_export_without_route">%1$s · بدون مسار GPS</string>
+    <string name="workout_export_hide_ends">إخفاء بداية المسار ونهايته</string>
+    <string name="workout_export_hide_ends_body">لا يتضمن الملف أي نقطة ضمن %1$d م من بداية المسار أو نهايته. ولا يشمل الملف سوى بقية التمرين.</string>
     <string name="workout_export_choose_folder">اختيار مجلد</string>
     <string name="workout_bulk_export_title">تصدير ملفات التمارين</string>
     <string name="workout_bulk_export_body">حدد تمارين من هذا العرض أو من السجل المتاح بالكامل. تحدد الصيغة ما إذا كانت الملفات تشمل بيانات صحية أو مسارات GPS أو كليهما. اختر مجلد الحفظ.</string>

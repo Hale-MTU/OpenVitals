@@ -4376,6 +4376,8 @@
     <string name="workout_figure_sweat">出汗量</string>
     <string name="workout_export_with_route">%1$s · 包含 GPS 路线</string>
     <string name="workout_export_without_route">%1$s · 不含 GPS 路线</string>
+    <string name="workout_export_hide_ends">隐藏路线的起点和终点</string>
+    <string name="workout_export_hide_ends_body">去除距路线起点和终点 %1$d 米以内的所有点。文件只包含锻炼的其余部分。</string>
     <string name="workout_export_choose_folder">选择文件夹</string>
     <string name="workout_bulk_export_title">导出锻炼文件</string>
     <string name="workout_bulk_export_body">可选择此视图中的锻炼或全部可用历史记录。格式决定文件是否包含健康数据、GPS 路线或两者。请选择保存文件夹。</string>

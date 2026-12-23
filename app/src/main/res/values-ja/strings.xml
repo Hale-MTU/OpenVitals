@@ -4443,6 +4443,8 @@
     <string name="workout_figure_sweat">発汗量</string>
     <string name="workout_export_with_route">%1$s · GPS ルートあり</string>
     <string name="workout_export_without_route">%1$s · GPS ルートなし</string>
+    <string name="workout_export_hide_ends">ルートの始点と終点を隠す</string>
+    <string name="workout_export_hide_ends_body">ルートの始点と終点から %1$d m 以内の地点をすべて除きます。ファイルにはワークアウトの残りの部分だけが含まれます。</string>
     <string name="workout_export_choose_folder">フォルダを選択</string>
     <string name="workout_bulk_export_title">ワークアウトファイルをエクスポート</string>
     <string name="workout_bulk_export_body">この画面のワークアウト、または利用可能な履歴すべてを選択します。形式によって健康データ、GPS ルート、またはその両方が含まれます。保存先フォルダを選択してください。</string>

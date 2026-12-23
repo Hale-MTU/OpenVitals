@@ -4389,6 +4389,8 @@
     <string name="workout_figure_sweat">Higikadu</string>
     <string name="workout_export_with_route">%1$s · GPS-marsruudiga</string>
     <string name="workout_export_without_route">%1$s · GPS-marsruudita</string>
+    <string name="workout_export_hide_ends">Peida marsruudi algus ja lõpp</string>
+    <string name="workout_export_hide_ends_body">Jätab välja kõik punktid kuni %1$d m kaugusel marsruudi algusest ja lõpust. Fail sisaldab ainult ülejäänud treeningut.</string>
     <string name="workout_export_choose_folder">Vali kaust</string>
     <string name="workout_bulk_export_title">Ekspordi treeningufailid</string>
     <string name="workout_bulk_export_body">Vali treeningud sellest vaatest või kogu saadaval olev ajalugu. Vorming määrab, kas failid sisaldavad terviseandmeid, GPS-radu või mõlemat. Vali salvestuskaust.</string>

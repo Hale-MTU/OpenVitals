@@ -4450,6 +4450,8 @@
     <string name="workout_figure_sweat">Sweat loss</string>
     <string name="workout_export_with_route">%1$s · Includes GPS route</string>
     <string name="workout_export_without_route">%1$s · No GPS route</string>
+    <string name="workout_export_hide_ends">Hide the start and end of the route</string>
+    <string name="workout_export_hide_ends_body">Leaves out every point within %1$d m of where the route starts and ends. The file covers only the rest of the workout.</string>
     <string name="workout_export_choose_folder">Choose folder</string>
     <string name="workout_bulk_export_title">Export workout files</string>
     <string name="workout_bulk_export_body">Select workouts from this view or all available history. The selected format determines whether the files contain health data, GPS routes, or both. Files save to a folder you choose.</string>
