@@ -1,17 +1,23 @@
 package tech.mmarca.openvitals.features.dashboard.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -26,9 +32,12 @@ import tech.mmarca.openvitals.features.dashboard.DashboardWidgetProgress
 import tech.mmarca.openvitals.ui.components.AutoResizeText
 import tech.mmarca.openvitals.ui.components.ChartReveal
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
+import tech.mmarca.openvitals.ui.components.isLargeText
+import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.accentSurfaceContainerColor
 
 private val SummaryCardPadding = 6.dp
+private val SummaryBarHeight = 6.dp
 private val SummaryArcStartAngle = 130f
 private val SummaryArcSweepAngle = 280f
 
@@ -55,6 +64,18 @@ internal fun DashboardSummaryCard(
         onClick = onClick,
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) {
+        if (isLargeText()) {
+            SummaryLines(
+                title = title,
+                value = value.value,
+                // The title names the unit already; the goal is what is left to say.
+                subtitle = progress.label.ifBlank { value.unit },
+                fraction = progress.fraction,
+                fillColor = progressFillColor,
+                trackColor = progressTrackColor,
+            )
+            return@OpenVitalsCard
+        }
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
@@ -129,6 +150,58 @@ internal fun DashboardSummaryCard(
                     }
                 }
             }
+        }
+    }
+}
+
+/** The tile without its ring: large text does not fit inside one. */
+@Composable
+private fun SummaryLines(
+    title: String,
+    value: String,
+    subtitle: String,
+    fraction: Float,
+    fillColor: Color,
+    trackColor: Color,
+) {
+    Column(modifier = Modifier.fillMaxSize().padding(Spacing.md)) {
+        AutoResizeText(
+            text = title,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            // Measured last, so what does not fit is the end of the title and never the figure.
+            modifier = Modifier.weight(1f),
+        )
+        AutoResizeText(
+            text = value,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+        )
+        if (subtitle.isNotBlank()) {
+            AutoResizeText(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+        Box(
+            modifier = Modifier
+                .padding(top = Spacing.xs)
+                .fillMaxWidth()
+                .height(SummaryBarHeight)
+                .clip(CircleShape)
+                .background(trackColor),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                    .fillMaxHeight()
+                    .background(fillColor),
+            )
         }
     }
 }

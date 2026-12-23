@@ -92,6 +92,7 @@ import tech.mmarca.openvitals.healthconnect.SyncedSourceOverlay
 import tech.mmarca.openvitals.ui.components.SourceChip
 import tech.mmarca.openvitals.ui.components.SwipeToDeleteEntryRow
 import tech.mmarca.openvitals.ui.components.entryListTitle
+import tech.mmarca.openvitals.ui.components.isLargeText
 import tech.mmarca.openvitals.ui.components.localizedDayTitle
 import tech.mmarca.openvitals.ui.components.localizedPeriodTitle
 import tech.mmarca.openvitals.ui.components.personalBaselineInsightStats
@@ -339,7 +340,7 @@ internal fun PlannedWorkoutRow(
                     " - ${dateTimeFormatterProvider.shortTime().format(end)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
             )
             if (plannedWorkout.notes?.isNotBlank() == true) {
                 AutoResizeText(
@@ -534,7 +535,7 @@ internal fun ActivityOverviewWorkoutRowContent(
                 text = "${localizedDayTitle(start.toLocalDate())} / ${dateTimeFormatterProvider.shortTime().format(start)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
             )
             // The detail's own figures: a pace or a speed by the kind of workout, over moving time.
             val figures = listOfNotNull(
@@ -548,7 +549,6 @@ internal fun ActivityOverviewWorkoutRowContent(
                     text = figures.joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
                     modifier = Modifier.padding(top = Dp2),
                 )
             }
@@ -609,62 +609,8 @@ internal fun ActivityMetricCard(
             .fillMaxWidth(),
         onClick = onClick,
     ) {
-        Row(
-            modifier = Modifier
-                .height(ActivityOverviewCardHeight)
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = accentColor,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    AutoResizeText(
-                        text = title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                    )
-                }
-                Column {
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        AutoResizeText(
-                            text = value.value,
-                            style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                        )
-                        if (value.unit.isNotBlank()) {
-                            Spacer(Modifier.width(4.dp))
-                            AutoResizeText(
-                                text = value.unit,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(bottom = 5.dp),
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                    AutoResizeText(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = subtitleColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                    )
-                }
-            }
-            val recordedValues = chartValues.filterNotNull()
+        val recordedValues = chartValues.filterNotNull()
+        val sparkline: @Composable () -> Unit = {
             if (recordedValues.isNotEmpty()) {
                 ActivityMetricSparkline(
                     values = chartValues,
@@ -674,6 +620,95 @@ internal fun ActivityMetricCard(
                     contentDescription = plotSemanticSummary(title, recordedValues, chartValueFormatter),
                 )
             }
+        }
+        if (isLargeText()) {
+            // No fixed height around text this large, and the chart goes under it.
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md),
+            ) {
+                ActivityMetricCardText(title, value, subtitle, icon, accentColor, subtitleColor)
+                sparkline()
+            }
+            return@OpenVitalsCard
+        }
+        Row(
+            modifier = Modifier
+                .height(ActivityOverviewCardHeight)
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ActivityMetricCardText(
+                title = title,
+                value = value,
+                subtitle = subtitle,
+                icon = icon,
+                accentColor = accentColor,
+                subtitleColor = subtitleColor,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+            )
+            sparkline()
+        }
+    }
+}
+
+@Composable
+private fun ActivityMetricCardText(
+    title: String,
+    value: DisplayValue,
+    subtitle: String,
+    icon: ImageVector,
+    accentColor: Color,
+    subtitleColor: Color?,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = accentColor,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            AutoResizeText(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
+        }
+        Column {
+            Row(verticalAlignment = Alignment.Bottom) {
+                AutoResizeText(
+                    text = value.value,
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                )
+                if (value.unit.isNotBlank()) {
+                    Spacer(Modifier.width(4.dp))
+                    AutoResizeText(
+                        text = value.unit,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 5.dp),
+                        maxLines = 1,
+                    )
+                }
+            }
+            AutoResizeText(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = subtitleColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
         }
     }
 }

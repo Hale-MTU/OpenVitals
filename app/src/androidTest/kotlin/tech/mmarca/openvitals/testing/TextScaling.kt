@@ -126,7 +126,7 @@ fun ComposeTestRule.assertScaledScreenFits(
             when {
                 // A one-line value or label lost its end. A trimmed description keeps its start.
                 ellipsized -> if (layout.lineCount == 1) offenders += "\"$text\" is shortened with an ellipsis"
-                layout.hasVisualOverflow -> offenders += "\"$text\" is cut off"
+                layout.isCut() -> offenders += "\"$text\" is cut off"
             }
         }
     }
@@ -142,6 +142,15 @@ fun ComposeTestRule.assertScaledScreenFits(
         offenders.isEmpty(),
     )
 }
+
+/**
+ * Whether a line is wider than the text's own box, or the lines are taller than it. Not
+ * `hasVisualOverflow`: that compares the box with the width the text was offered, so a short
+ * word with room beside it counts as cut.
+ */
+private fun TextLayoutResult.isCut(): Boolean =
+    didOverflowHeight ||
+        (0 until lineCount).any { line -> getLineRight(line) - getLineLeft(line) > size.width + 1f }
 
 private fun SemanticsNode.textLayoutResult(): TextLayoutResult? {
     val results = mutableListOf<TextLayoutResult>()

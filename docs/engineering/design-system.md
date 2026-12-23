@@ -76,6 +76,23 @@ interactive chrome. A wallpaper-derived `primary` can converge on an accent
 under Material You, and a control tinted like a metric would then impersonate
 one.
 
+## Large text
+
+Android goes up to 200 %. From 150 % on (`isLargeText()` in
+`ui/components/TextScale.kt`) a layout gives up its columns, not its words:
+
+- Tiles, statistics and buttons go one under the other, a set height becomes a
+  minimum, and a decorative icon beside a title goes.
+- A choice of two to four is `SegmentedChoice`. It measures its labels, drops the
+  check mark when that makes them fit, and becomes radio rows when nothing does.
+- Labels under a chart are an `AxisLabelRow`, which leaves out every other label
+  rather than cut or wrap one. The y gutter is `chartYAxisWidth()`.
+- A count of lines that fit uses `lineHeightOf(style)`. `lineHeight.toDp()` comes
+  out short, because Android scales large sizes less than small ones.
+
+`TextScalingSweepTest` draws nine screens at 200 % and fails on any cut text. It
+needs a device or an emulator.
+
 ## Motion
 
 Four durations and nothing else — `Motion.pressMillis` 120, `standardMillis`

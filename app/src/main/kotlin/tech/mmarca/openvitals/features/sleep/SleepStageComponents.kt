@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -54,6 +55,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.ui.components.ChartTokens
 import tech.mmarca.openvitals.ui.components.DetailSectionCard
+import tech.mmarca.openvitals.ui.components.isLargeText
 import tech.mmarca.openvitals.ui.theme.SleepAwakeColor
 import tech.mmarca.openvitals.ui.theme.SleepAwakeInBedColor
 import tech.mmarca.openvitals.ui.theme.SleepColor
@@ -63,6 +65,7 @@ import tech.mmarca.openvitals.ui.theme.SleepOutOfBedColor
 import tech.mmarca.openvitals.ui.theme.SleepRemColor
 import tech.mmarca.openvitals.ui.theme.SleepUnknownStageColor
 import tech.mmarca.openvitals.ui.theme.SleepUnstagedColor
+import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.healthcalculations.model.SleepStage
 import java.time.Duration
 import java.time.Instant
@@ -500,32 +503,15 @@ internal fun SleepStageBreakdown(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         rows.forEach { share ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            val stage: @Composable (Modifier) -> Unit = { stageModifier ->
                 Text(
                     text = sleepStageLabel(share.stageType),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.width(64.dp),
+                    modifier = stageModifier,
                 )
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(10.dp)
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(trackColor),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(share.fraction)
-                            .fillMaxHeight()
-                            .clip(RoundedCornerShape(5.dp))
-                            .background(stageColor(share.stageType)),
-                    )
-                }
-                Spacer(Modifier.width(12.dp))
+            }
+            val amount: @Composable () -> Unit = {
                 Text(
                     text = "${unitFormatter.duration(share.durationMs)} (${share.percent}%)",
                     style = MaterialTheme.typography.bodyMedium,
@@ -533,7 +519,50 @@ internal fun SleepStageBreakdown(
                     maxLines = 1,
                 )
             }
+            val bar: @Composable (Modifier) -> Unit = { barModifier ->
+                SleepStageShareBar(share = share, trackColor = trackColor, modifier = barModifier)
+            }
+            if (isLargeText()) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        stage(Modifier.padding(end = Spacing.sm))
+                        amount()
+                    }
+                    bar(Modifier.fillMaxWidth())
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    stage(Modifier.width(64.dp))
+                    bar(Modifier.weight(1f))
+                    Spacer(Modifier.width(12.dp))
+                    amount()
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun SleepStageShareBar(share: SleepStageShare, trackColor: Color, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .height(10.dp)
+            .clip(RoundedCornerShape(5.dp))
+            .background(trackColor),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(share.fraction)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(5.dp))
+                .background(stageColor(share.stageType)),
+        )
     }
 }
 
@@ -545,7 +574,7 @@ internal fun SleepStageLegend(stages: List<SleepStage>, unitFormatter: UnitForma
         .toList()
         .sortedByDescending { it.second }
 
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
