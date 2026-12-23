@@ -32,6 +32,7 @@ fun RadioRow(
     onSelect: () -> Unit,
     modifier: Modifier = Modifier,
     body: String? = null,
+    enabled: Boolean = true,
     titleStyle: TextStyle = MaterialTheme.typography.bodyMedium,
     contentPadding: PaddingValues = PaddingValues(vertical = Spacing.xs),
 ) {
@@ -40,9 +41,14 @@ fun RadioRow(
         body = body,
         titleStyle = titleStyle,
         contentPadding = contentPadding,
-        modifier = modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
+        modifier = modifier.selectable(
+            selected = selected,
+            enabled = enabled,
+            role = Role.RadioButton,
+            onClick = onSelect,
+        ),
     ) {
-        RadioButton(selected = selected, onClick = null)
+        RadioButton(selected = selected, onClick = null, enabled = enabled)
     }
 }
 

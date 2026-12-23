@@ -62,9 +62,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -119,6 +116,7 @@ import tech.mmarca.openvitals.ui.components.AppLanguageDropdown
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsTonalButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
+import tech.mmarca.openvitals.ui.components.SegmentedChoice
 import tech.mmarca.openvitals.ui.components.SwitchRow
 import tech.mmarca.openvitals.ui.theme.HydrationColor
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
@@ -436,31 +434,20 @@ internal fun ThemeModeCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-            ) {
-                AppThemeMode.entries.forEachIndexed { index, mode ->
-                    SegmentedButton(
-                        selected = selected == mode,
-                        onClick = { onSelect(mode) },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = AppThemeMode.entries.size,
-                        ),
-                        label = {
-                            Text(
-                                when (mode) {
-                                    AppThemeMode.SYSTEM -> stringResource(R.string.settings_theme_system)
-                                    AppThemeMode.LIGHT -> stringResource(R.string.settings_theme_light)
-                                    AppThemeMode.DARK -> stringResource(R.string.settings_theme_dark)
-                                    AppThemeMode.AMOLED -> stringResource(R.string.settings_theme_amoled)
-                                }
-                            )
-                        },
-                    )
-                }
+            SegmentedChoice(
+                options = AppThemeMode.entries,
+                selected = selected,
+                onSelect = onSelect,
+                modifier = Modifier.padding(top = Spacing.md),
+            ) { mode ->
+                stringResource(
+                    when (mode) {
+                        AppThemeMode.SYSTEM -> R.string.settings_theme_system
+                        AppThemeMode.LIGHT -> R.string.settings_theme_light
+                        AppThemeMode.DARK -> R.string.settings_theme_dark
+                        AppThemeMode.AMOLED -> R.string.settings_theme_amoled
+                    },
+                )
             }
             SettingsSwitchRow(
                 title = stringResource(R.string.settings_dynamic_color_title),
@@ -587,37 +574,20 @@ internal fun HomeWidgetRefreshCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-            ) {
-                HomeWidgetRefreshInterval.entries.forEachIndexed { index, interval ->
-                    SegmentedButton(
-                        selected = selected == interval,
-                        onClick = { onSelect(interval) },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = HomeWidgetRefreshInterval.entries.size,
-                        ),
-                        label = {
-                            Text(
-                                text = stringResource(
-                                    when (interval) {
-                                        HomeWidgetRefreshInterval.EVERY_15_MINUTES ->
-                                            R.string.settings_home_widget_refresh_15m
-                                        HomeWidgetRefreshInterval.EVERY_30_MINUTES ->
-                                            R.string.settings_home_widget_refresh_30m
-                                        HomeWidgetRefreshInterval.HOURLY ->
-                                            R.string.settings_home_widget_refresh_1h
-                                        HomeWidgetRefreshInterval.EVERY_2_HOURS ->
-                                            R.string.settings_home_widget_refresh_2h
-                                    },
-                                ),
-                            )
-                        },
-                    )
-                }
+            SegmentedChoice(
+                options = HomeWidgetRefreshInterval.entries,
+                selected = selected,
+                onSelect = onSelect,
+                modifier = Modifier.padding(top = Spacing.sm),
+            ) { interval ->
+                stringResource(
+                    when (interval) {
+                        HomeWidgetRefreshInterval.EVERY_15_MINUTES -> R.string.settings_home_widget_refresh_15m
+                        HomeWidgetRefreshInterval.EVERY_30_MINUTES -> R.string.settings_home_widget_refresh_30m
+                        HomeWidgetRefreshInterval.HOURLY -> R.string.settings_home_widget_refresh_1h
+                        HomeWidgetRefreshInterval.EVERY_2_HOURS -> R.string.settings_home_widget_refresh_2h
+                    },
+                )
             }
         }
     }
@@ -641,33 +611,18 @@ internal fun ActivityWeekModeCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-            ) {
-                ActivityWeekMode.entries.forEachIndexed { index, mode ->
-                    SegmentedButton(
-                        selected = selected == mode,
-                        onClick = { onSelect(mode) },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = ActivityWeekMode.entries.size,
-                        ),
-                        label = {
-                            Text(
-                                when (mode) {
-                                    ActivityWeekMode.MONDAY_TO_SUNDAY -> {
-                                        stringResource(R.string.settings_activity_week_monday_to_sunday)
-                                    }
-                                    ActivityWeekMode.LAST_7_DAYS -> {
-                                        stringResource(R.string.settings_activity_week_last_7_days)
-                                    }
-                                }
-                            )
-                        },
-                    )
-                }
+            SegmentedChoice(
+                options = ActivityWeekMode.entries,
+                selected = selected,
+                onSelect = onSelect,
+                modifier = Modifier.padding(top = Spacing.md),
+            ) { mode ->
+                stringResource(
+                    when (mode) {
+                        ActivityWeekMode.MONDAY_TO_SUNDAY -> R.string.settings_activity_week_monday_to_sunday
+                        ActivityWeekMode.LAST_7_DAYS -> R.string.settings_activity_week_last_7_days
+                    },
+                )
             }
         }
     }
@@ -919,28 +874,17 @@ private fun OfflineMapRenderFormatSelector(
             text = stringResource(R.string.settings_offline_maps_render_format_title),
             style = MaterialTheme.typography.bodyMedium,
         )
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            OfflineMapPackFormat.entries.forEachIndexed { index, format ->
-                val packCount = mapPacks.count { it.format == format }
-                SegmentedButton(
-                    selected = activeFormat == format,
-                    enabled = packCount > 0,
-                    onClick = { onSelect(format) },
-                    shape = SegmentedButtonDefaults.itemShape(
-                        index = index,
-                        count = OfflineMapPackFormat.entries.size,
-                    ),
-                    label = {
-                        Text(
-                            stringResource(
-                                R.string.settings_offline_maps_render_format_option,
-                                stringResource(format.settingsLabelRes),
-                                packCount,
-                            ),
-                        )
-                    },
-                )
-            }
+        SegmentedChoice(
+            options = OfflineMapPackFormat.entries,
+            selected = activeFormat,
+            onSelect = onSelect,
+            isEnabled = { format -> mapPacks.any { it.format == format } },
+        ) { format ->
+            stringResource(
+                R.string.settings_offline_maps_render_format_option,
+                format?.let { stringResource(it.settingsLabelRes) }.orEmpty(),
+                mapPacks.count { it.format == format },
+            )
         }
         Text(
             text = stringResource(R.string.settings_offline_maps_render_format_body),
@@ -1159,23 +1103,12 @@ internal fun ActivitySplitDistanceCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-            ) {
-                presets.forEachIndexed { index, presetMeters ->
-                    SegmentedButton(
-                        selected = selectedPreset == presetMeters,
-                        onClick = { onSelect(presetMeters) },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = presets.size,
-                        ),
-                        label = { Text(splitDistanceLabel(unitFormatter, presetMeters)) },
-                    )
-                }
-            }
+            SegmentedChoice(
+                options = presets,
+                selected = selectedPreset,
+                onSelect = onSelect,
+                modifier = Modifier.padding(top = Spacing.md),
+            ) { presetMeters -> splitDistanceLabel(unitFormatter, presetMeters) }
         }
     }
 }
@@ -1199,30 +1132,19 @@ internal fun UnitSystemCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-            ) {
-                UnitSystemPreference.entries.forEachIndexed { index, preference ->
-                    SegmentedButton(
-                        selected = selected == preference,
-                        onClick = { onSelect(preference) },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = UnitSystemPreference.entries.size,
-                        ),
-                        label = {
-                            Text(
-                                when (preference) {
-                                    UnitSystemPreference.SYSTEM -> stringResource(R.string.settings_unit_system)
-                                    UnitSystemPreference.METRIC -> stringResource(R.string.settings_unit_metric)
-                                    UnitSystemPreference.IMPERIAL -> stringResource(R.string.settings_unit_imperial)
-                                }
-                            )
-                        },
-                    )
-                }
+            SegmentedChoice(
+                options = UnitSystemPreference.entries,
+                selected = selected,
+                onSelect = onSelect,
+                modifier = Modifier.padding(top = Spacing.md),
+            ) { preference ->
+                stringResource(
+                    when (preference) {
+                        UnitSystemPreference.SYSTEM -> R.string.settings_unit_system
+                        UnitSystemPreference.METRIC -> R.string.settings_unit_metric
+                        UnitSystemPreference.IMPERIAL -> R.string.settings_unit_imperial
+                    },
+                )
             }
             if (selected == UnitSystemPreference.SYSTEM) {
                 Text(
@@ -1292,14 +1214,16 @@ private fun UnitOverrideRow(
         R.string.settings_unit_override_default,
         quantity.unitLabel(baseUnitSystem),
     )
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    // The picker takes the width it needs; when that leaves the name too little, it goes underneath.
+    FlowRow(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth(),
     ) {
         Text(
             text = stringResource(quantity.labelRes()),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.padding(end = Spacing.md),
         )
         Box {
             OpenVitalsOutlinedButton(onClick = { expanded = true }) {
