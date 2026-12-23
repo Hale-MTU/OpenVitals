@@ -3129,6 +3129,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Séries</string>
     <string name="workout_plan_step_set_rest_label">Descanso após cada série</string>
+    <string name="workout_plan_keep_last_rest_title">Manter o último descanso</string>
+    <string name="workout_plan_keep_last_rest_body">Ao iniciar o plano, o descanso após o último exercício também é contado antes de o plano ficar concluído.</string>
     <string name="workout_plan_step_weight_label">Peso (%1$s)</string>
     <string name="workout_plan_error_step_sets">As séries devem estar entre 1 e 99</string>
     <string name="workout_plan_error_step_set_rest">O descanso após cada série deve ser 0 ou mais, até 24 horas</string>
@@ -4427,12 +4429,12 @@
     <string name="workout_figure_sweat">Perda de suor</string>
     <string name="workout_export_with_route">%1$s · Com percurso GPS</string>
     <string name="workout_export_without_route">%1$s · Sem percurso GPS</string>
+    <string name="workout_export_hide_ends">Ocultar o início e o fim do percurso</string>
+    <string name="workout_export_hide_ends_body">Omite todos os pontos a menos de %1$d m do início e do fim do percurso. O ficheiro contém apenas o resto do treino.</string>
     <string name="workout_export_choose_folder">Escolher pasta</string>
     <string name="workout_bulk_export_title">Exportar arquivos de treinos</string>
     <string name="workout_bulk_export_body">Selecione treinos desta tela ou todo o histórico disponível. O formato define se os arquivos contêm dados de saúde, trajetos GPS ou ambos. Escolha a pasta de destino.</string>
     <string name="workout_bulk_export_all">Todo o histórico disponível de treinos</string>
     <string name="workout_bulk_export_zip">Salvar arquivos GPX em um ZIP</string>
     <string name="workout_bulk_export_result">Salvos: %1$d · Ignorados: %2$d · Falhas: %3$d</string>
-    <string name="workout_export_hide_ends">Ocultar o início e o fim do percurso</string>
-    <string name="workout_export_hide_ends_body">Omite todos os pontos a menos de %1$d m do início e do fim do percurso. O ficheiro contém apenas o resto do treino.</string>
 </resources>

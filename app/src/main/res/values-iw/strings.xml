@@ -430,6 +430,8 @@
     <string name="medical_repeat_note">כשיום הביקור הזה עובר, הביקור הבא מתוכנן עם אותה תזכורת.</string>
     <string name="workout_export_with_route">%1$s · כולל מסלול GPS</string>
     <string name="workout_export_without_route">%1$s · ללא מסלול GPS</string>
+    <string name="workout_export_hide_ends">הסתרת תחילת המסלול וסופו</string>
+    <string name="workout_export_hide_ends_body">משמיט כל נקודה בטווח %1$d מ׳ מתחילת המסלול ומסופו. הקובץ מכיל רק את שאר האימון.</string>
     <string name="workout_export_choose_folder">בחירת תיקייה</string>
     <string name="workout_bulk_export_title">ייצוא קובצי אימונים</string>
     <string name="workout_bulk_export_body">אפשר לבחור אימונים מתצוגה זו או את כל ההיסטוריה הזמינה. סוג הקובץ קובע אם ייכללו נתוני בריאות, מסלולי GPS או שניהם. יש לבחור תיקיית יעד.</string>
@@ -450,6 +452,6 @@
     <string name="settings_activity_recording_motion_pause_body">להליכות, ריצות ורכיבות חדשות עם GPS. ההקלטה תושהה בתום זמן חוסר הפעילות ותתחדש בעת תנועה. אימוני GPS אחרים, כמו טיולים רגליים, ואימונים עם יעד אינטרוולים סופרים במקום זאת זמן תנועה.</string>
     <string name="activity_entry_recording_motion_paused">הושהה אוטומטית</string>
     <string name="activity_entry_recording_stay_paused">להישאר בהשהיה</string>
-    <string name="workout_export_hide_ends">הסתרת תחילת המסלול וסופו</string>
-    <string name="workout_export_hide_ends_body">משמיט כל נקודה בטווח %1$d מ׳ מתחילת המסלול ומסופו. הקובץ מכיל רק את שאר האימון.</string>
+    <string name="workout_plan_keep_last_rest_title">שמירת המנוחה האחרונה</string>
+    <string name="workout_plan_keep_last_rest_body">כשמתחילים את התוכנית, גם המנוחה שאחרי התרגיל האחרון נספרת לאחור לפני שהתוכנית מסתיימת.</string>
 </resources>

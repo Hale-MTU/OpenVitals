@@ -747,6 +747,8 @@
     <string name="workout_plan_preview_minutes">%1$d мин</string>
     <string name="workout_plan_step_sets_label">Подходы</string>
     <string name="workout_plan_step_set_rest_label">Отдых после каждого подхода</string>
+    <string name="workout_plan_keep_last_rest_title">Сохранять последний отдых</string>
+    <string name="workout_plan_keep_last_rest_body">При запуске плана отсчитывается и отдых после последнего упражнения, и только потом план завершается.</string>
     <string name="workout_plan_step_weight_label">Вес (%1$s)</string>
     <string name="workout_plan_error_step_sets">Количество подходов должно быть от 1 до 99</string>
     <string name="workout_plan_error_step_set_rest">Отдых после каждого подхода должен составлять от 0 до 24 часов</string>
@@ -4482,12 +4484,12 @@
     <string name="workout_figure_sweat">Потеря пота</string>
     <string name="workout_export_with_route">%1$s · С маршрутом GPS</string>
     <string name="workout_export_without_route">%1$s · Без маршрута GPS</string>
+    <string name="workout_export_hide_ends">Скрыть начало и конец маршрута</string>
+    <string name="workout_export_hide_ends_body">Исключает все точки в радиусе %1$d м от начала и конца маршрута. Файл содержит только остальную часть тренировки.</string>
     <string name="workout_export_choose_folder">Выбрать папку</string>
     <string name="workout_bulk_export_title">Экспорт файлов тренировок</string>
     <string name="workout_bulk_export_body">Выберите тренировки из этого списка или всю доступную историю. Формат определяет, будут ли в файлах сведения о здоровье, маршруты GPS или и то и другое. Выберите папку для сохранения.</string>
     <string name="workout_bulk_export_all">Вся доступная история тренировок</string>
     <string name="workout_bulk_export_zip">Сохранить файлы GPX в ZIP</string>
     <string name="workout_bulk_export_result">Сохранено: %1$d · Пропущено: %2$d · Ошибок: %3$d</string>
-    <string name="workout_export_hide_ends">Скрыть начало и конец маршрута</string>
-    <string name="workout_export_hide_ends_body">Исключает все точки в радиусе %1$d м от начала и конца маршрута. Файл содержит только остальную часть тренировки.</string>
 </resources>

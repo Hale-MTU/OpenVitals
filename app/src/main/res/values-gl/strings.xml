@@ -736,6 +736,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Series</string>
     <string name="workout_plan_step_set_rest_label">Descanso tras cada serie</string>
+    <string name="workout_plan_keep_last_rest_title">Manter o último descanso</string>
+    <string name="workout_plan_keep_last_rest_body">Ao iniciar o plan, tamén se conta o descanso despois do último exercicio antes de dar o plan por completado.</string>
     <string name="workout_plan_step_weight_label">Peso (%1$s)</string>
     <string name="workout_plan_error_step_sets">As series deben estar entre 1 e 99</string>
     <string name="workout_plan_error_step_set_rest">O descanso tras cada serie debe ser 0 ou máis, ata 24 horas</string>
@@ -4458,12 +4460,12 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="workout_figure_sweat">Perda de suor</string>
     <string name="workout_export_with_route">%1$s · Con ruta GPS</string>
     <string name="workout_export_without_route">%1$s · Sen ruta GPS</string>
+    <string name="workout_export_hide_ends">Agochar o inicio e o final da ruta</string>
+    <string name="workout_export_hide_ends_body">Omite todos os puntos a menos de %1$d m do inicio e do final da ruta. O ficheiro só contén o resto do adestramento.</string>
     <string name="workout_export_choose_folder">Escoller cartafol</string>
     <string name="workout_bulk_export_title">Exportar ficheiros de adestramentos</string>
     <string name="workout_bulk_export_body">Selecciona adestramentos desta vista ou todo o historial dispoñible. O formato determina se os ficheiros inclúen datos de saúde, rutas GPS ou ambos. Escolle o cartafol de destino.</string>
     <string name="workout_bulk_export_all">Todo o historial de adestramentos dispoñible</string>
     <string name="workout_bulk_export_zip">Gardar os GPX nun ZIP</string>
     <string name="workout_bulk_export_result">Gardados: %1$d · Omitidos: %2$d · Fallidos: %3$d</string>
-    <string name="workout_export_hide_ends">Agochar o inicio e o final da ruta</string>
-    <string name="workout_export_hide_ends_body">Omite todos os puntos a menos de %1$d m do inicio e do final da ruta. O ficheiro só contén o resto do adestramento.</string>
 </resources>

@@ -98,6 +98,8 @@ data class WorkoutPlanFormInput(
     val startTimeText: String = "",
     val durationMinutesText: String = DefaultDurationMinutes.toString(),
     val blocks: List<WorkoutPlanBlockInput> = emptyList(),
+    /** A guided run counts down the rest after the last step too. Means nothing unless the plan [endsInRest]. */
+    val keepLastRest: Boolean = false,
 ) {
     companion object {
         const val DefaultDurationMinutes = 30L

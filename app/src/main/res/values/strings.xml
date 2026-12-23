@@ -774,6 +774,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Sets</string>
     <string name="workout_plan_step_set_rest_label">Rest after each set</string>
+    <string name="workout_plan_keep_last_rest_title">Keep the last rest</string>
+    <string name="workout_plan_keep_last_rest_body">When you start the plan, the rest after the last exercise counts down too, before the plan is complete.</string>
     <string name="workout_plan_step_weight_label">Weight (%1$s)</string>
     <string name="workout_plan_error_step_sets">Sets must be between 1 and 99</string>
     <string name="workout_plan_error_step_set_rest">Rest after each set must be 0 or more, up to 24 hours</string>
@@ -4448,12 +4450,12 @@
     <string name="workout_figure_sweat">Sweat loss</string>
     <string name="workout_export_with_route">%1$s · Includes GPS route</string>
     <string name="workout_export_without_route">%1$s · No GPS route</string>
+    <string name="workout_export_hide_ends">Hide the start and end of the route</string>
+    <string name="workout_export_hide_ends_body">Leaves out every point within %1$d m of where the route starts and ends. The file covers only the rest of the workout.</string>
     <string name="workout_export_choose_folder">Choose folder</string>
     <string name="workout_bulk_export_title">Export workout files</string>
     <string name="workout_bulk_export_body">Select workouts from this view or all available history. The selected format determines whether the files contain health data, GPS routes, or both. Files save to a folder you choose.</string>
     <string name="workout_bulk_export_all">All available workout history</string>
     <string name="workout_bulk_export_zip">Save GPX files in a ZIP</string>
     <string name="workout_bulk_export_result">Saved: %1$d · Skipped: %2$d · Failed: %3$d</string>
-    <string name="workout_export_hide_ends">Hide the start and end of the route</string>
-    <string name="workout_export_hide_ends_body">Leaves out every point within %1$d m of where the route starts and ends. The file covers only the rest of the workout.</string>
 </resources>

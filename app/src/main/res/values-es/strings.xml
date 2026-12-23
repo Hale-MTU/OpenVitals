@@ -3280,6 +3280,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Conjuntos</string>
     <string name="workout_plan_step_set_rest_label">Descansa después de cada serie</string>
+    <string name="workout_plan_keep_last_rest_title">Mantener el último descanso</string>
+    <string name="workout_plan_keep_last_rest_body">Al iniciar el plan, también se cuenta el descanso después del último ejercicio antes de dar el plan por completado.</string>
     <string name="workout_plan_step_weight_label">Peso (%1$s)</string>
     <string name="workout_plan_error_step_sets">Los conjuntos deben estar entre 1 y 99</string>
     <string name="settings_elevation_tile_import_action">Importar mosaico de elevación</string>
@@ -4433,12 +4435,12 @@
     <string name="workout_figure_sweat">Pérdida de sudor</string>
     <string name="workout_export_with_route">%1$s · Con ruta GPS</string>
     <string name="workout_export_without_route">%1$s · Sin ruta GPS</string>
+    <string name="workout_export_hide_ends">Ocultar el inicio y el final de la ruta</string>
+    <string name="workout_export_hide_ends_body">Omite todos los puntos a menos de %1$d m del inicio y del final de la ruta. El archivo contiene solo el resto del entrenamiento.</string>
     <string name="workout_export_choose_folder">Elegir carpeta</string>
     <string name="workout_bulk_export_title">Exportar archivos de entrenamientos</string>
     <string name="workout_bulk_export_body">Selecciona entrenamientos de esta vista o todo el historial disponible. El formato determina si los archivos contienen datos de salud, rutas GPS o ambos. Elige la carpeta de destino.</string>
     <string name="workout_bulk_export_all">Todo el historial disponible</string>
     <string name="workout_bulk_export_zip">Guardar los GPX en un ZIP</string>
     <string name="workout_bulk_export_result">Guardados: %1$d · Omitidos: %2$d · Fallidos: %3$d</string>
-    <string name="workout_export_hide_ends">Ocultar el inicio y el final de la ruta</string>
-    <string name="workout_export_hide_ends_body">Omite todos los puntos a menos de %1$d m del inicio y del final de la ruta. El archivo contiene solo el resto del entrenamiento.</string>
 </resources>

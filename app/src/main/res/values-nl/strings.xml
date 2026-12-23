@@ -764,6 +764,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Sets</string>
     <string name="workout_plan_step_set_rest_label">Rust na elke set</string>
+    <string name="workout_plan_keep_last_rest_title">Laatste rust behouden</string>
+    <string name="workout_plan_keep_last_rest_body">Als je het plan start, telt ook de rust na de laatste oefening af voordat het plan voltooid is.</string>
     <string name="workout_plan_step_weight_label">Gewicht (%1$s)</string>
     <string name="workout_plan_error_step_sets">Sets moeten tussen 1 en 99 liggen</string>
     <string name="workout_plan_error_step_set_rest">Rust na elke set moet 0 of meer zijn, tot maximaal 24 uur</string>
@@ -4384,12 +4386,12 @@
     <string name="workout_figure_sweat">Zweetverlies</string>
     <string name="workout_export_with_route">%1$s · Met GPS-route</string>
     <string name="workout_export_without_route">%1$s · Zonder GPS-route</string>
+    <string name="workout_export_hide_ends">Begin en einde van de route verbergen</string>
+    <string name="workout_export_hide_ends_body">Laat alle punten binnen %1$d m van het begin en het einde van de route weg. Het bestand bevat alleen de rest van de training.</string>
     <string name="workout_export_choose_folder">Map kiezen</string>
     <string name="workout_bulk_export_title">Trainingsbestanden exporteren</string>
     <string name="workout_bulk_export_body">Kies trainingen uit dit overzicht of je hele beschikbare geschiedenis. Afhankelijk van het formaat bevatten de bestanden gezondheidsgegevens, GPS-routes of beide. Kies een map om ze op te slaan.</string>
     <string name="workout_bulk_export_all">Alle beschikbare trainingen</string>
     <string name="workout_bulk_export_zip">GPX-bestanden opslaan als ZIP</string>
     <string name="workout_bulk_export_result">Opgeslagen: %1$d · Overgeslagen: %2$d · Mislukt: %3$d</string>
-    <string name="workout_export_hide_ends">Begin en einde van de route verbergen</string>
-    <string name="workout_export_hide_ends_body">Laat alle punten binnen %1$d m van het begin en het einde van de route weg. Het bestand bevat alleen de rest van de training.</string>
 </resources>

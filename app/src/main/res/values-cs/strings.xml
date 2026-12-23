@@ -3161,6 +3161,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Série</string>
     <string name="workout_plan_step_set_rest_label">Odpočinek po každé sérii</string>
+    <string name="workout_plan_keep_last_rest_title">Zachovat poslední odpočinek</string>
+    <string name="workout_plan_keep_last_rest_body">Když plán spustíte, odpočítá se i odpočinek po posledním cviku a teprve pak je plán dokončen.</string>
     <string name="workout_plan_step_weight_label">Váha (%1$s)</string>
     <string name="workout_plan_error_step_sets">Počet sérií musí být od 1 do 99</string>
     <string name="workout_plan_error_step_set_rest">Odpočinek po každé sérii musí být 0 nebo více, nejvýše 24 hodin</string>
@@ -4481,12 +4483,12 @@
     <string name="workout_figure_sweat">Ztráta potu</string>
     <string name="workout_export_with_route">%1$s · S trasou GPS</string>
     <string name="workout_export_without_route">%1$s · Bez trasy GPS</string>
+    <string name="workout_export_hide_ends">Skrýt začátek a konec trasy</string>
+    <string name="workout_export_hide_ends_body">Vynechá všechny body do %1$d m od začátku a konce trasy. Soubor obsahuje jen zbytek tréninku.</string>
     <string name="workout_export_choose_folder">Vybrat složku</string>
     <string name="workout_bulk_export_title">Exportovat soubory tréninků</string>
     <string name="workout_bulk_export_body">Vyberte tréninky z tohoto zobrazení nebo celou dostupnou historii. Formát určuje, zda soubory obsahují zdravotní údaje, trasy GPS nebo obojí. Zvolte složku pro uložení.</string>
     <string name="workout_bulk_export_all">Celá dostupná historie tréninků</string>
     <string name="workout_bulk_export_zip">Uložit soubory GPX do ZIP</string>
     <string name="workout_bulk_export_result">Uloženo: %1$d · Přeskočeno: %2$d · Selhalo: %3$d</string>
-    <string name="workout_export_hide_ends">Skrýt začátek a konec trasy</string>
-    <string name="workout_export_hide_ends_body">Vynechá všechny body do %1$d m od začátku a konce trasy. Soubor obsahuje jen zbytek tréninku.</string>
 </resources>

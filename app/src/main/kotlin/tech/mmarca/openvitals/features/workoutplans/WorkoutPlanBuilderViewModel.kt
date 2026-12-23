@@ -97,6 +97,7 @@ class WorkoutPlanBuilderViewModel(
     fun updateStartDate(text: String) = updateForm { copy(startDateText = text) }
     fun updateStartTime(text: String) = updateForm { copy(startTimeText = text) }
     fun updateDurationMinutes(text: String) = updateForm { copy(durationMinutesText = text) }
+    fun updateKeepLastRest(keep: Boolean) = updateForm { copy(keepLastRest = keep) }
 
     // Blocks.
 

@@ -186,7 +186,7 @@ data class ActivityRecordingState(
     val goalReachedAt: Instant? = null,
     val planTitle: String? = null,
     val planSteps: List<ActivityPlanRunStep> = emptyList(),
-    /** Index of the step in progress; == planSteps.size once every step is done. */
+    /** Index of the step in progress, or of the next one during a rest; == planSteps.size once every step is done. */
     val planStepIndex: Int = 0,
     val lastAccuracyMeters: Double? = null,
     val lastLocationTime: Instant? = null,
@@ -833,8 +833,8 @@ class ActivityRecordingController @Inject constructor(
         }
     }
 
-    private fun cuePlanComplete() {
-        playRestTimerBellIfEnabled()
+    private fun cuePlanComplete(withBell: Boolean) {
+        if (withBell) playRestTimerBellIfEnabled()
         vibrate(PlanStepCueVibrationMillis)
         if (preferencesRepository.activityRecordingPreferences().voiceAnnouncementsEnabled) {
             speakCue(context.getString(R.string.activity_recording_plan_cue_complete))
@@ -1284,22 +1284,6 @@ class ActivityRecordingController @Inject constructor(
         val completedCount = sets.sumOf { it.repetitions }
         val next = state.planSteps.getOrNull(nextIndex)
         when {
-            next == null -> {
-                // The last step has nothing to rest for.
-                updateAndPersist(
-                    state.copy(
-                        status = ActivityRecordingStatus.RECORDING,
-                        repetitionSets = sets.withLastRestSeconds(0L),
-                        repetitionCount = completedCount,
-                        currentSetRepetitionCount = 0L,
-                        currentSetStartedAt = null,
-                        restStartedAt = null,
-                        planStepIndex = state.planSteps.size,
-                        errorMessage = null,
-                    ),
-                )
-                cuePlanComplete()
-            }
             restAfter > 0L -> {
                 updateAndPersist(
                     state.copy(
@@ -1316,6 +1300,23 @@ class ActivityRecordingController @Inject constructor(
                     ),
                 )
                 cuePlanRest(restAfter, next, withBell = true)
+            }
+            next == null -> {
+                // Without a rest of its own to keep, the last step has nothing to rest for.
+                val keepsLastRest = state.planSteps.last().restSeconds > 0L
+                updateAndPersist(
+                    state.copy(
+                        status = ActivityRecordingStatus.RECORDING,
+                        repetitionSets = if (keepsLastRest) sets else sets.withLastRestSeconds(0L),
+                        repetitionCount = completedCount,
+                        currentSetRepetitionCount = 0L,
+                        currentSetStartedAt = null,
+                        restStartedAt = null,
+                        planStepIndex = state.planSteps.size,
+                        errorMessage = null,
+                    ),
+                )
+                cuePlanComplete(withBell = true)
             }
             else -> {
                 updateAndPersist(
@@ -1591,18 +1592,23 @@ class ActivityRecordingController @Inject constructor(
         val actualRestMillis = state.openRestMillis(now)
         val updatedSets = state.repetitionSets.withLastRestSeconds((actualRestMillis / 1_000L).coerceAtLeast(0L))
         val nextStep = state.currentPlanStep
+        // The rest after the last step: the plan ends with it.
+        val completesPlan = state.isPlanRun && nextStep == null
         val nextState = state.copy(
             status = ActivityRecordingStatus.RECORDING,
             repetitionSets = updatedSets,
             accumulatedRestMillis = state.accumulatedRestMillis + actualRestMillis,
             restStartedAt = null,
-            currentSetStartedAt = now,
+            currentSetStartedAt = now.takeUnless { completesPlan },
             // The next step's own rest.
             repetitionRestSeconds = nextStep?.restSeconds ?: state.repetitionRestSeconds,
             errorMessage = null,
         )
         updateAndPersist(nextState)
-        if (nextStep != null) cuePlanStep(nextStep, withBell = cueBell)
+        when {
+            nextStep != null -> cuePlanStep(nextStep, withBell = cueBell)
+            completesPlan -> cuePlanComplete(withBell = cueBell)
+        }
     }
 
     /** A timed step ends by itself. The deadline is checked against the state it was scheduled for. */

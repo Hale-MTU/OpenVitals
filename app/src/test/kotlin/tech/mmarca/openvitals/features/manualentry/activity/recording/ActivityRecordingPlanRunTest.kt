@@ -38,6 +38,7 @@ import tech.mmarca.openvitals.domain.model.PlannedExerciseData
 import tech.mmarca.openvitals.domain.model.PlannedExercisePerformanceTarget
 import tech.mmarca.openvitals.domain.model.PlannedExerciseStepData
 import tech.mmarca.openvitals.domain.model.restPlanStep
+import tech.mmarca.openvitals.domain.model.withLastRestKept
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardLayout
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
 import tech.mmarca.openvitals.features.manualentry.activity.DefaultActivityEntryTypes
@@ -358,5 +359,126 @@ class ActivityRecordingPlanRunTest {
         assertEquals(2, state.planStepIndex)
         assertTrue(state.repetitionSets.isEmpty())
         assertNotNull(state.planStepRemaining())
+    }
+
+    /** Two planks of 20 seconds, each followed by 10 seconds of rest, as the builder stores two sets. */
+    private fun intervals(keepLastRest: Boolean): PlannedExerciseData {
+        val plank = plan().blocks.last().steps.single().copy(completion = PlannedExerciseCompletion.DurationSeconds(20))
+        val block = PlannedExerciseBlockData(1, null, listOf(plank, restPlanStep(10), plank, restPlanStep(10)))
+        return plan().copy(blocks = listOf(block).withLastRestKept(keepLastRest))
+    }
+
+    private fun advanceSeconds(seconds: Long) {
+        mainDispatcherRule.testDispatcher.scheduler.advanceTimeBy(seconds * 1_000L)
+        mainDispatcherRule.testDispatcher.scheduler.runCurrent()
+    }
+
+    /** The recording as a new process finds it, with the rest in progress begun [seconds] ago. */
+    private fun restoredAfterResting(seconds: Long): ActivityRecordingController {
+        preferences.edit().putLong(KeyRestStartedAt, Instant.now().minusSeconds(seconds).toEpochMilli()).commit()
+        return controller()
+    }
+
+    @Test fun `a plan that does not keep its last rest ends with the last step`() {
+        val recorder = controller()
+        recorder.startPlanRecording(intervals(keepLastRest = false), calisthenics)
+        recorder.skipPlanStep()
+
+        advanceSeconds(21)
+
+        val done = recorder.state.value
+        assertTrue(done.isPlanComplete)
+        assertEquals(ActivityRecordingStatus.RECORDING, done.status)
+        assertEquals(0L, done.repetitionSets.single().restSeconds)
+    }
+
+    @Test fun `a kept last rest counts down before the plan is complete`() {
+        val recorder = controller()
+        recorder.startPlanRecording(intervals(keepLastRest = true), calisthenics)
+        recorder.skipPlanStep()
+
+        advanceSeconds(21)
+
+        val resting = recorder.state.value
+        assertEquals(ActivityRecordingStatus.RESTING, resting.status)
+        assertFalse(resting.isPlanComplete)
+        assertNull(resting.currentPlanStep)
+        assertEquals(10L, resting.repetitionRestSeconds)
+        assertNotNull(resting.restEndTime())
+
+        advanceSeconds(11)
+
+        val done = recorder.state.value
+        assertTrue(done.isPlanComplete)
+        assertEquals(ActivityRecordingStatus.RECORDING, done.status)
+        assertNull(done.restStartedAt)
+        assertNull(done.currentSetStartedAt)
+        assertEquals(1, done.repetitionSets.size)
+    }
+
+    @Test fun `a kept last rest that ran out while the process was dead completes the plan`() {
+        val first = controller()
+        first.startPlanRecording(intervals(keepLastRest = true), calisthenics)
+        first.skipPlanStep()
+        first.completeCurrentPlanStep()
+        assertFalse(first.state.value.isPlanComplete)
+
+        val restored = restoredAfterResting(seconds = 10)
+
+        assertTrue(restored.state.value.isPlanComplete)
+        assertEquals(10L, restored.finishRecording()!!.repetitionSets.single().restSeconds)
+    }
+
+    @Test fun `a kept last rest goes on after a process death, and finishing during it records the rest taken so far`() {
+        val first = controller()
+        first.startPlanRecording(intervals(keepLastRest = true), calisthenics)
+        first.skipPlanStep()
+        first.completeCurrentPlanStep()
+
+        val restored = restoredAfterResting(seconds = 4)
+        assertEquals(ActivityRecordingStatus.RESTING, restored.state.value.status)
+        assertFalse(restored.state.value.isPlanComplete)
+
+        assertEquals(4L, restored.finishRecording()!!.repetitionSets.single().restSeconds)
+    }
+
+    @Test fun `a kept last rest can be skipped, and back reopens the last step`() {
+        val recorder = controller()
+        recorder.startPlanRecording(intervals(keepLastRest = true), calisthenics)
+        recorder.skipPlanStep()
+        recorder.completeCurrentPlanStep()
+
+        recorder.undoPlanStep()
+        assertEquals(1, recorder.state.value.planStepIndex)
+        assertEquals(ActivityRecordingStatus.RECORDING, recorder.state.value.status)
+        assertTrue(recorder.state.value.repetitionSets.isEmpty())
+
+        recorder.completeCurrentPlanStep()
+        recorder.startNextRepetitionSet()
+        assertTrue(recorder.state.value.isPlanComplete)
+
+        recorder.undoPlanStep()
+        assertFalse(recorder.state.value.isPlanComplete)
+        assertEquals(1, recorder.state.value.planStepIndex)
+        assertNotNull(recorder.state.value.planStepRemaining())
+        recorder.finishRecording()
+    }
+
+    @Test fun `skipping the last step ends the plan, and keeps the rest before it only when the plan keeps its last`() {
+        fun restBeforeASkippedLastStep(keepLastRest: Boolean): Long {
+            val first = controller()
+            first.startPlanRecording(intervals(keepLastRest), calisthenics)
+            first.completeCurrentPlanStep()
+            val recorder = restoredAfterResting(seconds = 10)
+            assertEquals(1, recorder.state.value.planStepIndex)
+
+            recorder.skipPlanStep()
+
+            assertTrue(recorder.state.value.isPlanComplete)
+            return recorder.finishRecording()!!.repetitionSets.single().restSeconds
+        }
+
+        assertEquals(10L, restBeforeASkippedLastStep(keepLastRest = true))
+        assertEquals(0L, restBeforeASkippedLastStep(keepLastRest = false))
     }
 }

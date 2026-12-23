@@ -772,6 +772,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Serie</string>
     <string name="workout_plan_step_set_rest_label">Odpoczynek po każdej serii</string>
+    <string name="workout_plan_keep_last_rest_title">Zachowaj ostatni odpoczynek</string>
+    <string name="workout_plan_keep_last_rest_body">Po uruchomieniu planu odliczany jest także odpoczynek po ostatnim ćwiczeniu, zanim plan zostanie ukończony.</string>
     <string name="workout_plan_step_weight_label">Ciężar (%1$s)</string>
     <string name="workout_plan_error_step_sets">Liczba serii musi wynosić od 1 do 99</string>
     <string name="workout_plan_error_step_set_rest">Odpoczynek po każdej serii musi wynosić 0 lub więcej, maksymalnie 24 godziny</string>
@@ -4481,12 +4483,12 @@
     <string name="workout_figure_sweat">Utrata potu</string>
     <string name="workout_export_with_route">%1$s · Z trasą GPS</string>
     <string name="workout_export_without_route">%1$s · Bez trasy GPS</string>
+    <string name="workout_export_hide_ends">Ukryj początek i koniec trasy</string>
+    <string name="workout_export_hide_ends_body">Pomija wszystkie punkty w promieniu %1$d m od początku i końca trasy. Plik zawiera tylko pozostałą część treningu.</string>
     <string name="workout_export_choose_folder">Wybierz folder</string>
     <string name="workout_bulk_export_title">Eksportuj pliki treningów</string>
     <string name="workout_bulk_export_body">Wybierz treningi z tego widoku lub całą dostępną historię. Format określa, czy pliki zawierają dane zdrowotne, trasy GPS czy oba rodzaje danych. Wybierz folder docelowy.</string>
     <string name="workout_bulk_export_all">Cała dostępna historia treningów</string>
     <string name="workout_bulk_export_zip">Zapisz pliki GPX w ZIP</string>
     <string name="workout_bulk_export_result">Zapisano: %1$d · Pominięto: %2$d · Niepowodzenia: %3$d</string>
-    <string name="workout_export_hide_ends">Ukryj początek i koniec trasy</string>
-    <string name="workout_export_hide_ends_body">Pomija wszystkie punkty w promieniu %1$d m od początku i końca trasy. Plik zawiera tylko pozostałą część treningu.</string>
 </resources>

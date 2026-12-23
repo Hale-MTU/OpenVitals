@@ -9,6 +9,7 @@ import tech.mmarca.openvitals.domain.model.PlannedExerciseStepData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseWriteRequest
 import tech.mmarca.openvitals.domain.model.PlannedExercisePerformanceTarget
 import tech.mmarca.openvitals.domain.model.isRestStep
+import tech.mmarca.openvitals.domain.model.keepsLastRest
 import tech.mmarca.openvitals.domain.model.plannedWeightKg
 import tech.mmarca.openvitals.domain.model.restPlanStep
 import tech.mmarca.openvitals.features.manualentry.activity.ActivityEntryType
@@ -73,7 +74,8 @@ fun PlannedExerciseData.toRepetitionSetInputs(ownSegmentType: Int?): List<Activi
 /**
  * The plan as the live recording runs it: the same unroll, with absolute
  * segment types, labels and recognizers. [localizedTitle] matches a
- * localized step name to its recognizer.
+ * localized step name to its recognizer. The last step has a rest only when
+ * the plan keeps it.
  */
 fun PlannedExerciseData.toPlanRunSteps(
     localizedTitle: (type: ActivityEntryType) -> String? = { null },
@@ -117,6 +119,7 @@ fun PlannedExerciseData.toPlanRunSteps(
             else -> Unit
         }
     }
+    if (!keepsLastRest) steps.lastOrNull()?.let { steps[steps.lastIndex] = it.copy(restSeconds = 0L) }
     return steps.numberSets()
 }
 

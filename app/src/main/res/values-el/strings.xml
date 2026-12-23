@@ -805,6 +805,8 @@
     <string name="workout_plan_preview_minutes">%1$d λεπ.</string>
     <string name="workout_plan_step_sets_label">Σετ</string>
     <string name="workout_plan_step_set_rest_label">Διάλειμμα μετά από κάθε σετ</string>
+    <string name="workout_plan_keep_last_rest_title">Διατήρηση της τελευταίας ανάπαυσης</string>
+    <string name="workout_plan_keep_last_rest_body">Όταν ξεκινάτε το πρόγραμμα, μετράει αντίστροφα και η ανάπαυση μετά την τελευταία άσκηση, πριν ολοκληρωθεί το πρόγραμμα.</string>
     <string name="workout_plan_step_weight_label">Βάρος (%1$s)</string>
     <string name="workout_plan_error_step_sets">Τα σετ πρέπει να είναι από 1 έως 99</string>
     <string name="workout_plan_error_step_set_rest">Ο χρόνος ανάπαυσης μετά από κάθε σετ πρέπει να είναι τουλάχιστον 0 και έως 24 ώρες</string>
@@ -3661,12 +3663,12 @@
     <string name="workout_figure_sweat">Απώλεια ιδρώτα</string>
     <string name="workout_export_with_route">%1$s · Με διαδρομή GPS</string>
     <string name="workout_export_without_route">%1$s · Χωρίς διαδρομή GPS</string>
+    <string name="workout_export_hide_ends">Απόκρυψη της αρχής και του τέλους της διαδρομής</string>
+    <string name="workout_export_hide_ends_body">Παραλείπει κάθε σημείο σε απόσταση έως %1$d μ. από την αρχή και το τέλος της διαδρομής. Το αρχείο περιλαμβάνει μόνο την υπόλοιπη προπόνηση.</string>
     <string name="workout_export_choose_folder">Επιλογή φακέλου</string>
     <string name="workout_bulk_export_title">Εξαγωγή αρχείων προπόνησης</string>
     <string name="workout_bulk_export_body">Επιλέξτε προπονήσεις από αυτήν την προβολή ή όλο το διαθέσιμο ιστορικό. Η μορφή καθορίζει αν τα αρχεία περιέχουν δεδομένα υγείας, διαδρομές GPS ή και τα δύο. Επιλέξτε φάκελο αποθήκευσης.</string>
     <string name="workout_bulk_export_all">Όλο το διαθέσιμο ιστορικό προπονήσεων</string>
     <string name="workout_bulk_export_zip">Αποθήκευση αρχείων GPX σε ZIP</string>
     <string name="workout_bulk_export_result">Αποθηκεύτηκαν: %1$d · Παραλείφθηκαν: %2$d · Απέτυχαν: %3$d</string>
-    <string name="workout_export_hide_ends">Απόκρυψη της αρχής και του τέλους της διαδρομής</string>
-    <string name="workout_export_hide_ends_body">Παραλείπει κάθε σημείο σε απόσταση έως %1$d μ. από την αρχή και το τέλος της διαδρομής. Το αρχείο περιλαμβάνει μόνο την υπόλοιπη προπόνηση.</string>
 </resources>

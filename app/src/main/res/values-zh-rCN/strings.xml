@@ -3116,6 +3116,8 @@
     <string name="workout_plan_preview_minutes">%1$d 分钟</string>
     <string name="workout_plan_step_sets_label">组数</string>
     <string name="workout_plan_step_set_rest_label">每组后休息</string>
+    <string name="workout_plan_keep_last_rest_title">保留最后一次休息</string>
+    <string name="workout_plan_keep_last_rest_body">开始计划后，最后一个动作之后的休息也会倒计时，然后计划才算完成。</string>
     <string name="workout_plan_step_weight_label">重量 (%1$s)</string>
     <string name="workout_plan_error_step_sets">组数须在 1 到 99 之间</string>
     <string name="workout_plan_error_step_set_rest">每组后休息须为 0 或以上，最长 24 小时</string>
@@ -4374,12 +4376,12 @@
     <string name="workout_figure_sweat">出汗量</string>
     <string name="workout_export_with_route">%1$s · 包含 GPS 路线</string>
     <string name="workout_export_without_route">%1$s · 不含 GPS 路线</string>
+    <string name="workout_export_hide_ends">隐藏路线的起点和终点</string>
+    <string name="workout_export_hide_ends_body">去除距路线起点和终点 %1$d 米以内的所有点。文件只包含锻炼的其余部分。</string>
     <string name="workout_export_choose_folder">选择文件夹</string>
     <string name="workout_bulk_export_title">导出锻炼文件</string>
     <string name="workout_bulk_export_body">可选择此视图中的锻炼或全部可用历史记录。格式决定文件是否包含健康数据、GPS 路线或两者。请选择保存文件夹。</string>
     <string name="workout_bulk_export_all">全部可用锻炼历史记录</string>
     <string name="workout_bulk_export_zip">将 GPX 文件保存到 ZIP</string>
     <string name="workout_bulk_export_result">已保存：%1$d · 已跳过：%2$d · 失败：%3$d</string>
-    <string name="workout_export_hide_ends">隐藏路线的起点和终点</string>
-    <string name="workout_export_hide_ends_body">去除距路线起点和终点 %1$d 米以内的所有点。文件只包含锻炼的其余部分。</string>
 </resources>

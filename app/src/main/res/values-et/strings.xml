@@ -3105,6 +3105,8 @@
     <string name="workout_plan_preview_minutes">%1$d min</string>
     <string name="workout_plan_step_sets_label">Seeriad</string>
     <string name="workout_plan_step_set_rest_label">Puhkus pärast iga seeriat</string>
+    <string name="workout_plan_keep_last_rest_title">Säilita viimane puhkus</string>
+    <string name="workout_plan_keep_last_rest_body">Kui alustad plaani, loetakse maha ka puhkus pärast viimast harjutust, enne kui plaan on tehtud.</string>
     <string name="workout_plan_step_weight_label">Raskus (%1$s)</string>
     <string name="workout_plan_error_step_sets">Seeriaid peab olema 1 kuni 99</string>
     <string name="workout_plan_error_step_set_rest">Puhkus pärast iga seeriat peab olema 0 või rohkem, kuni 24 tundi</string>
@@ -4387,12 +4389,12 @@
     <string name="workout_figure_sweat">Higikadu</string>
     <string name="workout_export_with_route">%1$s · GPS-marsruudiga</string>
     <string name="workout_export_without_route">%1$s · GPS-marsruudita</string>
+    <string name="workout_export_hide_ends">Peida marsruudi algus ja lõpp</string>
+    <string name="workout_export_hide_ends_body">Jätab välja kõik punktid kuni %1$d m kaugusel marsruudi algusest ja lõpust. Fail sisaldab ainult ülejäänud treeningut.</string>
     <string name="workout_export_choose_folder">Vali kaust</string>
     <string name="workout_bulk_export_title">Ekspordi treeningufailid</string>
     <string name="workout_bulk_export_body">Vali treeningud sellest vaatest või kogu saadaval olev ajalugu. Vorming määrab, kas failid sisaldavad terviseandmeid, GPS-radu või mõlemat. Vali salvestuskaust.</string>
     <string name="workout_bulk_export_all">Kogu saadaval olev treeninguajalugu</string>
     <string name="workout_bulk_export_zip">Salvesta GPX-failid ZIP-i</string>
     <string name="workout_bulk_export_result">Salvestatud: %1$d · Vahele jäetud: %2$d · Nurjus: %3$d</string>
-    <string name="workout_export_hide_ends">Peida marsruudi algus ja lõpp</string>
-    <string name="workout_export_hide_ends_body">Jätab välja kõik punktid kuni %1$d m kaugusel marsruudi algusest ja lõpust. Fail sisaldab ainult ülejäänud treeningut.</string>
 </resources>

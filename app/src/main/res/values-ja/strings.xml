@@ -733,6 +733,8 @@
     <string name="workout_plan_preview_minutes">%1$d 分</string>
     <string name="workout_plan_step_sets_label">セット数</string>
     <string name="workout_plan_step_set_rest_label">各セット後の休憩</string>
+    <string name="workout_plan_keep_last_rest_title">最後の休憩を残す</string>
+    <string name="workout_plan_keep_last_rest_body">プランを開始すると、最後のエクササイズの後の休憩もカウントダウンされ、その後にプランが完了します。</string>
     <string name="workout_plan_step_weight_label">重量 (%1$s)</string>
     <string name="workout_plan_error_step_sets">セット数は 1 から 99 の間にしてください</string>
     <string name="workout_plan_error_step_set_rest">各セット後の休憩は 0 以上、24 時間以内にしてください</string>
@@ -4441,12 +4443,12 @@
     <string name="workout_figure_sweat">発汗量</string>
     <string name="workout_export_with_route">%1$s · GPS ルートあり</string>
     <string name="workout_export_without_route">%1$s · GPS ルートなし</string>
+    <string name="workout_export_hide_ends">ルートの始点と終点を隠す</string>
+    <string name="workout_export_hide_ends_body">ルートの始点と終点から %1$d m 以内の地点をすべて除きます。ファイルにはワークアウトの残りの部分だけが含まれます。</string>
     <string name="workout_export_choose_folder">フォルダを選択</string>
     <string name="workout_bulk_export_title">ワークアウトファイルをエクスポート</string>
     <string name="workout_bulk_export_body">この画面のワークアウト、または利用可能な履歴すべてを選択します。形式によって健康データ、GPS ルート、またはその両方が含まれます。保存先フォルダを選択してください。</string>
     <string name="workout_bulk_export_all">利用可能なワークアウト履歴すべて</string>
     <string name="workout_bulk_export_zip">GPX ファイルを ZIP に保存</string>
     <string name="workout_bulk_export_result">保存: %1$d · スキップ: %2$d · 失敗: %3$d</string>
-    <string name="workout_export_hide_ends">ルートの始点と終点を隠す</string>
-    <string name="workout_export_hide_ends_body">ルートの始点と終点から %1$d m 以内の地点をすべて除きます。ファイルにはワークアウトの残りの部分だけが含まれます。</string>
 </resources>
