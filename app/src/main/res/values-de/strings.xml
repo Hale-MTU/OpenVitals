@@ -1677,6 +1677,10 @@
     <string name="settings_activity_recording_keep_screen_on_body">Hält den Bildschirm wach, solange eine Aktivitätsaufzeichnung aktiv ist.</string>
     <string name="settings_activity_recording_auto_idle_title">Automatischer Leerlauf</string>
     <string name="settings_activity_recording_auto_idle_body">Hält die Bewegungszeit an, wenn du länger als die gewählte Zeit stehst.</string>
+    <string name="settings_activity_recording_motion_pause_title">Automatisch pausieren und fortsetzen</string>
+    <string name="settings_activity_recording_motion_pause_body">Für neue Geh-, Lauf- und Radaktivitäten mit GPS. Pausiert die Aufzeichnung nach der Wartezeit bei Stillstand und setzt sie bei Bewegung fort. Andere GPS-Aktivitäten wie Wandern und Aktivitäten mit Intervallziel zählen stattdessen die Zeit in Bewegung.</string>
+    <string name="activity_entry_recording_motion_paused">Automatisch pausiert</string>
+    <string name="activity_entry_recording_stay_paused">Pausiert lassen</string>
     <string name="settings_activity_recording_idle_timeout_title">Leerlaufzeit</string>
     <string name="settings_activity_recording_accuracy_title">Erforderliche GPS-Genauigkeit</string>
     <string name="settings_activity_recording_route_gap_title">Neues Segment nach Lücke</string>

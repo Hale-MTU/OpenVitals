@@ -18,6 +18,7 @@ import org.junit.Test
 import tech.mmarca.healthcalculations.preferences.CaffeinePreferences
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
+import tech.mmarca.openvitals.domain.preferences.AutoIdleMode
 import tech.mmarca.openvitals.testing.string
 import tech.mmarca.openvitals.ui.theme.OpenVitalsTheme
 
@@ -65,12 +66,26 @@ class ActivityRecordingAndCaffeineCardsTest {
     }
 
     @Test
+    fun activityRecordingCard_autoPauseIsAnAutoIdleChoice() {
+        var changed: ActivityRecordingPreferences? = null
+        setCard {
+            ActivityRecordingPreferencesCard(
+                preferences = ActivityRecordingPreferences(),
+                onChange = { changed = it },
+            )
+        }
+        composeRule.onNodeWithText(string(R.string.activity_entry_recording_moving_time)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.settings_activity_recording_motion_pause_title)).performClick()
+        composeRule.runOnIdle { assertEquals(AutoIdleMode.PAUSE_RECORDING, changed?.autoIdleMode) }
+    }
+
+    @Test
     fun activityRecordingCard_idleTimeoutIsDeadWhileAutoIdleIsOff() {
         // With auto-idle off the timeout must read as unavailable, and tapping it must not rewrite the stored value.
         var changed: ActivityRecordingPreferences? = null
         setCard {
             ActivityRecordingPreferencesCard(
-                preferences = ActivityRecordingPreferences(autoIdleEnabled = false),
+                preferences = ActivityRecordingPreferences(autoIdleMode = AutoIdleMode.OFF),
                 onChange = { changed = it },
             )
         }
