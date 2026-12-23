@@ -3078,6 +3078,9 @@
     <string name="settings_offline_maps_import_background">Η εισαγωγή συνεχίζεται στο παρασκήνιο ενώ χρησιμοποιείτε άλλες εφαρμογές.</string>
     <string name="settings_offline_maps_import_result">Εισήχθη %1$s (%2$s).</string>
     <string name="settings_offline_maps_import_error">Η εισαγωγή του χάρτη απέτυχε: %1$s</string>
+    <string name="settings_offline_maps_original_body">Το αρχείο που επιλέξατε είναι ακόμη σε αυτό το τηλέφωνο. Το OpenVitals έχει δικό του αντίγραφο και δεν το χρειάζεται.</string>
+    <string name="settings_offline_maps_original_delete">Διαγραφή του αρχικού αρχείου</string>
+    <string name="settings_offline_maps_original_failed">Δεν ήταν δυνατή η διαγραφή του αρχικού αρχείου.</string>
     <string name="settings_offline_maps_import_notification_channel">Εισαγωγές χαρτών εκτός σύνδεσης</string>
     <string name="settings_offline_maps_import_notification_title">Εισαγωγή χάρτη εκτός σύνδεσης</string>
     <string name="settings_offline_maps_import_notification_text">%1$s.</string>

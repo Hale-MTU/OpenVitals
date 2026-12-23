@@ -68,6 +68,8 @@ Recommended Mapsforge workflow:
 6. Import the `.map` or `.maps` file.
 7. Choose Mapsforge as the render format if PMTiles packs are also imported.
 
+After either import, tap **Delete the original file** to free the space of the file you picked. OpenVitals keeps its own copy.
+
 ## Choose Which Format To Render
 
 If only one format has imported packs, OpenVitals uses that format automatically.

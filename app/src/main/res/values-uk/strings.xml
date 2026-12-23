@@ -2830,6 +2830,9 @@
     <string name="settings_offline_maps_import_background">Імпорт продовжується у фоні, поки ви не у застосунку.</string>
     <string name="settings_offline_maps_import_result">Імпортовано %1$s (%2$s).</string>
     <string name="settings_offline_maps_import_error">Не вдалося імпортувати карту: %1$s</string>
+    <string name="settings_offline_maps_original_body">Вибраний файл досі на цьому телефоні. OpenVitals має власну копію, і він йому не потрібен.</string>
+    <string name="settings_offline_maps_original_delete">Видалити початковий файл</string>
+    <string name="settings_offline_maps_original_failed">Не вдалося видалити початковий файл.</string>
     <string name="settings_offline_maps_import_notification_channel">Імпорти офлайн-карт</string>
     <string name="settings_offline_maps_import_notification_title">Імпорт офлайн-карти</string>
     <string name="settings_offline_maps_import_notification_text">%1$s.</string>

@@ -2818,6 +2818,9 @@
     <string name="settings_offline_maps_import_background">Import trwa w tle, gdy opuścisz aplikację.</string>
     <string name="settings_offline_maps_import_result">Zaimportowano %1$s (%2$s).</string>
     <string name="settings_offline_maps_import_error">Import mapy nie powiódł się: %1$s</string>
+    <string name="settings_offline_maps_original_body">Wybrany plik nadal jest na tym telefonie. OpenVitals ma własną kopię i go nie potrzebuje.</string>
+    <string name="settings_offline_maps_original_delete">Usuń oryginalny plik</string>
+    <string name="settings_offline_maps_original_failed">Nie udało się usunąć oryginalnego pliku.</string>
     <string name="settings_offline_maps_import_notification_channel">Importy map offline</string>
     <string name="settings_offline_maps_import_notification_title">Importowanie mapy offline</string>
     <string name="settings_offline_maps_import_notification_text">%1$s.</string>

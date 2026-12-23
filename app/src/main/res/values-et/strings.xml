@@ -1833,6 +1833,9 @@
     <string name="settings_offline_maps_import_background">Import jätkub taustal, kui lahkud rakendusest.</string>
     <string name="settings_offline_maps_import_result">Imporditud %1$s (%2$s).</string>
     <string name="settings_offline_maps_import_error">Kaardi import ebaõnnestus: %1$s</string>
+    <string name="settings_offline_maps_original_body">Valitud fail on endiselt selles telefonis. OpenVitalsil on oma koopia ja ta ei vaja seda.</string>
+    <string name="settings_offline_maps_original_delete">Kustuta algne fail</string>
+    <string name="settings_offline_maps_original_failed">Algset faili ei saanud kustutada.</string>
     <string name="settings_offline_maps_import_notification_channel">Võrguühenduseta kaartide impordid</string>
     <string name="settings_offline_maps_import_notification_title">Võrguühenduseta kaardi importimine</string>
     <string name="settings_offline_maps_import_notification_text">%1$s.</string>

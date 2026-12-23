@@ -2450,6 +2450,9 @@
     <string name="settings_offline_maps_import_background">Import pokračuje na pozadí, i když aplikaci opustíte.</string>
     <string name="settings_offline_maps_import_result">Naimportováno %1$s (%2$s).</string>
     <string name="settings_offline_maps_import_error">Import mapy selhal: %1$s</string>
+    <string name="settings_offline_maps_original_body">Vybraný soubor je stále v tomto telefonu. OpenVitals má vlastní kopii a nepotřebuje ho.</string>
+    <string name="settings_offline_maps_original_delete">Smazat původní soubor</string>
+    <string name="settings_offline_maps_original_failed">Původní soubor nelze smazat.</string>
     <string name="settings_offline_maps_import_notification_channel">Importy offline map</string>
     <string name="settings_offline_maps_import_notification_title">Importuje se offline mapa</string>
     <string name="settings_offline_maps_import_notification_text">%1$s.</string>

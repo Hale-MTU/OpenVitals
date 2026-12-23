@@ -2772,6 +2772,9 @@
     <string name="settings_offline_maps_import_background">Tuonti jatkuu taustalla, kun poistut sovelluksesta.</string>
     <string name="settings_offline_maps_import_result">Tuotu %1$s (%2$s).</string>
     <string name="settings_offline_maps_import_error">Kartan tuonti epäonnistui: %1$s</string>
+    <string name="settings_offline_maps_original_body">Valitsemasi tiedosto on yhä tässä puhelimessa. OpenVitalsilla on oma kopio, eikä se tarvitse sitä.</string>
+    <string name="settings_offline_maps_original_delete">Poista alkuperäinen tiedosto</string>
+    <string name="settings_offline_maps_original_failed">Alkuperäistä tiedostoa ei voitu poistaa.</string>
     <string name="settings_offline_maps_import_notification_channel">Offline-karttojen tuonnit</string>
     <string name="settings_offline_maps_import_notification_title">Tuodaan offline-karttaa</string>
     <string name="settings_offline_maps_import_notification_text">%1$s.</string>

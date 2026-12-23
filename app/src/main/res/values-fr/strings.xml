@@ -2435,6 +2435,9 @@
     <string name="settings_offline_maps_import_background">L\'import se poursuit en arrière-plan lorsque vous quittez l\'application.</string>
     <string name="settings_offline_maps_import_result">%1$s importé (%2$s).</string>
     <string name="settings_offline_maps_import_error">L\'import de la carte a échoué : %1$s</string>
+    <string name="settings_offline_maps_original_body">Le fichier choisi est toujours sur ce téléphone. OpenVitals a sa propre copie et n’en a plus besoin.</string>
+    <string name="settings_offline_maps_original_delete">Supprimer le fichier d’origine</string>
+    <string name="settings_offline_maps_original_failed">Impossible de supprimer le fichier d’origine.</string>
     <string name="settings_offline_maps_import_notification_channel">Imports de cartes hors ligne</string>
     <string name="settings_offline_maps_import_notification_title">Import d\'une carte hors ligne</string>
     <string name="settings_offline_maps_import_notification_text">%1$s.</string>

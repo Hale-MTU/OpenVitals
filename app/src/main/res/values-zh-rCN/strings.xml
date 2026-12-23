@@ -2408,6 +2408,9 @@
     <string name="settings_offline_maps_import_background">离开应用后导入在后台继续进行。</string>
     <string name="settings_offline_maps_import_result">已导入 %1$s（%2$s）。</string>
     <string name="settings_offline_maps_import_error">地图导入失败：%1$s</string>
+    <string name="settings_offline_maps_original_body">您选择的文件仍在此手机上。OpenVitals 有自己的副本，不再需要它。</string>
+    <string name="settings_offline_maps_original_delete">删除原文件</string>
+    <string name="settings_offline_maps_original_failed">无法删除原文件。</string>
     <string name="settings_offline_maps_import_notification_channel">离线地图导入</string>
     <string name="settings_offline_maps_import_notification_title">正在导入离线地图</string>
     <string name="settings_offline_maps_import_notification_text">%1$s。</string>

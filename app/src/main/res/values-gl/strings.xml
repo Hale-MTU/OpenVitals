@@ -2760,6 +2760,9 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="settings_offline_maps_import_background">A importación continúa en segundo plano mentres saes da app.</string>
     <string name="settings_offline_maps_import_result">Importado %1$s (%2$s).</string>
     <string name="settings_offline_maps_import_error">Fallou a importación do mapa: %1$s</string>
+    <string name="settings_offline_maps_original_body">O ficheiro que escolliches segue neste teléfono. OpenVitals ten a súa propia copia e non o necesita.</string>
+    <string name="settings_offline_maps_original_delete">Eliminar o ficheiro orixinal</string>
+    <string name="settings_offline_maps_original_failed">Non se puido eliminar o ficheiro orixinal.</string>
     <string name="settings_offline_maps_import_notification_channel">Importacións de mapas sen conexión</string>
     <string name="settings_offline_maps_import_notification_title">Importando mapa sen conexión</string>
     <string name="settings_offline_maps_import_notification_text">%1$s.</string>

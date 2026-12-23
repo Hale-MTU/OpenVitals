@@ -2746,6 +2746,9 @@
     <string name="settings_offline_maps_import_background">アプリを離れてもインポートはバックグラウンドで続きます。</string>
     <string name="settings_offline_maps_import_result">%1$s (%2$s) をインポートしました。</string>
     <string name="settings_offline_maps_import_error">地図のインポートに失敗しました: %1$s</string>
+    <string name="settings_offline_maps_original_body">選んだファイルはまだこのスマートフォンにあります。OpenVitals には専用のコピーがあるため、元のファイルは不要です。</string>
+    <string name="settings_offline_maps_original_delete">元のファイルを削除</string>
+    <string name="settings_offline_maps_original_failed">元のファイルを削除できませんでした。</string>
     <string name="settings_offline_maps_import_notification_channel">オフライン地図のインポート</string>
     <string name="settings_offline_maps_import_notification_title">オフライン地図をインポート中</string>
     <string name="settings_offline_maps_import_notification_text">%1$s。</string>
