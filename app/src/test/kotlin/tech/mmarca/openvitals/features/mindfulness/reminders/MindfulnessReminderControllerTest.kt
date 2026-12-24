@@ -8,8 +8,9 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -167,12 +168,13 @@ class MindfulnessReminderControllerTest {
         )
 
     private fun mindfulnessSession(durationMinutes: Long): MindfulnessSession {
-        val end = Instant.now()
+        // From the start of today: one that ended now would begin yesterday just after midnight.
+        val start = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()
         return MindfulnessSession(
             id = durationMinutes.toString(),
             title = null,
-            startTime = end.minusSeconds(durationMinutes * 60),
-            endTime = end,
+            startTime = start,
+            endTime = start.plusSeconds(durationMinutes * 60),
             durationMs = durationMinutes * 60_000,
             source = "test",
         )
