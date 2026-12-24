@@ -1629,6 +1629,41 @@ class ActivityEntryViewModelTest {
         assertNull(vm.uiState.value.detailError)
     }
 
+    @Test fun `an edit stays on its workout while a recording runs`() = runTest {
+        val start = Instant.parse("2026-05-26T08:30:00Z")
+        val workout = ExerciseData(
+            id = "activity-id",
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+            startTime = start,
+            endTime = start.plusSeconds(45 * 60),
+            durationMs = 45 * 60 * 1000,
+            source = "tech.mmarca.openvitals",
+            title = "Morning run",
+            isOwnEntry = true,
+        )
+        val recording = MutableStateFlow(
+            ActivityRecordingState(status = ActivityRecordingStatus.RECORDING, startTime = start.plusSeconds(86_400)),
+        )
+        val vm = ActivityEntryViewModel(
+            repository = activityRepo(canWrite = true, workout = workout),
+            activityRecorder = recorderMock(state = recording),
+            clock = Clock.fixed(start.plusSeconds(86_460), ZoneId.of("UTC")),
+            editActivityId = "activity-id",
+        )
+        vm.loadEditEntry(ActivityEntryUnits.uniform(UnitSystem.METRIC))
+        advanceUntilIdle()
+
+        // The next fix, with the form already filled.
+        recording.value = recording.value.copy(distanceMeters = 10.0)
+        advanceUntilIdle()
+
+        val state = vm.uiState.value
+        assertEquals(ActivityEntryMode.MANUAL, state.mode)
+        assertEquals("Morning run", state.titleText)
+        assertEquals("2026-05-26", state.startDateText)
+        assertEquals("45", state.durationMinutesText)
+    }
+
     @Test fun `an edit prefill that cannot be read reports the failure`() = runTest {
         val repo = activityRepo(
             canWrite = true,
