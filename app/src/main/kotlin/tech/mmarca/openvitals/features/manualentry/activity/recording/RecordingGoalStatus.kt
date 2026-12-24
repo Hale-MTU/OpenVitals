@@ -42,7 +42,7 @@ internal fun RecordingGoalStatus(state: ActivityRecordingState, now: Instant, mo
             )
         }
         if (goal is PaceRange) {
-            val label = goal.band(state, now)?.let { stringResource(it.label) }
+            val label = goal.band(state)?.let { stringResource(it.label) }
             Text(listOfNotNull(goal.rangeLabel(), label).joinToString(" · "), style = MaterialTheme.typography.titleMedium)
         }
         val reached = state.goalReached(now)

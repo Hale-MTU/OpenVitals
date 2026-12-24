@@ -51,7 +51,6 @@ class PaceRangeTest {
             { it.copy(gpsStatus = ActivityGpsStatus.POOR_ACCURACY) },
             { it.copy(routeBreakIndexes = listOf(1)) },
             { it.copy(currentSpeedMetersPerSecond = Double.NaN) },
-            { it.copy(lastLocationTime = at(0)) },
         )) {
             val cues = Cues()
             for (second in 1L..60L) {
@@ -68,21 +67,42 @@ class PaceRangeTest {
         for (second in 1L..100L) cues.tick(second, state(second, 50.0 / 24, leg = 24))
         assertEquals(1, cues.given.size)
         assertEquals(RecordingGoalCue.PACE_SLOW, cues.given.single().second)
-        assertEquals(PaceBand.SLOW, range.band(state(47, 50.0 / 24, leg = 24), at(47)))
+        assertEquals(PaceBand.SLOW, range.band(state(47, 50.0 / 24, leg = 24)))
     }
 
-    @Test fun `a pace is not kept while the runner stands, nor without a fix`() {
+    @Test fun `a pace is not kept while the runner stands`() {
         val moving = state(6, 3.0)
-        assertEquals(PaceBand.INSIDE, range.band(moving.copy(lastLocationTime = at(16)), at(16)))
-        assertNull(range.band(moving.copy(lastLocationTime = at(17)), at(17)))
-        assertEquals(PaceBand.INSIDE, range.band(moving, at(11)))
-        assertNull(range.band(moving, at(12)))
+        assertEquals(PaceBand.INSIDE, range.band(moving.copy(lastLocationTime = at(16))))
+        assertNull(range.band(moving.copy(lastLocationTime = at(17))))
+        assertNull(range.band(moving.copy(lastLocationTime = null)))
     }
 
-    @Test fun `a phone clock a little behind GPS time does not start the count again`() {
+    @Test fun `a gap between fixes starts the count again, and so does the leg across an interruption`() {
+        val gap = Cues()
+        for (second in (1L..6L) + (13L..40L)) gap.tick(second, state(second, if (second <= 6) 3.0 else 4.0))
+        assertEquals(listOf(23L to RecordingGoalCue.PACE_FAST), gap.given)
+
+        val weak = Cues()
+        for (second in 1L..30L) {
+            val running = state(second, 4.0, leg = 4)
+            weak.tick(second, if (second == 10L) running.copy(gpsStatus = ActivityGpsStatus.POOR_ACCURACY) else running)
+        }
+        // The leg from 8 to 12 does not count: 12 is where the ten seconds begin.
+        assertEquals(listOf(24L to RecordingGoalCue.PACE_FAST), weak.given)
+    }
+
+    @Test fun `crossing the range allows the same cue again`() {
         val cues = Cues()
-        for (second in 1L..40L) cues.tick(second, state(second, 4.0), at(second).minusMillis(200))
-        assertEquals(listOf(10L to RecordingGoalCue.PACE_FAST), cues.given)
+        for (second in 1L..40L) cues.tick(second, state(second, if (second in 15L..16L) 2.0 else 4.0))
+        assertEquals(listOf(10L to RecordingGoalCue.PACE_FAST, 26L to RecordingGoalCue.PACE_FAST), cues.given)
+    }
+
+    @Test fun `the phone's clock may be ahead of GPS time or behind it`() {
+        for (offsetMillis in listOf(-4_000L, -200L, 6_000L)) {
+            val cues = Cues()
+            for (second in 1L..40L) cues.tick(second, state(second, 4.0), at(second).plusMillis(offsetMillis))
+            assertEquals(listOf(10L to RecordingGoalCue.PACE_FAST), cues.given)
+        }
     }
 
     @Test fun `the bounds never cross and keep their unit`() {
@@ -95,6 +115,6 @@ class PaceRangeTest {
         assertEquals(goal, kind.stepped(goal, 1, -1))
         assertEquals(goal, RecordingGoal.fromId(goal.id))
         assertEquals("7:55–8:00 min/mi", goal.rangeLabel())
-        assertEquals(PaceBand.INSIDE, goal.band(state(1, MetersPerMile / 480.0), at(1)))
+        assertEquals(PaceBand.INSIDE, goal.band(state(1, MetersPerMile / 480.0)))
     }
 }

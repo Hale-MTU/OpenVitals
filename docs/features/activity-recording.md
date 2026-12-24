@@ -104,9 +104,10 @@ The setup screen offers a goal before a start, outside a plan run, a recovery te
 For GPS workouts, **Pace range** sets a fastest and a slowest pace, in minutes
 per kilometer or mile. Ten seconds outside the range give one vibration and,
 with voice announcements on, a spoken "Slow down" or "Speed up". The next comes
-only once the pace was back in the range. A pause, weak GPS or 5 seconds without
-a fix start the ten seconds again. The pace is that of the last two route points,
-so with a wide recording interval a cue comes with the next point. This goal is
+only once the pace was back in the range or crossed it. A pause, weak GPS or more
+than 5 seconds without a fix start the ten seconds again. The pace is that of the
+last two route points, so with a wide recording interval a cue comes one or two
+points later, and points more than a minute apart give no pace. This goal is
 the phone's alone: OpenWatch has no such kind.
 
 While recording, the screen shows how much of the goal is done, an interval's phase and the time left in it, and a pace goal's lead on its plan or its lag. `RecordingGoalCoach` looks at the goal once a second: a vibration and, with voice announcements on, a spoken cue when the goal is met; two pulses as a hard part begins and one long one as an easy part does; three short pulses or one long one after 15 seconds above or below the zone, once until the heart rate is back inside. Intervals run on elapsed time less the user's own pauses, so an easy part goes on while the runner stands, which auto-idle would not count. A distance in a time is met only if the distance came within the time. The energy so far is worked out as the saved workout's estimate is (`estimateWorkoutEnergy` with the time-weighted mean of the heart rate the sensors recorded, the distance and the profile) and kept with the recording, as is the moment the goal was met, so a recording restored after the process died keeps both.
