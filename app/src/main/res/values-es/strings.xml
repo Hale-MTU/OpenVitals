@@ -4479,6 +4479,12 @@
     <string name="recording_goal_time">Tiempo</string>
     <string name="recording_goal_kind_zone">Zona</string>
     <string name="recording_goal_kind_pace">Ritmo</string>
+    <string name="pace_range">Rango de ritmo</string>
+    <string name="pace_fast_limit">Ritmo más rápido</string>
+    <string name="pace_slow_limit">Ritmo más lento</string>
+    <string name="pace_slow_down">Baja el ritmo</string>
+    <string name="pace_speed_up">Aumenta el ritmo</string>
+    <string name="pace_in_range">Dentro del rango</string>
     <string name="recording_goal_kind_interval">Intervalos</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>

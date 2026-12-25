@@ -4446,6 +4446,12 @@
     <string name="recording_goal_time">時間</string>
     <string name="recording_goal_kind_zone">ゾーン</string>
     <string name="recording_goal_kind_pace">ペース</string>
+    <string name="pace_range">ペース範囲</string>
+    <string name="pace_fast_limit">最速ペース</string>
+    <string name="pace_slow_limit">最遅ペース</string>
+    <string name="pace_slow_down">ペースを落とす</string>
+    <string name="pace_speed_up">ペースを上げる</string>
+    <string name="pace_in_range">範囲内</string>
     <string name="recording_goal_kind_interval">インターバル</string>
     <string name="recording_goal_minutes">%1$d 分</string>
     <string name="recording_goal_km">%1$d km</string>

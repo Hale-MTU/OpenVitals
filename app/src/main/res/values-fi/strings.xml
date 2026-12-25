@@ -4412,6 +4412,12 @@
     <string name="recording_goal_time">Aika</string>
     <string name="recording_goal_kind_zone">Alue</string>
     <string name="recording_goal_kind_pace">Tahti</string>
+    <string name="pace_range">Vauhtialue</string>
+    <string name="pace_fast_limit">Nopein vauhti</string>
+    <string name="pace_slow_limit">Hitain vauhti</string>
+    <string name="pace_slow_down">Hidasta</string>
+    <string name="pace_speed_up">Kiihdytä</string>
+    <string name="pace_in_range">Alueella</string>
     <string name="recording_goal_kind_interval">Intervallit</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>

@@ -4473,6 +4473,12 @@
     <string name="recording_goal_time">Time</string>
     <string name="recording_goal_kind_zone">Zone</string>
     <string name="recording_goal_kind_pace">Pace</string>
+    <string name="pace_range">Pace range</string>
+    <string name="pace_fast_limit">Fastest pace</string>
+    <string name="pace_slow_limit">Slowest pace</string>
+    <string name="pace_slow_down">Slow down</string>
+    <string name="pace_speed_up">Speed up</string>
+    <string name="pace_in_range">In range</string>
     <string name="recording_goal_kind_interval">Intervals</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>

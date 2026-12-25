@@ -25,6 +25,12 @@ internal enum class RecordingGoalCue(val pattern: LongArray) {
 
     /** The heart rate has stayed below the zone: one long pulse. */
     ZONE_LOW(longArrayOf(0, 400)),
+
+    /** The pace has stayed faster than the range: three pulses. */
+    PACE_FAST(longArrayOf(0, 100, 100, 100, 100, 100)),
+
+    /** The pace has stayed slower than the range: one long pulse. */
+    PACE_SLOW(longArrayOf(0, 550)),
 }
 
 /**
@@ -41,18 +47,22 @@ internal class RecordingGoalCoach(
     private val cue: (RecordingGoalCue) -> Unit,
 ) {
     private var lastIntervalWork: Boolean? = null
+    private val pace = PaceRangeCues()
     private var zoneOutsideSince: Instant? = null
     private var zoneNudged = false
 
     /** A new recording starts from nothing. */
     fun reset() {
         lastIntervalWork = null
+        pace.reset()
         zoneOutsideSince = null
         zoneNudged = false
     }
 
     fun tick(state: ActivityRecordingState, now: Instant) {
         val goal = RecordingGoal.fromId(state.goal) ?: return
+        // Also while paused: the ten seconds start again after it.
+        if (goal is PaceRange) pace.observe(goal, state)?.let(cue)
         if (state.status != ActivityRecordingStatus.RECORDING) return
         if (goal is RecordingGoal.Calories) {
             // Published when the whole kilocalorie moves, so a steady figure writes nothing.

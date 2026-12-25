@@ -178,6 +178,7 @@ internal fun ActivityRecordingSetupScreen(
                     choices = goalChoices,
                     onSelect = onSelectGoal,
                     typeKey = selectedType.id,
+                    unitFormatter = unitFormatter,
                 )
             }
             if (!watchMode) RecordingGuidancePanel(

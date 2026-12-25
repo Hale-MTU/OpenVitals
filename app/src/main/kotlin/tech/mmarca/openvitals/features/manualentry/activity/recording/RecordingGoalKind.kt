@@ -2,7 +2,7 @@ package tech.mmarca.openvitals.features.manualentry.activity.recording
 
 /** One number of a goal: stepped between [min] and [max]; [label] names it where a kind has several. */
 internal class RecordingGoalField(val label: Label?, val step: Int, val min: Int, val max: Int) {
-    enum class Label { HARD, EASY, ROUNDS, DISTANCE, MINUTES }
+    enum class Label { HARD, EASY, ROUNDS, DISTANCE, MINUTES, FAST, SLOW }
 }
 
 /**
@@ -26,11 +26,17 @@ internal class RecordingGoalKind(
      */
     fun goalSetTo(id: String?): RecordingGoal = RecordingGoal.fromId(id)?.let(read)?.let(build) ?: default
 
+    fun bounds(goal: RecordingGoal, index: Int): IntRange {
+        val field = fields[index]
+        if (goal !is PaceRange) return field.min..field.max
+        return if (index == 0) field.min..(goal.slow - field.step) else (goal.fast + field.step)..field.max
+    }
+
     /** [goal] with its field [index] moved by [steps], held within the field's bounds. */
     fun stepped(goal: RecordingGoal, index: Int, steps: Int): RecordingGoal {
         val field = fields[index]
         val values = read(goal) ?: return goal
-        return build(values.mapIndexed { i, v -> if (i == index) (v + steps * field.step).coerceIn(field.min, field.max) else v })
+        return build(values.mapIndexed { i, v -> if (i == index) (v + steps * field.step).coerceIn(bounds(goal, index)) else v })
     }
 }
 
@@ -40,7 +46,11 @@ private fun km(label: RecordingGoalField.Label? = null) = RecordingGoalField(lab
  * The kinds offered before a start: a time always, a distance and a pace where the recording has a route,
  * energy where the profile has a weight, and the zones the profile's bounds give.
  */
-internal fun recordingGoalKinds(gps: Boolean, choices: RecordingGoalChoices = RecordingGoalChoices()): List<RecordingGoalKind> = buildList {
+internal fun recordingGoalKinds(
+    gps: Boolean,
+    choices: RecordingGoalChoices = RecordingGoalChoices(),
+    miles: Boolean = false,
+): List<RecordingGoalKind> = buildList {
     if (choices.zones.isNotEmpty()) {
         add(
             RecordingGoalKind(
@@ -78,6 +88,17 @@ internal fun recordingGoalKinds(gps: Boolean, choices: RecordingGoalChoices = Re
                 RecordingGoal.Pace(5_000, 30 * 60),
                 { (it as? RecordingGoal.Pace)?.let { g -> listOf(g.metres / 1000, g.seconds / 60) } },
                 { RecordingGoal.Pace(it[0] * 1000, it[1] * 60) },
+            ),
+        )
+        add(
+            RecordingGoalKind(
+                "range",
+                listOf(RecordingGoalField.Label.FAST, RecordingGoalField.Label.SLOW).map {
+                    RecordingGoalField(it, PaceRange.Step, PaceRange.Min, PaceRange.Max)
+                },
+                if (miles) PaceRange(480, 580, true) else PaceRange(300, 360, false),
+                { (it as? PaceRange)?.takeIf { range -> range.miles == miles }?.let { range -> listOf(range.fast, range.slow) } },
+                { PaceRange(it[0], it[1], miles) },
             ),
         )
     }
