@@ -51,7 +51,11 @@ data class HydrationEntry(
     val recordType: HydrationEntryRecordType = HydrationEntryRecordType.HYDRATION,
     val displayName: String? = null,
     val nutrientValues: Map<NutritionNutrient, Double> = emptyMap(),
-)
+) {
+    /** As [NutritionEntry.isLoggedInOpenVitals]. Only of such a drink is it known that it holds no water. */
+    val isLoggedInOpenVitals: Boolean
+        get() = isOwnEntry && !isImportedClientRecordId(clientRecordId)
+}
 
 enum class HydrationEntryRecordType {
     HYDRATION,

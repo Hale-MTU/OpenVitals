@@ -325,7 +325,7 @@ private fun List<NutritionEntry>.toHydrationNutritionOnlyEntries(
             !entry.isOpenVitalsMedicationEntry() &&
             !entry.isCsvImportedNutritionEntry() &&
             entry.isStandaloneHydrationNutrition(hydrationEntries)
-    }.map { entry ->
+    }.withoutOtherAppsPairedDrinks(hydrationEntries).map { entry ->
         HydrationEntry(
             startTime = entry.time,
             endTime = entry.time.plusSeconds(1),
@@ -339,6 +339,24 @@ private fun List<NutritionEntry>.toHydrationNutritionOnlyEntries(
             nutrientValues = entry.nutrientValues,
         )
     }
+
+/**
+ * Drops another app's drinks that are in the history already, as a hydration record. Nothing in Health
+ * Connect links the two records, so they pair by app, start and end. With more drinks than hydration
+ * records there, nothing says which of them holds the water, and all of them stay.
+ */
+private fun List<NutritionEntry>.withoutOtherAppsPairedDrinks(
+    hydrationEntries: List<HydrationEntry>,
+): List<NutritionEntry> {
+    val hydrationCounts = hydrationEntries.groupingBy { Triple(it.source, it.startTime, it.endTime) }.eachCount()
+    val (own, others) = partition { it.isOwnEntry }
+    val unpaired = others
+        .groupBy { Triple(it.source, it.time, it.endTime) }
+        .filter { (span, drinks) -> drinks.size > (hydrationCounts[span] ?: 0) }
+        .values
+        .flatten()
+    return own + unpaired
+}
 
 /** A logged food. It carries nutrients, and may carry caffeine, but it is not a drink. */
 private fun NutritionEntry.isOpenVitalsFoodEntry(): Boolean =
