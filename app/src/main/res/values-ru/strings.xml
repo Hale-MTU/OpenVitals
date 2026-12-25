@@ -2338,6 +2338,8 @@
     <string name="settings_activity_week_body">Использовать плавающие периоды в 7, 30 и 365 дней вместо календарных недели, месяца и года.</string>
     <string name="settings_activity_week_monday_to_sunday">Календарные</string>
     <string name="settings_activity_week_last_7_days">Плавающие</string>
+    <string name="settings_week_start_title">Первый день недели</string>
+    <string name="settings_week_start_body">С какого дня начинается неделя в недельных графиках и итогах, месячных календарях и отчётах.</string>
     <string name="settings_favorite_activity_title">Избранная активность</string>
     <string name="settings_favorite_activity_body">По умолчанию использовать последнюю записанную активность или выбрать один тип активности для постоянного предварительного выбора.</string>
     <string name="settings_favorite_activity_latest">Использовать последнюю</string>
@@ -4546,6 +4548,12 @@
     <string name="recording_goal_time">Время</string>
     <string name="recording_goal_kind_zone">Зона</string>
     <string name="recording_goal_kind_pace">Темп</string>
+    <string name="pace_range">Диапазон темпа</string>
+    <string name="pace_fast_limit">Самый быстрый темп</string>
+    <string name="pace_slow_limit">Самый медленный темп</string>
+    <string name="pace_slow_down">Замедлитесь</string>
+    <string name="pace_speed_up">Ускорьтесь</string>
+    <string name="pace_in_range">В диапазоне</string>
     <string name="recording_goal_kind_interval">Интервалы</string>
     <string name="recording_goal_minutes">%1$d мин</string>
     <string name="recording_goal_km">%1$d км</string>

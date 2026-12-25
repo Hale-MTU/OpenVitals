@@ -5,9 +5,9 @@ import java.time.LocalDate
 import tech.mmarca.healthcalculations.model.BpMealContext
 import tech.mmarca.healthcalculations.model.BpRecordValues
 import tech.mmarca.healthcalculations.preferences.SleepWindow
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.PeriodCounts
-import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter
 import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeWindows
 import tech.mmarca.openvitals.domain.preferences.UnitQuantity
@@ -145,7 +145,7 @@ data class ReportRequest(
     val start: LocalDate,
     val end: LocalDate,
     val sleepWindow: SleepWindow = SleepWindow.Default,
-    val weekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
+    val weekMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     val includeMedicalRecords: Boolean = false,
     val includeMedications: Boolean = false,
     /** The hours blood pressure's morning and evening averages cover. */

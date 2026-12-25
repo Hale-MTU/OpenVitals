@@ -2330,6 +2330,8 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="settings_activity_week_body">Usa ventás móbiles de 7, 30 e 365 días en vez de semana, mes e ano naturais.</string>
     <string name="settings_activity_week_monday_to_sunday">Calendario</string>
     <string name="settings_activity_week_last_7_days">Móbil</string>
+    <string name="settings_week_start_title">Primeiro día da semana</string>
+    <string name="settings_week_start_body">En que día comeza a semana nas gráficas e totais semanais, nos calendarios mensuais e nos informes.</string>
     <string name="settings_favorite_activity_title">Actividade favorita</string>
     <string name="settings_favorite_activity_body">Usa por defecto a última actividade gravada, ou escolle un tipo de actividade para preseleccionalo sempre.</string>
     <string name="settings_favorite_activity_latest">Usar a última</string>
@@ -4482,6 +4484,12 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="recording_goal_time">Tempo</string>
     <string name="recording_goal_kind_zone">Zona</string>
     <string name="recording_goal_kind_pace">Ritmo</string>
+    <string name="pace_range">Intervalo de ritmo</string>
+    <string name="pace_fast_limit">Ritmo máis rápido</string>
+    <string name="pace_slow_limit">Ritmo máis lento</string>
+    <string name="pace_slow_down">Reduce o ritmo</string>
+    <string name="pace_speed_up">Aumenta o ritmo</string>
+    <string name="pace_in_range">Dentro do intervalo</string>
     <string name="recording_goal_kind_interval">Intervalos</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>

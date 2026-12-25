@@ -1,11 +1,11 @@
 package tech.mmarca.openvitals.features.activity
 
 import androidx.lifecycle.SavedStateHandle
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.data.repository.contract.FakePreferences
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.healthcalculations.insights.CardioLoadConfidence
 import tech.mmarca.healthcalculations.insights.CardioLoadMethod
-import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.healthcalculations.preferences.BiologicalSex
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.healthcalculations.model.DailyHrv
@@ -280,7 +280,7 @@ class ActivityOverviewViewModelTest {
         val state = ActivityOverviewUiState(
             selectedDate = selectedMonday,
             days = loadedDays,
-            activityWeekMode = ActivityWeekMode.LAST_7_DAYS,
+            weekPeriodMode = WeekPeriodMode.LAST_7_DAYS,
         )
 
         assertEquals(

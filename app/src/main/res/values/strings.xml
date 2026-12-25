@@ -2351,6 +2351,8 @@
     <string name="settings_activity_week_body">Use rolling 7, 30, and 365-day windows instead of calendar week, month, and year.</string>
     <string name="settings_activity_week_monday_to_sunday">Calendar</string>
     <string name="settings_activity_week_last_7_days">Rolling</string>
+    <string name="settings_week_start_title">First day of the week</string>
+    <string name="settings_week_start_body">Where a week starts in weekly charts and totals, month calendars and reports.</string>
     <string name="settings_favorite_activity_title">Favorite activity</string>
     <string name="settings_favorite_activity_body">Use the latest recorded activity by default, or choose one activity type to always preselect.</string>
     <string name="settings_favorite_activity_latest">Use latest</string>
@@ -4472,6 +4474,12 @@
     <string name="recording_goal_time">Time</string>
     <string name="recording_goal_kind_zone">Zone</string>
     <string name="recording_goal_kind_pace">Pace</string>
+    <string name="pace_range">Pace range</string>
+    <string name="pace_fast_limit">Fastest pace</string>
+    <string name="pace_slow_limit">Slowest pace</string>
+    <string name="pace_slow_down">Slow down</string>
+    <string name="pace_speed_up">Speed up</string>
+    <string name="pace_in_range">In range</string>
     <string name="recording_goal_kind_interval">Intervals</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>

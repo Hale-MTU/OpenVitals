@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.core.period
 
+import java.time.DayOfWeek
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -110,6 +111,38 @@ class PeriodSelectionTest {
 
         assertEquals(LocalDate.of(2026, 5, 25), period.start)
         assertEquals(LocalDate.of(2026, 5, 31), period.end)
+    }
+
+    @Test fun `a calendar week runs from the chosen first day, whichever day of it is picked`() {
+        // 24 May 2026 is a Sunday, 23 May a Saturday.
+        val firstDays = mapOf(
+            DayOfWeek.SUNDAY to LocalDate.of(2026, 5, 24),
+            DayOfWeek.SATURDAY to LocalDate.of(2026, 5, 23),
+        )
+
+        firstDays.forEach { (weekStart, firstDay) ->
+            (0L..6L).forEach { offset ->
+                val week = displayPeriodFor(
+                    range = TimeRange.WEEK,
+                    anchorDate = firstDay.plusDays(offset),
+                    today = firstDay.plusDays(offset),
+                    weekPeriodMode = WeekPeriodMode(rolling = false, weekStart = weekStart),
+                )
+
+                assertEquals(DatePeriod(firstDay, firstDay.plusDays(6)), week)
+            }
+        }
+    }
+
+    @Test fun `on a Sunday a week that starts on Sunday is one day old`() {
+        val sunday = LocalDate.of(2026, 5, 24)
+        val mode = WeekPeriodMode(rolling = false, weekStart = DayOfWeek.SUNDAY)
+
+        val current = periodFor(TimeRange.WEEK, sunday, sunday, mode)
+        val previous = previousPeriodFor(TimeRange.WEEK, sunday, sunday, mode)
+
+        assertEquals(DatePeriod(sunday, sunday), current)
+        assertEquals(DatePeriod(LocalDate.of(2026, 5, 17), LocalDate.of(2026, 5, 23)), previous)
     }
 
     @Test fun `displayPeriodFor rolling mode ends each window on the anchor`() {

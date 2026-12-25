@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.activity
 
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.ui.components.plotSemanticSummary
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
@@ -66,8 +67,6 @@ import tech.mmarca.healthcalculations.insights.personalBaselineInsight
 import tech.mmarca.healthcalculations.insights.workoutGuidelineProgress
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.core.period.TimeRange
-import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
-import tech.mmarca.openvitals.domain.preferences.toWeekPeriodMode
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.DisplayValue
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
@@ -122,13 +121,13 @@ private const val ActivityWorkoutListPageSize = 10
 @Composable
 internal fun activityPeriodTitle(
     selectedRange: TimeRange,
-    activityWeekMode: ActivityWeekMode,
+    weekPeriodMode: WeekPeriodMode,
     period: DatePeriod,
 ): String =
     localizedPeriodTitle(
         range = selectedRange,
         period = period,
-        weekPeriodMode = activityWeekMode.toWeekPeriodMode(),
+        weekPeriodMode = weekPeriodMode,
     )
 
 @Composable
@@ -136,7 +135,7 @@ internal fun ActivityPeriodSummaryCard(
     workouts: List<ExerciseData>,
     days: List<ActivityOverviewDay>,
     selectedRange: TimeRange,
-    activityWeekMode: ActivityWeekMode,
+    weekPeriodMode: WeekPeriodMode,
     period: DatePeriod,
     unitFormatter: UnitFormatter,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
@@ -153,7 +152,7 @@ internal fun ActivityPeriodSummaryCard(
     val stripBuckets = activityOverviewStripBuckets(days, selectedRange)
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        SectionHeader(text = activityPeriodTitle(selectedRange, activityWeekMode, period))
+        SectionHeader(text = activityPeriodTitle(selectedRange, weekPeriodMode, period))
         OpenVitalsCard(
             modifier = metricModifier(),
         ) {

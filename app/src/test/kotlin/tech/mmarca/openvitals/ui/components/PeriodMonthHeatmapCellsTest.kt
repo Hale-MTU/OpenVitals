@@ -5,12 +5,14 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tech.mmarca.healthcalculations.model.DatePeriod
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
+import java.time.DayOfWeek
 import java.time.LocalDate
 
 class PeriodMonthHeatmapCellsTest {
 
-    private fun cellsFor(period: DatePeriod, rolling: Boolean) =
-        periodMonthHeatmapCells(values = emptyList(), period = period, rolling = rolling)
+    private fun cellsFor(period: DatePeriod, rolling: Boolean, weekStart: DayOfWeek = DayOfWeek.MONDAY) =
+        periodMonthHeatmapCells(values = emptyList(), period = period, weekMode = WeekPeriodMode(rolling, weekStart))
 
     @Test
     fun `a calendar month draws the whole month`() {
@@ -47,7 +49,7 @@ class PeriodMonthHeatmapCellsTest {
                 PeriodChartValue(LocalDate.of(2026, 7, 5), 2200.0), // second month
             ),
             period = period,
-            rolling = true,
+            weekMode = WeekPeriodMode.LAST_7_DAYS,
         ).filter { it.date != null }
 
         // The grid is exactly the 30-day window, not one calendar month of it.
@@ -93,5 +95,28 @@ class PeriodMonthHeatmapCellsTest {
 
         assertEquals(0, rolling.size % 7)
         assertEquals(0, calendar.size % 7)
+    }
+
+    @Test
+    fun `the first column is the day the week starts on, in calendar and rolling months`() {
+        val march = DatePeriod(LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31))
+        val lastThirtyDays = DatePeriod(LocalDate.of(2026, 5, 22), LocalDate.of(2026, 6, 20))
+
+        listOf(DayOfWeek.MONDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY).forEach { weekStart ->
+            listOf(cellsFor(march, rolling = false, weekStart), cellsFor(lastThirtyDays, rolling = true, weekStart)).forEach { cells ->
+                assertEquals(0, cells.size % 7)
+                val firstColumn = cells.chunked(7).mapNotNull { it.first().date?.dayOfWeek }.toSet()
+                assertEquals(setOf(weekStart), firstColumn)
+            }
+        }
+    }
+
+    @Test
+    fun `a month that begins on the first day of the week has no empty cells before it`() {
+        // 1 March 2026 is a Sunday: the first cell of a Sunday week, the last of a Monday one.
+        val march = DatePeriod(LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31))
+
+        assertEquals(0, cellsFor(march, rolling = false, DayOfWeek.SUNDAY).indexOfFirst { it.date != null })
+        assertEquals(6, cellsFor(march, rolling = false, DayOfWeek.MONDAY).indexOfFirst { it.date != null })
     }
 }

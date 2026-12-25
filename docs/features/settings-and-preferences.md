@@ -36,6 +36,7 @@ Users can configure:
 - Theme mode, including system, light, dark, and AMOLED, plus dynamic color.
 - Chart aggregation, which replaces raw samples with an average line and a min/max band per time bucket.
 - Rolling dates mode, such as calendar week/month/year or rolling 7/30/365-day windows.
+- First day of the week: Monday (the default), Saturday or Sunday. It cuts the weeks in charts, the weekly cardio load, intensity minutes and a report's weekly rows, and orders the columns of the month and year heatmaps and the cycle calendar. With rolling dates only the heatmaps and the cycle calendar follow it.
 
 Display preferences affect app presentation only. They do not rewrite Health Connect records.
 

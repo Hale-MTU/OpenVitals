@@ -1883,6 +1883,8 @@
     <string name="settings_activity_week_body">Use janelas móveis de 7, 30 e 365 dias em vez da semana, mês e ano do calendário.</string>
     <string name="settings_activity_week_monday_to_sunday">Calendário</string>
     <string name="settings_activity_week_last_7_days">Móvel</string>
+    <string name="settings_week_start_title">Primeiro dia da semana</string>
+    <string name="settings_week_start_body">Em que dia começa a semana nos gráficos e totais semanais, nos calendários mensais e nos relatórios.</string>
     <string name="settings_favorite_activity_title">Atividade favorita</string>
     <string name="settings_favorite_activity_body">Use por predefinição a última atividade gravada ou escolha um tipo de atividade para pré-selecionar sempre.</string>
     <string name="settings_favorite_activity_latest">Usar a mais recente</string>
@@ -4472,6 +4474,12 @@
     <string name="recording_goal_time">Tempo</string>
     <string name="recording_goal_kind_zone">Zona</string>
     <string name="recording_goal_kind_pace">Ritmo</string>
+    <string name="pace_range">Intervalo de ritmo</string>
+    <string name="pace_fast_limit">Ritmo mais rápido</string>
+    <string name="pace_slow_limit">Ritmo mais lento</string>
+    <string name="pace_slow_down">Abrande</string>
+    <string name="pace_speed_up">Acelere</string>
+    <string name="pace_in_range">Dentro do intervalo</string>
     <string name="recording_goal_kind_interval">Intervalos</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>

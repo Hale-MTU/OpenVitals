@@ -2330,6 +2330,8 @@
     <string name="settings_activity_week_body">Gebruik voortschrijdende periodes van 7, 30 en 365 dagen in plaats van kalenderweek, -maand en -jaar.</string>
     <string name="settings_activity_week_monday_to_sunday">Kalender</string>
     <string name="settings_activity_week_last_7_days">Voortschrijdend</string>
+    <string name="settings_week_start_title">Eerste dag van de week</string>
+    <string name="settings_week_start_body">Op welke dag de week begint in weekgrafieken en -totalen, maandkalenders en rapporten.</string>
     <string name="settings_favorite_activity_title">Favoriete activiteit</string>
     <string name="settings_favorite_activity_body">Gebruik standaard de laatst vastgelegde activiteit, of kies één activiteitstype dat altijd vooraf is geselecteerd.</string>
     <string name="settings_favorite_activity_latest">Laatste gebruiken</string>
@@ -4408,6 +4410,12 @@
     <string name="recording_goal_time">Tijd</string>
     <string name="recording_goal_kind_zone">Zone</string>
     <string name="recording_goal_kind_pace">Tempo</string>
+    <string name="pace_range">Tempobereik</string>
+    <string name="pace_fast_limit">Snelste tempo</string>
+    <string name="pace_slow_limit">Langzaamste tempo</string>
+    <string name="pace_slow_down">Vertraag</string>
+    <string name="pace_speed_up">Versnel</string>
+    <string name="pace_in_range">Binnen bereik</string>
     <string name="recording_goal_kind_interval">Intervallen</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>

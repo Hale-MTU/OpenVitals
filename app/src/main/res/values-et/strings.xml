@@ -1703,6 +1703,8 @@
     <string name="settings_activity_week_body">Kasuta kalendrinädala, -kuu ja -aasta asemel veerevaid 7, 30 ja 365 päeva aknaid.</string>
     <string name="settings_activity_week_monday_to_sunday">Kalender</string>
     <string name="settings_activity_week_last_7_days">Veerev</string>
+    <string name="settings_week_start_title">Nädala esimene päev</string>
+    <string name="settings_week_start_body">Mis päevaga algab nädal nädalagraafikutes ja -summades, kuukalendrites ja aruannetes.</string>
     <string name="settings_favorite_activity_title">Lemmiktreening</string>
     <string name="settings_favorite_activity_body">Kasuta vaikimisi viimati salvestatud treeningut või vali üks treeningu liik, mis alati eelnevalt valitakse.</string>
     <string name="settings_favorite_activity_latest">Kasuta viimast</string>
@@ -4411,6 +4413,12 @@
     <string name="recording_goal_time">Aeg</string>
     <string name="recording_goal_kind_zone">Tsoon</string>
     <string name="recording_goal_kind_pace">Tempo</string>
+    <string name="pace_range">Tempovahemik</string>
+    <string name="pace_fast_limit">Kiireim tempo</string>
+    <string name="pace_slow_limit">Aeglaseim tempo</string>
+    <string name="pace_slow_down">Aeglusta</string>
+    <string name="pace_speed_up">Kiirenda</string>
+    <string name="pace_in_range">Vahemikus</string>
     <string name="recording_goal_kind_interval">Intervallid</string>
     <string name="recording_goal_minutes">%1$d min</string>
     <string name="recording_goal_km">%1$d km</string>

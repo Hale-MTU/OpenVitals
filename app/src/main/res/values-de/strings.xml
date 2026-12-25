@@ -1695,6 +1695,8 @@
     <string name="settings_activity_week_body">Verwende gleitende Fenster über 7, 30 und 365 Tage statt Kalenderwoche, Kalendermonat und Kalenderjahr.</string>
     <string name="settings_activity_week_monday_to_sunday">Kalender</string>
     <string name="settings_activity_week_last_7_days">Gleitend</string>
+    <string name="settings_week_start_title">Erster Tag der Woche</string>
+    <string name="settings_week_start_body">Mit welchem Tag die Woche in Wochendiagrammen und -summen, Monatskalendern und Berichten beginnt.</string>
     <string name="settings_favorite_activity_title">Lieblingsaktivität</string>
     <string name="settings_favorite_activity_body">Verwende standardmäßig die zuletzt aufgezeichnete Aktivität oder wähle einen Aktivitätstyp, der immer vorausgewählt wird.</string>
     <string name="settings_favorite_activity_latest">Letzte verwenden</string>
@@ -4411,6 +4413,12 @@
     <string name="recording_goal_time">Zeit</string>
     <string name="recording_goal_kind_zone">Zone</string>
     <string name="recording_goal_kind_pace">Tempo</string>
+    <string name="pace_range">Tempobereich</string>
+    <string name="pace_fast_limit">Schnellstes Tempo</string>
+    <string name="pace_slow_limit">Langsamstes Tempo</string>
+    <string name="pace_slow_down">Langsamer</string>
+    <string name="pace_speed_up">Schneller</string>
+    <string name="pace_in_range">Im Zielbereich</string>
     <string name="recording_goal_kind_interval">Intervalle</string>
     <string name="recording_goal_minutes">%1$d Min.</string>
     <string name="recording_goal_km">%1$d km</string>

@@ -175,7 +175,8 @@ class ActivityEntryViewModel(
 
     init {
         refreshPermission()
-        activityRecorder?.state
+        // Not in an edit: a recording would take the place of the stored workout.
+        activityRecorder?.takeIf { editActivityId == null }?.state
             ?.onEach { recording ->
                 // Also when a long stop finished it: nobody tapped Finish here.
                 if (recording.isActive) applyRecordingProgress(recording) else restoreFinishedRecording()

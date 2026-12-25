@@ -3,6 +3,7 @@ package tech.mmarca.openvitals.features.settings
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.DayOfWeek
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +33,7 @@ data class DisplaySettingsUiState(
     val dashboardSortEmptyTilesLast: Boolean = true,
     val homeWidgetRefreshInterval: HomeWidgetRefreshInterval = HomeWidgetRefreshInterval.DEFAULT,
     val activityWeekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
+    val weekStart: DayOfWeek = DayOfWeek.MONDAY,
 ) {
     /** What one quantity displays in: its override, else the resolved base. */
     fun effectiveUnitSystem(quantity: UnitQuantity): UnitSystem =
@@ -64,6 +66,7 @@ class DisplaySettingsViewModel @Inject constructor(
         dashboardSortEmptyTilesLast = preferencesRepository.dashboardSortEmptyTilesLast,
         homeWidgetRefreshInterval = preferencesRepository.homeWidgetRefreshInterval,
         activityWeekMode = preferencesRepository.activityWeekMode,
+        weekStart = preferencesRepository.weekStart,
     )
 
     fun selectAppLanguage(appLanguage: AppLanguage) {
@@ -115,5 +118,10 @@ class DisplaySettingsViewModel @Inject constructor(
     fun selectActivityWeekMode(activityWeekMode: ActivityWeekMode) {
         preferencesRepository.activityWeekMode = activityWeekMode
         _uiState.value = _uiState.value.copy(activityWeekMode = activityWeekMode)
+    }
+
+    fun selectWeekStart(weekStart: DayOfWeek) {
+        preferencesRepository.weekStart = weekStart
+        _uiState.value = _uiState.value.copy(weekStart = weekStart)
     }
 }

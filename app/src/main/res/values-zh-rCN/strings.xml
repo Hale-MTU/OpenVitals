@@ -1958,6 +1958,8 @@
     <string name="settings_activity_week_body">使用滚动 7、30 和 365 天窗口，而非日历周、月和年。</string>
     <string name="settings_activity_week_monday_to_sunday">日历</string>
     <string name="settings_activity_week_last_7_days">滚动</string>
+    <string name="settings_week_start_title">每周第一天</string>
+    <string name="settings_week_start_body">在每周图表和总计、月历以及报告中，一周从哪一天开始。</string>
     <string name="settings_favorite_activity_title">常用活动</string>
     <string name="settings_favorite_activity_body">默认使用最近记录的活动，或选择一种活动类型始终预选。</string>
     <string name="settings_favorite_activity_latest">使用最新</string>
@@ -4378,6 +4380,12 @@
     <string name="recording_goal_time">时间</string>
     <string name="recording_goal_kind_zone">区间</string>
     <string name="recording_goal_kind_pace">配速</string>
+    <string name="pace_range">配速范围</string>
+    <string name="pace_fast_limit">最快配速</string>
+    <string name="pace_slow_limit">最慢配速</string>
+    <string name="pace_slow_down">减速</string>
+    <string name="pace_speed_up">加速</string>
+    <string name="pace_in_range">范围内</string>
     <string name="recording_goal_kind_interval">间歇</string>
     <string name="recording_goal_minutes">%1$d 分钟</string>
     <string name="recording_goal_km">%1$d 公里</string>
