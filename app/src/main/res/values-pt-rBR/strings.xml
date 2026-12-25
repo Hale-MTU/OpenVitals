@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenVitals</string>
+    <string name="cd_back">Voltar</string>
+    <string name="cd_settings">Configurações</string>
+    <string name="cd_achievements">Conquistas</string>
+    <string name="cd_edit_saved_drinks">Editar bebidas salvas</string>
+    <string name="cd_done_editing_saved_drinks">Edição de bebidas salvas completada</string>
+    <string name="cd_edit_drink">Editar bebida</string>
+    <string name="cd_delete_drink">Deletar bebida</string>
+    <string name="cd_move_drink_category">Mover categoria de bebida</string>
+    <string name="cd_expand_drink_category">Expandir %1$s</string>
+    <string name="cd_collapse_drink_category">Recolher %1$s</string>
+    <string name="medical_sources_delete_action">Deletar %1$s</string>
+    <string name="medical_sources_delete_title">Deletar %1$s?</string>
+    <string name="offline_map_handoff_title">Importar mapas?</string>
+    <string name="settings_offline_maps_render_format_option">%1$s (%2$d)</string>
+    <string name="medical_entry_edit_action">Editar registro</string>
+    <string name="medical_entry_add_vaccine">Adicionar vacina</string>
+    <string name="medical_entry_add_allergy">Adicionar alergia</string>
+    <string name="medical_entry_add_medication">Adicionar medicação</string>
+    <string name="medical_entry_add_condition">Adicionar condição</string>
+    <string name="medical_entry_edit_vaccine">Editar vacina</string>
+    <string name="medical_entry_edit_allergy">Editar alergia</string>
+    <string name="medical_entry_edit_medication">Editar medicação</string>
+    <string name="medical_entry_edit_condition">Editar condição</string>
+    <string name="medical_entry_date_started">Tomando desde</string>
+    <string name="medical_entry_date_ended">Tomando até</string>
+    <string name="settings_offline_maps_title">Mapas offline</string>
+    <string name="settings_csv_import_report_copied">Relatório copiado.</string>
+    <string name="medical_entry_date_not_set">Não definido</string>
+    <string name="medical_entry_clear_date">Limpar data</string>
+    <string name="medical_entry_clear_time">Limpar hora</string>
+    <string name="medical_entry_owner_title">Sobre você</string>
+    <string name="settings_csv_import_copy_report">Copiar relatório</string>
+    <string name="medical_entry_given_name">Prenome</string>
+    <string name="medical_entry_family_name">Sobrenome</string>
+    <string name="medical_entry_add_visit">Adicionar visita</string>
+    <string name="medical_entry_edit_visit">Editar visita</string>
+    <string name="medical_entry_add_procedure">Adicionar procedimento</string>
+    <string name="medical_entry_edit_procedure">Editar procedimento</string>
+    <string name="settings_csv_import_report_saved">Relatório salvo.</string>
+    <string name="cd_edit_dashboard">Editar resumo</string>
+</resources>
