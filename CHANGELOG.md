@@ -1,5 +1,97 @@
 # Changelog
 
+## 2.24.0 - 2026-12-25
+
+### English
+
+- **Auto-pause and resume:** a GPS walk, run or ride can pause when you stop and resume when you move (Settings, Activities, Auto-idle). With it on, Finish after a long stop can end a workout you forgot to finish, and it waits for your review.
+- **Pace range:** a goal with a fastest and a slowest pace. The phone vibrates, and speaks with announcements on, after ten seconds outside it.
+- **Guided plans for running, HIIT and other timed activities:** each step and rest counts down over the activity's own recording. Keep the last rest counts down the final rest too, and the intervals goal goes in steps of 5 seconds.
+- **Trim start or end:** export only a part of a saved workout, such as the run without the drive home. The saved workout does not change.
+- **Explore route:** a saved route full screen, with a chart you drag along to move a marker on the map.
+- **Hide the start and end of the route:** a GPX, KMZ or FIT export can leave out every point within 300 m of either end.
+- **Export to a folder:** each new recording as you save it, or many saved workouts at once. A folder or ZIP of mixed workout files can be imported too.
+- **Sensors are paired in OpenWatch:** heart rate straps, bike sensors and foot pods need OpenWatch 0.12.0. Add them again there, and a recording takes their readings as before.
+- **First day of the week:** Monday, Saturday or Sunday, for charts, calendars and reports.
+- **Languages:** Korean, complete. Brazilian Portuguese has its own entry, for now mostly with the European Portuguese texts.
+- **Workouts with pauses:** distance and splits leave out what was covered during a pause, and a ride with many stops no longer loses climb at each one.
+- **Fixes:** a finished workout is no longer lost when a sensor reading arrives late; moving time no longer counts a pause twice; a saved workout can be edited while a recording runs; FIT exports leave out pauses; another app's drink shows once; the first two days of heart rate are counted; body screens show no statistics for a period without a reading; unfinished workouts stay out of a phone transfer; chart colours, large text and screen reader names are better; the original map file can be deleted after an import.
+
+### Espanol
+
+- **Pausa y reanudacion automaticas:** una caminata, carrera o salida en bici con GPS puede pausarse cuando te paras y reanudarse cuando te mueves (Ajustes, Actividades). Con ella activada, Finalizar tras una parada larga puede terminar un entrenamiento que olvidaste finalizar, y espera a que lo revises.
+- **Rango de ritmo:** un objetivo con un ritmo mas rapido y uno mas lento. El telefono vibra, y habla si los avisos de voz estan activados, tras diez segundos fuera de el.
+- **Planes guiados para correr, HIIT y otras actividades por tiempo:** cada paso y descanso lleva su cuenta atras sobre la grabacion de la propia actividad. Mantener el ultimo descanso tambien cuenta el descanso final, y el objetivo de intervalos va en pasos de 5 segundos.
+- **Recortar el inicio o el final:** exporta solo una parte de un entrenamiento guardado, como la carrera sin la vuelta a casa en coche. El entrenamiento guardado no cambia.
+- **Explorar ruta:** una ruta guardada a pantalla completa, con un grafico que se arrastra para mover un marcador en el mapa.
+- **Ocultar el inicio y el final de la ruta:** una exportacion GPX, KMZ o FIT puede omitir todos los puntos a menos de 300 m de cada extremo.
+- **Exportar a una carpeta:** cada grabacion nueva al guardarla, o muchos entrenamientos guardados a la vez. Tambien se puede importar una carpeta o un ZIP con archivos de entrenamiento de varios formatos.
+- **Los sensores se emparejan en OpenWatch:** las bandas de frecuencia cardiaca, los sensores de bici y los sensores de pie para correr necesitan OpenWatch 0.12.0. Anadelos alli de nuevo y una grabacion toma sus lecturas como antes.
+- **Primer dia de la semana:** lunes, sabado o domingo, en graficos, calendarios e informes.
+- **Idiomas:** coreano, completo. El portugues de Brasil tiene su propia entrada, por ahora casi toda con los textos del portugues europeo.
+- **Entrenamientos con pausas:** la distancia y los parciales dejan fuera lo recorrido durante una pausa, y una salida con muchas paradas ya no pierde desnivel en cada una.
+- **Correcciones:** un entrenamiento terminado ya no se pierde si llega tarde una lectura de un sensor; el tiempo en movimiento ya no descuenta una pausa dos veces; se puede editar un entrenamiento guardado durante una grabacion; las exportaciones FIT dejan fuera las pausas; la bebida de otra app aparece una sola vez; se cuentan los dos primeros dias de frecuencia cardiaca; las pantallas corporales no muestran estadisticas de un periodo sin lecturas; los entrenamientos sin terminar no pasan a otro telefono; mejoran los colores de los graficos, el texto grande y los nombres para lectores de pantalla; el archivo original de un mapa se puede eliminar tras importarlo.
+
+### Deutsch
+
+- **Automatisch pausieren und fortsetzen:** ein Spaziergang, Lauf oder eine Radfahrt mit GPS kann pausieren, wenn du stehst, und weiterlaufen, wenn du dich bewegst (Einstellungen, Aktivitaeten). Ist das an, kann Nach langem Stopp beenden ein vergessenes Training beenden, das dann auf deine Pruefung wartet.
+- **Tempobereich:** ein Ziel mit einem schnellsten und einem langsamsten Tempo. Nach zehn Sekunden ausserhalb vibriert das Telefon und spricht, wenn Ansagen an sind.
+- **Gefuehrte Plaene fuer Laufen, HIIT und andere Aktivitaeten nach Zeit:** jeder Schritt und jede Pause zaehlt ueber der eigenen Aufzeichnung der Aktivitaet herunter. Letzte Pause beibehalten zaehlt auch die letzte Pause, und das Intervallziel geht in Schritten von 5 Sekunden.
+- **Anfang oder Ende kuerzen:** nur einen Teil eines gespeicherten Trainings exportieren, etwa den Lauf ohne die Heimfahrt. Das gespeicherte Training aendert sich nicht.
+- **Route erkunden:** eine gespeicherte Route im Vollbild, mit einem Diagramm, an dem entlang du eine Markierung auf der Karte ziehst.
+- **Start und Ziel der Route ausblenden:** ein Export als GPX, KMZ oder FIT kann jeden Punkt im Umkreis von 300 m um beide Enden weglassen.
+- **Export in einen Ordner:** jede neue Aufzeichnung beim Speichern oder viele gespeicherte Trainings auf einmal. Auch ein Ordner oder ZIP mit gemischten Trainingsdateien laesst sich importieren.
+- **Sensoren werden in OpenWatch gekoppelt:** Brustgurte, Radsensoren und Laufsensoren brauchen OpenWatch 0.12.0. Fuege sie dort neu hinzu, dann nimmt eine Aufzeichnung ihre Werte wie bisher.
+- **Erster Tag der Woche:** Montag, Samstag oder Sonntag, fuer Diagramme, Kalender und Berichte.
+- **Sprachen:** Koreanisch, vollstaendig. Brasilianisches Portugiesisch hat einen eigenen Eintrag, vorerst groesstenteils mit den europaeisch-portugiesischen Texten.
+- **Trainings mit Pausen:** Strecke und Abschnitte lassen weg, was waehrend einer Pause zurueckgelegt wurde, und eine Fahrt mit vielen Stopps verliert nicht mehr bei jedem Hoehenmeter.
+- **Korrekturen:** ein beendetes Training geht nicht mehr verloren, wenn ein Sensorwert spaet kommt; die Bewegungszeit zieht eine Pause nicht mehr doppelt ab; ein gespeichertes Training laesst sich waehrend einer Aufzeichnung bearbeiten; FIT-Exporte lassen Pausen weg; das Getraenk einer anderen App erscheint nur einmal; die ersten zwei Tage der Herzfrequenz zaehlen mit; Koerperansichten zeigen keine Statistik fuer einen Zeitraum ohne Messwert; unfertige Trainings bleiben bei einem Telefonwechsel zurueck; Diagrammfarben, grosse Schrift und Namen fuer Screenreader sind besser; die Originaldatei einer Karte laesst sich nach dem Import loeschen.
+
+### Italiano
+
+- **Pausa e ripresa automatiche:** una camminata, corsa o uscita in bici con GPS puo mettersi in pausa quando ti fermi e riprendere quando ti muovi (Impostazioni, Attivita). Con questa attiva, Termina dopo una lunga sosta puo chiudere un allenamento che hai dimenticato di terminare, che aspetta la tua verifica.
+- **Intervallo di passo:** un obiettivo con un passo piu veloce e uno piu lento. Dopo dieci secondi fuori il telefono vibra, e parla se gli annunci vocali sono attivi.
+- **Piani guidati per corsa, HIIT e altre attivita a tempo:** ogni passo e ogni riposo ha il suo conto alla rovescia sopra la registrazione dell'attivita stessa. Mantieni l'ultimo riposo conta anche il riposo finale, e l'obiettivo a intervalli va a passi di 5 secondi.
+- **Taglia l'inizio o la fine:** esporta solo una parte di un allenamento salvato, come la corsa senza il ritorno a casa in auto. L'allenamento salvato non cambia.
+- **Esplora percorso:** un percorso salvato a schermo intero, con un grafico lungo il quale trascinare un segnaposto sulla mappa.
+- **Nascondi l'inizio e la fine del percorso:** un'esportazione GPX, KMZ o FIT puo omettere ogni punto entro 300 m da ciascuna estremita.
+- **Esportazione in una cartella:** ogni nuova registrazione quando la salvi, o molti allenamenti salvati insieme. Si puo anche importare una cartella o uno ZIP con file di allenamento di vari formati.
+- **I sensori si associano in OpenWatch:** fasce cardio, sensori per bici e foot pod per la corsa richiedono OpenWatch 0.12.0. Aggiungili di nuovo li, e una registrazione prende le loro letture come prima.
+- **Primo giorno della settimana:** lunedi, sabato o domenica, per grafici, calendari e rapporti.
+- **Lingue:** coreano, completo. Il portoghese brasiliano ha una voce propria, per ora quasi tutta con i testi del portoghese europeo.
+- **Allenamenti con pause:** distanza e frazioni lasciano fuori cio che si e percorso durante una pausa, e un'uscita con molte soste non perde piu dislivello a ogni sosta.
+- **Correzioni:** un allenamento terminato non va piu perso se una lettura di un sensore arriva tardi; il tempo in movimento non toglie piu una pausa due volte; un allenamento salvato si puo modificare durante una registrazione; le esportazioni FIT lasciano fuori le pause; la bevanda di un'altra app compare una volta sola; si contano i primi due giorni di frequenza cardiaca; le schermate del corpo non mostrano statistiche per un periodo senza letture; gli allenamenti non finiti non passano a un altro telefono; migliorano i colori dei grafici, il testo grande e i nomi per gli screen reader; il file originale di una mappa si puo eliminare dopo l'importazione.
+
+### Eesti
+
+- **Automaatne peatamine ja jatkamine:** GPS-iga kond, jooks voi rattasoit voib peatuda, kui seisad, ja jatkuda, kui liigud (Seaded, Tegevused). Kui see on sees, saab Lopeta parast pikka peatust lopetada treeningu, mille unustasid lopetada, ja see ootab sinu ulevaatust.
+- **Tempovahemik:** eesmark kiireima ja aeglaseima tempoga. Kui oled kumme sekundit vahemikust valjas, telefon vibreerib ja raagib, kui haalteated on sees.
+- **Juhitud kavad jooksule, HIIT-ile ja teistele ajapohistele tegevustele:** iga samm ja puhkus loeb aega maha tegevuse enda salvestuse peal. Sailita viimane puhkus loeb ka viimase puhkuse, ja intervallide eesmark liigub 5 sekundi kaupa.
+- **Karbi algust voi loppu:** ekspordi ainult osa salvestatud treeningust, naiteks jooks ilma autosoiduta koju. Salvestatud treening ei muutu.
+- **Uuri marsruuti:** salvestatud marsruut taisekraanil koos graafikuga, mida moda lohistades liigub kaardil marker.
+- **Peida marsruudi algus ja lopp:** GPX-, KMZ- voi FIT-eksport voib valja jatta iga punkti, mis on kummastki otsast kuni 300 m kaugusel.
+- **Eksport kausta:** iga uus salvestus salvestamisel voi palju salvestatud treeninguid korraga. Importida saab ka kausta voi ZIP-faili eri vormingus treeningufailidega.
+- **Andurid seotakse OpenWatchis:** pulsivood, rattaandurid ja jalaandurid vajavad OpenWatch 0.12.0. Lisa need seal uuesti, ja salvestus votab nende naidud nagu enne.
+- **Nadala esimene paev:** esmaspaev, laupaev voi puhapaev, graafikutes, kalendrites ja aruannetes.
+- **Keeled:** korea keel, taielikult. Brasiilia portugali keelel on oma kirje, esialgu enamasti Euroopa portugali tekstidega.
+- **Pausidega treeningud:** vahemaa ja loigud jatavad valja pausi ajal labitu, ja paljude peatustega soit ei kaota enam igal peatusel tousumeetreid.
+- **Parandused:** lopetatud treening ei lahe enam kaduma, kui anduri nait saabub hilja; liikumisajast ei arvata pausi enam kaks korda maha; salvestatud treeningut saab muuta ka salvestamise ajal; FIT-eksport jatab pausid valja; teise rakenduse jook on naha uks kord; pulsi esimesed kaks paeva laevad arvesse; keha vaated ei naita statistikat perioodi kohta, kus naite pole; lopetamata treeningud ei liigu teise telefoni; graafikute varvid, suur tekst ja ekraanilugeja nimed on paremad; kaardi algse faili saab parast importi kustutada.
+
+### Portugues
+
+- **Pausa e retoma automaticas:** uma caminhada, corrida ou volta de bicicleta com GPS pode pausar quando para e retomar quando se move (Definicoes, Atividades). Com isto ligado, Terminar apos uma paragem longa pode acabar um treino que se esqueceu de terminar, que fica a espera da sua revisao.
+- **Intervalo de ritmo:** um objetivo com um ritmo mais rapido e um mais lento. Apos dez segundos fora dele o telemovel vibra, e fala se os avisos de voz estiverem ligados.
+- **Planos guiados para corrida, HIIT e outras atividades por tempo:** cada passo e descanso tem a sua contagem decrescente sobre a gravacao da propria atividade. Manter o ultimo descanso conta tambem o descanso final, e o objetivo de intervalos anda em passos de 5 segundos.
+- **Cortar o inicio ou o fim:** exporte so uma parte de um treino guardado, como a corrida sem o regresso a casa de carro. O treino guardado nao muda.
+- **Explorar percurso:** um percurso guardado em ecra inteiro, com um grafico que se arrasta para mover um marcador no mapa.
+- **Ocultar o inicio e o fim do percurso:** uma exportacao GPX, KMZ ou FIT pode deixar de fora todos os pontos a menos de 300 m de cada extremo.
+- **Exportar para uma pasta:** cada nova gravacao ao guarda-la, ou muitos treinos guardados de uma vez. Tambem se pode importar uma pasta ou um ZIP com ficheiros de treino de varios formatos.
+- **Os sensores emparelham-se no OpenWatch:** as cintas de frequencia cardiaca, os sensores de bicicleta e os sensores de pe para corrida precisam do OpenWatch 0.12.0. Adicione-os la de novo, e uma gravacao recebe as leituras como antes.
+- **Primeiro dia da semana:** segunda-feira, sabado ou domingo, em graficos, calendarios e relatorios.
+- **Idiomas:** coreano, completo. O portugues do Brasil tem a sua propria entrada, por agora quase toda com os textos do portugues europeu.
+- **Treinos com pausas:** a distancia e os parciais deixam de fora o que se percorreu durante uma pausa, e uma volta com muitas paragens ja nao perde subida em cada uma.
+- **Correcoes:** um treino terminado ja nao se perde quando uma leitura de um sensor chega tarde; o tempo em movimento ja nao desconta uma pausa duas vezes; um treino guardado pode ser editado durante uma gravacao; as exportacoes FIT deixam de fora as pausas; a bebida de outra app aparece uma so vez; contam-se os dois primeiros dias de frequencia cardiaca; os ecras do corpo nao mostram estatisticas de um periodo sem leituras; os treinos por terminar nao passam para outro telemovel; melhoram as cores dos graficos, o texto grande e os nomes para leitores de ecra; o ficheiro original de um mapa pode ser eliminado depois de importado.
+
 ## 2.23.0 - 2026-12-20
 
 ### English
