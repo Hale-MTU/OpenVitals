@@ -2373,6 +2373,8 @@
     <string name="settings_activity_week_body">Χρήση κυλιόμενων περιόδων 7, 30 και 365 ημερών αντί για ημερολογιακή εβδομάδα, μήνα και έτος.</string>
     <string name="settings_activity_week_monday_to_sunday">Ημερολόγιο</string>
     <string name="settings_activity_week_last_7_days">Κυλιόμενη περίοδος</string>
+    <string name="settings_week_start_title">Πρώτη ημέρα της εβδομάδας</string>
+    <string name="settings_week_start_body">Ποια ημέρα ξεκινά η εβδομάδα στα εβδομαδιαία γραφήματα και σύνολα, στα μηνιαία ημερολόγια και στις αναφορές.</string>
     <string name="settings_favorite_activity_title">Αγαπημένη δραστηριότητα</string>
     <string name="settings_favorite_activity_body">Από προεπιλογή, χρησιμοποιείται η πιο πρόσφατη καταγεγραμμένη δραστηριότητα ή μπορείτε να επιλέξετε έναν τύπο δραστηριότητας που θα προεπιλέγεται πάντα.</string>
     <string name="settings_favorite_activity_latest">Χρήση της πιο πρόσφατης</string>

@@ -4,10 +4,10 @@ import androidx.compose.runtime.Immutable
 import java.time.LocalDate
 import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
 import tech.mmarca.healthcalculations.preferences.SleepWindow
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.domain.model.DashboardData
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
-import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.openvitals.domain.preferences.DashboardWidgetSize
 
 @Immutable
@@ -19,7 +19,7 @@ data class DashboardUiState(
     val error: ScreenError? = null,
     val unacknowledgedWidgetPermissions: Set<String> = emptySet(),
     val sleepWindow: SleepWindow = SleepWindow.Default,
-    val activityWeekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
+    val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     val showOpenVitalsCalculatedCalories: Boolean = false,
     val dashboardWidgets: List<DashboardWidgetId> = DefaultDashboardWidgetIds,
     /**

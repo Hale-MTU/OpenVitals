@@ -2409,6 +2409,8 @@
     <string name="settings_activity_week_body">Використовувати плаваючі вікна 7, 30 і 365 днів замість календарного тижня, місяця та року.</string>
     <string name="settings_activity_week_monday_to_sunday">Календар</string>
     <string name="settings_activity_week_last_7_days">Плаваюче</string>
+    <string name="settings_week_start_title">Перший день тижня</string>
+    <string name="settings_week_start_body">З якого дня починається тиждень у тижневих графіках і підсумках, місячних календарях і звітах.</string>
     <string name="settings_favorite_activity_title">Улюблена активність</string>
     <string name="settings_favorite_activity_body">Типово використовувати останню записану активність або вибрати один тип, який завжди попередньо вибирається.</string>
     <string name="settings_favorite_activity_latest">За останньою</string>

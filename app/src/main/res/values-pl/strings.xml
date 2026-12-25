@@ -2384,6 +2384,8 @@
     <string name="settings_activity_week_body">Używaj kroczących okien 7, 30 i 365 dni zamiast kalendarzowego tygodnia, miesiąca i roku.</string>
     <string name="settings_activity_week_monday_to_sunday">Kalendarzowe</string>
     <string name="settings_activity_week_last_7_days">Kroczące</string>
+    <string name="settings_week_start_title">Pierwszy dzień tygodnia</string>
+    <string name="settings_week_start_body">Od którego dnia zaczyna się tydzień na wykresach i w sumach tygodniowych, w kalendarzach miesięcznych i raportach.</string>
     <string name="settings_favorite_activity_title">Ulubiona aktywność</string>
     <string name="settings_favorite_activity_body">Domyślnie używaj ostatnio zarejestrowanej aktywności albo wybierz jeden typ aktywności do zawsze wstępnie zaznaczonego.</string>
     <string name="settings_favorite_activity_latest">Użyj ostatniej</string>

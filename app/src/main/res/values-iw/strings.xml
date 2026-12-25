@@ -486,4 +486,6 @@
     <string name="activity_entry_recording_stay_paused">להישאר בהשהיה</string>
     <string name="workout_plan_keep_last_rest_title">שמירת המנוחה האחרונה</string>
     <string name="workout_plan_keep_last_rest_body">כשמתחילים את התוכנית, גם המנוחה שאחרי התרגיל האחרון נספרת לאחור לפני שהתוכנית מסתיימת.</string>
+    <string name="settings_week_start_title">היום הראשון בשבוע</string>
+    <string name="settings_week_start_body">היום שבו מתחיל השבוע בתרשימים ובסיכומים השבועיים, בלוחות החודשיים ובדוחות.</string>
 </resources>

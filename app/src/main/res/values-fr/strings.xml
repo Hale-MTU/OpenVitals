@@ -2002,6 +2002,8 @@
     <string name="settings_activity_week_body">Utiliser des fenêtres glissantes de 7, 30 et 365 jours au lieu de la semaine, du mois et de l\'année civils.</string>
     <string name="settings_activity_week_monday_to_sunday">Calendaire</string>
     <string name="settings_activity_week_last_7_days">Glissante</string>
+    <string name="settings_week_start_title">Premier jour de la semaine</string>
+    <string name="settings_week_start_body">Le jour où commence la semaine dans les graphiques et totaux hebdomadaires, les calendriers mensuels et les rapports.</string>
     <string name="settings_favorite_activity_title">Activité favorite</string>
     <string name="settings_favorite_activity_body">Utiliser par défaut la dernière activité enregistrée, ou choisir un type d\'activité à toujours présélectionner.</string>
     <string name="settings_favorite_activity_latest">Utiliser la dernière</string>

@@ -5,6 +5,7 @@ import androidx.health.connect.client.records.SexualActivityRecord
 import androidx.compose.runtime.Composable
 import tech.mmarca.openvitals.R
 import tech.mmarca.healthcalculations.model.DatePeriod
+import tech.mmarca.openvitals.core.period.startOfWeek
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.healthcalculations.model.BasalBodyTemperatureEntry
 import tech.mmarca.healthcalculations.model.CervicalMucusEntry
@@ -19,7 +20,6 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.temporal.TemporalAdjusters
 
 data class CycleDay(
     val date: LocalDate,
@@ -64,9 +64,10 @@ internal fun cycleDays(
     journalByDate: Map<LocalDate, CycleJournalEntry> = emptyMap(),
     cycleStarts: Set<LocalDate> = emptySet(),
     today: LocalDate = LocalDate.now(),
+    weekStart: DayOfWeek = DayOfWeek.MONDAY,
 ): List<CycleDay> {
-    val gridStart = period.start.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-    val gridEnd = period.end.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))
+    val gridStart = period.start.startOfWeek(weekStart)
+    val gridEnd = period.end.startOfWeek(weekStart).plusDays(6)
     val flowsByDate = data.menstruationFlows.groupBy { it.time.atZone(zone).toLocalDate() }
     val ovulationByDate = data.ovulationTests.groupBy { it.time.atZone(zone).toLocalDate() }
     val bbtByDate = data.basalBodyTemperature

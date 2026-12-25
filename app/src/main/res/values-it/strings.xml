@@ -1734,6 +1734,8 @@
     <string name="settings_activity_week_body">Usa finestre mobili di 7, 30 e 365 giorni invece di settimana, mese e anno di calendario.</string>
     <string name="settings_activity_week_monday_to_sunday">Calendario</string>
     <string name="settings_activity_week_last_7_days">Mobile</string>
+    <string name="settings_week_start_title">Primo giorno della settimana</string>
+    <string name="settings_week_start_body">In quale giorno inizia la settimana nei grafici e nei totali settimanali, nei calendari mensili e nei report.</string>
     <string name="settings_favorite_activity_title">Attività preferita</string>
     <string name="settings_favorite_activity_body">Usa l\'ultima attività registrata come predefinita, oppure scegli un tipo di attività da preselezionare sempre.</string>
     <string name="settings_favorite_activity_latest">Usa l\'ultima</string>

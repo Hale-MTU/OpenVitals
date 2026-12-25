@@ -99,7 +99,7 @@ The barometer and the step detector keep running, because neither needs a positi
 
 ## A Goal For The Recording
 
-The setup screen offers a goal before a start, outside a plan run, a recovery test or a recording on the watch: one row of kinds with none picked, as on the watch's goal screen, and under the picked kind its numbers as steppers: a time (moving time, in steps of 5 minutes); with GPS a distance (by the kilometre) or a distance in a time; intervals (hard, easy and rounds); staying in heart rate zone 2 or 3; and, where the body profile has a weight, an energy goal (kcal above rest, in steps of 50). `RecordingGoalKind` holds each kind's numbers, steps and bounds. A stepper held down steps faster and faster. A kind keeps what it was last set to while the setup is open; a zone always takes its bounds from the current profile. The ids are the watch's (`time:1800`, `pace:5000:1500`), so both devices name a goal alike. A kind that is not offered (a distance with GPS switched off) gives no goal, and is picked again once it is back, and a start that fails keeps the goal for the next try.
+The setup screen offers a goal before a start, outside a plan run, a recovery test or a recording on the watch: one row of kinds with none picked, as on the watch's goal screen, and under the picked kind its numbers as steppers: a time (moving time, in steps of 5 minutes); with GPS a distance (by the kilometre) or a distance in a time; intervals (hard and easy in steps of 5 seconds, and rounds); staying in heart rate zone 2 or 3; and, where the body profile has a weight, an energy goal (kcal above rest, in steps of 50). `RecordingGoalKind` holds each kind's numbers, steps and bounds. A stepper held down steps faster and faster. A kind keeps what it was last set to while the setup is open; a zone always takes its bounds from the current profile. The ids are the watch's (`time:1800`, `pace:5000:1500`), so both devices name a goal alike. A kind that is not offered (a distance with GPS switched off) gives no goal, and is picked again once it is back, and a start that fails keeps the goal for the next try.
 
 For GPS workouts, **Pace range** sets a fastest and a slowest pace, in minutes
 per kilometer or mile. Ten seconds outside the range give one vibration and,
@@ -142,7 +142,7 @@ When elevation tiles are imported and correction is on, a finished recording tak
 
 ## Entry Point
 
-Recording starts from the activity **start hub** (`ActivityStartHub`, the first screen of `Screen.ActivityEntry`) via *Record activity*; the dashboard's Start opens recording setup directly (`mode=record`), and so does the Start activity home screen widget. With a recording already running, either one shows that recording instead of a second setup. "Choose another method" on the setup and recording screens returns to the hub. A finished recording lands in the manual form for review, as before.
+Recording starts from the activity **start hub** (`ActivityStartHub`, the first screen of `Screen.ActivityEntry`) via *Record activity*; the dashboard's Start opens recording setup directly (`mode=record`), and so does the Start activity home screen widget. With a recording already running, either one shows that recording instead of a second setup. A saved workout can be edited while the phone records. "Choose another method" on the setup and recording screens returns to the hub. A finished recording lands in the manual form for review, as before.
 
 ## Guided Plan Run
 

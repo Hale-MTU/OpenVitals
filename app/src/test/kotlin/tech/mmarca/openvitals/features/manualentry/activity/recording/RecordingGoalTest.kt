@@ -199,7 +199,11 @@ class RecordingGoalKindTest {
     @Test
     fun `a step moves one number and stops at its bounds`() {
         val interval = recordingGoalKinds(false).single { it.key == "interval" }
-        assertEquals(RecordingGoal.Interval(60, 75, 8), interval.stepped(RecordingGoal.Interval(60, 60, 8), index = 1, steps = 1))
+        assertEquals(RecordingGoal.Interval(60, 65, 8), interval.stepped(RecordingGoal.Interval(60, 60, 8), index = 1, steps = 1))
+        // Sprints of 25 s with 10 s of walking.
+        val sprints = interval.stepped(interval.stepped(interval.default, index = 0, steps = -7), index = 1, steps = -10)
+        assertEquals(RecordingGoal.Interval(25, 10, 8), sprints)
+        assertEquals(RecordingGoal.Interval(5, 5, 8), interval.stepped(RecordingGoal.Interval(5, 5, 8), index = 0, steps = -1))
         assertEquals(RecordingGoal.Interval(60, 60, 1), interval.stepped(RecordingGoal.Interval(60, 60, 1), index = 2, steps = -1))
     }
 }

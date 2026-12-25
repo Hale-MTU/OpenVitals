@@ -2303,6 +2303,8 @@
     <string name="settings_activity_week_body">暦上の週・月・年ではなく、直近 7・30・365 日の移動期間を使います。</string>
     <string name="settings_activity_week_monday_to_sunday">カレンダー</string>
     <string name="settings_activity_week_last_7_days">移動</string>
+    <string name="settings_week_start_title">週の始まり</string>
+    <string name="settings_week_start_body">週別のグラフと合計、月のカレンダー、レポートで週を始める曜日です。</string>
     <string name="settings_favorite_activity_title">お気に入りのアクティビティ</string>
     <string name="settings_favorite_activity_body">既定で最後に記録したアクティビティを使うか、常に事前選択する種類を 1 つ選びます。</string>
     <string name="settings_favorite_activity_latest">最新を使う</string>

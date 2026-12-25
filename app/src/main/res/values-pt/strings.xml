@@ -1883,6 +1883,8 @@
     <string name="settings_activity_week_body">Use janelas móveis de 7, 30 e 365 dias em vez da semana, mês e ano do calendário.</string>
     <string name="settings_activity_week_monday_to_sunday">Calendário</string>
     <string name="settings_activity_week_last_7_days">Móvel</string>
+    <string name="settings_week_start_title">Primeiro dia da semana</string>
+    <string name="settings_week_start_body">Em que dia começa a semana nos gráficos e totais semanais, nos calendários mensais e nos relatórios.</string>
     <string name="settings_favorite_activity_title">Atividade favorita</string>
     <string name="settings_favorite_activity_body">Use por predefinição a última atividade gravada ou escolha um tipo de atividade para pré-selecionar sempre.</string>
     <string name="settings_favorite_activity_latest">Usar a mais recente</string>

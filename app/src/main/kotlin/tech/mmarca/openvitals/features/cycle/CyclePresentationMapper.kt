@@ -49,6 +49,7 @@ object CyclePresentationMapper {
         val journalByDate = journalEntries.associateBy { it.date }
         val calendarDays = cycleDays(
             period = selectedPeriod,
+            weekStart = query.weekPeriodMode.weekStart,
             data = data,
             zone = zone,
             predictedWindows = statistics?.predictedWindows.orEmpty(),

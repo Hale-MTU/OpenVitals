@@ -512,4 +512,6 @@
     <string name="activity_entry_recording_stay_paused">إبقاء التسجيل متوقفًا مؤقتًا</string>
     <string name="workout_plan_keep_last_rest_title">الاحتفاظ بالراحة الأخيرة</string>
     <string name="workout_plan_keep_last_rest_body">عند بدء الخطة، يُحسب أيضًا وقت الراحة بعد التمرين الأخير تنازليًا قبل اكتمال الخطة.</string>
+    <string name="settings_week_start_title">أول يوم في الأسبوع</string>
+    <string name="settings_week_start_body">اليوم الذي يبدأ به الأسبوع في الرسوم البيانية والمجاميع الأسبوعية وتقاويم الأشهر والتقارير.</string>
 </resources>
