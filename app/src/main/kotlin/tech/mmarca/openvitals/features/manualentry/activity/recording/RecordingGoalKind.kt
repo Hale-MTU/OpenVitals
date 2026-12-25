@@ -96,8 +96,8 @@ internal fun recordingGoalKinds(gps: Boolean, choices: RecordingGoalChoices = Re
         RecordingGoalKind(
             "interval",
             listOf(
-                RecordingGoalField(RecordingGoalField.Label.HARD, step = 15, min = 15, max = 1800),
-                RecordingGoalField(RecordingGoalField.Label.EASY, step = 15, min = 15, max = 1800),
+                RecordingGoalField(RecordingGoalField.Label.HARD, step = 5, min = 5, max = 1800),
+                RecordingGoalField(RecordingGoalField.Label.EASY, step = 5, min = 5, max = 1800),
                 RecordingGoalField(RecordingGoalField.Label.ROUNDS, step = 1, min = 1, max = 30),
             ),
             RecordingGoal.Interval(60, 60, 8),
