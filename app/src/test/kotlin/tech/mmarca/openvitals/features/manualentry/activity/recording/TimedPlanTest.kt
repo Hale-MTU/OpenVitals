@@ -9,6 +9,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tech.mmarca.healthcalculations.model.ActivityPauseInterval
+import tech.mmarca.healthcalculations.model.ExerciseData
+import tech.mmarca.healthcalculations.model.ExerciseSegmentData
+import tech.mmarca.openvitals.domain.model.recoveryTestWindowFor
 
 /** Two rounds of 25 seconds running and 10 seconds rest, then 60 seconds walking. */
 class TimedPlanTest {
@@ -91,6 +94,21 @@ class TimedPlanTest {
             Triple(pause, 140L, 145L),
             state.copy(pauseIntervals = listOf(ActivityPauseInterval(at(140), at(145)))).ran(200).last(),
         )
+    }
+
+    @Test fun `a run that ends in a long rest is not a recovery test`() {
+        fun window(end: Long, vararg steps: ActivityPlanRunStep) = recoveryTestWindowFor(
+            ExerciseData(
+                id = "run", title = null, exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+                startTime = at(0), endTime = at(end), durationMs = end * 1_000, source = "openvitals",
+                segments = state.copy(planSteps = steps.toList()).timedPlanSegments(at(end))
+                    .map { ExerciseSegmentData(it.startTime, it.endTime, it.segmentType, it.repetitions) },
+            ),
+        )
+        val work = step(run, 180, 120, 1, 2)
+        // Finished 100 seconds into the first rest, and just after a last rest the plan keeps.
+        assertNull(window(280, work, work))
+        assertNull(window(605, work, work))
     }
 
     @Test fun `auto-pause stays off, and a set-based recording keeps its own run`() {

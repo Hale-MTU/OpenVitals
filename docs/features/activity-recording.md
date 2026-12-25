@@ -126,7 +126,7 @@ With a heart rate streaming from OpenWatch, a timed recording can run as a guide
 
 Each phase change is announced with a bell, a spoken cue, and a vibration. The cues are part of the protocol, so they are not optional.
 
-The moment the effort stopped is saved to Health Connect as a rest segment running to the end of the session, which is how the measurement is found again later. That mark is not kept in the crash-recovery draft: the heart-rate samples exist only in memory, so a recording restored after a crash comes back as an ordinary one rather than claiming a measurement with no data behind it.
+The moment the effort stopped is saved to Health Connect as a rest segment running to the end of the session, which is how the measurement is found again later. Only a workout with no other segments than rests and pauses counts as a test, so a guided plan or a set-based workout that ends in a long rest is not one. That mark is not kept in the crash-recovery draft: the heart-rate samples exist only in memory, so a recording restored after a crash comes back as an ordinary one rather than claiming a measurement with no data behind it.
 
 ## Elevation Noise Filtering
 

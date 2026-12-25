@@ -185,6 +185,7 @@
     <string name="activity_recording_plan_setup_summary">%1$s · 약 %2$d분</string>
     <string name="activity_recording_plan_setup_rest">휴식 %1$d초</string>
     <string name="activity_recording_plan_setup_body">가능한 경우 휴대전화가 횟수를 셉니다. 시간이 정해진 단계와 휴식은 카운트다운이 끝나면 자동으로 넘어갑니다. ‘완료’, ‘건너뛰기’, 횟수 버튼은 언제든지 사용할 수 있습니다.</string>
+    <string name="activity_recording_plan_setup_timed_body">각 단계와 휴식은 카운트다운되고 다음 단계가 자동으로 시작되며, 바뀔 때마다 신호로 알려 줍니다. 일시정지하면 카운트다운도 멈춥니다.</string>
     <string name="activity_recording_plan_step_progress">%1$d/%2$d단계</string>
     <string name="activity_recording_plan_round_progress">%1$d/%2$d라운드</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>

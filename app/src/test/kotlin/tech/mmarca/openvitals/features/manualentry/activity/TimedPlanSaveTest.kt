@@ -84,5 +84,12 @@ class TimedPlanSaveTest {
         assertTrue(edit(draft.recordedSegments, ExerciseSessionRecord.EXERCISE_TYPE_CALISTHENICS).recordedSegments.isEmpty())
         val plain = listOf(segment(0, 60, run), segment(60, 70, ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE), segment(70, 160, run))
         assertTrue(saved(edit(plain)).exerciseSegments.isEmpty())
+        // A plan of one step, with the recording going on after it, with a pause in it, or of another exercise.
+        val oneStep = listOf(segment(0, 60, run))
+        assertEquals(oneStep, saved(edit(oneStep)).exerciseSegments)
+        val pausedStep = listOf(segment(0, 40, run), segment(40, 70, ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE), segment(70, 90, run))
+        assertEquals(pausedStep, saved(edit(pausedStep)).exerciseSegments)
+        val plank = listOf(segment(0, 160, ExerciseSegment.EXERCISE_SEGMENT_TYPE_PLANK))
+        assertEquals(plank, saved(edit(plank, ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING)).exerciseSegments)
     }
 }

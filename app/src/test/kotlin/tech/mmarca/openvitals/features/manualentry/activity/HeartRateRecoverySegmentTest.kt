@@ -8,7 +8,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import tech.mmarca.healthcalculations.insights.heartRateRecoveryWindowFor
+import tech.mmarca.openvitals.domain.model.recoveryTestWindowFor
 import tech.mmarca.healthcalculations.model.ActivityPauseInterval
 import tech.mmarca.openvitals.domain.model.ActivityWriteRequest
 import tech.mmarca.openvitals.domain.model.BleHeartRateSample
@@ -90,7 +90,7 @@ class HeartRateRecoverySegmentTest {
         )
 
         // And now the half that matters: the reader finds it.
-        val window = heartRateRecoveryWindowFor(readBack(request))
+        val window = recoveryTestWindowFor(readBack(request))
         assertNotNull(window)
         assertEquals(effortEnded, window!!.recoveryStart)
     }
@@ -124,6 +124,6 @@ class HeartRateRecoverySegmentTest {
             },
         )
         // An ordinary recording carries no abrupt-stop mark, so it is not measured.
-        assertNull(heartRateRecoveryWindowFor(readBack(request)))
+        assertNull(recoveryTestWindowFor(readBack(request)))
     }
 }
