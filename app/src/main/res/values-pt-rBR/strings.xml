@@ -99,7 +99,7 @@
     <string name="screen_error_not_found">O item pedido não foi encontrado.</string>
     <string name="screen_error_missing_argument">Faltam informações necessárias.</string>
     <string name="screen_error_permission_denied">É necessária permissão para carregar estes dados.</string>
-    <string name="screen_error_health_connect_unavailable">O Health Connect não está disponível neste dispositivo.</string>
+    <string name="screen_error_health_connect_unavailable">O Conexão Saúde não está disponível neste dispositivo.</string>
     <string name="screen_error_feature_unavailable">Não disponível neste dispositivo.</string>
     <string name="screen_error_generic">Não foi possível concluir o pedido.</string>
     <string name="screen_error_load_activity">Não foi possível carregar a atividade.</string>
@@ -188,10 +188,10 @@
     <string name="manual_entry_select_time">Selecionar a hora do registo</string>
     <string name="manual_entry_add_widgets">Adicionar widgets de registo</string>
     <string name="manual_entry_all_widgets_added">Todos os widgets de registo já estão visíveis.</string>
-    <string name="mindfulness_entry_subtitle">As sessões de atenção plena são guardadas diretamente no Health Connect.</string>
-    <string name="mindfulness_entry_permission_needed">Para o resumo, o OpenVitals só pede permissões de visualização. Para adicionar registos de atenção plena, precisamos de permissão de escrita. O OpenVitals não armazena estas sessões; os registos são guardados no Health Connect.</string>
-    <string name="activity_entry_subtitle">Crie uma sessão de atividade no Health Connect. Os detalhes de rota ou de atividade importados só são escritos quando guardar.</string>
-    <string name="activity_entry_permission_needed">Para o resumo, o OpenVitals só pede permissões de visualização. Para adicionar atividades, precisamos de permissões de escrita do Health Connect para sessões, rotas, distância, elevação, calorias e métricas de sensores registadas, como a frequência cardíaca; os registos de passadeira pedem passos quando necessário. O OpenVitals não armazena estes registos; são guardados no Health Connect.</string>
+    <string name="mindfulness_entry_subtitle">As sessões de atenção plena são guardadas diretamente no Conexão Saúde.</string>
+    <string name="mindfulness_entry_permission_needed">Para o resumo, o OpenVitals só pede permissões de visualização. Para adicionar registos de atenção plena, precisamos de permissão de escrita. O OpenVitals não armazena estas sessões; os registos são guardados no Conexão Saúde.</string>
+    <string name="activity_entry_subtitle">Crie uma sessão de atividade no Conexão Saúde. Os detalhes de rota ou de atividade importados só são escritos quando guardar.</string>
+    <string name="activity_entry_permission_needed">Para o resumo, o OpenVitals só pede permissões de visualização. Para adicionar atividades, precisamos de permissões de escrita do Conexão Saúde para sessões, rotas, distância, elevação, calorias e métricas de sensores registadas, como a frequência cardíaca; os registos de passadeira pedem passos quando necessário. O OpenVitals não armazena estes registos; são guardados no Conexão Saúde.</string>
     <string name="activity_entry_hub_plans_empty">Ainda não há planos para hoje. Crie um em Gerir planos.</string>
     <string name="activity_entry_hub_log_from_plan">Registar</string>
     <string name="activity_entry_hub_log_manually">Registar manualmente</string>
@@ -2315,7 +2315,7 @@
     <string name="openwatch_sensors_move_title">Os sensores passaram para o OpenWatch</string>
     <string name="openwatch_sensors_move_body">As cintas de frequência cardíaca, os sensores de velocidade, cadência e potência da bicicleta e os sensores de pé para corrida ligam-se agora através do OpenWatch, a aplicação que já emparelha os seus relógios. Os sensores que adicionou aqui foram removidos: adicione-os de novo no OpenWatch e uma gravação no OpenVitals recebe as leituras deles como antes.\n\nNada do que registou se perde: continua no Health Connect.</string>
     <string name="openwatch_move_action_get">Obter o OpenWatch</string>
-    <string name="openwatch_move_no_browser">Nenhuma aplicação neste telemóvel consegue abrir a ligação. O OpenWatch está em %1$s</string>
+    <string name="openwatch_move_no_browser">Nenhuma aplicação neste telefone consegue conectar. O OpenWatch está em %1$s</string>
     <string name="settings_debug_logs_title">Registos de diagnóstico</string>
     <string name="settings_debug_logs_body">Partilhe ou guarde os registos do OpenVitals como ficheiro de texto. Todas as linhas são mantidas para que os problemas do Health Connect e da sincronização possam ser seguidos; endereços de dispositivos, identificadores, localizações de ficheiros, datas e detalhes de erros são ocultados. Leia-o antes de o partilhar.</string>
     <string name="settings_debug_logs_share">Partilhar registos</string>
@@ -2720,7 +2720,7 @@
     <string name="settings_csv_import_date_format_custom_hint">Por exemplo dd MMM yyyy HH:mm</string>
     <string name="settings_csv_import_date_format_ambiguous">Estas datas tanto podem ser dia primeiro como mês primeiro e ambos os formatos servem. Escolha o que o seu ficheiro usa.</string>
     <string name="settings_csv_import_time_zone_label">Fuso horário</string>
-    <string name="settings_csv_import_time_zone_device">O fuso horário deste telemóvel</string>
+    <string name="settings_csv_import_time_zone_device">O fuso horário deste telefone</string>
     <string name="settings_csv_import_time_zone_utc">UTC</string>
     <string name="settings_csv_import_time_zone_offset">Um desvio fixo</string>
     <string name="settings_csv_import_time_zone_offset_label">Desvio em relação a UTC (por exemplo +02:00)</string>
@@ -2752,7 +2752,7 @@
     <string name="settings_csv_import_cancel">Cancelar</string>
     <string name="settings_csv_import_progress">Linha %1$d · registos escritos %2$d, rejeitados %3$d</string>
     <string name="settings_csv_import_drip_title">Exportação do drip detetada</string>
-    <string name="settings_csv_import_drip_body">%1$s é um histórico de ciclo exportado pelo drip. Escolha o que trazer para o OpenVitals. Cada dia é lido no fuso horário deste telemóvel e nada é escrito até confirmar.</string>
+    <string name="settings_csv_import_drip_body">%1$s é um histórico de ciclo exportado pelo drip. Escolha o que trazer para o OpenVitals. Cada dia é lido no fuso horário deste telefone e nada é escrito até confirmar.</string>
     <string name="settings_csv_import_drip_bleeding">Sangramento</string>
     <string name="settings_csv_import_drip_bleeding_body">Fluxo menstrual e spotting para o Health Connect. O sangramento que excluiu no drip passa a spotting.</string>
     <string name="settings_csv_import_drip_temperature">Temperatura basal</string>
@@ -2762,7 +2762,7 @@
     <string name="settings_csv_import_drip_sex">Atividade sexual</string>
     <string name="settings_csv_import_drip_sex_body">Dias com sexo: protegido quando o drip indica um contracetivo, sem proteção quando indica nenhum.</string>
     <string name="settings_csv_import_drip_journal">Diário</string>
-    <string name="settings_csv_import_drip_journal_body">Dor e humor como sintomas, níveis de humor e energia, colo do útero, desejo e todas as notas, para o diário do ciclo neste telemóvel.</string>
+    <string name="settings_csv_import_drip_journal_body">Dor e humor como sintomas, níveis de humor e energia, colo do útero, desejo e todas as notas, para o diário do ciclo neste telefone.</string>
     <string name="settings_csv_import_drip_confirm_summary">%1$s · %2$d dos primeiros %3$d dias contêm algo para importar</string>
     <string name="settings_csv_import_workouts_title">Exportação de treinos do OpenVitals detetada</string>
     <string name="settings_csv_import_workouts_body">%1$s tem as colunas de uma exportação de treinos do OpenVitals. Cada linha torna-se um treino próprio, editável como qualquer outro. Nada é escrito até confirmar.</string>
@@ -2800,7 +2800,7 @@
     <string name="settings_csv_import_tally_records_unchecked_note">Não foi possível ler o Health Connect para estes registos, pelo que o número de substituídos é um mínimo.</string>
     <string name="settings_csv_import_tally_journal_title">Diário do ciclo</string>
     <string name="settings_csv_import_tally_journal_days">Dias com entrada</string>
-    <string name="settings_csv_import_tally_journal_updated">Atualizados neste telemóvel</string>
+    <string name="settings_csv_import_tally_journal_updated">Atualizados neste telefone</string>
     <string name="settings_csv_import_outcome_completed">Importação concluída</string>
     <string name="settings_csv_import_outcome_cancelled">Importação cancelada</string>
     <string name="settings_csv_import_outcome_failed">Importação falhou</string>
@@ -2853,7 +2853,7 @@
     <string name="settings_offline_maps_import_background">A importação continua em segundo plano enquanto sai da aplicação.</string>
     <string name="settings_offline_maps_import_result">Importado %1$s (%2$s).</string>
     <string name="settings_offline_maps_import_error">A importação do mapa falhou: %1$s</string>
-    <string name="settings_offline_maps_original_body">O ficheiro que escolheu ainda está neste telemóvel. O OpenVitals tem a sua própria cópia e não precisa dele.</string>
+    <string name="settings_offline_maps_original_body">A para que você escolheu ainda está neste telefone. O OpenVitals tem a sua própria cópia e não precisa dele.</string>
     <string name="settings_offline_maps_original_delete">Eliminar o ficheiro original</string>
     <string name="settings_offline_maps_original_failed">Não foi possível eliminar o ficheiro original.</string>
     <string name="settings_offline_maps_import_notification_channel">Importações de mapas offline</string>
@@ -2973,7 +2973,7 @@
     <string name="recording_manual_entry">Entrada manual</string>
     <string name="recording_unknown">Desconhecido</string>
     <string name="device_watch">Relógio</string>
-    <string name="device_phone">Telemóvel</string>
+    <string name="device_phone">Telefone</string>
     <string name="device_scale">Balança</string>
     <string name="device_ring">Anel</string>
     <string name="device_head_mounted">Montado na cabeça</string>
@@ -3389,7 +3389,7 @@
     <string name="body_energy_confidence_medium">Média</string>
     <string name="body_energy_confidence_low">Baixa</string>
     <string name="body_energy_confidence_no_data">Sem dados</string>
-    <string name="settings_device_sync_group_title">Sincronizar com outro telemóvel</string>
+    <string name="settings_device_sync_group_title">Sincronizar com outro telefone</string>
     <string name="settings_device_sync_group_body">Copiar registos do Health Connect para um telemóvel próximo por Bluetooth</string>
     <string name="device_sync_role_heading">Mova os seus dados, sem nuvem</string>
     <string name="device_sync_role_body">Copie registos do Health Connect diretamente para outro telemóvel por Bluetooth. Nada sai dos seus dispositivos.</string>
