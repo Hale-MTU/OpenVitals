@@ -118,7 +118,7 @@ internal fun ExerciseData.trimmedTo(
             .takeIf { it.isNotEmpty() }
             ?.average(),
         elevationGainedMeters = if (points.count { it.altitudeMeters?.isFinite() == true } > 1) {
-            legs.sumOf { RouteElevation.routeElevationGain(it) }
+            RouteElevation.legsElevationGain(legs)
         } else {
             null
         },

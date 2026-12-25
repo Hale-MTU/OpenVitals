@@ -82,6 +82,35 @@ class WorkoutTrimTest {
     }
 
     @Test
+    fun `a climb with many stops keeps its height, and a lift taken in a pause adds none`() {
+        val climb = climbWithStops(liftMeters = 0.0)
+
+        // The altitude filter holds back up to its 5 m step at the end of any climb.
+        assertThat(climb).isWithin(5.0).of(40.0)
+        assertThat(climbWithStops(liftMeters = 30.0)).isWithin(0.01).of(climb!!)
+    }
+
+    /**
+     * The climb left after trimming ten seconds off the end of a hill of 40 m walked in ten stretches of 100
+     * seconds and 4 m each, less than the altitude filter's step, with a minute's pause between them.
+     * In the fifth pause a lift goes up [liftMeters].
+     */
+    private fun climbWithStops(liftMeters: Double): Double? {
+        val climb = (0 until 10).flatMap { stretch ->
+            val lift = if (stretch >= 5) liftMeters else 0.0
+            (0..100 step 10).map { fix(stretch * 160 + it, 300.0 * stretch + 3.0 * it, altitude = 100.0 + 4.0 * stretch + it / 25.0 + lift) }
+        }
+        val hill = workout(route = ExerciseRouteData(ExerciseRouteStatus.DATA, climb)).copy(
+            endTime = at(1_540),
+            segments = (0 until 9).map {
+                ExerciseSegmentData(at(it * 160 + 100), at((it + 1) * 160), ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE, repetitions = 0)
+            },
+        )
+        val trim = WorkoutTrimTimeline(hill).range(from = 0, until = 990)
+        return hill.trimmedTo(trim, ActivityWorkoutSeries(), routeGapMeters = 200).workout.elevationGainedMeters
+    }
+
+    @Test
     fun `a figure known only for the whole workout is not copied`() {
         val run = workout().trimmedTo(theRun, series, routeGapMeters = 200).workout
 
