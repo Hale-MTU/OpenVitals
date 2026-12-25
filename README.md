@@ -216,7 +216,7 @@ OpenVitals is still early. Useful feedback is specific: device model, Android ve
 
 - Try the latest beta from Google Play or GitHub releases
 - Report bugs and feature requests on [GitHub issues](https://github.com/Hale-MTU/OpenVitals/issues)
-- Translate OpenVitals in your language on [Codeberg Translate](https://translate.codeberg.org/projects/openvitals/android-app/)
+- Translate OpenVitals in your language on [Codeberg Translate](https://translate.codeberg.org/projects/openvitals/mobile-app/)
 - Ask questions and discuss support on [OpenVitals Zulip](http://openvitals.zulipchat.com/)
 - Star or follow the project on [GitHub](https://github.com/Hale-MTU/OpenVitals)
 - Share screenshots or notes from real Health Connect setups, especially route recording and manual entry flows

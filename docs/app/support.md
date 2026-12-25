@@ -14,7 +14,7 @@ Support and contributions help with:
 App translations are managed on Codeberg Translate. You can translate OpenVitals
 into your language here:
 
-[translate.codeberg.org/projects/openvitals/android-app](https://translate.codeberg.org/projects/openvitals/android-app/)
+[translate.codeberg.org/projects/openvitals/mobile-app](https://translate.codeberg.org/projects/openvitals/mobile-app/)
 
 ## Where Support Belongs
 
