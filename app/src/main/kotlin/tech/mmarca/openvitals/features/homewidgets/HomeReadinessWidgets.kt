@@ -697,7 +697,7 @@ private suspend fun loadReadinessInsight(context: Context): Result<DailyReadines
                 DashboardQuery(
                     date = LocalDate.now(),
                     sleepWindow = preferences.sleepWindow,
-                    activityWeekMode = preferences.activityWeekMode,
+                    weekPeriodMode = preferences.weekPeriodMode,
                     visibleMetrics = ReadinessWidgetMetrics,
                 )
             )
@@ -743,7 +743,7 @@ private suspend fun loadDashboardResult(
                 DashboardQuery(
                     date = LocalDate.now(),
                     sleepWindow = preferences.sleepWindow,
-                    activityWeekMode = preferences.activityWeekMode,
+                    weekPeriodMode = preferences.weekPeriodMode,
                     visibleMetrics = metrics,
                     includeHistoricalBaselines = false,
                     includeWeeklyTrainingSignals = DashboardMetric.WEEKLY_CARDIO_LOAD in metrics ||

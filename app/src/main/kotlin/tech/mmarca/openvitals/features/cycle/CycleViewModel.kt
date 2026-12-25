@@ -112,6 +112,8 @@ class CycleViewModel @Inject constructor(
             periodPreferences.weekPeriodModeFlow.drop(1).collect { mode ->
                 periodDriver.weekPeriodMode = mode
                 _uiState.value = _uiState.value.copy(weekPeriodMode = mode)
+                // The calendar's rows are cut by the week, and a rolling month is another period.
+                loadPeriod(forceNightly = false)
             }
         }
     }

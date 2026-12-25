@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.features.activity
 
 import androidx.compose.runtime.Immutable
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.navigation.selectedDayOrNull
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -20,9 +21,7 @@ import tech.mmarca.openvitals.core.period.PeriodSelection
 import tech.mmarca.openvitals.core.period.PeriodSelectionDriver
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.period.displayPeriodFor
-import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.healthcalculations.preferences.BodyProfile
-import tech.mmarca.openvitals.domain.preferences.toWeekPeriodMode
 import tech.mmarca.healthcalculations.model.CaloriesBurnedSource
 import tech.mmarca.healthcalculations.model.DailyHrv
 import tech.mmarca.openvitals.domain.model.DailyNutrition
@@ -55,7 +54,7 @@ data class ActivitiesUiState(
     val isLoading: Boolean = true,
     val selectedRange: TimeRange = TimeRange.WEEK,
     val selectedDate: LocalDate = LocalDate.now(),
-    val activityWeekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
+    val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     val dailyGoalMinutes: Double = MetricDailyGoalKey.WORKOUT_MINUTES.defaultValue,
     val selectedActivityType: Int? = null,
     val availableActivityTypes: List<Int> = emptyList(),
@@ -84,11 +83,11 @@ class ActivitiesViewModel @Inject constructor(
 
     private val goalKey = MetricDailyGoalKey.WORKOUT_MINUTES
     private val initialRange = periodPreferences.timeRangeFor(PeriodRangePreferenceKey.ACTIVITIES)
-    private val initialActivityWeekMode = periodPreferences.activityWeekMode
+    private val initialWeekPeriodMode = periodPreferences.weekPeriodMode
     private val periodDriver = PeriodSelectionDriver(
         initialRange = initialRange,
         initialDate = savedStateHandle.selectedDayOrNull() ?: java.time.LocalDate.now(),
-        initialWeekPeriodMode = initialActivityWeekMode.toWeekPeriodMode(),
+        initialWeekPeriodMode = initialWeekPeriodMode,
         onRangeSelected = { range ->
             periodPreferences.setTimeRangeFor(PeriodRangePreferenceKey.ACTIVITIES, range)
         },
@@ -96,7 +95,7 @@ class ActivitiesViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(
         ActivitiesUiState(
             selectedRange = initialRange,
-            activityWeekMode = initialActivityWeekMode,
+            weekPeriodMode = initialWeekPeriodMode,
             dailyGoalMinutes = goalKey.normalize(dailyGoalPreferences.dailyGoalFor(goalKey)),
         )
     )
@@ -105,15 +104,15 @@ class ActivitiesViewModel @Inject constructor(
     private var latestResult: ActivitiesLoadResult? = null
 
     init {
-        observeActivityWeekMode()
+        observeWeekPeriodMode()
         load()
     }
 
-    private fun observeActivityWeekMode() {
+    private fun observeWeekPeriodMode() {
         viewModelScope.launch {
-            periodPreferences.activityWeekModeFlow.drop(1).collect { mode ->
-                periodDriver.weekPeriodMode = mode.toWeekPeriodMode()
-                _uiState.value = _uiState.value.copy(activityWeekMode = mode)
+            periodPreferences.weekPeriodModeFlow.drop(1).collect { mode ->
+                periodDriver.weekPeriodMode = mode
+                _uiState.value = _uiState.value.copy(weekPeriodMode = mode)
                 if (_uiState.value.selectedRange == TimeRange.WEEK) {
                     load()
                 }
@@ -213,11 +212,11 @@ class ActivitiesViewModel @Inject constructor(
             val query = PeriodLoadQuery(
                 range = periodDriver.selection.selectedRange,
                 anchorDate = periodDriver.selection.selectedDate,
-                weekPeriodMode = _uiState.value.activityWeekMode.toWeekPeriodMode(),
+                weekPeriodMode = _uiState.value.weekPeriodMode,
             )
             val windows = activityLoadWindows(
                 query = query,
-                activityWeekMode = _uiState.value.activityWeekMode,
+                weekPeriodMode = _uiState.value.weekPeriodMode,
             )
             val date = query.selectedDate
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
@@ -430,12 +429,12 @@ private data class ActivityLoadWindows(
 
 private fun activityLoadWindows(
     query: PeriodLoadQuery,
-    activityWeekMode: ActivityWeekMode,
+    weekPeriodMode: WeekPeriodMode,
 ): ActivityLoadWindows {
     val current = activityDisplayPeriod(
         selectedRange = query.range,
         selectedDate = query.selectedDate,
-        activityWeekMode = activityWeekMode,
+        weekPeriodMode = weekPeriodMode,
         today = query.today,
     )
     if (query.range != TimeRange.WEEK) {
@@ -458,7 +457,7 @@ private fun activityLoadWindows(
 internal fun activityDisplayPeriod(
     selectedRange: TimeRange,
     selectedDate: LocalDate,
-    activityWeekMode: ActivityWeekMode,
+    weekPeriodMode: WeekPeriodMode,
     today: LocalDate = LocalDate.now(),
 ): DatePeriod {
     val date = selectedDate.coerceAtMost(today)
@@ -466,7 +465,7 @@ internal fun activityDisplayPeriod(
         range = selectedRange,
         anchorDate = date,
         today = today,
-        weekPeriodMode = activityWeekMode.toWeekPeriodMode(),
+        weekPeriodMode = weekPeriodMode,
     )
 }
 

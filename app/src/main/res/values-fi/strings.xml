@@ -2345,6 +2345,8 @@
     <string name="settings_activity_week_body">Käytä liukuvia 7, 30 ja 365 päivän ikkunoita kalenteriviikon, -kuukauden ja -vuoden sijaan.</string>
     <string name="settings_activity_week_monday_to_sunday">Kalenteri</string>
     <string name="settings_activity_week_last_7_days">Liukuva</string>
+    <string name="settings_week_start_title">Viikon ensimmäinen päivä</string>
+    <string name="settings_week_start_body">Mistä päivästä viikko alkaa viikkokaavioissa ja -summissa, kuukausikalentereissa ja raporteissa.</string>
     <string name="settings_favorite_activity_title">Suosikkiaktiviteetti</string>
     <string name="settings_favorite_activity_body">Käytä oletuksena viimeksi tallennettua aktiviteettia tai valitse yksi aktiviteettityyppi, joka esivalitaan aina.</string>
     <string name="settings_favorite_activity_latest">Käytä viimeisintä</string>

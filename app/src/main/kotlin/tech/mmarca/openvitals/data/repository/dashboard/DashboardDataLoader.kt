@@ -37,6 +37,7 @@ import androidx.health.connect.client.records.WheelchairPushesRecord
 import tech.mmarca.openvitals.core.performance.DefaultDispatcherProvider
 import tech.mmarca.openvitals.core.performance.DispatcherProvider
 import tech.mmarca.openvitals.core.performance.PerformanceTrace
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.data.repository.contract.CycleRepository
 import tech.mmarca.healthcalculations.insights.CardioLoadConfidence
 import tech.mmarca.healthcalculations.insights.CardioLoadEstimate
@@ -54,9 +55,7 @@ import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.period.periodFor
 import tech.mmarca.healthcalculations.stats.timeBucketedAverageOrNull
 import tech.mmarca.openvitals.domain.model.toDashboardSummary
-import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.healthcalculations.preferences.SleepWindow
-import tech.mmarca.openvitals.domain.preferences.toWeekPeriodMode
 import tech.mmarca.openvitals.domain.model.DashboardData
 import tech.mmarca.openvitals.domain.model.DashboardMetric
 import tech.mmarca.openvitals.domain.model.DashboardQuery
@@ -244,7 +243,7 @@ class DashboardDataLoader @Inject constructor(
     ): DashboardData = coroutineScope {
         val date = query.date
         val sleepWindow = query.sleepWindow
-        val activityWeekMode = query.activityWeekMode
+        val weekPeriodMode = query.weekPeriodMode
         Log.d(
             TAG,
             "loadDashboard metrics=${metrics.sortedBy { it.name }} grantedCount=${granted.size}",
@@ -490,7 +489,7 @@ class DashboardDataLoader @Inject constructor(
                 dashboardMetric("weekly training signals") {
                     readDashboardWeeklyTrainingSignals(
                         date = date,
-                        activityWeekMode = activityWeekMode,
+                        weekPeriodMode = weekPeriodMode,
                         granted = granted,
                     )
                 }
@@ -768,7 +767,7 @@ class DashboardDataLoader @Inject constructor(
         currentPeriodEnd: LocalDate,
         heartRateSampleStart: LocalDate,
         heartRateSampleEnd: LocalDate,
-        activityWeekMode: ActivityWeekMode,
+        weekPeriodMode: WeekPeriodMode,
         granted: Set<String>,
     ): DashboardWeeklyTrainingRawData {
         val zone = ZoneId.systemDefault()
@@ -808,10 +807,10 @@ class DashboardDataLoader @Inject constructor(
 
     private suspend fun readDashboardWeeklyTrainingSignals(
         date: LocalDate,
-        activityWeekMode: ActivityWeekMode,
+        weekPeriodMode: WeekPeriodMode,
         granted: Set<String>,
     ): DashboardWeeklyTrainingSignals {
-        val currentPeriod = DashboardAggregator.cardioLoadPeriod(date, activityWeekMode)
+        val currentPeriod = DashboardAggregator.cardioLoadPeriod(date, weekPeriodMode)
         val rangeStart = currentPeriod.start.minusDays(DashboardCardioLoadHistoryPeriods * 7)
         val rangeEnd = currentPeriod.end
         val zone = ZoneId.systemDefault()
@@ -827,7 +826,7 @@ class DashboardDataLoader @Inject constructor(
             currentPeriodEnd = currentPeriod.end,
             heartRateSampleStart = heartRateSampleStart,
             heartRateSampleEnd = currentPeriod.end,
-            activityWeekMode = activityWeekMode,
+            weekPeriodMode = weekPeriodMode,
             granted = granted,
         )
         val dailySteps = rawData.dailySteps

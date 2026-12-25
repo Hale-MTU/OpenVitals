@@ -94,4 +94,12 @@ private fun LazyListScope.displaySettingsCards(
             modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
         )
     }
+    item { SettingsCardSpacer() }
+    item {
+        WeekStartCard(
+            selected = state.weekStart,
+            onSelect = viewModel::selectWeekStart,
+            modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
+        )
+    }
 }

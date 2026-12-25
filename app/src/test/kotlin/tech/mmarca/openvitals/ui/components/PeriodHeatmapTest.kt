@@ -1,6 +1,8 @@
 package tech.mmarca.openvitals.ui.components
 
 import tech.mmarca.healthcalculations.model.DatePeriod
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
+import java.time.DayOfWeek
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -61,6 +63,18 @@ class PeriodHeatmapTest {
         assertFalse(cells.single { it.date == LocalDate.of(2026, 3, 2) }.isWithinLoadedPeriod)
     }
 
+    @Test fun `year heatmap columns begin on the day the week starts on`() {
+        val period = DatePeriod(start = LocalDate.of(2026, 1, 1), end = LocalDate.of(2026, 12, 31))
+
+        val cells = periodYearHeatmapCells(emptyList(), period, WeekPeriodMode(rolling = false, weekStart = DayOfWeek.SUNDAY))
+
+        // 2026-01-01 is a Thursday: the fifth day of a week that starts on Sunday.
+        assertEquals(LocalDate.of(2026, 1, 1), cells[4].date)
+        assertNull(cells[3].date)
+        assertEquals(LocalDate.of(2026, 1, 4), cells[7].date)
+        assertEquals(0, cells.size % 7)
+    }
+
     @Test fun `year heatmap includes leap day`() {
         val period = DatePeriod(
             start = LocalDate.of(2024, 1, 1),
@@ -83,7 +97,7 @@ class PeriodHeatmapTest {
         val cells = periodYearHeatmapCells(
             values = listOf(PeriodChartValue(LocalDate.of(2026, 8, 10), 5.0)),
             period = period,
-            rolling = true,
+            weekMode = WeekPeriodMode.LAST_7_DAYS,
         )
         val dates = cells.mapNotNull { it.date }
 

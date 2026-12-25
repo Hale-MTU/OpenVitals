@@ -447,7 +447,7 @@ internal suspend fun loadSnapshot(
                     DashboardQuery(
                         date = LocalDate.now(),
                         sleepWindow = entryPoint.preferencesRepository().sleepWindow,
-                        activityWeekMode = entryPoint.preferencesRepository().activityWeekMode,
+                        weekPeriodMode = entryPoint.preferencesRepository().weekPeriodMode,
                         visibleMetrics = setOf(metric),
                         includeHistoricalBaselines = false,
                         includeWeeklyTrainingSignals = metric == DashboardMetric.WEEKLY_CARDIO_LOAD,

@@ -1,15 +1,16 @@
 package tech.mmarca.openvitals.domain.report
 
-import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
+import tech.mmarca.openvitals.core.period.startOfWeek
+import tech.mmarca.openvitals.core.period.usesRollingDates
 import tech.mmarca.openvitals.domain.model.ReportDailyValue
 import tech.mmarca.openvitals.domain.model.ReportGranularity
 import tech.mmarca.openvitals.domain.model.ReportMetricSummary
 import tech.mmarca.openvitals.domain.model.ReportPoint
 import tech.mmarca.openvitals.domain.model.ReportValueKind
-import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 
 /** Calendar arithmetic between daily reads and report rows. Never invents a bucket. */
 object ReportRollup {
@@ -18,15 +19,14 @@ object ReportRollup {
     fun bucketStart(
         date: LocalDate,
         granularity: ReportGranularity,
-        weekMode: ActivityWeekMode,
+        weekMode: WeekPeriodMode,
         rangeStart: LocalDate,
     ): LocalDate = when (granularity) {
         ReportGranularity.DAILY -> date
-        ReportGranularity.WEEKLY -> when (weekMode) {
-            ActivityWeekMode.MONDAY_TO_SUNDAY ->
-                date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-            ActivityWeekMode.LAST_7_DAYS ->
-                rangeStart.plusDays(ChronoUnit.DAYS.between(rangeStart, date) / 7 * 7)
+        ReportGranularity.WEEKLY -> if (weekMode.usesRollingDates()) {
+            rangeStart.plusDays(ChronoUnit.DAYS.between(rangeStart, date) / 7 * 7)
+        } else {
+            date.startOfWeek(weekMode.weekStart)
         }
         ReportGranularity.MONTHLY -> date.withDayOfMonth(1)
     }
@@ -48,7 +48,7 @@ object ReportRollup {
         daily: List<ReportDailyValue>,
         valueKind: ReportValueKind,
         granularity: ReportGranularity,
-        weekMode: ActivityWeekMode,
+        weekMode: WeekPeriodMode,
         rangeStart: LocalDate,
         rangeEnd: LocalDate,
     ): List<ReportPoint> =

@@ -5,6 +5,7 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.verify
+import java.time.DayOfWeek
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
@@ -134,6 +135,16 @@ class DisplaySettingsViewModelTest {
         assertEquals(ActivityWeekMode.LAST_7_DAYS, vm.uiState.value.activityWeekMode)
     }
 
+    @Test fun `selectWeekStart persists preference and updates ui state`() = runTest {
+        val prefs = prefs()
+        val vm = viewModel(preferencesRepository = prefs)
+
+        vm.selectWeekStart(DayOfWeek.SUNDAY)
+
+        verify { prefs.weekStart = DayOfWeek.SUNDAY }
+        assertEquals(DayOfWeek.SUNDAY, vm.uiState.value.weekStart)
+    }
+
     private fun viewModel(
         preferencesRepository: PreferencesRepository = prefs(),
         homeWidgetRefreshScheduler: HomeWidgetRefreshScheduler = mockk(relaxed = true),
@@ -170,5 +181,7 @@ class DisplaySettingsViewModelTest {
             every { prefs.homeWidgetRefreshInterval } returns HomeWidgetRefreshInterval.DEFAULT
             every { prefs.activityWeekMode } returns ActivityWeekMode.MONDAY_TO_SUNDAY
             every { prefs.activityWeekMode = any() } just runs
+            every { prefs.weekStart } returns DayOfWeek.MONDAY
+            every { prefs.weekStart = any() } just runs
         }
 }

@@ -3,6 +3,7 @@ package tech.mmarca.openvitals.features.cycle
 import androidx.lifecycle.SavedStateHandle
 import io.mockk.slot
 import io.mockk.verify
+import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.ZoneId
 import org.junit.Assert.assertNotNull
@@ -39,6 +40,7 @@ import tech.mmarca.healthcalculations.model.CycleData
 import tech.mmarca.healthcalculations.model.MenstruationFlowEntry
 import tech.mmarca.openvitals.core.period.PeriodLoadQuery
 import tech.mmarca.openvitals.core.period.TimeRange
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.domain.query.CyclePeriodData
 import tech.mmarca.openvitals.data.repository.contract.CycleRepository
 import tech.mmarca.openvitals.util.MainDispatcherRule
@@ -74,9 +76,10 @@ class CycleViewModelTest {
         journal: CycleJournalRepository = FakeCycleJournalRepository(),
         reminders: FakeCycleReminderSettings = FakeCycleReminderSettings(),
         widgets: HomeWidgetRefreshScheduler = mockk(relaxed = true),
+        periodPreferences: FakePreferences = FakePreferences(),
     ) = CycleViewModel(
         repository = repository,
-        periodPreferences = FakePreferences(),
+        periodPreferences = periodPreferences,
         journal = journal,
         pillIntakes = FakePillIntakeRepository(),
         cyclePreferences = FakePreferences(),
@@ -132,6 +135,16 @@ class CycleViewModelTest {
         coVerify {
             repo.loadCycleData(today.withDayOfMonth(1), today)
         }
+    }
+
+    @Test fun `a new first day of the week draws the open calendar again`() = runTest {
+        val preferences = FakePreferences()
+        val vm = viewModel(repo(), periodPreferences = preferences)
+        assertEquals(DayOfWeek.MONDAY, vm.uiState.value.display.calendarDays.first().date.dayOfWeek)
+
+        preferences.weekPeriodMode = WeekPeriodMode(rolling = false, weekStart = DayOfWeek.SUNDAY)
+
+        assertEquals(DayOfWeek.SUNDAY, vm.uiState.value.display.calendarDays.first().date.dayOfWeek)
     }
 
     @Test fun `cyclePermissions exposes repository phase 4 permissions`() = runTest {

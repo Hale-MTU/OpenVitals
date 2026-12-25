@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import io.mockk.every
 import io.mockk.mockk
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
@@ -17,6 +18,7 @@ import org.junit.Test
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.core.period.PeriodRangePreferenceKey
 import tech.mmarca.openvitals.core.period.TimeRange
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.util.FakeSharedPreferences
 import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
 import tech.mmarca.openvitals.domain.model.CustomHydrationDrink
@@ -26,6 +28,7 @@ import tech.mmarca.openvitals.domain.model.MindfulnessBellSound
 import tech.mmarca.openvitals.domain.model.MindfulnessReminderConfig
 import tech.mmarca.openvitals.domain.model.MindfulnessTimerConfig
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
+import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
 import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
 import tech.mmarca.healthcalculations.preferences.BiologicalSex
@@ -393,6 +396,35 @@ class PreferencesRepositoryTest {
     // endregion
 
     // region time ranges and daily goals
+
+    @Test fun `weeks start on Monday until a day is chosen, and keep it across restarts`() {
+        val (repo, prefs) = newRepo()
+        assertEquals(WeekPeriodMode.MONDAY_TO_SUNDAY, repo.weekPeriodMode)
+
+        repo.weekStart = DayOfWeek.SUNDAY
+
+        assertEquals(WeekPeriodMode(rolling = false, weekStart = DayOfWeek.SUNDAY), repo.weekPeriodMode)
+        assertEquals(repo.weekPeriodMode, repo.weekPeriodModeFlow.value)
+        assertEquals(DayOfWeek.SUNDAY, reload(prefs).weekStart)
+    }
+
+    @Test fun `rolling dates and the first day of the week do not overwrite each other`() {
+        val (repo, prefs) = newRepo()
+
+        repo.weekStart = DayOfWeek.SATURDAY
+        repo.activityWeekMode = ActivityWeekMode.LAST_7_DAYS
+        assertEquals(WeekPeriodMode(rolling = true, weekStart = DayOfWeek.SATURDAY), repo.weekPeriodMode)
+
+        repo.weekStart = DayOfWeek.SUNDAY
+        assertEquals(ActivityWeekMode.LAST_7_DAYS, repo.activityWeekMode)
+        assertEquals(WeekPeriodMode(rolling = true, weekStart = DayOfWeek.SUNDAY), reload(prefs).weekPeriodMode)
+    }
+
+    @Test fun `a stored first day of the week that is not offered falls back to Monday`() {
+        listOf("WEDNESDAY", "nonsense").forEach { stored ->
+            assertEquals(DayOfWeek.MONDAY, newRepo(mapOf("week_start" to stored)).first.weekStart)
+        }
+    }
 
     @Test fun `timeRangeFor default then override`() {
         val (repo, _) = newRepo()

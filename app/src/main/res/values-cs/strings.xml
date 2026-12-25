@@ -2025,6 +2025,8 @@
     <string name="settings_activity_week_body">Používat klouzavá okna 7, 30 a 365 dní místo kalendářního týdne, měsíce a roku.</string>
     <string name="settings_activity_week_monday_to_sunday">Kalendářní</string>
     <string name="settings_activity_week_last_7_days">Klouzavé</string>
+    <string name="settings_week_start_title">První den týdne</string>
+    <string name="settings_week_start_body">Kterým dnem začíná týden v týdenních grafech a součtech, měsíčních kalendářích a zprávách.</string>
     <string name="settings_favorite_activity_title">Oblíbená aktivita</string>
     <string name="settings_favorite_activity_body">Ve výchozím stavu použít poslední zaznamenanou aktivitu, nebo zvolit jeden typ aktivity, který se bude vždy předvyplňovat.</string>
     <string name="settings_favorite_activity_latest">Použít poslední</string>
