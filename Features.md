@@ -496,6 +496,7 @@ For the route, widget, package, and documentation mapping, see [`docs/features/f
 - Change theme: system, light, dark, or AMOLED, with optional dynamic color.
 - Change chart aggregation: raw samples, or an average line with a min/max band per time bucket.
 - Change rolling dates mode: calendar week/month/year or rolling 7/30/365-day windows.
+- Change the first day of the week: Monday, Saturday, or Sunday.
 
 ### Activity Settings
 

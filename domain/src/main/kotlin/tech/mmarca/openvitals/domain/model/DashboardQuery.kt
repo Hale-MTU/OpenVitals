@@ -2,12 +2,12 @@ package tech.mmarca.openvitals.domain.model
 
 import java.time.LocalDate
 import tech.mmarca.healthcalculations.preferences.SleepWindow
-import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
 
 data class DashboardQuery(
     val date: LocalDate = LocalDate.now(),
     val sleepWindow: SleepWindow = SleepWindow.Default,
-    val activityWeekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
+    val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     val visibleMetrics: Set<DashboardMetric> = DashboardMetric.entries.toSet(),
     val includeHistoricalBaselines: Boolean = true,
     val includeWeeklyTrainingSignals: Boolean = true,

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.cycle
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import java.time.DayOfWeek
 import java.time.LocalDate
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.R
@@ -62,7 +64,7 @@ internal fun CycleCalendarCard(
                 text = dateTimeFormatterProvider.monthYear().format(period.start),
                 style = MaterialTheme.typography.titleSmall,
             )
-            WeekdayHeader()
+            WeekdayHeader(days.take(7).map { it.date.dayOfWeek })
             days.chunked(7).forEach { week ->
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     week.forEach { day ->
@@ -85,20 +87,13 @@ internal fun CycleCalendarCard(
     }
 }
 
+/** Names the columns from the grid's own first row, so the two cannot disagree on where a week starts. */
 @Composable
-private fun WeekdayHeader() {
+private fun WeekdayHeader(weekdays: List<DayOfWeek>) {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        listOf(
-            R.string.weekday_monday_short,
-            R.string.weekday_tuesday_short,
-            R.string.weekday_wednesday_short,
-            R.string.weekday_thursday_short,
-            R.string.weekday_friday_short,
-            R.string.weekday_saturday_short,
-            R.string.weekday_sunday_short,
-        ).forEach { labelRes ->
+        weekdays.forEach { weekday ->
             Text(
-                text = stringResource(labelRes),
+                text = stringResource(weekday.shortLabelRes()),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -106,6 +101,17 @@ private fun WeekdayHeader() {
             )
         }
     }
+}
+
+@StringRes
+private fun DayOfWeek.shortLabelRes(): Int = when (this) {
+    DayOfWeek.MONDAY -> R.string.weekday_monday_short
+    DayOfWeek.TUESDAY -> R.string.weekday_tuesday_short
+    DayOfWeek.WEDNESDAY -> R.string.weekday_wednesday_short
+    DayOfWeek.THURSDAY -> R.string.weekday_thursday_short
+    DayOfWeek.FRIDAY -> R.string.weekday_friday_short
+    DayOfWeek.SATURDAY -> R.string.weekday_saturday_short
+    DayOfWeek.SUNDAY -> R.string.weekday_sunday_short
 }
 
 @Composable

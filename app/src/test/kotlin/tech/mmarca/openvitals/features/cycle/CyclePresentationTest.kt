@@ -2,6 +2,7 @@ package tech.mmarca.openvitals.features.cycle
 
 import android.content.res.Resources
 import java.time.Instant
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.TimeZone
@@ -84,6 +85,16 @@ class CyclePresentationTest {
         val april12 = days.single { it.date == LocalDate.of(2026, 4, 12) }
         assertTrue(april12.periodActive)
         assertEquals(1, april12.ovulationTests.single().result)
+    }
+
+    @Test fun `cycleDays fills whole weeks from the day the week starts on`() {
+        val april = DatePeriod(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30))
+
+        fun grid(weekStart: DayOfWeek) =
+            cycleDays(period = april, data = CycleData(), zone = ZoneOffset.UTC, weekStart = weekStart).map { it.date }
+
+        assertEquals(LocalDate.of(2026, 3, 29) to LocalDate.of(2026, 5, 2), grid(DayOfWeek.SUNDAY).let { it.first() to it.last() })
+        assertEquals(LocalDate.of(2026, 3, 28) to LocalDate.of(2026, 5, 1), grid(DayOfWeek.SATURDAY).let { it.first() to it.last() })
     }
 
     @Test fun `observationsFor maps cycle records to sorted display observations`() {

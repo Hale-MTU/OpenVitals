@@ -8,6 +8,7 @@ import tech.mmarca.healthcalculations.insights.CardioLoadConfidence
 import tech.mmarca.healthcalculations.insights.CardioLoadEstimate
 import tech.mmarca.healthcalculations.insights.CardioLoadTimeWindow
 import tech.mmarca.healthcalculations.insights.calculateCardioLoad
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.core.performance.DefaultDispatcherProvider
@@ -15,9 +16,7 @@ import tech.mmarca.openvitals.core.performance.DispatcherProvider
 import tech.mmarca.openvitals.core.performance.LoadCoordinator
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.period.displayPeriodFor
-import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.healthcalculations.preferences.BodyProfile
-import tech.mmarca.openvitals.domain.preferences.toWeekPeriodMode
 import tech.mmarca.healthcalculations.model.CaloriesBurnedSource
 import tech.mmarca.healthcalculations.model.DailyHrv
 import tech.mmarca.openvitals.domain.model.DailyNutrition
@@ -78,7 +77,7 @@ data class ActivityOverviewUiState(
     val isLoading: Boolean = true,
     val selectedDate: LocalDate = LocalDate.now(),
     val days: List<ActivityOverviewDay> = emptyList(),
-    val activityWeekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
+    val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     val error: ScreenError? = null,
 ) {
     val today: ActivityOverviewDay
@@ -89,7 +88,7 @@ data class ActivityOverviewUiState(
             displayPeriodFor(
                 range = TimeRange.WEEK,
                 anchorDate = selectedDate,
-                weekPeriodMode = activityWeekMode.toWeekPeriodMode(),
+                weekPeriodMode = weekPeriodMode,
             )
         )
 }
@@ -109,7 +108,7 @@ class ActivityOverviewViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(
         ActivityOverviewUiState(
-            activityWeekMode = periodPreferences.activityWeekMode,
+            weekPeriodMode = periodPreferences.weekPeriodMode,
         )
     )
     val uiState: StateFlow<ActivityOverviewUiState> = _uiState.asStateFlow()
@@ -122,8 +121,8 @@ class ActivityOverviewViewModel @Inject constructor(
 
     private fun observePreferences() {
         viewModelScope.launch {
-            periodPreferences.activityWeekModeFlow.collect { mode ->
-                _uiState.value = _uiState.value.copy(activityWeekMode = mode)
+            periodPreferences.weekPeriodModeFlow.collect { mode ->
+                _uiState.value = _uiState.value.copy(weekPeriodMode = mode)
             }
         }
         viewModelScope.launch {

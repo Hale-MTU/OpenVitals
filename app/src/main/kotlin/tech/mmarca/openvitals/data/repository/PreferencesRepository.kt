@@ -53,6 +53,7 @@ import tech.mmarca.openvitals.domain.preferences.SystemUnitSystemProvider
 import tech.mmarca.openvitals.domain.preferences.UnitQuantity
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.domain.preferences.UnitSystemPreference
+import tech.mmarca.openvitals.domain.preferences.WeekStartOptions
 import tech.mmarca.openvitals.domain.preferences.toWeekPeriodMode
 import tech.mmarca.openvitals.domain.model.CustomHydrationDrink
 import tech.mmarca.healthcalculations.model.HeartRateThresholds
@@ -66,15 +67,14 @@ import tech.mmarca.openvitals.domain.preferences.NutritionAverageBasis
 import tech.mmarca.openvitals.healthconnect.HealthConnectFeature
 import java.net.URLDecoder
 import java.net.URLEncoder
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
 
 @Singleton
 class PreferencesRepository @Inject constructor(
@@ -120,7 +120,7 @@ class PreferencesRepository @Inject constructor(
     private val _bloodPressureGuideline = MutableStateFlow(readBloodPressureGuideline())
     private val _homeWidgetRefreshInterval = MutableStateFlow(readHomeWidgetRefreshInterval())
     private val _sleepWindow = MutableStateFlow(readSleepWindow())
-    private val _activityWeekMode = MutableStateFlow(readActivityWeekMode())
+    private val _weekPeriodMode = MutableStateFlow(readActivityWeekMode().toWeekPeriodMode(readWeekStart()))
     private val _activitySplitDistanceMeters = MutableStateFlow(readActivitySplitDistanceMeters())
     private val _showOpenVitalsCalculatedCalories = MutableStateFlow(readShowOpenVitalsCalculatedCalories())
     private val _nutritionAverageBasis = MutableStateFlow(readNutritionAverageBasis())
@@ -141,10 +141,8 @@ class PreferencesRepository @Inject constructor(
     val chartAggregationModeFlow: StateFlow<ChartAggregationMode> = _chartAggregationMode.asStateFlow()
     override val bloodPressureGuidelineFlow: StateFlow<BloodPressureGuideline> = _bloodPressureGuideline.asStateFlow()
     override val sleepWindowFlow: StateFlow<SleepWindow> = _sleepWindow.asStateFlow()
-    override val activityWeekModeFlow: StateFlow<ActivityWeekMode> = _activityWeekMode.asStateFlow()
     override val activitySplitDistanceMetersFlow: StateFlow<Double> = _activitySplitDistanceMeters.asStateFlow()
-    override val weekPeriodModeFlow: Flow<WeekPeriodMode> =
-        activityWeekModeFlow.map { it.toWeekPeriodMode() }
+    override val weekPeriodModeFlow: StateFlow<WeekPeriodMode> = _weekPeriodMode.asStateFlow()
     override val showOpenVitalsCalculatedCaloriesFlow: StateFlow<Boolean> = _showOpenVitalsCalculatedCalories.asStateFlow()
     override val nutritionAverageBasisFlow: StateFlow<NutritionAverageBasis> = _nutritionAverageBasis.asStateFlow()
     val healthConnectSyncEnabledFlow: StateFlow<Boolean> = _healthConnectSyncEnabled.asStateFlow()
@@ -272,15 +270,24 @@ class PreferencesRepository @Inject constructor(
     override val sleepWindow: SleepWindow
         get() = _sleepWindow.value
 
-    override var activityWeekMode: ActivityWeekMode
-        get() = _activityWeekMode.value
+    /** Calendar periods or rolling ones. The screens read it, with [weekStart], as [weekPeriodMode]. */
+    var activityWeekMode: ActivityWeekMode
+        get() = readActivityWeekMode()
         set(value) {
             prefs.edit { putString(KEY_ACTIVITY_WEEK_MODE, value.name) }
-            _activityWeekMode.value = value
+            _weekPeriodMode.value = value.toWeekPeriodMode(weekStart)
+        }
+
+    /** The day a week starts on, one of [WeekStartOptions]. */
+    var weekStart: DayOfWeek
+        get() = _weekPeriodMode.value.weekStart
+        set(value) {
+            prefs.edit { putString(KEY_WEEK_START, value.name) }
+            _weekPeriodMode.value = _weekPeriodMode.value.copy(weekStart = value)
         }
 
     override val weekPeriodMode: WeekPeriodMode
-        get() = activityWeekMode.toWeekPeriodMode()
+        get() = _weekPeriodMode.value
 
     /** Split distance in meters, normalized on read and write so a bad value never reaches the engine. */
     override var activitySplitDistanceMeters: Double
@@ -936,6 +943,11 @@ class PreferencesRepository @Inject constructor(
             ?.let { value -> runCatching { ActivityWeekMode.valueOf(value) }.getOrNull() }
             ?: ActivityWeekMode.MONDAY_TO_SUNDAY
 
+    private fun readWeekStart(): DayOfWeek {
+        val stored = prefs.getString(KEY_WEEK_START, null)
+        return WeekStartOptions.firstOrNull { it.name == stored } ?: DayOfWeek.MONDAY
+    }
+
     private fun readShowOpenVitalsCalculatedCalories(): Boolean =
         prefs.getBoolean(KEY_SHOW_OPENVITALS_CALCULATED_CALORIES, false)
 
@@ -1207,6 +1219,7 @@ class PreferencesRepository @Inject constructor(
         private const val KEY_SLEEP_NIGHT_START_HOUR = "sleep_night_start_hour"
         private const val KEY_SLEEP_NIGHT_END_HOUR = "sleep_night_end_hour"
         private const val KEY_ACTIVITY_WEEK_MODE = "activity_week_mode"
+        private const val KEY_WEEK_START = "week_start"
         private const val KEY_ACTIVITY_SPLIT_DISTANCE_METERS = "activity_split_distance_meters"
         private const val KEY_ACTIVITY_RECORDING_DASHBOARD_LAYOUT_PREFIX = "activity_recording_dashboard_layout_"
         private const val KEY_SHOW_OPENVITALS_CALCULATED_CALORIES = "show_openvitals_calculated_calories"

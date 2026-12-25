@@ -2337,6 +2337,8 @@
     <string name="settings_activity_week_body">Использовать плавающие периоды в 7, 30 и 365 дней вместо календарных недели, месяца и года.</string>
     <string name="settings_activity_week_monday_to_sunday">Календарные</string>
     <string name="settings_activity_week_last_7_days">Плавающие</string>
+    <string name="settings_week_start_title">Первый день недели</string>
+    <string name="settings_week_start_body">С какого дня начинается неделя в недельных графиках и итогах, месячных календарях и отчётах.</string>
     <string name="settings_favorite_activity_title">Избранная активность</string>
     <string name="settings_favorite_activity_body">По умолчанию использовать последнюю записанную активность или выбрать один тип активности для постоянного предварительного выбора.</string>
     <string name="settings_favorite_activity_latest">Использовать последнюю</string>

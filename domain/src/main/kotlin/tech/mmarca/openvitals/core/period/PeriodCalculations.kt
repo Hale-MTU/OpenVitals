@@ -1,8 +1,6 @@
 package tech.mmarca.openvitals.core.period
 
-import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.temporal.TemporalAdjusters
 import tech.mmarca.healthcalculations.model.DatePeriod
 
 fun periodFor(
@@ -128,23 +126,16 @@ private fun weekPeriodFor(
     today: LocalDate,
     weekPeriodMode: WeekPeriodMode,
     clipCurrentWeekToToday: Boolean,
-): DatePeriod =
-    when (weekPeriodMode) {
-        WeekPeriodMode.MONDAY_TO_SUNDAY -> {
-            val start = anchorDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-            DatePeriod(
-                start = start,
-                end = if (clipCurrentWeekToToday) {
-                    start.plusDays(6).coerceAtMost(today)
-                } else {
-                    start.plusDays(6)
-                },
-            )
-        }
-        WeekPeriodMode.LAST_7_DAYS -> DatePeriod(
-            start = anchorDate.minusDays(6),
-            end = anchorDate,
-        )
+): DatePeriod {
+    if (weekPeriodMode.usesRollingDates()) {
+        return DatePeriod(start = anchorDate.minusDays(6), end = anchorDate)
     }
+    val start = anchorDate.startOfWeek(weekPeriodMode.weekStart)
+    val end = start.plusDays(6)
+    return DatePeriod(
+        start = start,
+        end = if (clipCurrentWeekToToday) end.coerceAtMost(today) else end,
+    )
+}
 
 internal const val DefaultBaselineDays = 90L

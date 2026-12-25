@@ -2350,6 +2350,8 @@
     <string name="settings_activity_week_body">Use rolling 7, 30, and 365-day windows instead of calendar week, month, and year.</string>
     <string name="settings_activity_week_monday_to_sunday">Calendar</string>
     <string name="settings_activity_week_last_7_days">Rolling</string>
+    <string name="settings_week_start_title">First day of the week</string>
+    <string name="settings_week_start_body">Where a week starts in weekly charts and totals, month calendars and reports.</string>
     <string name="settings_favorite_activity_title">Favorite activity</string>
     <string name="settings_favorite_activity_body">Use the latest recorded activity by default, or choose one activity type to always preselect.</string>
     <string name="settings_favorite_activity_latest">Use latest</string>
