@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.dashboard
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -25,6 +26,7 @@ import tech.mmarca.openvitals.testing.dashboardFixtureData
 import tech.mmarca.openvitals.testing.dashboardFlowWidgetIds
 import tech.mmarca.openvitals.testing.string
 import tech.mmarca.openvitals.testing.testUnitFormatter
+import tech.mmarca.openvitals.ui.theme.LocalReducedMotion
 import tech.mmarca.openvitals.ui.theme.OpenVitalsTheme
 
 /**
@@ -246,39 +248,42 @@ class DashboardContentTest {
     ) {
         composeRule.setContent {
             OpenVitalsTheme {
-                val unitFormatter = testUnitFormatter()
-                val provider = DateTimeFormatterProvider()
-                DashboardContent(
-                    data = data,
-                    display = DashboardPresentationMapper.build(
+                // Tiles wiggle while they are edited, and a tilted tile has other bounds than its cell.
+                CompositionLocalProvider(LocalReducedMotion provides true) {
+                    val unitFormatter = testUnitFormatter()
+                    val provider = DateTimeFormatterProvider()
+                    DashboardContent(
                         data = data,
-                        dailyGoals = DashboardDailyGoals(),
+                        display = DashboardPresentationMapper.build(
+                            data = data,
+                            dailyGoals = DashboardDailyGoals(),
+                            unitFormatter = unitFormatter,
+                            dateTimeFormatterProvider = provider,
+                        ),
                         unitFormatter = unitFormatter,
                         dateTimeFormatterProvider = provider,
-                    ),
-                    unitFormatter = unitFormatter,
-                    dateTimeFormatterProvider = provider,
-                    canGoForward = false,
-                    isRefreshing = false,
-                    dashboardWidgets = widgets,
-                    isEditingDashboard = isEditing,
-                    widgetSizes = sizes,
-                    onResizeWidget = onResizeWidget,
-                    onPreviousDay = {},
-                    onNextDay = {},
-                    onOpenCalendar = {},
-                    onMoveWidgetToTarget = { _, _ -> },
-                    onRemoveWidget = {},
-                    onAddWidget = {},
-                    onOpenMetric = onOpenMetric,
-                    onOpenActivities = {},
-                    onOpenActivity = {},
-                    onEditActivity = {},
-                    onDeleteActivity = {},
-                    onOpenLog = {},
-                    onStartActivity = {},
-                    onToggleDashboardEdit = {},
-                )
+                        canGoForward = false,
+                        isRefreshing = false,
+                        dashboardWidgets = widgets,
+                        isEditingDashboard = isEditing,
+                        widgetSizes = sizes,
+                        onResizeWidget = onResizeWidget,
+                        onPreviousDay = {},
+                        onNextDay = {},
+                        onOpenCalendar = {},
+                        onMoveWidgetToTarget = { _, _ -> },
+                        onRemoveWidget = {},
+                        onAddWidget = {},
+                        onOpenMetric = onOpenMetric,
+                        onOpenActivities = {},
+                        onOpenActivity = {},
+                        onEditActivity = {},
+                        onDeleteActivity = {},
+                        onOpenLog = {},
+                        onStartActivity = {},
+                        onToggleDashboardEdit = {},
+                    )
+                }
             }
         }
     }

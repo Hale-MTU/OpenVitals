@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.manualentry.activity.recording
 
+import android.location.Location
+import android.location.LocationManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -355,6 +357,7 @@ class ActivityRecordingScreenTest {
                     onStartNextRepetitionSet = {},
                     onFinishRecording = {},
                     coMapsNavigation = CoMapsNavigationState.NotNavigating,
+                    idleGpsFixState = preciseFix(),
                 )
             }
         }
@@ -396,6 +399,7 @@ class ActivityRecordingScreenTest {
                     onStartNextRepetitionSet = {},
                     onFinishRecording = {},
                     coMapsNavigation = CoMapsNavigationState.Disabled,
+                    idleGpsFixState = preciseFix(),
                 )
             }
         }
@@ -414,6 +418,22 @@ class ActivityRecordingScreenTest {
         startTime = START,
         pausedStartedAt = if (status == ActivityRecordingStatus.PAUSED) PAUSED_AT else null,
     )
+
+    /** Start waits for a precise fix, and a test phone has none to give. */
+    private fun preciseFix(): PreRecordingGpsFixState {
+        val location = Location(LocationManager.GPS_PROVIDER).apply {
+            latitude = 52.52
+            longitude = 13.405
+            accuracy = 5f
+            time = System.currentTimeMillis()
+        }
+        return PreRecordingGpsFixState(
+            hasPrecisePermission = true,
+            gpsProviderEnabled = true,
+            latestLocation = location,
+            fixQuality = location.activityGpsFixQuality(),
+        )
+    }
 
     private companion object {
         /** Fixed, so nothing here depends on when the suite runs. */

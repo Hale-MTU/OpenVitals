@@ -91,6 +91,8 @@ class SettingsRootTest {
         composeRule
             .onNodeWithText(
                 string(R.string.settings_app_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+                // The publisher is on the line below, in the same text.
+                substring = true,
             )
             .assertIsDisplayed()
     }

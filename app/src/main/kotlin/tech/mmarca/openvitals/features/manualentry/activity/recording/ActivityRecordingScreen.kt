@@ -177,6 +177,11 @@ internal fun ActivityRecordingScreen(
     onPlanInCoMaps: (() -> Unit)? = null,
     onCoMapsPrestartWatch: (Boolean) -> Unit = {},
     notificationNeeded: Boolean = false,
+    /** The fix Start waits for. The phone's own, unless a test has one to give. */
+    idleGpsFixState: PreRecordingGpsFixState = rememberPreRecordingGpsFixState(
+        enabled = state.recordingKind == ActivityRecordingKind.GPS_ROUTE &&
+            state.status == ActivityRecordingStatus.IDLE,
+    ),
     modifier: Modifier = Modifier,
 ) {
     var now by remember { mutableStateOf(Instant.now()) }
@@ -186,10 +191,6 @@ internal fun ActivityRecordingScreen(
     val canEditDashboard = !isFocusMode &&
         state.recordingKind == ActivityRecordingKind.GPS_ROUTE &&
         (state.status == ActivityRecordingStatus.IDLE || state.status == ActivityRecordingStatus.PAUSED)
-    val idleGpsFixState = rememberPreRecordingGpsFixState(
-        enabled = state.recordingKind == ActivityRecordingKind.GPS_ROUTE &&
-            state.status == ActivityRecordingStatus.IDLE,
-    )
     val view = LocalView.current
     if (state.isActive && state.keepScreenOnDuringRecording) {
         DisposableEffect(view) {
