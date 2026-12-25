@@ -2308,6 +2308,8 @@
     <string name="settings_activity_week_body">달력의 주, 월, 연도 대신 최근 7일, 30일, 365일을 기준으로 표시합니다.</string>
     <string name="settings_activity_week_monday_to_sunday">달력</string>
     <string name="settings_activity_week_last_7_days">최근 일수</string>
+    <string name="settings_week_start_title">한 주의 시작 요일</string>
+    <string name="settings_week_start_body">주별 차트와 합계, 월별 캘린더, 보고서에서 한 주가 시작되는 요일입니다.</string>
     <string name="settings_favorite_activity_title">선호 활동</string>
     <string name="settings_favorite_activity_body">기본값으로 가장 최근에 기록한 활동을 사용하거나, 항상 미리 선택할 활동 유형을 하나 고르세요.</string>
     <string name="settings_favorite_activity_latest">최근 활동 사용</string>
