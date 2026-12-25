@@ -38,7 +38,14 @@ import tech.mmarca.openvitals.ui.components.KeepScreenOnEffect
 import tech.mmarca.openvitals.ui.components.OpenVitalsButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsButtonStyle
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
+import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.VitalsColor
+
+private val EntryIconSize = 28.dp
+private val TitleIconSize = 22.dp
+private val ButtonIconSize = 18.dp
+private val ButtonIconGap = 6.dp
 
 @Composable
 fun PhoneSensorMeasureScreen(
@@ -62,7 +69,7 @@ fun PhoneSensorMeasureScreen(
         if (state.isSaved) onMeasurementSaved()
     }
 
-    LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
+    LazyColumn(contentPadding = PaddingValues(vertical = Spacing.sm)) {
         item {
             PhoneSensorMeasureCard(
                 state = state,
@@ -70,7 +77,7 @@ fun PhoneSensorMeasureScreen(
                 onStop = viewModel::stop,
                 onSave = viewModel::save,
                 onRequestWritePermission = { requestWritePermissions.launch(state.writePermissions) },
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter, vertical = Spacing.sm),
             )
         }
     }
@@ -84,16 +91,16 @@ fun PhoneSensorMeasureEntryCard(
 ) {
     OpenVitalsCard(modifier = modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(LayoutMetrics.cardPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 imageVector = Icons.Outlined.MonitorHeart,
                 contentDescription = null,
                 tint = VitalsColor,
-                modifier = Modifier.size(28.dp),
+                modifier = Modifier.size(EntryIconSize),
             )
-            Column(modifier = Modifier.padding(start = 16.dp)) {
+            Column(modifier = Modifier.padding(start = Spacing.lg)) {
                 Text(
                     text = stringResource(R.string.phone_sensor_measure_title),
                     style = MaterialTheme.typography.titleSmall,
@@ -119,20 +126,20 @@ private fun PhoneSensorMeasureCard(
 ) {
     OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(LayoutMetrics.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Outlined.MonitorHeart,
                     contentDescription = null,
                     tint = VitalsColor,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(TitleIconSize),
                 )
                 Text(
                     text = stringResource(R.string.phone_sensor_measure_title),
                     style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(start = 12.dp),
+                    modifier = Modifier.padding(start = Spacing.md),
                 )
             }
 
@@ -246,7 +253,7 @@ private fun PhoneSensorRawReadout(state: PhoneSensorMeasureUiState) {
 
 @Composable
 private fun PhoneSensorResult(result: PhoneSensorMeasurement) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         PhoneSensorResultRow(
             label = stringResource(R.string.screen_heart_rate),
             value = stringResource(R.string.phone_sensor_value_bpm, result.heartRateBpm),
@@ -295,8 +302,8 @@ private fun PhoneSensorActions(
             enabled = state.canWrite && !state.isSaving,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Icon(imageVector = Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(text = stringResource(R.string.phone_sensor_save), modifier = Modifier.padding(start = 6.dp))
+            Icon(imageVector = Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
+            Text(text = stringResource(R.string.phone_sensor_save), modifier = Modifier.padding(start = ButtonIconGap))
         }
     }
     OpenVitalsButton(

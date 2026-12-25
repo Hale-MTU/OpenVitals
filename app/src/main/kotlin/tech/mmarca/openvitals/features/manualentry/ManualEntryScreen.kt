@@ -24,6 +24,8 @@ import tech.mmarca.openvitals.features.manualentry.phonesensor.PhoneSensorMeasur
 import tech.mmarca.openvitals.ui.components.AppBarAction
 import tech.mmarca.openvitals.ui.components.DeclareAppBar
 import tech.mmarca.openvitals.ui.components.ScreenAppBar
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
+import tech.mmarca.openvitals.ui.theme.Spacing
 
 @Composable
 fun ManualEntryScreen(
@@ -156,7 +158,7 @@ fun ManualEntryScreen(
             item {
                 PhoneSensorMeasureEntryCard(
                     onClick = onOpenPhoneSensorMeasure,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter, vertical = Spacing.sm),
                 )
             }
         }
