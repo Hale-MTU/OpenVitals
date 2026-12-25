@@ -4397,6 +4397,12 @@
     <string name="recording_goal_time">시간</string>
     <string name="recording_goal_kind_zone">구간</string>
     <string name="recording_goal_kind_pace">페이스</string>
+    <string name="pace_range">페이스 범위</string>
+    <string name="pace_fast_limit">가장 빠른 페이스</string>
+    <string name="pace_slow_limit">가장 느린 페이스</string>
+    <string name="pace_slow_down">속도를 줄이세요</string>
+    <string name="pace_speed_up">속도를 높이세요</string>
+    <string name="pace_in_range">범위 안</string>
     <string name="recording_goal_kind_interval">인터벌</string>
     <string name="recording_goal_minutes">%1$d분</string>
     <string name="recording_goal_km">%1$d km</string>
