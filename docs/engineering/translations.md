@@ -5,7 +5,7 @@ is the preferred place for community translation work.
 
 Translate the Android app here:
 
-[translate.codeberg.org/projects/openvitals/android-app](https://translate.codeberg.org/projects/openvitals/android-app/)
+[translate.codeberg.org/projects/openvitals/mobile-app](https://translate.codeberg.org/projects/openvitals/mobile-app/)
 
 ## Codeberg Translate Setup
 
