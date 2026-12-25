@@ -145,10 +145,10 @@ private fun HydrationEntryRowContent(
     } else {
         "${dateTimeFormatterProvider.shortTime().format(start)} – ${dateTimeFormatterProvider.shortTime().format(end)}"
     }
-    val amountText = if (isNutritionOnly) {
-        stringResource(R.string.hydration_entry_no_hydration)
-    } else {
-        unitFormatter.hydration(entry.liters).text
+    val amountText = when {
+        !isNutritionOnly -> unitFormatter.hydration(entry.liters).text
+        entry.isLoggedInOpenVitals -> stringResource(R.string.hydration_entry_no_hydration)
+        else -> null
     }
     val amountColor = if (isNutritionOnly) {
         MaterialTheme.colorScheme.secondary
@@ -177,11 +177,13 @@ private fun HydrationEntryRowContent(
                 )
                 SourceChip(source = entry.source)
             }
-            Text(
-                text = amountText,
-                style = MaterialTheme.typography.titleMedium,
-                color = accentTextColor(amountColor),
-            )
+            if (amountText != null) {
+                Text(
+                    text = amountText,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = accentTextColor(amountColor),
+                )
+            }
             if (onEdit != null) {
                 OpenVitalsIconButton(onClick = onEdit) {
                     Icon(

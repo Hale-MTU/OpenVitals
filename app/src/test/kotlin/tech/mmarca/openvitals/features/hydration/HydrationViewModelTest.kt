@@ -361,7 +361,72 @@ class HydrationViewModelTest {
         assertEquals("Espresso", entries[2].displayName)
         assertEquals("Red Bull", entries[3].displayName)
         assertEquals(false, entries[3].isOwnEntry)
+        // Only a drink logged here is known to hold no water, and says so.
+        assertEquals(listOf(true, true, false), entries.drop(1).map { it.isLoggedInOpenVitals })
         assertEquals(0.0, entries[1].liters, 0.01)
+    }
+
+    @Test fun `another app's drink shows once when its hydration record has the same app and times`() = runTest {
+        val water = otherAppsWater()
+        val coffee = otherAppsDrink("coffee")
+
+        assertEquals(listOf("water"), shownDrinks(listOf(water), listOf(coffee)))
+        // Two drinks at once, each with its own water.
+        assertEquals(
+            listOf("water", "water-2"),
+            shownDrinks(listOf(water, water.copy(id = "water-2")), listOf(coffee, otherAppsDrink("tea"))),
+        )
+    }
+
+    @Test fun `another app's drink stays listed when no hydration record is surely its own`() = runTest {
+        val water = otherAppsWater()
+        val coffee = otherAppsDrink("coffee")
+
+        assertEquals(listOf("water", "coffee"), shownDrinks(listOf(water.copy(source = "third.app")), listOf(coffee)))
+        assertEquals(
+            listOf("water", "coffee"),
+            shownDrinks(listOf(water.copy(endTime = water.endTime.plusSeconds(60))), listOf(coffee)),
+        )
+        // One of the two has the water, and nothing says which.
+        assertEquals(
+            listOf("water", "coffee", "tea"),
+            shownDrinks(listOf(water), listOf(coffee, otherAppsDrink("tea"))),
+        )
+    }
+
+    private val otherAppsDrinkTime = today.atStartOfDay(ZoneId.systemDefault()).plusHours(8).toInstant()
+
+    private fun otherAppsWater() = HydrationEntry(
+        startTime = otherAppsDrinkTime,
+        endTime = otherAppsDrinkTime.plusSeconds(60),
+        liters = 0.25,
+        source = "other.source",
+        id = "water",
+    )
+
+    private fun otherAppsDrink(id: String) = NutritionEntry(
+        time = otherAppsDrinkTime,
+        endTime = otherAppsDrinkTime.plusSeconds(60),
+        mealType = 0,
+        name = id,
+        energyKcal = null,
+        proteinGrams = null,
+        carbsGrams = null,
+        fatGrams = null,
+        fiberGrams = null,
+        sugarGrams = null,
+        source = "other.source",
+        nutrientValues = mapOf(NutritionNutrient.CAFFEINE to 0.1),
+        id = id,
+    )
+
+    private fun shownDrinks(hydration: List<HydrationEntry>, nutrition: List<NutritionEntry>): List<String> {
+        val repo = emptyRepo()
+        coEvery { repo.loadHydrationEntries(any(), any()) } returns hydration
+        val vm = hydrationViewModel(
+            repo, nutritionRepository = emptyNutritionRepo(nutrition), initialRange = TimeRange.DAY,
+        )
+        return vm.uiState.value.hydrationEntries.map { it.id }
     }
 
     @Test fun `load reads imported and synced nutrition like another app's, so a meal is not a drink`() = runTest {
@@ -402,6 +467,7 @@ class HydrationViewModelTest {
         val vm = hydrationViewModel(emptyRepo(), nutritionRepository = nutritionRepo, initialRange = TimeRange.DAY)
 
         assertEquals(listOf("apple-coffee"), vm.uiState.value.hydrationEntries.map { it.id })
+        assertEquals(false, vm.uiState.value.hydrationEntries.single().isLoggedInOpenVitals)
     }
 
     @Test fun `deleteHydrationEntry removes entry and reloads period data`() = runTest {
