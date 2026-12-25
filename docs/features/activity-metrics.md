@@ -28,7 +28,7 @@ On a saved workout, choose **Explore route** on the route card. Drag along the c
 
 - Every figure is worked out again from the route and samples left. The distance is the route's, or what the speeds add up to without a route; a workout with neither gets none. It can differ a little from the recorded distance.
 - Steps, calories, floors, wheelchair pushes and notes are left out, as they are known only for the whole workout. TCX requires calories, so it says 0 there, as for any workout without them.
-- A pause or a gap in the route stays one: it adds no distance, and GPX and KMZ break the line there.
+- A pause or a gap in the route stays one: it adds no distance and no climb, and GPX and KMZ break the line there. The climb goes through one altitude filter across them, so stops do not lower it.
 - The file name ends in `-trimmed` (`-trimmed-route` for a FIT with the route), so it does not replace the full export.
 
 ## One Workout, Two Writers
