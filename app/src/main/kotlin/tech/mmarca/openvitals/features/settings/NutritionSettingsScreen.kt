@@ -8,7 +8,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
 
@@ -21,7 +20,6 @@ fun NutritionSettingsScreen(viewModel: NutritionSettingsViewModel) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
 
     SettingsSectionList {
-        item { SectionHeader(stringResource(SettingsSection.NUTRITION.titleRes)) }
         item {
             CalorieDataSourceCard(
                 enabled = state.showOpenVitalsCalculatedCalories,

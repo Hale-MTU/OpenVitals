@@ -78,6 +78,7 @@ internal fun ActivityEntryUiState.withRouteImport(
         },
         importedRoute = routeImport,
         recordedPauseIntervals = emptyList(),
+        recordedSegments = emptyList(),
         recordedLaps = emptyList(),
         recordedMarkers = emptyList(),
         isRecordingDraft = false,

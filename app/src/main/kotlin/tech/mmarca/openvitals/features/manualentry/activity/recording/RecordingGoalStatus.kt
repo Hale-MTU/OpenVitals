@@ -17,7 +17,11 @@ import tech.mmarca.openvitals.R
  */
 @Composable
 internal fun RecordingGoalStatus(state: ActivityRecordingState, now: Instant, modifier: Modifier = Modifier) {
-    val goal = RecordingGoal.fromId(state.goal) ?: return
+    val goal = state.activeGoal ?: return
+    if (goal is TimedPlan) {
+        TimedPlanStatus(goal, state, now, modifier)
+        return
+    }
     val percent = state.goalPercent(now)
     Column(modifier = modifier) {
         (goal as? RecordingGoal.Interval)?.phaseAt(state.intervalClock(now).seconds)?.takeUnless { it.done }?.let { phase ->
@@ -40,6 +44,10 @@ internal fun RecordingGoalStatus(state: ActivityRecordingState, now: Instant, mo
                 style = MaterialTheme.typography.titleMedium,
                 color = if (ahead >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        if (goal is PaceRange) {
+            val label = goal.band(state)?.let { stringResource(it.label) }
+            Text(listOfNotNull(goal.rangeLabel(), label).joinToString(" · "), style = MaterialTheme.typography.titleMedium)
         }
         val reached = state.goalReached(now)
         if (reached || percent != null) {

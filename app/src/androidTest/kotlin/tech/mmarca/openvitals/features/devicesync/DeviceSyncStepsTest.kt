@@ -14,6 +14,7 @@ import org.junit.Test
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.features.devicesync.bluetooth.DiscoveredSyncDevice
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncReport
+import tech.mmarca.openvitals.testing.plural
 import tech.mmarca.openvitals.testing.string
 import tech.mmarca.openvitals.ui.theme.OpenVitalsTheme
 
@@ -142,7 +143,7 @@ class DeviceSyncStepsTest {
         }
 
         composeRule
-            .onNodeWithText(string(R.string.device_sync_report_heading, 42))
+            .onNodeWithText(plural(R.plurals.device_sync_report_heading, 42, 42))
             .assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.device_sync_error_heading)).assertDoesNotExist()
     }

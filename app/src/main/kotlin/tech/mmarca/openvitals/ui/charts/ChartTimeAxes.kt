@@ -1,10 +1,5 @@
 package tech.mmarca.openvitals.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
@@ -232,21 +227,5 @@ fun timeAxisInstantsFor(
     val spanMs = Duration.between(start, end).toMillis()
     return listOf(0f, 0.5f, 1f).map { fraction ->
         start.plusMillis((viewport.dataFraction(fraction) * spanMs).roundToLong())
-    }
-}
-
-@Composable
-private fun AxisLabelRow(labels: List<String>, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        labels.forEach { label ->
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }

@@ -335,6 +335,12 @@
     <string name="backup_home_body">النسخة الاحتياطية ملف مشفّر واحد يضم سجلاتك في Health Connect وما يحتفظ به OpenVitals بنفسه: يوميات الدورة، والأدوية، ومشروباتك وأطعمتك، وعلامات التمارين. تُنشأ على هذا الهاتف ولا تذهب إلا إلى المكان الذي تحفظها فيه.</string>
     <string name="backup_export_action">تصدير نسخة احتياطية مشفّرة</string>
     <string name="activity_route_explore">استكشاف المسار</string>
+    <string name="activity_trim_action">قص البداية أو النهاية</string>
+    <string name="activity_trim_body">يحفظ أو يشارك فقط الجزء الواقع بين البداية والنهاية اللتين تختارهما. لا يتغير التمرين نفسه. لا تُضمَّن الخطوات والسعرات الحرارية والطوابق والملاحظات لأنها تصف التمرين كاملًا.</string>
+    <string name="activity_trim_start">البداية</string>
+    <string name="activity_trim_end">النهاية</string>
+    <string name="activity_trim_earlier">%1$s: أبكر بمقدار %2$d ث</string>
+    <string name="activity_trim_later">%1$s: أبعد بمقدار %2$d ث</string>
     <string name="backup_restore_action">الاستعادة من نسخة احتياطية</string>
     <string name="backup_access_missing">بعض الفئات مستبعدة لأن OpenVitals غير مسموح له بقراءتها وكتابتها في Health Connect.</string>
     <string name="backup_access_grant">السماح بالوصول</string>
@@ -458,8 +464,27 @@
     </plurals>
     <string name="medical_repeat_note">عند انقضاء يوم هذه الزيارة، تُخطَّط الزيارة التالية بالتذكير نفسه.</string>
     <string name="workout_export_with_route">%1$s · يتضمن مسار GPS</string>
+    <string name="pace_range">نطاق الوتيرة</string>
+    <string name="pace_fast_limit">أسرع وتيرة</string>
+    <string name="pace_slow_limit">أبطأ وتيرة</string>
+    <string name="pace_slow_down">خفف السرعة</string>
+    <string name="pace_speed_up">زد السرعة</string>
+    <string name="pace_in_range">ضمن النطاق</string>
     <string name="workout_export_without_route">%1$s · بدون مسار GPS</string>
+    <string name="workout_export_hide_ends">إخفاء بداية المسار ونهايته</string>
+    <string name="workout_export_hide_ends_body">لا يتضمن الملف أي نقطة ضمن %1$d م من بداية المسار أو نهايته. ولا يشمل الملف سوى بقية التمرين.</string>
     <string name="workout_export_choose_folder">اختيار مجلد</string>
+    <string name="workout_auto_export_title">تصدير التسجيلات الجديدة</string>
+    <string name="workout_auto_export_body">يحفظ ملفًا في مجلد تختاره في كل مرة تحفظ فيها تمرينًا مسجلًا على هذا الهاتف. الملفات غير مشفرة.</string>
+    <string name="workout_auto_export_format">صيغة الملف</string>
+    <string name="workout_auto_export_folder">المجلد: %1$s</string>
+    <string name="workout_auto_export_saved">تم تصدير آخر تسجيل.</string>
+    <string name="workout_auto_export_no_route">لم يتم تصدير آخر تسجيل: تعذرت قراءة مسار GPS.</string>
+    <string name="workout_auto_export_failed">تعذر تصدير آخر تسجيل. تحقق من المجلد، ثم صدّر التمرين من تفاصيله.</string>
+    <string name="workout_auto_export_in_background">لم يتم تصدير آخر تسجيل: كان OpenVitals يعمل في الخلفية ولم يتمكن من قراءة بيانات التطبيقات الأخرى. صدّر التمرين من تفاصيله.</string>
+    <string name="workout_auto_export_no_permission">لم يتم تصدير آخر تسجيل: لا يملك OpenVitals إذن قراءة التمارين من Health Connect.</string>
+    <string name="workout_auto_export_not_read">لم يتم تصدير آخر تسجيل: تعذرت قراءة كل بياناته من Health Connect. صدّر التمرين من تفاصيله.</string>
+    <string name="workout_auto_export_grant">يحتاج OpenVitals إلى إذن قراءة التمارين من Health Connect، وفي الخلفية أيضًا. من دون ذلك قد لا يتم تصدير التسجيل.</string>
     <string name="workout_bulk_export_title">تصدير ملفات التمارين</string>
     <string name="workout_bulk_export_body">حدد تمارين من هذا العرض أو من السجل المتاح بالكامل. تحدد الصيغة ما إذا كانت الملفات تشمل بيانات صحية أو مسارات GPS أو كليهما. اختر مجلد الحفظ.</string>
     <string name="workout_bulk_export_all">كل سجل التمارين المتاح</string>
@@ -467,6 +492,9 @@
     <string name="workout_bulk_export_result">تم الحفظ: %1$d · تم التخطي: %2$d · فشل: %3$d</string>
     <string name="settings_block_screenshots_title">حظر لقطات الشاشة</string>
     <string name="settings_block_screenshots_body">لا يظهر OpenVitals في لقطات الشاشة ولا في تسجيلات الشاشة. ولا تعرض قائمة التطبيقات الأخيرة معاينة له أيضًا.</string>
+    <string name="settings_offline_maps_original_body">الملف الذي اخترته لا يزال على هذا الهاتف. لدى OpenVitals نسخته الخاصة ولا يحتاج إليه.</string>
+    <string name="settings_offline_maps_original_delete">حذف الملف الأصلي</string>
+    <string name="settings_offline_maps_original_failed">تعذر حذف الملف الأصلي.</string>
     <string name="settings_route_import_bulk_action">استيراد ملفات التمارين أو ZIP</string>
     <string name="route_import_zip_needs_bulk">لا يحتوي ملف ZIP هذا على تمرين واحد بالضبط. استورده باستخدام %1$s، ضمن الإعدادات، %2$s.</string>
     <string name="settings_fit_import_title">ملفات FIT ومجلدات التمارين</string>
@@ -475,4 +503,16 @@
     <string name="settings_fit_import_folder_scanning">جارٍ البحث عن ملفات التمارين…</string>
     <string name="settings_fit_import_folder_empty">لا توجد ملفات تمارين مدعومة في هذا المجلد.</string>
     <string name="settings_fit_import_folder_truncated">تم استيراد أول %1$d ملف تمرين فقط لكبر حجم المجلد.</string>
+    <string name="settings_activity_recording_motion_pause_title">الإيقاف المؤقت والاستئناف تلقائيًا</string>
+    <string name="settings_activity_recording_motion_pause_body">لجلسات المشي والجري وركوب الدراجات الجديدة باستخدام GPS. يتوقف التسجيل مؤقتًا بعد مهلة الخمول ويُستأنف عند الحركة. أما تمارين GPS الأخرى، مثل المشي لمسافات طويلة، والتمارين ذات هدف الفترات، فتحسب وقت الحركة بدلًا من ذلك.</string>
+    <string name="recording_long_stop_title">إنهاء بعد توقف طويل</string>
+    <string name="recording_long_stop_body">ينهي التمرين المتوقف مؤقتًا تلقائيًا في المكان الذي توقفت فيه، بمجرد أن يُظهر GPS أنك ما زلت هناك بعد هذه المدة. تراجعه قبل حفظه.</string>
+    <string name="recording_long_stop_finished">انتهى تمرينك بعد توقف طويل. اضغط لمراجعته وحفظه.</string>
+    <string name="activity_recording_plan_setup_timed_body">لكل خطوة وكل راحة عد تنازلي، وتبدأ التالية تلقائيًا مع تنبيه عند كل تغيير. الإيقاف المؤقت يوقف العد أيضًا.</string>
+    <string name="activity_entry_recording_motion_paused">تم الإيقاف مؤقتًا تلقائيًا</string>
+    <string name="activity_entry_recording_stay_paused">إبقاء التسجيل متوقفًا مؤقتًا</string>
+    <string name="workout_plan_keep_last_rest_title">الاحتفاظ بالراحة الأخيرة</string>
+    <string name="workout_plan_keep_last_rest_body">عند بدء الخطة، يُحسب أيضًا وقت الراحة بعد التمرين الأخير تنازليًا قبل اكتمال الخطة.</string>
+    <string name="settings_week_start_title">أول يوم في الأسبوع</string>
+    <string name="settings_week_start_body">اليوم الذي يبدأ به الأسبوع في الرسوم البيانية والمجاميع الأسبوعية وتقاويم الأشهر والتقارير.</string>
 </resources>

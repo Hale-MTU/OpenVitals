@@ -20,5 +20,5 @@ object TemperatureUnits {
         if (system == UnitSystem.IMPERIAL) celsiusToFahrenheit(celsius) else celsius
 
     /** The unit label the app prints next to a temperature. */
-    fun label(system: UnitSystem): String = if (system == UnitSystem.IMPERIAL) "deg F" else "deg C"
+    fun label(system: UnitSystem): String = if (system == UnitSystem.IMPERIAL) "°F" else "°C"
 }

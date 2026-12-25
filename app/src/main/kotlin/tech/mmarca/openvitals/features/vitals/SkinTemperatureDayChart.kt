@@ -16,12 +16,14 @@ import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.healthcalculations.model.SkinTemperatureDeltaSample
 import tech.mmarca.healthcalculations.model.SkinTemperatureEntry
+import tech.mmarca.openvitals.ui.components.ChartTokens
 import tech.mmarca.openvitals.ui.components.DayTimelineLinePlot
 import tech.mmarca.openvitals.ui.components.LineAxisRange
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import tech.mmarca.openvitals.ui.theme.TemperatureColor
 
 /** The day's samples across every record, in time order. A record without samples contributes nothing. */
 internal fun skinTemperatureDaySamples(
@@ -66,13 +68,13 @@ internal fun SkinTemperatureDayChart(
                 dayEnd = dayEnd,
                 minValue = summary.axisMin,
                 maxValue = summary.axisMax,
-                accentColor = temperatureColor,
+                accentColor = TemperatureColor,
                 valueFormatter = { unitFormatter.temperatureDelta(it).text },
                 title = title,
                 timeLabel = { at -> timeFormatter.format(at.atZone(zone)) },
                 time = { it.time },
                 value = { it.deltaCelsius },
-                chartHeight = 180.dp,
+                chartHeight = ChartTokens.heightDay,
                 pointRadius = 3.dp,
                 zoomKey = date,
                 guides = skinTemperatureZeroGuides(),

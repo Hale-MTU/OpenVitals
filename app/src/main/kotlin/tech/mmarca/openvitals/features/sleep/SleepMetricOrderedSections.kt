@@ -8,7 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bed
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -222,7 +222,7 @@ internal fun LazyListScope.renderSleepPeriodOrderedContent(
         section(MetricDetailSectionId.PERIOD_CHART) {
             val summaryValue = "${
                 stringResource(R.string.summary_avg_value, "${unitFormatter.decimal(averageHours, 1)}h")
-            } · ${stringResource(R.string.summary_nights, unitFormatter.count(nightsWithSleep.size))}"
+            } · ${pluralStringResource(R.plurals.summary_nights, nightsWithSleep.size, unitFormatter.count(nightsWithSleep.size))}"
             val chartModifier = Modifier
                 .fillMaxWidth()
                 .testTag("sleep_week_period_content")
@@ -250,7 +250,6 @@ internal fun LazyListScope.renderSleepPeriodOrderedContent(
                         period = period,
                         goal = state.dailyGoalHours,
                         accentColor = SleepColor,
-                        accentAlpha = 0.75f,
                         summaryValue = summaryValue,
                         dateTimeFormatterProvider = dateTimeFormatterProvider,
                         modifier = chartModifier,
@@ -430,7 +429,7 @@ private fun SleepStatisticsSectionContent(
                         title = stringResource(R.string.stat_daily_average),
                         value = unitFormatter.duration((averageHours * 3_600_000).roundToLong()),
                         unit = "",
-                        icon = Icons.Outlined.Star,
+                        icon = Icons.Outlined.StarOutline,
                         accentColor = SleepColor,
                     )
                 } else {

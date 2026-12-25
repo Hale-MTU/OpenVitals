@@ -192,6 +192,16 @@ class HealthConnectManager @Inject constructor(
         return HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in grantedPermissions()
     }
 
+    /**
+     * [readsOtherAppsDataNow] for the reads just made, asked after them. It waits until the gate
+     * knows whether the app was left by now: without that, reads made in the background right after
+     * it was left passed for complete.
+     */
+    suspend fun readOtherAppsDataUntilNow(): Boolean {
+        foregroundGate.awaitStopReport()
+        return readsOtherAppsDataNow()
+    }
+
     /** Health Connect gives another app's route only to an app on screen that holds the route grant. */
     suspend fun readsOtherAppsRoutesNow(): Boolean =
         foregroundGate.isForeground && grantedPermissions().containsAll(routePermissions)

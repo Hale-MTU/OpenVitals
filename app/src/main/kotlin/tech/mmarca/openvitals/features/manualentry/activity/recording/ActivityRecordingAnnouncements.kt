@@ -44,7 +44,7 @@ internal class ActivityRecordingAnnouncementTracker {
         context: Context,
         unitFormatter: UnitFormatter,
     ): String? {
-        if (state.status != ActivityRecordingStatus.RECORDING) return null
+        if (state.status != ActivityRecordingStatus.RECORDING && !state.isMotionPaused) return null
 
         if (preferences.voiceLapAnnouncementsEnabled && state.manualLaps.size > lastLapCount) {
             lastLapCount = state.manualLaps.size
@@ -55,7 +55,7 @@ internal class ActivityRecordingAnnouncementTracker {
             )
         }
 
-        val idle = state.isAutoIdle(now)
+        val idle = state.isMotionPaused || state.isAutoIdle(now)
         if (preferences.voiceIdleAnnouncementsEnabled && idle && !wasIdle) {
             wasIdle = true
             return context.getString(R.string.activity_recording_voice_idle)
@@ -65,6 +65,7 @@ internal class ActivityRecordingAnnouncementTracker {
             return context.getString(R.string.activity_recording_voice_resumed)
         }
 
+        if (state.isMotionPaused) return null
         preferences.voiceAnnouncementTimeIntervalMinutes?.let { minutes ->
             val intervalMillis = minutes * 60_000L
             if (intervalMillis > 0L) {

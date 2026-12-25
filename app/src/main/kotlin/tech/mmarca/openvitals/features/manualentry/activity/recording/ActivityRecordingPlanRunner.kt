@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -66,15 +67,7 @@ internal fun ActivityPlanStepBanner(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = listOfNotNull(
-                    stringResource(R.string.activity_recording_plan_step_progress, stepNumber, state.planSteps.size),
-                    step?.takeIf { it.rounds > 1 }?.let {
-                        stringResource(R.string.activity_recording_plan_round_progress, it.round, it.rounds)
-                    },
-                    step?.takeIf { it.sets > 1 }?.let {
-                        stringResource(R.string.activity_recording_plan_set_progress, it.setIndex, it.sets)
-                    },
-                ).joinToString(" · "),
+                text = planProgressText(step, stepNumber, state.planSteps.size),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -93,7 +86,12 @@ internal fun ActivityPlanStepBanner(
                     val gettingReady = remaining.seconds <= GetReadySeconds
                     Text(
                         text = stringResource(
-                            if (gettingReady) R.string.activity_recording_plan_get_ready else R.string.activity_recording_plan_rest,
+                            // Nothing to get ready for after the last step.
+                            if (gettingReady && step != null) {
+                                R.string.activity_recording_plan_get_ready
+                            } else {
+                                R.string.activity_recording_plan_rest
+                            },
                         ),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
@@ -182,13 +180,22 @@ internal fun ActivityPlanStepBanner(
     }
 }
 
+/** "Step 4 of 12 · Set 2 of 3" */
+@Composable
+internal fun planProgressText(step: ActivityPlanRunStep?, stepNumber: Int, stepCount: Int): String =
+    listOfNotNull(
+        stringResource(R.string.activity_recording_plan_step_progress, stepNumber, stepCount),
+        step?.takeIf { it.rounds > 1 }?.let { stringResource(R.string.activity_recording_plan_round_progress, it.round, it.rounds) },
+        step?.takeIf { it.sets > 1 }?.let { stringResource(R.string.activity_recording_plan_set_progress, it.setIndex, it.sets) },
+    ).joinToString(" · ")
+
 /** "Push-ups · 10 reps" / "Plank · 45 s" / "Squat · 12 reps · 50 kg". */
 @Composable
 internal fun planStepGoalText(step: ActivityPlanRunStep, unitFormatter: UnitFormatter): String =
     listOfNotNull(
         step.displayLabel(),
         when (step.goalKind) {
-            ActivityPlanGoalKind.REPS -> stringResource(R.string.activity_entry_plan_preview_reps, step.goalValue.toInt())
+            ActivityPlanGoalKind.REPS -> pluralStringResource(R.plurals.activity_entry_plan_preview_reps, step.goalValue.toInt(), step.goalValue.toInt())
             ActivityPlanGoalKind.SECONDS -> durationText(step.goalValue)
         },
         step.weightKg?.let { unitFormatter.load(it).text },
@@ -230,6 +237,7 @@ internal fun PlanRunControls(
             when {
                 state.isPlanComplete -> Unit
                 state.status == ActivityRecordingStatus.RESTING -> {
+                    val isLastRest = state.currentPlanStep == null
                     OpenVitalsButton(
                         onClick = onStartNextStep,
                         modifier = Modifier
@@ -237,9 +245,18 @@ internal fun PlanRunControls(
                             .height(PlanControlHeight),
                         contentPadding = PlanTextButtonPadding,
                     ) {
-                        Icon(imageVector = Icons.Outlined.PlayArrow, contentDescription = null)
+                        Icon(
+                            imageVector = if (isLastRest) Icons.Outlined.SkipNext else Icons.Outlined.PlayArrow,
+                            contentDescription = null,
+                        )
                         AutoResizeText(
-                            text = stringResource(R.string.activity_entry_recording_start_next_set),
+                            text = stringResource(
+                                if (isLastRest) {
+                                    R.string.activity_recording_plan_skip_rest
+                                } else {
+                                    R.string.activity_entry_recording_start_next_set
+                                },
+                            ),
                             modifier = Modifier.padding(start = Spacing.sm),
                         )
                     }

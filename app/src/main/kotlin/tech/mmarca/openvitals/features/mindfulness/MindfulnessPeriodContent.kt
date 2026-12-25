@@ -10,7 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.SelfImprovement
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -286,7 +286,7 @@ private fun MindfulnessIntradayChartCard(
                             accentColor = MindfulnessColor,
                             chartHeight = ChartTokens.heightDay,
                             valueFormatter = { unitFormatter.minutes(it.roundToLong()).text },
-                            lineStrokeWidth = 3.dp,
+                            lineStrokeWidth = ChartTokens.lineStroke,
                             viewport = zoom.viewport,
                             multiTouch = zoom.multiTouch,
                             title = stringResource(R.string.metric_mindfulness),
@@ -431,7 +431,7 @@ private fun LazyListScope.mindfulnessStatistics(
                     title = stringResource(R.string.stat_average_duration),
                     value = unitFormatter.duration(summary.averageDurationMs),
                     unit = "",
-                    icon = Icons.Outlined.Star,
+                    icon = Icons.Outlined.StarOutline,
                     accentColor = MindfulnessColor,
                 ),
                 InsightStat(

@@ -13,7 +13,8 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun MetricSparklineChart(
-    values: List<Double>,
+    /** A null is a day without a reading: it keeps its place and draws nothing. */
+    values: List<Double?>,
     accentColor: Color,
     modifier: Modifier = Modifier,
     minValue: Double? = null,
@@ -30,13 +31,15 @@ fun MetricSparklineChart(
     contentDescription: String? = null,
 ) {
     Canvas(modifier = if (contentDescription != null) modifier.chartSemantics(contentDescription) else modifier) {
-        if (values.isEmpty()) return@Canvas
+        val recorded = values.filterNotNull()
+        if (recorded.isEmpty()) return@Canvas
 
-        val maxValue = values.maxOrNull()?.takeIf { it > 0.0 } ?: 1.0
+        val maxValue = recorded.maxOrNull()?.takeIf { it > 0.0 } ?: 1.0
         val resolvedMin = minValue ?: 0.0
         val range = (maxValue - resolvedMin).takeIf { it > 0.0 } ?: 1.0
         val stepX = if (values.size > 1) size.width / (values.size - 1) else size.width / 2f
-        val points = values.mapIndexed { index, value ->
+        val slots = values.mapIndexed { index, value ->
+            if (value == null) return@mapIndexed null
             val yFraction = ((value - resolvedMin) / range).toFloat().coerceIn(0f, 1f)
             Offset(
                 x = if (values.size > 1) index * stepX else stepX,
@@ -44,6 +47,7 @@ fun MetricSparklineChart(
                     (size.height * topPaddingFraction),
             )
         }
+        val points = slots.filterNotNull()
 
         drawLine(
             color = accentColor.copy(alpha = baselineAlpha),
@@ -63,15 +67,18 @@ fun MetricSparklineChart(
             )
         } else {
             // The same monotone curve every line chart uses, so it never overshoots.
-            drawPath(
-                path = smoothPath(points),
-                color = accentColor,
-                style = Stroke(
-                    width = strokeWidthPx,
-                    cap = StrokeCap.Round,
-                    join = StrokeJoin.Round,
-                ),
-            )
+            // A gap in the readings is a gap in the line.
+            recordedRuns(slots).forEach { run ->
+                drawPath(
+                    path = smoothPath(run),
+                    color = accentColor,
+                    style = Stroke(
+                        width = strokeWidthPx,
+                        cap = StrokeCap.Round,
+                        join = StrokeJoin.Round,
+                    ),
+                )
+            }
         }
 
         points.forEach { point ->
@@ -90,4 +97,20 @@ fun MetricSparklineChart(
             )
         }
     }
+}
+
+/** The stretches of [slots] with no null inside, in order. */
+internal fun <T : Any> recordedRuns(slots: List<T?>): List<List<T>> {
+    val runs = mutableListOf<MutableList<T>>()
+    var open = false
+    slots.forEach { slot ->
+        if (slot == null) {
+            open = false
+        } else {
+            if (!open) runs += mutableListOf<T>()
+            runs.last() += slot
+            open = true
+        }
+    }
+    return runs
 }

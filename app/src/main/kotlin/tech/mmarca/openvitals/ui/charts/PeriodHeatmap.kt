@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -39,9 +40,11 @@ import androidx.compose.ui.res.stringResource
 import tech.mmarca.openvitals.R
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.core.period.TimeRange
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
+import tech.mmarca.openvitals.core.period.columnFrom
 import tech.mmarca.openvitals.core.period.usesRollingDates
+import tech.mmarca.openvitals.core.period.weekDaysFrom
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
-import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -60,20 +63,21 @@ data class PeriodHeatmapCell(
 
 /**
  * The month grid cells with fillers. A calendar month draws the whole month
- * of [DatePeriod.start]; a [rolling] window draws `[period.start, period.end]`.
+ * of [DatePeriod.start]; a rolling window draws `[period.start, period.end]`.
  */
 fun periodMonthHeatmapCells(
     values: List<PeriodChartValue>,
     period: DatePeriod,
-    rolling: Boolean = false,
+    weekMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
 ): List<PeriodHeatmapCell> {
+    val rolling = weekMode.usesRollingDates()
     val firstDay = if (rolling) period.start else period.start.withDayOfMonth(1)
     val lastDay = if (rolling) period.end else firstDay.withDayOfMonth(firstDay.lengthOfMonth())
     val valuesByDate = values
         .groupBy { it.date }
         .mapValues { (_, dayValues) -> dayValues.sumOf { it.value } }
 
-    val leadingEmptyCells = firstDay.dayOfWeek.value - DayOfWeek.MONDAY.value
+    val leadingEmptyCells = firstDay.dayOfWeek.columnFrom(weekMode.weekStart)
     val dayCells = generateSequence(firstDay) { date ->
         date.plusDays(1).takeUnless { it.isAfter(lastDay) }
     }.map { date ->
@@ -93,21 +97,22 @@ fun periodMonthHeatmapCells(
 }
 
 /**
- * The year grid cells, Monday-aligned into week columns. A calendar year
- * draws the whole year; a [rolling] window draws `[period.start, period.end]`.
+ * The year grid cells, in week columns that begin on the first day of the week. A calendar
+ * year draws the whole year; a rolling window draws `[period.start, period.end]`.
  */
 fun periodYearHeatmapCells(
     values: List<PeriodChartValue>,
     period: DatePeriod,
-    rolling: Boolean = false,
+    weekMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
 ): List<PeriodHeatmapCell> {
+    val rolling = weekMode.usesRollingDates()
     val firstDay = if (rolling) period.start else period.start.withDayOfYear(1)
     val lastDay = if (rolling) period.end else firstDay.withDayOfYear(firstDay.lengthOfYear())
     val valuesByDate = values
         .groupBy { it.date }
         .mapValues { (_, dayValues) -> dayValues.sumOf { it.value } }
 
-    val leadingEmptyCells = firstDay.dayOfWeek.value - DayOfWeek.MONDAY.value
+    val leadingEmptyCells = firstDay.dayOfWeek.columnFrom(weekMode.weekStart)
     val dayCells = generateSequence(firstDay) { date ->
         date.plusDays(1).takeUnless { it.isAfter(lastDay) }
     }.map { date ->
@@ -149,11 +154,11 @@ fun PeriodMonthHeatmap(
     selectedDate: LocalDate? = null,
     onDateSelected: ((LocalDate) -> Unit)? = null,
 ) {
-    val rolling = LocalPeriodWeekMode.current.usesRollingDates()
+    val weekMode = LocalPeriodWeekMode.current
     // Inside a metric-detail scaffold a tap drills into the Day view.
     val openDay = LocalMetricDayOpener.current
     val onCellTapped = openDay ?: onDateSelected
-    val cells = remember(values, period, rolling) { periodMonthHeatmapCells(values, period, rolling) }
+    val cells = remember(values, period, weekMode) { periodMonthHeatmapCells(values, period, weekMode) }
     val minPositiveValue = cells.map { it.value }.filter { it > 0.0 }.minOrNull() ?: 0.0
     val maxValue = cells.maxOfOrNull { it.value }?.coerceAtLeast(1.0) ?: 1.0
     val dayFormatter = dateTimeFormatterProvider.chartDayOfMonth()
@@ -161,15 +166,8 @@ fun PeriodMonthHeatmap(
     val noDataLabel = stringResource(R.string.no_data)
     val goalRingColor = MaterialTheme.colorScheme.onSurface
     val goalRingTrackColor = goalRingColor.copy(alpha = Emphasis.subtle)
-    val gridStart = if (rolling) period.start else period.start.withDayOfMonth(1)
-    val weekdays = remember(gridStart) {
-        (0..6).map { offset ->
-            gridStart
-                .with(DayOfWeek.MONDAY)
-                .plusDays(offset.toLong())
-                .dayOfWeek
-                .getDisplayName(TextStyle.SHORT_STANDALONE, Locale.getDefault())
-        }
+    val weekdays = remember(weekMode) {
+        weekDaysFrom(weekMode.weekStart).map { it.getDisplayName(TextStyle.SHORT_STANDALONE, Locale.getDefault()) }
     }
 
     // A Canvas publishes no semantics; this line does.
@@ -287,8 +285,8 @@ fun PeriodYearHeatmap(
     dateTimeFormatterProvider: DateTimeFormatterProvider,
     modifier: Modifier = Modifier,
 ) {
-    val rolling = LocalPeriodWeekMode.current.usesRollingDates()
-    val cells = remember(values, period, rolling) { periodYearHeatmapCells(values, period, rolling) }
+    val weekMode = LocalPeriodWeekMode.current
+    val cells = remember(values, period, weekMode) { periodYearHeatmapCells(values, period, weekMode) }
     val weeks = remember(cells) { cells.chunked(DaysPerWeek) }
     val minPositiveValue = cells.map { it.value }.filter { it > 0.0 }.minOrNull() ?: 0.0
     val maxValue = cells.maxOfOrNull { it.value }?.coerceAtLeast(1.0) ?: 1.0
@@ -325,7 +323,7 @@ private fun YearHeatmapGrid(
     accentColor: Color,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
 ) {
-    val emptyDayColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = HeatmapEmptyDayAlpha)
+    val emptyDayColor = ChartTokens.emptyTrack
     val outsidePeriodColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = HeatmapOutsidePeriodAlpha)
     val labelStyle = MaterialTheme.typography.labelSmall.copy(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -337,7 +335,9 @@ private fun YearHeatmapGrid(
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val weekCount = weeks.size.coerceAtLeast(1)
         val cell = (maxWidth - YearHeatmapCellGap * (weekCount - 1)) / weekCount
-        val gridHeight = YearHeatmapLabelHeight +
+        // The month names grow with the text, so the grid starts under them.
+        val labelHeight = YearHeatmapLabelHeight * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val gridHeight = labelHeight +
             cell * DaysPerWeek +
             YearHeatmapCellGap * (DaysPerWeek - 1)
         Canvas(
@@ -347,7 +347,7 @@ private fun YearHeatmapGrid(
         ) {
             val cellPx = cell.toPx()
             val gapPx = YearHeatmapCellGap.toPx()
-            val gridTop = YearHeatmapLabelHeight.toPx()
+            val gridTop = labelHeight.toPx()
             val cornerRadius = CornerRadius(cellPx * 0.3f, cellPx * 0.3f)
 
             // Greedy from the left: a label that would overlap is dropped.
@@ -368,7 +368,7 @@ private fun YearHeatmapGrid(
             weeks.forEachIndexed { weekIndex, week ->
                 val left = weekIndex * (cellPx + gapPx)
                 week.forEachIndexed { dayIndex, dayCell ->
-                    // Fillers keep the columns Monday-aligned; nothing is drawn.
+                    // Fillers keep each row on one weekday; nothing is drawn.
                     if (dayCell.date == null) return@forEachIndexed
                     drawRoundRect(
                         color = heatmapCellColor(
@@ -533,7 +533,7 @@ private fun heatmapCellColor(
     maxValue = maxValue,
     isWithinLoadedPeriod = isWithinLoadedPeriod,
     accentColor = accentColor,
-    emptyDayColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = HeatmapEmptyDayAlpha),
+    emptyDayColor = ChartTokens.emptyTrack,
     outsidePeriodColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = HeatmapOutsidePeriodAlpha),
 )
 
@@ -563,8 +563,6 @@ private fun heatmapCellColor(
 /** The faintest a tracked day may be drawn. At 0.25 it matched the untracked grey. */
 private const val HeatmapMinCellAlpha = 0.4f
 
-/** A day inside the period with nothing tracked: visibly a slot, visibly empty. */
-private const val HeatmapEmptyDayAlpha = 0.65f
 
 /** A day the grid draws but the loaded period does not cover — future, or before a rolling window. */
 private const val HeatmapOutsidePeriodAlpha = 0.35f

@@ -53,6 +53,7 @@ import tech.mmarca.openvitals.domain.preferences.SystemUnitSystemProvider
 import tech.mmarca.openvitals.domain.preferences.UnitQuantity
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.domain.preferences.UnitSystemPreference
+import tech.mmarca.openvitals.domain.preferences.WeekStartOptions
 import tech.mmarca.openvitals.domain.preferences.toWeekPeriodMode
 import tech.mmarca.openvitals.domain.model.CustomHydrationDrink
 import tech.mmarca.healthcalculations.model.HeartRateThresholds
@@ -66,15 +67,14 @@ import tech.mmarca.openvitals.domain.preferences.NutritionAverageBasis
 import tech.mmarca.openvitals.healthconnect.HealthConnectFeature
 import java.net.URLDecoder
 import java.net.URLEncoder
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
 
 @Singleton
 class PreferencesRepository @Inject constructor(
@@ -120,7 +120,7 @@ class PreferencesRepository @Inject constructor(
     private val _bloodPressureGuideline = MutableStateFlow(readBloodPressureGuideline())
     private val _homeWidgetRefreshInterval = MutableStateFlow(readHomeWidgetRefreshInterval())
     private val _sleepWindow = MutableStateFlow(readSleepWindow())
-    private val _activityWeekMode = MutableStateFlow(readActivityWeekMode())
+    private val _weekPeriodMode = MutableStateFlow(readActivityWeekMode().toWeekPeriodMode(readWeekStart()))
     private val _activitySplitDistanceMeters = MutableStateFlow(readActivitySplitDistanceMeters())
     private val _showOpenVitalsCalculatedCalories = MutableStateFlow(readShowOpenVitalsCalculatedCalories())
     private val _nutritionAverageBasis = MutableStateFlow(readNutritionAverageBasis())
@@ -141,10 +141,8 @@ class PreferencesRepository @Inject constructor(
     val chartAggregationModeFlow: StateFlow<ChartAggregationMode> = _chartAggregationMode.asStateFlow()
     override val bloodPressureGuidelineFlow: StateFlow<BloodPressureGuideline> = _bloodPressureGuideline.asStateFlow()
     override val sleepWindowFlow: StateFlow<SleepWindow> = _sleepWindow.asStateFlow()
-    override val activityWeekModeFlow: StateFlow<ActivityWeekMode> = _activityWeekMode.asStateFlow()
     override val activitySplitDistanceMetersFlow: StateFlow<Double> = _activitySplitDistanceMeters.asStateFlow()
-    override val weekPeriodModeFlow: Flow<WeekPeriodMode> =
-        activityWeekModeFlow.map { it.toWeekPeriodMode() }
+    override val weekPeriodModeFlow: StateFlow<WeekPeriodMode> = _weekPeriodMode.asStateFlow()
     override val showOpenVitalsCalculatedCaloriesFlow: StateFlow<Boolean> = _showOpenVitalsCalculatedCalories.asStateFlow()
     override val nutritionAverageBasisFlow: StateFlow<NutritionAverageBasis> = _nutritionAverageBasis.asStateFlow()
     val healthConnectSyncEnabledFlow: StateFlow<Boolean> = _healthConnectSyncEnabled.asStateFlow()
@@ -272,15 +270,24 @@ class PreferencesRepository @Inject constructor(
     override val sleepWindow: SleepWindow
         get() = _sleepWindow.value
 
-    override var activityWeekMode: ActivityWeekMode
-        get() = _activityWeekMode.value
+    /** Calendar periods or rolling ones. The screens read it, with [weekStart], as [weekPeriodMode]. */
+    var activityWeekMode: ActivityWeekMode
+        get() = readActivityWeekMode()
         set(value) {
             prefs.edit { putString(KEY_ACTIVITY_WEEK_MODE, value.name) }
-            _activityWeekMode.value = value
+            _weekPeriodMode.value = value.toWeekPeriodMode(weekStart)
+        }
+
+    /** The day a week starts on, one of [WeekStartOptions]. */
+    var weekStart: DayOfWeek
+        get() = _weekPeriodMode.value.weekStart
+        set(value) {
+            prefs.edit { putString(KEY_WEEK_START, value.name) }
+            _weekPeriodMode.value = _weekPeriodMode.value.copy(weekStart = value)
         }
 
     override val weekPeriodMode: WeekPeriodMode
-        get() = activityWeekMode.toWeekPeriodMode()
+        get() = _weekPeriodMode.value
 
     /** Split distance in meters, normalized on read and write so a bad value never reaches the engine. */
     override var activitySplitDistanceMeters: Double
@@ -566,104 +573,10 @@ class PreferencesRepository @Inject constructor(
         prefs.edit { putString(key.storageKey, range.name) }
     }
 
-    override fun activityRecordingPreferences(): ActivityRecordingPreferences =
-        ActivityRecordingPreferences(
-            autoIdleEnabled = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_AUTO_IDLE_ENABLED,
-                ActivityRecordingPreferences.DefaultAutoIdleEnabled,
-            ),
-            autoIdleTimeoutSeconds = prefs.getInt(
-                KEY_ACTIVITY_RECORDING_AUTO_IDLE_TIMEOUT_SECONDS,
-                ActivityRecordingPreferences.DefaultAutoIdleTimeoutSeconds,
-            ),
-            keepScreenOnDuringRecording = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_KEEP_SCREEN_ON,
-                ActivityRecordingPreferences.DefaultKeepScreenOnDuringRecording,
-            ),
-            requiredGpsAccuracyMeters = prefs.getInt(
-                KEY_ACTIVITY_RECORDING_REQUIRED_GPS_ACCURACY_METERS,
-                ActivityRecordingPreferences.DefaultRequiredGpsAccuracyMeters,
-            ),
-            routeGapMeters = prefs.getInt(
-                KEY_ACTIVITY_RECORDING_ROUTE_GAP_METERS,
-                ActivityRecordingPreferences.DefaultRouteGapMeters ?: ROUTE_GAP_OFF,
-            ).takeIf { it != ROUTE_GAP_OFF },
-            barometerClimbEnabled = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_BAROMETER_CLIMB_ENABLED,
-                ActivityRecordingPreferences.DefaultBarometerClimbEnabled,
-            ),
-            recordingDistanceIntervalMeters = prefs.getInt(
-                KEY_ACTIVITY_RECORDING_DISTANCE_INTERVAL_METERS,
-                ActivityRecordingPreferences.DefaultRecordingDistanceIntervalMeters ?: RECORDING_INTERVAL_OFF,
-            ).takeIf { it != RECORDING_INTERVAL_OFF },
-            recordingTimeIntervalMillis = prefs.getInt(
-                KEY_ACTIVITY_RECORDING_TIME_INTERVAL_MILLIS,
-                ActivityRecordingPreferences.DefaultRecordingTimeIntervalMillis,
-            ),
-            voiceAnnouncementsEnabled = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_VOICE_ENABLED,
-                ActivityRecordingPreferences.DefaultVoiceAnnouncementsEnabled,
-            ),
-            voiceAnnouncementTimeIntervalMinutes = prefs.getInt(
-                KEY_ACTIVITY_RECORDING_VOICE_TIME_INTERVAL_MINUTES,
-                ActivityRecordingPreferences.DefaultVoiceAnnouncementTimeIntervalMinutes ?: RECORDING_INTERVAL_OFF,
-            ).takeIf { it != RECORDING_INTERVAL_OFF },
-            voiceAnnouncementDistanceIntervalMeters = prefs.getInt(
-                KEY_ACTIVITY_RECORDING_VOICE_DISTANCE_INTERVAL_METERS,
-                ActivityRecordingPreferences.DefaultVoiceAnnouncementDistanceIntervalMeters ?: RECORDING_INTERVAL_OFF,
-            ).takeIf { it != RECORDING_INTERVAL_OFF },
-            voiceIdleAnnouncementsEnabled = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_VOICE_IDLE_ENABLED,
-                ActivityRecordingPreferences.DefaultVoiceIdleAnnouncementsEnabled,
-            ),
-            voiceLapAnnouncementsEnabled = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_VOICE_LAP_ENABLED,
-                ActivityRecordingPreferences.DefaultVoiceLapAnnouncementsEnabled,
-            ),
-            restTimerBellEnabled = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_REST_TIMER_BELL_ENABLED,
-                ActivityRecordingPreferences.DefaultRestTimerBellEnabled,
-            ),
-            coMapsNavigationContextEnabled = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_COMAPS_ENABLED,
-                ActivityRecordingPreferences.DefaultCoMapsNavigationContextEnabled,
-            ),
-            saveCoMapsNavigationContext = prefs.getBoolean(
-                KEY_ACTIVITY_RECORDING_COMAPS_SAVE,
-                ActivityRecordingPreferences.DefaultSaveCoMapsNavigationContext,
-            ),
-        ).normalized()
+    override fun activityRecordingPreferences(): ActivityRecordingPreferences = prefs.readActivityRecordingPreferences()
 
-    override fun setActivityRecordingPreferences(preferences: ActivityRecordingPreferences) {
-        val normalized = preferences.normalized()
-        prefs.edit {
-            putBoolean(KEY_ACTIVITY_RECORDING_AUTO_IDLE_ENABLED, normalized.autoIdleEnabled)
-            putInt(KEY_ACTIVITY_RECORDING_AUTO_IDLE_TIMEOUT_SECONDS, normalized.autoIdleTimeoutSeconds)
-            putBoolean(KEY_ACTIVITY_RECORDING_KEEP_SCREEN_ON, normalized.keepScreenOnDuringRecording)
-            putInt(KEY_ACTIVITY_RECORDING_REQUIRED_GPS_ACCURACY_METERS, normalized.requiredGpsAccuracyMeters)
-            putInt(KEY_ACTIVITY_RECORDING_ROUTE_GAP_METERS, normalized.routeGapMeters ?: ROUTE_GAP_OFF)
-            putBoolean(KEY_ACTIVITY_RECORDING_BAROMETER_CLIMB_ENABLED, normalized.barometerClimbEnabled)
-            putInt(
-                KEY_ACTIVITY_RECORDING_DISTANCE_INTERVAL_METERS,
-                normalized.recordingDistanceIntervalMeters ?: RECORDING_INTERVAL_OFF,
-            )
-            putInt(KEY_ACTIVITY_RECORDING_TIME_INTERVAL_MILLIS, normalized.recordingTimeIntervalMillis)
-            putBoolean(KEY_ACTIVITY_RECORDING_VOICE_ENABLED, normalized.voiceAnnouncementsEnabled)
-            putInt(
-                KEY_ACTIVITY_RECORDING_VOICE_TIME_INTERVAL_MINUTES,
-                normalized.voiceAnnouncementTimeIntervalMinutes ?: RECORDING_INTERVAL_OFF,
-            )
-            putInt(
-                KEY_ACTIVITY_RECORDING_VOICE_DISTANCE_INTERVAL_METERS,
-                normalized.voiceAnnouncementDistanceIntervalMeters ?: RECORDING_INTERVAL_OFF,
-            )
-            putBoolean(KEY_ACTIVITY_RECORDING_VOICE_IDLE_ENABLED, normalized.voiceIdleAnnouncementsEnabled)
-            putBoolean(KEY_ACTIVITY_RECORDING_VOICE_LAP_ENABLED, normalized.voiceLapAnnouncementsEnabled)
-            putBoolean(KEY_ACTIVITY_RECORDING_REST_TIMER_BELL_ENABLED, normalized.restTimerBellEnabled)
-            putBoolean(KEY_ACTIVITY_RECORDING_COMAPS_ENABLED, normalized.coMapsNavigationContextEnabled)
-            putBoolean(KEY_ACTIVITY_RECORDING_COMAPS_SAVE, normalized.saveCoMapsNavigationContext)
-        }
-    }
+    override fun setActivityRecordingPreferences(preferences: ActivityRecordingPreferences) =
+        prefs.writeActivityRecordingPreferences(preferences)
 
     fun activityRecordingDashboardLayout(activityTypeId: String): ActivityRecordingDashboardLayout =
         prefs.getString(activityRecordingDashboardLayoutKey(activityTypeId), null)
@@ -1030,6 +943,11 @@ class PreferencesRepository @Inject constructor(
             ?.let { value -> runCatching { ActivityWeekMode.valueOf(value) }.getOrNull() }
             ?: ActivityWeekMode.MONDAY_TO_SUNDAY
 
+    private fun readWeekStart(): DayOfWeek {
+        val stored = prefs.getString(KEY_WEEK_START, null)
+        return WeekStartOptions.firstOrNull { it.name == stored } ?: DayOfWeek.MONDAY
+    }
+
     private fun readShowOpenVitalsCalculatedCalories(): Boolean =
         prefs.getBoolean(KEY_SHOW_OPENVITALS_CALCULATED_CALORIES, false)
 
@@ -1301,25 +1219,8 @@ class PreferencesRepository @Inject constructor(
         private const val KEY_SLEEP_NIGHT_START_HOUR = "sleep_night_start_hour"
         private const val KEY_SLEEP_NIGHT_END_HOUR = "sleep_night_end_hour"
         private const val KEY_ACTIVITY_WEEK_MODE = "activity_week_mode"
+        private const val KEY_WEEK_START = "week_start"
         private const val KEY_ACTIVITY_SPLIT_DISTANCE_METERS = "activity_split_distance_meters"
-        private const val KEY_ACTIVITY_RECORDING_AUTO_IDLE_ENABLED = "activity_recording_auto_idle_enabled"
-        private const val KEY_ACTIVITY_RECORDING_AUTO_IDLE_TIMEOUT_SECONDS = "activity_recording_auto_idle_timeout_seconds"
-        private const val KEY_ACTIVITY_RECORDING_KEEP_SCREEN_ON = "activity_recording_keep_screen_on"
-        private const val KEY_ACTIVITY_RECORDING_REQUIRED_GPS_ACCURACY_METERS = "activity_recording_required_gps_accuracy_meters"
-        private const val KEY_ACTIVITY_RECORDING_ROUTE_GAP_METERS = "activity_recording_route_gap_meters"
-        private const val KEY_ACTIVITY_RECORDING_BAROMETER_CLIMB_ENABLED = "activity_recording_barometer_climb_enabled"
-        private const val KEY_ACTIVITY_RECORDING_DISTANCE_INTERVAL_METERS = "activity_recording_distance_interval_meters"
-        private const val KEY_ACTIVITY_RECORDING_TIME_INTERVAL_MILLIS = "activity_recording_time_interval_millis"
-        private const val KEY_ACTIVITY_RECORDING_VOICE_ENABLED = "activity_recording_voice_enabled"
-        private const val KEY_ACTIVITY_RECORDING_VOICE_TIME_INTERVAL_MINUTES = "activity_recording_voice_time_interval_minutes"
-        private const val KEY_ACTIVITY_RECORDING_VOICE_DISTANCE_INTERVAL_METERS = "activity_recording_voice_distance_interval_meters"
-        private const val KEY_ACTIVITY_RECORDING_VOICE_IDLE_ENABLED = "activity_recording_voice_idle_enabled"
-        private const val KEY_ACTIVITY_RECORDING_VOICE_LAP_ENABLED = "activity_recording_voice_lap_enabled"
-        private const val KEY_ACTIVITY_RECORDING_COMAPS_ENABLED =
-            "activity_recording_comaps_navigation_enabled"
-        private const val KEY_ACTIVITY_RECORDING_COMAPS_SAVE =
-            "activity_recording_comaps_navigation_save"
-        private const val KEY_ACTIVITY_RECORDING_REST_TIMER_BELL_ENABLED = "activity_recording_rest_timer_bell_enabled"
         private const val KEY_ACTIVITY_RECORDING_DASHBOARD_LAYOUT_PREFIX = "activity_recording_dashboard_layout_"
         private const val KEY_SHOW_OPENVITALS_CALCULATED_CALORIES = "show_openvitals_calculated_calories"
         private const val KEY_NUTRITION_AVERAGE_LOGGED_DAYS_ONLY = "nutrition_average_logged_days_only"
@@ -1424,7 +1325,5 @@ class PreferencesRepository @Inject constructor(
         private const val MISSING_BODY_PROFILE_INT = Int.MIN_VALUE
         private const val MISSING_BODY_PROFILE_FLOAT = -1.0f
         private const val MAX_CUSTOM_HYDRATION_DRINKS = 25
-        private const val ROUTE_GAP_OFF = 0
-        private const val RECORDING_INTERVAL_OFF = 0
     }
 }

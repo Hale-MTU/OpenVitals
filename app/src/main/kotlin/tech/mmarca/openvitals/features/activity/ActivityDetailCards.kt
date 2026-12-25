@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.activity
 
+import android.text.format.DateUtils
 import tech.mmarca.openvitals.ui.theme.Spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -110,7 +111,7 @@ internal fun WorkoutSummaryCard(
                 color = WorkoutColor,
             )
             Text(
-                text = "${formatDateTime(start, dateTimeFormatterProvider)} - ${formatDateTime(end, dateTimeFormatterProvider)}",
+                text = "${formatDateTime(start, dateTimeFormatterProvider)} – ${formatDateTime(end, dateTimeFormatterProvider)}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -472,7 +473,8 @@ private fun SegmentBlock(
     segment.setIndex?.let { setIndex ->
         DetailRow(stringResource(R.string.detail_set), unitFormatter.count(setIndex + 1))
     }
-    DetailRow(stringResource(R.string.detail_duration), unitFormatter.duration(segment.durationMs))
+    // With seconds: a plan's step may last 25 of them.
+    DetailRow(stringResource(R.string.detail_duration), DateUtils.formatElapsedTime(segment.durationMs / 1_000))
     DetailRow(
         stringResource(R.string.detail_repetitions),
         if (segment.repetitions > 0) unitFormatter.count(segment.repetitions) else stringResource(R.string.not_recorded),
@@ -516,9 +518,9 @@ private fun formatTimeRange(
     dateTimeFormatterProvider: DateTimeFormatterProvider,
 ): String =
     if (start.toLocalDate() == end.toLocalDate()) {
-        "${dateTimeFormatterProvider.shortTime().format(start)} - ${dateTimeFormatterProvider.shortTime().format(end)}"
+        "${dateTimeFormatterProvider.shortTime().format(start)} – ${dateTimeFormatterProvider.shortTime().format(end)}"
     } else {
-        "${formatDateTime(start, dateTimeFormatterProvider)} - ${formatDateTime(end, dateTimeFormatterProvider)}"
+        "${formatDateTime(start, dateTimeFormatterProvider)} – ${formatDateTime(end, dateTimeFormatterProvider)}"
     }
 
 @Composable

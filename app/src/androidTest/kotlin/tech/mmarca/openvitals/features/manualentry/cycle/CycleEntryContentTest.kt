@@ -3,6 +3,8 @@ package tech.mmarca.openvitals.features.manualentry.cycle
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -30,12 +32,18 @@ class CycleEntryContentTest {
     private fun setCard(
         state: CycleEntryUiState,
         actions: CycleEntryActions = CycleEntryActions.None,
+    ) = setCard(mutableStateOf(state), actions)
+
+    /** A test sets its content once; one that changes the card changes [state]. */
+    private fun setCard(
+        state: State<CycleEntryUiState>,
+        actions: CycleEntryActions = CycleEntryActions.None,
     ) {
         composeRule.setContent {
             OpenVitalsTheme {
                 Column(modifier = androidx.compose.ui.Modifier.verticalScroll(rememberScrollState())) {
                     CycleEntryCard(
-                        state = state,
+                        state = state.value,
                         unitSystem = UnitSystem.METRIC,
                         actions = actions,
                         onSave = {},
@@ -67,12 +75,15 @@ class CycleEntryContentTest {
 
     @Test
     fun theOptionalSectionsStayCollapsedUntilOpened() {
-        setCard(readyState())
+        val state = mutableStateOf(readyState())
+        setCard(state)
 
+        composeRule.onNodeWithText(string(R.string.cycle_entry_symptoms)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(R.string.cycle_entry_section_hcg)).assertDoesNotExist()
         composeRule.onNodeWithText(string(R.string.cycle_entry_more_show)).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.cycle_entry_biomarkers_show)).performScrollTo().assertIsDisplayed()
 
-        setCard(readyState().copy(showMore = true, showBiomarkers = true))
+        composeRule.runOnIdle { state.value = readyState().copy(showMore = true, showBiomarkers = true) }
 
         composeRule.onNodeWithText(string(R.string.cycle_entry_symptoms)).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.cycle_observation_basal_body_temperature)).performScrollTo().assertIsDisplayed()

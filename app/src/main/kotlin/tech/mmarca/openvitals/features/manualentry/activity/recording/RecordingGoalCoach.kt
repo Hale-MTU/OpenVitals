@@ -25,11 +25,17 @@ internal enum class RecordingGoalCue(val pattern: LongArray) {
 
     /** The heart rate has stayed below the zone: one long pulse. */
     ZONE_LOW(longArrayOf(0, 400)),
+
+    /** The pace has stayed faster than the range: three pulses. */
+    PACE_FAST(longArrayOf(0, 100, 100, 100, 100, 100)),
+
+    /** The pace has stayed slower than the range: one long pulse. */
+    PACE_SLOW(longArrayOf(0, 550)),
 }
 
 /**
  * What a goal set before a recording asks of the phone while it runs: the cue when it is met, a cue at each
- * interval phase, a nudge when the heart rate leaves the zone, and the live energy of a calorie goal. The
+ * interval phase or timed plan step, a nudge when the heart rate leaves the zone, and the live energy of a calorie goal. The
  * service ticks it once a second while a recording with a goal runs, since its cues are about time and the
  * state does not emit each second. Its own writes ([publishKcal], [markReached]) emit the state again,
  * which never calls back into it.
@@ -39,20 +45,28 @@ internal class RecordingGoalCoach(
     private val publishKcal: (Double) -> Unit,
     private val markReached: (Instant) -> Unit,
     private val cue: (RecordingGoalCue) -> Unit,
+    /** A timed plan came to this part, or to its end. */
+    private val cuePlan: (TimedPlan, TimedPlan.Part?) -> Unit = { _, _ -> },
 ) {
+    private var lastPlanPart: TimedPlan.Part? = null
     private var lastIntervalWork: Boolean? = null
+    private val pace = PaceRangeCues()
     private var zoneOutsideSince: Instant? = null
     private var zoneNudged = false
 
     /** A new recording starts from nothing. */
     fun reset() {
+        lastPlanPart = null
         lastIntervalWork = null
+        pace.reset()
         zoneOutsideSince = null
         zoneNudged = false
     }
 
     fun tick(state: ActivityRecordingState, now: Instant) {
-        val goal = RecordingGoal.fromId(state.goal) ?: return
+        val goal = state.activeGoal ?: return
+        // Also while paused: the ten seconds start again after it.
+        if (goal is PaceRange) pace.observe(goal, state)?.let(cue)
         if (state.status != ActivityRecordingStatus.RECORDING) return
         if (goal is RecordingGoal.Calories) {
             // Published when the whole kilocalorie moves, so a steady figure writes nothing.
@@ -63,11 +77,12 @@ internal class RecordingGoalCoach(
         // The goal is met once: the time is kept with the state, so a restarted service does not cue again.
         if (state.goalReachedAt == null && goal.isMet(state, now)) {
             markReached(now)
-            cue(RecordingGoalCue.REACHED)
+            if (goal is TimedPlan) cuePlan(goal, null) else cue(RecordingGoalCue.REACHED)
         }
         when (goal) {
             is RecordingGoal.Interval -> cueIntervalPhase(goal, state, now)
             is RecordingGoal.Zone -> cueZone(goal, state, now)
+            is TimedPlan -> cuePlanPart(goal, state, now)
             else -> Unit
         }
     }
@@ -77,6 +92,13 @@ internal class RecordingGoalCoach(
         if (phase.done || lastIntervalWork == phase.work) return
         lastIntervalWork = phase.work
         cue(if (phase.work) RecordingGoalCue.INTERVAL_WORK else RecordingGoalCue.INTERVAL_EASY)
+    }
+
+    private fun cuePlanPart(plan: TimedPlan, state: ActivityRecordingState, now: Instant) {
+        val part = plan.partAt(state.intervalClock(now).seconds) ?: return
+        if (part == lastPlanPart) return
+        lastPlanPart = part
+        cuePlan(plan, part)
     }
 
     /** After [ZoneSettle] outside the zone, once, and again only after the rate was back inside. */

@@ -71,7 +71,7 @@ class HomeMetricWidgetSnapshotTest {
         assertEquals("64", snapshot.value)
         assertEquals("daily_readiness/body_energy/2026-07-10", snapshot.route)
         assertEquals(
-            listOf("70", "+30", "-12"),
+            listOf("70", "+30", "−12"),
             snapshot.rows.map(HomeMetricWidgetRow::value),
         )
     }

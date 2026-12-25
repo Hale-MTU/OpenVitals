@@ -9,7 +9,7 @@ import androidx.compose.material.icons.outlined.LocalDrink
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.QueryStats
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -342,7 +342,7 @@ private fun CaffeineStatistics(
                 title = stringResource(R.string.stat_daily_average),
                 value = unitFormatter.count(insights.periodAverageMg.roundToInt()),
                 unit = MilligramsUnit,
-                icon = Icons.Outlined.Star,
+                icon = Icons.Outlined.StarOutline,
                 accentColor = accent,
             ),
             InsightStat(

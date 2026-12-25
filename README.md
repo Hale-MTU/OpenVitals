@@ -44,7 +44,7 @@ No OpenVitals account is required, and the app has no `INTERNET` permission. Ope
 - Back up everything to one password-encrypted file you keep, settings included if you choose, and restore it on this phone or a new one; a restore adds only what is missing.
 - Let an app you choose, such as [OpenBridge](https://github.com/Hale-MTU/OpenBridge), read your data, one kind at a time, or download offline maps for it, while OpenVitals itself stays offline.
 - Keep the app to yourself: an app lock with the phone's own unlock, and a switch that blocks screenshots.
-- Choose metric or imperial units, and pick the app language from seventeen languages, Dutch the newest, or follow the system.
+- Choose metric or imperial units, and pick the app language from eighteen languages, Korean the newest, or follow the system.
 
 For the detailed feature inventory, see the [feature guide](https://hale.ngo/docs/openvitals/app/features/).
 
@@ -216,7 +216,7 @@ OpenVitals is still early. Useful feedback is specific: device model, Android ve
 
 - Try the latest beta from Google Play or GitHub releases
 - Report bugs and feature requests on [GitHub issues](https://github.com/Hale-MTU/OpenVitals/issues)
-- Translate OpenVitals in your language on [Codeberg Translate](https://translate.codeberg.org/projects/openvitals/android-app/)
+- Translate OpenVitals in your language on [Codeberg Translate](https://translate.codeberg.org/projects/openvitals/mobile-app/)
 - Ask questions and discuss support on [OpenVitals Zulip](http://openvitals.zulipchat.com/)
 - Star or follow the project on [GitHub](https://github.com/Hale-MTU/OpenVitals)
 - Share screenshots or notes from real Health Connect setups, especially route recording and manual entry flows

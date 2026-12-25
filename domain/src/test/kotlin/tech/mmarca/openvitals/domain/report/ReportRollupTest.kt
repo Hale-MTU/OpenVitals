@@ -1,14 +1,15 @@
 package tech.mmarca.openvitals.domain.report
 
+import java.time.DayOfWeek
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.domain.model.ReportDailyValue
 import tech.mmarca.openvitals.domain.model.ReportGranularity
 import tech.mmarca.openvitals.domain.model.ReportValueKind
-import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 
 class ReportRollupTest {
 
@@ -29,7 +30,7 @@ class ReportRollupTest {
             daily = listOf(day(0, 100.0), day(2, 300.0)),
             valueKind = ReportValueKind.SUM,
             granularity = ReportGranularity.DAILY,
-            weekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
+            weekMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
             rangeStart = monday,
             rangeEnd = monday.plusDays(6),
         )
@@ -47,11 +48,11 @@ class ReportRollupTest {
 
         val sum = ReportRollup.rollup(
             daily, ReportValueKind.SUM, ReportGranularity.WEEKLY,
-            ActivityWeekMode.MONDAY_TO_SUNDAY, monday, monday.plusDays(6),
+            WeekPeriodMode.MONDAY_TO_SUNDAY, monday, monday.plusDays(6),
         ).single()
         val avg = ReportRollup.rollup(
             daily, ReportValueKind.AVERAGE, ReportGranularity.WEEKLY,
-            ActivityWeekMode.MONDAY_TO_SUNDAY, monday, monday.plusDays(6),
+            WeekPeriodMode.MONDAY_TO_SUNDAY, monday, monday.plusDays(6),
         ).single()
 
         assertEquals(60.0, sum.value, 1e-9)
@@ -64,7 +65,7 @@ class ReportRollupTest {
             daily = listOf(day(5, 1.0), day(6, 2.0), day(7, 4.0)),
             valueKind = ReportValueKind.SUM,
             granularity = ReportGranularity.WEEKLY,
-            weekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
+            weekMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
             rangeStart = monday,
             rangeEnd = monday.plusDays(13),
         )
@@ -73,6 +74,20 @@ class ReportRollupTest {
         assertEquals(3.0, points[0].value, 1e-9)
         assertEquals(monday.plusDays(7), points[1].bucketStart)
         assertEquals(4.0, points[1].value, 1e-9)
+    }
+
+    @Test fun `weekly buckets split on the day the week starts on`() {
+        // Saturday, Sunday and Monday: one week from Saturday, and a new one on Sunday or on Monday.
+        val daily = listOf(day(5, 1.0), day(6, 2.0), day(7, 4.0))
+
+        fun weeklySums(weekStart: DayOfWeek) = ReportRollup.rollup(
+            daily, ReportValueKind.SUM, ReportGranularity.WEEKLY,
+            WeekPeriodMode(rolling = false, weekStart = weekStart), monday, monday.plusDays(13),
+        ).map { it.value }
+
+        assertEquals(listOf(3.0, 4.0), weeklySums(DayOfWeek.MONDAY))
+        assertEquals(listOf(7.0), weeklySums(DayOfWeek.SATURDAY))
+        assertEquals(listOf(1.0, 6.0), weeklySums(DayOfWeek.SUNDAY))
     }
 
     @Test fun `LAST_7_DAYS weeks are rolling blocks anchored at the range start`() {
@@ -85,7 +100,7 @@ class ReportRollupTest {
             ),
             valueKind = ReportValueKind.SUM,
             granularity = ReportGranularity.WEEKLY,
-            weekMode = ActivityWeekMode.LAST_7_DAYS,
+            weekMode = WeekPeriodMode.LAST_7_DAYS,
             rangeStart = start,
             rangeEnd = start.plusDays(13),
         )
@@ -107,7 +122,7 @@ class ReportRollupTest {
             ),
             valueKind = ReportValueKind.SUM,
             granularity = ReportGranularity.MONTHLY,
-            weekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
+            weekMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
             rangeStart = rangeStart,
             rangeEnd = rangeEnd,
         )
@@ -128,7 +143,7 @@ class ReportRollupTest {
             ),
             valueKind = ReportValueKind.AVERAGE,
             granularity = ReportGranularity.WEEKLY,
-            weekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
+            weekMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
             rangeStart = monday,
             rangeEnd = monday.plusDays(6),
         ).single()
@@ -143,7 +158,7 @@ class ReportRollupTest {
             daily = listOf(day(-1, 999.0), day(0, 1.0), day(7, 999.0)),
             valueKind = ReportValueKind.SUM,
             granularity = ReportGranularity.WEEKLY,
-            weekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
+            weekMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
             rangeStart = monday,
             rangeEnd = monday.plusDays(6),
         )
@@ -159,7 +174,7 @@ class ReportRollupTest {
             ),
             valueKind = ReportValueKind.AVERAGE,
             granularity = ReportGranularity.WEEKLY,
-            weekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
+            weekMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
             rangeStart = monday,
             rangeEnd = monday.plusDays(6),
         ).single()
@@ -210,7 +225,7 @@ class ReportRollupTest {
         assertTrue(
             ReportRollup.rollup(
                 emptyList(), ReportValueKind.SUM, ReportGranularity.DAILY,
-                ActivityWeekMode.MONDAY_TO_SUNDAY, monday, monday,
+                WeekPeriodMode.MONDAY_TO_SUNDAY, monday, monday,
             ).isEmpty(),
         )
     }

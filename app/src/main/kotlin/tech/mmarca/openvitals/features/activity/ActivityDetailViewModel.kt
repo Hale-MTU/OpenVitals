@@ -31,7 +31,7 @@ import tech.mmarca.healthcalculations.insights.buildActivitySplits
 import tech.mmarca.healthcalculations.insights.calculateHeartRateRecovery
 import tech.mmarca.healthcalculations.insights.HeartRateZoneBasis
 import tech.mmarca.healthcalculations.insights.HeartRateZones
-import tech.mmarca.healthcalculations.insights.heartRateRecoveryWindowFor
+import tech.mmarca.openvitals.domain.model.recoveryTestWindowFor
 import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.healthcalculations.model.ActivityCadenceSample
@@ -380,7 +380,7 @@ internal class ActivityDetailViewModel @Inject constructor(
     /** The recovery reading, or null without a stop mark, in which case no read is issued. */
     private suspend fun loadHeartRateRecovery(workout: ExerciseData, observedMaxBpm: Int?): HeartRateRecoveryReading? {
         val heartRepository = heartRepository ?: return null
-        val window = heartRateRecoveryWindowFor(workout) ?: return null
+        val window = recoveryTestWindowFor(workout) ?: return null
         val samples = heartRepository.loadHeartRateSamples(window.readStart, window.readEnd)
         val profile = bodyProfilePreferences.bodyProfile()
         return calculateHeartRateRecovery(

@@ -55,6 +55,7 @@ import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.DisplayValue
+import tech.mmarca.openvitals.core.presentation.MinusSign
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.data.repository.dashboard.DashboardDataLoader
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
@@ -446,7 +447,7 @@ internal suspend fun loadSnapshot(
                     DashboardQuery(
                         date = LocalDate.now(),
                         sleepWindow = entryPoint.preferencesRepository().sleepWindow,
-                        activityWeekMode = entryPoint.preferencesRepository().activityWeekMode,
+                        weekPeriodMode = entryPoint.preferencesRepository().weekPeriodMode,
                         visibleMetrics = setOf(metric),
                         includeHistoricalBaselines = false,
                         includeWeeklyTrainingSignals = metric == DashboardMetric.WEEKLY_CARDIO_LOAD,
@@ -560,7 +561,7 @@ internal fun buildBodyEnergyMetricSnapshot(
             ),
             HomeMetricWidgetRow(
                 label = context.getString(R.string.body_energy_timeline_drained),
-                value = "-${timeline.drained}",
+                value = "$MinusSign${timeline.drained}",
             ),
         ),
     )

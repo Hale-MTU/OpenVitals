@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -18,6 +21,7 @@ import org.junit.Test
 import tech.mmarca.healthcalculations.preferences.CaffeinePreferences
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
+import tech.mmarca.openvitals.domain.preferences.AutoIdleMode
 import tech.mmarca.openvitals.testing.string
 import tech.mmarca.openvitals.ui.theme.OpenVitalsTheme
 
@@ -65,12 +69,38 @@ class ActivityRecordingAndCaffeineCardsTest {
     }
 
     @Test
+    fun activityRecordingCard_autoPauseIsAnAutoIdleChoice() {
+        var changed: ActivityRecordingPreferences? = null
+        setCard {
+            ActivityRecordingPreferencesCard(
+                preferences = ActivityRecordingPreferences(),
+                onChange = { changed = it },
+            )
+        }
+        composeRule.onNodeWithText(string(R.string.activity_entry_recording_moving_time)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.settings_activity_recording_motion_pause_title)).performClick()
+        composeRule.runOnIdle { assertEquals(AutoIdleMode.PAUSE_RECORDING, changed?.autoIdleMode) }
+    }
+
+    @Test
+    fun activityRecordingCard_finishAfterALongStopComesWithAutoPauseOnly() {
+        var preferences by mutableStateOf(ActivityRecordingPreferences())
+        setCard { ActivityRecordingPreferencesCard(preferences = preferences, onChange = { preferences = it }) }
+        composeRule.onNodeWithText(string(R.string.recording_long_stop_title)).assertDoesNotExist()
+
+        preferences = ActivityRecordingPreferences(autoIdleMode = AutoIdleMode.PAUSE_RECORDING)
+        composeRule.onNodeWithText(string(R.string.recording_long_stop_title)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.activity_entry_recording_split_minutes, 30)).performScrollTo().performClick()
+        composeRule.runOnIdle { assertEquals(30, preferences.longStopFinishMinutes) }
+    }
+
+    @Test
     fun activityRecordingCard_idleTimeoutIsDeadWhileAutoIdleIsOff() {
         // With auto-idle off the timeout must read as unavailable, and tapping it must not rewrite the stored value.
         var changed: ActivityRecordingPreferences? = null
         setCard {
             ActivityRecordingPreferencesCard(
-                preferences = ActivityRecordingPreferences(autoIdleEnabled = false),
+                preferences = ActivityRecordingPreferences(autoIdleMode = AutoIdleMode.OFF),
                 onChange = { changed = it },
             )
         }

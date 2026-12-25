@@ -27,6 +27,7 @@ import tech.mmarca.openvitals.domain.model.WeightEntry
 import tech.mmarca.openvitals.ui.components.SourceChip
 import tech.mmarca.openvitals.ui.components.SwipeToDeleteEntryRow
 import tech.mmarca.openvitals.ui.theme.WeightColor
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 import java.time.Instant
 import java.time.ZoneId
 
@@ -122,7 +123,7 @@ private fun BodyReadingRowContent(
                 Text(
                     text = value,
                     style = MaterialTheme.typography.titleMedium,
-                    color = accentColor,
+                    color = accentTextColor(accentColor),
                 )
                 if (onEdit != null) {
                     androidx.compose.foundation.layout.Spacer(Modifier.width(4.dp))

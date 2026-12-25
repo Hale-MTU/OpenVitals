@@ -45,6 +45,11 @@ val RecordingOutdoorDarkColorScheme = darkColorScheme(
     surfaceContainer = RecordingOutdoorSurface,
     surfaceContainerHigh = Color(0xFF1A1A1A),
     surfaceContainerHighest = Color(0xFF242424),
+    surfaceBright = Color(0xFF2E2E2E),
+    surfaceDim = RecordingOutdoorBackground,
+    inverseSurface = Color.White,
+    inverseOnSurface = Color.Black,
+    inversePrimary = RecordingOutdoorLightAccent,
 )
 
 val RecordingOutdoorLightColorScheme = lightColorScheme(
@@ -77,6 +82,11 @@ val RecordingOutdoorLightColorScheme = lightColorScheme(
     surfaceContainer = Color.White,
     surfaceContainerHigh = Color.White,
     surfaceContainerHighest = Color(0xFFF5F5F5),
+    surfaceBright = Color.White,
+    surfaceDim = Color(0xFFE0E0E0),
+    inverseSurface = Color.Black,
+    inverseOnSurface = Color.White,
+    inversePrimary = RecordingOutdoorAccent,
 )
 
 @Composable

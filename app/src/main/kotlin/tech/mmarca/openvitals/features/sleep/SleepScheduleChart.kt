@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.sleep
 
+import tech.mmarca.openvitals.ui.components.ChartTokens
 import tech.mmarca.openvitals.ui.components.chartSemantics
 import tech.mmarca.openvitals.ui.components.chartSemanticSummary
 import androidx.compose.foundation.Canvas
@@ -38,7 +39,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 
-private val ScheduleChartHeight = 232.dp
+private val ScheduleChartHeight = ChartTokens.heightSchedule
 private val ScheduleAxisLabelWidth = 46.dp
 
 /**

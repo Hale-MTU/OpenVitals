@@ -3,7 +3,6 @@ package tech.mmarca.openvitals.data.repository.contract
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 import tech.mmarca.openvitals.core.period.PeriodRangePreferenceKey
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.period.WeekPeriodMode
@@ -15,7 +14,6 @@ import tech.mmarca.openvitals.domain.model.MindfulnessBellSound
 import tech.mmarca.openvitals.domain.model.MindfulnessTimerConfig
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
 import tech.mmarca.openvitals.domain.preferences.ActivitySplitDistance
-import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.openvitals.domain.preferences.AppLanguage
 import tech.mmarca.healthcalculations.preferences.BloodPressureGuideline
 import tech.mmarca.openvitals.domain.preferences.BloodPressureTimeFilter
@@ -28,7 +26,6 @@ import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.domain.preferences.UnitQuantity
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.domain.preferences.UnitSystemPreference
-import tech.mmarca.openvitals.domain.preferences.toWeekPeriodMode
 
 /**
  * In-memory stand-in for the preference contracts.
@@ -40,7 +37,7 @@ class FakePreferences(
     /** Used for every key. Null leaves each key on its own default. */
     initialRange: TimeRange? = null,
     initialGoal: Double? = null,
-    initialWeekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
+    initialWeekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     initialProfile: BodyProfile = BodyProfile(),
     initialShowCalculatedCalories: Boolean = true,
     initialSleepWindow: SleepWindow = SleepWindow.Default,
@@ -96,7 +93,7 @@ class FakePreferences(
     private val goals = mutableMapOf<MetricDailyGoalKey, Double>()
     private val defaultRange = initialRange
     private val defaultGoal = initialGoal
-    private val weekMode = MutableStateFlow(initialWeekMode)
+    private val weekMode = MutableStateFlow(initialWeekPeriodMode)
     private val profile = MutableStateFlow(initialProfile)
     private val calculatedCalories = MutableStateFlow(initialShowCalculatedCalories)
     private val sleep = MutableStateFlow(initialSleepWindow)
@@ -120,16 +117,11 @@ class FakePreferences(
     /** Every goal the view model stored, in order. */
     val storedGoals = mutableListOf<Double>()
 
-    override var activityWeekMode: ActivityWeekMode
+    override var weekPeriodMode: WeekPeriodMode
         get() = weekMode.value
         set(value) { weekMode.value = value }
 
-    override val activityWeekModeFlow: Flow<ActivityWeekMode> = weekMode
-
-    override val weekPeriodMode: WeekPeriodMode
-        get() = weekMode.value.toWeekPeriodMode()
-
-    override val weekPeriodModeFlow: Flow<WeekPeriodMode> = weekMode.map { it.toWeekPeriodMode() }
+    override val weekPeriodModeFlow: Flow<WeekPeriodMode> = weekMode
 
     override fun timeRangeFor(key: PeriodRangePreferenceKey): TimeRange =
         ranges[key] ?: defaultRange ?: key.defaultRange

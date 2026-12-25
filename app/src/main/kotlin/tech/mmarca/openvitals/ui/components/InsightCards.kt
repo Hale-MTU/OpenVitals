@@ -2,6 +2,7 @@ package tech.mmarca.openvitals.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,11 +40,12 @@ fun InsightStatGrid(
     modifier: Modifier = Modifier,
     columns: Int = 2,
 ) {
+    val shownColumns = if (isLargeText()) 1 else columns.coerceAtLeast(1)
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        stats.chunked(columns.coerceAtLeast(1)).forEach { rowStats ->
+        stats.chunked(shownColumns).forEach { rowStats ->
             Row(
                 // Intrinsic height so the cards in a row match.
                 modifier = Modifier
@@ -86,10 +87,8 @@ private fun InsightStatCard(
                 modifier = Modifier.size(24.dp),
             )
             Spacer(Modifier.height(16.dp))
-            Row(
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.Center,
-            ) {
+            // The unit goes under a value that leaves it no room, whole.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.CenterHorizontally)) {
                 Text(
                     text = stat.value,
                     style = MaterialTheme.typography.headlineSmall,
@@ -98,7 +97,6 @@ private fun InsightStatCard(
                     modifier = Modifier.alignByBaseline(),
                 )
                 if (stat.unit.isNotBlank()) {
-                    Spacer(Modifier.width(4.dp))
                     Text(
                         text = stat.unit,
                         style = MaterialTheme.typography.bodyMedium,

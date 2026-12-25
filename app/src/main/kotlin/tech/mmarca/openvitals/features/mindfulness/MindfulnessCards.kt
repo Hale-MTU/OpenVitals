@@ -19,7 +19,6 @@ import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDialog
@@ -46,6 +45,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
 import tech.mmarca.openvitals.ui.components.SourceChip
 import tech.mmarca.openvitals.ui.components.SwipeToDeleteEntryRow
+import tech.mmarca.openvitals.ui.components.SwitchRow
 import tech.mmarca.openvitals.ui.theme.MindfulnessColor
 import java.time.LocalTime
 import java.time.ZoneId
@@ -114,42 +114,21 @@ internal fun MindfulnessReminderCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Notifications,
-                    contentDescription = null,
-                    tint = MindfulnessColor,
-                    modifier = Modifier.size(22.dp),
-                )
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 12.dp)
-                        .weight(1f),
-                ) {
-                    Text(
-                        text = stringResource(R.string.mindfulness_reminders_title),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        text = body,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = normalized.enabled,
-                    onCheckedChange = { enabled ->
-                        if (enabled && !hasNotificationPermission) {
-                            onRequestNotificationPermission()
-                        } else {
-                            onToggleReminders(enabled)
-                        }
-                    },
-                )
-            }
+            SwitchRow(
+                title = stringResource(R.string.mindfulness_reminders_title),
+                body = body,
+                checked = normalized.enabled,
+                onCheckedChange = { enabled ->
+                    if (enabled && !hasNotificationPermission) {
+                        onRequestNotificationPermission()
+                    } else {
+                        onToggleReminders(enabled)
+                    }
+                },
+                icon = Icons.Outlined.Notifications,
+                iconTint = MindfulnessColor,
+                titleStyle = MaterialTheme.typography.titleSmall,
+            )
 
             if (normalized.enabled && !hasNotificationPermission) {
                 OpenVitalsOutlinedButton(onClick = onRequestNotificationPermission) {

@@ -17,7 +17,6 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.core.presentation.rememberMetricDetailSectionOrdering
-import tech.mmarca.openvitals.domain.preferences.toWeekPeriodMode
 import tech.mmarca.openvitals.healthconnect.HealthConnectFeature
 import tech.mmarca.openvitals.ui.components.AppBarAction
 import tech.mmarca.openvitals.ui.components.MetricDetailScaffold
@@ -72,18 +71,18 @@ fun ActivitiesScreen(
             onNextPeriod = viewModel::nextPeriod,
             onSelectDate = viewModel::selectDate,
             onSelectDay = viewModel::selectDay,
-            weekPeriodMode = state.activityWeekMode.toWeekPeriodMode(),
+            weekPeriodMode = state.weekPeriodMode,
             syncPaused = hcUx.syncPaused,
             sectionListState = sectionContext.listState,
             periodOverride = {
                 activityDisplayPeriod(
                     selectedRange = state.selectedRange,
                     selectedDate = state.selectedDate,
-                    activityWeekMode = state.activityWeekMode,
+                    weekPeriodMode = state.weekPeriodMode,
                 )
             },
             periodTitle = { period ->
-                activityPeriodTitle(state.selectedRange, state.activityWeekMode, period)
+                activityPeriodTitle(state.selectedRange, state.weekPeriodMode, period)
             },
         ) { period ->
             renderActivitiesOrderedContent(

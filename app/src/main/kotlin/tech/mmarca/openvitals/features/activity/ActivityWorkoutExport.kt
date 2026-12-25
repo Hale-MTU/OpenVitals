@@ -42,14 +42,16 @@ internal suspend fun Context.saveActivityWorkoutExport(
     series: ActivityWorkoutSeries,
     format: ActivityWorkoutExportFormat,
     destination: Uri,
+    endsHidden: Boolean,
 ): Result<Unit> =
     offMainIo {
-        contentResolver.openOutputStream(destination)?.use { output ->
+        contentResolver.openOutputStream(destination, "wt")?.use { output ->
             writeActivityWorkoutExport(
                 workout = workout,
                 series = series,
                 format = format,
                 output = output,
+                endsHidden = endsHidden,
             )
         } ?: error("Unable to open export destination.")
     }
@@ -59,53 +61,65 @@ internal suspend fun Context.shareActivityWorkout(
     workout: ExerciseData,
     series: ActivityWorkoutSeries,
     format: ActivityWorkoutExportFormat,
+    endsHidden: Boolean,
 ): Result<Unit> =
     offMainIo {
         File(cacheDir, WorkoutExportCacheDirectory)
-            .stageExport(workout.workoutExportFileName(format)) { output ->
+            .stageExport(workout.workoutExportFileName(format, endsHidden)) { output ->
                 writeActivityWorkoutExport(
                     workout = workout,
                     series = series,
                     format = format,
                     output = output,
+                    endsHidden = endsHidden,
                 )
             }
-    }.mapCatching { exportFile ->
-        val uri = FileProvider.getUriForFile(
-            this,
-            "$packageName.fileprovider",
-            exportFile,
-        )
-        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-            type = format.mimeType
-            putExtra(Intent.EXTRA_STREAM, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            clipData = ClipData.newUri(contentResolver, exportFile.name, uri)
-        }
-        startActivity(
-            Intent.createChooser(
-                shareIntent,
-                getString(R.string.activity_workout_share_chooser_title),
-            )
-        )
-    }
+    }.mapCatching { exportFile -> openWorkoutShareSheet(exportFile, format.mimeType) }
 
+/** Offers a workout file staged in [WorkoutExportCacheDirectory] to other apps. */
+internal fun Context.openWorkoutShareSheet(exportFile: File, mimeType: String) {
+    val uri = FileProvider.getUriForFile(
+        this,
+        "$packageName.fileprovider",
+        exportFile,
+    )
+    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+        type = mimeType
+        putExtra(Intent.EXTRA_STREAM, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        clipData = ClipData.newUri(contentResolver, exportFile.name, uri)
+    }
+    startActivity(
+        Intent.createChooser(
+            shareIntent,
+            getString(R.string.activity_workout_share_chooser_title),
+        )
+    )
+}
+
+/** [endsHidden] is about the route, so it changes nothing in the formats without one. */
 internal fun writeActivityWorkoutExport(
     workout: ExerciseData,
     series: ActivityWorkoutSeries,
     format: ActivityWorkoutExportFormat,
     output: OutputStream,
+    endsHidden: Boolean = false,
 ) {
     when (format) {
         ActivityWorkoutExportFormat.TCX -> writeActivityWorkoutTcx(workout, series, output)
         ActivityWorkoutExportFormat.CSV -> writeActivityWorkoutCsv(workout, series.heartRate, output)
         ActivityWorkoutExportFormat.FIT -> writeActivityWorkoutFit(workout, series, output)
-        ActivityWorkoutExportFormat.FIT_WITH_ROUTE -> writeActivityWorkoutFit(
-            workout = workout,
-            series = series,
-            output = output,
-            routePoints = workout.sortedRoutePointsForExport(),
-        )
+        ActivityWorkoutExportFormat.FIT_WITH_ROUTE -> {
+            val hidden = if (endsHidden) checkNotNull(workout.withoutRouteEnds()) else null
+            val exported = hidden?.workout ?: workout
+            writeActivityWorkoutFit(
+                workout = exported,
+                series = hidden?.visible(series) ?: series,
+                output = output,
+                routePoints = exported.sortedRoutePointsForExport(),
+                routeBreakIndexes = hidden?.breakIndexes.orEmpty(),
+            )
+        }
     }
 }
 
@@ -220,8 +234,12 @@ internal fun writeActivityWorkoutCsv(
     output.write(csv.toByteArray(Charsets.UTF_8))
 }
 
-internal fun ExerciseData.workoutExportFileName(format: ActivityWorkoutExportFormat): String =
-    exportFileName(extension = format.extension, fallbackName = "workout")
+internal fun ExerciseData.workoutExportFileName(format: ActivityWorkoutExportFormat, endsHidden: Boolean = false): String =
+    exportFileName(
+        extension = format.extension,
+        fallbackName = "workout",
+        endsHidden = endsHidden && format == ActivityWorkoutExportFormat.FIT_WITH_ROUTE,
+    )
 
 /** TCX's `Sport` is Running, Biking or Other. A treadmill run is a run. */
 private fun Int.toTcxSport(): String = when (this) {

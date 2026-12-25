@@ -9,11 +9,15 @@ import tech.mmarca.openvitals.domain.model.PlannedExerciseStepData
 import tech.mmarca.openvitals.domain.model.PlannedExerciseWriteRequest
 import tech.mmarca.openvitals.domain.model.PlannedExercisePerformanceTarget
 import tech.mmarca.openvitals.domain.model.isRestStep
+import tech.mmarca.openvitals.domain.model.keepsLastRest
 import tech.mmarca.openvitals.domain.model.plannedWeightKg
 import tech.mmarca.openvitals.domain.model.restPlanStep
 import tech.mmarca.openvitals.features.manualentry.activity.ActivityEntryType
 import tech.mmarca.openvitals.features.manualentry.activity.ActivityRepetitionSetInput
+import tech.mmarca.openvitals.features.manualentry.activity.DefaultActivityEntryTypes
 import tech.mmarca.openvitals.features.manualentry.activity.isRepetitionLike
+import tech.mmarca.openvitals.features.manualentry.activity.supportsLiveRecording
+import tech.mmarca.openvitals.features.manualentry.activity.supportsSetRepetitions
 import tech.mmarca.openvitals.features.manualentry.activity.toWeightKgOrNull
 import tech.mmarca.openvitals.features.manualentry.activity.toWeightKgText
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityPlanGoalKind
@@ -54,7 +58,7 @@ fun PlannedExerciseData.toRepetitionSetInputs(ownSegmentType: Int?): List<Activi
             }
             is PlannedExerciseCompletion.DurationSeconds -> if (isRest) {
                 val last = rows.lastOrNull() ?: return@forEachUnrolledStep
-                rows[rows.lastIndex] = last.copy(restMinutesText = completion.seconds.toString())
+                rows[rows.lastIndex] = last.copy(restMinutesText = ((last.restMinutesText.toLongOrNull() ?: 0L) + completion.seconds).toString())
             } else {
                 rows += ActivityRepetitionSetInput(
                     repetitionsText = completion.seconds.toString(),
@@ -73,7 +77,8 @@ fun PlannedExerciseData.toRepetitionSetInputs(ownSegmentType: Int?): List<Activi
 /**
  * The plan as the live recording runs it: the same unroll, with absolute
  * segment types, labels and recognizers. [localizedTitle] matches a
- * localized step name to its recognizer.
+ * localized step name to its recognizer. The last step has a rest only when
+ * the plan keeps it.
  */
 fun PlannedExerciseData.toPlanRunSteps(
     localizedTitle: (type: ActivityEntryType) -> String? = { null },
@@ -100,7 +105,8 @@ fun PlannedExerciseData.toPlanRunSteps(
             }
             is PlannedExerciseCompletion.DurationSeconds -> if (isRest) {
                 val last = steps.lastOrNull() ?: return@forEachUnrolledStep
-                steps[steps.lastIndex] = last.copy(restSeconds = completion.seconds.coerceAtLeast(0L))
+                // A block may end in a rest and the next begin with one.
+                steps[steps.lastIndex] = last.copy(restSeconds = last.restSeconds + completion.seconds.coerceAtLeast(0L))
             } else {
                 steps += ActivityPlanRunStep(
                     segmentType = step.exerciseType,
@@ -117,6 +123,7 @@ fun PlannedExerciseData.toPlanRunSteps(
             else -> Unit
         }
     }
+    if (!keepsLastRest) steps.lastOrNull()?.let { steps[steps.lastIndex] = it.copy(restSeconds = 0L) }
     return steps.numberSets()
 }
 
@@ -142,9 +149,24 @@ private fun ActivityPlanRunStep.sameSetAs(other: ActivityPlanRunStep): Boolean =
         goalValue == other.goalValue &&
         weightKg == other.weightKg
 
-/** A plan the live recording can walk through: a set-based type with at least one countable step. */
+/**
+ * The type a plan of timed steps records as: its own, with the route, pace and heart rate as usual. Null when a
+ * step is not timed, and for a type that records sets, whose plan runs one set at a time.
+ */
+fun PlannedExerciseData.timedActivityType(): ActivityEntryType? {
+    val types = DefaultActivityEntryTypes.filter { it.exerciseType == exerciseType }
+    val timed = blocks.all { block -> block.steps.all { it.completion is PlannedExerciseCompletion.DurationSeconds } }
+    if (!timed || types.any { it.supportsSetRepetitions }) return null
+    return types.firstOrNull { it.supportsLiveRecording && (it.supportsGpsRoute || !it.isRepetitionLike) }
+}
+
+/** The type a guided run of this plan records as; null for a plan the live recording cannot walk through. */
+fun PlannedExerciseData.guidedActivityType(): ActivityEntryType? =
+    timedActivityType() ?: toActivityEntryType()?.takeIf { it.isRepetitionLike }
+
+/** A plan the live recording can walk through, with at least one step to do. */
 fun PlannedExerciseData.isGuidedRunnable(): Boolean =
-    toActivityEntryType()?.isRepetitionLike == true && toPlanRunSteps().isNotEmpty()
+    guidedActivityType() != null && toPlanRunSteps().isNotEmpty()
 
 /** Form rows to plan steps. Null when a goal is not a positive number. */
 fun List<ActivityRepetitionSetInput>.toPlannedSteps(ownSegmentType: Int): List<PlannedExerciseStepData>? =

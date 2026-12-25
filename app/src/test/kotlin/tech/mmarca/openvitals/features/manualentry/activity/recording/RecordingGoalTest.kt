@@ -170,7 +170,7 @@ class RecordingGoalKindTest {
     fun `distance and pace need a route, energy a weight, a zone the profile's bounds`() {
         assertEquals(listOf("time", "interval"), keys(false, RecordingGoalChoices()))
         assertEquals(
-            listOf("zone", "time", "distance", "pace", "calories", "interval"),
+            listOf("zone", "time", "distance", "pace", "range", "calories", "interval"),
             keys(true, RecordingGoalChoices(listOf(RecordingGoal.Zone(2, 114, 127)), calories = true)),
         )
     }
@@ -180,7 +180,7 @@ class RecordingGoalKindTest {
         val kinds = recordingGoalKinds(true, RecordingGoalChoices(listOf(RecordingGoal.Zone(2, 114, 127), RecordingGoal.Zone(3, 128, 140)), calories = true))
         val goals = listOf(
             RecordingGoal.Time(45 * 60L), RecordingGoal.Distance(10_000), RecordingGoal.Pace(10_000, 50 * 60),
-            RecordingGoal.Calories(600), RecordingGoal.Interval(30, 90, 10), RecordingGoal.Zone(3, 128, 140),
+            RecordingGoal.Calories(600), RecordingGoal.Interval(30, 90, 10), RecordingGoal.Zone(3, 128, 140), PaceRange(280, 320, false),
         )
         for (goal in goals) {
             val kind = kinds.single { it.valuesOf(goal) != null }
@@ -199,7 +199,11 @@ class RecordingGoalKindTest {
     @Test
     fun `a step moves one number and stops at its bounds`() {
         val interval = recordingGoalKinds(false).single { it.key == "interval" }
-        assertEquals(RecordingGoal.Interval(60, 75, 8), interval.stepped(RecordingGoal.Interval(60, 60, 8), index = 1, steps = 1))
+        assertEquals(RecordingGoal.Interval(60, 65, 8), interval.stepped(RecordingGoal.Interval(60, 60, 8), index = 1, steps = 1))
+        // Sprints of 25 s with 10 s of walking.
+        val sprints = interval.stepped(interval.stepped(interval.default, index = 0, steps = -7), index = 1, steps = -10)
+        assertEquals(RecordingGoal.Interval(25, 10, 8), sprints)
+        assertEquals(RecordingGoal.Interval(5, 5, 8), interval.stepped(RecordingGoal.Interval(5, 5, 8), index = 0, steps = -1))
         assertEquals(RecordingGoal.Interval(60, 60, 1), interval.stepped(RecordingGoal.Interval(60, 60, 1), index = 2, steps = -1))
     }
 }

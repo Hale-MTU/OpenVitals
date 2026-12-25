@@ -150,9 +150,16 @@
     <string name="activity_detail_linked_plan_body">Записано из плана тренировки.</string>
     <string name="activity_detail_open_plan">Открыть план</string>
     <string name="activity_recording_plan_setup_title">Начать план: %1$s</string>
-    <string name="activity_recording_plan_setup_summary">%1$d шагов · около %2$d мин</string>
+    <plurals name="workout_plan_step_count">
+        <item quantity="one">%1$d шаг</item>
+        <item quantity="few">%1$d шага</item>
+        <item quantity="many">%1$d шагов</item>
+        <item quantity="other">%1$d шага</item>
+    </plurals>
+    <string name="activity_recording_plan_setup_summary">%1$s · около %2$d мин</string>
     <string name="activity_recording_plan_setup_rest">отдых %1$d с</string>
     <string name="activity_recording_plan_setup_body">Телефон считает повторения, где это возможно; шаги с заданным временем и периоды отдыха отсчитываются автоматически и сменяются сами. Кнопки «Готово», «Пропустить» и кнопки повторений доступны всегда.</string>
+    <string name="activity_recording_plan_setup_timed_body">Для каждого шага и отдыха идёт обратный отсчёт, следующий начинается сам, с сигналом при каждой смене. Пауза останавливает и отсчёт.</string>
     <string name="activity_recording_plan_step_progress">Шаг %1$d из %2$d</string>
     <string name="activity_recording_plan_round_progress">Раунд %1$d из %2$d</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>
@@ -220,7 +227,12 @@
     <string name="activity_entry_set_seconds_label">%1$d секунд в подходе</string>
     <string name="activity_entry_add_set">Добавить подход</string>
     <string name="activity_entry_set_weight_label">Вес (%1$s)</string>
-    <string name="activity_entry_plan_preview_reps">%1$d повторений</string>
+    <plurals name="activity_entry_plan_preview_reps">
+        <item quantity="one">%1$d повторение</item>
+        <item quantity="few">%1$d повторения</item>
+        <item quantity="many">%1$d повторений</item>
+        <item quantity="other">%1$d повторения</item>
+    </plurals>
     <string name="activity_entry_distance_label">Расстояние %1$s</string>
     <string name="activity_entry_elevation_label">Набор высоты %1$s</string>
     <string name="body_profile_prompt_message">Для оценки калорий добавьте в профиль тела: %1$s.</string>
@@ -336,6 +348,12 @@
     <string name="activity_workout_export_failed">Не удалось сохранить файл тренировки.</string>
     <string name="activity_workout_share_chooser_title">Поделиться тренировкой с помощью</string>
     <string name="activity_workout_share_failed">Не удалось поделиться файлом тренировки.</string>
+    <string name="activity_trim_action">Обрезать начало или конец</string>
+    <string name="activity_trim_body">Сохраняет или отправляет только часть между выбранными началом и концом. Сама тренировка не меняется. Шаги, калории, этажи и заметки не включаются, потому что относятся ко всей тренировке.</string>
+    <string name="activity_trim_start">Начало</string>
+    <string name="activity_trim_end">Конец</string>
+    <string name="activity_trim_earlier">%1$s: на %2$d с раньше</string>
+    <string name="activity_trim_later">%1$s: на %2$d с позже</string>
     <string name="activity_splits_laps_title">Круги</string>
     <string name="activity_splits_laps_body">Записано устройством или приложением, сохранившим эту активность.</string>
     <string name="activity_splits_derived_title">Отрезки · каждые %1$s</string>
@@ -719,10 +737,15 @@
     <string name="workout_plan_move_up">Переместить вверх</string>
     <string name="workout_plan_move_down">Переместить вниз</string>
     <string name="workout_plan_remove">Удалить</string>
-    <string name="workout_plan_summary">%1$d блоков · %2$d шагов · %3$d мин</string>
+    <string name="workout_plan_summary">%1$s · %2$s · %3$d мин</string>
     <string name="workout_plan_preview_seconds">%1$d с</string>
     <string name="workout_plan_goal_distance">%1$.2f км</string>
-    <string name="workout_plan_goal_steps">%1$d шагов</string>
+    <plurals name="workout_plan_goal_steps">
+        <item quantity="one">%1$d шаг</item>
+        <item quantity="few">%1$d шага</item>
+        <item quantity="many">%1$d шагов</item>
+        <item quantity="other">%1$d шага</item>
+    </plurals>
     <string name="workout_plan_goal_kcal">%1$.0f ккал</string>
     <string name="workout_plan_targets_kept">Цели: %1$s</string>
     <string name="workout_plan_target_heart_rate">ЧСС %1$d–%2$d уд/мин</string>
@@ -735,12 +758,19 @@
     <string name="workout_plans_export">Экспортировать планы</string>
     <string name="workout_plans_import">Импортировать планы</string>
     <string name="workout_plans_exported">Планы экспортированы</string>
-    <string name="workout_plans_imported">Импортировано планов: %1$d</string>
+    <plurals name="workout_plans_imported">
+        <item quantity="one">Импортирован %1$d план</item>
+        <item quantity="few">Импортировано %1$d плана</item>
+        <item quantity="many">Импортировано %1$d планов</item>
+        <item quantity="other">Импортировано %1$d плана</item>
+    </plurals>
     <string name="workout_plan_goal_seconds_short">с</string>
     <string name="workout_plan_goal_minutes_short">мин</string>
     <string name="workout_plan_preview_minutes">%1$d мин</string>
     <string name="workout_plan_step_sets_label">Подходы</string>
     <string name="workout_plan_step_set_rest_label">Отдых после каждого подхода</string>
+    <string name="workout_plan_keep_last_rest_title">Сохранять последний отдых</string>
+    <string name="workout_plan_keep_last_rest_body">При запуске плана отсчитывается и отдых после последнего упражнения, и только потом план завершается.</string>
     <string name="workout_plan_step_weight_label">Вес (%1$s)</string>
     <string name="workout_plan_error_step_sets">Количество подходов должно быть от 1 до 99</string>
     <string name="workout_plan_error_step_set_rest">Отдых после каждого подхода должен составлять от 0 до 24 часов</string>
@@ -1031,11 +1061,36 @@
     <string name="section_minerals">Минералы</string>
     <string name="section_other_nutrients">Другие питательные вещества</string>
     <string name="summary_daily_average">Среднее за день: %1$s</string>
-    <string name="summary_days_in_range">%1$s дней в диапазоне</string>
-    <string name="summary_entries">%1$s записей</string>
-    <string name="summary_readings">%1$s измерений</string>
-    <string name="summary_nights">%1$s ночей</string>
-    <string name="summary_recorded_stages">%1$s записанных стадий</string>
+    <plurals name="summary_days_in_range">
+        <item quantity="one">%1$s день в диапазоне</item>
+        <item quantity="few">%1$s дня в диапазоне</item>
+        <item quantity="many">%1$s дней в диапазоне</item>
+        <item quantity="other">%1$s дня в диапазоне</item>
+    </plurals>
+    <plurals name="summary_entries">
+        <item quantity="one">%1$s запись</item>
+        <item quantity="few">%1$s записи</item>
+        <item quantity="many">%1$s записей</item>
+        <item quantity="other">%1$s записи</item>
+    </plurals>
+    <plurals name="summary_readings">
+        <item quantity="one">%1$s измерение</item>
+        <item quantity="few">%1$s измерения</item>
+        <item quantity="many">%1$s измерений</item>
+        <item quantity="other">%1$s измерения</item>
+    </plurals>
+    <plurals name="summary_nights">
+        <item quantity="one">%1$s ночь</item>
+        <item quantity="few">%1$s ночи</item>
+        <item quantity="many">%1$s ночей</item>
+        <item quantity="other">%1$s ночи</item>
+    </plurals>
+    <plurals name="summary_recorded_stages">
+        <item quantity="one">%1$s записанная стадия</item>
+        <item quantity="few">%1$s записанные стадии</item>
+        <item quantity="many">%1$s записанных стадий</item>
+        <item quantity="other">%1$s записанной стадии</item>
+    </plurals>
     <string name="summary_average">Среднее</string>
     <string name="summary_avg_value">Среднее: %1$s</string>
     <string name="summary_avg_value_range">Среднее: %1$s · диапазон %2$s–%3$s</string>
@@ -1188,7 +1243,12 @@
     <string name="cross_metric_negative_link">Отрицательная связь</string>
     <string name="cross_metric_weak_link">Слабая связь</string>
     <string name="cross_metric_correlation">%1$s</string>
-    <string name="cross_metric_paired_days">%1$d парных дней</string>
+    <plurals name="cross_metric_paired_days">
+        <item quantity="one">%1$d парный день</item>
+        <item quantity="few">%1$d парных дня</item>
+        <item quantity="many">%1$d парных дней</item>
+        <item quantity="other">%1$d парного дня</item>
+    </plurals>
     <string name="cross_sleep_hrv_title">Сон и HRV</string>
     <string name="cross_sleep_hrv_positive">В этот период более продолжительный сон, как правило, соответствует более высокому HRV.</string>
     <string name="cross_sleep_hrv_negative">В этот период более продолжительный сон, как правило, соответствует более низкому HRV.</string>
@@ -1258,7 +1318,12 @@
     <string name="hydration_catalog_section_carbonated_soft_drinks">Газированные напитки</string>
     <string name="hydration_catalog_section_beers">Пиво</string>
     <string name="hydration_catalog_section_other_drinks">Другие напитки</string>
-    <string name="hydration_catalog_section_count">%1$d напитков</string>
+    <plurals name="hydration_catalog_section_count">
+        <item quantity="one">%1$d напиток</item>
+        <item quantity="few">%1$d напитка</item>
+        <item quantity="many">%1$d напитков</item>
+        <item quantity="other">%1$d напитка</item>
+    </plurals>
     <string name="hydration_new_drink_action">Новый напиток</string>
     <string name="hydration_new_drink_title">Новый напиток</string>
     <string name="hydration_edit_drink_title">Редактировать напиток</string>
@@ -1394,7 +1459,12 @@
     <string name="dashboard_cardio_load_today_delta">+%1$d%% сегодня</string>
     <string name="message_no_activities_period">За выбранный период активности отсутствуют.</string>
     <string name="planned_workout_completed">Завершено</string>
-    <string name="planned_workout_blocks">Блоков: %1$d</string>
+    <plurals name="planned_workout_blocks">
+        <item quantity="one">%1$d блок</item>
+        <item quantity="few">%1$d блока</item>
+        <item quantity="many">%1$d блоков</item>
+        <item quantity="other">%1$d блока</item>
+    </plurals>
     <string name="message_no_step_updates">Обновления количества шагов не записаны</string>
     <string name="message_no_distance_updates">Обновления расстояния не записаны</string>
     <string name="message_no_calories_burned">Общие данные о калориях не записаны</string>
@@ -2268,6 +2338,8 @@
     <string name="settings_activity_week_body">Использовать плавающие периоды в 7, 30 и 365 дней вместо календарных недели, месяца и года.</string>
     <string name="settings_activity_week_monday_to_sunday">Календарные</string>
     <string name="settings_activity_week_last_7_days">Плавающие</string>
+    <string name="settings_week_start_title">Первый день недели</string>
+    <string name="settings_week_start_body">С какого дня начинается неделя в недельных графиках и итогах, месячных календарях и отчётах.</string>
     <string name="settings_favorite_activity_title">Избранная активность</string>
     <string name="settings_favorite_activity_body">По умолчанию использовать последнюю записанную активность или выбрать один тип активности для постоянного предварительного выбора.</string>
     <string name="settings_favorite_activity_latest">Использовать последнюю</string>
@@ -2277,6 +2349,13 @@
     <string name="settings_activity_recording_keep_screen_on_body">Не выключать экран во время активной записи активности.</string>
     <string name="settings_activity_recording_auto_idle_title">Автоматическая пауза</string>
     <string name="settings_activity_recording_auto_idle_body">Приостанавливать отсчёт времени движения, если вы остановились дольше выбранного периода.</string>
+    <string name="settings_activity_recording_motion_pause_title">Автопауза и автовозобновление</string>
+    <string name="settings_activity_recording_motion_pause_body">Для новых прогулок, пробежек и велопоездок с GPS. Запись приостанавливается по истечении времени без движения и возобновляется, когда вы снова движетесь. Другие тренировки с GPS, например походы, и тренировки с интервальной целью вместо этого учитывают время в движении.</string>
+    <string name="recording_long_stop_title">Завершать после долгой остановки</string>
+    <string name="recording_long_stop_body">Завершает тренировку на автопаузе там, где вы остановились, как только GPS покажет, что через это время вы всё ещё там. Перед сохранением вы её проверите.</string>
+    <string name="recording_long_stop_finished">Тренировка завершена после долгой остановки. Нажмите, чтобы проверить и сохранить её.</string>
+    <string name="activity_entry_recording_motion_paused">Приостановлено автоматически</string>
+    <string name="activity_entry_recording_stay_paused">Оставить на паузе</string>
     <string name="settings_activity_recording_idle_timeout_title">Тайм-аут бездействия</string>
     <string name="settings_activity_recording_accuracy_title">Требуемая точность GPS</string>
     <string name="settings_activity_recording_route_gap_title">Новый сегмент маршрута после разрыва</string>
@@ -2436,8 +2515,12 @@
     <string name="settings_apple_health_workouts_without_route_show_all">Показать все</string>
     <string name="settings_apple_health_import_analysis_result">Просмотрено элементов: %1$d. Найдено совместимых записей: %2$d. Неподдерживаемых: %3$d. Ошибок: %4$d.</string>
     <string name="settings_apple_health_import_choose_categories">Выберите, какие данные записать в Health Connect.</string>
-    <string name="settings_apple_health_import_category_count">%1$d записей</string>
-    <string name="settings_apple_health_import_category_count_routes">%1$d записей, из них с маршрутами: %2$d</string>
+    <plurals name="settings_apple_health_import_category_count_routes">
+        <item quantity="one">%1$d запись, из них с маршрутами: %2$d</item>
+        <item quantity="few">%1$d записи, из них с маршрутами: %2$d</item>
+        <item quantity="many">%1$d записей, из них с маршрутами: %2$d</item>
+        <item quantity="other">%1$d записи, из них с маршрутами: %2$d</item>
+    </plurals>
     <string name="settings_apple_health_import_category_workouts">Тренировки и маршруты</string>
     <string name="settings_apple_health_import_category_workouts_desc">Сеансы тренировок и связанные с ними геометрические данные маршрутов.</string>
     <string name="settings_apple_health_import_category_activity">Показатели активности</string>
@@ -2734,6 +2817,9 @@
     <string name="settings_offline_maps_import_background">Импорт продолжается в фоновом режиме, пока вы закрываете приложение.</string>
     <string name="settings_offline_maps_import_result">Импортировано: %1$s (%2$s).</string>
     <string name="settings_offline_maps_import_error">Не удалось импортировать карту: %1$s</string>
+    <string name="settings_offline_maps_original_body">Выбранный файл всё ещё на этом телефоне. У OpenVitals есть своя копия, и он ему не нужен.</string>
+    <string name="settings_offline_maps_original_delete">Удалить исходный файл</string>
+    <string name="settings_offline_maps_original_failed">Не удалось удалить исходный файл.</string>
     <string name="settings_offline_maps_import_notification_channel">Импорты офлайн-карт</string>
     <string name="settings_offline_maps_import_notification_title">Импорт офлайн-карты</string>
     <string name="settings_offline_maps_import_notification_text">%1$s.</string>
@@ -3058,7 +3144,12 @@
     <string name="achievements_progress_value">%1$s из %2$s</string>
     <string name="achievements_achieved_on">Разблокировано: %1$s</string>
     <string name="achievements_earned_once">Получено</string>
-    <string name="achievements_earned_times">%1$d раз</string>
+    <plurals name="achievements_earned_times">
+        <item quantity="one">%1$d раз</item>
+        <item quantity="few">%1$d раза</item>
+        <item quantity="many">%1$d раз</item>
+        <item quantity="other">%1$d раза</item>
+    </plurals>
     <string name="achievements_locked">Заблокировано</string>
     <string name="achievements_no_data_title">Нет истории активности</string>
     <string name="achievements_no_data_body">Health Connect не вернул записей о шагах или расстоянии. Убедитесь, что данные об активности существуют и что для старых записей предоставлен доступ к истории.</string>
@@ -3076,7 +3167,12 @@
     <string name="data_confidence_medium">Средняя надёжность</string>
     <string name="data_confidence_low">Низкая надёжность</string>
     <string name="data_confidence_coverage">Отслеживалось дней: %1$d из %2$d (%3$d%%)</string>
-    <string name="data_confidence_samples">%1$d записей</string>
+    <plurals name="records_count">
+        <item quantity="one">%1$d запись</item>
+        <item quantity="few">%1$d записи</item>
+        <item quantity="many">%1$d записей</item>
+        <item quantity="other">%1$d записи</item>
+    </plurals>
     <string name="data_confidence_source_unavailable">Подробности об источниках для этого агрегированного показателя недоступны</string>
     <string name="data_confidence_source_single">Источник: %1$s</string>
     <string name="data_confidence_source_mixed">Несколько источников: %1$s</string>
@@ -3107,13 +3203,13 @@
     <string name="body_energy_calibration_skip">Пропустить</string>
     <string name="body_energy_calibration_saved">Калибровка энергии тела сохранена</string>
     <string name="body_energy_calibration_reset">Калибровка энергии тела сброшена на автоматическую</string>
-    <string name="settings_derived_metrics_reset_title">Начать расчёт энергии тела, восстановления и расхода заново</string>
-    <string name="settings_derived_metrics_reset_body">Удаляет всё, что OpenVitals самостоятельно рассчитал для этих показателей: историю энергии тела, настройки, полученные на основе данных часов, базовые значения и кэш расхода, — и заново создаёт их из Health Connect, как при новой установке. Данные Health Connect, профиль тела, зоны пульса и цели сохраняются.</string>
+    <string name="settings_derived_metrics_reset_title">Начать расчёт энергии тела и восстановления заново</string>
+    <string name="settings_derived_metrics_reset_body">Удаляет всё, что OpenVitals самостоятельно рассчитал для этих показателей: историю энергии тела, настройки, полученные на основе данных часов, и базовые значения, — и заново создаёт их из Health Connect, как при новой установке. Данные Health Connect, профиль тела, зоны пульса и цели сохраняются.</string>
     <string name="settings_count_hydration_title">Учитывать гидратацию</string>
     <string name="settings_count_hydration_body">Выпитое учитывается в ежедневной готовности, энергии тела и отслеживании стресса. Выключите, если вы не записываете, что пьёте. Если 7 дней ничего не записано, гидратация перестаёт учитываться сама.</string>
     <string name="settings_derived_metrics_reset_action">Начать заново</string>
     <string name="settings_derived_metrics_reset_confirm_title">Начать расчёт этих показателей заново?</string>
-    <string name="settings_derived_metrics_reset_confirm_body">История энергии тела, полученные настройки, базовые значения и кэш расхода будут удалены и пересчитаны из Health Connect. Данные в Health Connect не изменятся. Это действие нельзя отменить.</string>
+    <string name="settings_derived_metrics_reset_confirm_body">История энергии тела, полученные настройки и базовые значения будут удалены и пересчитаны из Health Connect. Данные в Health Connect не изменятся. Это действие нельзя отменить.</string>
     <string name="settings_derived_metrics_reset_done">Показатели сброшены. Перерасчёт из Health Connect выполняется в фоновом режиме.</string>
     <string name="settings_derived_metrics_reset_failed">Не удалось сбросить показатели</string>
     <string name="body_energy_not_set_up">Не настроено</string>
@@ -3155,9 +3251,18 @@
     <string name="body_energy_input_available">Доступно</string>
     <string name="body_energy_input_missing">Отсутствует</string>
     <string name="body_energy_input_optional">Не найдено</string>
-    <string name="body_energy_input_records">%1$d записей</string>
-    <string name="body_energy_input_sessions">%1$d сеансов</string>
-    <string name="body_energy_input_workouts_value">%1$d тренировок</string>
+    <plurals name="body_energy_input_sessions">
+        <item quantity="one">%1$d сеанс</item>
+        <item quantity="few">%1$d сеанса</item>
+        <item quantity="many">%1$d сеансов</item>
+        <item quantity="other">%1$d сеанса</item>
+    </plurals>
+    <plurals name="body_energy_input_workouts_value">
+        <item quantity="one">%1$d тренировка</item>
+        <item quantity="few">%1$d тренировки</item>
+        <item quantity="many">%1$d тренировок</item>
+        <item quantity="other">%1$d тренировки</item>
+    </plurals>
     <string name="body_energy_input_previous_score_value">Начало: %1$s</string>
     <string name="body_energy_calibration_mode_auto">Автоматические расчёты</string>
     <string name="body_energy_calibration_mode_manual_values">Ручные значения</string>
@@ -3310,7 +3415,12 @@
     <string name="device_sync_sent">Отправлено</string>
     <string name="device_sync_received">Получено</string>
     <string name="device_sync_written">Записано</string>
-    <string name="device_sync_report_heading">Объединено записей: %1$d</string>
+    <plurals name="device_sync_report_heading">
+        <item quantity="one">Объединена %1$d запись</item>
+        <item quantity="few">Объединено %1$d записи</item>
+        <item quantity="many">Объединено %1$d записей</item>
+        <item quantity="other">Объединено %1$d записи</item>
+    </plurals>
     <string name="device_sync_imported">Импортировано</string>
     <string name="device_sync_duplicates">Уже было (пропущено)</string>
     <string name="device_sync_report_rewrote">Существующие записи были записаны заново.</string>
@@ -3540,7 +3650,12 @@
     <string name="cycle_estimate_basis_mucus">Отсчитано от пика слизи %1$s.</string>
     <string name="cycle_estimate_basis_confirmed">Второй записанный признак совпадает.</string>
     <string name="cycle_estimate_basis_markers_disagree">Записанные признаки противоречат друг другу, поэтому диапазон рассчитан по истории циклов.</string>
-    <string name="cycle_estimate_window_a11y">Оценочный диапазон %1$d дн.</string>
+    <plurals name="cycle_estimate_window_a11y">
+        <item quantity="one">Оценочный диапазон: %1$d день</item>
+        <item quantity="few">Оценочный диапазон: %1$d дня</item>
+        <item quantity="many">Оценочный диапазон: %1$d дней</item>
+        <item quantity="other">Оценочный диапазон: %1$d дня</item>
+    </plurals>
     <plurals name="cycle_estimate_days_remaining">
         <item quantity="one">Примерно через %1$d день</item>
         <item quantity="few">Примерно через %1$d дня</item>
@@ -3578,7 +3693,12 @@
     <string name="cycle_log_today">Отметить сегодня</string>
     <string name="cycle_edit_today">Изменить наблюдения</string>
     <string name="cycle_stats_title">Ваши циклы вкратце</string>
-    <string name="cycle_stats_avg_length">Средняя длина: %1$d дн.</string>
+    <plurals name="cycle_stats_avg_length">
+        <item quantity="one">Средняя длина: %1$d день</item>
+        <item quantity="few">Средняя длина: %1$d дня</item>
+        <item quantity="many">Средняя длина: %1$d дней</item>
+        <item quantity="other">Средняя длина: %1$d дня</item>
+    </plurals>
     <string name="cycle_stats_total">Отмеченных циклов: %1$d</string>
     <string name="cycle_stats_range">Ваши отмеченные циклы длятся от %1$d до %2$d дн.</string>
     <string name="cycle_setup_title">Уточните оценку</string>
@@ -3592,7 +3712,12 @@
     <string name="section_cycle_thermal">График температуры</string>
     <string name="section_cycle_patterns">Закономерности симптомов</string>
     <string name="cycle_variability_subtitle">Сколько длился каждый цикл по сравнению с ориентиром 21–35 дней.</string>
-    <string name="cycle_variability_total">Всего: %1$d циклов</string>
+    <plurals name="cycle_variability_total">
+        <item quantity="one">Всего: %1$d цикл</item>
+        <item quantity="few">Всего: %1$d цикла</item>
+        <item quantity="many">Всего: %1$d циклов</item>
+        <item quantity="other">Всего: %1$d цикла</item>
+    </plurals>
     <string name="cycle_variability_median">Медиана: %1$.1f дн.</string>
     <string name="cycle_variability_mean">Среднее: %1$.1f дн.</string>
     <string name="cycle_variability_excluded">%1$d исключено</string>
@@ -4423,6 +4548,12 @@
     <string name="recording_goal_time">Время</string>
     <string name="recording_goal_kind_zone">Зона</string>
     <string name="recording_goal_kind_pace">Темп</string>
+    <string name="pace_range">Диапазон темпа</string>
+    <string name="pace_fast_limit">Самый быстрый темп</string>
+    <string name="pace_slow_limit">Самый медленный темп</string>
+    <string name="pace_slow_down">Замедлитесь</string>
+    <string name="pace_speed_up">Ускорьтесь</string>
+    <string name="pace_in_range">В диапазоне</string>
     <string name="recording_goal_kind_interval">Интервалы</string>
     <string name="recording_goal_minutes">%1$d мин</string>
     <string name="recording_goal_km">%1$d км</string>
@@ -4472,7 +4603,20 @@
     <string name="workout_figure_sweat">Потеря пота</string>
     <string name="workout_export_with_route">%1$s · С маршрутом GPS</string>
     <string name="workout_export_without_route">%1$s · Без маршрута GPS</string>
+    <string name="workout_export_hide_ends">Скрыть начало и конец маршрута</string>
+    <string name="workout_export_hide_ends_body">Исключает все точки в радиусе %1$d м от начала и конца маршрута. Файл содержит только остальную часть тренировки.</string>
     <string name="workout_export_choose_folder">Выбрать папку</string>
+    <string name="workout_auto_export_title">Экспортировать новые записи</string>
+    <string name="workout_auto_export_body">Сохраняет файл в выбранную папку каждый раз, когда вы сохраняете тренировку, записанную на этом телефоне. Файлы не шифруются.</string>
+    <string name="workout_auto_export_format">Формат файла</string>
+    <string name="workout_auto_export_folder">Папка: %1$s</string>
+    <string name="workout_auto_export_saved">Последняя запись экспортирована.</string>
+    <string name="workout_auto_export_no_route">Последняя запись не экспортирована: не удалось прочитать маршрут GPS.</string>
+    <string name="workout_auto_export_failed">Не удалось экспортировать последнюю запись. Проверьте папку и экспортируйте тренировку из её сведений.</string>
+    <string name="workout_auto_export_in_background">Последняя запись не экспортирована: приложение OpenVitals было в фоне и не могло прочитать данные других приложений. Экспортируйте тренировку из её сведений.</string>
+    <string name="workout_auto_export_no_permission">Последняя запись не экспортирована: у OpenVitals нет разрешения читать тренировки из Health Connect.</string>
+    <string name="workout_auto_export_not_read">Последняя запись не экспортирована: не удалось прочитать все её данные из Health Connect. Экспортируйте тренировку из её сведений.</string>
+    <string name="workout_auto_export_grant">OpenVitals нужно разрешение читать тренировки из Health Connect, в том числе в фоне. Без него запись может не экспортироваться.</string>
     <string name="workout_bulk_export_title">Экспорт файлов тренировок</string>
     <string name="workout_bulk_export_body">Выберите тренировки из этого списка или всю доступную историю. Формат определяет, будут ли в файлах сведения о здоровье, маршруты GPS или и то и другое. Выберите папку для сохранения.</string>
     <string name="workout_bulk_export_all">Вся доступная история тренировок</string>

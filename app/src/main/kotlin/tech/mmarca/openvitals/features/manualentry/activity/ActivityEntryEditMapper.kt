@@ -22,6 +22,7 @@ import tech.mmarca.healthcalculations.model.ActivityPauseInterval
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseLapData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
+import tech.mmarca.healthcalculations.model.ExerciseSegmentData
 import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.healthcalculations.insights.timeWeightedMeanHeartRate
@@ -30,9 +31,12 @@ import tech.mmarca.healthcalculations.insights.BmrInput
 import tech.mmarca.healthcalculations.insights.WorkoutEnergyResult
 import tech.mmarca.healthcalculations.insights.bmrMissingInputs
 import tech.mmarca.healthcalculations.insights.estimateWorkoutEnergy
-import tech.mmarca.healthcalculations.insights.heartRateRecoveryWindowFor
+import tech.mmarca.openvitals.domain.model.recoveryTestWindowFor
+import tech.mmarca.openvitals.domain.model.isRestOrPause
+import tech.mmarca.openvitals.healthconnect.toActiveExerciseSegmentType
 import tech.mmarca.openvitals.domain.model.BleHeartRateSample
 import tech.mmarca.healthcalculations.preferences.BodyProfile
+import tech.mmarca.openvitals.domain.model.ActivityExerciseSegmentWrite
 import tech.mmarca.openvitals.domain.model.ActivityFormMetric
 import tech.mmarca.openvitals.features.activity.exerciseTypeLabelRes
 import tech.mmarca.healthcalculations.insights.matchExerciseType
@@ -100,23 +104,36 @@ internal fun ExerciseData.toEditState(
             .filter { it.segmentType == ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE }
             .map { ActivityPauseInterval(startTime = it.startTime, endTime = it.endTime) },
         recordedLaps = laps,
+        recordedSegments = if (selectedType.supportsSetRepetitions) emptyList() else timedPlanSteps(),
         // A recovery test ends with a REST segment that marks where the effort stopped. The
         // form cannot show it, so the edit carries it, or the save would rebuild the
-        // segments without it and the session would leave the recovery screen. A session
-        // with sets keeps its own segments and needs no mark.
-        recordedRecoveryStartTime = heartRateRecoveryWindowFor(this)?.recoveryStart
-            ?.takeIf {
-                segments.none { segment ->
-                    segment.segmentType != ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE &&
-                        segment.segmentType != ExerciseSegment.EXERCISE_SEGMENT_TYPE_REST
-                }
-            },
+        // segments without it and the session would leave the recovery screen.
+        recordedRecoveryStartTime = recoveryTestWindowFor(this)?.recoveryStart,
         writePermissions = repository.activityWritePermissions(),
         canWrite = canWrite,
         isCheckingPermission = isCheckingPermission,
         editRecordId = id,
         editEntryLoaded = true,
     )
+}
+
+/**
+ * A timed plan's steps, rests and pauses. The form cannot show them, so the edit carries them. Empty for a recovery
+ * test, which has its mark, and for segments a save fills in by itself, which follow a new start or end.
+ */
+private fun ExerciseData.timedPlanSteps(): List<ActivityExerciseSegmentWrite> {
+    val sorted = segments.sortedBy { it.startTime }
+    if (sorted.all(ExerciseSegmentData::isRestOrPause) || isFilledInBySave(sorted)) return emptyList()
+    return sorted.map { ActivityExerciseSegmentWrite(it.startTime, it.endTime, it.segmentType, it.repetitions, it.setIndex, it.weightKg) }
+}
+
+/** Whether [sorted] is the activity's own type from start to end, split only at the pauses. */
+private fun ExerciseData.isFilledInBySave(sorted: List<ExerciseSegmentData>): Boolean {
+    val pause = ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE
+    val own = exerciseType.toActiveExerciseSegmentType()
+    return sorted.first().startTime == startTime && sorted.last().endTime == endTime &&
+        sorted.all { it.segmentType == own || it.segmentType == pause } &&
+        sorted.zipWithNext().all { (one, next) -> one.endTime == next.startTime && (one.segmentType == pause || next.segmentType == pause) }
 }
 
 internal fun ExerciseData.inferStoredActivityType(): ActivityEntryType {
@@ -403,6 +420,20 @@ internal fun List<ActivityPauseInterval>.insideActivityRange(
                 interval.startTime.isBefore(interval.endTime) &&
                 !interval.endTime.isAfter(end)
         }
+
+/** Cut to the range, and of a type Health Connect takes in a session of [exerciseType]. */
+internal fun List<ActivityExerciseSegmentWrite>.fittedTo(
+    exerciseType: Int,
+    start: java.time.Instant,
+    end: java.time.Instant,
+): List<ActivityExerciseSegmentWrite> = mapNotNull { segment ->
+    segment.copy(
+        startTime = maxOf(segment.startTime, start),
+        endTime = minOf(segment.endTime, end),
+        segmentType = segment.segmentType.takeIf { ExerciseSegment.isSegmentTypeCompatibleWithSessionType(it, exerciseType) }
+            ?: ExerciseSegment.EXERCISE_SEGMENT_TYPE_OTHER_WORKOUT,
+    ).takeIf { it.startTime.isBefore(it.endTime) }
+}
 
 internal fun List<ExerciseLapData>.insideLapActivityRange(
     start: java.time.Instant,

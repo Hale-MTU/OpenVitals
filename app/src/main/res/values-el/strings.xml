@@ -175,9 +175,14 @@
     <string name="activity_detail_linked_plan_body">Καταχωρίστηκε από πρόγραμμα προπόνησης.</string>
     <string name="activity_detail_open_plan">Άνοιγμα προγράμματος</string>
     <string name="activity_recording_plan_setup_title">Έναρξη προγράμματος: %1$s</string>
-    <string name="activity_recording_plan_setup_summary">%1$d βήματα · περίπου %2$d λεπτά</string>
+    <plurals name="workout_plan_step_count">
+        <item quantity="one">%1$d βήμα</item>
+        <item quantity="other">%1$d βήματα</item>
+    </plurals>
+    <string name="activity_recording_plan_setup_summary">%1$s · περίπου %2$d λεπτά</string>
     <string name="activity_recording_plan_setup_rest">Ανάπαυση %1$d s</string>
     <string name="activity_recording_plan_setup_body">Οι επαναλήψεις μετρώνται από το τηλέφωνο όπου αυτό είναι εφικτό. Τα χρονομετρημένα βήματα και οι περίοδοι ανάπαυσης μετρούν αντίστροφα και προχωρούν αυτόματα. Τα κουμπιά Ολοκλήρωση, Παράλειψη και τα κουμπιά επαναλήψεων είναι πάντα διαθέσιμα.</string>
+    <string name="activity_recording_plan_setup_timed_body">Κάθε βήμα και κάθε ανάπαυση μετρά αντίστροφα και το επόμενο ξεκινά αυτόματα, με ειδοποίηση σε κάθε αλλαγή. Η παύση σταματά και την αντίστροφη μέτρηση.</string>
     <string name="activity_recording_plan_step_progress">Βήμα %1$d από %2$d</string>
     <string name="activity_recording_plan_round_progress">Γύρος %1$d από %2$d</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>
@@ -239,7 +244,10 @@
     <string name="activity_entry_set_seconds_label">Σετ %1$d δευτερόλεπτα</string>
     <string name="activity_entry_add_set">Προσθήκη σετ</string>
     <string name="activity_entry_set_weight_label">Βάρος (%1$s)</string>
-    <string name="activity_entry_plan_preview_reps">%1$d επαναλήψεις</string>
+    <plurals name="activity_entry_plan_preview_reps">
+        <item quantity="one">%1$d επανάληψη</item>
+        <item quantity="other">%1$d επαναλήψεις</item>
+    </plurals>
     <string name="activity_entry_distance_label">Απόσταση %1$s</string>
     <string name="activity_entry_elevation_label">Ανάβαση %1$s</string>
     <string name="body_profile_prompt_message">Για εκτίμηση θερμίδων, προσθέστε στο προφίλ σώματος: %1$s.</string>
@@ -360,6 +368,12 @@
     <string name="activity_workout_export_failed">Δεν ήταν δυνατή η αποθήκευση του αρχείου προπόνησης.</string>
     <string name="activity_workout_share_chooser_title">Κοινοποίηση προπόνησης με</string>
     <string name="activity_workout_share_failed">Δεν ήταν δυνατή η κοινοποίηση του αρχείου προπόνησης.</string>
+    <string name="activity_trim_action">Περικοπή αρχής ή τέλους</string>
+    <string name="activity_trim_body">Αποθηκεύει ή κοινοποιεί μόνο το τμήμα ανάμεσα στην αρχή και το τέλος που επιλέγετε. Η ίδια η προπόνηση δεν αλλάζει. Τα βήματα, οι θερμίδες, οι όροφοι και οι σημειώσεις παραλείπονται, επειδή περιγράφουν ολόκληρη την προπόνηση.</string>
+    <string name="activity_trim_start">Αρχή</string>
+    <string name="activity_trim_end">Τέλος</string>
+    <string name="activity_trim_earlier">%1$s: %2$d δευτ. νωρίτερα</string>
+    <string name="activity_trim_later">%1$s: %2$d δευτ. αργότερα</string>
     <string name="body_entry_subtitle">Οι καταχωρίσεις %1$s αποθηκεύονται απευθείας στο Health Connect.</string>
     <string name="body_entry_permission_needed">Για να προσθέσει καταχωρίσεις %1$s, το OpenVitals χρειάζεται άδεια εγγραφής στο Health Connect. Η εφαρμογή δεν αποθηκεύει αυτά τα δεδομένα· οι καταχωρίσεις αποθηκεύονται στο Health Connect.</string>
     <string name="body_entry_value_label">%1$s (%2$s)</string>
@@ -777,10 +791,13 @@
     <string name="workout_plan_move_up">Μετακίνηση προς τα πάνω</string>
     <string name="workout_plan_move_down">Μετακίνηση προς τα κάτω</string>
     <string name="workout_plan_remove">Αφαίρεση</string>
-    <string name="workout_plan_summary">%1$d μπλοκ · %2$d βήματα · %3$d λεπτά</string>
+    <string name="workout_plan_summary">%1$s · %2$s · %3$d λεπτά</string>
     <string name="workout_plan_preview_seconds">%1$d s</string>
     <string name="workout_plan_goal_distance">%1$.2f χλμ</string>
-    <string name="workout_plan_goal_steps">%1$d βήματα</string>
+    <plurals name="workout_plan_goal_steps">
+        <item quantity="one">%1$d βήμα</item>
+        <item quantity="other">%1$d βήματα</item>
+    </plurals>
     <string name="workout_plan_goal_kcal">%1$.0f kcal</string>
     <string name="workout_plan_targets_kept">Στόχοι: %1$s</string>
     <string name="workout_plan_target_heart_rate">Καρδιακοί παλμοί %1$d–%2$d bpm</string>
@@ -793,12 +810,17 @@
     <string name="workout_plans_export">Εξαγωγή προγραμμάτων</string>
     <string name="workout_plans_import">Εισαγωγή προγραμμάτων</string>
     <string name="workout_plans_exported">Τα προγράμματα εξήχθησαν</string>
-    <string name="workout_plans_imported">Εισήχθησαν %1$d προγράμματα</string>
+    <plurals name="workout_plans_imported">
+        <item quantity="one">Εισήχθη %1$d πρόγραμμα</item>
+        <item quantity="other">Εισήχθησαν %1$d προγράμματα</item>
+    </plurals>
     <string name="workout_plan_goal_seconds_short">δευτ.</string>
     <string name="workout_plan_goal_minutes_short">λεπ.</string>
     <string name="workout_plan_preview_minutes">%1$d λεπ.</string>
     <string name="workout_plan_step_sets_label">Σετ</string>
     <string name="workout_plan_step_set_rest_label">Διάλειμμα μετά από κάθε σετ</string>
+    <string name="workout_plan_keep_last_rest_title">Διατήρηση της τελευταίας ανάπαυσης</string>
+    <string name="workout_plan_keep_last_rest_body">Όταν ξεκινάτε το πρόγραμμα, μετράει αντίστροφα και η ανάπαυση μετά την τελευταία άσκηση, πριν ολοκληρωθεί το πρόγραμμα.</string>
     <string name="workout_plan_step_weight_label">Βάρος (%1$s)</string>
     <string name="workout_plan_error_step_sets">Τα σετ πρέπει να είναι από 1 έως 99</string>
     <string name="workout_plan_error_step_set_rest">Ο χρόνος ανάπαυσης μετά από κάθε σετ πρέπει να είναι τουλάχιστον 0 και έως 24 ώρες</string>
@@ -1088,11 +1110,26 @@
     <string name="section_minerals">Μέταλλα</string>
     <string name="section_other_nutrients">Άλλα θρεπτικά συστατικά</string>
     <string name="summary_daily_average">%1$s Ημερήσιος μέσος όρος</string>
-    <string name="summary_days_in_range">%1$s Ημέρες εντός εύρους</string>
-    <string name="summary_entries">%1$s Καταχωρίσεις</string>
-    <string name="summary_readings">%1$s Μετρήσεις</string>
-    <string name="summary_nights">%1$s Νύχτες</string>
-    <string name="summary_recorded_stages">%1$s Καταγεγραμμένα στάδια</string>
+    <plurals name="summary_days_in_range">
+        <item quantity="one">%1$s ημέρα εντός εύρους</item>
+        <item quantity="other">%1$s ημέρες εντός εύρους</item>
+    </plurals>
+    <plurals name="summary_entries">
+        <item quantity="one">%1$s καταχώριση</item>
+        <item quantity="other">%1$s καταχωρίσεις</item>
+    </plurals>
+    <plurals name="summary_readings">
+        <item quantity="one">%1$s μέτρηση</item>
+        <item quantity="other">%1$s μετρήσεις</item>
+    </plurals>
+    <plurals name="summary_nights">
+        <item quantity="one">%1$s νύχτα</item>
+        <item quantity="other">%1$s νύχτες</item>
+    </plurals>
+    <plurals name="summary_recorded_stages">
+        <item quantity="one">%1$s καταγεγραμμένο στάδιο</item>
+        <item quantity="other">%1$s καταγεγραμμένα στάδια</item>
+    </plurals>
     <string name="summary_average">Μέσος όρος</string>
     <string name="summary_avg_value">Μέσος όρος %1$s</string>
     <string name="summary_avg_value_range">Μέσος όρος %1$s · Εύρος %2$s-%3$s</string>
@@ -1254,7 +1291,10 @@
     <string name="cross_metric_negative_link">Αρνητική συσχέτιση</string>
     <string name="cross_metric_weak_link">Ασθενής συσχέτιση</string>
     <string name="cross_metric_correlation">%1$s</string>
-    <string name="cross_metric_paired_days">%1$d ημέρες με διαθέσιμες μετρήσεις και για τα δύο μεγέθη</string>
+    <plurals name="cross_metric_paired_days">
+        <item quantity="one">%1$d ημέρα με διαθέσιμες μετρήσεις και για τα δύο μεγέθη</item>
+        <item quantity="other">%1$d ημέρες με διαθέσιμες μετρήσεις και για τα δύο μεγέθη</item>
+    </plurals>
     <string name="cross_sleep_hrv_title">Ύπνος έναντι HRV</string>
     <string name="cross_sleep_hrv_positive">Σε αυτή την περίοδο, περισσότερος ύπνος τείνει να συνδέεται με υψηλότερο HRV.</string>
     <string name="cross_sleep_hrv_negative">Σε αυτή την περίοδο, περισσότερος ύπνος τείνει να συνδέεται με χαμηλότερο HRV.</string>
@@ -1323,7 +1363,10 @@
     <string name="hydration_catalog_section_carbonated_soft_drinks">Αναψυκτικά με ανθρακικό</string>
     <string name="hydration_catalog_section_beers">Μπύρες</string>
     <string name="hydration_catalog_section_other_drinks">Άλλα ροφήματα</string>
-    <string name="hydration_catalog_section_count">%1$d ροφήματα</string>
+    <plurals name="hydration_catalog_section_count">
+        <item quantity="one">%1$d ρόφημα</item>
+        <item quantity="other">%1$d ροφήματα</item>
+    </plurals>
     <string name="hydration_new_drink_action">Νέα ροφήματα</string>
     <string name="hydration_new_drink_title">Νέo ρόφημα</string>
     <string name="hydration_edit_drink_title">Επεξεργασία ποτών</string>
@@ -1487,7 +1530,10 @@
     <string name="dashboard_cardio_load_today_delta">+%1$d%% σήμερα</string>
     <string name="message_no_activities_period">Δεν υπάρχουν δραστηριότητες στην επιλεγμένη περίοδο.</string>
     <string name="planned_workout_completed">Ολοκληρώθηκε</string>
-    <string name="planned_workout_blocks">%1$d μπλοκs</string>
+    <plurals name="planned_workout_blocks">
+        <item quantity="one">%1$d μπλοκ</item>
+        <item quantity="other">%1$d μπλοκ</item>
+    </plurals>
     <string name="message_no_step_updates">Δεν καταγράφηκαν ενημερώσεις βημάτων.</string>
     <string name="message_no_distance_updates">Δεν καταγράφηκαν ενημερώσεις απόστασης</string>
     <string name="message_no_calories_burned">Δεν καταγράφηκαν δεδομένα συνολικών θερμίδων</string>
@@ -2328,6 +2374,8 @@
     <string name="settings_activity_week_body">Χρήση κυλιόμενων περιόδων 7, 30 και 365 ημερών αντί για ημερολογιακή εβδομάδα, μήνα και έτος.</string>
     <string name="settings_activity_week_monday_to_sunday">Ημερολόγιο</string>
     <string name="settings_activity_week_last_7_days">Κυλιόμενη περίοδος</string>
+    <string name="settings_week_start_title">Πρώτη ημέρα της εβδομάδας</string>
+    <string name="settings_week_start_body">Ποια ημέρα ξεκινά η εβδομάδα στα εβδομαδιαία γραφήματα και σύνολα, στα μηνιαία ημερολόγια και στις αναφορές.</string>
     <string name="settings_favorite_activity_title">Αγαπημένη δραστηριότητα</string>
     <string name="settings_favorite_activity_body">Από προεπιλογή, χρησιμοποιείται η πιο πρόσφατη καταγεγραμμένη δραστηριότητα ή μπορείτε να επιλέξετε έναν τύπο δραστηριότητας που θα προεπιλέγεται πάντα.</string>
     <string name="settings_favorite_activity_latest">Χρήση της πιο πρόσφατης</string>
@@ -2337,6 +2385,13 @@
     <string name="settings_activity_recording_keep_screen_on_body">Διατηρεί την οθόνη ενεργή όσο γίνεται καταγραφή δραστηριότητας.</string>
     <string name="settings_activity_recording_auto_idle_title">Αυτόματη αδράνεια</string>
     <string name="settings_activity_recording_auto_idle_body">Παύση του χρόνου κίνησης όταν σταματάτε για περισσότερο από το επιλεγμένο χρονικό όριο.</string>
+    <string name="settings_activity_recording_motion_pause_title">Αυτόματη παύση και συνέχιση</string>
+    <string name="settings_activity_recording_motion_pause_body">Για νέες δραστηριότητες περπατήματος, τρεξίματος και ποδηλασίας με GPS. Η καταγραφή σταματά μετά το όριο αδράνειας και συνεχίζεται όταν κινηθείτε. Οι άλλες δραστηριότητες με GPS, όπως η πεζοπορία, και όσες έχουν στόχο διαστημάτων μετρούν αντί γι’ αυτό τον χρόνο κίνησης.</string>
+    <string name="recording_long_stop_title">Τερματισμός μετά από μεγάλη στάση</string>
+    <string name="recording_long_stop_body">Τερματίζει μια δραστηριότητα σε αυτόματη παύση εκεί που σταματήσατε, μόλις το GPS δείξει ότι είστε ακόμη εκεί μετά από αυτόν τον χρόνο. Την ελέγχετε πριν αποθηκευτεί.</string>
+    <string name="recording_long_stop_finished">Η δραστηριότητά σας τερματίστηκε μετά από μεγάλη στάση. Πατήστε για να την ελέγξετε και να την αποθηκεύσετε.</string>
+    <string name="activity_entry_recording_motion_paused">Αυτόματη παύση</string>
+    <string name="activity_entry_recording_stay_paused">Παραμονή σε παύση</string>
     <string name="settings_activity_recording_idle_timeout_title">Χρονικό όριο αδράνειας</string>
     <string name="settings_activity_recording_accuracy_title">Απαιτούμενη ακρίβεια GPS</string>
     <string name="settings_activity_recording_route_gap_title">Νέο τμήμα διαδρομής μετά από διακοπή</string>
@@ -2493,8 +2548,10 @@
     <string name="settings_apple_health_workouts_without_route_show_all">Εμφάνιση όλων</string>
     <string name="settings_apple_health_import_analysis_result">Σαρώθηκαν %1$d στοιχεία. Βρέθηκαν %2$d συμβατές εγγραφές. Μη υποστηριζόμενες: %3$d. Απέτυχαν: %4$d.</string>
     <string name="settings_apple_health_import_choose_categories">Επιλέξτε τι θα καταχωριστεί στο Health Connect.</string>
-    <string name="settings_apple_health_import_category_count">%1$d εγγραφές</string>
-    <string name="settings_apple_health_import_category_count_routes">%1$d εγγραφές, %2$d με διαδρομές</string>
+    <plurals name="settings_apple_health_import_category_count_routes">
+        <item quantity="one">%1$d εγγραφή, %2$d με διαδρομές</item>
+        <item quantity="other">%1$d εγγραφές, %2$d με διαδρομές</item>
+    </plurals>
     <string name="settings_apple_health_import_category_workouts">Προπονήσεις και διαδρομές</string>
     <string name="settings_apple_health_import_category_workouts_desc">Συνεδρίες άσκησης και γεωμετρικά δεδομένα των συνδεδεμένων διαδρομών προπόνησης.</string>
     <string name="settings_apple_health_import_category_activity">Μετρήσεις δραστηριότητας</string>
@@ -2923,7 +2980,10 @@
     <string name="achievements_progress_value">%1$s από %2$s</string>
     <string name="achievements_achieved_on">Ξεκλειδώθηκε: %1$s</string>
     <string name="achievements_earned_once">Κερδήθηκε</string>
-    <string name="achievements_earned_times">%1$d φορές</string>
+    <plurals name="achievements_earned_times">
+        <item quantity="one">%1$d φορά</item>
+        <item quantity="other">%1$d φορές</item>
+    </plurals>
     <string name="achievements_locked">Κλειδωμένο</string>
     <string name="achievements_no_data_title">Δεν υπάρχει ιστορικό δραστηριότητας</string>
     <string name="achievements_no_data_body">Δεν επιστράφηκαν εγγραφές βημάτων ή απόστασης από το Health Connect. Ελέγξτε αν υπάρχουν δεδομένα δραστηριότητας και αν έχει παραχωρηθεί πρόσβαση στο ιστορικό παλαιότερων εγγραφών.</string>
@@ -2941,7 +3001,10 @@
     <string name="data_confidence_medium">Μέτρια αξιοπιστία</string>
     <string name="data_confidence_low">Χαμηλή αξιοπιστία</string>
     <string name="data_confidence_coverage">Καταγράφηκαν %1$d από τις %2$d ημέρες (%3$d%%)</string>
-    <string name="data_confidence_samples">%1$d εγγραφές</string>
+    <plurals name="records_count">
+        <item quantity="one">%1$d εγγραφή</item>
+        <item quantity="other">%1$d εγγραφές</item>
+    </plurals>
     <string name="data_confidence_source_unavailable">Δεν υπάρχουν διαθέσιμες λεπτομέρειες πηγής για αυτό το συγκεντρωτικό στοιχείο</string>
     <string name="data_confidence_source_single">Πηγή: %1$s</string>
     <string name="data_confidence_source_mixed">Μικτές πηγές: %1$s</string>
@@ -3066,6 +3129,9 @@
     <string name="settings_offline_maps_import_background">Η εισαγωγή συνεχίζεται στο παρασκήνιο ενώ χρησιμοποιείτε άλλες εφαρμογές.</string>
     <string name="settings_offline_maps_import_result">Εισήχθη %1$s (%2$s).</string>
     <string name="settings_offline_maps_import_error">Η εισαγωγή του χάρτη απέτυχε: %1$s</string>
+    <string name="settings_offline_maps_original_body">Το αρχείο που επιλέξατε είναι ακόμη σε αυτό το τηλέφωνο. Το OpenVitals έχει δικό του αντίγραφο και δεν το χρειάζεται.</string>
+    <string name="settings_offline_maps_original_delete">Διαγραφή του αρχικού αρχείου</string>
+    <string name="settings_offline_maps_original_failed">Δεν ήταν δυνατή η διαγραφή του αρχικού αρχείου.</string>
     <string name="settings_offline_maps_import_notification_channel">Εισαγωγές χαρτών εκτός σύνδεσης</string>
     <string name="settings_offline_maps_import_notification_title">Εισαγωγή χάρτη εκτός σύνδεσης</string>
     <string name="settings_offline_maps_import_notification_text">%1$s.</string>
@@ -3196,9 +3262,14 @@
     <string name="recording_comaps_destination_with_distance">Προορισμός %1$s</string>
     <string name="body_energy_why_title">Τι το επηρέασε</string>
     <string name="body_energy_why_empty">Δεν υπήρξε ακόμη κάποια σαφής επίδραση αποκατάστασης ή επιβάρυνσης που να κυριαρχεί αυτήν την ημέρα.</string>
-    <string name="body_energy_input_records">%1$d εγγραφές</string>
-    <string name="body_energy_input_sessions">%1$d συνεδρίες</string>
-    <string name="body_energy_input_workouts_value">%1$d προπονήσεις</string>
+    <plurals name="body_energy_input_sessions">
+        <item quantity="one">%1$d συνεδρία</item>
+        <item quantity="other">%1$d συνεδρίες</item>
+    </plurals>
+    <plurals name="body_energy_input_workouts_value">
+        <item quantity="one">%1$d προπόνηση</item>
+        <item quantity="other">%1$d προπονήσεις</item>
+    </plurals>
     <string name="body_energy_input_previous_score_value">%1$s έναρξη</string>
     <string name="body_energy_calibration_mode_auto">Αυτόματες εκτιμήσεις</string>
     <string name="body_energy_calibration_mode_manual_values">Μη αυτόματες τιμές</string>
@@ -3604,6 +3675,12 @@
     <string name="recording_goal_time">Χρόνος</string>
     <string name="recording_goal_kind_zone">Ζώνη</string>
     <string name="recording_goal_kind_pace">Ρυθμός</string>
+    <string name="pace_range">Εύρος ρυθμού</string>
+    <string name="pace_fast_limit">Ταχύτερος ρυθμός</string>
+    <string name="pace_slow_limit">Βραδύτερος ρυθμός</string>
+    <string name="pace_slow_down">Πιο αργά</string>
+    <string name="pace_speed_up">Πιο γρήγορα</string>
+    <string name="pace_in_range">Εντός ορίων</string>
     <string name="recording_goal_kind_interval">Διαστήματα</string>
     <string name="recording_goal_minutes">%1$d λεπ.</string>
     <string name="recording_goal_km">%1$d χλμ</string>
@@ -3651,7 +3728,20 @@
     <string name="workout_figure_sweat">Απώλεια ιδρώτα</string>
     <string name="workout_export_with_route">%1$s · Με διαδρομή GPS</string>
     <string name="workout_export_without_route">%1$s · Χωρίς διαδρομή GPS</string>
+    <string name="workout_export_hide_ends">Απόκρυψη της αρχής και του τέλους της διαδρομής</string>
+    <string name="workout_export_hide_ends_body">Παραλείπει κάθε σημείο σε απόσταση έως %1$d μ. από την αρχή και το τέλος της διαδρομής. Το αρχείο περιλαμβάνει μόνο την υπόλοιπη προπόνηση.</string>
     <string name="workout_export_choose_folder">Επιλογή φακέλου</string>
+    <string name="workout_auto_export_title">Εξαγωγή νέων καταγραφών</string>
+    <string name="workout_auto_export_body">Αποθηκεύει ένα αρχείο σε φάκελο που επιλέγετε κάθε φορά που αποθηκεύετε προπόνηση που καταγράφηκε σε αυτό το τηλέφωνο. Τα αρχεία δεν είναι κρυπτογραφημένα.</string>
+    <string name="workout_auto_export_format">Μορφή αρχείου</string>
+    <string name="workout_auto_export_folder">Φάκελος: %1$s</string>
+    <string name="workout_auto_export_saved">Η τελευταία καταγραφή εξήχθη.</string>
+    <string name="workout_auto_export_no_route">Η τελευταία καταγραφή δεν εξήχθη: δεν ήταν δυνατή η ανάγνωση διαδρομής GPS.</string>
+    <string name="workout_auto_export_failed">Δεν ήταν δυνατή η εξαγωγή της τελευταίας καταγραφής. Ελέγξτε τον φάκελο και εξαγάγετε την προπόνηση από τις λεπτομέρειές της.</string>
+    <string name="workout_auto_export_in_background">Η τελευταία καταγραφή δεν εξήχθη: το OpenVitals ήταν στο παρασκήνιο και δεν μπορούσε να διαβάσει δεδομένα άλλων εφαρμογών. Εξαγάγετε την προπόνηση από τις λεπτομέρειές της.</string>
+    <string name="workout_auto_export_no_permission">Η τελευταία καταγραφή δεν εξήχθη: το OpenVitals δεν έχει άδεια να διαβάζει προπονήσεις από το Health Connect.</string>
+    <string name="workout_auto_export_not_read">Η τελευταία καταγραφή δεν εξήχθη: δεν ήταν δυνατή η ανάγνωση όλων των δεδομένων της από το Health Connect. Εξαγάγετε την προπόνηση από τις λεπτομέρειές της.</string>
+    <string name="workout_auto_export_grant">Το OpenVitals χρειάζεται άδεια να διαβάζει προπονήσεις από το Health Connect, και στο παρασκήνιο. Διαφορετικά, μια καταγραφή μπορεί να μην εξαχθεί.</string>
     <string name="workout_bulk_export_title">Εξαγωγή αρχείων προπόνησης</string>
     <string name="workout_bulk_export_body">Επιλέξτε προπονήσεις από αυτήν την προβολή ή όλο το διαθέσιμο ιστορικό. Η μορφή καθορίζει αν τα αρχεία περιέχουν δεδομένα υγείας, διαδρομές GPS ή και τα δύο. Επιλέξτε φάκελο αποθήκευσης.</string>
     <string name="workout_bulk_export_all">Όλο το διαθέσιμο ιστορικό προπονήσεων</string>

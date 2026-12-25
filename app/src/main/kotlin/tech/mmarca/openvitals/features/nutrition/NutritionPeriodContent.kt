@@ -10,7 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -476,7 +476,7 @@ private fun NutritionIntradayChartCard(
                             accentColor = metricData.color,
                             chartHeight = ChartTokens.heightDay,
                             valueFormatter = { metricData.valueDisplayFormatter(it).text },
-                            lineStrokeWidth = 3.dp,
+                            lineStrokeWidth = ChartTokens.lineStroke,
                             viewport = zoom.viewport,
                             multiTouch = zoom.multiTouch,
                             title = stringResource(metricData.titleRes),
@@ -655,7 +655,7 @@ private fun NutritionMetricSummaryContent(
         icon = Icons.Outlined.Restaurant,
         accentColor = metricData.color,
         subtitle = if (state.entries.isNotEmpty()) {
-            stringResource(R.string.summary_entries, unitFormatter.count(state.entries.size))
+            pluralStringResource(R.plurals.summary_entries, state.entries.size, unitFormatter.count(state.entries.size))
         } else {
             stringResource(R.string.summary_across_selected_period)
         },
@@ -743,7 +743,7 @@ private fun NutritionStatisticsGrid(
                     title = stringResource(R.string.stat_daily_average),
                     value = average.value,
                     unit = average.unit,
-                    icon = Icons.Outlined.Star,
+                    icon = Icons.Outlined.StarOutline,
                     accentColor = metricData.color,
                 )
             },

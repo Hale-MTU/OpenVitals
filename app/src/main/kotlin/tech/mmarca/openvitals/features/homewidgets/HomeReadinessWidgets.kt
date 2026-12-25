@@ -53,6 +53,7 @@ import tech.mmarca.healthcalculations.insights.calculateDailyReadiness
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.period.TimeRange
+import tech.mmarca.openvitals.core.presentation.MinusSign
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.repository.contract.BodyEnergyTimelineQuery
@@ -615,7 +616,7 @@ internal fun buildBodyEnergySnapshot(
             ),
             HomeMetricWidgetRow(
                 label = context.getString(R.string.body_energy_timeline_drained),
-                value = "-${timeline.drained}",
+                value = "$MinusSign${timeline.drained}",
             ),
         ),
     )
@@ -696,7 +697,7 @@ private suspend fun loadReadinessInsight(context: Context): Result<DailyReadines
                 DashboardQuery(
                     date = LocalDate.now(),
                     sleepWindow = preferences.sleepWindow,
-                    activityWeekMode = preferences.activityWeekMode,
+                    weekPeriodMode = preferences.weekPeriodMode,
                     visibleMetrics = ReadinessWidgetMetrics,
                 )
             )
@@ -742,7 +743,7 @@ private suspend fun loadDashboardResult(
                 DashboardQuery(
                     date = LocalDate.now(),
                     sleepWindow = preferences.sleepWindow,
-                    activityWeekMode = preferences.activityWeekMode,
+                    weekPeriodMode = preferences.weekPeriodMode,
                     visibleMetrics = metrics,
                     includeHistoricalBaselines = false,
                     includeWeeklyTrainingSignals = DashboardMetric.WEEKLY_CARDIO_LOAD in metrics ||

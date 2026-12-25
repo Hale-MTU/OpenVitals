@@ -149,7 +149,9 @@
     <string name="activity_entry_set_rest_label">休息时间</string>
     <string name="activity_entry_add_set">添加一组</string>
     <string name="activity_entry_set_weight_label">重量 (%1$s)</string>
-    <string name="activity_entry_plan_preview_reps">%1$d 次</string>
+    <plurals name="activity_entry_plan_preview_reps">
+        <item quantity="other">%1$d 次</item>
+    </plurals>
     <string name="activity_entry_distance_label">距离 %1$s</string>
     <string name="activity_entry_elevation_label">爬升 %1$s</string>
     <string name="body_profile_prompt_message">要估算热量，请在身体档案中补充：%1$s。</string>
@@ -265,6 +267,12 @@
     <string name="activity_workout_export_failed">无法保存锻炼文件。</string>
     <string name="activity_workout_share_chooser_title">分享锻炼</string>
     <string name="activity_workout_share_failed">无法分享锻炼文件。</string>
+    <string name="activity_trim_action">裁剪开头或结尾</string>
+    <string name="activity_trim_body">仅保存或分享所选开始与结束之间的部分。锻炼本身不会改变。步数、卡路里、楼层和备注描述的是整个锻炼，因此不包含在内。</string>
+    <string name="activity_trim_start">开始</string>
+    <string name="activity_trim_end">结束</string>
+    <string name="activity_trim_earlier">%1$s：提前 %2$d 秒</string>
+    <string name="activity_trim_later">%1$s：推后 %2$d 秒</string>
     <string name="activity_splits_laps_title">圈数</string>
     <string name="activity_splits_laps_body">由保存此活动的设备或应用记录。</string>
     <string name="activity_splits_derived_title">分段 · 每 %1$s</string>
@@ -323,7 +331,7 @@
     <string name="activity_recording_hrr_phase_complete">恢复完成</string>
     <string name="activity_recording_hrr_end_effort">结束运动</string>
     <string name="activity_recording_hrr_current_bpm">%1$d bpm</string>
-    <string name="activity_recording_error_proximity_sensor">此设备未提供用于俯卧撑计数的距离传感器。</string>
+    <string name="activity_recording_error_proximity_sensor">此设备未提供用于重复次数计数的距离传感器。</string>
     <string name="activity_recording_error_accelerometer">此设备未提供用于此记录的加速度计。</string>
     <string name="activity_recording_error_step_detector">此设备未提供 Android 步数检测事件。</string>
     <string name="activity_recording_how_it_works">记录工作原理</string>
@@ -747,11 +755,21 @@
     <string name="section_minerals">矿物质</string>
     <string name="section_other_nutrients">其他营养素</string>
     <string name="summary_daily_average">日均 %1$s</string>
-    <string name="summary_days_in_range">范围内 %1$s 天</string>
-    <string name="summary_entries">%1$s 条记录</string>
-    <string name="summary_readings">%1$s 次读数</string>
-    <string name="summary_nights">%1$s 晚</string>
-    <string name="summary_recorded_stages">%1$s 段分期</string>
+    <plurals name="summary_days_in_range">
+        <item quantity="other">范围内 %1$s 天</item>
+    </plurals>
+    <plurals name="summary_entries">
+        <item quantity="other">%1$s 条记录</item>
+    </plurals>
+    <plurals name="summary_readings">
+        <item quantity="other">%1$s 次读数</item>
+    </plurals>
+    <plurals name="summary_nights">
+        <item quantity="other">%1$s 晚</item>
+    </plurals>
+    <plurals name="summary_recorded_stages">
+        <item quantity="other">%1$s 段分期</item>
+    </plurals>
     <string name="summary_average">平均</string>
     <string name="summary_avg_value">平均 %1$s</string>
     <string name="summary_avg_value_range">平均 %1$s · 范围 %2$s-%3$s</string>
@@ -904,7 +922,9 @@
     <string name="cross_metric_negative_link">负相关</string>
     <string name="cross_metric_weak_link">弱相关</string>
     <string name="cross_metric_correlation">%1$s</string>
-    <string name="cross_metric_paired_days">配对 %1$d 天</string>
+    <plurals name="cross_metric_paired_days">
+        <item quantity="other">配对 %1$d 天</item>
+    </plurals>
     <string name="cross_sleep_hrv_title">睡眠 vs HRV</string>
     <string name="cross_sleep_hrv_positive">此周期内更多睡眠倾向于对应更高的 HRV。</string>
     <string name="cross_sleep_hrv_negative">此周期内更多睡眠倾向于对应更低的 HRV。</string>
@@ -972,7 +992,9 @@
     <string name="hydration_catalog_section_carbonated_soft_drinks">碳酸饮料</string>
     <string name="hydration_catalog_section_beers">啤酒</string>
     <string name="hydration_catalog_section_other_drinks">其他饮品</string>
-    <string name="hydration_catalog_section_count">%1$d 种饮品</string>
+    <plurals name="hydration_catalog_section_count">
+        <item quantity="other">%1$d 种饮品</item>
+    </plurals>
     <string name="hydration_new_drink_action">新饮品</string>
     <string name="hydration_new_drink_title">新饮品</string>
     <string name="hydration_edit_drink_title">编辑饮品</string>
@@ -1108,7 +1130,9 @@
     <string name="dashboard_cardio_load_today_delta">今日 +%1$d%%</string>
     <string name="message_no_activities_period">所选周期内无活动。</string>
     <string name="planned_workout_completed">已完成</string>
-    <string name="planned_workout_blocks">%1$d 个模块</string>
+    <plurals name="planned_workout_blocks">
+        <item quantity="other">%1$d 个模块</item>
+    </plurals>
     <string name="message_no_step_updates">未记录步数更新</string>
     <string name="message_no_distance_updates">未记录距离更新</string>
     <string name="message_no_calories_burned">未记录总卡路里数据</string>
@@ -1934,6 +1958,8 @@
     <string name="settings_activity_week_body">使用滚动 7、30 和 365 天窗口，而非日历周、月和年。</string>
     <string name="settings_activity_week_monday_to_sunday">日历</string>
     <string name="settings_activity_week_last_7_days">滚动</string>
+    <string name="settings_week_start_title">每周第一天</string>
+    <string name="settings_week_start_body">在每周图表和总计、月历以及报告中，一周从哪一天开始。</string>
     <string name="settings_favorite_activity_title">常用活动</string>
     <string name="settings_favorite_activity_body">默认使用最近记录的活动，或选择一种活动类型始终预选。</string>
     <string name="settings_favorite_activity_latest">使用最新</string>
@@ -1943,6 +1969,13 @@
     <string name="settings_activity_recording_keep_screen_on_body">活动记录进行时保持屏幕唤醒。</string>
     <string name="settings_activity_recording_auto_idle_title">自动空闲</string>
     <string name="settings_activity_recording_auto_idle_body">当你停止超过所选超时时暂停移动时间。</string>
+    <string name="settings_activity_recording_motion_pause_title">自动暂停和恢复</string>
+    <string name="settings_activity_recording_motion_pause_body">适用于新开始的 GPS 步行、跑步和骑行。停下达到闲置时限后暂停记录，再次移动时恢复。徒步等其他 GPS 运动以及设有间歇目标的运动改为统计移动时间。</string>
+    <string name="recording_long_stop_title">长时间停留后结束</string>
+    <string name="recording_long_stop_body">达到此时长后，如果 GPS 显示您仍在停下的地方，自动暂停的锻炼会在您停下的那一刻结束。保存前可先查看。</string>
+    <string name="recording_long_stop_finished">长时间停留后，锻炼已结束。点按即可查看并保存。</string>
+    <string name="activity_entry_recording_motion_paused">已自动暂停</string>
+    <string name="activity_entry_recording_stay_paused">保持暂停</string>
     <string name="settings_activity_recording_idle_timeout_title">空闲超时</string>
     <string name="settings_activity_recording_accuracy_title">所需 GPS 精度</string>
     <string name="settings_activity_recording_route_gap_title">间隙后的新路段</string>
@@ -2100,8 +2133,9 @@
     <string name="settings_apple_health_workouts_without_route_show_all">显示全部</string>
     <string name="settings_apple_health_import_analysis_result">已扫描 %1$d 项。发现 %2$d 条兼容记录。不支持 %3$d。失败 %4$d。</string>
     <string name="settings_apple_health_import_choose_categories">选择要写入 Health Connect 的内容。</string>
-    <string name="settings_apple_health_import_category_count">%1$d 条记录</string>
-    <string name="settings_apple_health_import_category_count_routes">%1$d 条记录，%2$d 条含路线</string>
+    <plurals name="settings_apple_health_import_category_count_routes">
+        <item quantity="other">%1$d 条记录，%2$d 条含路线</item>
+    </plurals>
     <string name="settings_apple_health_import_category_workouts">锻炼和路线</string>
     <string name="settings_apple_health_import_category_workouts_desc">锻炼会话和附带的锻炼路线几何。</string>
     <string name="settings_apple_health_import_category_activity">活动指标</string>
@@ -2398,6 +2432,9 @@
     <string name="settings_offline_maps_import_background">离开应用后导入在后台继续进行。</string>
     <string name="settings_offline_maps_import_result">已导入 %1$s（%2$s）。</string>
     <string name="settings_offline_maps_import_error">地图导入失败：%1$s</string>
+    <string name="settings_offline_maps_original_body">您选择的文件仍在此手机上。OpenVitals 有自己的副本，不再需要它。</string>
+    <string name="settings_offline_maps_original_delete">删除原文件</string>
+    <string name="settings_offline_maps_original_failed">无法删除原文件。</string>
     <string name="settings_offline_maps_import_notification_channel">离线地图导入</string>
     <string name="settings_offline_maps_import_notification_title">正在导入离线地图</string>
     <string name="settings_offline_maps_import_notification_text">%1$s。</string>
@@ -2720,7 +2757,9 @@
     <string name="achievements_progress_value">%1$s / %2$s</string>
     <string name="achievements_achieved_on">解锁于 %1$s</string>
     <string name="achievements_earned_once">已获得</string>
-    <string name="achievements_earned_times">获得 %1$d 次</string>
+    <plurals name="achievements_earned_times">
+        <item quantity="other">获得 %1$d 次</item>
+    </plurals>
     <string name="achievements_locked">未解锁</string>
     <string name="achievements_no_data_title">无活动历史</string>
     <string name="achievements_no_data_body">Health Connect 未返回步数或距离记录。请检查活动数据是否存在且已授予历史记录访问权限。</string>
@@ -2738,7 +2777,9 @@
     <string name="data_confidence_medium">中等可信度</string>
     <string name="data_confidence_low">低可信度</string>
     <string name="data_confidence_coverage">追踪 %1$d / %2$d 天（%3$d%%）</string>
-    <string name="data_confidence_samples">%1$d 条记录</string>
+    <plurals name="records_count">
+        <item quantity="other">%1$d 条记录</item>
+    </plurals>
     <string name="data_confidence_source_unavailable">此汇总项无来源详情</string>
     <string name="data_confidence_source_single">来源：%1$s</string>
     <string name="data_confidence_source_mixed">混合来源：%1$s</string>
@@ -2769,13 +2810,13 @@
     <string name="body_energy_calibration_skip">暂且跳过</string>
     <string name="body_energy_calibration_saved">身体电量校准已保存</string>
     <string name="body_energy_calibration_reset">身体电量校准已重置为自动</string>
-    <string name="settings_derived_metrics_reset_title">重新开始计算身体电量、恢复和消耗</string>
-    <string name="settings_derived_metrics_reset_body">清除 OpenVitals 为这些指标自行计算出的所有内容 — 身体电量历史、从手表学到的校准、基线和消耗缓存 — 并像全新安装一样从 Health Connect 重建。你的 Health Connect 数据、身体档案、心率区间和目标会保留。</string>
+    <string name="settings_derived_metrics_reset_title">重新开始计算身体电量和恢复</string>
+    <string name="settings_derived_metrics_reset_body">清除 OpenVitals 为这些指标自行计算出的所有内容 — 身体电量历史、从手表学到的校准和基线 — 并像全新安装一样从 Health Connect 重建。你的 Health Connect 数据、身体档案、心率区间和目标会保留。</string>
     <string name="settings_count_hydration_title">计入饮水</string>
     <string name="settings_count_hydration_body">饮水量会计入每日就绪状态、身体电量和压力追踪。如果您不记录饮水，请关闭此项。连续 7 天没有记录时，饮水会自动不再计入。</string>
     <string name="settings_derived_metrics_reset_action">重新开始</string>
     <string name="settings_derived_metrics_reset_confirm_title">重新开始计算这些指标？</string>
-    <string name="settings_derived_metrics_reset_confirm_body">身体电量历史、学到的校准、基线和消耗缓存将被删除，并从 Health Connect 重新计算。Health Connect 中的内容不会更改。此操作无法撤销。</string>
+    <string name="settings_derived_metrics_reset_confirm_body">身体电量历史、学到的校准和基线将被删除，并从 Health Connect 重新计算。Health Connect 中的内容不会更改。此操作无法撤销。</string>
     <string name="settings_derived_metrics_reset_done">指标已重置。正在后台从 Health Connect 重新计算。</string>
     <string name="settings_derived_metrics_reset_failed">无法重置指标</string>
     <string name="body_energy_not_set_up">未设置</string>
@@ -2817,9 +2858,12 @@
     <string name="body_energy_input_available">可用</string>
     <string name="body_energy_input_missing">缺失</string>
     <string name="body_energy_input_optional">不存在</string>
-    <string name="body_energy_input_records">%1$d 条记录</string>
-    <string name="body_energy_input_sessions">%1$d 个会话</string>
-    <string name="body_energy_input_workouts_value">%1$d 次锻炼</string>
+    <plurals name="body_energy_input_sessions">
+        <item quantity="other">%1$d 个会话</item>
+    </plurals>
+    <plurals name="body_energy_input_workouts_value">
+        <item quantity="other">%1$d 次锻炼</item>
+    </plurals>
     <string name="body_energy_input_previous_score_value">起始 %1$s</string>
     <string name="body_energy_calibration_mode_auto">自动估算</string>
     <string name="body_energy_calibration_mode_manual_values">手动数值</string>
@@ -2973,7 +3017,9 @@
     <string name="device_sync_sent">已发送</string>
     <string name="device_sync_received">已接收</string>
     <string name="device_sync_written">已写入</string>
-    <string name="device_sync_report_heading">已合并 %1$d 条记录</string>
+    <plurals name="device_sync_report_heading">
+        <item quantity="other">已合并 %1$d 条记录</item>
+    </plurals>
     <string name="device_sync_imported">已导入</string>
     <string name="device_sync_duplicates">已有（已跳过）</string>
     <string name="device_sync_report_rewrote">已有记录已重新写入。</string>
@@ -2999,9 +3045,13 @@
     <string name="activity_detail_linked_plan_body">来自训练计划的记录。</string>
     <string name="activity_detail_open_plan">打开计划</string>
     <string name="activity_recording_plan_setup_title">开始计划：%1$s</string>
-    <string name="activity_recording_plan_setup_summary">%1$d 个步骤 · 约 %2$d 分钟</string>
+    <plurals name="workout_plan_step_count">
+        <item quantity="other">%1$d 个步骤</item>
+    </plurals>
+    <string name="activity_recording_plan_setup_summary">%1$s · 约 %2$d 分钟</string>
     <string name="activity_recording_plan_setup_rest">休息 %1$d 秒</string>
     <string name="activity_recording_plan_setup_body">手机会尽可能自动计数；计时步骤和休息会倒计时并自动进入下一步。“完成”“跳过”和计数按钮始终可用。</string>
+    <string name="activity_recording_plan_setup_timed_body">每个步骤和休息都会倒计时，下一项自动开始，每次切换都有提示。暂停时倒计时也会停止。</string>
     <string name="activity_recording_plan_step_progress">第 %1$d 步，共 %2$d 步</string>
     <string name="activity_recording_plan_round_progress">第 %1$d 轮，共 %2$d 轮</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>
@@ -3084,10 +3134,12 @@
     <string name="workout_plan_move_up">上移</string>
     <string name="workout_plan_move_down">下移</string>
     <string name="workout_plan_remove">移除</string>
-    <string name="workout_plan_summary">%1$d 个区块 · %2$d 个步骤 · %3$d 分钟</string>
+    <string name="workout_plan_summary">%1$s · %2$s · %3$d 分钟</string>
     <string name="workout_plan_preview_seconds">%1$d 秒</string>
     <string name="workout_plan_goal_distance">%1$.2f 公里</string>
-    <string name="workout_plan_goal_steps">%1$d 步</string>
+    <plurals name="workout_plan_goal_steps">
+        <item quantity="other">%1$d 步</item>
+    </plurals>
     <string name="workout_plan_goal_kcal">%1$.0f 千卡</string>
     <string name="workout_plan_targets_kept">目标：%1$s</string>
     <string name="workout_plan_target_heart_rate">心率 %1$d–%2$d bpm</string>
@@ -3100,12 +3152,16 @@
     <string name="workout_plans_export">导出计划</string>
     <string name="workout_plans_import">导入计划</string>
     <string name="workout_plans_exported">计划已导出</string>
-    <string name="workout_plans_imported">已导入 %1$d 个计划</string>
+    <plurals name="workout_plans_imported">
+        <item quantity="other">已导入 %1$d 个计划</item>
+    </plurals>
     <string name="workout_plan_goal_seconds_short">秒</string>
     <string name="workout_plan_goal_minutes_short">分钟</string>
     <string name="workout_plan_preview_minutes">%1$d 分钟</string>
     <string name="workout_plan_step_sets_label">组数</string>
     <string name="workout_plan_step_set_rest_label">每组后休息</string>
+    <string name="workout_plan_keep_last_rest_title">保留最后一次休息</string>
+    <string name="workout_plan_keep_last_rest_body">开始计划后，最后一个动作之后的休息也会倒计时，然后计划才算完成。</string>
     <string name="workout_plan_step_weight_label">重量 (%1$s)</string>
     <string name="workout_plan_error_step_sets">组数须在 1 到 99 之间</string>
     <string name="workout_plan_error_step_set_rest">每组后休息须为 0 或以上，最长 24 小时</string>
@@ -3467,7 +3523,9 @@
     <string name="cycle_estimate_basis_mucus">从 %1$s 的宫颈黏液高峰起算。</string>
     <string name="cycle_estimate_basis_confirmed">另一项记录的体征与之一致。</string>
     <string name="cycle_estimate_basis_markers_disagree">记录的体征相互矛盾，因此该范围依据你的周期历史。</string>
-    <string name="cycle_estimate_window_a11y">预估范围 %1$d 天</string>
+    <plurals name="cycle_estimate_window_a11y">
+        <item quantity="other">预估范围 %1$d 天</item>
+    </plurals>
     <plurals name="cycle_estimate_days_remaining">
         <item quantity="one">约 %1$d 天后</item>
         <item quantity="other">约 %1$d 天后</item>
@@ -3499,7 +3557,9 @@
     <string name="cycle_log_today">记录今天</string>
     <string name="cycle_edit_today">编辑观察</string>
     <string name="cycle_stats_title">周期概览</string>
-    <string name="cycle_stats_avg_length">平均长度：%1$d 天</string>
+    <plurals name="cycle_stats_avg_length">
+        <item quantity="other">平均长度：%1$d 天</item>
+    </plurals>
     <string name="cycle_stats_total">已记录周期：%1$d</string>
     <string name="cycle_stats_range">你记录的周期为 %1$d 至 %2$d 天</string>
     <string name="cycle_setup_title">细化预估</string>
@@ -3513,7 +3573,9 @@
     <string name="section_cycle_thermal">基础体温图</string>
     <string name="section_cycle_patterns">症状规律</string>
     <string name="cycle_variability_subtitle">每个周期的长度，与 21 至 35 天的参考区间对比。</string>
-    <string name="cycle_variability_total">共 %1$d 个周期</string>
+    <plurals name="cycle_variability_total">
+        <item quantity="other">共 %1$d 个周期</item>
+    </plurals>
     <string name="cycle_variability_median">中位数：%1$.1f 天</string>
     <string name="cycle_variability_mean">平均：%1$.1f 天</string>
     <string name="cycle_variability_excluded">已排除 %1$d 个</string>
@@ -4318,6 +4380,12 @@
     <string name="recording_goal_time">时间</string>
     <string name="recording_goal_kind_zone">区间</string>
     <string name="recording_goal_kind_pace">配速</string>
+    <string name="pace_range">配速范围</string>
+    <string name="pace_fast_limit">最快配速</string>
+    <string name="pace_slow_limit">最慢配速</string>
+    <string name="pace_slow_down">减速</string>
+    <string name="pace_speed_up">加速</string>
+    <string name="pace_in_range">范围内</string>
     <string name="recording_goal_kind_interval">间歇</string>
     <string name="recording_goal_minutes">%1$d 分钟</string>
     <string name="recording_goal_km">%1$d 公里</string>
@@ -4364,7 +4432,20 @@
     <string name="workout_figure_sweat">出汗量</string>
     <string name="workout_export_with_route">%1$s · 包含 GPS 路线</string>
     <string name="workout_export_without_route">%1$s · 不含 GPS 路线</string>
+    <string name="workout_export_hide_ends">隐藏路线的起点和终点</string>
+    <string name="workout_export_hide_ends_body">去除距路线起点和终点 %1$d 米以内的所有点。文件只包含锻炼的其余部分。</string>
     <string name="workout_export_choose_folder">选择文件夹</string>
+    <string name="workout_auto_export_title">导出新记录</string>
+    <string name="workout_auto_export_body">每次保存在此手机上记录的锻炼时，都会在您选择的文件夹中保存一个文件。文件未加密。</string>
+    <string name="workout_auto_export_format">文件格式</string>
+    <string name="workout_auto_export_folder">文件夹：%1$s</string>
+    <string name="workout_auto_export_saved">上一条记录已导出。</string>
+    <string name="workout_auto_export_no_route">上一条记录未导出：无法读取 GPS 路线。</string>
+    <string name="workout_auto_export_failed">无法导出上一条记录。请检查文件夹，然后从锻炼详情中导出。</string>
+    <string name="workout_auto_export_in_background">上一条记录未导出：OpenVitals 当时在后台，无法读取其他应用的数据。请从锻炼详情中导出。</string>
+    <string name="workout_auto_export_no_permission">上一条记录未导出：OpenVitals 没有从 Health Connect 读取锻炼的权限。</string>
+    <string name="workout_auto_export_not_read">上一条记录未导出：无法从 Health Connect 读取其全部数据。请从锻炼详情中导出。</string>
+    <string name="workout_auto_export_grant">OpenVitals 需要从 Health Connect 读取锻炼的权限，包括在后台读取。没有该权限，记录可能不会导出。</string>
     <string name="workout_bulk_export_title">导出锻炼文件</string>
     <string name="workout_bulk_export_body">可选择此视图中的锻炼或全部可用历史记录。格式决定文件是否包含健康数据、GPS 路线或两者。请选择保存文件夹。</string>
     <string name="workout_bulk_export_all">全部可用锻炼历史记录</string>

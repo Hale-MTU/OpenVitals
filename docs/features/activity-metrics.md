@@ -20,9 +20,16 @@ Activity metric detail screens currently cover:
 - Elevation.
 - Wheelchair pushes.
 
-The workout/session area also covers activity lists, activity detail, route preview/export, routeless workout export (TCX/CSV/FIT), heart-rate charts for workouts, activity summaries, and cardio-load context. Every record of a FIT export carries the distance so far: along the route when it is saved with the route, otherwise what the exported speeds add up to, so a reader such as Golden Cheetah does not take the speed as covering no ground. The CSV export imports back through the CSV importer, one workout a row; see [CSV import](csv-import.md#openvitals-workout-export).
+The workout/session area also covers activity lists, activity detail, route preview/export, routeless workout export (TCX/CSV/FIT), heart-rate charts for workouts, activity summaries, and cardio-load context. Every record of a FIT export carries the distance so far: along the route when it is saved with the route, otherwise what the exported speeds add up to, so a reader such as Golden Cheetah does not take the speed as covering no ground. A pause adds none of it: the FIT timer stops and starts again there, and the timer time is the moving time, beside the elapsed time of the whole session. The CSV export imports back through the CSV importer, one workout a row; see [CSV import](csv-import.md#openvitals-workout-export).
 
 On a saved workout, choose **Explore route** on the route card. Drag along the chart to see the matching point on the map, elapsed time and distance along the route. The chart uses elevation when at least half the fixes have it, then tries recorded speed with the same rule. Otherwise it shows distance and lists any available elevation or speed at the selected point. A break in the route adds no distance, and elapsed time counts moving time, as the other session charts do: a pause takes none of the chart. The view uses the data already on the screen and works without a map pack; its map keeps a tile cache of its own, because the route card's map stays open under it.
+
+**Trim start or end**, at the bottom of a workout's export card, saves or shares only part of the workout, for a recording that ran on into the drive home or started too early. The saved workout does not change, and nothing is written to Health Connect, so it works for a workout from any app. Pick the two ends with the slider, or in 5-second steps, and see the route, time, distance, pace or speed, average heart rate and climb of what is left. The slider counts moving time, as the session charts do, so an end you move never lands inside a pause.
+
+- Every figure is worked out again from the route and samples left. The distance is the route's, or what the speeds add up to without a route; a workout with neither gets none. It can differ a little from the recorded distance.
+- Steps, calories, floors, wheelchair pushes and notes are left out, as they are known only for the whole workout. TCX requires calories, so it says 0 there, as for any workout without them.
+- A pause or a gap in the route stays one: it adds no distance, and GPX and KMZ break the line there.
+- The file name ends in `-trimmed` (`-trimmed-route` for a FIT with the route), so it does not replace the full export.
 
 ## One Workout, Two Writers
 

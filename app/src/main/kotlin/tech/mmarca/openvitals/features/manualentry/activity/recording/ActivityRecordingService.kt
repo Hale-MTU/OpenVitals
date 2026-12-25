@@ -48,7 +48,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import tech.mmarca.openvitals.MainActivity
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.features.manualentry.activity.activityEntryTypeById
 import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
@@ -58,8 +57,6 @@ import tech.mmarca.healthcalculations.insights.timeWeightedMeanHeartRate
 import java.time.LocalDate
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
-import tech.mmarca.openvitals.navigation.EXTRA_OPENVITALS_ROUTE
-import tech.mmarca.openvitals.navigation.Screen
 
 @AndroidEntryPoint
 class ActivityRecordingService : Service() {
@@ -190,6 +187,7 @@ class ActivityRecordingService : Service() {
             publishKcal = controller::setGoalKcal,
             markReached = controller::markGoalReached,
             cue = ::playGoalCue,
+            cuePlan = controller::cueTimedPlan,
         )
     }
     private var goalTickerJob: Job? = null
@@ -214,14 +212,18 @@ class ActivityRecordingService : Service() {
     /** A pattern of its own for each cue, and the voice for a goal met where announcements are on. */
     private fun playGoalCue(cue: RecordingGoalCue) {
         vibrate(cue)
-        if (cue == RecordingGoalCue.REACHED && preferencesRepository.activityRecordingPreferences().voiceAnnouncementsEnabled) {
-            recordingVoice.say(getString(R.string.recording_goal_voice))
+        val phrase = when (cue) {
+            RecordingGoalCue.PACE_FAST -> R.string.pace_slow_down
+            RecordingGoalCue.PACE_SLOW -> R.string.pace_speed_up
+            RecordingGoalCue.REACHED -> R.string.recording_goal_voice
+            else -> return
         }
+        if (preferencesRepository.activityRecordingPreferences().voiceAnnouncementsEnabled) recordingVoice.say(getString(phrase))
     }
 
     /** A goal's cues are about time; state emits are not per second, so a ticker runs while a goal does. */
     private fun syncGoalTicker(state: ActivityRecordingState) {
-        if (state.goal == null) {
+        if (state.activeGoal == null) {
             goalTickerJob?.cancel()
             goalTickerJob = null
             return
@@ -238,7 +240,8 @@ class ActivityRecordingService : Service() {
     private fun observeRecordingState() {
         controller.state
             .onEach { state ->
-                if (state.status.needsCpuAwake()) holdWakeLock() else releaseWakeLock()
+                // An automatic pause keeps reading GPS to see the movement that resumes it.
+                if (state.status.needsCpuAwake() || state.isMotionPaused) holdWakeLock() else releaseWakeLock()
                 if (!state.isActive) {
                     goalTickerJob?.cancel()
                     goalTickerJob = null
@@ -258,6 +261,7 @@ class ActivityRecordingService : Service() {
                     status = state.status,
                     kind = state.recordingKind,
                     activityType = activityEntryTypeById(state.activityTypeId),
+                    motionPaused = state.isMotionPaused,
                 )
                 if (plan.location) startLocationUpdates() else stopLocationUpdates()
                 if (plan.pressure) startPressureUpdates() else stopPressureUpdates()
@@ -478,22 +482,12 @@ class ActivityRecordingService : Service() {
     }
 
     private fun buildNotification(state: ActivityRecordingState): Notification {
-        val contentIntent = PendingIntent.getActivity(
-            this,
-            RequestOpenApp,
-            Intent(this, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra(EXTRA_OPENVITALS_ROUTE, Screen.ActivityEntry.createRoute())
-            },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-
         val contentText = notificationText(state)
         val builder = recordingNotificationBuilder(state.status)
             .setContentTitle(getString(R.string.activity_recording_notification_title))
             .setContentText(contentText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(contentText))
-            .setContentIntent(contentIntent)
+            .setContentIntent(recordingContentIntent())
             .setCategory(NotificationCompat.CATEGORY_WORKOUT)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOnlyAlertOnce(true)
@@ -542,11 +536,14 @@ class ActivityRecordingService : Service() {
         val step = state.currentPlanStep
         return when {
             state.isPlanComplete -> getString(R.string.activity_recording_notification_plan_complete, totalTime)
-            state.status == ActivityRecordingStatus.RESTING -> getString(
-                R.string.activity_recording_notification_plan_resting,
-                formatNotificationElapsed(state.restRemainingDuration(now)),
-                step?.displayLabel(this).orEmpty(),
-            )
+            state.status == ActivityRecordingStatus.RESTING -> {
+                val remaining = formatNotificationElapsed(state.restRemainingDuration(now))
+                if (step != null) {
+                    getString(R.string.activity_recording_notification_plan_resting, remaining, step.displayLabel(this))
+                } else {
+                    getString(R.string.activity_entry_recording_rest_remaining, remaining)
+                }
+            }
             state.status == ActivityRecordingStatus.RECORDING && step != null ->
                 if (step.goalKind == ActivityPlanGoalKind.SECONDS) {
                     getString(
@@ -637,7 +634,7 @@ class ActivityRecordingService : Service() {
                 totalTime,
                 movingTime,
                 distance,
-                getString(R.string.activity_entry_recording_paused),
+                gpsStatus,
             )
             ActivityRecordingStatus.RESTING -> getString(R.string.activity_recording_notification_title)
             ActivityRecordingStatus.IDLE -> getString(R.string.activity_recording_notification_title)
@@ -691,6 +688,7 @@ private fun formatNotificationElapsed(duration: Duration): String {
 
 private fun ActivityRecordingState.gpsStatusLabelRes(now: Instant): Int =
     when {
+        isMotionPaused -> R.string.activity_entry_recording_motion_paused
         status == ActivityRecordingStatus.PAUSED -> R.string.activity_entry_recording_paused
         isAutoIdle(now) -> R.string.activity_entry_recording_idle
         gpsStatus == ActivityGpsStatus.FIX -> R.string.activity_entry_recording_gps_fix
@@ -725,7 +723,6 @@ private const val NotificationId = 4027
 private const val LocationSamplingIntervalMillis = 1_000L
 private const val LocationSamplingDistanceMeters = 0f
 private const val GpsLostTimeoutMillis = 30_000L
-private const val RequestOpenApp = 10
 private const val RequestPause = 11
 private const val RequestResume = 12
 private const val RequestCompletePlanStep = 14

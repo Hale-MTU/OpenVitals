@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.domain.preferences.DashboardWidgetSize
 import tech.mmarca.openvitals.ui.components.AutoResizeText
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
+import tech.mmarca.openvitals.ui.components.isLargeText
+import tech.mmarca.openvitals.ui.components.lineHeightOf
 import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.accentSurfaceContainerColor
 
@@ -36,6 +38,7 @@ private val ChartTileIconSize = 28.dp
 private val ChartTileIconGlyphSize = 16.dp
 private val ChartTileLineDotSize = 6.dp
 private const val ChartTileTextWeight = 0.45f
+private const val ChartTileLargeTextWeight = 2f
 private const val ChartTileChartWeight = 0.55f
 
 /** One line under a chart tile's figure: a label, with a value at the end and a legend dot when it has them. */
@@ -65,6 +68,7 @@ internal fun DashboardChartTile(
     axis: (@Composable () -> Unit)? = null,
     chart: @Composable (Modifier) -> Unit,
 ) {
+    val isLargeText = isLargeText()
     OpenVitalsCard(
         modifier = modifier.fillMaxSize(),
         onClick = onClick,
@@ -76,33 +80,36 @@ internal fun DashboardChartTile(
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(ChartTileIconSize)
-                    .background(
-                        color = accentSurfaceContainerColor(
-                            accentColor = accentColor,
-                            amoledAlpha = 0.16f,
-                            fallback = MaterialTheme.colorScheme.surfaceContainerHighest,
+            // Large text needs the width more than the glyph and the shape of the chart do.
+            if (!isLargeText) {
+                Box(
+                    modifier = Modifier
+                        .size(ChartTileIconSize)
+                        .background(
+                            color = accentSurfaceContainerColor(
+                                accentColor = accentColor,
+                                amoledAlpha = 0.16f,
+                                fallback = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            ),
+                            shape = CircleShape,
                         ),
-                        shape = CircleShape,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = accentColor,
-                    modifier = Modifier.size(ChartTileIconGlyphSize),
-                )
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = accentColor,
+                        modifier = Modifier.size(ChartTileIconGlyphSize),
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
             }
-            Spacer(Modifier.width(10.dp))
             DashboardChartTileText(
                 title = title,
                 value = value,
                 lines = lines,
                 modifier = Modifier
-                    .weight(ChartTileTextWeight)
+                    .weight(if (isLargeText) ChartTileLargeTextWeight else ChartTileTextWeight)
                     .fillMaxHeight(),
             )
             Spacer(Modifier.width(Spacing.md))
@@ -116,7 +123,7 @@ internal fun DashboardChartTile(
                         .fillMaxWidth()
                         .weight(1f),
                 )
-                if (axis != null && size.rowSpan > 1) {
+                if (axis != null && size.rowSpan > 1 && !isLargeText) {
                     Spacer(Modifier.size(Spacing.xs))
                     axis()
                 }
@@ -136,10 +143,9 @@ private fun DashboardChartTileText(
     val valueStyle = MaterialTheme.typography.titleMedium
     val lineStyle = MaterialTheme.typography.labelSmall
     BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.CenterStart) {
-        // Line heights are in sp, so the count already follows the user's font size.
         val visibleLines = with(LocalDensity.current) {
-            val headerHeight = titleStyle.lineHeight.toDp() + valueStyle.lineHeight.toDp()
-            ((maxHeight - headerHeight) / lineStyle.lineHeight.toDp()).toInt().coerceIn(0, lines.size)
+            val headerHeight = lineHeightOf(titleStyle) + lineHeightOf(valueStyle)
+            ((maxHeight - headerHeight) / lineHeightOf(lineStyle)).toInt().coerceIn(0, lines.size)
         }
         Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Center) {
             AutoResizeText(

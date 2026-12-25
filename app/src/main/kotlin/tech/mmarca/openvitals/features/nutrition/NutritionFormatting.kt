@@ -8,12 +8,14 @@ import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.model.NutritionNutrientGroup
 import tech.mmarca.openvitals.domain.model.NutritionNutrientUnit
 import tech.mmarca.openvitals.ui.components.PeriodChartValue
+import tech.mmarca.openvitals.ui.theme.CarbohydratesColor
+import tech.mmarca.openvitals.ui.theme.FatColor
+import tech.mmarca.openvitals.ui.theme.MineralsColor
 import tech.mmarca.openvitals.ui.theme.NutritionColor
+import tech.mmarca.openvitals.ui.theme.OtherNutrientsColor
+import tech.mmarca.openvitals.ui.theme.ProteinColor
+import tech.mmarca.openvitals.ui.theme.VitaminsColor
 import kotlin.math.roundToInt
-
-private val proteinMetricColor = Color(0xFF7E57C2)
-private val carbsMetricColor = Color(0xFF26A69A)
-private val fatMetricColor = Color(0xFFFFB300)
 
 internal data class NutritionSeriesUiModel(
     val nutrient: NutritionNutrient,
@@ -85,16 +87,16 @@ internal fun NutritionNutrient.color(): Color =
     when (group) {
         NutritionNutrientGroup.OVERVIEW -> when (this) {
             NutritionNutrient.ENERGY -> NutritionColor
-            NutritionNutrient.PROTEIN -> proteinMetricColor
-            NutritionNutrient.TOTAL_CARBOHYDRATE -> carbsMetricColor
-            NutritionNutrient.TOTAL_FAT -> fatMetricColor
+            NutritionNutrient.PROTEIN -> ProteinColor
+            NutritionNutrient.TOTAL_CARBOHYDRATE -> CarbohydratesColor
+            NutritionNutrient.TOTAL_FAT -> FatColor
             else -> NutritionColor
         }
-        NutritionNutrientGroup.CARBOHYDRATES -> carbsMetricColor
-        NutritionNutrientGroup.FATS -> fatMetricColor
-        NutritionNutrientGroup.VITAMINS -> Color(0xFF5E7CE2)
-        NutritionNutrientGroup.MINERALS -> Color(0xFF8D6E63)
-        NutritionNutrientGroup.OTHER -> Color(0xFF00897B)
+        NutritionNutrientGroup.CARBOHYDRATES -> CarbohydratesColor
+        NutritionNutrientGroup.FATS -> FatColor
+        NutritionNutrientGroup.VITAMINS -> VitaminsColor
+        NutritionNutrientGroup.MINERALS -> MineralsColor
+        NutritionNutrientGroup.OTHER -> OtherNutrientsColor
     }
 
 internal fun NutritionNutrientGroup.titleRes(): Int =

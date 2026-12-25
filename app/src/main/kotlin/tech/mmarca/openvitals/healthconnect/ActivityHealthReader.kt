@@ -1551,7 +1551,8 @@ private fun ActivityExerciseSegmentWrite.toExerciseSegment(): ExerciseSegment =
         setIndex = setIndex,
     )
 
-private fun Int.toActiveExerciseSegmentType(): Int =
+/** The segment type a save fills a workout without segments with. */
+internal fun Int.toActiveExerciseSegmentType(): Int =
     when (this) {
         ExerciseSessionRecord.EXERCISE_TYPE_BIKING -> ExerciseSegment.EXERCISE_SEGMENT_TYPE_BIKING
         ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY -> ExerciseSegment.EXERCISE_SEGMENT_TYPE_BIKING_STATIONARY

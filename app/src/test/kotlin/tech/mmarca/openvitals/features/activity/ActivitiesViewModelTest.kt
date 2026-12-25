@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.activity
 
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.navigation.SELECTED_DAY_ARG
 import androidx.lifecycle.SavedStateHandle
@@ -12,7 +13,6 @@ import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.healthcalculations.insights.CardioLoadEstimate
 import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
 import tech.mmarca.healthcalculations.insights.dailyGoalProgress
-import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.healthcalculations.preferences.BiologicalSex
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.healthcalculations.model.DailyRestingHR
@@ -133,7 +133,7 @@ class ActivitiesViewModelTest {
     @Test fun `last seven days week mode loads and displays rolling seven day window`() = runTest {
         val repo = emptyRepo()
         val today = LocalDate.now()
-        val vm = activitiesViewModel(repo, FakePreferences(initialWeekMode = ActivityWeekMode.LAST_7_DAYS))
+        val vm = activitiesViewModel(repo, FakePreferences(initialWeekPeriodMode = WeekPeriodMode.LAST_7_DAYS))
 
         advanceUntilIdle()
 
@@ -149,7 +149,7 @@ class ActivitiesViewModelTest {
         val today = LocalDate.now()
         val weekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
         val weekEnd = weekStart.plusDays(6)
-        val vm = activitiesViewModel(repo, FakePreferences(initialWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY))
+        val vm = activitiesViewModel(repo, FakePreferences(initialWeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY))
 
         advanceUntilIdle()
 
@@ -438,7 +438,7 @@ class ActivitiesViewModelTest {
             coEvery { mock.loadDailyNutrition(any(), any()) } returns emptyList()
         }
         val today = LocalDate.now()
-        activitiesViewModel(repo, FakePreferences(initialWeekMode = ActivityWeekMode.LAST_7_DAYS))
+        activitiesViewModel(repo, FakePreferences(initialWeekPeriodMode = WeekPeriodMode.LAST_7_DAYS))
 
         advanceUntilIdle()
 

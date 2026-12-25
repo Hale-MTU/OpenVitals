@@ -8,7 +8,11 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.runs
+import io.mockk.verify
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -19,6 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -29,6 +34,7 @@ import tech.mmarca.openvitals.data.repository.ActivityMarkerRepository
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.domain.model.ActivityWriteRequest
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
+import tech.mmarca.openvitals.features.activity.exportSavedRecording
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingController
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingDraftStore
 import tech.mmarca.openvitals.features.manualentry.activity.recording.ActivityRecordingKind
@@ -122,12 +128,34 @@ class FinishedRecordingSaveTest {
         coEvery { repo.loadWorkoutForEdit("provider") } returns null
         val reopened = viewModel(ActivityRecordingDraftStore(), ActivityRecordingStore(context))
         assertTrue(reopened.uiState.first { !it.isSavingEntry }.needsSavedWorkout)
-        reopened.addEntry(units)
-        reopened.uiState.first { it.saveCompleted }
+        mockkStatic("tech.mmarca.openvitals.features.activity.WorkoutAutoExportKt") {
+            every { any<Context>().exportSavedRecording(any()) } just runs
+            reopened.addEntry(units)
+            reopened.uiState.first { it.saveCompleted }
+            verify(exactly = 1) { any<Context>().exportSavedRecording("provider") }
+        }
         coVerify(exactly = 1) { markers.setMarkersForActivity("provider", any(), listOf("saved-row")) }
         coVerify(exactly = 0) { repo.updateActivityEntry(any(), any()) }
         coVerify(exactly = 1) { repo.writeActivityEntry(any()) }
         assertNull(store.pendingFinish)
+    }
+
+    @Test fun `a recording is exported once, when its save is complete, and an edited workout never`() = runTest {
+        mockkStatic("tech.mmarca.openvitals.features.activity.WorkoutAutoExportKt") {
+            every { any<Context>().exportSavedRecording(any()) } just runs
+            val vm = partiallySave()
+            verify(exactly = 0) { any<Context>().exportSavedRecording(any()) }
+
+            coEvery { repo.workoutIds("saved-row", any()) } returns listOf("provider", "saved-row")
+            vm.addEntry(units)
+            vm.uiState.first { it.saveCompleted }
+            verify(exactly = 1) { any<Context>().exportSavedRecording("provider") }
+
+            val request = ActivityWriteRequest(exerciseType = 56, startTime = start, endTime = end)
+            repo.saveWorkoutEntry(request, "provider", null, null, null) { _, _ -> }
+            repo.saveWorkoutEntry(request, null, null, null, null) { _, _ -> }
+            verify(exactly = 1) { any<Context>().exportSavedRecording(any()) }
+        }
     }
 
     @Test fun `ordinary edit also clears the old client key when the mirror has no alias`() = runTest {
@@ -182,5 +210,75 @@ class FinishedRecordingSaveTest {
         assertFalse(viewModel().uiState.value.isRecordingDraft)
         coVerify(exactly = 1) { repo.writeActivityEntry(any()) }
         coVerify(exactly = 0) { repo.updateActivityEntry(any(), any()) }
+    }
+
+    @Test fun `Save on a screen left open writes a recording that was discarded on another one`() = runTest {
+        coEvery { repo.writeActivityEntry(any()) } returns "saved-row"
+        val left = viewModel()
+        viewModel().discardRecordingDraft()
+        assertNull(store.pendingFinish)
+        mockkStatic("tech.mmarca.openvitals.features.activity.WorkoutAutoExportKt") {
+            every { any<Context>().exportSavedRecording(any()) } just runs
+            left.updateTitle("Morning run")
+            left.addEntry(units)
+            left.uiState.first { it.saveCompleted }
+            verify(exactly = 1) { any<Context>().exportSavedRecording("saved-row") }
+        }
+        coVerify(exactly = 1) { repo.writeActivityEntry(match { it.title == "Morning run" }) }
+        coVerify(exactly = 1) { markers.setMarkersForActivity("saved-row", any()) }
+    }
+
+    @Test fun `a discarded recording whose save stops halfway is written over itself on the next try`() = runTest {
+        val written = mutableListOf<ActivityWriteRequest>()
+        coEvery { repo.writeActivityEntry(capture(written)) } returns "saved-row"
+        every { markers.setMarkersForActivity("saved-row", any()) } throws IllegalStateException("I/O") andThen Unit
+        val left = viewModel()
+        viewModel().discardRecordingDraft()
+        left.addEntry(units)
+        left.uiState.first { it.entryError == ActivityEntryError.WRITE_FAILED }
+        left.addEntry(units)
+        left.uiState.first { it.saveCompleted }
+        assertEquals(2, written.size)
+        assertNotNull(written.first().recordingSessionClientId)
+        assertEquals(1, written.map { it.recordingSessionClientId }.distinct().size)
+        coVerify(exactly = 2) { markers.setMarkersForActivity("saved-row", any()) }
+    }
+
+    @Test fun `Save on a screen left open writes nothing for a recording saved on another one`() = runTest {
+        coEvery { repo.writeActivityEntry(any()) } returns "saved-row"
+        val left = viewModel()
+        val other = viewModel()
+        other.addEntry(units)
+        other.uiState.first { it.saveCompleted }
+        left.addEntry(units)
+        left.uiState.first { it.saveCompleted }
+        coVerify(exactly = 1) { repo.writeActivityEntry(any()) }
+    }
+
+    @Test fun `a workout already written is not written again after its draft is discarded, nor after a restart`() = runTest {
+        val left = partiallySave()
+        coEvery { repo.workoutIds("saved-row", any()) } returns listOf("saved-row")
+        coEvery { repo.loadWorkoutForEdit("saved-row") } returns null
+        val restarted = ActivityRecordingStore(context)
+        val leftAfterRestart = viewModel(ActivityRecordingDraftStore(), restarted)
+        leftAfterRestart.uiState.first { !it.isSavingEntry }
+        viewModel().discardRecordingDraft()
+        for (screen in listOf(left, leftAfterRestart)) {
+            screen.addEntry(units)
+            screen.uiState.first { it.saveCompleted }
+        }
+        coVerify(exactly = 1) { repo.writeActivityEntry(any()) }
+    }
+
+    @Test fun `a review that waited for another save stays when the recording was discarded meanwhile`() = runTest {
+        viewModel()
+        store.saveMutex.lock()
+        val waiting = viewModel()
+        assertTrue(waiting.uiState.value.isSavingEntry)
+        store.clearFinished()
+        store.saveMutex.unlock()
+        val state = waiting.uiState.first { !it.isSavingEntry }
+        assertTrue(state.isRecordingDraft)
+        assertFalse(state.saveCompleted)
     }
 }

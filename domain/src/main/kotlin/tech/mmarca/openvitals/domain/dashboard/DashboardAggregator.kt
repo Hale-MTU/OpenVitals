@@ -7,6 +7,7 @@ import java.time.ZoneId
 import kotlin.math.roundToInt
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.core.period.TimeRange
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.core.period.periodFor
 import tech.mmarca.healthcalculations.insights.CardioLoadConfidence
 import tech.mmarca.healthcalculations.insights.CardioLoadEstimate
@@ -19,8 +20,6 @@ import tech.mmarca.openvitals.domain.model.DashboardData
 import tech.mmarca.openvitals.domain.model.DashboardMetric
 import tech.mmarca.healthcalculations.model.DashboardWeeklyCardioLoadTargetSource
 import tech.mmarca.healthcalculations.model.ExerciseData
-import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
-import tech.mmarca.openvitals.domain.preferences.toWeekPeriodMode
 import tech.mmarca.healthcalculations.stats.medianOrNull
 
 /**
@@ -28,12 +27,12 @@ import tech.mmarca.healthcalculations.stats.medianOrNull
  */
 object DashboardAggregator {
 
-    fun cardioLoadPeriod(date: LocalDate, activityWeekMode: ActivityWeekMode): DatePeriod =
+    fun cardioLoadPeriod(date: LocalDate, weekPeriodMode: WeekPeriodMode): DatePeriod =
         periodFor(
             range = TimeRange.WEEK,
             anchorDate = date,
             today = date,
-            weekPeriodMode = activityWeekMode.toWeekPeriodMode(),
+            weekPeriodMode = weekPeriodMode,
         )
 
     /**

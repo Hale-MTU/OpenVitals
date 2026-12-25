@@ -10,10 +10,9 @@ import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -24,6 +23,7 @@ import androidx.health.connect.client.records.metadata.Metadata
 import tech.mmarca.openvitals.R
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.core.period.TimeRange
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.DisplayValue
 import tech.mmarca.openvitals.core.presentation.MetricDetailSectionContext
@@ -43,7 +43,6 @@ import tech.mmarca.healthcalculations.insights.workoutGuidelineProgress
 import tech.mmarca.healthcalculations.model.CaloriesBurnedSource
 import tech.mmarca.healthcalculations.model.DailyRestingHR
 import tech.mmarca.healthcalculations.model.ExerciseData
-import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.openvitals.domain.preferences.MetricDetailSectionId
 import tech.mmarca.openvitals.ui.components.ChartDaySelection
 import tech.mmarca.openvitals.ui.components.CrossMetricInsightCard
@@ -142,7 +141,7 @@ internal fun LazyListScope.renderActivitiesOrderedContent(
                         workouts = state.workouts,
                         days = sortedOverviewDays,
                         selectedRange = state.selectedRange,
-                        activityWeekMode = state.activityWeekMode,
+                        weekPeriodMode = state.weekPeriodMode,
                         period = period,
                         unitFormatter = unitFormatter,
                         dateTimeFormatterProvider = dateTimeFormatterProvider,
@@ -177,7 +176,7 @@ internal fun LazyListScope.renderActivitiesOrderedContent(
                 sortedDays = sortedOverviewDays,
                 totals = overviewTotals!!,
                 selectedRange = state.selectedRange,
-                activityWeekMode = state.activityWeekMode,
+                weekPeriodMode = state.weekPeriodMode,
                 period = period,
                 unitFormatter = unitFormatter,
                 onOpenCardioLoad = onOpenCardioLoad,
@@ -279,7 +278,7 @@ private fun ActivityKeyMetricsSectionContent(
     sortedDays: List<ActivityOverviewDay>,
     totals: ActivityOverviewTotals,
     selectedRange: TimeRange,
-    activityWeekMode: ActivityWeekMode,
+    weekPeriodMode: WeekPeriodMode,
     period: DatePeriod,
     unitFormatter: UnitFormatter,
     onOpenCardioLoad: (() -> Unit)?,
@@ -288,7 +287,7 @@ private fun ActivityKeyMetricsSectionContent(
     onOpenEnergyBurned: (() -> Unit)?,
     onOpenHrv: (() -> Unit)?,
 ) {
-    val periodTitle = activityPeriodTitle(selectedRange, activityWeekMode, period)
+    val periodTitle = activityPeriodTitle(selectedRange, weekPeriodMode, period)
     Column(modifier = Modifier.fillMaxWidth()) {
         SectionHeader(text = stringResource(R.string.activities_key_metrics))
         val cardioSeries = activityOverviewMetricSeries(
@@ -306,7 +305,7 @@ private fun ActivityKeyMetricsSectionContent(
             title = stringResource(R.string.metric_cardio_load),
             value = cardioLoadDisplayValue(totals.cardioLoad, totals.hasCardioLoadData, unitFormatter),
             subtitle = "$periodTitle / ${activityOverviewCardioLoadConfidenceLabel(totals.cardioLoadConfidence)}",
-            icon = Icons.Outlined.Favorite,
+            icon = Icons.Outlined.FavoriteBorder,
             accentColor = HeartColor,
             chartValues = cardioSeries.values,
             chartDays = cardioSeries.dates,
@@ -456,7 +455,7 @@ private fun WorkoutStatisticsSectionContent(
                     title = stringResource(R.string.stat_average_duration),
                     value = unitFormatter.duration(averageMs),
                     unit = "",
-                    icon = Icons.Outlined.Star,
+                    icon = Icons.Outlined.StarOutline,
                     accentColor = WorkoutColor,
                 ),
                 InsightStat(

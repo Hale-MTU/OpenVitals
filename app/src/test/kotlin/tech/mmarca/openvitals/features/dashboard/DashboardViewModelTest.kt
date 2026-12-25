@@ -1,9 +1,9 @@
 package tech.mmarca.openvitals.features.dashboard
 
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
-import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.openvitals.domain.preferences.DashboardWidgetSize
 import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
 import tech.mmarca.healthcalculations.preferences.SleepWindow
@@ -74,13 +74,13 @@ class DashboardViewModelTest {
 
     private fun prefs(
         sleepWindow: SleepWindow = SleepWindow.Default,
-        activityWeekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
+        weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
         showOpenVitalsCalculatedCalories: Boolean = false,
     ) = mockk<PreferencesRepository>().also {
         every { it.acknowledgedPermissionsFor(any()) } returns emptySet()
         every { it.acknowledgePermissionsFor(any(), any()) } returns Unit
         every { it.sleepWindow } returns sleepWindow
-        every { it.activityWeekMode } returns activityWeekMode
+        every { it.weekPeriodMode } returns weekPeriodMode
         every { it.showOpenVitalsCalculatedCalories } returns showOpenVitalsCalculatedCalories
         every { it.dailyGoalFor(any()) } answers { firstArg<MetricDailyGoalKey>().defaultValue }
         every { it.hydrationDailyGoalLiters } returns 2.0
@@ -458,7 +458,7 @@ class DashboardViewModelTest {
 
         dashboardViewModel(
             loader,
-            prefs(sleepWindow = sleepWindow, activityWeekMode = ActivityWeekMode.LAST_7_DAYS),
+            prefs(sleepWindow = sleepWindow, weekPeriodMode = WeekPeriodMode.LAST_7_DAYS),
         )
 
         coVerify {
@@ -466,7 +466,7 @@ class DashboardViewModelTest {
                 match<DashboardQuery> {
                     it.date == today &&
                         it.sleepWindow == sleepWindow &&
-                        it.activityWeekMode == ActivityWeekMode.LAST_7_DAYS
+                        it.weekPeriodMode == WeekPeriodMode.LAST_7_DAYS
                 }
             )
         }
@@ -809,19 +809,19 @@ class DashboardViewModelTest {
     @Test fun `refreshPreferences reloads dashboard when activity week mode changes`() = runTest {
         val loader = mockDashboardDataLoader()
         coEvery { loader.loadDashboard(any<DashboardQuery>()) } returns DashboardData(date = today)
-        val prefs = prefs(activityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY)
-        var activityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY
-        every { prefs.activityWeekMode } answers { activityWeekMode }
+        val prefs = prefs(weekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY)
+        var weekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY
+        every { prefs.weekPeriodMode } answers { weekPeriodMode }
         val vm = dashboardViewModel(loader, prefs)
 
-        activityWeekMode = ActivityWeekMode.LAST_7_DAYS
+        weekPeriodMode = WeekPeriodMode.LAST_7_DAYS
         vm.refreshPreferences()
 
-        assertEquals(ActivityWeekMode.LAST_7_DAYS, vm.uiState.value.activityWeekMode)
+        assertEquals(WeekPeriodMode.LAST_7_DAYS, vm.uiState.value.weekPeriodMode)
         coVerify {
             loader.loadDashboard(
                 match<DashboardQuery> {
-                    it.date == today && it.activityWeekMode == ActivityWeekMode.LAST_7_DAYS
+                    it.date == today && it.weekPeriodMode == WeekPeriodMode.LAST_7_DAYS
                 }
             )
         }

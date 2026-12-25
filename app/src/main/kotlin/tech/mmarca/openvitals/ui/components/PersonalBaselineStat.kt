@@ -6,7 +6,7 @@ import androidx.compose.material.icons.automirrored.outlined.TrendingDown
 import androidx.compose.material.icons.automirrored.outlined.TrendingFlat
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -14,6 +14,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.healthcalculations.insights.BaselineStatus
 import tech.mmarca.healthcalculations.insights.PersonalBaselineInsight
 import tech.mmarca.openvitals.core.presentation.DisplayValue
+import tech.mmarca.openvitals.core.presentation.MinusSign
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -88,7 +89,7 @@ fun personalBaselineInsightStats(
             title = stringResource(deviationTitleRes),
             value = deviation.value,
             unit = deviation.unit,
-            icon = Icons.Outlined.Star,
+            icon = Icons.Outlined.StarOutline,
             accentColor = accentColor,
         ),
     )
@@ -111,6 +112,6 @@ private fun signedValue(value: String, status: BaselineStatus): String =
         BaselineStatus.ABOVE,
         BaselineStatus.UNUSUAL_HIGH -> "+$value"
         BaselineStatus.BELOW,
-        BaselineStatus.UNUSUAL_LOW -> "-$value"
+        BaselineStatus.UNUSUAL_LOW -> "$MinusSign$value"
         BaselineStatus.USUAL -> value
     }

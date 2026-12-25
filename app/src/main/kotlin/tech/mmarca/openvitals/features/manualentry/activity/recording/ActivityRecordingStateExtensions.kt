@@ -85,23 +85,67 @@ fun ActivityRecordingState.movingDuration(now: Instant = Instant.now()): Duratio
     return Duration.ofMillis((elapsedMillis - pausedMillis - idleMillis - restMillis).coerceAtLeast(0L))
 }
 
+internal fun ActivityRecordingState.pausedFor(reason: ActivityRecordingPauseReason, now: Instant): ActivityRecordingState =
+    when {
+        status == ActivityRecordingStatus.RECORDING -> {
+            // An automatic pause banks the idle that led to it, so the moving time holds still through it.
+            val idleMillis = if (reason == ActivityRecordingPauseReason.MOTION) openIdleMillis(now) else 0L
+            copy(
+                status = ActivityRecordingStatus.PAUSED,
+                pausedStartedAt = now,
+                pauseReason = reason,
+                totalIdleMillis = totalIdleMillis + idleMillis,
+                lastMovementAt = lastMovementAt?.plusMillis(idleMillis),
+                errorMessage = null,
+            )
+        }
+        // Stay paused: the same pause goes on, now waiting for Resume.
+        isMotionPaused && reason == ActivityRecordingPauseReason.MANUAL -> copy(pauseReason = reason)
+        else -> this
+    }
+
+internal fun ActivityRecordingState.resumedAt(now: Instant): ActivityRecordingState {
+    if (status != ActivityRecordingStatus.PAUSED) return this
+    val pausedMillis = pausedStartedAt
+        ?.let { Duration.between(it, now).toMillis().coerceAtLeast(0L) }
+        ?: 0L
+    val closedPause = pausedStartedAt?.toPauseInterval(now)
+    return copy(
+        status = ActivityRecordingStatus.RECORDING,
+        pausedStartedAt = null,
+        pauseReason = null,
+        totalPausedMillis = totalPausedMillis + pausedMillis,
+        pauseIntervals = pauseIntervals + listOfNotNull(closedPause),
+        // The pause is already off the moving time: moved past it, auto-idle does not take it again.
+        lastMovementAt = (lastMovementAt ?: startTime)?.plusMillis(pausedMillis),
+        // A paused plank stops counting down.
+        currentSetStartedAt = if (isPlanRun) {
+            currentSetStartedAt?.plusMillis(pausedMillis)
+        } else {
+            currentSetStartedAt
+        },
+        errorMessage = null,
+    )
+}
+
 fun ActivityRecordingState.restRemainingDuration(now: Instant = Instant.now()): Duration {
     val restEnd = restEndTime() ?: return Duration.ZERO
     return Duration.ofMillis(Duration.between(now, restEnd).toMillis().coerceAtLeast(0L))
 }
 
-/** Whether this recording walks through a plan. */
+/** Whether this recording walks through a plan set by set. A GPS or timed one runs its plan on the clock ([timedPlan]). */
 val ActivityRecordingState.isPlanRun: Boolean
-    get() = planSteps.isNotEmpty()
+    get() = planSteps.isNotEmpty() && recordingKind == ActivityRecordingKind.REPETITION
 
 val ActivityRecordingState.currentPlanStep: ActivityPlanRunStep?
-    get() = planSteps.getOrNull(planStepIndex)
+    get() = if (isPlanRun) planSteps.getOrNull(planStepIndex) else null
 
 val ActivityRecordingState.nextPlanStep: ActivityPlanRunStep?
     get() = planSteps.getOrNull(planStepIndex + 1)
 
+/** Every step is done, and so is the rest after the last one if the plan keeps it. */
 val ActivityRecordingState.isPlanComplete: Boolean
-    get() = isPlanRun && planStepIndex >= planSteps.size
+    get() = isPlanRun && planStepIndex >= planSteps.size && status != ActivityRecordingStatus.RESTING
 
 /** When a timed step ends, or null when the step in progress is not timed. */
 internal fun ActivityRecordingState.planStepEndTime(): Instant? {

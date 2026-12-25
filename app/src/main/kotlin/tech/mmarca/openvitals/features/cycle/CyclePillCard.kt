@@ -25,6 +25,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
 import tech.mmarca.openvitals.ui.theme.CycleColor
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
+import tech.mmarca.openvitals.ui.theme.accentTextColor
 import java.time.LocalDate
 
 /** Today's place in the pill scheme, with one tap to mark the pill as taken. */
@@ -53,7 +54,7 @@ internal fun CyclePillCard(
                 Text(
                     text = stringResource(if (pill.taken) R.string.cycle_pill_taken_today else R.string.cycle_pill_not_taken),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (pill.taken) CycleColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (pill.taken) accentTextColor(CycleColor) else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (pill.taken) {
                     OpenVitalsTextButton(onClick = { onToggleTaken(false) }) {

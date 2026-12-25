@@ -1,8 +1,12 @@
 package tech.mmarca.openvitals.domain.preferences
 
+enum class AutoIdleMode { OFF, MOVING_TIME, PAUSE_RECORDING }
+
 data class ActivityRecordingPreferences(
-    val autoIdleEnabled: Boolean = DefaultAutoIdleEnabled,
+    val autoIdleMode: AutoIdleMode = AutoIdleMode.MOVING_TIME,
     val autoIdleTimeoutSeconds: Int = DefaultAutoIdleTimeoutSeconds,
+    /** How long an automatic pause lasts before the workout is finished, or null for never. */
+    val longStopFinishMinutes: Int? = null,
     val keepScreenOnDuringRecording: Boolean = DefaultKeepScreenOnDuringRecording,
     val requiredGpsAccuracyMeters: Int = DefaultRequiredGpsAccuracyMeters,
     val routeGapMeters: Int? = DefaultRouteGapMeters,
@@ -18,12 +22,15 @@ data class ActivityRecordingPreferences(
     val coMapsNavigationContextEnabled: Boolean = DefaultCoMapsNavigationContextEnabled,
     val saveCoMapsNavigationContext: Boolean = DefaultSaveCoMapsNavigationContext,
 ) {
+    val autoIdleEnabled: Boolean get() = autoIdleMode != AutoIdleMode.OFF
+
     fun normalized(): ActivityRecordingPreferences =
         copy(
             autoIdleTimeoutSeconds = autoIdleTimeoutSeconds.coerceIn(
                 MinAutoIdleTimeoutSeconds,
                 MaxAutoIdleTimeoutSeconds,
             ),
+            longStopFinishMinutes = longStopFinishMinutes?.closestAllowed(AllowedLongStopFinishMinutes),
             requiredGpsAccuracyMeters = requiredGpsAccuracyMeters.closestAllowed(AllowedGpsAccuracyMeters),
             routeGapMeters = routeGapMeters?.closestAllowed(AllowedRouteGapMeters),
             recordingDistanceIntervalMeters = recordingDistanceIntervalMeters
@@ -55,6 +62,7 @@ data class ActivityRecordingPreferences(
         const val DefaultVoiceLapAnnouncementsEnabled = true
         const val DefaultRestTimerBellEnabled = true
         val DefaultRouteGapMeters: Int? = 200
+        val AllowedLongStopFinishMinutes = listOf(10, 30, 60)
         val AllowedGpsAccuracyMeters = listOf(10, 30, 50, 100)
         val AllowedRouteGapMeters = listOf(100, 200, 500)
         val AllowedRecordingDistanceIntervalMeters = listOf(5, 10, 25, 50)

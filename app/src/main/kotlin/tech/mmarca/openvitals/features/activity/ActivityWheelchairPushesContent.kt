@@ -70,7 +70,6 @@ internal fun LazyListScope.wheelchairPushesContent(
                         goal = state.dailyGoal,
                         summaryValue = "${unitFormatter.count(state.dailySteps.sumOf { it.wheelchairPushes ?: 0L })} ${stringResource(R.string.unit_pushes)}",
                         accentColor = WheelchairPushesColor,
-                        accentAlpha = 0.8f,
                         dateTimeFormatterProvider = dateTimeFormatterProvider,
                         modifier = activityMetricModifier(),
                         selectedDate = chartDaySelection.selectedDate,

@@ -1233,7 +1233,7 @@ Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/core/presentation
 | imperial temperature uses fahrenheit | PORTED | UnitFormatterTest.kt: `imperial temperature uses fahrenheit` | — |
 | metric temperature delta keeps celsius delta | PORTED | UnitFormatterTest.kt: `metric temperature delta keeps celsius delta` | — |
 | imperial temperature delta converts to fahrenheit delta | PORTED | UnitFormatterTest.kt: `imperial temperature delta converts to fahrenheit delta` | — |
-| — | KOTLIN-ONLY | UnitFormatterTest.kt: `a temperature delta that rounds to zero prints unsigned` | the dashboard tile read "-0.0 deg C"; sign decided after rounding |
+| — | KOTLIN-ONLY | UnitFormatterTest.kt: `a temperature delta that rounds to zero prints unsigned` | the dashboard tile read "-0.0 °C"; sign decided after rounding |
 | metric blood glucose uses mmol per liter | PORTED | UnitFormatterTest.kt: `metric blood glucose uses mmol per liter` | — |
 | imperial blood glucose uses milligrams per deciliter | PORTED | UnitFormatterTest.kt: `imperial blood glucose uses milligrams per deciliter` | — |
 | blood pressure is not converted | PORTED | UnitFormatterTest.kt: `blood pressure is not converted` | — |
