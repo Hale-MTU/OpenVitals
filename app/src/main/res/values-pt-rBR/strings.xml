@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenVitals</string>
+    <string name="cd_back">Voltar</string>
+    <string name="cd_settings">Configurações</string>
+    <string name="cd_achievements">Conquistas</string>
+    <string name="cd_edit_saved_drinks">Editar bebidas salvas</string>
+    <string name="cd_done_editing_saved_drinks">Edição de bebidas salvas completada</string>
+    <string name="cd_edit_drink">Editar bebida</string>
+    <string name="cd_delete_drink">Deletar bebida</string>
+    <string name="cd_move_drink_category">Mover categoria de bebida</string>
+    <string name="cd_expand_drink_category">Expandir %1$s</string>
+</resources>
