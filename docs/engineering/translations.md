@@ -35,7 +35,7 @@ community translation.
 ## Shipping Policy
 
 Shipping app languages are English, Czech, Dutch, Spanish, French, Galician, German,
-Greek, Italian, Japanese, Estonian, Finnish, Polish, Portuguese, Russian,
+Greek, Italian, Japanese, Korean, Estonian, Finnish, Polish, Portuguese, Russian,
 Ukrainian, and Simplified Chinese. Every one of them but Greek is fully
 translated, so new keys go to all of them. Greek (84% at 2.18.0) passed the
 picker threshold while its translators were still at work in Codeberg
@@ -108,7 +108,7 @@ translated `translatable="false"` resources, plural shape mismatches, and
 placeholder mismatches. It is also part of `./gradlew verifyCi`.
 
 Plural shape follows each language's CLDR categories, listed in
-`CLDR_LANGUAGE_QUANTITIES` in `scripts/verify-translations.py`. Japanese and
-Chinese have only `other`, so they may drop the `one` branch English carries.
+`CLDR_LANGUAGE_QUANTITIES` in `scripts/verify-translations.py`. Japanese, Korean
+and Chinese have only `other`, so they may drop the `one` branch English carries.
 A new language not yet in that table is held to every quantity the base file
 has, so add its CLDR categories when Weblate adds the language.

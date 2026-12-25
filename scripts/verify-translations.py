@@ -29,8 +29,8 @@ MIN_TRANSLATION_COVERAGE = 0.70
 CLDR_PLURAL_QUANTITIES = {"zero", "one", "two", "few", "many", "other"}
 
 # The cardinal categories CLDR assigns each shipped language. A base quantity
-# the language does not have is not missing: Japanese and Chinese have only
-# "other", and Weblate drops the "one" branch English carries. A language not
+# the language does not have is not missing: Japanese, Korean and Chinese have
+# only "other", and Weblate drops the "one" branch English carries. A language not
 # listed here is held to every quantity the base file has.
 CLDR_LANGUAGE_QUANTITIES = {
     "cs": {"one", "few", "many", "other"},
@@ -43,6 +43,7 @@ CLDR_LANGUAGE_QUANTITIES = {
     "it": {"one", "many", "other"},
     "iw": {"one", "two", "other"},
     "ja": {"other"},
+    "ko": {"other"},
     "nl": {"one", "other"},
     "pl": {"one", "few", "many", "other"},
     "pt": {"one", "many", "other"},
