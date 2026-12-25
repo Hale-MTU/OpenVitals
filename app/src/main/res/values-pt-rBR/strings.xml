@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">OpenVitals</string>
     <string name="cd_back">Voltar</string>
     <string name="cd_settings">Configurações</string>
@@ -726,17 +726,17 @@
     <string name="unit_reps">reps</string>
     <string name="unit_pushes">impulsos</string>
     <string name="unit_floors">andares</string>
-    <plurals name="unit_days">
+    <plurals name="unit_days" tools:ignore="ImpliedQuantity">
         <item quantity="one">dia</item>
         <item quantity="many">dias</item>
         <item quantity="other">dias</item>
     </plurals>
-    <plurals name="unit_nights">
+    <plurals name="unit_nights" tools:ignore="ImpliedQuantity">
         <item quantity="one">noite</item>
         <item quantity="many">noites</item>
         <item quantity="other">noites</item>
     </plurals>
-    <plurals name="unit_tests">
+    <plurals name="unit_tests" tools:ignore="ImpliedQuantity">
         <item quantity="one">teste</item>
         <item quantity="many">testes</item>
         <item quantity="other">testes</item>
