@@ -132,7 +132,7 @@ internal fun ExerciseData.trimmedTo(
         route = ExerciseRouteData(route.status, points),
         isOwnEntry = isOwnEntry,
     ).withSampleBackfilledMetrics(kept.heartRate, kept.speed, kept.cadence)
-    // The backfill's own distance runs on through a pause.
+    // Along the route, broken at its gaps too: the backfill's own distance comes from the speed samples.
     val meters = if (points.size > 1) {
         legs.sumOf { leg -> RouteProgress.of(leg)?.metersAt(leg.last().time) ?: 0.0 }
     } else {
