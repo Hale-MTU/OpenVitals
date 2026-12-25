@@ -3094,6 +3094,7 @@
     <string name="activity_recording_plan_setup_summary">%1$s · circa %2$d min</string>
     <string name="activity_recording_plan_setup_rest">riposo %1$d s</string>
     <string name="activity_recording_plan_setup_body">Il telefono conta le ripetizioni quando può; i passi a tempo e i riposi scorrono e avanzano da soli. Fatto, Salta e i pulsanti delle ripetizioni sono sempre disponibili.</string>
+    <string name="activity_recording_plan_setup_timed_body">Ogni passo e ogni riposo scorrono e il successivo parte da solo, con un avviso a ogni cambio. La pausa ferma anche il conto alla rovescia.</string>
     <string name="activity_recording_plan_step_progress">Passo %1$d di %2$d</string>
     <string name="activity_recording_plan_round_progress">Giro %1$d di %2$d</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>

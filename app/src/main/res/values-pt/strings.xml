@@ -3091,6 +3091,7 @@
     <string name="activity_recording_plan_setup_summary">%1$s · cerca de %2$d min</string>
     <string name="activity_recording_plan_setup_rest">descanso %1$d s</string>
     <string name="activity_recording_plan_setup_body">O telemóvel conta as repetições quando consegue; os passos cronometrados e os descansos fazem contagem decrescente e avançam sozinhos. Feito, Saltar e os botões de repetições estão sempre disponíveis.</string>
+    <string name="activity_recording_plan_setup_timed_body">Cada passo e cada descanso fazem contagem decrescente e o seguinte começa sozinho, com um aviso em cada mudança. A pausa também para a contagem.</string>
     <string name="activity_recording_plan_step_progress">Passo %1$d de %2$d</string>
     <string name="activity_recording_plan_round_progress">Volta %1$d de %2$d</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>

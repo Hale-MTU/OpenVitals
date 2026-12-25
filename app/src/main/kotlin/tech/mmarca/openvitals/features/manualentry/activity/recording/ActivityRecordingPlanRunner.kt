@@ -67,15 +67,7 @@ internal fun ActivityPlanStepBanner(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = listOfNotNull(
-                    stringResource(R.string.activity_recording_plan_step_progress, stepNumber, state.planSteps.size),
-                    step?.takeIf { it.rounds > 1 }?.let {
-                        stringResource(R.string.activity_recording_plan_round_progress, it.round, it.rounds)
-                    },
-                    step?.takeIf { it.sets > 1 }?.let {
-                        stringResource(R.string.activity_recording_plan_set_progress, it.setIndex, it.sets)
-                    },
-                ).joinToString(" · "),
+                text = planProgressText(step, stepNumber, state.planSteps.size),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -187,6 +179,15 @@ internal fun ActivityPlanStepBanner(
         }
     }
 }
+
+/** "Step 4 of 12 · Set 2 of 3" */
+@Composable
+internal fun planProgressText(step: ActivityPlanRunStep?, stepNumber: Int, stepCount: Int): String =
+    listOfNotNull(
+        stringResource(R.string.activity_recording_plan_step_progress, stepNumber, stepCount),
+        step?.takeIf { it.rounds > 1 }?.let { stringResource(R.string.activity_recording_plan_round_progress, it.round, it.rounds) },
+        step?.takeIf { it.sets > 1 }?.let { stringResource(R.string.activity_recording_plan_set_progress, it.setIndex, it.sets) },
+    ).joinToString(" · ")
 
 /** "Push-ups · 10 reps" / "Plank · 45 s" / "Squat · 12 reps · 50 kg". */
 @Composable

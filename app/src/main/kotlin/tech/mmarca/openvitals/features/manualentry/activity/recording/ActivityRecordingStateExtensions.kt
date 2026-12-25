@@ -133,12 +133,12 @@ fun ActivityRecordingState.restRemainingDuration(now: Instant = Instant.now()): 
     return Duration.ofMillis(Duration.between(now, restEnd).toMillis().coerceAtLeast(0L))
 }
 
-/** Whether this recording walks through a plan. */
+/** Whether this recording walks through a plan set by set. A GPS or timed one runs its plan on the clock ([timedPlan]). */
 val ActivityRecordingState.isPlanRun: Boolean
-    get() = planSteps.isNotEmpty()
+    get() = planSteps.isNotEmpty() && recordingKind == ActivityRecordingKind.REPETITION
 
 val ActivityRecordingState.currentPlanStep: ActivityPlanRunStep?
-    get() = planSteps.getOrNull(planStepIndex)
+    get() = if (isPlanRun) planSteps.getOrNull(planStepIndex) else null
 
 val ActivityRecordingState.nextPlanStep: ActivityPlanRunStep?
     get() = planSteps.getOrNull(planStepIndex + 1)

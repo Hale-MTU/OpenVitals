@@ -72,6 +72,10 @@ internal fun buildWriteRequest(
     if (lastSampleTime != null && !lastSampleTime.isBefore(end)) {
         end = lastSampleTime.plusSeconds(1)
     }
+    // Likewise to the end of a timed plan's last step, up to the minute a new entry's form loses.
+    state.recordedSegments.lastOrNull()?.endTime
+        ?.takeIf { state.isRecordingDraft && !state.editEntryLoaded && it.isAfter(end) && it.isBefore(end.plusSeconds(60)) }
+        ?.let { end = it }
     // The start is the user's and is not stretched. A sample before it is dropped
     // rather than clamped onto it. Only that sample: one early reading used to cost
     // the whole series, for example after the user moved the start past the warm-up.
@@ -126,7 +130,7 @@ internal fun buildWriteRequest(
     } else {
         emptyList()
     }
-    val laps = if (exerciseSegments.isEmpty() && state.selectedActivityType.supportsGpsRoute) {
+    val laps = if ((exerciseSegments.isEmpty() || state.recordedSegments.isNotEmpty()) && state.selectedActivityType.supportsGpsRoute) {
         state.recordedLaps.insideLapActivityRange(start, end)
     } else {
         emptyList()
@@ -307,7 +311,7 @@ internal fun buildActivityExerciseSegments(
     if (recovery != null) return recovery
 
     val type = state.selectedActivityType
-    if (type.repetitionUnit != ActivityRepetitionUnit.REPETITIONS) return emptyList()
+    if (type.repetitionUnit != ActivityRepetitionUnit.REPETITIONS) return state.recordedSegments.fittedTo(type.exerciseType, start, end)
     val segmentType = type.segmentType ?: return null
     return when (state.repetitionMode) {
         ActivityRepetitionEntryMode.TOTAL -> {

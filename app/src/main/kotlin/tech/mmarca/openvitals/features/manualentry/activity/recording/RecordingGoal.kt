@@ -126,14 +126,15 @@ internal fun ActivityRecordingState.intervalClock(now: Instant): Duration {
 
 /** Percent of [goal] done, 0 to 100, for the screen; null without a goal or a reading. */
 internal fun ActivityRecordingState.goalPercent(now: Instant): Int? =
-    RecordingGoal.fromId(goal)?.progress(this, now)?.let { (it * 100).toInt().coerceIn(0, 100) }
+    activeGoal?.progress(this, now)?.let { (it * 100).toInt().coerceIn(0, 100) }
 
 /**
  * The goal as a note for the saved workout, in the words the watch writes: "Goal 30 min, reached". A zone goal
- * has no verdict ("Goal stay in zone 2"): the detail screen reads its time in the zone. Null without a goal.
+ * has no verdict ("Goal stay in zone 2"): the detail screen reads its time in the zone. Null without a goal, and
+ * for a plan, which the workout links to.
  */
 internal fun ActivityRecordingState.goalNote(end: Instant): String? {
-    val what = when (val goal = RecordingGoal.fromId(goal)) {
+    val what = when (val goal = activeGoal) {
         is RecordingGoal.Time -> "${goal.seconds / 60} min"
         is RecordingGoal.Distance -> "${goal.metres / 1000} km"
         is RecordingGoal.Calories -> "${goal.kcal} kcal"
@@ -141,7 +142,7 @@ internal fun ActivityRecordingState.goalNote(end: Instant): String? {
         is PaceRange -> return "Goal pace range ${goal.rangeLabel()}"
         is RecordingGoal.Pace -> "${goal.metres / 1000} km in ${goal.seconds / 60} min"
         is RecordingGoal.Interval -> "${goal.rounds} x ${goal.workSeconds} s hard, ${goal.restSeconds} s easy"
-        null -> return null
+        is TimedPlan, null -> return null
     }
     return "Goal $what, ${if (goalReached(end)) "reached" else "not reached"}"
 }
@@ -152,4 +153,4 @@ internal fun notesWithGoal(notes: String, goalNote: String?): String =
 
 /** True once the goal was met: when it was ([ActivityRecordingState.goalReachedAt]) or is now. */
 internal fun ActivityRecordingState.goalReached(now: Instant): Boolean =
-    goalReachedAt != null || RecordingGoal.fromId(goal)?.isMet(this, now) == true
+    goalReachedAt != null || activeGoal?.isMet(this, now) == true

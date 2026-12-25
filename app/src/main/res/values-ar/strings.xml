@@ -508,6 +508,7 @@
     <string name="recording_long_stop_title">إنهاء بعد توقف طويل</string>
     <string name="recording_long_stop_body">ينهي التمرين المتوقف مؤقتًا تلقائيًا في المكان الذي توقفت فيه، بمجرد أن يُظهر GPS أنك ما زلت هناك بعد هذه المدة. تراجعه قبل حفظه.</string>
     <string name="recording_long_stop_finished">انتهى تمرينك بعد توقف طويل. اضغط لمراجعته وحفظه.</string>
+    <string name="activity_recording_plan_setup_timed_body">لكل خطوة وكل راحة عد تنازلي، وتبدأ التالية تلقائيًا مع تنبيه عند كل تغيير. الإيقاف المؤقت يوقف العد أيضًا.</string>
     <string name="activity_entry_recording_motion_paused">تم الإيقاف مؤقتًا تلقائيًا</string>
     <string name="activity_entry_recording_stay_paused">إبقاء التسجيل متوقفًا مؤقتًا</string>
     <string name="workout_plan_keep_last_rest_title">الاحتفاظ بالراحة الأخيرة</string>

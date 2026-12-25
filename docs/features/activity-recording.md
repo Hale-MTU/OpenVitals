@@ -126,7 +126,7 @@ With a heart rate streaming from OpenWatch, a timed recording can run as a guide
 
 Each phase change is announced with a bell, a spoken cue, and a vibration. The cues are part of the protocol, so they are not optional.
 
-The moment the effort stopped is saved to Health Connect as a rest segment running to the end of the session, which is how the measurement is found again later. That mark is not kept in the crash-recovery draft: the heart-rate samples exist only in memory, so a recording restored after a crash comes back as an ordinary one rather than claiming a measurement with no data behind it.
+The moment the effort stopped is saved to Health Connect as a rest segment running to the end of the session, which is how the measurement is found again later. Only a workout with no other segments than rests and pauses counts as a test, so a guided plan or a set-based workout that ends in a long rest is not one. That mark is not kept in the crash-recovery draft: the heart-rate samples exist only in memory, so a recording restored after a crash comes back as an ordinary one rather than claiming a measurement with no data behind it.
 
 ## Elevation Noise Filtering
 
@@ -146,7 +146,11 @@ Recording starts from the activity **start hub** (`ActivityStartHub`, the first 
 
 ## Guided Plan Run
 
-A repetition recording can carry a workout plan (`ActivityRecordingState.planSteps` / `planStepIndex`, built by `WorkoutPlanStepMapping.toPlanRunSteps`). Each step is an exercise with a reps or seconds goal and a rest after it; rep steps complete when the count reaches the goal (sensor or ±), timed steps on a deadline job, rests through the existing rest timer with the step's own rest seconds. The last step has a rest only when the plan keeps it: the cursor is then past the last step while the recording rests, and the plan is complete (`isPlanComplete`) once that rest is over. Sensors are re-registered per step for the exercise being counted, and steps nothing can sense are manual. The notification carries the step and a Done / Skip rest action. Entry: `Screen.ActivityEntry.createRoute(mode = record, planId = …)`. See [Activity and training plans](activity-training-plans.md).
+A repetition recording can carry a workout plan (`ActivityRecordingState.planSteps` / `planStepIndex`, built by `WorkoutPlanStepMapping.toPlanRunSteps`). Each step is an exercise with a reps or seconds goal and a rest after it; rep steps complete when the count reaches the goal (sensor or ±), timed steps on a deadline job, rests through the existing rest timer with the step's own rest seconds. The last step has a rest only when the plan keeps it: the cursor is then past the last step while the recording rests, and the plan is complete (`isPlanComplete`) once that rest is over. Sensors are re-registered per step for the exercise being counted, and steps nothing can sense are manual. The notification carries the step and a Done / Skip rest action. Entry: `Screen.ActivityEntry.createRoute(mode = record, planId = …)`.
+
+A plan of timed steps for an activity without sets (running, walking, cycling, HIIT, yoga and the like; `timedActivityType`) runs over that activity's ordinary recording instead: with GPS or without it, route, distance, pace and heart rate as usual. `TimedPlan` lays the same `planSteps` one after the other on the clock an Intervals goal uses, elapsed time less the user's own pauses, so there is no cursor to keep and no Done, Skip or Back; auto-pause stays off, as it does for intervals. The step, the time left in it and the next one show above the recording. `RecordingGoalCoach` watches the clock once a second and gives the guided run's cues at each change. The saved workout has a segment for each step and rest as it ran and for each pause, beside its laps, and an edit keeps them (`recordedSegments`). A step whose exercise Health Connect does not take in that activity, such as squats in a run, is saved as "other workout".
+
+See [Activity and training plans](activity-training-plans.md).
 
 ## Recording on the watch (OpenLink `RECORD`)
 

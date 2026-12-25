@@ -3136,6 +3136,7 @@
     <string name="activity_recording_plan_setup_summary">%1$s · asi %2$d min</string>
     <string name="activity_recording_plan_setup_rest">odpočinek %1$d s</string>
     <string name="activity_recording_plan_setup_body">Opakování počítá telefon tam, kde to umí; časované kroky a odpočinky odpočítávají a pokračují samy. Hotovo, Přeskočit a tlačítka opakování jsou vždy k dispozici.</string>
+    <string name="activity_recording_plan_setup_timed_body">Každý krok i odpočinek se odpočítává a další začne sám, se signálem při každé změně. Pozastavení zastaví i odpočet.</string>
     <string name="activity_recording_plan_step_progress">Krok %1$d z %2$d</string>
     <string name="activity_recording_plan_round_progress">Kolo %1$d z %2$d</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>

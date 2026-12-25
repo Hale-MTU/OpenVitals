@@ -187,6 +187,7 @@
     <string name="activity_recording_plan_setup_summary">%1$s · about %2$d min</string>
     <string name="activity_recording_plan_setup_rest">rest %1$d s</string>
     <string name="activity_recording_plan_setup_body">Reps are counted by the phone where it can; timed steps and rests count down and move on by themselves. Done, Skip and the rep buttons are always there.</string>
+    <string name="activity_recording_plan_setup_timed_body">Each step and rest counts down and the next one starts by itself, with a cue at every change. A pause stops the countdown too.</string>
     <string name="activity_recording_plan_step_progress">Step %1$d of %2$d</string>
     <string name="activity_recording_plan_round_progress">Round %1$d of %2$d</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>

@@ -37,7 +37,7 @@ import tech.mmarca.openvitals.data.repository.contract.loadObservedMaxHeartRate
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
 import tech.mmarca.healthcalculations.insights.HeartRateRecoveryReading
 import tech.mmarca.healthcalculations.insights.calculateHeartRateRecovery
-import tech.mmarca.healthcalculations.insights.heartRateRecoveryWindowFor
+import tech.mmarca.openvitals.domain.model.recoveryTestWindowFor
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 
@@ -212,7 +212,7 @@ class HeartRateRecoveryViewModel @Inject constructor(
             .filter { workout ->
                 Duration.between(workout.startTime, workout.endTime) >=
                     minimumHeartRateRecoverySessionDuration &&
-                    heartRateRecoveryWindowFor(workout) != null
+                    recoveryTestWindowFor(workout) != null
             }
             .sortedByDescending { it.startTime }
 
@@ -255,7 +255,7 @@ class HeartRateRecoveryViewModel @Inject constructor(
         observedMaxHeartRateBpm: Int?,
         restingHeartRateBpm: Int?,
     ): HeartRateRecoverySessionReading {
-        val window = heartRateRecoveryWindowFor(workout)
+        val window = recoveryTestWindowFor(workout)
 
         // A failed or empty read is the ordinary answer for a watch that stopped recording.
         val samples = if (window == null) {

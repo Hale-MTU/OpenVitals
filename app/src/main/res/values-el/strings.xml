@@ -182,6 +182,7 @@
     <string name="activity_recording_plan_setup_summary">%1$s · περίπου %2$d λεπτά</string>
     <string name="activity_recording_plan_setup_rest">Ανάπαυση %1$d s</string>
     <string name="activity_recording_plan_setup_body">Οι επαναλήψεις μετρώνται από το τηλέφωνο όπου αυτό είναι εφικτό. Τα χρονομετρημένα βήματα και οι περίοδοι ανάπαυσης μετρούν αντίστροφα και προχωρούν αυτόματα. Τα κουμπιά Ολοκλήρωση, Παράλειψη και τα κουμπιά επαναλήψεων είναι πάντα διαθέσιμα.</string>
+    <string name="activity_recording_plan_setup_timed_body">Κάθε βήμα και κάθε ανάπαυση μετρά αντίστροφα και το επόμενο ξεκινά αυτόματα, με ειδοποίηση σε κάθε αλλαγή. Η παύση σταματά και την αντίστροφη μέτρηση.</string>
     <string name="activity_recording_plan_step_progress">Βήμα %1$d από %2$d</string>
     <string name="activity_recording_plan_round_progress">Γύρος %1$d από %2$d</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>

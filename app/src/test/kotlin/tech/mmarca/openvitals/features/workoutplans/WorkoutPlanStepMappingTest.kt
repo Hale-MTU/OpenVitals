@@ -247,14 +247,60 @@ class WorkoutPlanStepMappingTest {
     }
 
     @Test
-    fun `a plan whose type is not set-based is not guided-runnable`() {
+    fun `a plan of timed steps runs guided as its own activity`() {
+        fun timed(segmentType: Int) = active(segmentType, PlannedExerciseCompletion.DurationSeconds(25))
+        val run = plan.copy(
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+            blocks = listOf(
+                PlannedExerciseBlockData(
+                    repetitions = 20,
+                    description = null,
+                    steps = listOf(
+                        timed(ExerciseSegment.EXERCISE_SEGMENT_TYPE_RUNNING),
+                        timed(ExerciseSegment.EXERCISE_SEGMENT_TYPE_WALKING),
+                    ),
+                ),
+            ),
+        )
+        assertTrue(run.isGuidedRunnable())
+        assertEquals(ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, run.guidedActivityType()?.exerciseType)
+
+        // Its exercises differ, and it is still a HIIT session, not strength sets.
+        val hiit = run.copy(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING)
+        assertEquals(hiit.exerciseType, hiit.guidedActivityType()?.exerciseType)
+
+        // A type with sets keeps the run that goes set by set.
+        val strength = run.copy(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING)
+        assertNull(strength.timedActivityType())
+        assertNull(run.copy(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL).timedActivityType())
+        assertTrue(strength.isGuidedRunnable())
+    }
+
+    @Test
+    fun `a rest that ends a block and one that begins the next are one long rest`() {
+        val squats = listOf(weightedSquat, restPlanStep(30))
+        val twoBlocks = plan.copy(
+            blocks = listOf(
+                PlannedExerciseBlockData(2, null, squats),
+                PlannedExerciseBlockData(1, null, listOf(restPlanStep(60)) + squats),
+            ),
+        )
+        assertEquals(listOf(30L, 90L, 0L), twoBlocks.toPlanRunSteps().map { it.restSeconds })
+        assertEquals(listOf("30", "90", "30"), twoBlocks.toRepetitionSetInputs(ownSegmentType = null).map { it.restMinutesText })
+    }
+
+    @Test
+    fun `a run with a step that is not timed is not guided-runnable`() {
         val run = plan.copy(
             exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
             blocks = listOf(
                 PlannedExerciseBlockData(
                     repetitions = 1,
                     description = null,
-                    steps = listOf(active(ExerciseSegment.EXERCISE_SEGMENT_TYPE_RUNNING, PlannedExerciseCompletion.DurationSeconds(600))),
+                    steps = listOf(
+                        active(ExerciseSegment.EXERCISE_SEGMENT_TYPE_RUNNING, PlannedExerciseCompletion.DurationSeconds(600)),
+                        active(ExerciseSegment.EXERCISE_SEGMENT_TYPE_RUNNING, PlannedExerciseCompletion.DistanceMeters(1_000.0)),
+                    ),
                 ),
             ),
         )

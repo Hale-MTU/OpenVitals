@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.manualentry.activity
 
+import tech.mmarca.openvitals.domain.model.ActivityExerciseSegmentWrite
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
@@ -852,7 +853,7 @@ class ActivityEntryViewModelTest {
                             exerciseType = ExerciseSegment.EXERCISE_SEGMENT_TYPE_RUNNING,
                             exercisePhase = androidx.health.connect.client.records.PlannedExerciseStep.EXERCISE_PHASE_ACTIVE,
                             description = null,
-                            completion = PlannedExerciseCompletion.DurationSeconds(600),
+                            completion = PlannedExerciseCompletion.DistanceMeters(5_000.0),
                         ),
                     ),
                 ),
@@ -873,6 +874,62 @@ class ActivityEntryViewModelTest {
         assertEquals(ActivityEntryMode.MANUAL, vm.uiState.value.mode)
         assertNull(vm.uiState.value.guidedPlan)
         assertEquals("run-plan", vm.uiState.value.linkedPlan?.id)
+    }
+
+    @Test fun `a plan of timed steps starts as its activity, with the plan`() = runTest {
+        val runPlan = plannedPullUpPlan().copy(
+            id = "run-plan",
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+            blocks = plannedPullUpPlan().blocks.map { block ->
+                block.copy(steps = block.steps.map { it.copy(completion = PlannedExerciseCompletion.DurationSeconds(25)) })
+            },
+        )
+        val recorder = recorderMock()
+        every { recorder.startRecording(any(), any(), any(), any(), any()) } returns true
+        val start = Instant.parse("2026-05-27T09:45:00Z")
+        val vm = ActivityEntryViewModel(
+            repository = activityRepo(canWrite = true, plannedWorkouts = listOf(runPlan)),
+            activityRecorder = recorder,
+            recordingDraftStore = ActivityRecordingDraftStore(),
+            recordingPreferences = activityPrefs(),
+            clock = Clock.fixed(start, ZoneId.of("UTC")),
+        )
+        advanceUntilIdle()
+
+        vm.prepareGuidedPlan("run-plan")
+        advanceUntilIdle()
+        assertEquals(true, vm.uiState.value.guidedPlan?.isTimed)
+        assertEquals(ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, vm.uiState.value.selectedActivityType.exerciseType)
+
+        vm.startGpsRecording(withoutGps = true)
+        verify(exactly = 1) {
+            recorder.startRecording(match { it.supportsGpsRoute }, null, 0L, true, match { it.id == "run-plan" })
+        }
+
+        val steps = listOf(
+            ActivityExerciseSegmentWrite(start, start.plusSeconds(25), ExerciseSegment.EXERCISE_SEGMENT_TYPE_RUNNING),
+        )
+        every { recorder.finishRecording() } returns ActivityRecordingSnapshot(
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+            recordingKind = ActivityRecordingKind.GPS_ROUTE,
+            startTime = start,
+            endTime = start.plusSeconds(60),
+            points = listOf(
+                ExerciseRoutePoint(start, 0.0, 0.0, null, null, null),
+                ExerciseRoutePoint(start.plusSeconds(50), 0.001, 0.0, null, null, null),
+            ),
+            pauseIntervals = emptyList(),
+            distanceMeters = 0.0,
+            elevationGainedMeters = 0.0,
+            planId = "run-plan",
+            planTitle = "Sprints",
+            planSegments = steps,
+        )
+        vm.finishGpsRecording(ActivityEntryUnits(distance = UnitSystem.METRIC, elevation = UnitSystem.METRIC))
+        val review = vm.uiState.value
+        assertEquals(steps, review.recordedSegments)
+        assertEquals("run-plan", review.linkedPlan?.id)
+        assertNull(review.guidedPlan)
     }
 
     @Test fun `a finished plan run lands in the form with its exercises and the plan linked`() = runTest {

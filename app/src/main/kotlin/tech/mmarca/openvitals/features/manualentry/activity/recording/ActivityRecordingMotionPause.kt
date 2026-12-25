@@ -18,10 +18,11 @@ internal fun supportsRecordingMotionPause(exerciseType: Int?): Boolean = when (e
 internal val ActivityRecordingState.isMotionPaused: Boolean
     get() = motionPauseEnabled && status == ActivityRecordingStatus.PAUSED && pauseReason == ActivityRecordingPauseReason.MOTION
 
-/** An interval goal never pauses by itself: its easy parts run on while the runner stands. */
+/** An interval goal or a timed plan never pauses by itself: its easy parts run on while the runner stands. */
 internal val ActivityRecordingState.canObserveRecordingMotion: Boolean
     get() = motionPauseEnabled && recordingKind == ActivityRecordingKind.GPS_ROUTE &&
-        supportsRecordingMotionPause(exerciseType) && RecordingGoal.fromId(goal) !is RecordingGoal.Interval &&
+        supportsRecordingMotionPause(exerciseType) &&
+        activeGoal.let { it !is RecordingGoal.Interval && it !is TimedPlan } &&
         (status == ActivityRecordingStatus.RECORDING || isMotionPaused)
 
 internal sealed interface RecordingMotionTransition {

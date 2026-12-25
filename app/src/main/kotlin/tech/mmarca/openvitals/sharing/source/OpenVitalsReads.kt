@@ -33,7 +33,7 @@ import tech.mmarca.openvitals.data.repository.contract.PillIntakeRepository
 import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
 import tech.mmarca.healthcalculations.insights.buildActivitySplits
 import tech.mmarca.healthcalculations.insights.calculateHeartRateRecovery
-import tech.mmarca.healthcalculations.insights.heartRateRecoveryWindowFor
+import tech.mmarca.openvitals.domain.model.recoveryTestWindowFor
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.ExerciseRouteStatus
 import tech.mmarca.healthcalculations.model.movingDurationMs
@@ -258,7 +258,7 @@ internal class OpenVitalsReads @Inject constructor(
     /** As the workout screen measures it: the profile's resting and maximum, and the year's observed maximum. */
     private suspend fun recoveryDrop(workout: ExerciseData, granted: Set<String>): Double? {
         if (readPermission(HeartRateRecord::class) !in granted) return null
-        val window = heartRateRecoveryWindowFor(workout) ?: return null
+        val window = recoveryTestWindowFor(workout) ?: return null
         val profile = bodyProfilePreferences.bodyProfile()
         return calculateHeartRateRecovery(
             recoveryStart = window.recoveryStart,

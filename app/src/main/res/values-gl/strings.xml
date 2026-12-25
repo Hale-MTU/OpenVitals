@@ -151,6 +151,7 @@
     <string name="activity_recording_plan_setup_summary">%1$s · uns %2$d min</string>
     <string name="activity_recording_plan_setup_rest">descanso %1$d s</string>
     <string name="activity_recording_plan_setup_body">O teléfono conta as repeticións cando pode; os pasos con tempo e os descansos fan conta atrás e avanzan sós. Feito, Saltar e os botóns de repeticións están sempre dispoñibles.</string>
+    <string name="activity_recording_plan_setup_timed_body">Cada paso e cada descanso fan conta atrás e o seguinte comeza só, cun aviso en cada cambio. A pausa tamén detén a conta atrás.</string>
     <string name="activity_recording_plan_step_progress">Paso %1$d de %2$d</string>
     <string name="activity_recording_plan_round_progress">Rolda %1$d de %2$d</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>

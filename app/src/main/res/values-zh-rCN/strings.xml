@@ -3051,6 +3051,7 @@
     <string name="activity_recording_plan_setup_summary">%1$s · 约 %2$d 分钟</string>
     <string name="activity_recording_plan_setup_rest">休息 %1$d 秒</string>
     <string name="activity_recording_plan_setup_body">手机会尽可能自动计数；计时步骤和休息会倒计时并自动进入下一步。“完成”“跳过”和计数按钮始终可用。</string>
+    <string name="activity_recording_plan_setup_timed_body">每个步骤和休息都会倒计时，下一项自动开始，每次切换都有提示。暂停时倒计时也会停止。</string>
     <string name="activity_recording_plan_step_progress">第 %1$d 步，共 %2$d 步</string>
     <string name="activity_recording_plan_round_progress">第 %1$d 轮，共 %2$d 轮</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>

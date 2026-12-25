@@ -153,6 +153,7 @@
     <string name="activity_recording_plan_setup_summary">%1$s · około %2$d min</string>
     <string name="activity_recording_plan_setup_rest">odpocznij %1$d s</string>
     <string name="activity_recording_plan_setup_body">Liczba powtórzeń jest zliczana przez telefon, o ile to możliwe; licznik kroków i przerw odlicza czas i przechodzi do kolejnego etapu automatycznie. Przyciski „Gotowe”, „Pomiń” oraz przyciski powtórzeń są zawsze widoczne.</string>
+    <string name="activity_recording_plan_setup_timed_body">Każdy etap i każda przerwa są odliczane, a następny zaczyna się sam, z sygnałem przy każdej zmianie. Pauza zatrzymuje też odliczanie.</string>
     <string name="activity_recording_plan_step_progress">Krok %1$d z %2$d</string>
     <string name="activity_recording_plan_round_progress">Runda %1$d z %2$d</string>
     <string name="activity_recording_plan_reps_progress">%1$s / %2$s</string>
