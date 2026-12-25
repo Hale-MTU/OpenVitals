@@ -8,6 +8,7 @@ Co můžete dělat
 * Procházejte každou metriku po dnech, týdnech, měsících nebo letech, s trendy, cíli a vaší základní hodnotou
 * Zjistěte svou denní připravenost, tělesnou energii, připravenost k tréninku, stres, stav HRV, kardio zátěž a skóre spánku, vždy se srozumitelným vysvětlením, jak se počítají
 * Zapisujte nápoje, jídlo, tréninky, všímavost, hmotnost, tělesný tuk, krevní tlak, okysličení krve, teplotu a další údaje přímo do Health Connect
+* Měřte tepovou frekvenci a okysličení krve vlastním senzorem telefonu. Jediným podporovaným telefonem je Infinix Note 60 Pro
 * Hlídejte si kofein: aktivní množství, denní limit a předpověď k času usínání
 * Zaznamenávejte tréninky s GPS, živými statistikami, offline mapami a senzory srdečního tepu, kadence a výkonu přes Bluetooth
 * Importujte exporty Apple Health a soubory GPX, KML, KMZ, TCX, FIT a CSV

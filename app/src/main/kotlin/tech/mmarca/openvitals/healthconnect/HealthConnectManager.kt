@@ -16,6 +16,7 @@ import tech.mmarca.healthcalculations.model.DailyBloodPressurePoint
 import tech.mmarca.healthcalculations.model.DailyVitalPoint
 import tech.mmarca.openvitals.domain.model.BodyFatEntry
 import tech.mmarca.openvitals.domain.model.BodyMeasurementType
+import tech.mmarca.openvitals.domain.model.PhoneSensorMeasurement
 import tech.mmarca.openvitals.domain.model.BodyMeasurementWriteRequest
 import tech.mmarca.openvitals.domain.model.BodyMeasurementEntry
 import tech.mmarca.openvitals.domain.model.BodyWaterMassEntry
@@ -716,6 +717,9 @@ class HealthConnectManager @Inject constructor(
 
     suspend fun writeVitalsMeasurementEntry(request: VitalsMeasurementWriteRequest): String =
         withSyncEnabled { vitalsReader.writeVitalsMeasurementEntry(request) }
+
+    suspend fun writePhoneSensorMeasurement(measurement: PhoneSensorMeasurement) =
+        withSyncEnabled { vitalsReader.writePhoneSensorMeasurement(measurement) }
 
     suspend fun readVitalsMeasurementEntry(type: VitalsMeasurementType, id: String): VitalsMeasurementEntry? =
         vitalsReader.readVitalsMeasurementEntry(type, id)

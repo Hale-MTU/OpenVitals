@@ -6,6 +6,7 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.BloodGlucoseRecord
 import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.BodyTemperatureRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.RespiratoryRateRecord
@@ -16,6 +17,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
+import io.mockk.slot
 import io.mockk.unmockkStatic
 import java.time.Instant
 import java.time.LocalDate
@@ -36,6 +38,7 @@ import tech.mmarca.openvitals.data.sync.HistoryLookbackDays
 import tech.mmarca.healthcalculations.model.DailyBloodPressurePoint
 import tech.mmarca.healthcalculations.model.DailyVitalPoint
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
+import tech.mmarca.openvitals.domain.model.PhoneSensorMeasurement
 import tech.mmarca.healthcalculations.model.SkinTemperatureDeltaSample
 import tech.mmarca.healthcalculations.model.SkinTemperatureEntry
 import tech.mmarca.healthcalculations.model.SpO2Entry
@@ -290,6 +293,28 @@ class VitalsRepositoryTest {
     )
 
     private fun Instant.localDate(): LocalDate = atZone(ZoneId.systemDefault()).toLocalDate()
+
+    @Test fun `a phone sensor measurement is saved without its HRV when HRV may not be written`() = runTest {
+        val measurement = PhoneSensorMeasurement(Instant.EPOCH, heartRateBpm = 64, spo2Percent = 98, hrvMillis = 38)
+        val heartRate = HealthPermission.getWritePermission(HeartRateRecord::class)
+        val hrv = HealthPermission.getWritePermission(HeartRateVariabilityRmssdRecord::class)
+        suspend fun saved(granted: Set<String>): PhoneSensorMeasurement {
+            val hc = writeHc(granted)
+            val written = slot<PhoneSensorMeasurement>()
+            coEvery { hc.writePhoneSensorMeasurement(capture(written)) } returns Unit
+            val repository = VitalsRepositoryImpl(hc)
+            assertTrue(repository.hasPhoneSensorWritePermission())
+            repository.writePhoneSensorMeasurement(measurement)
+            return written.captured
+        }
+
+        assertEquals(measurement.copy(hrvMillis = null), saved(allVitalsWritePermissions + heartRate))
+        assertEquals(measurement, saved(allVitalsWritePermissions + heartRate + hrv))
+
+        val refused = VitalsRepositoryImpl(writeHc(allVitalsWritePermissions + hrv))
+        assertFalse(refused.hasPhoneSensorWritePermission())
+        assertTrue(runCatching { refused.writePhoneSensorMeasurement(measurement) }.exceptionOrNull() is SecurityException)
+    }
 
     @Test fun `a reading with a pulse needs heart rate write access, a reading alone does not`() = runTest {
         val withoutHeartRate = VitalsRepositoryImpl(writeHc())

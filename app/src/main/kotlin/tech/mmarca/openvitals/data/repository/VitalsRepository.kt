@@ -21,6 +21,7 @@ import tech.mmarca.healthcalculations.model.BloodGlucoseEntry
 import tech.mmarca.healthcalculations.model.BloodPressureEntry
 import tech.mmarca.healthcalculations.model.BodyTempEntry
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
+import tech.mmarca.openvitals.domain.model.PhoneSensorMeasurement
 import tech.mmarca.healthcalculations.model.RespiratoryRateEntry
 import tech.mmarca.healthcalculations.model.SkinTemperatureEntry
 import tech.mmarca.healthcalculations.model.SpO2Entry
@@ -69,6 +70,9 @@ class VitalsRepositoryImpl @Inject constructor(
         setOf(HealthPermission.getWritePermission(type.recordType))
 
     override val bpPulseWritePermissions: Set<String> get() = setOf(writeHeartRatePermission)
+
+    override val phoneSensorWritePermissions: Set<String>
+        get() = setOf(writeHeartRatePermission) + vitalsWritePermissions(VitalsMeasurementType.SPO2)
 
     /** The type's write permissions, plus heart rate when the request carries a pulse. */
     private fun writePermissionsFor(request: VitalsMeasurementWriteRequest): Set<String> =
@@ -501,6 +505,22 @@ class VitalsRepositoryImpl @Inject constructor(
             throw SecurityException("Missing Health Connect write permission for ${request.type}")
         }
         return hc.writeVitalsMeasurementEntry(request)
+    }
+
+    override suspend fun hasPhoneSensorWritePermission(): Boolean {
+        val granted = grantedPermissionsIfAvailable()
+        return phoneSensorWritePermissions.all { permission -> permission in granted }
+    }
+
+    override suspend fun writePhoneSensorMeasurement(measurement: PhoneSensorMeasurement) {
+        val granted = grantedPermissionsIfAvailable()
+        val missingPermissions = phoneSensorWritePermissions - granted
+        if (missingPermissions.isNotEmpty()) {
+            Log.w(TAG, "Skipping writePhoneSensorMeasurement missingCount=${missingPermissions.size}")
+            throw SecurityException("Missing Health Connect write permission for a phone sensor measurement")
+        }
+        val mayWriteHrv = granted.containsAll(vitalsWritePermissions(VitalsMeasurementType.HRV))
+        hc.writePhoneSensorMeasurement(if (mayWriteHrv) measurement else measurement.copy(hrvMillis = null))
     }
 
     override suspend fun loadVitalsMeasurementEntry(type: VitalsMeasurementType, id: String): VitalsMeasurementEntry? {

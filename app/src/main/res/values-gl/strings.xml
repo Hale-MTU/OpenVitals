@@ -4556,4 +4556,22 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="workout_bulk_export_all">Todo o historial de adestramentos dispoñible</string>
     <string name="workout_bulk_export_zip">Gardar os GPX nun ZIP</string>
     <string name="workout_bulk_export_result">Gardados: %1$d · Omitidos: %2$d · Fallidos: %3$d</string>
+    <string name="phone_sensor_measure_title">Medir co sensor do teléfono</string>
+    <string name="phone_sensor_measure_card_body">Frecuencia cardíaca e osíxeno en sangue desde o sensor da parte traseira do teléfono</string>
+    <string name="phone_sensor_instructions">Cubre por completo e con suavidade o sensor da parte traseira do teléfono coa xema do dedo e non te movas ata que remate a medición.</string>
+    <string name="phone_sensor_unavailable">Este teléfono non ten sensor de frecuencia cardíaca nin de osíxeno en sangue.</string>
+    <string name="phone_sensor_permission_needed">Para gardar unha medición, OpenVitals necesita permiso de escritura en Health Connect para a frecuencia cardíaca e o osíxeno en sangue.</string>
+    <string name="phone_sensor_start">Comezar a medir</string>
+    <string name="phone_sensor_stop">Deter</string>
+    <string name="phone_sensor_measure_again">Medir de novo</string>
+    <string name="phone_sensor_status_waiting">Agardando polo teu dedo no sensor…</string>
+    <string name="phone_sensor_status_measuring">Medindo. Non te movas.</string>
+    <string name="phone_sensor_status_complete">Medición completada</string>
+    <string name="phone_sensor_status_no_reading">Sen lectura. Cubre o sensor por completo coa xema do dedo, non te movas e téntao de novo.</string>
+    <string name="phone_sensor_save">Gardar en Health Connect</string>
+    <string name="phone_sensor_saved">Gardado en Health Connect</string>
+    <string name="phone_sensor_save_failed">Non se puido gardar a medición: %1$s</string>
+    <string name="phone_sensor_value_bpm">%1$d ppm</string>
+    <string name="phone_sensor_value_percent">%1$d %%</string>
+    <string name="phone_sensor_value_ms">%1$d ms</string>
 </resources>

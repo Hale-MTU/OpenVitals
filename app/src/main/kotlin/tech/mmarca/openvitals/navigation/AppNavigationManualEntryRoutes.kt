@@ -28,6 +28,8 @@ import tech.mmarca.openvitals.features.manualentry.mindfulness.MindfulnessEntryS
 import tech.mmarca.openvitals.features.manualentry.mindfulness.MindfulnessEntryViewModel
 import tech.mmarca.openvitals.features.manualentry.nutrition.NutritionEntryScreen
 import tech.mmarca.openvitals.features.manualentry.nutrition.NutritionEntryViewModel
+import tech.mmarca.openvitals.features.manualentry.phonesensor.PhoneSensorMeasureScreen
+import tech.mmarca.openvitals.features.manualentry.phonesensor.PhoneSensorMeasureViewModel
 import tech.mmarca.openvitals.features.manualentry.sleep.SleepEntryScreen
 import tech.mmarca.openvitals.features.manualentry.sleep.SleepEntryViewModel
 import tech.mmarca.openvitals.features.manualentry.vitals.VitalsMeasurementEntryScreen
@@ -83,6 +85,9 @@ internal fun NavGraphBuilder.manualEntryRoutes(
                 },
                 onOpenVitalsMeasurementEntry = { type ->
                     navController.navigate(Screen.VitalsMeasurementEntry.createRoute(type.name))
+                },
+                onOpenPhoneSensorMeasure = {
+                    navController.navigate(Screen.PhoneSensorMeasure.route)
                 },
                 onOpenCycleEntry = {
                     navController.navigate(Screen.CycleEntryChooser.route)
@@ -397,6 +402,13 @@ internal fun NavGraphBuilder.manualEntryRoutes(
             viewModel = vitalsMeasurementViewModel,
             unitFormatter = unitFormatter,
             onEntrySaved = onEntrySavedAndPopBack,
+        )
+    }
+
+    composable(Screen.PhoneSensorMeasure.route) {
+        PhoneSensorMeasureScreen(
+            viewModel = hiltViewModel<PhoneSensorMeasureViewModel>(),
+            onMeasurementSaved = onEntrySaved,
         )
     }
 }

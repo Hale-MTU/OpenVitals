@@ -1,10 +1,12 @@
 package tech.mmarca.openvitals.healthconnect
 
+import android.os.Build
 import android.util.Log
 import androidx.health.connect.client.records.BloodGlucoseRecord
 import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.BodyTemperatureRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.RespiratoryRateRecord
@@ -13,6 +15,7 @@ import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.time.TimeRangeFilter
+import androidx.health.connect.client.units.percent
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -33,9 +36,13 @@ import tech.mmarca.healthcalculations.model.VitalsMeasurementType
 import tech.mmarca.healthcalculations.model.VitalsMeasurementWriteRequest
 import tech.mmarca.healthcalculations.model.Vo2MaxEntry
 import tech.mmarca.healthcalculations.stats.timeBucketedAverageOrNull
+import tech.mmarca.openvitals.domain.model.PhoneSensorMeasurement
+import tech.mmarca.openvitals.domain.model.PhoneSensorRecord
 import tech.mmarca.openvitals.domain.model.bpMealContextFromClientRecordId
 import tech.mmarca.openvitals.domain.model.bpPulseClientRecordId
 import tech.mmarca.openvitals.domain.model.bpPulseFromClientRecordId
+import tech.mmarca.openvitals.domain.model.clientRecordId
+import tech.mmarca.openvitals.domain.model.phoneSensorHeartRateClientRecordId
 import tech.mmarca.openvitals.domain.model.withBpMealContext
 import tech.mmarca.openvitals.domain.model.withBpPulse
 
@@ -386,6 +393,47 @@ internal class VitalsHealthReader(
     }
 
     /**
+     * A phone sensor spot check as a one-sample heart rate record, an SpO2 reading and, when the
+     * phone gave one, an HRV reading, all at the measurement's instant and recorded actively by
+     * this phone. The client ids are keyed on that instant, so a retried save replaces the
+     * records instead of duplicating them.
+     */
+    suspend fun writePhoneSensorMeasurement(measurement: PhoneSensorMeasurement) = withContext(Dispatchers.IO) {
+        val time = measurement.time
+        val offset = ZoneId.systemDefault().rules.getOffset(time)
+        val device = Device(manufacturer = Build.MANUFACTURER, model = Build.MODEL, type = Device.TYPE_PHONE)
+        fun metadata(record: PhoneSensorRecord) =
+            Metadata.activelyRecorded(device = device, clientRecordId = measurement.clientRecordId(record))
+        val records = listOfNotNull(
+            HeartRateRecord(
+                startTime = time,
+                startZoneOffset = offset,
+                // One sample, so a window of one instant, as for a blood pressure reading's pulse.
+                endTime = time,
+                endZoneOffset = offset,
+                samples = listOf(HeartRateRecord.Sample(time = time, beatsPerMinute = measurement.heartRateBpm.toLong())),
+                metadata = metadata(PhoneSensorRecord.HEART_RATE),
+            ),
+            OxygenSaturationRecord(
+                time = time,
+                zoneOffset = offset,
+                percentage = measurement.spo2Percent.toDouble().percent,
+                metadata = metadata(PhoneSensorRecord.SPO2),
+            ),
+            measurement.hrvMillis?.let { hrv ->
+                HeartRateVariabilityRmssdRecord(
+                    time = time,
+                    zoneOffset = offset,
+                    heartRateVariabilityMillis = hrv.toDouble(),
+                    metadata = metadata(PhoneSensorRecord.HRV),
+                )
+            },
+        )
+        support.client().insertRecords(records)
+        Unit
+    }
+
+    /**
      * The reading's pulse as a one-sample heart rate record at the reading's instant,
      * keyed on the reading's client id so a rewrite replaces instead of duplicating.
      */
@@ -416,7 +464,7 @@ internal class VitalsHealthReader(
     private suspend fun writePulseOf(bpClientRecordId: String, request: VitalsMeasurementWriteRequest, device: Device?) {
         val bpm = request.bpPulseBpm
         if (bpm == null) {
-            deletePulseOf(bpClientRecordId)
+            deleteHeartRate(bpPulseClientRecordId(bpClientRecordId))
             return
         }
         val pulse = pulseRecord(bpClientRecordId, request.time, bpm, device, clientRecordVersion = Instant.now().toEpochMilli())
@@ -424,15 +472,15 @@ internal class VitalsHealthReader(
     }
 
     /** A reading without a pulse record is left as it is; missing heart rate write access keeps the reading too. */
-    private suspend fun deletePulseOf(bpClientRecordId: String) {
+    private suspend fun deleteHeartRate(clientRecordId: String) {
         try {
             support.client().deleteRecords(
                 recordType = HeartRateRecord::class,
                 recordIdsList = emptyList(),
-                clientRecordIdsList = listOf(bpPulseClientRecordId(bpClientRecordId)),
+                clientRecordIdsList = listOf(clientRecordId),
             )
         } catch (error: SecurityException) {
-            Log.w(TAG, "The pulse of a reading was left behind: heart rate write access is missing", error)
+            Log.w(TAG, "The heart rate of a reading was left behind: heart rate write access is missing", error)
         }
     }
 
@@ -477,6 +525,19 @@ internal class VitalsHealthReader(
                 return@withContext
             }
 
+            // A spot check's SpO2 keeps its client id, which is what finds its heart rate when it is deleted.
+            if (phoneSensorHeartRateClientRecordId(existingClientRecordId) != null) {
+                val replacement = request.toRecord(
+                    Metadata.manualEntry(
+                        clientRecordId = requireNotNull(existingClientRecordId),
+                        clientRecordVersion = Instant.now().toEpochMilli(),
+                        device = device,
+                    ),
+                )
+                support.client().insertRecords(listOf(replacement))
+                return@withContext
+            }
+
             // A reading without a client id (an imported one) is edited in place and cannot
             // carry a pulse: the pulse record is keyed on the reading's client id.
             val record = request.toRecord(Metadata.manualEntryWithId(id = id, device = device))
@@ -491,9 +552,12 @@ internal class VitalsHealthReader(
             recordIdsList = listOf(existing.metadata.id),
             clientRecordIdsList = emptyList(),
         )
-        if (type == VitalsMeasurementType.BLOOD_PRESSURE) {
-            existing.metadata.clientRecordId?.let { deletePulseOf(it) }
-        }
+        val clientRecordId = existing.metadata.clientRecordId
+        when (type) {
+            VitalsMeasurementType.BLOOD_PRESSURE -> clientRecordId?.let(::bpPulseClientRecordId)
+            VitalsMeasurementType.SPO2 -> phoneSensorHeartRateClientRecordId(clientRecordId)
+            else -> null
+        }?.let { deleteHeartRate(it) }
     }
 
     private fun validateVitalsMeasurement(request: VitalsMeasurementWriteRequest) {

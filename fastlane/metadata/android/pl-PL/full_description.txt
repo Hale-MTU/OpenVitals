@@ -8,6 +8,7 @@ Co możesz robić
 * Przeglądaj każdy wskaźnik według dnia, tygodnia, miesiąca lub roku, z trendami, celami i Twoim poziomem bazowym
 * Sprawdzaj codzienną gotowość, energię ciała, gotowość treningową, stres, status HRV, obciążenie kardio i wynik snu, wraz z prostym wyjaśnieniem, jak liczony jest każdy z nich
 * Zapisuj napoje, jedzenie, treningi, mindfulness, wagę, tkankę tłuszczową, ciśnienie krwi, natlenienie krwi, temperaturę i inne dane prosto w Health Connect
+* Mierz tętno i natlenienie krwi czujnikiem telefonu. Jedyny obsługiwany telefon to Infinix Note 60 Pro
 * Kontroluj kofeinę: aktywną ilość, dzienny limit i prognozę na porę snu
 * Rejestruj treningi GPS ze statystykami na żywo, mapami offline i czujnikami Bluetooth tętna, kadencji i mocy
 * Importuj eksporty Apple Health oraz pliki GPX, KML, KMZ, TCX, FIT i CSV

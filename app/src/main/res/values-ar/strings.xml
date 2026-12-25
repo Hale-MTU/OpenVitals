@@ -515,4 +515,22 @@
     <string name="workout_plan_keep_last_rest_body">عند بدء الخطة، يُحسب أيضًا وقت الراحة بعد التمرين الأخير تنازليًا قبل اكتمال الخطة.</string>
     <string name="settings_week_start_title">أول يوم في الأسبوع</string>
     <string name="settings_week_start_body">اليوم الذي يبدأ به الأسبوع في الرسوم البيانية والمجاميع الأسبوعية وتقاويم الأشهر والتقارير.</string>
+    <string name="phone_sensor_measure_title">القياس بمستشعر الهاتف</string>
+    <string name="phone_sensor_measure_card_body">معدل ضربات القلب وأكسجين الدم من المستشعر الموجود في ظهر الهاتف</string>
+    <string name="phone_sensor_instructions">غطِّ المستشعر الموجود في ظهر الهاتف بالكامل وبرفق بطرف إصبعك، ولا تتحرك حتى ينتهي القياس.</string>
+    <string name="phone_sensor_unavailable">لا يحتوي هذا الهاتف على مستشعر لمعدل ضربات القلب وأكسجين الدم.</string>
+    <string name="phone_sensor_permission_needed">يتطلب حفظ القياس إذن الكتابة في Health Connect لمعدل ضربات القلب وأكسجين الدم.</string>
+    <string name="phone_sensor_start">بدء القياس</string>
+    <string name="phone_sensor_stop">إيقاف</string>
+    <string name="phone_sensor_measure_again">القياس مرة أخرى</string>
+    <string name="phone_sensor_status_waiting">في انتظار إصبعك على المستشعر…</string>
+    <string name="phone_sensor_status_measuring">جارٍ القياس. لا تتحرك.</string>
+    <string name="phone_sensor_status_complete">اكتمل القياس</string>
+    <string name="phone_sensor_status_no_reading">لا توجد قراءة. غطِّ المستشعر بالكامل بطرف إصبعك، ولا تتحرك، ثم حاول مرة أخرى.</string>
+    <string name="phone_sensor_save">حفظ في Health Connect</string>
+    <string name="phone_sensor_saved">تم الحفظ في Health Connect</string>
+    <string name="phone_sensor_save_failed">تعذّر حفظ القياس: %1$s</string>
+    <string name="phone_sensor_value_bpm">%1$d نبضة/د</string>
+    <string name="phone_sensor_value_percent">%1$d%%</string>
+    <string name="phone_sensor_value_ms">%1$d مللي ثانية</string>
 </resources>

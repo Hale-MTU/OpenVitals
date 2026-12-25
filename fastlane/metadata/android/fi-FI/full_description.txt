@@ -8,6 +8,7 @@ Mitä voit tehdä
 * Tarkastele jokaista mittaria päivän, viikon, kuukauden tai vuoden ajalta. Mukana ovat trendit, tavoitteet ja henkilökohtainen perustasosi
 * Tarkista päivän valmius, kehon energia, harjoitusvalmius, stressi, HRV-tila, kardiokuormitus ja unipisteet. Jokaiselle on selkeä selitys siitä, miten se lasketaan
 * Kirjaa suoraan Health Connectiin juomat, ruoat, treenit, mindfulness-harjoitukset, paino, rasvaprosentti, verenpaine, happisaturaatio, lämpötila ja muita tietoja
+* Mittaa syke ja veren happi puhelimen omalla anturilla. Ainoa tuettu puhelin on Infinix Note 60 Pro
 * Seuraa kofeiinia: aktiivinen määrä, päivän yläraja ja nukkumaanmenon ennuste
 * Tallenna GPS-treenejä: reaaliaikaiset tiedot, offline-kartat sekä Bluetooth-syke-, kadenssi- ja tehoanturit
 * Tuo Apple Health -vientejä sekä GPX-, KML-, KMZ-, TCX-, FIT- ja CSV-tiedostoja

@@ -4546,4 +4546,22 @@
     <string name="workout_bulk_export_all">Todo o histórico disponível de treinos</string>
     <string name="workout_bulk_export_zip">Salvar arquivos GPX em um ZIP</string>
     <string name="workout_bulk_export_result">Salvos: %1$d · Ignorados: %2$d · Falhas: %3$d</string>
+    <string name="phone_sensor_measure_title">Medir com o sensor do telemóvel</string>
+    <string name="phone_sensor_measure_card_body">Frequência cardíaca e oxigénio no sangue a partir do sensor na parte de trás do telemóvel</string>
+    <string name="phone_sensor_instructions">Cubra completamente e com suavidade o sensor na parte de trás do telemóvel com a ponta do dedo e mantenha-se imóvel até a medição terminar.</string>
+    <string name="phone_sensor_unavailable">Este telemóvel não tem sensor de frequência cardíaca e oxigénio no sangue.</string>
+    <string name="phone_sensor_permission_needed">Para guardar uma medição, o OpenVitals precisa de permissão de escrita do Health Connect para frequência cardíaca e oxigénio no sangue.</string>
+    <string name="phone_sensor_start">Começar a medir</string>
+    <string name="phone_sensor_stop">Parar</string>
+    <string name="phone_sensor_measure_again">Medir novamente</string>
+    <string name="phone_sensor_status_waiting">A aguardar o seu dedo no sensor…</string>
+    <string name="phone_sensor_status_measuring">A medir. Mantenha-se imóvel.</string>
+    <string name="phone_sensor_status_complete">Medição concluída</string>
+    <string name="phone_sensor_status_no_reading">Sem leitura. Cubra completamente o sensor com a ponta do dedo, mantenha-se imóvel e tente novamente.</string>
+    <string name="phone_sensor_save">Guardar no Health Connect</string>
+    <string name="phone_sensor_saved">Guardado no Health Connect</string>
+    <string name="phone_sensor_save_failed">Não foi possível guardar a medição: %1$s</string>
+    <string name="phone_sensor_value_bpm">%1$d bpm</string>
+    <string name="phone_sensor_value_percent">%1$d%%</string>
+    <string name="phone_sensor_value_ms">%1$d ms</string>
 </resources>

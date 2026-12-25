@@ -4620,4 +4620,22 @@
     <string name="workout_bulk_export_all">Уся доступна історія тренувань</string>
     <string name="workout_bulk_export_zip">Зберегти файли GPX у ZIP</string>
     <string name="workout_bulk_export_result">Збережено: %1$d · Пропущено: %2$d · Помилок: %3$d</string>
+    <string name="phone_sensor_measure_title">Виміряти датчиком телефона</string>
+    <string name="phone_sensor_measure_card_body">Пульс і кисень у крові з датчика на задній панелі телефона</string>
+    <string name="phone_sensor_instructions">Повністю й м’яко закрийте датчик на задній панелі телефона подушечкою пальця і не рухайтеся, доки вимірювання не завершиться.</string>
+    <string name="phone_sensor_unavailable">Цей телефон не має датчика пульсу й кисню в крові.</string>
+    <string name="phone_sensor_permission_needed">Щоб зберегти вимірювання, OpenVitals потрібен дозвіл на запис у Health Connect для пульсу та кисню в крові.</string>
+    <string name="phone_sensor_start">Почати вимірювання</string>
+    <string name="phone_sensor_stop">Зупинити</string>
+    <string name="phone_sensor_measure_again">Виміряти знову</string>
+    <string name="phone_sensor_status_waiting">Очікування пальця на датчику…</string>
+    <string name="phone_sensor_status_measuring">Триває вимірювання. Не рухайтеся.</string>
+    <string name="phone_sensor_status_complete">Вимірювання завершено</string>
+    <string name="phone_sensor_status_no_reading">Немає даних. Повністю закрийте датчик подушечкою пальця, не рухайтеся і спробуйте знову.</string>
+    <string name="phone_sensor_save">Зберегти в Health Connect</string>
+    <string name="phone_sensor_saved">Збережено в Health Connect</string>
+    <string name="phone_sensor_save_failed">Не вдалося зберегти вимірювання: %1$s</string>
+    <string name="phone_sensor_value_bpm">%1$d уд/хв</string>
+    <string name="phone_sensor_value_percent">%1$d%%</string>
+    <string name="phone_sensor_value_ms">%1$d мс</string>
 </resources>

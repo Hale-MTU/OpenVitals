@@ -8,6 +8,7 @@ Mida saad teha
 * Uuri iga näitajat päeva, nädala, kuu või aasta kaupa koos trendide, eesmärkide ja isikliku lähtetasemega
 * Vaata igapäevast valmisolekut, kehaenergiat, treeningvalmisolekut, stressi, HRV olekut, kardiokoormust ja unehinnet. Igaühe juures on lihtne selgitus, kuidas see arvutatakse
 * Logi jooke, toitu, treeninguid, teadveloleku seansse, kaalu, keharasva, vererõhku, hapnikusaturatsiooni, temperatuuri ja muud otse Health Connecti
+* Mõõda pulssi ja vere hapnikusisaldust telefoni enda anduriga. Ainus toetatud telefon on Infinix Note 60 Pro
 * Jälgi kofeiini: aktiivne kogus, päevane piirmäär ja magamaminekuprognoos
 * Salvesta GPS-treeninguid reaalajas näitajate, võrguühenduseta kaartide ning Bluetoothi pulsi-, sagedus- ja võimsusanduritega
 * Impordi Apple Healthi eksporte ning GPX-, KML-, KMZ-, TCX-, FIT- ja CSV-faile

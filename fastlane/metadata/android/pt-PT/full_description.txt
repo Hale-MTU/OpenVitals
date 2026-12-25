@@ -8,6 +8,7 @@ O que pode fazer
 * Explore cada métrica por dia, semana, mês ou ano, com tendências, objetivos e a sua linha de base pessoal
 * Consulte a Prontidão diária, a Energia corporal, a Prontidão para o treino, o stress, o estado da VFC (HRV), a carga cardio e a pontuação do sono, todos com uma explicação simples do cálculo
 * Registe bebidas, comida, treinos, atenção plena, peso, gordura corporal, pressão arterial, oxigénio no sangue, temperatura e muito mais, diretamente no Health Connect
+* Meça a frequência cardíaca e o oxigénio no sangue com o sensor do próprio telemóvel. O único telemóvel compatível é o Infinix Note 60 Pro
 * Controle a sua cafeína: quantidade ativa, limite diário e previsão para a hora de deitar
 * Grave treinos GPS com estatísticas em tempo real, mapas offline e sensores Bluetooth de frequência cardíaca, cadência e potência
 * Importe exportações do Apple Health e ficheiros GPX, KML, KMZ, TCX, FIT e CSV

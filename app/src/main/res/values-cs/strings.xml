@@ -4621,4 +4621,22 @@
     <string name="workout_bulk_export_all">Celá dostupná historie tréninků</string>
     <string name="workout_bulk_export_zip">Uložit soubory GPX do ZIP</string>
     <string name="workout_bulk_export_result">Uloženo: %1$d · Přeskočeno: %2$d · Selhalo: %3$d</string>
+    <string name="phone_sensor_measure_title">Měření senzorem telefonu</string>
+    <string name="phone_sensor_measure_card_body">Tepová frekvence a okysličení krve ze senzoru na zadní straně telefonu</string>
+    <string name="phone_sensor_instructions">Konečkem prstu zcela a jemně zakryjte senzor na zadní straně telefonu a nehýbejte se, dokud měření neskončí.</string>
+    <string name="phone_sensor_unavailable">Tento telefon nemá senzor tepové frekvence a okysličení krve.</string>
+    <string name="phone_sensor_permission_needed">K uložení měření potřebuje OpenVitals oprávnění k zápisu do Health Connect pro tepovou frekvenci a okysličení krve.</string>
+    <string name="phone_sensor_start">Začít měřit</string>
+    <string name="phone_sensor_stop">Zastavit</string>
+    <string name="phone_sensor_measure_again">Měřit znovu</string>
+    <string name="phone_sensor_status_waiting">Čekání na prst na senzoru…</string>
+    <string name="phone_sensor_status_measuring">Probíhá měření. Nehýbejte se.</string>
+    <string name="phone_sensor_status_complete">Měření dokončeno</string>
+    <string name="phone_sensor_status_no_reading">Žádné měření. Zcela zakryjte senzor konečkem prstu, nehýbejte se a zkuste to znovu.</string>
+    <string name="phone_sensor_save">Uložit do Health Connect</string>
+    <string name="phone_sensor_saved">Uloženo do Health Connect</string>
+    <string name="phone_sensor_save_failed">Měření se nepodařilo uložit: %1$s</string>
+    <string name="phone_sensor_value_bpm">%1$d tep/min</string>
+    <string name="phone_sensor_value_percent">%1$d %%</string>
+    <string name="phone_sensor_value_ms">%1$d ms</string>
 </resources>
