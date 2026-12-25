@@ -8,6 +8,7 @@ Ce que vous pouvez faire
 * Explorez chaque mesure par jour, semaine, mois ou année, avec tendances, objectifs et votre référence personnelle
 * Consultez la Forme du jour, l'Énergie corporelle, l'Aptitude à l'entraînement, le stress, le statut VFC (HRV), la charge cardio et le score de sommeil, chacun avec une explication claire de son calcul
 * Enregistrez boissons, aliments, entraînements, pleine conscience, poids, masse grasse, tension artérielle, oxygène sanguin, température et plus encore, directement dans Santé Connect
+* Mesurez votre fréquence cardiaque et votre oxygène sanguin avec le capteur du téléphone. Le seul téléphone pris en charge est l'Infinix Note 60 Pro
 * Surveillez votre caféine : quantité active, limite quotidienne et prévision au coucher
 * Enregistrez vos entraînements GPS avec statistiques en direct, cartes hors ligne et capteurs Bluetooth de fréquence cardiaque, de cadence et de puissance
 * Importez des exports Apple Santé et des fichiers GPX, KML, KMZ, TCX, FIT et CSV

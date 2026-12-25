@@ -8,6 +8,7 @@ What you can do
 * Explore each metric by day, week, month or year, with trends, goals and your personal baseline
 * Check Daily Readiness, Body Energy, Training Readiness, stress, HRV status, cardio load and sleep score, each with a plain explanation of how it is worked out
 * Log drinks, food, workouts, mindfulness, weight, body fat, blood pressure, blood oxygen, temperature and more, straight into Health Connect
+* Measure heart rate and blood oxygen with the phone's own sensor. The only supported phone is the Infinix Note 60 Pro
 * Follow your caffeine: active amount, daily limit and a bedtime forecast
 * Record GPS workouts with live stats, offline maps and Bluetooth heart rate, cadence and power sensors
 * Import Apple Health exports and GPX, KML, KMZ, TCX, FIT and CSV files

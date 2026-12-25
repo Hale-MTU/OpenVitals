@@ -4519,10 +4519,10 @@
     <string name="workout_bulk_export_zip">GPX ファイルを ZIP に保存</string>
     <string name="workout_bulk_export_result">保存: %1$d · スキップ: %2$d · 失敗: %3$d</string>
     <string name="phone_sensor_measure_title">スマートフォンのセンサーで測定</string>
-    <string name="phone_sensor_measure_card_body">スマートフォン背面のセンサーで心拍数・血中酸素・HRV を測定</string>
+    <string name="phone_sensor_measure_card_body">スマートフォン背面のセンサーで心拍数・血中酸素を測定</string>
     <string name="phone_sensor_instructions">スマートフォン背面のセンサーを指先で完全に、やさしく覆い、測定が終わるまで動かないでください。</string>
     <string name="phone_sensor_unavailable">このスマートフォンには心拍数・血中酸素センサーがありません。</string>
-    <string name="phone_sensor_permission_needed">測定を保存するには、OpenVitals に心拍数、血中酸素、心拍変動の Health Connect 書き込み権限が必要です。</string>
+    <string name="phone_sensor_permission_needed">測定を保存するには、OpenVitals に心拍数と血中酸素の Health Connect 書き込み権限が必要です。</string>
     <string name="phone_sensor_start">測定を開始</string>
     <string name="phone_sensor_stop">停止</string>
     <string name="phone_sensor_measure_again">もう一度測定</string>

@@ -4623,10 +4623,10 @@
     <string name="workout_bulk_export_zip">Сохранить файлы GPX в ZIP</string>
     <string name="workout_bulk_export_result">Сохранено: %1$d · Пропущено: %2$d · Ошибок: %3$d</string>
     <string name="phone_sensor_measure_title">Измерить датчиком телефона</string>
-    <string name="phone_sensor_measure_card_body">Пульс, кислород в крови и ВСР с датчика на задней панели телефона</string>
+    <string name="phone_sensor_measure_card_body">Пульс и кислород в крови с датчика на задней панели телефона</string>
     <string name="phone_sensor_instructions">Полностью и мягко закройте датчик на задней панели телефона подушечкой пальца и не двигайтесь, пока измерение не закончится.</string>
     <string name="phone_sensor_unavailable">На этом телефоне нет датчика пульса и кислорода в крови.</string>
-    <string name="phone_sensor_permission_needed">Чтобы сохранить измерение, OpenVitals требуется разрешение Health Connect на запись пульса, кислорода в крови и вариабельности сердечного ритма.</string>
+    <string name="phone_sensor_permission_needed">Чтобы сохранить измерение, OpenVitals требуется разрешение Health Connect на запись пульса и кислорода в крови.</string>
     <string name="phone_sensor_start">Начать измерение</string>
     <string name="phone_sensor_stop">Остановить</string>
     <string name="phone_sensor_measure_again">Измерить снова</string>

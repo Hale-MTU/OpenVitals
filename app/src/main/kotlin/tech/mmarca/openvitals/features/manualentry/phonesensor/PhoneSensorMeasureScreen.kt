@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.manualentry.phonesensor
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,7 @@ import tech.mmarca.openvitals.core.presentation.resolve
 import tech.mmarca.openvitals.domain.model.PhoneSensorMeasurement
 import tech.mmarca.openvitals.features.manualentry.ManualEntryWritePermissionCallout
 import tech.mmarca.openvitals.features.manualentry.rememberManualEntryWritePermissionRequester
+import tech.mmarca.openvitals.ui.components.KeepScreenOnEffect
 import tech.mmarca.openvitals.ui.components.OpenVitalsButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsButtonStyle
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
@@ -49,8 +51,13 @@ fun PhoneSensorMeasureScreen(
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshPermission() }
-    // The sensor's light stays on only while the screen is in front.
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.stop() }
+    // The finger is on the back, so nobody touches the display for the half minute a reading takes.
+    KeepScreenOnEffect(enabled = state.isRunning)
+    // The sensor's light stays on only while the screen is in front. A rotation is not leaving it.
+    val activity = LocalActivity.current
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (activity?.isChangingConfigurations != true) viewModel.stop()
+    }
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) onMeasurementSaved()
     }

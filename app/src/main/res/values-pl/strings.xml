@@ -4622,10 +4622,10 @@
     <string name="workout_bulk_export_zip">Zapisz pliki GPX w ZIP</string>
     <string name="workout_bulk_export_result">Zapisano: %1$d · Pominięto: %2$d · Niepowodzenia: %3$d</string>
     <string name="phone_sensor_measure_title">Pomiar czujnikiem telefonu</string>
-    <string name="phone_sensor_measure_card_body">Tętno, natlenienie krwi i HRV z czujnika z tyłu telefonu</string>
+    <string name="phone_sensor_measure_card_body">Tętno i natlenienie krwi z czujnika z tyłu telefonu</string>
     <string name="phone_sensor_instructions">Całkowicie i delikatnie zakryj czujnik z tyłu telefonu opuszkiem palca i nie ruszaj się do końca pomiaru.</string>
     <string name="phone_sensor_unavailable">Ten telefon nie ma czujnika tętna i natlenienia krwi.</string>
-    <string name="phone_sensor_permission_needed">Aby zapisać pomiar, OpenVitals potrzebuje uprawnienia zapisu Health Connect dla tętna, natlenienia krwi i zmienności rytmu serca.</string>
+    <string name="phone_sensor_permission_needed">Aby zapisać pomiar, OpenVitals potrzebuje uprawnienia zapisu Health Connect dla tętna i natlenienia krwi.</string>
     <string name="phone_sensor_start">Rozpocznij pomiar</string>
     <string name="phone_sensor_stop">Zatrzymaj</string>
     <string name="phone_sensor_measure_again">Zmierz ponownie</string>

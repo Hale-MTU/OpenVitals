@@ -8,6 +8,7 @@ Was du tun kannst
 * Jeden Messwert nach Tag, Woche, Monat oder Jahr ansehen, mit Trends, Zielen und deinem persönlichen Basiswert
 * Tägliche Bereitschaft, Körperenergie, Trainingsbereitschaft, Stress, HRV-Status, Cardio-Belastung und Schlafwert prüfen, jeweils mit einer verständlichen Erklärung, wie der Wert berechnet wird
 * Getränke, Mahlzeiten, Trainings, Achtsamkeit, Gewicht, Körperfett, Blutdruck, Sauerstoffsättigung, Temperatur und mehr direkt in Health Connect eintragen
+* Herzfrequenz und Sauerstoffsättigung mit dem Sensor des Telefons messen. Das einzige unterstützte Telefon ist das Infinix Note 60 Pro
 * Dein Koffein im Blick behalten: aktive Menge, Tageslimit und Schlafenszeitprognose
 * GPS-Trainings mit Live-Werten, Offline-Karten und Bluetooth-Sensoren für Herzfrequenz, Trittfrequenz und Leistung aufzeichnen
 * Exporte aus Apple Health sowie GPX-, KML-, KMZ-, TCX-, FIT- und CSV-Dateien importieren

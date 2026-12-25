@@ -4550,10 +4550,10 @@
     <string name="workout_bulk_export_zip">Salva i GPX in uno ZIP</string>
     <string name="workout_bulk_export_result">Salvati: %1$d · Ignorati: %2$d · Non riusciti: %3$d</string>
     <string name="phone_sensor_measure_title">Misura con il sensore del telefono</string>
-    <string name="phone_sensor_measure_card_body">Frequenza cardiaca, ossigeno nel sangue e HRV dal sensore sul retro del telefono</string>
+    <string name="phone_sensor_measure_card_body">Frequenza cardiaca e ossigeno nel sangue dal sensore sul retro del telefono</string>
     <string name="phone_sensor_instructions">Copri completamente e delicatamente il sensore sul retro del telefono con la punta del dito e resta fermo finché la misurazione non termina.</string>
     <string name="phone_sensor_unavailable">Questo telefono non ha un sensore di frequenza cardiaca e ossigeno nel sangue.</string>
-    <string name="phone_sensor_permission_needed">Per salvare una misurazione, OpenVitals necessita del permesso di scrittura su Health Connect per frequenza cardiaca, ossigeno nel sangue e variabilità della frequenza cardiaca.</string>
+    <string name="phone_sensor_permission_needed">Per salvare una misurazione, OpenVitals necessita del permesso di scrittura su Health Connect per frequenza cardiaca e ossigeno nel sangue.</string>
     <string name="phone_sensor_start">Avvia misurazione</string>
     <string name="phone_sensor_stop">Ferma</string>
     <string name="phone_sensor_measure_again">Misura di nuovo</string>

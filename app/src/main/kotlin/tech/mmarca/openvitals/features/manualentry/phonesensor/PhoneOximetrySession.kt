@@ -54,6 +54,8 @@ internal sealed interface PhoneOximetryProgress {
 /**
  * Turns the sensor's stream into one measurement. Measuring starts when a finger is on the
  * sensor, shows the live heart rate, and ends with the sensor's own result (its done state).
+ * A done event before the sensor was seen measuring a finger is left over from an earlier
+ * measurement and says nothing.
  * The phone's [OximetryTiming] says when a lifted finger starts over and when to give up. Times
  * are a monotonic clock's.
  */
@@ -67,6 +69,7 @@ internal class PhoneOximetrySession(
     private var latestHeartRateBpm: Int? = null
     private var finished: PhoneOximetryProgress? = null
     private var wasReset = false
+    private var sawMeasuring = false
 
     fun onReading(reading: PhoneOximetryReading, nowMillis: Long): PhoneOximetryProgress {
         finished?.let { return it }
@@ -78,6 +81,8 @@ internal class PhoneOximetrySession(
             restart(nowMillis)
             return PhoneOximetryProgress.WaitingForFinger
         }
+        if (reading.isDone && !sawMeasuring) return onTick(nowMillis)
+        if (reading.fingerOnSensor && !reading.isDone) sawMeasuring = true
         if (reading.fingerOnSensor || reading.hasHeartRate) {
             if (measuringSinceMillis == null) measuringSinceMillis = nowMillis
             lastFingerAtMillis = nowMillis
@@ -120,6 +125,7 @@ internal class PhoneOximetrySession(
         measuringSinceMillis = null
         lastFingerAtMillis = null
         latestHeartRateBpm = null
+        sawMeasuring = false
     }
 }
 

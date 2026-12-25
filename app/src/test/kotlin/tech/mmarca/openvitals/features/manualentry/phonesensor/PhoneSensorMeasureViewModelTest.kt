@@ -146,6 +146,7 @@ class PhoneSensorMeasureViewModelTest {
     private suspend fun TestScope.measure(vm: PhoneSensorMeasureViewModel) {
         vm.start()
         runCurrent()
+        sensor.readings.emit(PhoneOximetryReading(0, 0, fingerOnSensor = true))
         sensor.readings.emit(PhoneOximetryReading(98, 64, isDone = true, hrvMillis = null))
         runCurrent()
     }

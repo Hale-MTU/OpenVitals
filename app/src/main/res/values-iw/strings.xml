@@ -489,4 +489,22 @@
     <string name="workout_plan_keep_last_rest_body">כשמתחילים את התוכנית, גם המנוחה שאחרי התרגיל האחרון נספרת לאחור לפני שהתוכנית מסתיימת.</string>
     <string name="settings_week_start_title">היום הראשון בשבוע</string>
     <string name="settings_week_start_body">היום שבו מתחיל השבוע בתרשימים ובסיכומים השבועיים, בלוחות החודשיים ובדוחות.</string>
+    <string name="phone_sensor_measure_title">מדידה עם חיישן הטלפון</string>
+    <string name="phone_sensor_measure_card_body">דופק וחמצן בדם מהחיישן שבגב הטלפון</string>
+    <string name="phone_sensor_instructions">יש לכסות את החיישן שבגב הטלפון במלואו ובעדינות בקצה האצבע, ולא לזוז עד סיום המדידה.</string>
+    <string name="phone_sensor_unavailable">בטלפון הזה אין חיישן דופק וחמצן בדם.</string>
+    <string name="phone_sensor_permission_needed">כדי לשמור מדידה נדרשת הרשאת כתיבה ב-Health Connect לדופק ולחמצן בדם.</string>
+    <string name="phone_sensor_start">התחלת מדידה</string>
+    <string name="phone_sensor_stop">עצירה</string>
+    <string name="phone_sensor_measure_again">מדידה חוזרת</string>
+    <string name="phone_sensor_status_waiting">ממתין לאצבע על החיישן…</string>
+    <string name="phone_sensor_status_measuring">מתבצעת מדידה. לא לזוז.</string>
+    <string name="phone_sensor_status_complete">המדידה הושלמה</string>
+    <string name="phone_sensor_status_no_reading">לא התקבלה קריאה. יש לכסות את החיישן במלואו בקצה האצבע, לא לזוז ולנסות שוב.</string>
+    <string name="phone_sensor_save">שמירה ב-Health Connect</string>
+    <string name="phone_sensor_saved">נשמר ב-Health Connect</string>
+    <string name="phone_sensor_save_failed">לא ניתן לשמור את המדידה: %1$s</string>
+    <string name="phone_sensor_value_bpm">%1$d פעימות לדקה</string>
+    <string name="phone_sensor_value_percent">%1$d%%</string>
+    <string name="phone_sensor_value_ms">%1$d מ״ש</string>
 </resources>

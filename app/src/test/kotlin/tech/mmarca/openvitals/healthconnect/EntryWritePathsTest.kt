@@ -65,6 +65,7 @@ import tech.mmarca.openvitals.domain.model.MindfulnessSessionWriteRequest
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.model.NutritionWriteRequest
 import tech.mmarca.openvitals.domain.model.SleepWriteRequest
+import tech.mmarca.openvitals.domain.model.PhoneSensorMeasurement
 import tech.mmarca.openvitals.domain.model.bpPulseClientRecordId
 
 /**
@@ -211,6 +212,29 @@ class EntryWritePathsTest {
 
         reader.deleteVitalsMeasurementEntry(VitalsMeasurementType.SPO2, id)
         assertThat(all(OxygenSaturationRecord::class)).isEmpty()
+    }
+
+    @Test
+    fun `a phone sensor measurement's heart rate is deleted with its oxygen saturation, also after an edit`() = onTheTestClock {
+        val reader = VitalsHealthReader(support(), APP_PACKAGE)
+        val first = PhoneSensorMeasurement(NOON, heartRateBpm = 64, spo2Percent = 98, hrvMillis = null)
+        reader.writePhoneSensorMeasurement(first)
+        // A save tried again replaces, and another measurement is left alone below.
+        reader.writePhoneSensorMeasurement(first)
+        reader.writePhoneSensorMeasurement(first.copy(time = NOON.plusSeconds(600), heartRateBpm = 90))
+        assertThat(all(HeartRateRecord::class)).hasSize(2)
+        val id = all(OxygenSaturationRecord::class).single { it.time == NOON }.metadata.id
+
+        reader.updateVitalsMeasurementEntry(
+            id, VitalsMeasurementWriteRequest(VitalsMeasurementType.SPO2, NOON.plusSeconds(60), 95.0),
+        )
+        val edited = all(OxygenSaturationRecord::class).single { it.percentage.value == 95.0 }
+        assertThat(all(OxygenSaturationRecord::class)).hasSize(2)
+
+        reader.deleteVitalsMeasurementEntry(VitalsMeasurementType.SPO2, edited.metadata.id)
+
+        assertThat(all(OxygenSaturationRecord::class).single().time).isEqualTo(NOON.plusSeconds(600))
+        assertThat(all(HeartRateRecord::class).single().samples.single().beatsPerMinute).isEqualTo(90L)
     }
 
     @Test

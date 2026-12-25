@@ -31,9 +31,9 @@ class SupportedPhonesTest {
             liveStateResetValue = 9,
             algorithmStateIndex = 0,
             algorithmStateDoneValue = 5,
-            hrvIndex = null,
+            hrvIndex = 5,
         )
-        val values = floatArrayOf(5f, 7f, 64f, 98f, 9f)
+        val values = floatArrayOf(5f, 7f, 64f, 98f, 9f, 38f)
 
         assertEquals(
             PhoneOximetryReading(
@@ -42,7 +42,7 @@ class SupportedPhonesTest {
                 fingerOnSensor = true,
                 isReset = true,
                 isDone = true,
-                hrvMillis = null,
+                hrvMillis = 38,
                 rawValues = values.toList(),
             ),
             layout.parse(values),

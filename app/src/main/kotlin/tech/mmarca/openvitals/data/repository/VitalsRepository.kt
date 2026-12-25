@@ -72,9 +72,7 @@ class VitalsRepositoryImpl @Inject constructor(
     override val bpPulseWritePermissions: Set<String> get() = setOf(writeHeartRatePermission)
 
     override val phoneSensorWritePermissions: Set<String>
-        get() = setOf(writeHeartRatePermission) +
-            vitalsWritePermissions(VitalsMeasurementType.SPO2) +
-            vitalsWritePermissions(VitalsMeasurementType.HRV)
+        get() = setOf(writeHeartRatePermission) + vitalsWritePermissions(VitalsMeasurementType.SPO2)
 
     /** The type's write permissions, plus heart rate when the request carries a pulse. */
     private fun writePermissionsFor(request: VitalsMeasurementWriteRequest): Set<String> =
@@ -515,18 +513,14 @@ class VitalsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun writePhoneSensorMeasurement(measurement: PhoneSensorMeasurement) {
-        // HRV write access is only needed when the phone gave an HRV.
-        val needed = if (measurement.hrvMillis == null) {
-            phoneSensorWritePermissions - vitalsWritePermissions(VitalsMeasurementType.HRV)
-        } else {
-            phoneSensorWritePermissions
-        }
-        val missingPermissions = needed - grantedPermissionsIfAvailable()
+        val granted = grantedPermissionsIfAvailable()
+        val missingPermissions = phoneSensorWritePermissions - granted
         if (missingPermissions.isNotEmpty()) {
             Log.w(TAG, "Skipping writePhoneSensorMeasurement missingCount=${missingPermissions.size}")
             throw SecurityException("Missing Health Connect write permission for a phone sensor measurement")
         }
-        hc.writePhoneSensorMeasurement(measurement)
+        val mayWriteHrv = granted.containsAll(vitalsWritePermissions(VitalsMeasurementType.HRV))
+        hc.writePhoneSensorMeasurement(if (mayWriteHrv) measurement else measurement.copy(hrvMillis = null))
     }
 
     override suspend fun loadVitalsMeasurementEntry(type: VitalsMeasurementType, id: String): VitalsMeasurementEntry? {

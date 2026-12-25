@@ -4483,10 +4483,10 @@
     <string name="workout_bulk_export_zip">GPX-bestanden opslaan als ZIP</string>
     <string name="workout_bulk_export_result">Opgeslagen: %1$d · Overgeslagen: %2$d · Mislukt: %3$d</string>
     <string name="phone_sensor_measure_title">Meten met telefoonsensor</string>
-    <string name="phone_sensor_measure_card_body">Hartslag, bloedzuurstof en HRV via de sensor op de achterkant van de telefoon</string>
+    <string name="phone_sensor_measure_card_body">Hartslag en bloedzuurstof via de sensor op de achterkant van de telefoon</string>
     <string name="phone_sensor_instructions">Bedek de sensor op de achterkant van de telefoon volledig en zacht met een vingertop en blijf stil tot de meting klaar is.</string>
     <string name="phone_sensor_unavailable">Deze telefoon heeft geen sensor voor hartslag en bloedzuurstof.</string>
-    <string name="phone_sensor_permission_needed">Om een meting op te slaan heeft OpenVitals schrijftoestemming voor Health Connect nodig voor hartslag, bloedzuurstof en hartslagvariabiliteit.</string>
+    <string name="phone_sensor_permission_needed">Om een meting op te slaan heeft OpenVitals schrijftoestemming voor Health Connect nodig voor hartslag en bloedzuurstof.</string>
     <string name="phone_sensor_start">Meting starten</string>
     <string name="phone_sensor_stop">Stoppen</string>
     <string name="phone_sensor_measure_again">Opnieuw meten</string>

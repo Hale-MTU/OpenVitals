@@ -29,7 +29,7 @@ interface VitalsRepository {
      */
     val bpPulseWritePermissions: Set<String>
 
-    /** What saving a phone sensor spot check needs: heart rate, SpO2 and HRV write access. */
+    /** What saving a phone sensor spot check needs: heart rate and SpO2 write access. */
     val phoneSensorWritePermissions: Set<String>
 
     suspend fun missingPermissions(): Set<String>
@@ -74,7 +74,7 @@ interface VitalsRepository {
 
     suspend fun hasPhoneSensorWritePermission(): Boolean
 
-    /** Saves the spot check's heart rate, SpO2 and, when it has one, HRV in one write. */
+    /** Saves the spot check's heart rate and SpO2 in one write, with its HRV when it has one and HRV may be written. */
     suspend fun writePhoneSensorMeasurement(measurement: PhoneSensorMeasurement)
 
     suspend fun loadVitalsMeasurementEntry(type: VitalsMeasurementType, id: String): VitalsMeasurementEntry?

@@ -12,12 +12,12 @@ class PhoneOximetrySessionTest {
     private val note60Pro = SupportedPhones.find("Infinix X6878")!!.oximetry
 
     @Test
-    fun `a done event is read as the result, with stress skipped and HRV kept`() {
+    fun `a done event is read as the result, with stress and the unproven HRV skipped`() {
         val reading = note60Pro.layout.parse(floatArrayOf(99f, 105f, 1f, 1f, 4f, 0f, 20f, 70f, 15f))!!
 
         assertEquals(99, reading.spo2Percent)
         assertEquals(105, reading.heartRateBpm)
-        assertEquals(15, reading.hrvMillis)
+        assertNull(reading.hrvMillis)
         assertTrue(reading.fingerOnSensor)
         assertTrue(reading.isResult)
         assertEquals(9, reading.rawValues.size)
@@ -60,8 +60,38 @@ class PhoneOximetrySessionTest {
             33_000,
         )
 
-        assertEquals(PhoneOximetryProgress.Complete(heartRateBpm = 105, spo2Percent = 99, hrvMillis = 15), done)
+        assertEquals(PhoneOximetryProgress.Complete(heartRateBpm = 105, spo2Percent = 99, hrvMillis = null), done)
         assertEquals(done, session.onTick(90_000))
+    }
+
+    @Test
+    fun `a done event left over from an earlier measurement is not a result`() {
+        val session = PhoneOximetrySession(startedAtMillis = 0, timing = note60Pro.timing)
+        val old = event(spo2 = 99f, hr = 105f, finger = 1f, live = 1f, algorithm = 4f)
+
+        assertEquals(PhoneOximetryProgress.WaitingForFinger, session.onReading(old, 100))
+        assertEquals(PhoneOximetryProgress.WaitingForFinger, session.onReading(old.copy(fingerOnSensor = false), 200))
+        // The new measurement starts empty and has its own result.
+        val started = session.onReading(event(finger = 1f, algorithm = 1f), 1_000) as PhoneOximetryProgress.Measuring
+        assertNull(started.heartRateBpm)
+        val done = session.onReading(event(spo2 = 97f, hr = 72f, finger = 1f, live = 1f, algorithm = 4f), 31_000)
+        assertEquals(PhoneOximetryProgress.Complete(heartRateBpm = 72, spo2Percent = 97, hrvMillis = null), done)
+
+        // A sensor that never measures anew ends in no reading, not in the old values.
+        val stuck = PhoneOximetrySession(startedAtMillis = 0, timing = note60Pro.timing)
+        assertEquals(PhoneOximetryProgress.WaitingForFinger, stuck.onReading(old, 59_000))
+        assertEquals(PhoneOximetryProgress.NoReading, stuck.onReading(old, 60_000))
+    }
+
+    @Test
+    fun `a done event after the finger was lifted is not a result either`() {
+        val session = PhoneOximetrySession(startedAtMillis = 0, timing = note60Pro.timing)
+        session.onReading(event(hr = 90f, finger = 1f, live = 1f, algorithm = 1f), 1_000)
+        session.onReading(event(), 6_000)
+
+        val late = session.onReading(event(spo2 = 99f, hr = 105f, finger = 1f, live = 1f, algorithm = 4f), 7_000)
+
+        assertEquals(PhoneOximetryProgress.WaitingForFinger, late)
     }
 
     @Test

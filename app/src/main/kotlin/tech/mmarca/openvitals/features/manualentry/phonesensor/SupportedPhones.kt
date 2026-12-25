@@ -24,7 +24,8 @@ object SupportedPhones {
                     liveStateResetValue = 2,
                     algorithmStateIndex = 4,
                     algorithmStateDoneValue = 4,
-                    hrvIndex = 8,
+                    // Index 8 holds an HRV, but not known to be RMSSD, the only one Health Connect stores.
+                    hrvIndex = null,
                 ),
                 // The phone's own countdown is 30 s (`ro.odm.tr_sensor.hr_spo2.timeoutmillis`).
                 timing = OximetryTiming(expectedMeasureMillis = 30_000),
@@ -67,7 +68,7 @@ data class OximetryEventLayout(
     val liveStateResetValue: Int,
     val algorithmStateIndex: Int,
     val algorithmStateDoneValue: Int,
-    /** Null for a phone that does not measure HRV. */
+    /** Null for a phone that does not measure HRV, or whose HRV is not known to be RMSSD. */
     val hrvIndex: Int?,
 ) {
     /** A short event still counts, with what it lacks read as absent, if it has the two vitals. */

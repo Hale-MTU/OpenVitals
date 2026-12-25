@@ -4547,10 +4547,10 @@
     <string name="workout_bulk_export_zip">Save GPX files in a ZIP</string>
     <string name="workout_bulk_export_result">Saved: %1$d · Skipped: %2$d · Failed: %3$d</string>
     <string name="phone_sensor_measure_title">Measure with phone sensor</string>
-    <string name="phone_sensor_measure_card_body">Heart rate, blood oxygen and HRV from the sensor on the back of the phone</string>
+    <string name="phone_sensor_measure_card_body">Heart rate and blood oxygen from the sensor on the back of the phone</string>
     <string name="phone_sensor_instructions">Cover the sensor on the back of the phone completely and gently with a fingertip, and keep still until the measurement finishes.</string>
     <string name="phone_sensor_unavailable">This phone has no heart rate and blood oxygen sensor.</string>
-    <string name="phone_sensor_permission_needed">Saving a measurement needs Health Connect write permission for heart rate, blood oxygen and heart rate variability.</string>
+    <string name="phone_sensor_permission_needed">Saving a measurement needs Health Connect write permission for heart rate and blood oxygen.</string>
     <string name="phone_sensor_start">Start measuring</string>
     <string name="phone_sensor_stop">Stop</string>
     <string name="phone_sensor_measure_again">Measure again</string>

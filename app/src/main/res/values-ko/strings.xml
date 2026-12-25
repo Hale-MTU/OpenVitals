@@ -4469,4 +4469,22 @@
     <string name="workout_bulk_export_all">사용 가능한 모든 운동 기록</string>
     <string name="workout_bulk_export_zip">GPX 파일을 ZIP으로 저장</string>
     <string name="workout_bulk_export_result">저장됨: %1$d · 건너뜀: %2$d · 실패: %3$d</string>
+    <string name="phone_sensor_measure_title">휴대전화 센서로 측정</string>
+    <string name="phone_sensor_measure_card_body">휴대전화 뒷면의 센서로 심박수와 산소포화도를 측정합니다</string>
+    <string name="phone_sensor_instructions">손가락 끝으로 휴대전화 뒷면의 센서를 완전히 부드럽게 덮고, 측정이 끝날 때까지 움직이지 마세요.</string>
+    <string name="phone_sensor_unavailable">이 휴대전화에는 심박수 및 산소포화도 센서가 없습니다.</string>
+    <string name="phone_sensor_permission_needed">측정값을 저장하려면 심박수와 산소포화도에 대한 헬스 커넥트 쓰기 권한이 필요합니다.</string>
+    <string name="phone_sensor_start">측정 시작</string>
+    <string name="phone_sensor_stop">중지</string>
+    <string name="phone_sensor_measure_again">다시 측정</string>
+    <string name="phone_sensor_status_waiting">센서에 손가락을 올려 주세요…</string>
+    <string name="phone_sensor_status_measuring">측정 중입니다. 움직이지 마세요.</string>
+    <string name="phone_sensor_status_complete">측정 완료</string>
+    <string name="phone_sensor_status_no_reading">측정하지 못했습니다. 손가락 끝으로 센서를 완전히 덮고 움직이지 않은 상태에서 다시 시도하세요.</string>
+    <string name="phone_sensor_save">헬스 커넥트에 저장</string>
+    <string name="phone_sensor_saved">헬스 커넥트에 저장됨</string>
+    <string name="phone_sensor_save_failed">측정값을 저장할 수 없습니다: %1$s</string>
+    <string name="phone_sensor_value_bpm">%1$d bpm</string>
+    <string name="phone_sensor_value_percent">%1$d%%</string>
+    <string name="phone_sensor_value_ms">%1$d ms</string>
 </resources>
