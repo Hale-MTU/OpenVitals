@@ -768,7 +768,7 @@
     <string name="workout_plan_copied_to_today">Plano copiado para hoje</string>
     <string name="workout_plan_deleted">Plano eliminado</string>
     <string name="workout_plan_action_failed">Não resultou. Tente novamente.</string>
-    <string name="workout_plan_read_only_other_app">Criado por outra app. O OpenVitals pode iniciá-lo ou copiá-lo, mas não editá-lo.</string>
+    <string name="workout_plan_read_only_other_app">Criado por outro app. O OpenVitals pode iniciar ou copiar, mas não editar.</string>
     <string name="workout_plan_unavailable_on_device">O Conexão Saúde neste dispositivo não suporta planos de treino.</string>
     <string name="workout_plan_discard_title">Descartar as alterações?</string>
     <string name="workout_plan_discard_body">As suas alterações a este plano não foram guardadas.</string>
@@ -1410,7 +1410,7 @@
     <string name="hydration_write_failed">Não foi possível guardar a entrada de hidratação: %1$s</string>
     <string name="food_tracker_title">Registar comida</string>
     <string name="food_tracker_subtitle">Guardado diretamente no Conexão Saúde</string>
-    <string name="food_tracker_permission_needed">Para adicionar entradas de comida, o OpenVitals precisa da permissão de escrita de nutrição no Conexão Saúde. A app não armazena estes dados; as entradas são guardadas no Conexão Saúde.</string>
+    <string name="food_tracker_permission_needed">Para adicionar registros de comida, o OpenVitals precisa da permissão de escrita de nutrição no Conexão Saúde. O app não armazena estes dados; as entradas são guardadas no Conexão Saúde.</string>
     <string name="food_today_energy">Hoje: %1$s</string>
     <string name="food_catalog_search">Pesquisar alimentos</string>
     <string name="food_catalog_empty">Ainda não há alimentos guardados. Crie um com Novo alimento.</string>
@@ -1436,7 +1436,7 @@
     <string name="food_nutrients">Nutrientes</string>
     <string name="food_nutrients_hint">Para a quantidade acima. Adicione pelo menos um.</string>
     <string name="food_invalid">Introduza um nome, uma quantidade e pelo menos um valor de nutriente positivo.</string>
-    <string name="food_invalid_amount">Essa porção é demasiado grande para guardar. Introduza uma quantidade menor.</string>
+    <string name="food_invalid_amount">Essa porção é grande demais para guardar. Introduza uma quantidade menor.</string>
     <string name="food_write_failed">Não foi possível guardar a entrada de comida: %1$s</string>
     <string name="cd_decrease_hydration_goal">Diminuir objetivo de hidratação</string>
     <string name="cd_increase_hydration_goal">Aumentar objetivo de hidratação</string>
@@ -1557,7 +1557,7 @@
     <string name="message_no_mindfulness_period">Não foram registadas sessões de atenção plena neste período.</string>
     <string name="message_no_vitals_period">Não foram registados sinais vitais neste período.</string>
     <string name="message_no_readings_period">Sem leituras neste período.</string>
-    <string name="message_too_much_data_range">Demasiados dados para representar em gráfico neste intervalo.</string>
+    <string name="message_too_much_data_range">Dados demais para representar em gráfico neste intervalo.</string>
     <string name="message_no_cycle_period">Não foram registados dados do ciclo neste período.</string>
     <string name="message_no_segments">Nenhum segmento registado.</string>
     <string name="message_no_laps">Nenhuma volta registada.</string>
@@ -1851,7 +1851,7 @@
     <string name="medical_record_title">Registo médico</string>
     <string name="medical_record_details">Detalhes</string>
     <string name="medical_record_source">Origem</string>
-    <string name="medical_record_other_app">Adicionado por outra app. Só essa app, ou o Conexão Saúde, o pode alterar.</string>
+    <string name="medical_record_other_app">Adicionado por outro app. Só esse app, ou o Conexão Saúde, o pode alterar.</string>
     <string name="medical_record_needs_access">Precisa de acesso a %1$s</string>
     <string name="medical_record_show_raw">Mostrar FHIR em bruto</string>
     <string name="medical_record_hide_raw">Ocultar FHIR em bruto</string>
@@ -1973,7 +1973,7 @@
     </plurals>
     <string name="medical_import_title">Importar registos médicos</string>
     <string name="medical_import_card_body">Adiciona vacinas, alergias, resultados de análises e mais a partir de um ficheiro FHIR.</string>
-    <string name="medical_import_pick_body">Escolhe um arquivo com registos médicos: um arquivo FHIR (um recurso, um Bundle ou NDJSON), um documento CDA (XML, como os que os portais do utente disponibilizam), uma exportação da app Saúde da Apple com registos clínicos, uma exportação do portal de saúde da Estónia (zip) ou um SMART Health Card (um ficheiro .smart-health-card, ou uma foto, captura de tela ou PDF do seu código QR). Outros PDF, digitalizações e fotos de documentos ainda não são suportados. Também podes ler o código QR de um cartão com a câmera.</string>
+    <string name="medical_import_pick_body">Escolha um arquivo com registos médicos: um arquivo FHIR (um recurso, um Bundle ou NDJSON), um documento CDA (XML, como os que os portais do utente disponibilizam), uma exportação do Saúde da Apple com registos clínicos, uma exportação do portal de saúde da Estónia (zip) ou um SMART Health Card (um ficheiro .smart-health-card, ou uma foto, captura de tela ou PDF do seu código QR). Outros PDF, digitalizações e fotos de documentos ainda não são suportados. Você tmbém pode ler o código QR de um cartão com a câmera.</string>
     <string name="medical_import_choose_file">Escolher ficheiro</string>
     <string name="medical_import_allow_access">Permitir acesso</string>
     <string name="medical_import_needs_write">A OpenVitals precisa de permissão para adicionar registos médicos ao Conexão Saúde.</string>
@@ -2233,7 +2233,7 @@
     <string name="medical_documents_title">Documentos guardados</string>
     <string name="medical_documents_keep">Guardar uma cópia deste documento no telefone</string>
     <string name="medical_documents_keep_sizes">Este ficheiro: %1$s · Documentos guardados: %2$s</string>
-    <string name="medical_documents_keep_note">Os documentos salvos ocupam espaço neste telefone. Eles ficam no armazenamento privado da app, não entram em cópias de segurança e são eliminados quando o app é desinstalado.</string>
+    <string name="medical_documents_keep_note">Os documentos salvos ocupam espaço neste telefone. Eles ficam no armazenamento privado do app, não entram em cópias de segurança e são eliminados quando o app é desinstalado.</string>
     <string name="medical_documents_kept">Foi guardada uma cópia do documento no telefone.</string>
     <string name="medical_documents_keep_failed">Não foi possível guardar uma cópia do documento. Os registos foram importados.</string>
     <string name="medical_documents_total">Os documentos guardados ocupam %1$s neste telefone.</string>
@@ -2619,7 +2619,7 @@
     <string name="settings_fit_import_folder_truncated">Essa pasta é muito grande: só foram importados os primeiros %1$d ficheiros FIT/GPX/TCX/KML/KMZ.</string>
     <string name="settings_fit_import_folder_grant">Conceder permissões de importação</string>
     <string name="settings_csv_import_title">Importador de CSV</string>
-    <string name="settings_csv_import_body">Importe medições, sono ou nutrição a partir de um ficheiro CSV — por exemplo, uma exportação de peso de uma balança inteligente, o histórico de uma app de sono ou uma folha de cálculo com uma linha por refeição. Escolha o que cada coluna significa.</string>
+    <string name="settings_csv_import_body">Importe medições, sono ou nutrição a partir de um arquivo CSV — por exemplo, uma exportação de peso de uma balança inteligente, o histórico de um app de sono ou uma folha de cálculo com uma linha por refeição. Escolha o que cada coluna significa.</string>
     <string name="settings_csv_import_action">Importar um ficheiro CSV</string>
     <string name="settings_csv_import_screen_title">Importador de CSV</string>
     <string name="settings_csv_import_pick_title">Escolher um ficheiro CSV</string>
@@ -2774,7 +2774,7 @@
     <string name="settings_csv_import_workouts_body">%1$s tem as colunas de uma exportação de treinos do OpenVitals. Cada linha torna-se um treino próprio, editável como qualquer outro. Nada é escrito até confirmar.</string>
     <string name="settings_csv_import_workouts_columns_title">Colunas que serão importadas</string>
     <string name="settings_csv_import_workouts_ignored_title">Colunas que não serão importadas</string>
-    <string name="settings_csv_import_workouts_ignored_body">Um treino não tem campo para a velocidade, potência ou cadência médias, a frequência cardíaca máxima nem a app que o escreveu.</string>
+    <string name="settings_csv_import_workouts_ignored_body">Um treino não tem campo para a velocidade, potência ou cadência médias, a frequência cardíaca máxima nem o app que o escreveu.</string>
     <string name="settings_csv_import_workout_column_title">Título</string>
     <string name="settings_csv_import_workout_column_activity_type">Tipo de atividade</string>
     <string name="settings_csv_import_workout_column_start_time">Data e hora de início</string>
@@ -2823,7 +2823,7 @@
     <string name="settings_csv_import_reason_out_of_range">Valor fora de um intervalo plausível</string>
     <string name="settings_csv_import_reason_derivation_missing_weight">Sem peso para calcular a percentagem</string>
     <string name="settings_csv_import_reason_write_failed">O Conexão Saúde recusou o registo</string>
-    <string name="settings_csv_import_reason_excluded_in_source">Excluído na app de origem</string>
+    <string name="settings_csv_import_reason_excluded_in_source">Excluído no app de origem</string>
     <string name="settings_csv_import_reason_unparsable_end_timestamp">Data de fim não compreendida</string>
     <string name="settings_csv_import_reason_end_not_after_start">O fim não é posterior ao início</string>
     <string name="settings_csv_import_reason_missing_blood_pressure_value">Falta a sistólica ou a diastólica</string>
@@ -2844,7 +2844,7 @@
     <string name="settings_offline_maps_import_action">Importar mapa offline</string>
     <string name="settings_offline_maps_openbridge">Transferir com o OpenBridge</string>
     <string name="offline_map_handoff_body">%1$s oferece estes ficheiros ao OpenVitals:</string>
-    <string name="offline_map_handoff_unknown_app">Uma app</string>
+    <string name="offline_map_handoff_unknown_app">Um app</string>
     <string name="offline_map_handoff_map">Mapa: %1$s, %2$s</string>
     <string name="offline_map_handoff_tiles">Mosaicos de elevação: %1$d, %2$s</string>
     <string name="offline_map_handoff_busy">Ainda está a decorrer uma importação de mapa. Tente novamente quando terminar.</string>
@@ -3485,8 +3485,8 @@
     <string name="cycle_entry_day_subtitle">Tudo o que registas num dia, guardado em conjunto. Em branco significa não registado.</string>
     <string name="cycle_bleeding_not_recorded">Não registado</string>
     <string name="cycle_bleeding_none">Nenhum</string>
-    <string name="cycle_entry_foreign_flow">Outra app registou um fluxo %1$s neste dia. Conta para o teu ciclo e não pode ser editado aqui.</string>
-    <string name="cycle_entry_foreign_spotting">Outra app registou spotting neste dia.</string>
+    <string name="cycle_entry_foreign_flow">Outro app registou um fluxo %1$s neste dia. Isso conta para o seu ciclo e não pode ser editado aqui.</string>
+    <string name="cycle_entry_foreign_spotting">Outro app registou spotting neste dia.</string>
     <string name="cycle_entry_pain">Dor</string>
     <string name="cycle_entry_pain_scale">1: nenhuma, 5: muito forte</string>
     <string name="cycle_entry_pain_value">Dor: %1$d em 5</string>
@@ -3587,7 +3587,7 @@
     <string name="cycle_phase_support_recorded">A partir do início da menstruação ou do sangramento que registaste.</string>
     <string name="cycle_phase_support_estimated">A partir do intervalo estimado da tua próxima menstruação. A transição pode variar.</string>
     <string name="cycle_phase_support_ovulatory">Data central estimada com baixa confiança. As datas do calendário por si só não confirmam a ovulação.</string>
-    <string name="cycle_phase_reason_no_cycle">Regista um início de menstruação para que a app possa situar a fase.</string>
+    <string name="cycle_phase_reason_no_cycle">Regista um início de menstruação para que o app possa situar a fase.</string>
     <string name="cycle_phase_reason_early_cycle">As observações até agora ainda não separam a tua menstruação da fase seguinte.</string>
     <string name="cycle_phase_reason_more_history">São precisos pelo menos dois inícios de menstruação para estimar esta fase.</string>
     <string name="cycle_phase_reason_out_of_range">O teu histórico varia mais do que o cálculo consegue situar com utilidade.</string>
@@ -3735,7 +3735,7 @@
     <string name="cycle_thermal_none_selected">Escolhe Manhã (BBT) ou Noite (pele) para ver o gráfico.</string>
     <string name="cycle_skin_result_confirmed">Detetado a posteriori: desde %1$s, três noites seguidas ficaram cada uma pelo menos %3$s acima de pelo menos cinco das seis noites anteriores (subida de cerca de %2$s). É uma subida da temperatura da tua pele, não uma indicação de quando podes engravidar.</string>
     <string name="cycle_skin_result_none">Até agora não foi detetada nenhuma alteração na temperatura noturna da pele deste ciclo. Não se encontraram três noites seguidas pelo menos %1$s acima das seis anteriores. Isto não diz se houve ovulação.</string>
-    <string name="cycle_skin_result_weak">Sinal demasiado fraco para avaliar: as noites deste ciclo diferem no máximo %1$s, menos do que os %2$s necessários. Acontece quando um relógio ou anel suaviza os dados que transmite, o que esconde pequenas subidas. O OpenVitals não adivinha.</string>
+    <string name="cycle_skin_result_weak">Sinal fraco demais para avaliar: as noites deste ciclo diferem no máximo %1$s, menos do que os %2$s necessários. Acontece quando um relógio ou anel suaviza os dados que transmite, o que esconde pequenas subidas. O OpenVitals não adivinha.</string>
     <string name="cycle_skin_result_insufficient">Ainda há poucas noites com temperatura da pele neste ciclo: são precisas pelo menos 15 para ler o ciclo.</string>
     <string name="cycle_skin_result_sparse" formatted="false">As noites com temperatura da pele deste ciclo têm demasiadas falhas para serem lidas: pelo menos 70 % dos dias precisam de uma noite, e nenhuma falha pode ter mais de três noites.</string>
     <string name="cycle_skin_result_not_plausible">Foi encontrada uma subida por volta de %1$s, mas a primeira parte do ciclo ficaria fora dos 10 a 90 dias ou, num ciclo concluído, a segunda parte fora dos 7 a 17 dias. Não conta como alteração.</string>
@@ -3745,7 +3745,7 @@
     <string name="section_cycle_nightly">Pulsação, VFC e respiração noturnas ao longo do ciclo</string>
     <string name="cycle_nightly_subtitle">Os seus valores noturnos por dia do ciclo, retirados das sessões de sono do ciclo atual. Apenas informativo: não diz nada sobre ovulação, fertilidade ou contraceção e não altera nenhuma estimativa.</string>
     <string name="cycle_nightly_loading">A ler as noites deste ciclo…</string>
-    <string name="cycle_nightly_no_sleep">Não foi encontrada nenhuma sessão de sono neste ciclo, por isso os valores noturnos não podem ser atribuídos a uma noite. É preciso um registo de sono de um relógio ou de outra app.</string>
+    <string name="cycle_nightly_no_sleep">Não foi encontrada nenhuma sessão de sono neste ciclo, por isso os valores noturnos não podem ser atribuídos a uma noite. É preciso um registo de sono de um relógio ou de outro app.</string>
     <string name="cycle_nightly_nights">Noites com sessão de sono neste ciclo: %1$d</string>
     <string name="cycle_nightly_signal_pulse">Pulsação em repouso</string>
     <string name="cycle_nightly_signal_hrv">VFC (RMSSD)</string>
@@ -3808,7 +3808,7 @@
     <string name="cycle_age_band_45_49">45 a 49</string>
     <string name="cycle_age_band_50_plus">50 ou mais</string>
     <string name="cycle_settings_about_title">Sobre as estimativas</string>
-    <string name="cycle_settings_about_body">As observações registadas e as estimativas calculadas são sempre identificadas em separado. As estimativas são intervalos construídos a partir do teu próprio histórico. A app não faz diagnósticos nem tira conclusões médicas.</string>
+    <string name="cycle_settings_about_body">As observações registadas e as estimativas calculadas são sempre identificadas em separado. As estimativas são intervalos construídos a partir do teu próprio histórico. O app não faz diagnósticos nem tira conclusões médicas.</string>
     <string name="cycle_reminders_title">Lembretes do ciclo</string>
     <string name="cycle_reminders_master">Lembretes locais</string>
     <string name="cycle_reminders_master_body">Desligados por predefinição. Agendados apenas neste dispositivo.</string>
@@ -4035,12 +4035,12 @@
         <item quantity="other">+%1$d mais</item>
     </plurals>
     <string name="dashboard_openwatch_allow">Permita o OpenVitals no OpenWatch</string>
-    <string name="settings_openwatch_group_body">Os seus relógios e balança, através da app OpenWatch</string>
+    <string name="settings_openwatch_group_body">Os seus relógios e balança, através do app OpenWatch</string>
     <string name="openwatch_status_not_installed">Não instalada</string>
     <string name="openwatch_status_unreachable">Instalada, mas o Android não deixou o OpenVitals ligar-se</string>
     <string name="openwatch_status_connecting">A ligar…</string>
     <string name="openwatch_status_unknown_signer">Instalada, mas não assinada pelo projeto OpenWatch</string>
-    <string name="openwatch_unknown_signer_body">Há uma app instalada com o nome do OpenWatch, mas não foi assinada pelo projeto OpenWatch. O OpenVitals não lhe enviou nada. Se ligar, ela recebe o seu perfil corporal e pode enviar frequência cardíaca para as suas gravações. Ligue apenas se a compilou ou instalou você mesmo e confia na sua origem.</string>
+    <string name="openwatch_unknown_signer_body">Há um app instalado com o nome do OpenWatch, mas não foi assinada pelo projeto OpenWatch. O OpenVitals não lhe enviou nada. Se ligar, ela recebe o seu perfil corporal e pode enviar frequência cardíaca para as suas gravações. Ligue apenas se a compilou ou instalou você mesmo e confia na sua origem.</string>
     <string name="openwatch_unknown_signer_key">A sua chave de assinatura (SHA-256): %1$s</string>
     <string name="openwatch_unknown_signer_connect">Ligar mesmo assim</string>
     <string name="openwatch_status_waiting">À espera de aprovação no OpenWatch</string>
@@ -4094,12 +4094,12 @@
     <string name="settings_data_sharing_group_title">Partilhar com outras apps</string>
     <string name="settings_data_sharing_group_body">Permita que as apps que escolher leiam os seus dados</string>
     <string name="data_sharing_switch_title">Permitir que outras apps leiam dados</string>
-    <string name="data_sharing_switch_body">Uma app também tem de pedir ao Android cada grupo de dados, e é aí que permite ou recusa. O OpenVitals continua offline, mas uma app que permitir pode enviar os seus dados para outro lado.</string>
+    <string name="data_sharing_switch_body">Um app também tem que pedir ao Android cada grupo de dados, e é aí que permite ou recusa. O OpenVitals continua offline, mas um app que permitir pode enviar os seus dados para outro lado.</string>
     <string name="data_sharing_background_body">As outras apps só recebem dados do Conexão Saúde se o OpenVitals os puder ler em segundo plano.</string>
     <string name="data_sharing_background_action">Permitir leitura em segundo plano</string>
     <string name="data_sharing_groups_header">Grupos de dados</string>
     <string name="data_sharing_apps_header">Apps que pediram dados</string>
-    <string name="data_sharing_apps_empty">Ainda nenhuma app pediu dados.</string>
+    <string name="data_sharing_apps_empty">Ainda nenhum app pediu dados.</string>
     <string name="data_sharing_app_allowed">Permitido: %1$s</string>
     <string name="data_sharing_app_none_allowed">Nada permitido</string>
     <string name="data_sharing_app_last_asked">Último pedido: %1$s</string>
@@ -4150,8 +4150,8 @@
     <string name="data_sharing_permission_sexual_activity_label">Dados de atividade sexual do OpenVitals</string>
     <string name="data_sharing_permission_sexual_activity_description">leia os seus dados de atividade sexual do OpenVitals</string>
     <string name="watch_workout_switch_title">Gravar em %1$s</string>
-    <string name="watch_workout_switch_body">O relógio grava este treino, com GPS se tiver, e o OpenWatch guarda-o no Conexão Saúde. Esta app apenas o controla.</string>
-    <string name="watch_workout_running_hint">O relógio continua a gravar se fechar esta app. Pause ou termine aqui ou no relógio.</string>
+    <string name="watch_workout_switch_body">O relógio grava este treino, com GPS se tiver, e o OpenWatch guarda-o no Conexão Saúde. Este app apenas o controla.</string>
+    <string name="watch_workout_running_hint">O relógio continua a gravar se fechar este app. Pause ou termine aqui ou no relógio.</string>
     <string name="watch_workout_running_no_gps">O relógio ainda não tem GPS. Abra o OpenWatch no relógio e verifique aí se a localização está ativada e se o OpenWatch a pode usar.</string>
     <string name="watch_workout_phase_starting">A iniciar no seu relógio…</string>
     <string name="watch_workout_phase_recording">A gravar no seu relógio</string>
@@ -4160,10 +4160,10 @@
     <string name="watch_workout_stopped_on_watch">Terminado no seu relógio. O OpenWatch guarda-o no Conexão Saúde.</string>
     <string name="watch_workout_stopped_by_host">O OpenWatch terminou este treino.</string>
     <string name="watch_workout_failed">O relógio não conseguiu gravar este treino.</string>
-    <string name="watch_workout_failed_busy">O relógio já está a gravar um treino, ou esta app tem demasiados abertos.</string>
+    <string name="watch_workout_failed_busy">O relógio já está a gravar um treino, ou este app tem muitos abertos.</string>
     <string name="watch_workout_failed_not_connected">O relógio não está ligado. Aproxime-o e tente novamente.</string>
     <string name="watch_workout_failed_no_device">O OpenWatch não tem nenhum relógio para gravar este treino.</string>
-    <string name="watch_workout_failed_unsupported">Este relógio ainda não consegue gravar este tipo de treino para outra app.</string>
+    <string name="watch_workout_failed_unsupported">Este relógio ainda não consegue gravar este tipo de treino para outro app.</string>
     <string name="watch_workout_failed_no_gps">O relógio não tem GPS para este treino.</string>
     <string name="watch_workout_summary_title">Resumo</string>
     <string name="watch_workout_zone">Zona %1$d: %2$s</string>
@@ -4172,7 +4172,7 @@
     <string name="watch_workout_hrr_2">Recuperação da frequência cardíaca após 2 minutos: %1$d bpm</string>
     <string name="watch_workout_done">Concluído</string>
     <string name="health_mirror_title">Cópia local</string>
-    <string name="health_mirror_body">O OpenVitals guarda uma cópia do que lê do Conexão Saúde, para que as telas abram sem esperar. É atualizada sempre que abre a app.</string>
+    <string name="health_mirror_body">O OpenVitals guarda uma cópia do que lê do Conexão Saúde, para que as telas abram sem esperar. É atualizada sempre que abre o app.</string>
     <string name="health_mirror_updated">Última atualização: %1$s</string>
     <string name="health_mirror_never">Ainda não preenchida</string>
     <string name="health_mirror_filling">Ainda a copiar o seu histórico</string>
@@ -4309,7 +4309,7 @@
     <string name="medications_registers_title">Nomes de medicamentos</string>
     <string name="medications_registers_more">Mais nomes de medicamentos</string>
     <string name="settings_medicine_names_body">De onde vêm os nomes sugeridos ao adicionar um medicamento, e o registo de Espanha para importar</string>
-    <string name="medications_registers_body">Ao escrever um nome, o OpenVitals sugere nomes dos registos que inclui: o da EMA para a maior parte da Europa e os de França, Finlândia, Suécia e Estónia. O registo de Espanha não pode ser distribuído com a app. Pode descarregá-lo da respetiva agência e importar aqui o ficheiro.</string>
+    <string name="medications_registers_body">Ao escrever um nome, o OpenVitals sugere nomes dos registos que inclui: o da EMA para a maior parte da Europa e os de França, Finlândia, Suécia e Estónia. O registo de Espanha não pode ser distribuído com o app. Pode descarregá-lo da respetiva agência e importar aqui o arquivo.</string>
     <string name="medications_registers_import">Importar um ficheiro de registo</string>
     <string name="medications_registers_reading">A ler o ficheiro…</string>
     <string name="medications_registers_failed">Esse ficheiro não é o registo espanhol (prescripcion.zip), ou não foi possível lê-lo.</string>
@@ -4392,7 +4392,7 @@
     <string name="backup_medical_held_back">Os registos médicos não foram restaurados. Os registos da cópia indicam uma pessoa diferente da deste telefone, ou mais do que uma.</string>
     <string name="backup_error_wrong_password">Palavra-passe errada, ou o ficheiro foi alterado. Nada foi restaurado.</string>
     <string name="backup_error_not_a_backup">Este ficheiro não é uma cópia de segurança do OpenVitals.</string>
-    <string name="backup_error_newer">Esta cópia foi criada por uma versão mais recente do OpenVitals. Atualize a app para a restaurar.</string>
+    <string name="backup_error_newer">Esta cópia foi criada por uma versão mais recente do OpenVitals. Atualize o app para a restaurar.</string>
     <string name="backup_error_damaged">A cópia está danificada ou incompleta. Nada foi restaurado.</string>
     <string name="backup_error_write">Não foi possível guardar a cópia.</string>
     <string name="backup_error_read">Não foi possível ler o ficheiro.</string>
@@ -4434,7 +4434,7 @@
     <string name="workout_insight_pace_faded">Correu a segunda metade %1$d%% mais devagar do que a primeira.</string>
     <string name="workout_tip_pace_faded">comece um pouco mais devagar, para que os últimos quilómetros mantenham o ritmo dos primeiros.</string>
     <string name="workout_insight_pace_negative">Correu a segunda metade %1$d%% mais depressa do que a primeira.</string>
-    <string name="workout_tip_pace_negative">começar com calma e ir acelerando é uma boa forma de fazer a maioria dos treinos. Numa prova, verifique se não se poupou demasiado.</string>
+    <string name="workout_tip_pace_negative">começar com calma e ir acelerando é uma boa forma de fazer a maioria dos treinos. Numa prova, verifique se não se poupou demais.</string>
     <string name="workout_insight_pace_even">O seu ritmo foi constante do início ao fim.</string>
     <string name="workout_tip_pace_even">um ritmo constante é eficiente. Mantenha-o nas corridas contínuas e só o varie de propósito.</string>
     <string name="workout_insight_zones_easy">Passou %1$d%% do tempo nas duas zonas de frequência cardíaca mais leves.</string>
