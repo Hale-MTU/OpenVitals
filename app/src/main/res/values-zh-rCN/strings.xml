@@ -3206,6 +3206,8 @@
     <string name="hc_exercise_type_scuba_diving">水肺潜水</string>
     <string name="hc_exercise_type_skating">轮滑</string>
     <string name="hc_exercise_type_skiing">滑雪</string>
+    <string name="exercise_type_cross_country_classic">越野滑雪（经典式）</string>
+    <string name="exercise_type_cross_country_skating">越野滑雪（自由式）</string>
     <string name="hc_exercise_type_snowboarding">单板滑雪</string>
     <string name="hc_exercise_type_snowshoeing">雪鞋徒步</string>
     <string name="hc_exercise_type_soccer">足球</string>

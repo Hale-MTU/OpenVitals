@@ -865,6 +865,8 @@
     <string name="hc_exercise_type_scuba_diving">Καταδύσεις με αυτόνομη αναπνευστική συσκευή</string>
     <string name="hc_exercise_type_skating">Πατινάζ</string>
     <string name="hc_exercise_type_skiing">Σκι</string>
+    <string name="exercise_type_cross_country_classic">Σκι αντοχής, κλασικό</string>
+    <string name="exercise_type_cross_country_skating">Σκι αντοχής, πατινάζ</string>
     <string name="hc_exercise_type_snowboarding">Σνόουμπορντ</string>
     <string name="hc_exercise_type_snowshoeing">Πεζοπορία με χιονοπέδιλα</string>
     <string name="hc_exercise_type_soccer">Ποδόσφαιρο</string>

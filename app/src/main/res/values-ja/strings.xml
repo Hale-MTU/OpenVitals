@@ -789,6 +789,8 @@
     <string name="hc_exercise_type_scuba_diving">スキューバダイビング</string>
     <string name="hc_exercise_type_skating">スケート</string>
     <string name="hc_exercise_type_skiing">スキー</string>
+    <string name="exercise_type_cross_country_classic">クロスカントリースキー（クラシカル）</string>
+    <string name="exercise_type_cross_country_skating">クロスカントリースキー（スケーティング）</string>
     <string name="hc_exercise_type_snowboarding">スノーボード</string>
     <string name="hc_exercise_type_snowshoeing">スノーシュー</string>
     <string name="hc_exercise_type_soccer">サッカー</string>

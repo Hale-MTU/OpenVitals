@@ -79,19 +79,19 @@ internal fun WorkoutSummaryCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AccentIconChip(
-                        icon = exerciseTypeIcon(workout.exerciseType),
+                        icon = exerciseTypeIcon(workout.exerciseType, workout.notes),
                         color = WorkoutColor,
                         size = 40.dp,
                         iconSize = 20.dp,
                     )
                     Column(modifier = Modifier.padding(start = 12.dp)) {
                         Text(
-                            text = workout.title ?: exerciseTypeLabel(workout.exerciseType),
+                            text = workout.title ?: exerciseTypeLabel(workout.exerciseType, workout.notes),
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = exerciseTypeLabel(workout.exerciseType),
+                            text = exerciseTypeLabel(workout.exerciseType, workout.notes),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -290,7 +290,7 @@ internal fun SessionDetailsCard(
     val notAvailable = stringResource(R.string.not_available)
 
     CollapsibleSectionCard(title = stringResource(R.string.detail_session_details), modifier = modifier) {
-        DetailRow(stringResource(R.string.detail_type), exerciseTypeLabel(workout.exerciseType))
+        DetailRow(stringResource(R.string.detail_type), exerciseTypeLabel(workout.exerciseType, workout.notes))
         DetailRow(stringResource(R.string.detail_started), formatDateTime(start, dateTimeFormatterProvider))
         DetailRow(stringResource(R.string.detail_ended), formatDateTime(end, dateTimeFormatterProvider))
         DetailRow(stringResource(R.string.detail_start_zone), workout.startZoneOffset?.id ?: notAvailable)

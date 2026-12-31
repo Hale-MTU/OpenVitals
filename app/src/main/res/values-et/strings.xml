@@ -3213,6 +3213,8 @@
     <string name="hc_exercise_type_scuba_diving">Sukeldumine</string>
     <string name="hc_exercise_type_skating">Uisutamine</string>
     <string name="hc_exercise_type_skiing">Suusatamine</string>
+    <string name="exercise_type_cross_country_classic">Murdmaasuusatamine, klassikaline</string>
+    <string name="exercise_type_cross_country_skating">Murdmaasuusatamine, uisustiil</string>
     <string name="hc_exercise_type_snowboarding">Lumelauasõit</string>
     <string name="hc_exercise_type_snowshoeing">Räätsamatk</string>
     <string name="hc_exercise_type_soccer">Jalgpall</string>

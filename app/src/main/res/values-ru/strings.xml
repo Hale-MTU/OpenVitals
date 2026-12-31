@@ -815,6 +815,8 @@
     <string name="hc_exercise_type_scuba_diving">Подводное плавание</string>
     <string name="hc_exercise_type_skating">Катание на коньках</string>
     <string name="hc_exercise_type_skiing">Лыжный спорт</string>
+    <string name="exercise_type_cross_country_classic">Беговые лыжи, классика</string>
+    <string name="exercise_type_cross_country_skating">Беговые лыжи, конёк</string>
     <string name="hc_exercise_type_snowboarding">Сноуборд</string>
     <string name="hc_exercise_type_snowshoeing">Ходьба на снегоступах</string>
     <string name="hc_exercise_type_soccer">Футбол</string>

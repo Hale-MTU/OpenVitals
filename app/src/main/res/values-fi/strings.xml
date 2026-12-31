@@ -857,6 +857,8 @@
     <string name="hc_exercise_type_scuba_diving">Laitesukellus</string>
     <string name="hc_exercise_type_skating">Luistelu</string>
     <string name="hc_exercise_type_skiing">Hiihto</string>
+    <string name="exercise_type_cross_country_classic">Hiihto, perinteinen</string>
+    <string name="exercise_type_cross_country_skating">Hiihto, luistelu</string>
     <string name="hc_exercise_type_snowboarding">Lumilautailu</string>
     <string name="hc_exercise_type_snowshoeing">Lumikenkäily</string>
     <string name="hc_exercise_type_soccer">Jalkapallo</string>

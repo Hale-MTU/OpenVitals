@@ -796,6 +796,8 @@
     <string name="hc_exercise_type_scuba_diving">Mergullo</string>
     <string name="hc_exercise_type_skating">Patinaxe</string>
     <string name="hc_exercise_type_skiing">Esquí</string>
+    <string name="exercise_type_cross_country_classic">Esquí de fondo, clásico</string>
+    <string name="exercise_type_cross_country_skating">Esquí de fondo, skating</string>
     <string name="hc_exercise_type_snowboarding">Snowboard</string>
     <string name="hc_exercise_type_snowshoeing">Raquetas de neve</string>
     <string name="hc_exercise_type_soccer">Fútbol</string>

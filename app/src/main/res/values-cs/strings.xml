@@ -3305,6 +3305,8 @@
     <string name="hc_exercise_type_scuba_diving">Potápění</string>
     <string name="hc_exercise_type_skating">Bruslení</string>
     <string name="hc_exercise_type_skiing">Lyžování</string>
+    <string name="exercise_type_cross_country_classic">Běh na lyžích, klasika</string>
+    <string name="exercise_type_cross_country_skating">Běh na lyžích, bruslení</string>
     <string name="hc_exercise_type_snowboarding">Snowboarding</string>
     <string name="hc_exercise_type_snowshoeing">Chůze na sněžnicích</string>
     <string name="hc_exercise_type_soccer">Fotbal</string>

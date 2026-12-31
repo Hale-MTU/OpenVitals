@@ -848,6 +848,8 @@
     <string name="hc_exercise_type_scuba_diving">Дайвінг (акваланг)</string>
     <string name="hc_exercise_type_skating">Ковзанярський спорт</string>
     <string name="hc_exercise_type_skiing">Лижі</string>
+    <string name="exercise_type_cross_country_classic">Бігові лижі, класика</string>
+    <string name="exercise_type_cross_country_skating">Бігові лижі, ковзанярський хід</string>
     <string name="hc_exercise_type_snowboarding">Сноуборд</string>
     <string name="hc_exercise_type_snowshoeing">Снігоступи</string>
     <string name="hc_exercise_type_soccer">Футбол</string>

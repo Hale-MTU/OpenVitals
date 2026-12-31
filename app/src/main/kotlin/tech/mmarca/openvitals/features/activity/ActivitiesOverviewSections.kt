@@ -413,7 +413,7 @@ internal fun ActivityOverviewStrip(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
-                                    imageVector = exerciseTypeIcon(workout.exerciseType),
+                                    imageVector = exerciseTypeIcon(workout.exerciseType, workout.notes),
                                     contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(22.dp),
@@ -517,7 +517,7 @@ internal fun ActivityOverviewWorkoutRowContent(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = exerciseTypeIcon(workout.exerciseType),
+                imageVector = exerciseTypeIcon(workout.exerciseType, workout.notes),
                 contentDescription = null,
                 tint = WorkoutColor,
                 modifier = Modifier.size(22.dp),
@@ -526,7 +526,7 @@ internal fun ActivityOverviewWorkoutRowContent(
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             AutoResizeText(
-                text = workout.title ?: exerciseTypeLabel(workout.exerciseType),
+                text = workout.title ?: exerciseTypeLabel(workout.exerciseType, workout.notes),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,

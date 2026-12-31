@@ -840,6 +840,8 @@
     <string name="hc_exercise_type_scuba_diving">Nurkowanie</string>
     <string name="hc_exercise_type_skating">Łyżwiarstwo</string>
     <string name="hc_exercise_type_skiing">Narciarstwo</string>
+    <string name="exercise_type_cross_country_classic">Narciarstwo biegowe, klasyk</string>
+    <string name="exercise_type_cross_country_skating">Narciarstwo biegowe, łyżwa</string>
     <string name="hc_exercise_type_snowboarding">Snowboard</string>
     <string name="hc_exercise_type_snowshoeing">Rakiety śnieżne</string>
     <string name="hc_exercise_type_soccer">Piłka nożna</string>

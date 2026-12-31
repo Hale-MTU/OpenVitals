@@ -3182,6 +3182,8 @@
     <string name="hc_exercise_type_scuba_diving">Tauchen</string>
     <string name="hc_exercise_type_skating">Skaten</string>
     <string name="hc_exercise_type_skiing">Skifahren</string>
+    <string name="exercise_type_cross_country_classic">Langlauf klassisch</string>
+    <string name="exercise_type_cross_country_skating">Langlauf Skating</string>
     <string name="hc_exercise_type_snowboarding">Snowboarden</string>
     <string name="hc_exercise_type_snowshoeing">Schneeschuhwandern</string>
     <string name="hc_exercise_type_soccer">Fußball</string>
