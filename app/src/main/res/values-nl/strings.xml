@@ -4482,4 +4482,23 @@
     <string name="workout_bulk_export_all">Alle beschikbare trainingen</string>
     <string name="workout_bulk_export_zip">GPX-bestanden opslaan als ZIP</string>
     <string name="workout_bulk_export_result">Opgeslagen: %1$d · Overgeslagen: %2$d · Mislukt: %3$d</string>
+    <string name="watch_live_waiting">Wachten op de eerste waarden van je horloge…</string>
+    <string name="watch_live_waiting_short">Wachten op het horloge</string>
+    <string name="watch_live_no_heart_rate">Geen hartslag van het horloge</string>
+    <string name="watch_live_heart_rate">Hartslag</string>
+    <string name="watch_live_zone">Zone %1$d</string>
+    <string name="watch_live_heart_rate_cd">Hartslag %1$s</string>
+    <string name="watch_live_heart_rate_zone_cd">Hartslag %1$s, zone %2$d</string>
+    <string name="watch_live_time">Tijd</string>
+    <string name="watch_live_distance">Afstand</string>
+    <string name="watch_live_speed">Snelheid</string>
+    <string name="watch_live_altitude">Hoogte</string>
+    <string name="watch_live_laps">Rondes</string>
+    <string name="watch_live_step">Stap %1$d</string>
+    <string name="watch_live_step_left">nog %1$s</string>
+    <string name="watch_live_lap">Ronde</string>
+    <string name="watch_live_next_step">Volgende stap</string>
+    <string name="watch_live_lap_cd">Een ronde markeren op het horloge</string>
+    <string name="watch_live_next_step_cd">Op het horloge naar de volgende stap van het plan gaan</string>
+    <string name="watch_live_notification_title">Training op je horloge</string>
 </resources>

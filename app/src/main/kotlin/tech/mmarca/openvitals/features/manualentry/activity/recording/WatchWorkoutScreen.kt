@@ -3,19 +3,25 @@ package tech.mmarca.openvitals.features.manualentry.activity.recording
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import java.util.Locale
 import kotlin.math.roundToInt
 import tech.mmarca.openlink.OpenLinkRecordingPhase
 import tech.mmarca.openlink.OpenLinkRecordingState
 import tech.mmarca.openlink.OpenLinkWorkoutSummary
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.presentation.UnitFormatter
+import tech.mmarca.openvitals.openwatch.WatchLiveState
 import tech.mmarca.openvitals.openwatch.WatchWorkoutState
 import tech.mmarca.openvitals.ui.components.OpenVitalsButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
@@ -46,14 +52,21 @@ internal fun RecordOnWatchSwitch(
 @Composable
 internal fun WatchWorkoutScreen(
     state: WatchWorkoutState,
+    live: WatchLiveState,
+    unitFormatter: UnitFormatter,
     onPause: () -> Unit,
     onResume: () -> Unit,
+    onLap: () -> Unit,
     onFinish: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     OpenVitalsCard(modifier = modifier.fillMaxWidth().padding(16.dp)) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Scrolls: with the live card and a large font the controls would leave a short screen, and no parent scrolls.
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Text(text = stringResource(watchWorkoutPhaseText(state)), style = MaterialTheme.typography.titleMedium)
             if (state.lacksGps) {
                 Text(
@@ -61,6 +74,9 @@ internal fun WatchWorkoutScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
+            }
+            if (!state.phase.isOver && state.phase != OpenLinkRecordingPhase.STARTING) {
+                WatchLiveCard(live = live, unitFormatter = unitFormatter)
             }
             if (!state.phase.isOver) {
                 Text(
@@ -70,16 +86,26 @@ internal fun WatchWorkoutScreen(
                 )
             }
             when (state.phase) {
-                OpenLinkRecordingPhase.RECORDING -> OpenVitalsOutlinedButton(onClick = onPause, modifier = Modifier.fillMaxWidth()) {
+                OpenLinkRecordingPhase.RECORDING -> OpenVitalsOutlinedButton(onClick = onPause, modifier = Modifier.fillMaxWidth().heightIn(min = WatchTouchTarget)) {
                     Text(stringResource(R.string.action_pause))
                 }
-                OpenLinkRecordingPhase.PAUSED -> OpenVitalsOutlinedButton(onClick = onResume, modifier = Modifier.fillMaxWidth()) {
+                OpenLinkRecordingPhase.PAUSED -> OpenVitalsOutlinedButton(onClick = onResume, modifier = Modifier.fillMaxWidth().heightIn(min = WatchTouchTarget)) {
                     Text(stringResource(R.string.action_resume))
                 }
                 else -> Unit
             }
+            if (live.canLap && state.phase == OpenLinkRecordingPhase.RECORDING) {
+                val nextStep = live.stepNumber != null
+                val description = stringResource(if (nextStep) R.string.watch_live_next_step_cd else R.string.watch_live_lap_cd)
+                OpenVitalsOutlinedButton(
+                    onClick = onLap,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = WatchTouchTarget).semantics { contentDescription = description },
+                ) {
+                    Text(stringResource(if (nextStep) R.string.watch_live_next_step else R.string.watch_live_lap))
+                }
+            }
             if (!state.phase.isOver) {
-                OpenVitalsButton(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
+                OpenVitalsButton(onClick = onFinish, modifier = Modifier.fillMaxWidth().heightIn(min = WatchTouchTarget)) {
                     Text(stringResource(R.string.action_finish))
                 }
             }
@@ -112,8 +138,6 @@ private fun WatchWorkoutSummary(summary: OpenLinkWorkoutSummary) {
         summary.heartRateRecovery2MinBpm?.let { Text(stringResource(R.string.watch_workout_hrr_2, it)) }
     }
 }
-
-private fun clock(seconds: Int): String = String.format(Locale.getDefault(), "%d:%02d", seconds / 60, seconds % 60)
 
 /** The line for where the workout stands: the phase, and for an end the reason OpenWatch gave. */
 internal fun watchWorkoutPhaseText(state: WatchWorkoutState): Int = when (state.phase) {

@@ -4485,4 +4485,23 @@
     <string name="workout_bulk_export_all">Gesamter verfügbarer Trainingsverlauf</string>
     <string name="workout_bulk_export_zip">GPX-Dateien als ZIP speichern</string>
     <string name="workout_bulk_export_result">Gespeichert: %1$d · Übersprungen: %2$d · Fehlgeschlagen: %3$d</string>
+    <string name="watch_live_waiting">Warte auf die ersten Werte von deiner Uhr…</string>
+    <string name="watch_live_waiting_short">Warte auf die Uhr</string>
+    <string name="watch_live_no_heart_rate">Kein Puls von der Uhr</string>
+    <string name="watch_live_heart_rate">Puls</string>
+    <string name="watch_live_zone">Zone %1$d</string>
+    <string name="watch_live_heart_rate_cd">Puls %1$s</string>
+    <string name="watch_live_heart_rate_zone_cd">Puls %1$s, Zone %2$d</string>
+    <string name="watch_live_time">Zeit</string>
+    <string name="watch_live_distance">Distanz</string>
+    <string name="watch_live_speed">Geschwindigkeit</string>
+    <string name="watch_live_altitude">Höhe</string>
+    <string name="watch_live_laps">Runden</string>
+    <string name="watch_live_step">Schritt %1$d</string>
+    <string name="watch_live_step_left">noch %1$s</string>
+    <string name="watch_live_lap">Runde</string>
+    <string name="watch_live_next_step">Nächster Schritt</string>
+    <string name="watch_live_lap_cd">Auf der Uhr eine Runde markieren</string>
+    <string name="watch_live_next_step_cd">Auf der Uhr zum nächsten Schritt des Plans wechseln</string>
+    <string name="watch_live_notification_title">Training auf deiner Uhr</string>
 </resources>

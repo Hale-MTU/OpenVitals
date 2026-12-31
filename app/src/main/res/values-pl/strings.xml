@@ -4621,4 +4621,23 @@
     <string name="workout_bulk_export_all">Cała dostępna historia treningów</string>
     <string name="workout_bulk_export_zip">Zapisz pliki GPX w ZIP</string>
     <string name="workout_bulk_export_result">Zapisano: %1$d · Pominięto: %2$d · Niepowodzenia: %3$d</string>
+    <string name="watch_live_waiting">Czekam na pierwsze dane z zegarka…</string>
+    <string name="watch_live_waiting_short">Czekam na zegarek</string>
+    <string name="watch_live_no_heart_rate">Brak tętna z zegarka</string>
+    <string name="watch_live_heart_rate">Tętno</string>
+    <string name="watch_live_zone">Strefa %1$d</string>
+    <string name="watch_live_heart_rate_cd">Tętno %1$s</string>
+    <string name="watch_live_heart_rate_zone_cd">Tętno %1$s, strefa %2$d</string>
+    <string name="watch_live_time">Czas</string>
+    <string name="watch_live_distance">Dystans</string>
+    <string name="watch_live_speed">Prędkość</string>
+    <string name="watch_live_altitude">Wysokość</string>
+    <string name="watch_live_laps">Okrążenia</string>
+    <string name="watch_live_step">Krok %1$d</string>
+    <string name="watch_live_step_left">zostało %1$s</string>
+    <string name="watch_live_lap">Okrążenie</string>
+    <string name="watch_live_next_step">Następny krok</string>
+    <string name="watch_live_lap_cd">Zaznacz okrążenie na zegarku</string>
+    <string name="watch_live_next_step_cd">Przejdź na zegarku do następnego kroku planu</string>
+    <string name="watch_live_notification_title">Trening na zegarku</string>
 </resources>

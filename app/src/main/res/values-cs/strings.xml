@@ -4621,4 +4621,23 @@
     <string name="workout_bulk_export_all">Celá dostupná historie tréninků</string>
     <string name="workout_bulk_export_zip">Uložit soubory GPX do ZIP</string>
     <string name="workout_bulk_export_result">Uloženo: %1$d · Přeskočeno: %2$d · Selhalo: %3$d</string>
+    <string name="watch_live_waiting">Čekám na první hodnoty z hodinek…</string>
+    <string name="watch_live_waiting_short">Čekám na hodinky</string>
+    <string name="watch_live_no_heart_rate">Z hodinek není tepová frekvence</string>
+    <string name="watch_live_heart_rate">Tepová frekvence</string>
+    <string name="watch_live_zone">Zóna %1$d</string>
+    <string name="watch_live_heart_rate_cd">Tepová frekvence %1$s</string>
+    <string name="watch_live_heart_rate_zone_cd">Tepová frekvence %1$s, zóna %2$d</string>
+    <string name="watch_live_time">Čas</string>
+    <string name="watch_live_distance">Vzdálenost</string>
+    <string name="watch_live_speed">Rychlost</string>
+    <string name="watch_live_altitude">Nadmořská výška</string>
+    <string name="watch_live_laps">Kola</string>
+    <string name="watch_live_step">Krok %1$d</string>
+    <string name="watch_live_step_left">zbývá %1$s</string>
+    <string name="watch_live_lap">Kolo</string>
+    <string name="watch_live_next_step">Další krok</string>
+    <string name="watch_live_lap_cd">Označit kolo na hodinkách</string>
+    <string name="watch_live_next_step_cd">Přejít na hodinkách na další krok plánu</string>
+    <string name="watch_live_notification_title">Trénink na hodinkách</string>
 </resources>

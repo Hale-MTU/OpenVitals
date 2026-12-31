@@ -4622,4 +4622,23 @@
     <string name="workout_bulk_export_all">Вся доступная история тренировок</string>
     <string name="workout_bulk_export_zip">Сохранить файлы GPX в ZIP</string>
     <string name="workout_bulk_export_result">Сохранено: %1$d · Пропущено: %2$d · Ошибок: %3$d</string>
+    <string name="watch_live_waiting">Ожидание первых данных с часов…</string>
+    <string name="watch_live_waiting_short">Ожидание часов</string>
+    <string name="watch_live_no_heart_rate">Часы не передают пульс</string>
+    <string name="watch_live_heart_rate">Пульс</string>
+    <string name="watch_live_zone">Зона %1$d</string>
+    <string name="watch_live_heart_rate_cd">Пульс %1$s</string>
+    <string name="watch_live_heart_rate_zone_cd">Пульс %1$s, зона %2$d</string>
+    <string name="watch_live_time">Время</string>
+    <string name="watch_live_distance">Дистанция</string>
+    <string name="watch_live_speed">Скорость</string>
+    <string name="watch_live_altitude">Высота</string>
+    <string name="watch_live_laps">Круги</string>
+    <string name="watch_live_step">Шаг %1$d</string>
+    <string name="watch_live_step_left">осталось %1$s</string>
+    <string name="watch_live_lap">Круг</string>
+    <string name="watch_live_next_step">Следующий шаг</string>
+    <string name="watch_live_lap_cd">Отметить круг на часах</string>
+    <string name="watch_live_next_step_cd">Перейти на часах к следующему шагу плана</string>
+    <string name="watch_live_notification_title">Тренировка на часах</string>
 </resources>

@@ -4620,4 +4620,23 @@
     <string name="workout_bulk_export_all">Уся доступна історія тренувань</string>
     <string name="workout_bulk_export_zip">Зберегти файли GPX у ZIP</string>
     <string name="workout_bulk_export_result">Збережено: %1$d · Пропущено: %2$d · Помилок: %3$d</string>
+    <string name="watch_live_waiting">Очікування перших даних із годинника…</string>
+    <string name="watch_live_waiting_short">Очікування годинника</string>
+    <string name="watch_live_no_heart_rate">Годинник не передає пульс</string>
+    <string name="watch_live_heart_rate">Пульс</string>
+    <string name="watch_live_zone">Зона %1$d</string>
+    <string name="watch_live_heart_rate_cd">Пульс %1$s</string>
+    <string name="watch_live_heart_rate_zone_cd">Пульс %1$s, зона %2$d</string>
+    <string name="watch_live_time">Час</string>
+    <string name="watch_live_distance">Відстань</string>
+    <string name="watch_live_speed">Швидкість</string>
+    <string name="watch_live_altitude">Висота</string>
+    <string name="watch_live_laps">Кола</string>
+    <string name="watch_live_step">Крок %1$d</string>
+    <string name="watch_live_step_left">залишилось %1$s</string>
+    <string name="watch_live_lap">Коло</string>
+    <string name="watch_live_next_step">Наступний крок</string>
+    <string name="watch_live_lap_cd">Позначити коло на годиннику</string>
+    <string name="watch_live_next_step_cd">Перейти на годиннику до наступного кроку плану</string>
+    <string name="watch_live_notification_title">Тренування на годиннику</string>
 </resources>

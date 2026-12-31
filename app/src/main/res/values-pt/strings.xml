@@ -4546,4 +4546,23 @@
     <string name="workout_bulk_export_all">Todo o histórico disponível de treinos</string>
     <string name="workout_bulk_export_zip">Salvar arquivos GPX em um ZIP</string>
     <string name="workout_bulk_export_result">Salvos: %1$d · Ignorados: %2$d · Falhas: %3$d</string>
+    <string name="watch_live_waiting">A aguardar os primeiros valores do seu relógio…</string>
+    <string name="watch_live_waiting_short">A aguardar o relógio</string>
+    <string name="watch_live_no_heart_rate">Sem frequência cardíaca do relógio</string>
+    <string name="watch_live_heart_rate">Frequência cardíaca</string>
+    <string name="watch_live_zone">Zona %1$d</string>
+    <string name="watch_live_heart_rate_cd">Frequência cardíaca %1$s</string>
+    <string name="watch_live_heart_rate_zone_cd">Frequência cardíaca %1$s, zona %2$d</string>
+    <string name="watch_live_time">Tempo</string>
+    <string name="watch_live_distance">Distância</string>
+    <string name="watch_live_speed">Velocidade</string>
+    <string name="watch_live_altitude">Altitude</string>
+    <string name="watch_live_laps">Voltas</string>
+    <string name="watch_live_step">Passo %1$d</string>
+    <string name="watch_live_step_left">faltam %1$s</string>
+    <string name="watch_live_lap">Volta</string>
+    <string name="watch_live_next_step">Passo seguinte</string>
+    <string name="watch_live_lap_cd">Marcar uma volta no relógio</string>
+    <string name="watch_live_next_step_cd">Ir para o passo seguinte do plano no relógio</string>
+    <string name="watch_live_notification_title">Treino no seu relógio</string>
 </resources>
