@@ -3749,4 +3749,23 @@
     <string name="workout_bulk_export_result">Αποθηκεύτηκαν: %1$d · Παραλείφθηκαν: %2$d · Απέτυχαν: %3$d</string>
     <string name="nutrient_unit_iu">IU</string>
     <string name="nutrient_amount_iu">Ποσότητα (IU)</string>
+    <string name="watch_live_waiting">Αναμονή για τις πρώτες τιμές από το ρολόι σας…</string>
+    <string name="watch_live_waiting_short">Αναμονή για το ρολόι</string>
+    <string name="watch_live_no_heart_rate">Το ρολόι δεν στέλνει καρδιακό ρυθμό</string>
+    <string name="watch_live_heart_rate">Καρδιακός ρυθμός</string>
+    <string name="watch_live_zone">Ζώνη %1$d</string>
+    <string name="watch_live_heart_rate_cd">Καρδιακός ρυθμός %1$s</string>
+    <string name="watch_live_heart_rate_zone_cd">Καρδιακός ρυθμός %1$s, ζώνη %2$d</string>
+    <string name="watch_live_time">Χρόνος</string>
+    <string name="watch_live_distance">Απόσταση</string>
+    <string name="watch_live_speed">Ταχύτητα</string>
+    <string name="watch_live_altitude">Υψόμετρο</string>
+    <string name="watch_live_laps">Γύροι</string>
+    <string name="watch_live_step">Βήμα %1$d</string>
+    <string name="watch_live_step_left">απομένουν %1$s</string>
+    <string name="watch_live_lap">Γύρος</string>
+    <string name="watch_live_next_step">Επόμενο βήμα</string>
+    <string name="watch_live_lap_cd">Σήμανση γύρου στο ρολόι</string>
+    <string name="watch_live_next_step_cd">Μετάβαση στο επόμενο βήμα του προγράμματος στο ρολόι</string>
+    <string name="watch_live_notification_title">Προπόνηση στο ρολόι σας</string>
 </resources>

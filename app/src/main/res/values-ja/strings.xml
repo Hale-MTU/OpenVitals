@@ -4518,4 +4518,23 @@
     <string name="workout_bulk_export_all">利用可能なワークアウト履歴すべて</string>
     <string name="workout_bulk_export_zip">GPX ファイルを ZIP に保存</string>
     <string name="workout_bulk_export_result">保存: %1$d · スキップ: %2$d · 失敗: %3$d</string>
+    <string name="watch_live_waiting">ウォッチからの最初の数値を待っています…</string>
+    <string name="watch_live_waiting_short">ウォッチを待っています</string>
+    <string name="watch_live_no_heart_rate">ウォッチから心拍数が届いていません</string>
+    <string name="watch_live_heart_rate">心拍数</string>
+    <string name="watch_live_zone">ゾーン %1$d</string>
+    <string name="watch_live_heart_rate_cd">心拍数 %1$s</string>
+    <string name="watch_live_heart_rate_zone_cd">心拍数 %1$s、ゾーン %2$d</string>
+    <string name="watch_live_time">時間</string>
+    <string name="watch_live_distance">距離</string>
+    <string name="watch_live_speed">速度</string>
+    <string name="watch_live_altitude">高度</string>
+    <string name="watch_live_laps">ラップ</string>
+    <string name="watch_live_step">ステップ %1$d</string>
+    <string name="watch_live_step_left">残り %1$s</string>
+    <string name="watch_live_lap">ラップ</string>
+    <string name="watch_live_next_step">次のステップ</string>
+    <string name="watch_live_lap_cd">ウォッチでラップを記録</string>
+    <string name="watch_live_next_step_cd">ウォッチでプランの次のステップへ進む</string>
+    <string name="watch_live_notification_title">ウォッチでのワークアウト</string>
 </resources>

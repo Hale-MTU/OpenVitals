@@ -4546,4 +4546,23 @@
     <string name="workout_bulk_export_all">All available workout history</string>
     <string name="workout_bulk_export_zip">Save GPX files in a ZIP</string>
     <string name="workout_bulk_export_result">Saved: %1$d · Skipped: %2$d · Failed: %3$d</string>
+    <string name="watch_live_waiting">Waiting for the first figures from your watch…</string>
+    <string name="watch_live_waiting_short">Waiting for the watch</string>
+    <string name="watch_live_no_heart_rate">No heart rate from the watch</string>
+    <string name="watch_live_heart_rate">Heart rate</string>
+    <string name="watch_live_zone">Zone %1$d</string>
+    <string name="watch_live_heart_rate_cd">Heart rate %1$s</string>
+    <string name="watch_live_heart_rate_zone_cd">Heart rate %1$s, zone %2$d</string>
+    <string name="watch_live_time">Time</string>
+    <string name="watch_live_distance">Distance</string>
+    <string name="watch_live_speed">Speed</string>
+    <string name="watch_live_altitude">Altitude</string>
+    <string name="watch_live_laps">Laps</string>
+    <string name="watch_live_step">Step %1$d</string>
+    <string name="watch_live_step_left">%1$s left</string>
+    <string name="watch_live_lap">Lap</string>
+    <string name="watch_live_next_step">Next step</string>
+    <string name="watch_live_lap_cd">Mark a lap on the watch</string>
+    <string name="watch_live_next_step_cd">Go to the next step of the plan on the watch</string>
+    <string name="watch_live_notification_title">Workout on your watch</string>
 </resources>

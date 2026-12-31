@@ -65,6 +65,8 @@ fun ActivityEntryScreen(
     val watchWorkout = hiltViewModel<WatchWorkoutViewModel>()
     val watchState by watchWorkout.state.collectAsStateWithLifecycle()
     val watchDevices by watchWorkout.devices.collectAsStateWithLifecycle()
+    // Collected with the lifecycle: the watch's figures are heard only while this screen is shown.
+    val watchLive by watchWorkout.live.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var pendingSourceAction by remember { mutableStateOf<ActivityEntrySourceAction?>(null) }
     var isRecordingFocusMode by rememberSaveable { mutableStateOf(false) }
@@ -265,8 +267,11 @@ fun ActivityEntryScreen(
     if (heldWatchWorkout != null) {
         WatchWorkoutScreen(
             state = heldWatchWorkout,
+            live = watchLive,
+            unitFormatter = unitFormatter,
             onPause = watchWorkout::pause,
             onResume = watchWorkout::resume,
+            onLap = watchWorkout::lap,
             onFinish = watchWorkout::finish,
             onDone = watchWorkout::done,
         )

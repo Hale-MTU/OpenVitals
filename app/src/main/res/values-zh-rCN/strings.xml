@@ -4451,4 +4451,23 @@
     <string name="workout_bulk_export_all">全部可用锻炼历史记录</string>
     <string name="workout_bulk_export_zip">将 GPX 文件保存到 ZIP</string>
     <string name="workout_bulk_export_result">已保存：%1$d · 已跳过：%2$d · 失败：%3$d</string>
+    <string name="watch_live_waiting">正在等待手表的首批数据…</string>
+    <string name="watch_live_waiting_short">正在等待手表</string>
+    <string name="watch_live_no_heart_rate">手表没有心率数据</string>
+    <string name="watch_live_heart_rate">心率</string>
+    <string name="watch_live_zone">区间 %1$d</string>
+    <string name="watch_live_heart_rate_cd">心率 %1$s</string>
+    <string name="watch_live_heart_rate_zone_cd">心率 %1$s，区间 %2$d</string>
+    <string name="watch_live_time">时间</string>
+    <string name="watch_live_distance">距离</string>
+    <string name="watch_live_speed">速度</string>
+    <string name="watch_live_altitude">海拔</string>
+    <string name="watch_live_laps">圈数</string>
+    <string name="watch_live_step">步骤 %1$d</string>
+    <string name="watch_live_step_left">剩余 %1$s</string>
+    <string name="watch_live_lap">分圈</string>
+    <string name="watch_live_next_step">下一步</string>
+    <string name="watch_live_lap_cd">在手表上标记一圈</string>
+    <string name="watch_live_next_step_cd">在手表上进入计划的下一步</string>
+    <string name="watch_live_notification_title">手表上的锻炼</string>
 </resources>

@@ -4485,4 +4485,23 @@
     <string name="workout_bulk_export_all">Koko käytettävissä oleva harjoitushistoria</string>
     <string name="workout_bulk_export_zip">Tallenna GPX-tiedostot ZIP-pakettiin</string>
     <string name="workout_bulk_export_result">Tallennettu: %1$d · Ohitettu: %2$d · Epäonnistui: %3$d</string>
+    <string name="watch_live_waiting">Odotetaan kellon ensimmäisiä lukemia…</string>
+    <string name="watch_live_waiting_short">Odotetaan kelloa</string>
+    <string name="watch_live_no_heart_rate">Kello ei anna sykettä</string>
+    <string name="watch_live_heart_rate">Syke</string>
+    <string name="watch_live_zone">Alue %1$d</string>
+    <string name="watch_live_heart_rate_cd">Syke %1$s</string>
+    <string name="watch_live_heart_rate_zone_cd">Syke %1$s, alue %2$d</string>
+    <string name="watch_live_time">Aika</string>
+    <string name="watch_live_distance">Matka</string>
+    <string name="watch_live_speed">Nopeus</string>
+    <string name="watch_live_altitude">Korkeus</string>
+    <string name="watch_live_laps">Kierrokset</string>
+    <string name="watch_live_step">Vaihe %1$d</string>
+    <string name="watch_live_step_left">jäljellä %1$s</string>
+    <string name="watch_live_lap">Kierros</string>
+    <string name="watch_live_next_step">Seuraava vaihe</string>
+    <string name="watch_live_lap_cd">Merkitse kierros kellossa</string>
+    <string name="watch_live_next_step_cd">Siirry kellossa suunnitelman seuraavaan vaiheeseen</string>
+    <string name="watch_live_notification_title">Harjoitus kellossasi</string>
 </resources>

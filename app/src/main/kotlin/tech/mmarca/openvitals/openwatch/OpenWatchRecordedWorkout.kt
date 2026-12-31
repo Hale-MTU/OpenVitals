@@ -8,17 +8,21 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import tech.mmarca.openlink.OpenLinkConnection
 import tech.mmarca.openlink.OpenLinkDevice
-import tech.mmarca.openlink.OpenLinkRecordingMode
+import tech.mmarca.openlink.OpenLinkLiveMetrics
 import tech.mmarca.openlink.OpenLinkRecordingPhase
-import tech.mmarca.openlink.OpenLinkRecordingRequest
 import tech.mmarca.openlink.OpenLinkRecordingState
 import tech.mmarca.openlink.OpenLinkWorkoutSummary
+import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
+import tech.mmarca.openvitals.data.repository.contract.UnitPreferences
 
 /**
  * A workout a watch records for OpenVitals ([OpenLinkRecordingMode.RECORD]), as OpenWatch last
@@ -61,6 +65,9 @@ internal fun WatchWorkoutState.after(report: OpenLinkRecordingState): WatchWorko
 class OpenWatchRecordedWorkout @Inject constructor(
     @ApplicationContext context: Context,
     private val link: OpenWatchLink,
+    private val bodyProfile: BodyProfilePreferences,
+    private val unitPreferences: UnitPreferences,
+    notifier: WatchWorkoutNotifier,
 ) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -75,9 +82,22 @@ class OpenWatchRecordedWorkout @Inject constructor(
     init {
         scope.launch { link.recordingStates.collect(::onReport) }
         restore()
+        notifier.run(scope, state, link.recordingMetrics)
     }
 
-    /** Asks the watch [deviceId] to record [exerciseType] now. */
+    /** The live figures of the workout held, for as long as the caller collects; nothing for another session. */
+    fun metrics(sessionId: String): Flow<OpenLinkLiveMetrics> =
+        link.recordingMetrics.filter { it.sessionId == sessionId }.map { it.metrics }
+
+    /** The zones the watch was told to use, so a heart rate the card places lands where the watch put it. */
+    fun zoneBounds(): List<Int> = zoneBoundsFor(bodyProfile.bodyProfile())
+
+    /** A lap, or the next plan step; the watch ignores it when it offers none. */
+    fun lap() = _state.value?.let { link.lapRecording(it.sessionId) }
+
+    /**
+     * Asks the watch [deviceId] to record [exerciseType] now.
+     */
     fun start(deviceId: String, exerciseType: Int, nowMillis: Long = System.currentTimeMillis()) {
         if (_state.value?.phase?.isOver == false) return
         val held = WatchWorkoutState(
@@ -136,13 +156,7 @@ class OpenWatchRecordedWorkout @Inject constructor(
     }
 
     private fun send(held: WatchWorkoutState) = link.startRecording(
-        OpenLinkRecordingRequest(
-            sessionId = held.sessionId,
-            exerciseType = held.exerciseType,
-            startedAtMillis = held.startedAtMillis,
-            deviceId = held.deviceId,
-            mode = OpenLinkRecordingMode.RECORD,
-        ),
+        watchRecordingRequest(held, null, watchRecordingProfile(bodyProfile.bodyProfile(), unitPreferences.unitSystem)),
     )
 
     private fun persist(held: WatchWorkoutState) = prefs.edit {

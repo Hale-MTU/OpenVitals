@@ -4485,4 +4485,23 @@
     <string name="workout_bulk_export_all">Kogu saadaval olev treeninguajalugu</string>
     <string name="workout_bulk_export_zip">Salvesta GPX-failid ZIP-i</string>
     <string name="workout_bulk_export_result">Salvestatud: %1$d · Vahele jäetud: %2$d · Nurjus: %3$d</string>
+    <string name="watch_live_waiting">Ootan kella esimesi näite…</string>
+    <string name="watch_live_waiting_short">Ootan kella</string>
+    <string name="watch_live_no_heart_rate">Kell ei anna pulssi</string>
+    <string name="watch_live_heart_rate">Pulss</string>
+    <string name="watch_live_zone">Tsoon %1$d</string>
+    <string name="watch_live_heart_rate_cd">Pulss %1$s</string>
+    <string name="watch_live_heart_rate_zone_cd">Pulss %1$s, tsoon %2$d</string>
+    <string name="watch_live_time">Aeg</string>
+    <string name="watch_live_distance">Distants</string>
+    <string name="watch_live_speed">Kiirus</string>
+    <string name="watch_live_altitude">Kõrgus</string>
+    <string name="watch_live_laps">Ringid</string>
+    <string name="watch_live_step">Samm %1$d</string>
+    <string name="watch_live_step_left">jäänud %1$s</string>
+    <string name="watch_live_lap">Ring</string>
+    <string name="watch_live_next_step">Järgmine samm</string>
+    <string name="watch_live_lap_cd">Märgi kellal ring</string>
+    <string name="watch_live_next_step_cd">Liigu kellal plaani järgmise sammu juurde</string>
+    <string name="watch_live_notification_title">Treening sinu kellal</string>
 </resources>
