@@ -824,6 +824,8 @@
     <string name="hc_exercise_type_scuba_diving">Duiken</string>
     <string name="hc_exercise_type_skating">Skaten</string>
     <string name="hc_exercise_type_skiing">Skiën</string>
+    <string name="exercise_type_cross_country_classic">Langlaufen, klassiek</string>
+    <string name="exercise_type_cross_country_skating">Langlaufen, skating</string>
     <string name="hc_exercise_type_snowboarding">Snowboarden</string>
     <string name="hc_exercise_type_snowshoeing">Sneeuwschoenwandelen</string>
     <string name="hc_exercise_type_soccer">Voetbal</string>

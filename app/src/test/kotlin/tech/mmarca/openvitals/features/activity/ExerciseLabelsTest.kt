@@ -16,6 +16,17 @@ class ExerciseLabelsTest {
         assertEquals(R.string.hc_exercise_type_fallback, exerciseTypeLabelRes(-1))
     }
 
+    @Test fun `cross-country skiing is told from downhill by the session notes`() {
+        val skiing = ExerciseSessionRecord.EXERCISE_TYPE_SKIING
+        assertEquals(R.string.exercise_type_cross_country_classic, exerciseTypeLabelRes(skiing, "Cross-country skiing, classic. Heart rate avg 120"))
+        assertEquals(R.string.exercise_type_cross_country_skating, exerciseTypeLabelRes(skiing, "Goal 30 min, reached. Cross-country skiing, skating"))
+        assertEquals(R.string.hc_exercise_type_skiing, exerciseTypeLabelRes(skiing, "Heart rate avg 120"))
+        assertEquals(R.string.hc_exercise_type_skiing, exerciseTypeLabelRes(skiing, null))
+        // The style is only read from a skiing session.
+        assertEquals(R.string.hc_exercise_type_running, exerciseTypeLabelRes(ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, "Cross-country skiing, classic"))
+        assertEquals(null, CrossCountrySki.of(ExerciseSessionRecord.EXERCISE_TYPE_SNOWBOARDING, "Cross-country skiing, classic"))
+    }
+
     @Test fun `exerciseSegmentLabelRes maps known segments and falls back`() {
         assertEquals(R.string.hc_segment_deadlift, exerciseSegmentLabelRes(ExerciseSegment.EXERCISE_SEGMENT_TYPE_DEADLIFT))
         assertEquals(R.string.hc_segment_running_treadmill, exerciseSegmentLabelRes(ExerciseSegment.EXERCISE_SEGMENT_TYPE_RUNNING_TREADMILL))

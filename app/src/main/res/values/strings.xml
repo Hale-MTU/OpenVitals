@@ -835,6 +835,8 @@
     <string name="hc_exercise_type_scuba_diving">Scuba diving</string>
     <string name="hc_exercise_type_skating">Skating</string>
     <string name="hc_exercise_type_skiing">Skiing</string>
+    <string name="exercise_type_cross_country_classic">Cross-country skiing, classic</string>
+    <string name="exercise_type_cross_country_skating">Cross-country skiing, skating</string>
     <string name="hc_exercise_type_snowboarding">Snowboarding</string>
     <string name="hc_exercise_type_snowshoeing">Snowshoeing</string>
     <string name="hc_exercise_type_soccer">Soccer</string>

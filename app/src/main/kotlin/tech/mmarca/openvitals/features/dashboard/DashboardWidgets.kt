@@ -692,7 +692,7 @@ internal fun WorkoutCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = exerciseTypeIcon(workout.exerciseType),
+                        imageVector = exerciseTypeIcon(workout.exerciseType, workout.notes),
                         contentDescription = null,
                         tint = WorkoutColor,
                         modifier = Modifier.size(16.dp),
@@ -724,7 +724,7 @@ internal fun WorkoutCard(
             }
             Spacer(Modifier.weight(1f))
             Text(
-                text = exerciseTypeLabel(workout.exerciseType),
+                text = exerciseTypeLabel(workout.exerciseType, workout.notes),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

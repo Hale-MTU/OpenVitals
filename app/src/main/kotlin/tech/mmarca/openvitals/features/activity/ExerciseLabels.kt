@@ -7,6 +7,7 @@ import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.outlined.DownhillSkiing
 import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.NordicWalking
 import androidx.compose.material.icons.outlined.Pool
 import androidx.compose.material.icons.outlined.Rowing
 import androidx.compose.material.icons.outlined.Sailing
@@ -101,6 +102,16 @@ fun exerciseTypeLabelRes(type: Int): Int = when (type) {
 
 @Composable
 internal fun exerciseTypeLabel(type: Int): String = stringResource(exerciseTypeLabelRes(type))
+
+/** The label of a session: cross-country skiing's style where the [notes] name it, else the type's. */
+internal fun exerciseTypeLabelRes(type: Int, notes: String?): Int =
+    CrossCountrySki.of(type, notes)?.labelRes ?: exerciseTypeLabelRes(type)
+
+@Composable
+internal fun exerciseTypeLabel(type: Int, notes: String?): String = stringResource(exerciseTypeLabelRes(type, notes))
+
+internal fun exerciseTypeIcon(type: Int, notes: String?): ImageVector =
+    if (CrossCountrySki.of(type, notes) != null) Icons.Outlined.NordicWalking else exerciseTypeIcon(type)
 
 internal fun exerciseTypeLabel(context: Context, type: Int): String = context.getString(exerciseTypeLabelRes(type))
 
